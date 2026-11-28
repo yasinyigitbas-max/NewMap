@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://map_dc/coronado/city_kit/shaders/prop_wear_fix.gdshader" id="1_yrlrt"]
+[ext_resource type="Texture2D" path="res://assets/coronado_kit/atlases/props_c_color_clean.png" id="2_vbp02"]
+[ext_resource type="Texture2D" path="res://assets/coronado_kit/atlases/props_grime.png" id="3_2r7gu"]
+[ext_resource type="Texture2D" path="res://assets/coronado_kit/atlases/props_c_normal.png" id="4_cf52n"]
+[ext_resource type="Texture2D" path="res://assets/coronado_kit/atlases/props_c_orm.png" id="5_545si"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_yrlrt")
+shader_parameter/albedo_tex = ExtResource("2_vbp02")
+shader_parameter/normal_tex = ExtResource("4_cf52n")
+shader_parameter/orm_tex = ExtResource("5_545si")
+shader_parameter/grime_tex = ExtResource("3_2r7gu")
+shader_parameter/wear = 0.2
+shader_parameter/grime_meters = null
+shader_parameter/bottom_bias = null
+shader_parameter/cavity_bias = null
+shader_parameter/instance_variation = null
+shader_parameter/normal_depth = null
