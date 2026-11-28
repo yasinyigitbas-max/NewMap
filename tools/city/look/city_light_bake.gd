@@ -27,6 +27,7 @@ func _run() -> void:
 	var pw := int(round(wx / texel)); var ph := int(round(wz / texel))
 	print("CITYLIGHT area x %.0f..%.0f z %.0f..%.0f, %d x %d texels of %.2f m" % [x0, x0 + wx, z0, z0 + wz, pw, ph, texel])
 	var vp := SubViewport.new(); vp.size = Vector2i(pw, ph); vp.own_world_3d = true; vp.use_hdr_2d = true
+	vp.mesh_lod_threshold = 0.0      # (the far world is in LOD tiles since claude/far-world-lod: full detail from above)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; vp.msaa_3d = Viewport.MSAA_DISABLED; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	root.add_child(vp)
 	var env := Environment.new(); env.background_mode = Environment.BG_COLOR; env.background_color = Color(0, 0, 0)
