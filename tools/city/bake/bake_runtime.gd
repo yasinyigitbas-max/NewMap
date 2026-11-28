@@ -1659,7 +1659,7 @@ func _build_cell(c: Vector2i) -> Dictionary:
 				var smesh := _shadow_mesh(it[0], String(it[5]) if it.size() > 5 else "", String(it[6]) if it.size() > 6 else "")
 				if smesh == null: continue      # (flat in the ground: it casts nothing anyone sees)
 				var o3: Vector3 = (it[1] as Transform3D).origin
-				var gk := [Vector2i(floori(o3.x / SHADOW_SUB), floori(o3.z / SHADOW_SUB)), shadow_small > 0.0 and _prop_size(it[0]) < SHADOW_SMALL_SIZE]
+				var gk := [Vector2i(floori(o3.x / shadow_sub), floori(o3.z / shadow_sub)), shadow_small > 0.0 and _prop_size(it[0]) < SHADOW_SMALL_SIZE]
 				if not groups.has(gk): groups[gk] = []
 				groups[gk].append([smesh, it[1], it[2], it[3], it[4]])
 			for gk2: Array in groups:
@@ -1796,6 +1796,7 @@ var shadow_props := true
 var shadow_small := 0.0
 var shadow_plants := "near"   # --shadowplants=mid: the plants' mid models cast (their crowns are a little smaller)
 const SHADOW_SUB := 32.0     ## the shadow batches' squares (the visible batches stay 64 m)
+var shadow_sub := SHADOW_SUB  # --shadowsub=64: one shadow batch per visible batch (fewer shadow draws, less culled by distance)
 var shadow_meshes := {}      # mesh instance id -> its shadow version (or null: casts nothing)
 var shadow_stat := {"props_tris": 0, "props_shadow_tris": 0, "props_flat": 0, "bld": 0}
 
@@ -2249,6 +2250,7 @@ func _run() -> void:
 		if a == "--farlodfence": far_lod_fence = true
 		if a.begins_with("--shadowbld="): shadow_bld = a.trim_prefix("--shadowbld=")
 		if a == "--noshadowprops": shadow_props = false
+		if a.begins_with("--shadowsub="): shadow_sub = float(a.trim_prefix("--shadowsub="))
 		if a.begins_with("--shadowhandover="): shadow_handover = float(a.trim_prefix("--shadowhandover="))
 		if a.begins_with("--shadowplants="): shadow_plants = a.trim_prefix("--shadowplants=")
 		if a.begins_with("--shadowsmall="): shadow_small = float(a.trim_prefix("--shadowsmall="))

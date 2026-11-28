@@ -296,3 +296,44 @@ and eave cases above were found this way and fixed in D.
 | **all views** | **2,290,175** (0 %) | **1,203,061** (47 %) | **1,113,866** (51 %) | - | - | - | | | |
 
 D = the default. Draws: Godot counts each caster once per shadow split it is drawn in.
+
+## The shadow batch switch (`--shadowsub=M`): trading triangles for draws
+
+D groups the shadow casters in 32 m squares, each with its own visibility range, so far casters leave the shadow pass
+whole. `--shadowsub=64` gives one shadow batch per visible batch (the old grouping): far fewer extra shadow draws,
+but much less of the cut. Same casters otherwise (near to 52 m, mid models beyond, props by their mid), so it looks
+the same as D. Shadow draws / triangles per view:
+
+**morning sun**
+
+| view | as now | D (32 m, default) | `--shadowsub=64` |
+|---|---|---|---|
+| apartments_close | 124 / 592,201 | 156 / 366,743 | 128 / 487,887 |
+| apartments_mid | 123 / 567,704 | 157 / 330,267 | 130 / 465,868 |
+| gritty_close | 121 / 348,259 | 129 / 173,227 | 124 / 276,402 |
+| gritty_mid | 120 / 293,815 | 126 / 145,987 | 123 / 229,122 |
+| waterfront_close | 60 / 361,698 | 65 / 183,727 | 60 / 314,654 |
+| waterfront_mid | 60 / 297,236 | 67 / 161,833 | 62 / 260,714 |
+| pilot_close | 50 / 288,388 | 66 / 147,333 | 52 / 242,926 |
+| pilot_mid | 49 / 213,110 | 65 / 131,230 | 51 / 179,173 |
+| centre_close | 90 / 357,101 | 105 / 233,278 | 90 / 297,619 |
+| centre_mid | 90 / 342,923 | 106 / 235,778 | 91 / 282,169 |
+| **all views** | **3,662,435** | **2,109,403** (42 %) | **3,036,534** (17 %) |
+
+**midday sun**
+
+| view | as now | D (32 m, default) | `--shadowsub=64` |
+|---|---|---|---|
+| apartments_close | 58 / 390,065 | 74 / 176,091 | 59 / 318,185 |
+| apartments_mid | 61 / 395,548 | 77 / 169,477 | 64 / 316,033 |
+| gritty_close | 46 / 115,130 | 48 / 56,366 | 48 / 91,904 |
+| gritty_mid | 49 / 121,008 | 52 / 60,864 | 51 / 92,744 |
+| waterfront_close | 50 / 243,549 | 56 / 126,578 | 50 / 207,472 |
+| waterfront_mid | 48 / 207,189 | 57 / 116,091 | 50 / 183,893 |
+| pilot_close | 48 / 246,672 | 64 / 144,688 | 49 / 192,943 |
+| pilot_mid | 48 / 210,072 | 64 / 130,934 | 50 / 178,877 |
+| centre_close | 40 / 178,045 | 51 / 108,517 | 40 / 141,366 |
+| centre_mid | 42 / 182,897 | 54 / 113,455 | 43 / 146,304 |
+| **all views** | **2,290,175** | **1,203,061** (47 %) | **1,869,721** (18 %) |
+
+So the smaller batches give most of the cut: 64 m batches keep the draws within +0 to +7 of today but save only about a third as much. Which is cheaper on the Mali is for the phone to say: bake once with each and run the census.
