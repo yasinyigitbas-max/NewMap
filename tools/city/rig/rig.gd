@@ -128,7 +128,7 @@ var game: Node = null           # the game's shell (CityGame) when it started th
 var _shot_cam: Camera3D
 var people: Node             # the C++ crowd (--people=N); null without it
 var all_args: PackedStringArray = []      # the user args and the args file together (_ready)
-var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 20, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "near": 100.0}
+var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0}
 var out_lines: PackedStringArray = []
 var own_drives: Array = []      # from --drive=...: used instead of the plan
 
@@ -173,10 +173,10 @@ func _ready() -> void:
 			var f := a.trim_prefix("--drive=").split("/")
 			if f.size() == 5: own_drives.append([f[0], f[1], float(f[2]) / 3.6, float(f[3]), float(f[4])])
 			else: push_warning("RIG: --drive needs NAME/ROUTE/SPEED_KMH/SECONDS/NIGHT, got: " + a)
-		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "near"]:
+		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near"]:
 			if a.begins_with("--%s=" % k):
 				var v := a.trim_prefix("--%s=" % k)
-				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views"] else (float(v) if k in ["water", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near"] else int(v))
+				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views"] else (float(v) if k in ["water", "citylight", "ground", "pdensity", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near"] else int(v))
 	if from_file and not ("--loop" in args): opt.quit = true
 	# STARTED BY THE GAME'S SHELL (C++ CityGame, game/boot.tscn: New game / Continue): on foot in the city with the people,
 	# the traffic and the parked cars, where the shell says (the city centre for a new game, the saved place otherwise);
@@ -186,11 +186,15 @@ func _ready() -> void:
 		# (Yasin, 20 Nov: "game just runs laps instead of showing the menu or releasing us into the world": a phone keeps the
 		# last measuring run's user://rig_args.txt; started by the game, none of a measuring run's choices may apply)
 		opt.plan = "default"; opt.shots = ""; opt.car = ""; own_drives.clear(); opt.census = "both"
-		opt.walk = "1"; opt.people = 200; opt.traffic = 40; opt.parked = 1; opt.quit = false
+		opt.walk = "1"; opt.people = 400; opt.pdensity = 3.5; opt.maxfps = 30; opt.traffic = 100; opt.density = 1.5; opt.parked = 1; opt.quit = false      # (look uplift, 28 Nov; Yasin: "add more traffic too": moving cars 40 -> 100 at 1.5 x the streets' load; the parked stay as they are)
 		var ws: Vector3 = game.call(&"world_start")
 		opt.at = "%f,%f" % [ws.x, ws.z]
 	else: game = null
 	Engine.max_fps = int(opt.maxfps)      # --maxfps=30: the frame-rate cap test (Yasin, 20 Nov: "if we lock the fps at 30 ..."); 0 = no cap
+	# (look uplift, 28 Nov; Yasin: "the game is running well once the phone is cool, but it gets hot in the first 10 minutes"):
+	# the GAME is held at 30 frames a second (above). --physhz=30 tries the physics at 30 steps (0 = the project's 60):
+	# a test only, the traversal moves are tuned at 60 (its study gate)
+	if int(opt.physhz) > 0: Engine.physics_ticks_per_second = int(opt.physhz)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	if float(opt.scale) <= 0.0:      # no --scale given: 720p (1640x720 on the Redmi's 2460x1080)
 		var ws := DisplayServer.window_get_size(); opt.scale = clampf(720.0 / maxf(1.0, float(mini(ws.x, ws.y))), 0.25, 1.0)
@@ -202,7 +206,7 @@ func _ready() -> void:
 	if int(opt.upscale) == 1:      # look job 2: the engine's FSR 1 mode, which Yasin's engine (patch c) runs as SGSR 1 in the Mobile renderer
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR; vp.fsr_sharpness = float(opt.sharp)
 	if String(opt.look) != "0":      # the look pack: sky, haze, light colours, colour treatment
-		look = Look.new(); look.bloom = int(opt.bloom) == 1; look.glow = int(opt.glow) == 1; look.blobs = int(opt.blobs) == 1; look.wet = float(opt.wet); look.cycle = float(opt.cycle); look.celestial = int(opt.celestial) == 1; look.sea = int(opt.sea) == 1; look.weather = String(opt.weather); look.air = int(opt.air) == 1; look.cars = int(opt.cars) == 1; look.car_env = int(opt.carenv) == 1; look.shadow_tune = int(opt.shadowtune) == 1; look.hour = float(opt.clock); add_child(look); env = look.env; sun = look.sun
+		look = Look.new(); look.bloom = int(opt.bloom) == 1; look.glow = int(opt.glow) == 1; look.blobs = int(opt.blobs) == 1; look.wet = float(opt.wet); look.cycle = float(opt.cycle); look.celestial = int(opt.celestial) == 1; look.sea = int(opt.sea) == 1; look.weather = String(opt.weather); look.air = int(opt.air) == 1; look.cars = int(opt.cars) == 1; look.car_env = int(opt.carenv) == 1; look.shadow_tune = int(opt.shadowtune) == 1; look.city_light = float(opt.citylight); RenderingServer.global_shader_parameter_set(&"ck_look_ground", float(opt.ground)); look.hour = float(opt.clock); add_child(look); env = look.env; sun = look.sun
 		if String(opt.look) != "1": look.set_preset(String(opt.look))
 	else:                       # the old plain setup, kept to compare against
 		env = Environment.new()
@@ -236,11 +240,13 @@ func _ready() -> void:
 			traffic.set(&"shadows", int(opt.carshadows) == 1); traffic.set(&"bodies", int(opt.carbodies) == 1)
 			if new_people: traffic.call(&"set_cyclists", 0)
 			traffic.call(&"attach", st); add_child(traffic)
+			if ClassDB.class_exists(&"CityCarLights"):      # look uplift (28 Nov): the nearest moving cars' headlights light the road at night
+				var cl: Node = ClassDB.instantiate(&"CityCarLights"); cl.call(&"set_traffic", traffic); add_child(cl)
 		else: push_error("RIG ERROR --traffic needs the native module (bash native/build.sh): no traffic in this run")
 	if int(opt.people) > 0:       # the people: one C++ node (CityCrowd); it follows the streamer's cells and is joined to the traffic
 		if ClassDB.class_exists(&"CityCrowd"):
 			people = ClassDB.instantiate(&"CityCrowd")
-			people.set(&"max_people", int(opt.people)); people.set(&"hour", float(opt.hour))
+			people.set(&"max_people", int(opt.people)); people.set(&"hour", float(opt.hour)); people.set(&"density", float(opt.pdensity))
 			if new_people: people.set(&"near_max", 18)
 			people.call(&"attach", st)
 			if traffic: people.call(&"set_traffic", traffic)
@@ -498,6 +504,21 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 	while game != null or not Input.is_key_pressed(KEY_ESCAPE):
 		await get_tree().process_frame
 		if Time.get_ticks_msec() - t_start > 2000: frame_ms.append(get_process_delta_time() * 1000.0)      # (after two seconds of settling)
+		# (look uplift, 28 Nov) on foot and in the game the night reached neither the traffic (its lamps stayed dark) nor the
+		# street lamps' real lights (only the drives updated them): twice a second, from the look's own night
+		# (look uplift, 28 Nov; Yasin: "fix all of them") the game's own clock (CityGame: one game hour = ten real minutes)
+		# drove nothing: the game was always the look's day. Every 2 s its hour sets the look's time of day (the sky, the
+		# light, the lamps and the windows follow it), the crowd's and the traffic's hour
+		if game and look and Engine.get_process_frames() % 120 == 0 and game.has_method(&"get_hour"):
+			var gh := float(game.call(&"get_hour"))
+			if absf(gh - look.hour) > 0.02 or look.preset != "":
+				look.cycle = 0.0; look.preset = ""; look.set_hour(gh); st.set_night(look.lights())
+				if people: people.set(&"hour", gh)
+				if traffic and traffic.has_method(&"set_hour"): traffic.call(&"set_hour", gh)
+		if look and Engine.get_process_frames() % 30 == 0:
+			var lit_w: float = look.lights()
+			if traffic: traffic.set(&"night", lit_w)
+			lights.update_lights(cam.global_position if cam.current else pl.global_position, lit_w)
 		if _shot_place >= 0:      # (--walkshot: people are sent to the place once the crowd is there; the picture after 16 s)
 			pl.call(&"set_move", Vector2.ZERO, false)
 			var el := Time.get_ticks_msec() - t_start
