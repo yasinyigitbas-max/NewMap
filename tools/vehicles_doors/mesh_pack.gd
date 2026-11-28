@@ -52,6 +52,13 @@ func _init() -> void:
 			var h: Array = d["doors"][sd]["hinge"]
 			doors[sd] = {"hinge": Vector3(h[0], h[1], h[2]), "max_angle_deg": float(d["doors"][sd]["max_angle_deg"])}
 		m.set_meta("doors", doors)
+		if d.get("parts") != null and (d["parts"] as Dictionary).size() > 0:   # (28 Nov) the crash parts: pivot, axis, bounds
+			var parts := {}
+			for nm in d["parts"]:
+				var q: Dictionary = d["parts"][nm]
+				var pv: Array = q["pivot"]; var ax: Array = q["axis"]; var lo: Array = q["lo"]; var hi: Array = q["hi"]
+				parts[nm] = {"pivot": Vector3(pv[0], pv[1], pv[2]), "axis": Vector3(ax[0], ax[1], ax[2]), "lo": Vector3(lo[0], lo[1], lo[2]), "hi": Vector3(hi[0], hi[1], hi[2])}
+			m.set_meta("parts", parts)
 		if d.get("cabin") != null:
 			var c: Dictionary = d["cabin"]
 			m.set_meta("cabin", {"lo": Vector3(c["lo"][0], c["lo"][1], c["lo"][2]), "hi": Vector3(c["hi"][0], c["hi"][1], c["hi"][2])})

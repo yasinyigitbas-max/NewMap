@@ -58,6 +58,8 @@ if os.path.exists(os.path.join(cut, ID + '_doors.json')):
     pack(os.path.join(cut, ID + '_body'), ID + '_q_body_cut', [os.path.join(cut, ID + '_doors.json'), '--meta=' + mp])
     pack(os.path.join(cut, ID + '_door_l'), ID + '_q_door_l')
     pack(os.path.join(cut, ID + '_door_r'), ID + '_q_door_r')
+    for nm in json.load(open(os.path.join(cut, ID + '_doors.json'))).get('parts', {}):   # (the crash parts, about their pivots)
+        pack(os.path.join(cut, '%s_part_%s' % (ID, nm)), '%s_q_part_%s' % (ID, nm))
 for lid in [ID] + ALSO:
     for f in os.listdir(os.path.join(P, 'o')):
         shutil.copy(os.path.join(P, 'o', f), os.path.join(LOD, f.replace(ID + '_', lid + '_', 1)))

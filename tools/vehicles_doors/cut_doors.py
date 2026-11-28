@@ -92,6 +92,35 @@ def main(dump, out_dir, car):
     j, V, I = meshio.read(dump)
     tris = V[I].reshape(-1, 3, V.shape[1])
     outline = C['door']
+    # (28 Nov) the crash parts (zh_build.py: <car>_part_<name>, in the body's frame): out of the CityCar body, each written
+    # about its pivot - the bonnet and boot lid hinge on their edge by the windows (axis x), a bumper hangs from its left end
+    parts = {}
+    pkeys = set()
+    for nm in ('hood', 'trunk', 'bump_f', 'bump_r'):
+        pp = os.path.join(os.path.dirname(dump), '%s_part_%s' % (car, nm))
+        if not os.path.exists(pp + '.json'):
+            continue
+        _, PV, PI = meshio.read(pp)
+        PT = PV[PI].reshape(-1, 3, PV.shape[1])
+        for t in PT:
+            pkeys.add(tuple(np.round(t[:, :3].mean(0), 4)))
+        P3 = PT[:, :, :3].reshape(-1, 3)
+        lo3, hi3 = P3.min(0), P3.max(0)
+        if nm == 'hood':
+            piv = np.array([0.0, P3[P3[:, 2] < lo3[2] + 0.06][:, 1].max(), lo3[2]]); axis = [1, 0, 0]
+        elif nm == 'trunk':
+            piv = np.array([0.0, P3[P3[:, 2] > hi3[2] - 0.06][:, 1].max(), hi3[2]]); axis = [1, 0, 0]
+        else:
+            piv = np.array([hi3[0], (lo3[1] + hi3[1]) / 2, (lo3[2] + hi3[2]) / 2]); axis = [0, 0, 1]
+        D = PT.reshape(-1, PV.shape[1]).copy()
+        D[:, 0:3] -= piv
+        parts[nm] = {'pivot': piv.round(4).tolist(), 'axis': axis, 'lo': lo3.round(4).tolist(), 'hi': hi3.round(4).tolist(), 'tris': len(PT)}
+        meshio.write(os.path.join(out_dir, '%s_part_%s' % (car, nm)), D, np.arange(len(D)), {'metas': {}, 'format': j['format'], 'winding': 'godot'})
+        print('part', nm, len(PT), 'tris, pivot', piv.round(3))
+    if pkeys:
+        keep = np.array([tuple(np.round(t[:, :3].mean(0), 4)) not in pkeys for t in tris])
+        print('parts out of the body:', int((~keep).sum()), 'tris')
+        tris = tris[keep]
     # winding of the outline (as listed) in the (z, y) plane: inside = left of every edge if counter-clockwise
     area = sum(outline[i][0] * outline[(i + 1) % len(outline)][1] - outline[(i + 1) % len(outline)][0] * outline[i][1] for i in range(len(outline)))
     ccw = area > 0
@@ -161,7 +190,7 @@ def main(dump, out_dir, car):
         else:
             body.append(t)
     meta = {'metas': j['metas'], 'format': j['format']}
-    info = {'car': car, 'doors': {}, 'cabin': C.get('cabin')}
+    info = {'car': car, 'doors': {}, 'cabin': C.get('cabin'), 'parts': parts}
 
     def new_vert(p, n):
         v = np.zeros(V.shape[1], np.float32)
