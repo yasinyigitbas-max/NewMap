@@ -138,6 +138,7 @@ bool TravNpcCharacter::_get(const StringName &p_name, Variant &r_ret) const {
 void TravNpcCharacter::_ready() {
 	TravCharacter::_ready();
 	fit = memnew(TravBodyFit);
+	trav::parallel_safe(fit);
 	fit->set_name("BodyFit");
 	skel->add_child(fit);
 	skel->move_child(fit, 0);

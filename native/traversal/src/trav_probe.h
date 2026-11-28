@@ -3,6 +3,7 @@
 // every probe (ground, step, wall, ledge, room to stand, feet, hands) uses it and only the capsule's own moving uses
 // the body's collision mask. Without the meta (the lab, the tests) a probe uses the body's mask, as before.
 #pragma once
+#include <atomic>
 #include <godot_cpp/classes/collision_object3d.hpp>
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/classes/physics_direct_space_state3d.hpp>
@@ -26,8 +27,8 @@ inline godot::PhysicsDirectSpaceState3D *space_at(godot::Node3D *n, const char *
 		if (w.is_valid()) s = w->get_direct_space_state();
 	}
 	if (!s) {
-		static int said = 0;
-		if (said < 8) { said++; godot::UtilityFunctions::print("TRAV no physics space outside the physics step: ", file, ":", line); }
+		static std::atomic<int> said{ 0 };      // (28 Nov night: atomic, a modifier may ask from a worker thread, see parallel_safe below)
+		if (said.fetch_add(1) < 8) { godot::UtilityFunctions::print("TRAV no physics space outside the physics step: ", file, ":", line); }
 	}
 	return s;
 }
@@ -58,6 +59,15 @@ inline godot::Dictionary ray_from(godot::CollisionObject3D *b, const godot::Vect
 	(*q)->set_to(to);
 	(*q)->set_collision_mask(probe_mask(b));
 	return ray_at(b, *q, file, line);
+}
+// (28 Nov night, Coronado engine patch g_parallel_skeletons) marks one of this library's skeleton modifiers as safe to
+// run on a worker thread when the engine's animation/threading/parallel_skeletons is on: each reads and writes only its
+// own character (its skeleton, its body, its IK targets and poles, its foot / hand partners, the character's hold) and
+// casts its rays through ray_from (one query object per thread), which that engine allows on Jolt while the main
+// thread waits for the batch. A stock engine, or the setting off, ignores the meta: nothing else changes.
+inline void parallel_safe(godot::Object *m) {
+	static const godot::StringName K("parallel_safe");
+	m->set_meta(K, true);
 }
 } // namespace trav
 #define TRAV_RAY_FROM(b, from, to) trav::ray_from((b), (from), (to), __FILE__, __LINE__)

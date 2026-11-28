@@ -2,6 +2,7 @@
 // pm::Scope; the time adds up per system until the rig takes it (CityStream.perf_take(), once a frame) and prints the
 // biggest with each slow frame. Plain statics only (a Godot type as a static breaks the library's load on Windows).
 #pragma once
+#include <atomic>
 #include <chrono>
 
 namespace pm {
@@ -14,13 +15,20 @@ inline const char *NAME[N] = { "rooms", "breakables", "crowd", "crowd_phys", "tr
 	"player", "player_phys", "ped_phys", "bike", "hud", "talk", "steps", "engine", "game", "brk_pool", "brk_hits", "brk_cell", "room_get", "room_inst", "room_add",
 	"trav_body", "trav_char", "trav_traverse", "trav_interact", "trav_hold", "trav_mods",
 	"tb_narrow", "tb_squeeze", "tb_stairs", "tb_move", "tb_ground", "tb_sample" };
-inline double acc_ms[N] = {};
+// (28 Nov night: atomic; with the engine's parallel skeletons on, the traversal's skeleton modifiers (TRAV_MODS) time
+// themselves on worker threads, and their times add up here at once: the sum of their thread times)
+inline std::atomic<double> acc_ms[N] = {};
 
 struct Scope {
 	int id;
 	std::chrono::steady_clock::time_point t0;
 	explicit Scope(int p_id) : id(p_id), t0(std::chrono::steady_clock::now()) {}
-	~Scope() { acc_ms[id] += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); }
+	~Scope() {
+		const double d = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+		double was = acc_ms[id].load(std::memory_order_relaxed);
+		while (!acc_ms[id].compare_exchange_weak(was, was + d, std::memory_order_relaxed)) {
+		}
+	}
 };
 
 } // namespace pm
