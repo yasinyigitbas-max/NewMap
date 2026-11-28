@@ -77,6 +77,22 @@ class CityCar : public RigidBody3D {
 	Vector3 door_pivot[2];
 	float door_max_a[2] = { 1.19f, 1.19f };
 	float door_rv = 0.0f;                                  // the passenger's door, 0 shut .. 1 open
+	// CRASH PARTS (28 Nov, Yasin: GTA IV's cars "hang and come off"; city_car_parts.cpp): a model cut by tools/vehicles_doors
+	// with its bonnet, boot lid and bumpers apart (the cut body's meta "parts": pivot, axis, bounds; <id>_q_part_<name>.res)
+	// has each on its pivot. A blow near one wears it down: loose (it swings: a bonnet flaps up with speed, a bumper hangs
+	// from one end), then off (a body of its own that falls and is gone after a while). repair() puts them back.
+	struct Part {
+		String name; MeshInstance3D *vis = nullptr; Ref<ShaderMaterial> mat;
+		Vector3 pivot, axis, lo, hi; float sgn = 1.0f;   // (sgn: the turn about axis that opens it)
+		float hp = 1.0f, ang = 0.0f, vel = 0.0f; int state = 0;   // 0 on, 1 loose, 2 off
+	};
+	std::vector<Part> parts;
+	float parts_vy = 0.0f;
+	void fit_parts(const Ref<Mesh> &p_body, const String &p_base);
+	void parts_hit(const Vector3 &p_at, const Vector3 &p_dir, float p_sev);
+	void parts_step(double p_delta);
+	void part_pose(Part &p);
+	void part_off(int p_i, const Vector3 &p_push);
 	MeshInstance3D *cabin_vis = nullptr;
 	Ref<ShaderMaterial> mat_cabin;
 	void door_pose();
@@ -197,6 +213,7 @@ public:
 	void hit(const Vector3 &p_dv);
 	void repair();
 	Dictionary get_damage() const;
+	Dictionary get_parts() const;   // name -> 0 on, 1 loose, 2 off
 	bool is_damaged() const { return !dents.empty() || health < 0.999f; }
 	// speed m/s, km/h, revs, gear, side and forward g, each wheel's load / slip / on the ground, metres driven, hardest knock (g)
 	Dictionary get_state() const;

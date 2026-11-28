@@ -271,6 +271,7 @@ void CityCar::hit(const Vector3 &p_dv) {
 	const float depth = std::min(std::max((sev - 2.0f) * 0.022f, 0.02f), 0.22f);
 	const float rad = std::min(std::max(0.35f + sev * 0.035f, 0.4f), 0.9f);
 	add_dent(pt, ld * depth, rad);
+	parts_hit(pt, p_dv.normalized(), sev);   // (the bonnet, boot lid and bumpers near the blow: city_car_parts.cpp)
 	// what it hit takes the mark (a scrape on a wall, a scar on a tree, sparks): the contract's hit(..., CAR, car), at the
 	// dent's place on the hull, pointing at the obstacle
 	if (CityDamage::the) { const Transform3D gx = get_global_transform(); const Vector3 wn = gx.basis.xform(ld).normalized(); CityDamage::the->hit(gx.xform(pt), wn, -wn, sev, CityDamage::CAR, this); }
@@ -305,6 +306,17 @@ void CityCar::upload_dents() {
 	while (P.size() < 8) { P.push_back(Vector4()); D.push_back(Vector4()); }
 	mat->set_shader_parameter("dent_p", P); mat->set_shader_parameter("dent_d", D);
 	mat->set_shader_parameter("dent_n", (int)dents.size());
+	// (28 Nov) the doors and the crash parts have their own materials and their meshes about their hinges / pivots: the
+	// same dents, moved into each one's frame
+	auto shifted = [&](const Ref<ShaderMaterial> &m, const Vector3 &o) {
+		if (m.is_null()) return;
+		PackedVector4Array Q = P;
+		for (int i = 0; i < (int)dents.size() && i < 8; i++) Q.set(i, Vector4(dents[i].at.x - o.x, dents[i].at.y - o.y, dents[i].at.z - o.z, dents[i].r));
+		m->set_shader_parameter("dent_p", Q); m->set_shader_parameter("dent_d", D);
+		m->set_shader_parameter("dent_n", (int)dents.size());
+	};
+	for (int i = 0; i < 2; i++) if (real_doors) shifted(mat_door[i], door_pivot[i]);
+	for (const Part &p : parts) shifted(p.mat, p.pivot);
 }
 
 void CityCar::apply_health() {
@@ -431,6 +443,7 @@ void CityCar::drive_sounds(double p_delta) {
 
 void CityCar::repair() {
 	dents.clear(); health = 1.0f; jolt_acc = Vector3(); hits_due.clear();
+	for (Part &p : parts) { p.hp = 1.0f; p.ang = 0.0f; p.vel = 0.0f; p.state = 0; part_pose(p); }
 	if (base_torque > 0.0f) car.s.torque = base_torque;
 	upload_dents();
 	if (smoke) smoke->set_emitting(false);
@@ -442,6 +455,7 @@ Dictionary CityCar::get_damage() const {
 	d["torque"] = car.s.torque; d["base_torque"] = base_torque; d["smoke"] = smoke && smoke->is_emitting();
 	float deepest = 0.0f; for (const Dent &e : dents) deepest = std::max(deepest, e.push.length());
 	d["deepest"] = deepest;
+	d["parts"] = get_parts();
 	d["map_mode"] = mat.is_valid() ? mat->get_shader_parameter("map_mode") : Variant(0);
 	return d;
 }
@@ -589,6 +603,7 @@ void CityCar::fit_doors(const Ref<Mesh> &p_body, const String &p_base) {
 		mat_cabin->set_shader_parameter("cabin_cube", tex);
 	} else if (cabin_vis) { cabin_vis->set_visible(false); cabin_vis->set_mesh(Ref<Mesh>()); }   // (nothing for door_pose to show)
 	if (real_doors) door_pose();
+	fit_parts(real_doors ? body_cut : Ref<Mesh>(), p_base);
 }
 
 Vector3 CityCar::door_spot() const {
@@ -782,6 +797,7 @@ void CityCar::_process(double p_delta) {
 	if (!made) return;
 	clock_t += p_delta;
 	door_update(p_delta);
+	parts_step(p_delta);
 	drive_sounds(p_delta);
 	if (!hits_due.empty()) { const std::vector<Vector3> hd = hits_due; hits_due.clear(); for (const Vector3 &dv : hd) hit(dv); }
 	if (!has_node("Engine")) { EngineSound *es = memnew(EngineSound); es->set_name("Engine"); add_child(es); es->set_car(this); }   // running engine (recorded loops, or the old synth if they are missing)
@@ -873,6 +889,7 @@ void CityCar::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_door"), &CityCar::get_door);
 	ClassDB::bind_method(D_METHOD("repair"), &CityCar::repair);
 	ClassDB::bind_method(D_METHOD("get_damage"), &CityCar::get_damage);
+	ClassDB::bind_method(D_METHOD("get_parts"), &CityCar::get_parts);
 	ADD_SIGNAL(MethodInfo("damaged", PropertyInfo(Variant::FLOAT, "severity"), PropertyInfo(Variant::FLOAT, "health")));
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "model"), "set_model", "get_model");
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "feel"), "set_feel", "get_feel");

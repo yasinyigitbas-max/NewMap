@@ -399,12 +399,16 @@ emission_mode(None)
 bake('ROUGHNESS', 'rough', S(4, 8))
 bake('NORMAL', 'normal', S(4, 8))
 # (28 Nov) the windows let the sky in: hidden for the AO bake (opaque glass had shut the cabin into a black box: AO ~0)
-_gl = [o for o in hi if GLASS_OBJ.search(o.name)]
+# (the game mesh itself, glass and all, shadowed the cabin too: neither it nor the high model's glass casts for this bake)
+_gl = [o for o in hi if GLASS_OBJ.search(o.name)] + [bake_lo]
+def _rays(o, on):
+    for a in ('visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_shadow', 'visible_volume_scatter'):
+        setattr(o, a, on)
 for o in _gl:
-    o.hide_render = True
+    _rays(o, False)
 bake('AO', 'ao', S(32, 96))
 for o in _gl:
-    o.hide_render = False
+    _rays(o, True)
 emission_mode(lambda m, b: (b.inputs['Metallic'].links[0].from_socket if b.inputs['Metallic'].links else None, b.inputs['Metallic'].default_value))
 bake('EMIT', 'metal', S(4, 8))
 glass_mats = set()
