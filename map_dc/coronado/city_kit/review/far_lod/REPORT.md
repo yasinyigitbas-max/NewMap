@@ -196,3 +196,103 @@ hides every child of the far world but `far_ground`). For an A/B, the old far wo
 | far_3_-3_solid | 1 | 14 | 42 | - | 14 |
 | far_3_-3_solid_e500 | 64 | 384 | 1152 | - | 384 |
 | **all 82 tiles** | | **960493** | | | **893411** |
+
+---
+
+# Shadow pass (28 Nov, the same branch; night session, at Yasin's word: "cant far world session do them all?" and "if we can make the shadows by mid tier, cant we also make them with far tier? wouldnt it save much more?")
+
+## Result
+**Default (D): the sun's shadow pass draws 42 % fewer triangles at morning sun and 47 % fewer at midday** (10 views:
+3.66M → 2.11M and 2.29M → 1.20M), for **+2 to +34 shadow draws per view** (smaller shadow batches, below). I found no
+visible difference in the pictures (`shadows/`). Only the bake changed (`bake_runtime.gd`, "SHADOW CUT"). No shader,
+no lighting setting and no C++ changed.
+
+New nodes in the cells (for tools that walk them): each building gets SHADOWS_ONLY children `shadow_near` and
+`shadow_mid` (its `near` no longer casts); `Props` gets SHADOWS_ONLY batches `m<N>_sh_near`. The streamer's
+`near_m` code matches nodes named exactly `near` / `mid`, so it does not touch these: their windows are baked
+(0-52 m and 48-100 m). If `near_m` is ever changed from 100, `SHADOW_NEAR_M` in the bake should follow.
+
+What D does:
+- **Buildings**: the near model no longer casts. SHADOWS_ONLY copies do: the **near model itself up to 52 m** (porch
+  roofs, eaves and balconies need it close up), and **the building's own mid model from 48 m** to the near window's end
+  (100 m, the streamer's `near_m`) for buildings further away whose long shadows reach into the 50 m shadow range.
+  Both cast in the 48-52 m overlap, so a shadow never vanishes at the hand-over.
+- **Near props**: the visible 64 m batches no longer cast. SHADOWS_ONLY batches do. Each prop casts with **its own mid
+  model** where the kit has one (591 of 1,177 near models: e.g. cobra lamp 820 → 66 triangles, wood fence 56 → 12,
+  wheel stop 142 → 18; same outline), else its near model simplified to at most 1 cm of error. Props lying flat in the
+  ground (under 4 cm tall: manhole covers, inlets) cast nothing. The shadow batches are 32 m squares with their own
+  visibility range, so batches too far to matter drop out of the shadow pass entirely.
+- **Plants**: same smaller shadow batches, their own near models (not their mid: see below).
+
+Building triangles per model (all 2,862 placed buildings, 141 kinds): near 5,010,714, mid 1,165,921, far 87,340 in
+all, i.e. on average near ~1,750, mid ~410, far ~30 per building.
+
+## What was tried and not taken (pictures and numbers below)
+- **A: the mid model casting from 0 m**: −51 % (morning). **Visibly different**: close up, porch roofs and eaves no
+  longer shade the porch floor and the wall under them (the mid model has no porch roof or overhang).
+- **D30: hand-over to the mid model at 30 m**: −46 %. **Visibly different**: a wall 30-40 m away lost the soft shadow
+  of its eave (the game's shadow is still visible out to 50 m). So the hand-over is at 50 m.
+- **B (Yasin's question): mid model to 30 m, far model from 30 m, small props (under 1.2 m) casting only to 40 m**:
+  −65 %, the biggest cut, +14 to +48 shadow draws. It has A's problem close up (the mid model from 0 m), and beyond 30 m
+  the far model's shadows are blockier than the near's. The far model is very cheap (~30 triangles), but at 30-50 m,
+  where the game's shadow still shows, that difference can be seen. Small props cut at 40 m: their shadows fade 30-50 m
+  in the game anyway, so this part looks the same, and it is a switch (`--shadowsmall=40`).
+- **C: plants casting with their mid models**: −55 %. **Visibly different**: palm and tree crowns cast smaller,
+  more ragged shadows (`waterfront_close_morning.jpg`, right column). Dropped, as the brief allowed.
+- Switches: `--shadowbld=nearmid` (default) / `mid` / `midfar` / `near` (as before), `--shadowhandover=M`,
+  `--shadowsmall=M`, `--shadowplants=mid`, `--noshadowprops`. `--shadowbld=near --noshadowprops` bakes the shadows exactly as before.
+
+## The sun's shadow settings (owned by the look session, NOT changed)
+`tools/city/look/look.gd`: `directional_shadow_max_distance` 50 m, `SHADOW_PARALLEL_2_SPLITS`, split 1 at 0.25
+(12.5 m), blended splits, fade from 0.6 (30 → 50 m); the rig's plain sun uses 50 m with Godot's default 4 splits.
+Suggestion only: low sun (morning, evening) is the expensive case (up to 124 shadow draws and 590k triangles in a view
+here, 2-3x midday), because every caster is drawn once per split it touches. Blending the splits draws the casters near
+the split line twice. Turning `directional_shadow_blend_splits` off, or a smaller split 1, would cut draws but may show
+the split line. That is the look session's call to measure.
+
+## How it was measured
+Godot 4.7.2 in the cloud (lavapipe software GPU: triangles and draws, no GPU times), 2460 x 1080, fov 74, the game's
+sun shadow (50 m, 2 blended splits, fade 30-50 m; `rt_shots.gd --gameshadow`), sun pitch / yaw: morning −16 / −100,
+midday −68 / −35 (evening was not run, at Yasin's word "Judge on mid day and morning"). Five places, each from eye
+height looking 30 m ahead (`_close`) and from 14 m up looking 40 m ahead (`_mid`). `rt_shots.gd --shadowgroups` hides
+each kind of node in turn and reports its shadow draws / triangles. Note: the near trees render black in the cloud
+renderer (in both runs), which makes leaf shading hard to judge, but their shadows on the ground can be compared.
+Pictures (`shadows/VIEW_SUN.jpg`): as now | D | B | C at half size, and below them the area where D differs most
+from "as now", at 1.7x. Every such area I looked at was wind in the trees or a traffic signal changing; the porch
+and eave cases above were found this way and fixed in D.
+
+## Shadow triangles and draws per view
+
+### morning sun
+
+| view | as now: shadow draws / triangles | D (default) | D30 | A | B | C | buildings: now → D → D30 → A → B | near props: now → D → B | plants: now → D → C |
+|---|---|---|---|---|---|---|---|---|---|
+| apartments_close | 124 / 592,201 | 156 / 366,743 | 159 / 344,341 | 152 / 302,545 | 172 / 221,789 | 152 / 276,861 | 165,425 → 95,709 → 73,307 → 31,511 → 9,230 | 325,418 → 208,790 → 160,319 | 101,354 → 62,240 → 36,556 |
+| apartments_mid | 123 / 567,704 | 157 / 330,267 | 155 / 306,050 | 149 / 276,308 | 167 / 182,625 | 149 / 253,468 | 149,424 → 82,186 → 57,969 → 28,227 → 8,363 | 321,490 → 191,877 → 128,542 | 96,786 → 56,200 → 33,360 |
+| gritty_close | 121 / 348,259 | 129 / 173,227 | 131 / 163,584 | 126 / 132,732 | 136 / 97,366 | 126 / 131,858 | 91,153 → 60,862 → 51,219 → 20,367 → 7,526 | 243,292 → 106,277 → 85,952 | 12,778 → 5,052 → 4,178 |
+| gritty_mid | 120 / 293,815 | 126 / 145,987 | 128 / 139,008 | 123 / 111,316 | 132 / 77,740 | 123 / 110,452 | 84,665 → 53,526 → 46,547 → 18,855 → 6,822 | 195,680 → 87,137 → 67,394 | 12,778 → 4,632 → 3,768 |
+| waterfront_close | 60 / 361,698 | 65 / 183,727 | 65 / 165,631 | 65 / 158,533 | 66 / 96,539 | 65 / 144,757 | 69,565 → 35,305 → 17,209 → 10,111 → 1,498 | 221,329 → 120,926 → 72,509 | 70,800 → 27,492 → 13,716 |
+| waterfront_mid | 60 / 297,236 | 67 / 161,833 | 67 / 143,757 | 65 / 136,011 | 68 / 86,539 | 65 / 123,449 | 59,858 → 34,528 → 16,452 → 8,706 → 1,520 | 176,528 → 104,017 → 66,295 | 60,846 → 23,284 → 10,722 |
+| pilot_close | 50 / 288,388 | 66 / 147,333 | 64 / 140,293 | 64 / 140,293 | 64 / 129,419 | 64 / 100,077 | 23,290 → 9,236 → 2,196 → 2,196 → 216 | 160,342 → 43,389 → 36,547 | 104,408 → 94,360 → 54,144 |
+| pilot_mid | 49 / 213,110 | 65 / 131,230 | 63 / 124,190 | 63 / 124,190 | 65 / 117,408 | 63 / 84,702 | 23,290 → 9,236 → 2,196 → 2,196 → 216 | 95,236 → 37,162 → 34,412 | 94,236 → 84,484 → 44,996 |
+| centre_close | 90 / 357,101 | 105 / 233,278 | 105 / 214,072 | 104 / 207,996 | 111 / 131,645 | 104 / 203,836 | 78,827 → 35,221 → 16,015 → 9,939 → 1,394 | 247,934 → 180,341 → 113,935 | 29,992 → 17,368 → 13,208 |
+| centre_mid | 90 / 342,923 | 106 / 235,778 | 107 / 222,856 | 105 / 210,350 | 112 / 125,153 | 105 / 206,190 | 80,259 → 35,381 → 22,459 → 9,953 → 1,642 | 240,684 → 184,557 → 109,071 | 21,804 → 15,664 → 11,504 |
+| **all views** | **3,662,435** (0 %) | **2,109,403** (42 %) | **1,963,782** (46 %) | **1,800,274** (51 %) | **1,266,223** (65 %) | **1,635,650** (55 %) | | | |
+
+### midday sun
+
+| view | as now: shadow draws / triangles | D (default) | D30 | A | B | C | buildings: now → D → D30 → A → B | near props: now → D → B | plants: now → D → C |
+|---|---|---|---|---|---|---|---|---|---|
+| apartments_close | 58 / 390,065 | 74 / 176,091 | 75 / 167,133 | - | - | - | 49,127 → 34,465 → 25,507 → - → - | 289,354 → 109,418 → - | 51,580 → 32,204 → - |
+| apartments_mid | 61 / 395,548 | 77 / 169,477 | 77 / 160,354 | - | - | - | 59,042 → 36,745 → 27,622 → - → - | 287,058 → 103,668 → - | 49,444 → 29,060 → - |
+| gritty_close | 46 / 115,130 | 48 / 56,366 | 48 / 53,731 | - | - | - | 27,470 → 17,996 → 15,361 → - → - | 80,370 → 36,054 → - | 7,286 → 2,312 → - |
+| gritty_mid | 49 / 121,008 | 52 / 60,864 | 52 / 58,229 | - | - | - | 34,372 → 19,860 → 17,225 → - → - | 79,346 → 38,688 → - | 7,286 → 2,312 → - |
+| waterfront_close | 50 / 243,549 | 56 / 126,578 | 56 / 108,302 | - | - | - | 41,403 → 30,791 → 12,515 → - → - | 150,756 → 77,107 → - | 51,386 → 18,676 → - |
+| waterfront_mid | 48 / 207,189 | 57 / 116,091 | 57 / 100,995 | - | - | - | 41,576 → 27,268 → 12,172 → - → - | 130,599 → 73,427 → - | 35,010 → 15,392 → - |
+| pilot_close | 48 / 246,672 | 64 / 144,688 | 62 / 135,360 | - | - | - | 23,574 → 11,696 → 2,368 → - → - | 118,342 → 41,712 → - | 104,408 → 90,932 → - |
+| pilot_mid | 48 / 210,072 | 64 / 130,934 | 62 / 123,894 | - | - | - | 20,252 → 8,940 → 1,900 → - → - | 95,236 → 37,162 → - | 94,236 → 84,484 → - |
+| centre_close | 40 / 178,045 | 51 / 108,517 | 50 / 103,149 | - | - | - | 36,105 → 10,726 → 5,358 → - → - | 126,180 → 85,839 → - | 15,756 → 11,948 → - |
+| centre_mid | 42 / 182,897 | 54 / 113,455 | 53 / 102,719 | - | - | - | 42,581 → 17,288 → 6,552 → - → - | 124,556 → 84,215 → - | 15,756 → 11,948 → - |
+| **all views** | **2,290,175** (0 %) | **1,203,061** (47 %) | **1,113,866** (51 %) | - | - | - | | | |
+
+D = the default. Draws: Godot counts each caster once per shadow split it is drawn in.
