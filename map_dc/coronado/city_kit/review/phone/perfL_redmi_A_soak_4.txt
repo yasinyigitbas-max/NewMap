@@ -1,0 +1,3 @@
+# phone rig run 'perfL_redmi_A_soak_4'  2026-11-29T19:48Z  args: --autoplay
+# phone:  android  serial 192.168.1.103:5555 | battery temp 308 ->  (0.1 C) | exporter Godot_v4.7.2-coronado_ed_all3_win64_console.exe
+# commit 1aedf2abb | meminfo at 60 s: 

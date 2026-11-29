@@ -10,6 +10,36 @@ Galaxy S23: Snapdragon 8 Gen 2, Adreno 740, 60 Hz in the game), the rig's autopl
 to the car, drive, stop), one run each unless a soak. Result files: `map_dc/coronado/city_kit/review/phone/perfK_*`
 (build K, the start), `perfL_*`, `perfM4_*`, `perfN_*`.
 
+## Final verdict (build Q, 30 Nov 02:10; the old game = build M4 with the old defaults, the same APK switches off)
+
+Target (Yasin): the S23 at 90-120 fps uncapped, so that a median phone holds 30 locked. **Not reached.**
+
+| | Old game | Final (Q) | |
+|---|---|---|---|
+| S23, uncapped: GPU ms a frame walking | 18.6 | 14.2 | 1.3x |
+| S23, uncapped: GPU busy x clock at 60 fps | 87 % x 687 MHz | 82.5 % x 676 MHz | room for ~70-75 fps, not 90-120 |
+| S23, uncapped: walking p95 | 34.4 ms | 24.8 ms | |
+| Triangles a frame (S23 walking / driving) | 1243k / 1418k | 678k / 730k | -45 % / -49 % |
+| Redmi, uncapped: walking median / p95 | 24.6 / 44.3 ms | 17.9 / 34.0 ms | 1.4x |
+| Redmi, uncapped: driving median / p95 | 25.3 / 42.7 ms | 17.0 / 33.9 ms | 1.5x |
+| S23 at 30 fps (the default now): frames on the 33.3 ms slot (screen) | - (judder at a cap) | **98.3 %** | rock solid |
+| S23, 20 min soak at the default | throttling (status 1) in 5 min, 41 C in 8 min | **no throttling in 20 min**, 36 C, ~400 mA against ~1100 | heat ~2.5x less |
+| Redmi at 30 fps, screen 60 Hz (Yasin set it) | 59 % | 80 % | not solid: load (its GPU ~30 ms a frame at the clock it drops to) |
+| Redmi at 30 fps, screen 120 Hz | 58 % (judder) | ~21 fps (mode 0) | the engine must ask Android for 60 Hz |
+
+- **Per frame: 1.3x (S23 GPU) to 1.5x (Redmi driving). Heat on the S23 at 30 fps: ~2.5x, and that phone no longer
+  throttles.** The 2x per frame is not there.
+- **The S23's GPU is not triangle-bound any more:** from M4 (everything on) to Q the triangles fell another 30 % (975k ->
+  678k) and its GPU load did not move (81.5 -> 82.5 %). What is left is per-pixel shading and fixed passes: the look's
+  building shader (normal / ORM / grime / windows: 6.5 ms of 30 at 1.5x in the apartments), the cut-out leaves (2-4 ms
+  at 1.5x), the sky reflection read on every lit pixel (2-4 ms at 1.5x), the shadow pass, and the post chain at the
+  screen's size (MSAA resolve, tonemap + colour table, FXAA, the SGSR upscale). The next 1.5-2x is there, and it costs
+  look or art work: a building shader that turns cheap beyond ~25 m, trees with solid inner crowns and fewer leaf cards,
+  the sky reflection only where it shows (glass, cars, wet), and for median phones a lower render scale (0.5 + SGSR).
+- Occlusion culling (on now): 3-6 % fewer triangles and 5-11 % fewer draws than off, fewer frames over 40 ms.
+  Most of the triangle cut came from drawing less detail far away and from culling what the renderer could not
+  (the crowd's and the cars' island-wide batches).
+
 ## Bottom line (against the target: the S23 at 90-120 fps so that median phones hold 30)
 
 - **Per frame: ~1.4-1.5x, not 2x.** S23 GPU 18.6 -> 12.5 ms (room for ~75-80 fps, not 90-120); Redmi walking
@@ -61,11 +91,14 @@ within ~1 ms (heat drift small); differences under ~1 ms and battery current und
 | `--perf=N` (crowd meta "perf", `CityCrowd::PERF_*`) | 1 bands (feet/hands within 12 m, pose every 2nd tick beyond 6 m, 3rd beyond 12 m); 2 off-screen bodies cheap; 4 one pose per drawn frame when held at <= 35 fps; 8 people's shadows within 10 m; 16 full bodies to people in view first; 32 middle tier culled; 64 bodies stepped once per drawn frame when held; 128 calm bodies probe every 2nd/3rd step | 255 (all) |
 | `--midsplit=A,B` | the middle tier's simplified level from A m | 14,16 |
 | `--carcull=1` | cars out of the view not drawn | on |
-| `--shadowmap=N` | the sun's shadow map | 2048 (was 4096; distant shadows a little softer) |
+| `--shadowmap=N` | the sun's shadow map | 4096 as before (2048: Yasin's S23 picture showed stair-stepped shadows; its saving was noise) |
 | `--fxaa=0` | FXAA off (MSAA 2x stays) | FXAA stays on: no measured gain |
 | `--lodpx=N` | the meshes' LOD threshold | off: no clear gain |
 | `--fps=N`, Settings > Frame rate | 30 / 60 / Max (`CityGame` "fps") | 30 on a phone |
-| `project.godot` `window/frame_pacing/android/swappy_mode` | Swappy's swap interval fixed to the frame rate | 0 (see the Redmi) |
+| `project.godot` `window/frame_pacing/android/swappy_mode` | Swappy's pacing mode | 0: 30 rock solid on the S23. In mode 0 the game ran at 30 also with Settings > Frame rate at Max (measured): 60 / Max need another mode or an engine change |
+| `project.godot` occlusion culling | the bake's building occluders | on (`--occ=0` off for a run) |
+| bake `--fenceend=250 --fencetile=200` | far fences end at 250 m on 200 m tiles | the phones' bake |
+| bake `--groundlod --groundsub=100 --submid=100` | the ground in 100 m squares with its own LOD levels, mid props merged per 100 m | the phones' bake |
 
 Measured and not kept: physics at 30 for everything (`--physhz=30`, test only: changes the player; made driving worse
 on the Redmi), MSAA off (no gain on either GPU: tile-based), render scale 0.5 (S23 -25..35 % battery drain, Redmi walk
@@ -98,9 +131,25 @@ he is not a `lite` body.
 
 ## Soaks (20 min of autoplay back to back, no rest)
 
-(filled in below)
+S23 (soak.sh: the rig's autoplay again and again for 20 min; the sampler every 3-5 s):
+
+| | Old game (build L, uncapped, 8 min before the export cut it) | Build N, the new defaults (30 fps) |
+|---|---|---|
+| battery | 32.9 -> 41.1 C in 8 min | 28.1 -> 36.0 C in 20 min |
+| thermal status | 1 (throttling) from minute 5 | 0 throughout |
+| frames | walking median 16.7 -> 18.0 ms by run 4 | 33.4 ms every run |
+| battery current (USB on) | ~-850 to -1200 mA | ~-200 to -600 mA |
+
+The Redmi's soaks were cut (an export restarted adb under one; the game hung at the start of another): not measured.
 
 ## Open
+
+- **NPC behaviour** (Yasin, 30 Nov: walkers migrate round the player in long lines, overlapping): not a performance
+  matter; `Crowd::pick_goal` sends everyone 120-520 m along shortest paths. A cloud session works on it (branch of its
+  own, `reports/CROWD BEHAVIOUR.md`).
+- **Settings > Frame rate 60 / Max** do not uncap the game with Swappy mode 0 (measured: 30 fps at Max).
+- A hang on the Redmi (build M4, everything on): the game stopped after the rig's boot line (world start); stacks need
+  root. The crowd's population loop has a known endless loop (commit 2b3559ccb). Not reproduced.
 
 - **The Redmi at 30 fps.** Swappy mode 2 (Godot's default) does not hold a fixed interval (judder on both phones);
   mode 0 holds it on the S23 and slows the Redmi to ~21 fps. To test: mode 1; the Redmi's screen at 60 Hz for the game
