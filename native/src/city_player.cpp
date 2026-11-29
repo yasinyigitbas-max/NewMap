@@ -311,7 +311,7 @@ void CityPlayer::_physics_process(double p_delta) {
 	// in a car or on the bicycle (set_riding: no collision): he stays where he is. Gravity went on pulling him while his
 	// collision was off: he fell through the floor, and the camera that followed him went with him (Yasin, 21 Nov:
 	// "getting into cars either drops the camera off the floor or us off the floor ... especially during hijacks")
-	if (frozen && get_collision_mask() == 0) { set_velocity(Vector3()); return; }
+	if (frozen && get_collision_mask() == 0 && !car_riding) { set_velocity(Vector3()); return; }      // (car_riding: the new character in a car; his body still takes the phone and the aim)
 	const float dt = (float)p_delta;
 	sense(p_delta);
 	punch_t += p_delta; hit_t += p_delta; combat_t += p_delta; uncombat_t += p_delta; act_left = std::max(act_left - p_delta, 0.0);
@@ -1088,6 +1088,7 @@ void CityPlayer::set_car_riding(bool p_on) {
 	if (!trav) { set_riding(p_on); return; }
 	touch_reset();
 	frozen = p_on;
+	car_riding = p_on;
 	set_visible(!p_on);
 	if (CanvasLayer *cl = Object::cast_to<CanvasLayer>(tb_layer)) cl->set_visible(!p_on);
 	trav->set_visible(true);

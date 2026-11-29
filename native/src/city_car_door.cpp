@@ -166,7 +166,8 @@ Node *CityCar::trav_car() const {
 CharacterBody3D *CityCar::make_occupant(int p_side, int p_pick) {
 	ClassDBSingleton *db = ClassDBSingleton::get_singleton();
 	if (!db->class_exists("TravBody") || !db->class_exists("TravNpcCharacter") || !db->class_exists("TravCar") || !get_parent()) return nullptr;
-	static std::vector<String> ids;
+	static std::vector<String> *ids_p = new std::vector<String>();      // (never destroyed: see city_car.cpp's marks cache)
+	std::vector<String> &ids = *ids_p;
 	if (ids.empty()) {
 		ResourceLoader *rl = ResourceLoader::get_singleton();
 		for (int n = 1; n <= 60; n++) {

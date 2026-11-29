@@ -38,19 +38,25 @@ func tick(n := 1) -> void:
 		_camera()
 		if shots and flow != "":
 			strip_t += 1.0 / 60.0
-			if strip_t >= 0.45 and strip.size() < 10:
+			if strip_t >= 0.9 and strip.size() < 15:
 				strip_t = 0.0
 				await RenderingServer.frame_post_draw
 				strip.append(root.get_texture().get_image())
 
 
 func _camera() -> void:
+	if flow == "" and follow != null:
+		return
 	var at: Vector3 = follow.global_position if follow else player.global_position
 	var b: Node3D = player.call(&"get_traversal_body")
 	if b and not follow:
 		at = b.global_position
+	if shots:
+		for c: Camera3D in root.find_children("*", "Camera3D", true, false):
+			if c != cam:
+				c.current = false
 	cam.current = true
-	cam.look_at_from_position(at + Vector3(4.2, 2.6, 3.4), at + Vector3(0, 0.8, 0), Vector3.UP)
+	cam.look_at_from_position(at + Vector3(3.4, 2.0, 2.6), at + Vector3(0, 0.8, 0), Vector3.UP)
 
 
 func begin(name: String, watch: Node3D = null) -> void:
@@ -73,7 +79,7 @@ func end_flow() -> void:
 			pic.blit_rect(im, Rect2i(0, 0, w, h), Vector2i((k % 5) * w, (k / 5) * h))
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 		pic.save_png("%s/%s.png" % [OUT_DIR, flow])
-		print("CARLIFE picture %s/%s.png (%d frames, 0.45 s apart)" % [OUT_DIR, flow, strip.size()])
+		print("CARLIFE picture %s/%s.png (%d frames, 0.9 s apart)" % [OUT_DIR, flow, strip.size()])
 	flow = ""
 	follow = null
 
@@ -158,11 +164,11 @@ func _run() -> void:
 	# 1. in by the driver's door, the wheel his
 	begin("01_get_in", null)
 	ok(bool(car.call(&"enter", player)), "1 GET IN asked")
-	var door_most := 0.0
+	var door_most := {"v": 0.0}      # (a lambda keeps its own copy of a plain number)
 	var seated := await until(func() -> bool:
-		door_most = maxf(door_most, float(car.call(&"get_door")))
+		door_most["v"] = maxf(float(door_most["v"]), float(car.call(&"get_door")))
 		return bool(car.call(&"is_seated")), 25.0)
-	ok(seated and bool(car.call(&"get_player")), "1 seated, the wheel his (the door opened to %.2f)" % door_most)
+	ok(seated and bool(car.call(&"get_player")) and float(door_most["v"]) > 0.4, "1 seated, the wheel his (the door opened to %.2f)" % float(door_most["v"]))
 	await tick(30)
 	ok(float(car.call(&"get_door")) < 0.02, "1 the door shut")
 	ok(hips_off_seat(car, 0) < 0.10, "1 his hips %.3f m from the seat mark" % hips_off_seat(car, 0))
@@ -306,6 +312,75 @@ func _run() -> void:
 			key(KEY_0, true)
 			await tick(3)
 			key(KEY_0, false)
+
+	# 12. does he fit in every car? (29 Nov, Yasin: "his head poked out of the roof and feet were visible under"): seated in
+	# each car with cut doors, his final drawn pose against the car's own marks: the top of his head under the roof
+	# mark, his ankles and toes over the floor mark (the seat fit: TravSeatFit in trav_car.cpp)
+	var ids := ["stern_e", "volt_s", "stern_g", "volt_x", "sakura_t", "sakura", "van", "fiamma_r", "fiamma_gt", "taxi",
+			"bus_city", "bus_mini", "police_e", "police_x", "ambulance", "utility", "tow", "flatbed", "van_custom"]
+	var b: CharacterBody3D = player.call(&"get_traversal_body")
+	var sk: Skeleton3D = b.get_node("Character").get(&"skel")
+	var drawn := {}
+	sk.skeleton_updated.connect(func() -> void:
+		for n in ["Head", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "Hips", "LeftHand", "RightHand", "LeftHandMiddle1", "RightHandMiddle1"]:
+			drawn[n] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorig_" + n)).origin)
+	var pics: Array = []
+	for m in ids.size():
+		var fc := car_at(m, Vector3(-30.0, 0.0, 0.0), Color(0.75, 0.75, 0.72))
+		await tick(5)
+		if not fc.has_meta(&"car_marks"):
+			fc.queue_free()
+			continue
+		var mk: Dictionary = fc.get_meta(&"car_marks")
+		tcar().call(&"leave_car")
+		await tick(3)
+		tcar().call(&"sit_in", fc, 0)
+		await tick(45)
+		var roof := (fc.global_transform * Vector3(0, float(mk["roof"]), 0)).y
+		var floor_y := (fc.global_transform * Vector3(0, float(mk["floor"]), 0)).y
+		var head_top: float = (drawn["Head"] as Vector3).y + 0.23
+		var low := minf(minf((drawn["LeftFoot"] as Vector3).y, (drawn["RightFoot"] as Vector3).y), minf((drawn["LeftToeBase"] as Vector3).y, (drawn["RightToeBase"] as Vector3).y))
+		var fit: Object = tcar().get(&"seat_fit")
+		ok(head_top <= roof + 0.005 and low >= floor_y - 0.02, "12 %-10s the top of his head %.2f m under the roof mark, his lowest foot joint %.2f m over the floor mark (leaned back %.0f + %.0f deg, sunk %.2f m, legs up %.0f / %.0f deg)" % [ids[m], roof - head_top, low - floor_y, float(fit.get(&"lean_deg")) if fit else -1.0, float(fit.get(&"mid_deg")) if fit else -1.0, float(fit.get(&"sink")) if fit else -1.0, float((fit.get(&"leg_deg") as Array)[0]) if fit else -1.0, float((fit.get(&"leg_deg") as Array)[1]) if fit else -1.0])
+		var wc: Array = mk["wheel"]
+		var wpos: Vector3 = fc.global_transform * Vector3(float(wc[0]), float(wc[1]), float(wc[2]))
+		var reach := 0.0
+		for sd in ["Left", "Right"]:
+			var pw: Vector3 = drawn[sd + "Hand"]
+			var pk: Vector3 = drawn[sd + "HandMiddle1"]
+			var pm: Vector3 = pw + (pk - pw) * 0.75
+			reach = maxf(reach, absf(pm.distance_to(wpos) - float(mk["wheel_r"])))
+		print("CARLIFE INFO 12 %-10s his palms %.2f m off the wheel's rim at worst (the wheel %s)" % [ids[m], reach, str(mk["wheel_how"])])
+		if shots:
+			fc.call(&"set_door", 1.0)
+			await tick(10)
+			var seat: Vector3 = drawn["Hips"]
+			var side := fc.global_transform.basis.x
+			follow = fc
+			for k in 3:      # (the player's own camera takes the view back every frame: switched off for the shot)
+				for c: Camera3D in root.find_children("*", "Camera3D", true, false):
+					if c != cam:
+						c.current = false
+				cam.current = true
+				cam.fov = 50.0
+				cam.look_at_from_position(seat + side * 1.9 + Vector3(0, 0.40, 0) - fc.global_transform.basis.z * 0.9, seat + Vector3(0, 0.35, 0.0) + fc.global_transform.basis.z * 0.1, Vector3.UP)
+				await process_frame
+			await RenderingServer.frame_post_draw
+			var im: Image = root.get_texture().get_image()
+			im.convert(Image.FORMAT_RGB8)
+			im.resize(480, 270)
+			pics.append(im)
+			follow = null
+		tcar().call(&"leave_car")
+		fc.queue_free()
+		await tick(3)
+	if shots and not pics.is_empty():
+		var grid := Image.create(480 * 4, 270 * (1 + (pics.size() - 1) / 4), false, Image.FORMAT_RGB8)
+		for k in pics.size():
+			grid.blit_rect(pics[k], Rect2i(0, 0, 480, 270), Vector2i((k % 4) * 480, (k / 4) * 270))
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+		grid.save_png("%s/12_seated_in_every_car.png" % OUT_DIR)
+		print("CARLIFE picture %s/12_seated_in_every_car.png" % OUT_DIR)
 
 	print("CARLIFE RESULT ", "PASS" if fails == 0 else "FAIL (%d)" % fails)
 	quit(0 if fails == 0 else 1)

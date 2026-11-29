@@ -23,12 +23,50 @@
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/classes/node3d.hpp>
+#include <godot_cpp/classes/skeleton_modifier3d.hpp>
+#include <godot_cpp/classes/skeleton3d.hpp>
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_float32_array.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 
+#include <vector>
+
 namespace godot {
+
+// Fitting the seated pose to the car he sits in (29 Nov, Yasin: "sitting in car pose may need to change because he
+// didnt fit in the car, his head poked out of the roof and feet were visible under"). The seated takes were made in the
+// lab's tall van (hips 0.84 m over the ground, the floor 0.28 m); in a saloon the hips are 0.43 to 0.58 m over the
+// ground and the floor 0.26 to 0.35 m: the legs went through the floor, the head through the roof. While he sits, this
+// modifier (before the hands are placed): (1) leans his upper body back at the lower back until the top of his head
+// is under the roof, at most the study's "lower back ... 31 back", then at the mid-back, at most its 22 back; then each
+// hand held on the wheel is brought back to it by an exact two-bone solve of that arm (the elbow on its own side) (this runs after the hands are
+// placed: they bend the trunk forward to reach, which would lift the head again); (2) swings each leg up at the hip, its knee bend kept,
+// until the ankle is over the floor; the foot keeps its own turn in the world (flat on the floor).
+class TravSeatFit : public SkeletonModifier3D {
+	GDCLASS(TravSeatFit, SkeletonModifier3D)
+public:
+	static constexpr double LEAN_MOST_DEG = 31.0;   // the study's lower-back limit, back
+	static constexpr double MID_MOST_DEG = 22.0;    // ... and the mid-back's, back (the study: "Mid-back | 26 forward, 22 back")
+	static constexpr double HEAD_OVER = 0.23;       // the top of his head over its joint (TravCharacter HEAD_OVER_JOINT)
+	static constexpr double SINK_MOST = 0.06;       // over the roof: his hips sink into the cushion this far at most, before he leans (m; mine)
+	static constexpr double ROOF_GAP = 0.04;        // kept under the roof (m; mine)
+	static constexpr double ANKLE_OVER = 0.10;      // the ankle joint over the floor (m; mine, his shoe)
+	double weight = 0.0;
+	double roof_y = 1e9, floor_y = -1e9;
+	Vector3 lateral = Vector3(1, 0, 0);     // the car's left, world
+	Vector3 ahead = Vector3(0, 0, 1);       // the car's front, world
+	Vector3 hand_at[2];                     // where the palms are held (on the wheel's rim), world; weight 0 = not held
+	double hand_w[2] = { 0.0, 0.0 };
+	double lean_deg = 0.0, mid_deg = 0.0, short_by = 0.0, sink = 0.0, leg_deg[2] = { 0.0, 0.0 };       // what was done this tick (tests)
+	void _process_modification_with_delta(double p_delta) override;
+protected:
+	static void _bind_methods() {}
+	bool _get(const StringName &p_name, Variant &r_ret) const;
+	bool _set(const StringName &p_name, const Variant &p_value);
+	int _b[12] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };      // spine, head, upleg L/R, leg L/R, foot L/R, spine1, hips, arm L/R
+	int _hand_b[2] = { -1, -1 }, _fore_b[2] = { -1, -1 }, _knuck_b[2] = { -1, -1 };
+};
 
 class TravCar : public Node {
 	GDCLASS(TravCar, Node)
@@ -81,6 +119,7 @@ protected:
 	Dictionary _marks;
 	Dictionary _plan;
 	double _walked = 0.0;
+	std::vector<Vector3> _route;    // corners to walk round the car by, before its door
 	String _how;                    // how he gets in / out: "", hotwire, break; calm, hurry, dive
 	String _after;                  // what follows the current phase
 	Object *_victim = nullptr;      // the victim's TravCar (hijacks)
@@ -96,6 +135,10 @@ protected:
 	String _seat_act = "cl_seat";
 
 	Ref<AnimationLibrary> _lib;
+	// the things pointed at are checked by their object ids at every entry point (a car or a person can be freed while
+	// this one lives: the game puts its hijack people away, a scene is torn down)
+	uint64_t _car_id = 0, _victim_id = 0, _passenger_id = 0, _against_id = 0;
+	void _alive();
 	// where each palm ended up from its wrist in the last drawn pose (car frame), read on skeleton_updated: the next
 	// wrist is placed so that the palm lands on the rim
 	Vector3 _palm_off[2];
@@ -103,6 +146,9 @@ protected:
 	int _bone_hand[2] = { -1, -1 }, _bone_knuckle[2] = { -1, -1 };
 	class Skeleton3D *_skel = nullptr;
 	void _drawn();
+	class TravSeatFit *_fit = nullptr;
+	double _fit_w = 0.0;
+	void _seat_fit(double dt, bool on);
 	void _hook_skeleton();
 
 	static void _bind_methods();

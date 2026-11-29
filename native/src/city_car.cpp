@@ -212,13 +212,15 @@ void CityCar::fit() {
 	fit_doors(body_mesh, base);
 	{   // the car's marks for the traversal character (seat, wheel, doors, handle, window: vehicles/car_marks.json, by model id;
 		// tools/vehicles_doors/car_marks.gd derives them from the model's mesh). Read once.
-		static Dictionary all_marks; static bool read = false;
-		if (!read) {
-			read = true;
-			const String txt = FileAccess::get_file_as_string("res://vehicles/car_marks.json");
-			const Variant v = JSON::parse_string(txt);
-			if (v.get_type() == Variant::DICTIONARY) all_marks = v;
+		// (a heap object never destroyed: a static Dictionary would be destroyed after the engine has shut down, and the
+		// game aborted on quitting)
+		static Dictionary *marks_cache = nullptr;
+		if (!marks_cache) {
+			marks_cache = new Dictionary();
+			const Variant v = JSON::parse_string(FileAccess::get_file_as_string("res://vehicles/car_marks.json"));
+			if (v.get_type() == Variant::DICTIONARY) *marks_cache = v;
 		}
+		const Dictionary &all_marks = *marks_cache;
 		const String id = cm::MODELS[std::min(std::max(model, 0), cm::N_MODELS - 1)].id;
 		const Dictionary mk = all_marks.get(id, Dictionary());
 		if (mk.has("seat_hips")) set_meta("car_marks", mk); else if (has_meta("car_marks")) remove_meta("car_marks");

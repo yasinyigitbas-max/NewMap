@@ -39,6 +39,7 @@ void trav_register_classes() {
 	GDREGISTER_CLASS(TravTraverse);
 	GDREGISTER_CLASS(TravInteract);
 	GDREGISTER_CLASS(TravHold);
+	GDREGISTER_CLASS(TravSeatFit);
 	GDREGISTER_CLASS(TravCar);
 }
 

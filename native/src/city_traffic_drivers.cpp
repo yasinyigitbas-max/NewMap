@@ -24,16 +24,17 @@ namespace godot {
 
 namespace {
 const Dictionary &marks_all() {
-	static Dictionary all; static bool read = false;
-	if (!read) {
-		read = true;
+	static Dictionary *all = nullptr;      // (never destroyed: a static Godot value outlives the engine and aborts the quit)
+	if (!all) {
+		all = new Dictionary();
 		const Variant v = JSON::parse_string(FileAccess::get_file_as_string("res://vehicles/car_marks.json"));
-		if (v.get_type() == Variant::DICTIONARY) all = v;
+		if (v.get_type() == Variant::DICTIONARY) *all = v;
 	}
-	return all;
+	return *all;
 }
 const std::vector<String> &npc_ids() {
-	static std::vector<String> ids;
+	static std::vector<String> *ids_p = new std::vector<String>();
+	std::vector<String> &ids = *ids_p;
 	if (ids.empty()) {
 		ResourceLoader *rl = ResourceLoader::get_singleton();
 		for (int n = 1; n <= 60; n++) {

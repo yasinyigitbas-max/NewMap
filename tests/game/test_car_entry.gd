@@ -72,8 +72,11 @@ func _physics_process(_d: float) -> bool:
 				var sk: Skeleton3D = body.get_node("Character").get(&"skel")
 				var hips: Vector3 = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorig_Hips")).origin
 				var head: Vector3 = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorig_Head")).origin
-				var dh: Vector3 = car.call(&"get_driver_hips")
-				_check(body.visible and hips.distance_to(dh) < 0.15, "seated, the traversal character is drawn where the driver figure sits (hips %.2f m apart; his head %.2f m over his hips)" % [hips.distance_to(dh), head.y - hips.y])
+				# (29 Nov, the car-life job: the new character gets in on his own body, TravCar; the old driver figure is not
+				# used for him any more) his hips on the car's seat mark (vehicles/car_marks.json)
+				var a: Array = (car.get_meta(&"car_marks") as Dictionary)["seat_hips"]
+				var seat: Vector3 = car.global_transform * Vector3(float(a[0]), float(a[1]), float(a[2]))
+				_check(body.visible and hips.distance_to(seat) < 0.15, "seated, the traversal character's hips on the car's seat mark (%.2f m off; his head %.2f m over his hips)" % [hips.distance_to(seat), head.y - hips.y])
 			_check(bool(car.call(&"leave")), "stopped, he gets out"); step = 3; t0 = t
 		3:
 			if int(car.call(&"get_entry_state")) != 0:

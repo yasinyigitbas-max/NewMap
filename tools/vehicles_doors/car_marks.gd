@@ -19,6 +19,8 @@ extends SceneTree
 ##   found the wheel is put 0.50 m ahead and 0.28 m over the hips and the mark says "estimated".
 ## - passenger: the driver's marks mirrored (x -> -x).
 ## - stand: where a person stands to reach the handle: 0.45 m out from the door's outer face, at the handle's z.
+## - half_len, half_w: the body mesh's extent from the origin (for walking round it).
+## - roof: the underside of the roof lining over the driver's seat (a ray up from 0.40 m over the cushion).
 
 const OUT := "res://vehicles/car_marks.json"
 const IDS := ["stern_e", "volt_s", "stern_g", "volt_x", "sakura_t", "sakura", "van", "fiamma_r", "fiamma_gt", "taxi",
@@ -175,10 +177,18 @@ func _marks(ss: PhysicsDirectSpaceState3D, id: String, idx: int, m: Mesh, sb: St
 				wheel = c
 				wr = half
 				how = "found (%d hits)" % grp.size()
+	# the roof over his head: the lining's underside, a ray straight up from 0.40 m over the cushion at the seat (29 Nov:
+	# the cabin box's top, used before, was the door tool's nominal box, under the real lining by up to 0.2 m)
+	var roof_y := hi.y
+	var rh := _ray(ss, o, Vector3(seat_x, cush + 0.40, hips.z), Vector3(seat_x, cush + 2.5, hips.z))
+	if not rh.is_empty():
+		roof_y = rh["position"].y - o.y
 	var handle := Vector3(hinge.x + 0.02, hinge.y, hinge.z - 0.80 * dlen)
 	var window := Vector3(hinge.x, hinge.y + 0.25 * dh, hinge.z - 0.50 * dlen)
 	var stand := Vector3(hinge.x + 0.45, ground, handle.z)
+	var box := m.get_aabb()
 	return {"model": idx, "ground": snappedf(ground, 0.001),
+			"half_len": snappedf(maxf(-box.position.z, box.end.z), 0.001), "half_w": snappedf(maxf(-box.position.x, box.end.x), 0.001),
 			"door_l": {"hinge": _v(hinge), "len": snappedf(dlen, 0.001), "height": snappedf(dh, 0.001), "max_deg": (doors["l"] as Dictionary)["max_angle_deg"]},
 			"door_r": {"hinge": _v((doors["r"] as Dictionary)["hinge"]), "len": snappedf(dlen, 0.001), "height": snappedf(dh, 0.001), "max_deg": (doors["r"] as Dictionary)["max_angle_deg"]},
 			"seat_hips": _v(hips), "seat_top": snappedf(cush, 0.001), "seat_back_z": snappedf(back_z, 0.001), "floor": snappedf(well, 0.001), "seat_found": back_i > 0, "seat_hips_p": _v(Vector3(-hips.x, hips.y, hips.z)),
@@ -187,4 +197,4 @@ func _marks(ss: PhysicsDirectSpaceState3D, id: String, idx: int, m: Mesh, sb: St
 			"handle": _v(handle), "window": _v(window), "stand": _v(stand),
 			"handle_p": _v(Vector3(-handle.x, handle.y, handle.z)), "window_p": _v(Vector3(-window.x, window.y, window.z)),
 			"stand_p": _v(Vector3(-stand.x, stand.y, stand.z)),
-			"roof": snappedf(hi.y, 0.001)}
+			"roof": snappedf(roof_y, 0.001), "roof_how": "found" if not rh.is_empty() else "cabin box"}

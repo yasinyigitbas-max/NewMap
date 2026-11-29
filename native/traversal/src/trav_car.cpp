@@ -2,6 +2,7 @@
 #include "trav_car.h"
 
 #include <godot_cpp/classes/engine.hpp>
+#include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/resource.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/skeleton3d.hpp>
@@ -10,6 +11,7 @@
 #include <godot_cpp/variant/utility_functions.hpp>
 
 #include <algorithm>
+#include <vector>
 #include <cmath>
 
 using namespace godot;
@@ -51,6 +53,168 @@ const ActClip ACT_CLIPS[] = {
 };
 }
 
+// ---------------------------------------------------------------------------------------------------- the seat fit
+
+bool TravSeatFit::_get(const StringName &p_name, Variant &r_ret) const {
+	const String n = p_name;
+	if (n == "weight") { r_ret = weight; return true; }
+	if (n == "lean_deg") { r_ret = lean_deg; return true; }
+	if (n == "mid_deg") { r_ret = mid_deg; return true; }
+	if (n == "short_by") { r_ret = short_by; return true; }
+	if (n == "sink") { r_ret = sink; return true; }
+	if (n == "leg_deg") { Array a; a.push_back(leg_deg[0]); a.push_back(leg_deg[1]); r_ret = a; return true; }
+	return false;
+}
+
+bool TravSeatFit::_set(const StringName &p_name, const Variant &p_value) {
+	const String n = p_name;
+	if (n == "weight") { weight = p_value; return true; }
+	if (n == "roof_y") { roof_y = p_value; return true; }
+	if (n == "floor_y") { floor_y = p_value; return true; }
+	if (n == "lateral") { lateral = p_value; return true; }
+	if (n == "ahead") { ahead = p_value; return true; }
+	return false;
+}
+
+void TravSeatFit::_process_modification_with_delta(double p_delta) {
+	Skeleton3D *sk = get_skeleton();
+	lean_deg = 0.0; mid_deg = 0.0; short_by = 0.0; sink = 0.0; leg_deg[0] = leg_deg[1] = 0.0;
+	if (!sk || weight <= 0.0) return;
+	if (_b[0] < 0) {
+		const char *n[12] = { "mixamorig_Spine", "mixamorig_Head", "mixamorig_LeftUpLeg", "mixamorig_RightUpLeg", "mixamorig_LeftLeg", "mixamorig_RightLeg", "mixamorig_LeftFoot", "mixamorig_RightFoot", "mixamorig_Spine1", "mixamorig_Hips", "mixamorig_LeftArm", "mixamorig_RightArm" };
+		for (int i = 0; i < 12; i++) _b[i] = sk->find_bone(n[i]);
+		_hand_b[0] = sk->find_bone("mixamorig_LeftHand"); _hand_b[1] = sk->find_bone("mixamorig_RightHand");
+		_fore_b[0] = sk->find_bone("mixamorig_LeftForeArm"); _fore_b[1] = sk->find_bone("mixamorig_RightForeArm");
+		_knuck_b[0] = sk->find_bone("mixamorig_LeftHandMiddle1"); _knuck_b[1] = sk->find_bone("mixamorig_RightHandMiddle1");
+		if (_b[0] < 0 || _b[1] < 0) return;
+	}
+	const Transform3D xf = sk->get_global_transform();
+	const Transform3D inv = xf.affine_inverse();
+	// the car's left in the skeleton's frame: the axis both turns are about
+	const Vector3 ax = inv.basis.xform(lateral).normalized();
+	const Vector3 up_s = inv.basis.xform(Vector3(0, 1, 0)).normalized();
+	// (0) over the roof: first his hips sink into the cushion (at most SINK_MOST), then he leans (less lean is needed)
+	if (_b[9] >= 0) {
+		const double over = (double)xf.xform(sk->get_bone_global_pose(_b[1]).origin).y + HEAD_OVER - (roof_y - ROOF_GAP);
+		if (over > 0.0) {
+			sink = std::min(over, SINK_MOST) * weight;
+			Transform3D g = sk->get_bone_global_pose(_b[9]);
+			g.origin -= up_s * (real_t)(sink / std::max((double)xf.basis.get_scale().y, 1e-4));
+			sk->set_bone_global_pose(_b[9], g);
+		}
+	}
+	// (1) the upper body back at the lower back, until the top of the head is under the roof
+	{
+		const Transform3D sp = sk->get_bone_global_pose(_b[0]);
+		const Vector3 head = sk->get_bone_global_pose(_b[1]).origin;
+		const double limit = roof_y - ROOF_GAP;
+		auto top_at = [&](double a) {
+			const Vector3 h = sp.origin + (head - sp.origin).rotated(ax, (real_t)a);
+			return (double)xf.xform(h).y + HEAD_OVER;
+		};
+		// which way is "back": the turn that takes the head toward the car's rear (bending forward lowers it too: not that)
+		const double probe = Math::deg_to_rad(5.0);
+		const Vector3 ah = inv.basis.xform(ahead);
+		auto fwd_at = [&](double a) { return (double)(sp.origin + (head - sp.origin).rotated(ax, (real_t)a)).dot(ah); };
+		const double sgn = fwd_at(probe) < fwd_at(-probe) ? 1.0 : -1.0;
+		double want = 0.0;
+		if (top_at(0.0) > limit) {
+			double lo = 0.0, hi = Math::deg_to_rad(LEAN_MOST_DEG);
+			for (int k = 0; k < 16; k++) { const double m = 0.5 * (lo + hi); if (top_at(sgn * m) > limit) lo = m; else hi = m; }
+			want = hi;
+		}
+		const double a = sgn * want * weight;
+		if (std::fabs(a) > 1e-5) {
+			Transform3D g = sp;
+			g.basis = Basis(ax, (real_t)a) * g.basis;
+			sk->set_bone_global_pose(_b[0], g);
+		}
+		lean_deg = Math::rad_to_deg(want * weight);
+		// not enough: the mid-back too, about its own joint
+		if (_b[8] >= 0 && want >= Math::deg_to_rad(LEAN_MOST_DEG) - 1e-3) {
+			const Transform3D sp1 = sk->get_bone_global_pose(_b[8]);
+			const Vector3 head2 = sk->get_bone_global_pose(_b[1]).origin;
+			auto top2 = [&](double b) { return (double)xf.xform(sp1.origin + (head2 - sp1.origin).rotated(ax, (real_t)b)).y + HEAD_OVER; };
+			if (top2(0.0) > limit) {
+				double lo = 0.0, hi = Math::deg_to_rad(MID_MOST_DEG);
+				for (int k = 0; k < 16; k++) { const double m = 0.5 * (lo + hi); if (top2(sgn * m) > limit) lo = m; else hi = m; }
+				const double b = sgn * hi * weight;
+				Transform3D g = sp1;
+				g.basis = Basis(ax, (real_t)b) * g.basis;
+				sk->set_bone_global_pose(_b[8], g);
+				mid_deg = Math::rad_to_deg(hi * weight);
+				short_by = std::max(top2(sgn * hi) - limit, 0.0);       // (still over the roof by this much: the car is too low for him)
+			}
+		}
+	}
+	// (1a) the hands back on the wheel: each arm solved exactly (shoulder, elbow, wrist; law of cosines), the elbow kept
+	// in the plane and on the side it bent to; then the forearm turned onto the hold
+	for (int h = 0; h < 2; h++) for (int it = 0; it < 3; it++) {      // (three rounds: the palm's offset from the wrist changes as the forearm turns)
+		if (hand_w[h] <= 0.0 || _b[10 + h] < 0 || _hand_b[h] < 0 || _fore_b[h] < 0 || _knuck_b[h] < 0) continue;
+		const Vector3 S = sk->get_bone_global_pose(_b[10 + h]).origin;
+		const Vector3 E = sk->get_bone_global_pose(_fore_b[h]).origin;
+		const Vector3 W = sk->get_bone_global_pose(_hand_b[h]).origin;
+		const Vector3 K = sk->get_bone_global_pose(_knuck_b[h]).origin;
+		const Vector3 T0 = inv.xform(hand_at[h]) - (K - W) * 0.75f;      // (the wrist where the palm lands on the rim)
+		const Vector3 T = W.lerp(T0, (real_t)(hand_w[h] * weight));
+		const double a = (E - S).length(), b = (W - E).length();
+		Vector3 st = T - S;
+		double d = st.length();
+		if (a < 1e-4 || b < 1e-4 || d < 1e-4) continue;
+		d = std::min(std::max(d, std::fabs(a - b) + 1e-3), a + b - 1e-3);
+		const Vector3 dir = st.normalized();
+		Vector3 n = (E - S).cross(W - S);
+		if (n.length() < 1e-5) n = dir.cross(Vector3(0, 1, 0));
+		n.normalize();
+		const double cosA = std::min(std::max((a * a + d * d - b * b) / (2.0 * a * d), -1.0), 1.0);
+		const double A = std::acos(cosA);
+		Vector3 e1 = S + dir.rotated(n, (real_t)A) * (real_t)a;
+		Vector3 e2 = S + dir.rotated(n, (real_t)-A) * (real_t)a;
+		// the elbow on the side it was: the one nearer its old place
+		const Vector3 Ew = (e1.distance_to(E) < e2.distance_to(E)) ? e1 : e2;
+		Transform3D ga = sk->get_bone_global_pose(_b[10 + h]);
+		ga.basis = Basis(Quaternion((E - S).normalized(), (Ew - S).normalized())) * ga.basis;
+		sk->set_bone_global_pose(_b[10 + h], ga);
+		const Vector3 E2 = sk->get_bone_global_pose(_fore_b[h]).origin;
+		const Vector3 W2 = sk->get_bone_global_pose(_hand_b[h]).origin;
+		if ((W2 - E2).length() > 1e-4 && (T - E2).length() > 1e-4) {
+			Transform3D gf = sk->get_bone_global_pose(_fore_b[h]);
+			gf.basis = Basis(Quaternion((W2 - E2).normalized(), (T - E2).normalized())) * gf.basis;
+			sk->set_bone_global_pose(_fore_b[h], gf);
+		}
+	}
+	// (2) each leg up at the hip, its knee kept, until the ankle is over the floor; the foot keeps its turn in the world
+	for (int s = 0; s < 2; s++) {
+		const int up = _b[2 + s], knee = _b[4 + s], foot = _b[6 + s];
+		if (up < 0 || knee < 0 || foot < 0) continue;
+		const Transform3D hip = sk->get_bone_global_pose(up);
+		const Transform3D ft = sk->get_bone_global_pose(foot);
+		const double want_y = floor_y + ANKLE_OVER;
+		auto ankle_at = [&](double a) {
+			return (double)xf.xform(hip.origin + (ft.origin - hip.origin).rotated(ax, (real_t)a)).y;
+		};
+		if (ankle_at(0.0) >= want_y) continue;
+		// which way is "up": the turn that takes the foot forward, toward the pedals (knees up), never back under the seat
+		const double probe = Math::deg_to_rad(5.0);
+		const Vector3 ah2 = inv.basis.xform(ahead);
+		auto foot_fwd = [&](double a) { return (double)(hip.origin + (ft.origin - hip.origin).rotated(ax, (real_t)a)).dot(ah2); };
+		const double sgn = foot_fwd(probe) > foot_fwd(-probe) ? 1.0 : -1.0;
+		double lo = 0.0, hi = Math::deg_to_rad(80.0);
+		if (ankle_at(sgn * hi) < want_y) lo = hi;      // (cannot reach: as far as it goes)
+		else for (int k = 0; k < 16; k++) { const double m = 0.5 * (lo + hi); if (ankle_at(sgn * m) < want_y) lo = m; else hi = m; }
+		const double a = sgn * (lo < hi ? hi : lo) * weight;
+		Transform3D g = hip;
+		g.basis = Basis(ax, (real_t)a) * g.basis;
+		sk->set_bone_global_pose(up, g);
+		// the foot: where the turned leg puts it, its own turn kept (flat on the floor, not tipped with the leg)
+		Transform3D f2 = sk->get_bone_global_pose(foot);
+		f2.basis = ft.basis;
+		sk->set_bone_global_pose(foot, f2);
+		leg_deg[s] = Math::rad_to_deg(std::fabs(a));
+	}
+	(void)up_s;
+}
+
 TravCar::TravCar() {}
 
 void TravCar::_bind_methods() {
@@ -80,6 +244,7 @@ bool TravCar::_get(const StringName &p_name, Variant &r_ret) const {
 	if (n == "hands_w") { r_ret = _hands_w; return true; }
 	if (n == "look_w") { r_ret = _look_w; return true; }
 	if (n == "seat_act") { r_ret = _seat_act; return true; }
+	if (n == "seat_fit") { r_ret = _fit; return true; }
 	if (n == "hijack_kind") { r_ret = _hijack; return true; }
 	return false;
 }
@@ -107,14 +272,35 @@ void TravCar::_hook_skeleton() {
 	if (_skel || !character) return;
 	_skel = Object::cast_to<Skeleton3D>((Object *)character->get("skel"));
 	if (!_skel) return;
+	// the seat fit: a modifier of the skeleton, just after the hands are placed (they bend the trunk forward to reach the
+	// wheel; the fit leans it back and swings the arms back onto the wheel itself)
+	_fit = memnew(TravSeatFit);
+	_fit->set_name("SeatFit");
+	_skel->add_child(_fit);
+	if (Node *hp = Object::cast_to<Node>((Object *)character->get("hands"))) if (hp->get_parent() == _skel) _skel->move_child(_fit, hp->get_index() + 1);
 	const char *h[2] = { "mixamorig_LeftHand", "mixamorig_RightHand" };
 	const char *k[2] = { "mixamorig_LeftHandMiddle1", "mixamorig_RightHandMiddle1" };
 	for (int i = 0; i < 2; i++) { _bone_hand[i] = _skel->find_bone(h[i]); _bone_knuckle[i] = _skel->find_bone(k[i]); }
 	_skel->connect("skeleton_updated", Callable(this, "_drawn"));
 }
 
+// the seat fit's weight and its numbers, every tick: on while he sits (in the seat, or the seated takes), eased
+void TravCar::_seat_fit(double dt, bool on) {
+	if (!_fit) return;
+	_fit_w = std::min(std::max(_fit_w + (on ? dt : -dt) / 0.3, 0.0), 1.0);
+	_fit->weight = _fit_w;
+	if (car && _marks.has("roof")) {
+		const Transform3D cx = _car_xf();
+		_fit->roof_y = (double)cx.xform(Vector3(0, (real_t)(double)_marks["roof"], 0)).y;
+		_fit->floor_y = (double)cx.xform(Vector3(0, (real_t)(double)_marks.get("floor", _marks.get("ground", 0.0)), 0)).y;
+		_fit->lateral = cx.basis.get_column(0).normalized();
+		_fit->ahead = cx.basis.get_column(2).normalized();
+	}
+}
+
 // the finished pose (after the modifiers): the palm point, as TravHold has it, from the wrist
 void TravCar::_drawn() {
+	_alive();
 	if (!_skel || !car || _hands_w <= 0.0) { _palm_seen[0] = _palm_seen[1] = false; return; }
 	const Transform3D sx = _skel->get_global_transform();
 	const Basis to_car = _car_xf().basis.inverse();
@@ -256,6 +442,7 @@ Dictionary TravCar::_out(const Vector3 &pos, double yaw, const String &act, doub
 // both hands on the rim, the rim turned by the steering (marks wheel_l / wheel_r_hand: ten to two)
 Array TravCar::_wheel_hands() const {
 	Array hands;
+	if (_fit) { _fit->hand_w[0] = 0.0; _fit->hand_w[1] = 0.0; }
 	if (side != 0 || _hands_w <= 0.0) return hands;
 	const Transform3D cx = _car_xf();
 	const Vector3 w = _mark_side("wheel", 0);
@@ -274,6 +461,7 @@ Array TravCar::_wheel_hands() const {
 		one.append((int64_t)h);
 		one.append(wrist);
 		one.append(_hands_w);
+		if (_fit) { _fit->hand_at[h] = p; _fit->hand_w[h] = _hands_w; }
 		hands.append(one);
 	}
 	return hands;
@@ -295,7 +483,7 @@ bool TravCar::enter(Node3D *p_car, int p_side, const String &p_how) {
 }
 
 bool TravCar::_plan_entry(Node3D *p_car, int p_side, const String &p_how) {
-	car = p_car; side = p_side; _how = p_how;
+	car = p_car; side = p_side; _how = p_how; _car_id = p_car ? p_car->get_instance_id() : 0;
 	_marks = car->get_meta("car_marks");
 	engine_on = !p_how.contains("hotwire");
 	_plan = Dictionary();
@@ -331,13 +519,28 @@ bool TravCar::_plan_entry(Node3D *p_car, int p_side, const String &p_how) {
 		phase = "walk";
 		_after = "align";
 	}
+	// on the car's other side: round its nearer end first (two corners 0.6 m off the body; mine)
+	_route.clear();
+	if (_marks.has("half_len") && body) {
+		const Transform3D cx = _car_xf();
+		const Vector3 l = cx.affine_inverse().xform(body->get_global_position());
+		const double sgn = side == 0 ? 1.0 : -1.0;
+		const double hw = (double)_marks["half_w"], hl = (double)_marks["half_len"];
+		if ((double)l.x * sgn < hw * 0.5) {
+			const double zf = l.z > 0.0 ? hl + 0.7 : -(hl + 0.7);
+			Vector3 a = cx.xform(Vector3((real_t)(-sgn * (hw + 0.6)), 0, (real_t)zf)), b = cx.xform(Vector3((real_t)(sgn * (hw + 0.6)), 0, (real_t)zf));
+			a.y = start.y; b.y = start.y;
+			if ((double)l.x * sgn > -hw) _route.push_back(b);      // (beside the end already: only its corner on our side)
+			else { _route.push_back(a); _route.push_back(b); }
+		}
+	}
 	last = "enter";
 	return true;
 }
 
 bool TravCar::sit_in(Node3D *p_car, int p_side) {
 	if (!body || !p_car || !p_car->has_meta("car_marks")) return false;
-	car = p_car; side = p_side;
+	car = p_car; side = p_side; _car_id = p_car->get_instance_id();
 	_marks = car->get_meta("car_marks");
 	_plan = Dictionary();
 	in_car = true;
@@ -384,9 +587,10 @@ bool TravCar::hotwire() {
 
 bool TravCar::hijack(Node3D *p_car, const String &p_how, Object *p_victim, Object *p_passenger) {
 	if (!enabled || !body || !p_car || !p_car->has_meta("car_marks") || (bool)body->call("in_move")) return false;
-	car = p_car; side = 0;
+	car = p_car; side = 0; _car_id = p_car->get_instance_id();
 	_marks = car->get_meta("car_marks");
 	_victim = p_victim; _passenger = p_passenger; _hijack = p_how;
+	_victim_id = p_victim ? p_victim->get_instance_id() : 0; _passenger_id = p_passenger ? p_passenger->get_instance_id() : 0;
 	_plan = Dictionary();
 	const Transform3D cx = _car_xf();
 	const Vector3 out_dir = cx.basis.xform(Vector3(1, 0, 0)).normalized();
@@ -411,7 +615,7 @@ bool TravCar::hijack(Node3D *p_car, const String &p_how, Object *p_victim, Objec
 
 // the victim's (and the passenger's) side: told by the hijacker
 void TravCar::be_hijacked(Object *p_by, const String &p_how) {
-	_against = p_by; _hijack = p_how;
+	_against = p_by; _hijack = p_how; _against_id = p_by ? p_by->get_instance_id() : 0;
 	if (phase != "seated") return;
 	if (p_how == "gun") { _seat_act = "cl_seat_hands_up"; _seat_t = 0.0; _hands_w = 0.0; _plan["gun_t"] = 0.0; }
 	else if (side == 1) { _seat_act = "cl_seat_cower"; _seat_t = 0.0; _plan["cower_t"] = 0.0; }
@@ -420,6 +624,7 @@ void TravCar::be_hijacked(Object *p_by, const String &p_how) {
 }
 
 void TravCar::pulled_out() {
+	_alive();
 	if (phase != "seated") return;
 	in_car = false;
 	_door(1.0);
@@ -437,6 +642,13 @@ void TravCar::leave_car() {
 }
 
 // ---------------------------------------------------------------------------------------------------- every tick
+
+void TravCar::_alive() {
+	if (car && ObjectDB::get_instance(ObjectID(_car_id)) == nullptr) { car = nullptr; in_car = false; }
+	if (_victim && ObjectDB::get_instance(ObjectID(_victim_id)) == nullptr) _victim = nullptr;
+	if (_passenger && ObjectDB::get_instance(ObjectID(_passenger_id)) == nullptr) _passenger = nullptr;
+	if (_against && ObjectDB::get_instance(ObjectID(_against_id)) == nullptr) _against = nullptr;
+}
 
 bool TravCar::_walk_to(const Vector3 &to, double dt) {
 	_walked += dt;
@@ -459,8 +671,18 @@ bool TravCar::_walk_to(const Vector3 &to, double dt) {
 
 void TravCar::_physics_process(double dt) {
 	if (!enabled || !body || Engine::get_singleton()->is_editor_hint()) return;
+	_alive();
 	if (_lib.is_null() && character) _lib = character->get("_lib");
 	if (!_skel) _hook_skeleton();
+	if (phase == "walk" && !_route.empty()) {      // round the car's end first
+		Vector3 off = _route.front() - body->get_global_position(); off.y = 0;
+		_walked += dt;
+		if (_walked > WALK_MOST * 2.0 || ((bool)body->get("stick_held") && _walked > 0.2)) { body->set("auto_on", false); phase = ""; _after = ""; _route.clear(); last = "walk_given_up"; return; }
+		if (off.length() > 0.35) { body->set("auto_on", true); body->set("auto_to", _route.front()); return; }
+		_route.erase(_route.begin());
+		_walked = 0.0;
+		return;
+	}
 	if (phase == "walk") {
 		Vector3 to;
 		if (_after == "elbow") to = _plan["elbow_at"];
@@ -507,6 +729,7 @@ void TravCar::_physics_process(double dt) {
 
 // the move: called by the body every tick with the seconds since it began
 Dictionary TravCar::_step(double t) {
+	_alive();
 	double t0 = _plan.get("t0", -1.0);
 	if (t0 < 0.0) { t0 = t; _plan["t0"] = t; }
 	const double tau = t - t0;
@@ -584,6 +807,8 @@ Dictionary TravCar::_step(double t) {
 		return o;
 	}
 
+	// the seat fit: on while he sits; eased off as he gets out (the takes stand him up), and at the end of getting in
+	_seat_fit(dt, (phase == "seated" || phase == "hotwire") && car != nullptr);
 	if (phase == "seated" || phase == "hotwire") {
 		if (car == nullptr) { Dictionary o = _out(body->get_global_position(), _rot_y(), "cl_seat", 0.0, true); o["done"] = true; o["exit"] = Vector3(); return o; }
 		_seat_t += dt;
