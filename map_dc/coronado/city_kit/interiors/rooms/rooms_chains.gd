@@ -26,6 +26,8 @@ func _run() -> void:
 	if only.is_empty() or only.has("sd_b_nw"): await _starducks_corner()
 	if only.is_empty() or only.has("ss_g4sw"): await _six_seven()
 	if only.is_empty() or only.has("es_cc_b2"): await _english_school()
+	if only.is_empty() or only.has("bk_m_ne"): await _burger_kong()
+	if only.is_empty() or only.has("bb_j5sw"): await _big_bang()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -470,4 +472,237 @@ func _english_school() -> void:
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "school", "name": "Crownado English School"})
 	r.save("es_cc_b2")
+	root.free()
+
+## a contract copy with the shop doors at these places turned into shut doors (in memory; the file is not changed)
+func _shut_doors(model: String, alongs: Array) -> Dictionary:
+	var c: Dictionary = (rc[model] as Dictionary).duplicate(true)
+	for o: Dictionary in c.openings:
+		if String(o.region) == "O_shopdoor" and String(o.facade) == "front" and alongs.any(func(a: float) -> bool: return absf(float(o.along) - a) < 0.1):
+			o.region = "O_apt_door"
+	return c
+
+## ====================================================================================== BURGER KONG (the first branch)
+## Commercial Strip, m_ne: ck/mod_fastfood, the strip's fast-food box (the old McDowell's). Inside 11.36 x 10.97 m,
+## a 3.4 m ceiling. Front: two doors (x -4.8 in, x 1.2 in and out) and two storefronts (x -1.6, x 4.4).
+## Read from the middle door: the counter straight ahead under the three menu boards, ORDER HERE at the till on the
+## left, PICK UP on the right, the kitchen open behind it (the line, the warming table); the drinks machine, the
+## condiments and the tray return to the right of the counter, on the way out; booths down both side walls, tables in
+## the middle for families (a high chair), a window counter with stools onto the strip; the posters of the day.
+func _burger_kong() -> void:
+	var s := _start("bk_m_ne", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var model := "ck/mod_fastfood"
+	var c: Dictionary = rc[model]
+	var X0 := -5.68; var X1 := 5.68; var ZB := -5.62; var ZF := 5.35; var F := 0.02; var H := 3.4
+	var KZ := -2.6      # the kitchen's line: walls either side of the counter opening (x -2.6 .. 2.0), a header over it
+	r.mat("floor", "Terrazzo005", 2.0, Color(0.98, 0.92, 0.85))
+	r.mat("kfloor", "Tiles143", 1.0, Color(0.85, 0.85, 0.85))
+	r.mat("wall", "PaintedPlaster017", 2.0, Color(1.0, 0.95, 0.86))
+	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.72, 0.16, 0.12))
+	r.mat("ceil", "OfficeCeiling002", 1.2, Color(1, 1, 1))
+	r.mat("wains", "Wood058", 1.0, Color(0.42, 0.24, 0.14))
+	r.mat("oak", "Wood058", 1.0, Color(0.7, 0.5, 0.3))
+	r.mat("door", "Wood058", 1.0, Color(0.5, 0.35, 0.22))
+	r.mat("bulkhead", "Wood058", 1.0, Color(0.42, 0.24, 0.14))
+	r.plain("skirt", Color(0.2, 0.1, 0.06), 0.5)
+	r.plain("light_panel", Color(1.0, 0.98, 0.94), 0.3, 1.4)
+	r.plain("pendant_shade", Color(0.75, 0.15, 0.1), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.88, 0.65), 0.3, 6.0)
+	r.plain("rod", Color(0.1, 0.1, 0.1), 0.4)
+	r.flat("floor", X0, KZ, X1, ZF, F); r.flat("kfloor", X0, ZB, X1, KZ, F)
+	r.flat("ceil", X0, ZB, X1, ZF, H, false)
+	r.walls4(c, X0, X1, ZB, ZF, F, H)
+	r.window_inside("z", ZF, 3.0, X1 - 0.05, 0.8, 2.4, "storefront", 1.0)      # (the right storefront runs past the room's corner)
+	# the kitchen wall: red on the dining side, the counter's opening with a header carrying the menus; a staff door
+	r.box("wall_red", Vector3((X0 - 2.6) * 0.5, (F + H) * 0.5, KZ), Vector3(-2.6 - X0, H - F, 0.12))
+	r.box("wall_red", Vector3((2.0 + X1) * 0.5, (F + H) * 0.5, KZ), Vector3(X1 - 2.0, H - F, 0.12))
+	r.box("wall_red", Vector3(-0.3, (2.3 + H) * 0.5, KZ), Vector3(4.6, H - 2.3, 0.12))
+	r.box("wains", Vector3((X0 + X1) * 0.5, F + 0.5, KZ + 0.075), Vector3(X1 - X0, 1.0, 0.03))
+	for mb: Array in [["menu_burgers", -1.75], ["menu_sides", -0.3], ["menu_kids", 1.15]]:
+		r.plate(BR + "burgerkong/%s.png" % mb[0], Vector3(float(mb[1]), 2.85, KZ + 0.07), Vector3(0, 0, 1), 1.38, 0.92)
+	# ---- the counter in the opening: two tills (ORDER HERE), the pick-up end; clad in the brand's red
+	r.prop("shop_counter", -1.5, KZ + 0.42, 0.0); r.prop("shop_counter", 0.4, KZ + 0.42, 0.0)
+	r.prop("cash_register", -1.75, KZ + 0.38, 180.0, 0.964); r.prop("cash_register", -0.3, KZ + 0.38, 180.0, 0.964)
+	r.plate(BR + "burgerkong/counter_front.png", Vector3(-1.5, F + 0.5, KZ + 0.42 + 0.345), Vector3(0, 0, 1), 1.82, 0.95)
+	r.plate(BR + "burgerkong/counter_plain.png", Vector3(0.4, F + 0.5, KZ + 0.42 + 0.345), Vector3(0, 0, 1), 1.82, 0.95)
+	r.plate(BR + "burgerkong/order_here.png", Vector3(-1.0, H - 0.4, KZ + 1.0), Vector3(0, 0, 1), 1.0, 0.25, false, true)
+	r.plate(BR + "burgerkong/pick_up.png", Vector3(0.8, H - 0.4, KZ + 1.0), Vector3(0, 0, 1), 1.0, 0.25, false, true)
+	for rx: float in [-1.4, -0.6, 0.4, 1.2]: r.box("rod", Vector3(rx, H - 0.14, KZ + 1.0), Vector3(0.012, 0.28, 0.012))
+	# ---- the kitchen: the line along the back wall, the warming table facing the counter, the fridge, shelves
+	r.prop("kitchen_line", -3.4, ZB + 0.45, 0.0); r.prop("kitchen_line", -1.1, ZB + 0.45, 0.0)
+	r.prop("steam_table", 0.9, -3.5, 0.0)
+	r.prop("drinks_fridge", 2.7, ZB + 0.42, 0.0)
+	r.prop("wall_shelf", X1 - 0.18, -4.0, -90.0)
+	r.prop("storage_cabinet", X0 + 0.27, -4.0, 90.0)
+	# ---- right of the counter, on the way out: drinks, condiments, the tray return with its notice
+	r.prop("soda_fountain", 2.75, KZ + 0.4, 0.0)
+	r.prop("condiment_station", 3.9, KZ + 0.32, 0.0)
+	r.prop("tray_return_condiment_station", 5.05, KZ + 0.38, 0.0)
+	r.plate(BR + "burgerkong/notice_tray.png", Vector3(5.05, F + 2.0, KZ + 0.07), Vector3(0, 0, 1), 0.6, 0.3)
+	r.plate(BR + "burgerkong/notice_wifi.png", Vector3(-4.1, F + 1.7, KZ + 0.07), Vector3(0, 0, 1), 0.6, 0.3)
+	# ---- booths down both side walls (under the high windows), benches facing across their tables
+	for bz: float in [-0.7, 1.9]:
+		r.prop("restaurant_table", X0 + 0.66, bz, 0.0)
+		r.prop("booth_bench", X0 + 0.66, bz - 0.74, 0.0); r.prop("booth_bench", X0 + 0.66, bz + 0.74, 180.0)
+	for bz2: float in [-0.7, 1.9]:
+		r.prop("restaurant_table", X1 - 0.66, bz2, 0.0)
+		r.prop("booth_bench", X1 - 0.66, bz2 - 0.74, 0.0); r.prop("booth_bench", X1 - 0.66, bz2 + 0.74, 180.0)
+	# ---- family tables in the middle-left (the aisle from the middle door to the counter stays clear), a high chair
+	for tz: float in [-0.2, 2.2]:
+		r.prop("restaurant_table", -2.6, tz, 0.0)
+		for cx: float in [-2.95, -2.25]:
+			r.prop("cafe_chair", cx, tz - 0.62, 0.0); r.prop("cafe_chair", cx, tz + 0.62, 180.0)
+	r.prop("high_chair", -1.6, 2.2, -90.0)
+	r.prop("restaurant_table", 3.4, 0.4, 0.0)
+	for cx2: float in [3.05, 3.75]:
+		r.prop("cafe_chair", cx2, -0.22, 0.0); r.prop("cafe_chair", cx2, 1.02, 180.0)
+	# ---- the window counter onto the strip under the left storefront, stools facing out
+	r.box("oak", Vector3(-1.6, F + 1.04, ZF - 0.2), Vector3(2.7, 0.05, 0.4))
+	for bx: float in [-2.6, -0.6]: r.box("rod", Vector3(bx, F + 0.52, ZF - 0.08), Vector3(0.04, 1.0, 0.04))
+	for sx: float in [-2.5, -1.6, -0.7]: r.prop("bar_stool", sx, ZF - 0.7, 0.0)
+	# ---- the day's posters on the side walls over the booths' tables (clear of the benches), bins, plants
+	r.plate(BR + "burgerkong/poster_kong.png", Vector3(X0 + 0.02, F + 1.75, 0.6), Vector3(1, 0, 0), 0.6, 0.84)
+	r.plate(BR + "burgerkong/poster_meal.png", Vector3(X1 - 0.02, F + 1.75, 0.6), Vector3(-1, 0, 0), 0.6, 0.84)
+	r.prop("indoor_bin", -3.6, ZF - 0.25)
+	r.prop("potted_plant", X0 + 0.3, 3.4)
+	r.prop("potted_plant", 2.6, ZF - 0.3)
+	# ---- light: red pendants over the tables and booths, panels over the counter and kitchen; daylight in front
+	for pp: Vector2 in [Vector2(-2.6, -0.2), Vector2(-2.6, 2.2), Vector2(3.4, 0.4), Vector2(X0 + 0.66, 0.6), Vector2(X1 - 0.66, 0.6)]:
+		r.pendant(pp.x, pp.y, H, 0.55, Color(1.0, 0.82, 0.6), 1.0, 4.5)
+	r.pendant(-0.5, -1.4, H, 0.0, Color(1.0, 0.98, 0.94), 1.0, 5.5, true)
+	r.pendant(-1.5, -4.2, H, 0.0, Color(1.0, 0.98, 0.94), 0.9, 5.0, true)
+	r.pendant(2.0, -4.2, H, 0.0, Color(1.0, 0.98, 0.94), 0.7, 4.5, true)
+	_daylight(r, 1.2, F + 1.7, ZF - 0.8, 0.5, 5.5)
+	_wear(r, F, [[1.2, 2.0, 1.4, 5.0], [-0.6, -1.5, 3.4, 1.0], [-4.8, 3.6, 1.4, 2.0], [3.9, -1.7, 3.0, 0.8], [-1.0, -3.6, 4.0, 1.2]])
+	# ---- outside: one box sign the width of the front over both bays (the two blank boards inside it); storefronts
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.55, 0.12, 0.08))
+	r.box("sign_box", Vector3(0.0, 3.5, 6.06), Vector3(11.3, 0.84, 0.12))
+	r.plate(BR + "burgerkong/band_front.png", Vector3(0.0, 3.5, 6.125), Vector3(0, 0, 1), 11.2, 0.8, true)
+	var fronts := [["w1", "z", 5.9, ZF, -3.0, -0.2, 1.35, 2.15, 2], ["w2", "z", 5.9, ZF, 3.0, 5.75, 1.35, 2.15, 2]]
+	_storefronts(r, "bk_m_ne", fronts, BR + "burgerkong/window.png", 1.3, 0.76, 1.75)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "fast_food", "name": "Burger Kong", "chain": "burgerkong"})
+	r.save("bk_m_ne")
+	root.free()
+
+## ================================================================================================== BIG BANG FIREARMS
+## Gritty Edge, g_v3_j5sw: ck/ck_svc_pawn_fast, the whole building (the old Textbook Pawn & Loan): one door (x -1.4;
+## the second shop door, x 1.2, is shut), storefronts left (x -4.2, to the ground) and right (x 4.4). Inside 11.36 x
+## 10.97 m, a 3.4 m ceiling. Yasin: "We do need a gun shop as there are guns in the game."
+## From the door: the glass cases straight ahead with handguns on them, the long guns standing in their rack on the wall
+## behind the staff, the till at the left end; the background-check desk and the number machine on the left (you wait
+## your turn on the bench in the window); holsters, merch, boots and ammo down the walls; behind the back wall, seen
+## through its window, the indoor range: two lanes, the targets at the far end. The rules on the walls in A1 English.
+func _big_bang() -> void:
+	var s := _start("bb_j5sw", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var model := "ck/ck_svc_pawn_fast"
+	var c := _shut_doors(model, [1.2])
+	var X0 := -5.68; var X1 := 5.68; var ZB := -5.62; var ZF := 5.35; var F := 0.02; var H := 3.4
+	var RZ := -2.2      # the range's wall
+	r.mat("floor", "Concrete047A", 2.0, Color(0.62, 0.6, 0.58))
+	r.mat("rfloor", "Concrete034", 2.0, Color(0.5, 0.5, 0.5))
+	r.mat("wall", "PaintedPlaster017", 2.0, Color(0.55, 0.56, 0.58))
+	r.mat("wall_dark", "PaintedPlaster017", 2.0, Color(0.18, 0.19, 0.2))
+	r.mat("wall_range", "Concrete034", 2.0, Color(0.6, 0.6, 0.6))
+	r.mat("ceil", "OfficeCeiling002", 1.2, Color(0.9, 0.9, 0.9))
+	r.mat("rack", "Wood058", 1.0, Color(0.3, 0.2, 0.13))
+	r.mat("door", "Wood058", 1.0, Color(0.3, 0.3, 0.32))
+	r.mat("bulkhead", "Wood058", 1.0, Color(0.2, 0.2, 0.2))
+	r.plain("skirt", Color(0.1, 0.1, 0.1), 0.5)
+	r.plain("light_panel", Color(1.0, 0.99, 0.95), 0.3, 1.4)
+	r.plain("rod", Color(0.08, 0.08, 0.08), 0.4)
+	r.plain("baffle", Color(0.25, 0.25, 0.26), 0.8)
+	r.plain("pendant_shade", Color(0.1, 0.1, 0.1), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.9, 0.7), 0.3, 6.0)
+	r.flat("floor", X0, RZ, X1, ZF, F); r.flat("rfloor", X0, ZB, X1, RZ, F)
+	r.flat("ceil", X0, ZB, X1, ZF, H, false)
+	r.walls4(c, X0, X1, ZB, ZF, F, H)
+	r.window_inside("z", ZF, X0 + 0.05, -2.6, 0.0, 3.0, "storefront", 1.0)      # (both storefronts run past the corners)
+	r.window_inside("z", ZF, 3.0, X1 - 0.05, 0.8, 2.4, "storefront", 1.0)
+	# ---- the range's wall: dark, its door by the shooting line (x -4.4 .. -3.5), a long window onto the lanes
+	r.box("wall_dark", Vector3((X0 - 4.4) * 0.5, (F + H) * 0.5, RZ), Vector3(-4.4 - X0, H - F, 0.15))
+	r.box("wall_dark", Vector3(-3.95, (2.2 + H) * 0.5, RZ), Vector3(0.9, H - 2.2, 0.15))
+	r.box("wall_dark", Vector3((-3.5 - 3.0) * 0.5 + 0.0, (F + 1.0) * 0.5, RZ), Vector3(0.5, 1.0 - F, 0.15))
+	r.box("wall_dark", Vector3(-3.25, (F + H) * 0.5, RZ), Vector3(0.5, H - F, 0.15))
+	r.box("wall_dark", Vector3(-2.05, (F + 1.0) * 0.5, RZ), Vector3(1.9, 1.0 - F, 0.15))
+	r.box("wall_dark", Vector3(-2.05, (2.2 + H) * 0.5, RZ), Vector3(1.9, H - 2.2, 0.15))
+	r.box("wall_dark", Vector3((-1.1 + X1) * 0.5, (F + H) * 0.5, RZ), Vector3(X1 + 1.1, H - F, 0.15))
+	r._ensure_glass()
+	r.box("glass_clear", Vector3(-2.05, 1.6, RZ), Vector3(1.9, 1.2, 0.02))
+	r.box("rack", Vector3(-2.05, 1.0, RZ), Vector3(1.96, 0.05, 0.2)); r.box("rack", Vector3(-2.05, 2.2, RZ), Vector3(1.96, 0.05, 0.2))
+	r.plate(BR + "bigbang/door_range.png", Vector3(-3.95, F + 2.45, RZ + 0.08), Vector3(0, 0, 1), 0.42, 0.28)
+	r.plate(BR + "bigbang/notice_loaded.png", Vector3(-4.95, F + 1.65, RZ + 0.08), Vector3(0, 0, 1), 0.6, 0.3)
+	r.plate(BR + "bigbang/notice_range.png", Vector3(-2.05, F + 2.65, RZ + 0.08), Vector3(0, 0, 1), 1.0, 0.5)
+	# ---- the counter: four glass cases in a row (customer side +Z), the till's counter at the left end
+	for gx: float in [-0.38, 0.86, 2.1, 3.34]: r.prop("glass_display_case", gx, -0.4, 0.0)
+	r.prop("shop_counter", -1.95, -0.47, 0.0)
+	r.prop("cash_register", -2.2, -0.5, 180.0, 0.964)
+	# handguns laid on the cases, on their sides, muzzles to the right (weapons: grip at the origin, muzzle +Z, Y up)
+	var lie := Basis(Vector3(0, 1, 0), deg_to_rad(90.0)) * Basis(Vector3(0, 0, 1), deg_to_rad(90.0))
+	var k := 0
+	for gx2: float in [-0.38, 0.86, 2.1, 3.34]:
+		for off: float in [-0.35, 0.05, 0.4]:
+			var kind := "pistol_service" if k % 2 == 0 else "pistol_polymer"
+			r.goods(kind, Transform3D(lie, Vector3(gx2 + off - 0.08, 1.115, -0.4 + (0.08 if k % 3 == 0 else -0.06))))
+			k += 1
+	# ---- the long guns behind the staff: a dark rack panel on the wall, rifles, shotguns and carbines standing in a
+	# row, barrels up; a shelf of boxed ammunition over them (oil-can shelf: boxes in rows)
+	r.box("rack", Vector3(2.0, 1.5, RZ + 0.1), Vector3(5.2, 1.9, 0.04))
+	r.box("rack", Vector3(2.0, 0.62, RZ + 0.2), Vector3(5.2, 0.05, 0.2))
+	var stand := Basis(Vector3(0, 1, 0), deg_to_rad(90.0)) * Basis(Vector3(1, 0, 0), deg_to_rad(-90.0))
+	var kinds := ["rifle", "shotgun", "rifle", "smg", "shotgun", "rifle"]
+	for i in 14:
+		var gx3 := -0.35 + i * 0.36
+		var kn: String = kinds[i % kinds.size()]
+		r.goods(kn, Transform3D(stand, Vector3(gx3, 1.0 if kn == "smg" else 1.25, RZ + 0.16)))
+	r.plate(BR + "bigbang/notice_21.png", Vector3(2.0, F + 2.85, RZ + 0.08), Vector3(0, 0, 1), 0.7, 0.35)
+	r.plate(BR + "bigbang/logo.png", Vector3(4.9, F + 2.8, RZ + 0.08), Vector3(0, 0, 1), 0.7, 0.7)
+	# ---- the waiting side: the background-check desk (staff behind it facing the room), a visitor's chair, the number
+	# machine, the bench in the window, the rules
+	r.prop("office_desk", -3.9, 1.0, 180.0)
+	r.prop("office_chair", -3.9, 0.4, 0.0)
+	r.prop("side_chair", -3.9, 1.75, 180.0)
+	r.prop("queue_ticket_dispenser", -2.6, 3.4)
+	r.prop("waiting_bench", -4.3, ZF - 0.4, 180.0)
+	r.plate(BR + "bigbang/notice_check.png", Vector3(X0 + 0.02, F + 1.7, 1.0), Vector3(1, 0, 0), 0.7, 0.35)
+	r.plate(BR + "bigbang/notice_rules.png", Vector3(X0 + 0.02, F + 1.7, 3.3), Vector3(1, 0, 0), 0.7, 0.35)
+	# ---- the walls: holsters and accessories, the brand's T-shirts on the left; boots, ammo, magazines on the right
+	r.prop("pegboard_wall", X0 + 0.14, -1.5, 90.0)
+	r.prop("tshirt_wall", X0 + 0.2, 2.25, 90.0)
+	r.prop("boot_display_wall", X1 - 0.17, 1.0, -90.0)
+	r.prop("grocery_shelf", X1 - 0.25, -0.6, -90.0)      # boxed ammunition
+	r.prop("magazine_rack", X1 - 0.21, 2.6, -90.0)
+	r.prop("display_table", 0.6, 2.2, 0.0)
+	r.prop("bargain_bin", 2.7, 2.6, 0.0)
+	r.prop("security_mirror", X1 - 0.25, ZF - 0.3, -135.0, 2.6)
+	r.prop("indoor_bin", 0.05, ZF - 0.25)
+	# ---- the range: two lanes along the room (shooters at the left, targets at the right end), a bench and dividers at
+	# the line, the target tracks overhead, baffles across the ceiling, the rules
+	for lz: float in [-3.9, -2.85]:
+		r.box("rack", Vector3(-4.1, F + 0.92, lz), Vector3(0.45, 0.05, 0.9))
+		r.box("rack", Vector3(-4.1, F + 0.46, lz), Vector3(0.06, 0.9, 0.06))
+		r.box("rod", Vector3(0.6, H - 0.02, lz), Vector3(9.6, 0.04, 0.04))
+		r.plate(BR + "bigbang/target.png", Vector3(X1 - 0.1, 1.5, lz), Vector3(-1, 0, 0), 0.46, 0.6)
+		r.box("rod", Vector3(X1 - 0.1, (H + 1.8) * 0.5, lz), Vector3(0.02, H - 1.8, 0.02))
+	for dz: float in [-4.4, -3.37]:
+		r.box("baffle", Vector3(-4.1, F + 1.1, dz), Vector3(1.0, 2.2, 0.05))
+	for bx2: float in [-1.5, 1.5, 4.0]:
+		r.box("baffle", Vector3(bx2, H - 0.3, (ZB + RZ) * 0.5), Vector3(0.1, 0.6, RZ - ZB - 0.2))
+	r.plate(BR + "bigbang/notice_eyes.png", Vector3(X0 + 0.02, F + 1.7, -3.37), Vector3(1, 0, 0), 0.6, 0.3)
+	# ---- light: panels over the shop and the cases, the range lit down its lanes
+	for lp: Vector2 in [Vector2(-3.5, 1.5), Vector2(0.0, 1.5), Vector2(3.5, 1.5), Vector2(1.5, -1.3)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.94), 0.85, 5.5, true)
+	r.pendant(-3.0, -3.4, H, 0.0, Color(1.0, 0.98, 0.94), 0.8, 5.0, true)
+	r.pendant(3.5, -3.4, H, 0.0, Color(1.0, 0.98, 0.94), 0.9, 5.0, true)
+	_daylight(r, -4.0, F + 1.7, ZF - 0.8, 0.45, 5.0)
+	_wear(r, F, [[-1.4, 3.0, 1.4, 4.4], [1.4, 0.4, 5.0, 1.0], [-3.9, 2.2, 1.2, 2.0], [-3.95, -1.6, 1.0, 1.2], [-4.4, -3.4, 0.8, 2.0]])
+	# ---- outside: one box sign the width of the front, the storefront pictures, the decal on the left window
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.08, 0.08, 0.09))
+	r.box("sign_box", Vector3(0.0, 3.45, 6.06), Vector3(11.3, 0.84, 0.12))
+	r.plate(BR + "bigbang/band_front.png", Vector3(0.0, 3.45, 6.125), Vector3(0, 0, 1), 11.2, 0.8, true)
+	var fronts := [["w1", "z", 5.88, ZF, -5.75, -2.65, 0.55, 2.75, 2], ["w2", "z", 5.9, ZF, 3.0, 5.75, 1.35, 2.15, 2]]
+	_storefronts(r, "bb_j5sw", fronts, BR + "bigbang/window.png", 1.7, 1.0, 1.65)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "gun_shop", "name": "Big Bang Firearms", "chain": "bigbang"})
+	r.save("bb_j5sw")
 	root.free()

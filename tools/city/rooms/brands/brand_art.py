@@ -580,7 +580,242 @@ def english_school():
     sd_door_plate(os.path.join(o, "door_class.png"), "CLASSROOM 1", "Please come in")
 
 
-CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school}
+# ============================================================================================================ BURGER KONG
+# Burgers. Flame red, bun orange, sesame cream, a crown: the word KONG between two bun halves, a gold crown on top.
+# The parody: a gorilla-sized king ("Eat like a king. Eat like a KONG."). Menus in A1 English with sizes and prices.
+BK_RED = hexc("#C8261B")
+BK_BUN = hexc("#F0A030")
+BK_CREAM = hexc("#FFF4DC")
+BK_BROWN = hexc("#4A2A16")
+BK_GOLD = hexc("#F6C744")
+BK_BLUE = hexc("#1E4FA0")
+
+
+def bk_logo(size=1024, path=None):
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([W * 0.04, W * 0.04, W * 0.96, W * 0.96], fill=BK_BLUE)
+    d.ellipse([W * 0.07, W * 0.07, W * 0.93, W * 0.93], fill=BK_CREAM)
+    # the bun: a dome on top, a flat half under; sesame seeds
+    d.chord([W * 0.14, W * 0.2, W * 0.86, W * 0.78], 180, 360, fill=BK_BUN)
+    d.rounded_rectangle([W * 0.16, W * 0.64, W * 0.84, W * 0.76], radius=W * 0.06, fill=BK_BUN)
+    for sx, sy in ((0.32, 0.33), (0.45, 0.28), (0.58, 0.3), (0.68, 0.38), (0.38, 0.42), (0.55, 0.4)):
+        d.ellipse([W * (sx - 0.015), W * (sy - 0.008), W * (sx + 0.015), W * (sy + 0.008)], fill=BK_CREAM)
+    # the word between the halves
+    f1 = text_fit(d, "BURGER", "Black", W * 0.62, int(W * 0.1))
+    text_c(d, (W * 0.5, W * 0.455), "BURGER", f1, BK_RED, stroke=int(W * 0.008), stroke_fill=BK_CREAM)
+    f2 = text_fit(d, "KONG", "Black", W * 0.66, int(W * 0.17))
+    text_c(d, (W * 0.5, W * 0.57), "KONG", f2, BK_RED, stroke=int(W * 0.01), stroke_fill=BK_CREAM)
+    # the crown on top
+    cx, cy, cw = W * 0.5, W * 0.14, W * 0.26
+    d.polygon([(cx - cw / 2, cy + W * 0.08), (cx - cw / 2, cy), (cx - cw / 4, cy + W * 0.04), (cx, cy - W * 0.03),
+               (cx + cw / 4, cy + W * 0.04), (cx + cw / 2, cy), (cx + cw / 2, cy + W * 0.08)], fill=BK_GOLD, outline=BK_BROWN)
+    done(im, path or os.path.join(OUT, "burgerkong/logo.png"), size, size)
+
+
+def bk_band(path, w, h, sub="EAT LIKE A KING. EAT LIKE A KONG."):
+    im, d = canvas(w, h, BK_RED)
+    W, H = w * SS, h * SS
+    d.rectangle([0, H * 0.86, W, H], fill=BK_BUN)
+    lg = Image.open(os.path.join(OUT, "burgerkong/logo.png")).resize((int(H * 0.86), int(H * 0.86)), Image.LANCZOS)
+    for x in (int(H * 0.1), int(W - H * 0.1 - lg.width)):
+        im.alpha_composite(lg, (x, int(H * 0.02)))
+    f = text_fit(d, "BURGER KONG", "Black", W - H * 2.4, int(H * 0.5))
+    text_c(d, (W / 2, H * 0.38), "BURGER KONG", f, BK_CREAM)
+    fs = text_fit(d, sub, "Bold", W - H * 2.4, int(H * 0.16))
+    text_c(d, (W / 2, H * 0.72), sub, fs, BK_GOLD)
+    done(im, path, w, h, rgb=True)
+
+
+def bk_menu(path, title, items, note=None, w=900, h=600):
+    im, d = canvas(w, h, BK_BROWN)
+    W, H = w * SS, h * SS
+    d.rectangle([0, 0, W, H * 0.2], fill=BK_RED)
+    text_c(d, (W / 2, H * 0.1), title, text_fit(d, title, "Black", W * 0.9, int(H * 0.12)), BK_CREAM)
+    n = len(items); top, bot = H * 0.27, H * (0.86 if note else 0.95); step = (bot - top) / n
+    fi = font(int(min(step * 0.55, H * 0.07)), "Bold")
+    for i, (nm, pr) in enumerate(items):
+        y = top + step * (i + 0.5)
+        d.text((W * 0.06, y), nm, font=fi, fill=BK_CREAM, anchor="lm")
+        d.text((W * 0.94, y), pr, font=fi, fill=BK_GOLD, anchor="rm")
+    if note: text_c(d, (W / 2, H * 0.92), note, font(int(H * 0.05), "SemiBold"), BK_BUN)
+    done(im, path, w, h, rgb=True)
+
+
+def bk_hanging(path, text, w=720, h=180):
+    im, d = canvas(w, h, BK_RED)
+    W, H = w * SS, h * SS
+    d.rectangle([0, H * 0.84, W, H], fill=BK_BUN)
+    text_c(d, (W / 2, H * 0.42), text, text_fit(d, text, "Black", W * 0.86, int(H * 0.5)), BK_CREAM)
+    done(im, path, w, h, rgb=True)
+
+
+def bk_poster(path, top, big, price, w=600, h=840):
+    im, d = canvas(w, h, BK_CREAM)
+    W, H = w * SS, h * SS
+    d.rectangle([0, 0, W, H * 0.15], fill=BK_RED)
+    text_c(d, (W / 2, H * 0.075), top, text_fit(d, top, "Black", W * 0.9, int(H * 0.08)), BK_CREAM)
+    # a burger drawn big
+    cx, cy, bw = W / 2, H * 0.47, W * 0.7
+    d.chord([cx - bw / 2, cy - H * 0.17, cx + bw / 2, cy + H * 0.05], 180, 360, fill=BK_BUN)
+    d.rectangle([cx - bw * 0.52, cy - H * 0.04, cx + bw * 0.52, cy - H * 0.01], fill=hexc("#5DAA3C"))
+    d.rounded_rectangle([cx - bw * 0.5, cy - H * 0.015, cx + bw * 0.5, cy + H * 0.045], radius=H * 0.02, fill=BK_BROWN)
+    d.rectangle([cx - bw * 0.5, cy + H * 0.04, cx + bw * 0.5, cy + H * 0.06], fill=BK_GOLD)
+    d.rounded_rectangle([cx - bw * 0.48, cy + H * 0.055, cx + bw * 0.48, cy + H * 0.11], radius=H * 0.025, fill=BK_BUN)
+    text_c(d, (W / 2, H * 0.72), big, text_fit(d, big, "Black", W * 0.9, int(H * 0.09)), BK_RED)
+    text_c(d, (W / 2, H * 0.86), price, text_fit(d, price, "Black", W * 0.6, int(H * 0.1)), BK_BROWN)
+    done(im, path, w, h, rgb=True)
+
+
+def bk_notice(path, top, bottom, w=600, h=300):
+    im, d = canvas(w, h, BK_CREAM)
+    W, H = w * SS, h * SS
+    d.rectangle([H * 0.04, H * 0.04, W - H * 0.04, H - H * 0.04], outline=BK_RED, width=int(H * 0.04))
+    text_c(d, (W / 2, H * 0.4), top, text_fit(d, top, "Black", W * 0.86, int(H * 0.28)), BK_RED)
+    text_c(d, (W / 2, H * 0.72), bottom, text_fit(d, bottom, "Bold", W * 0.86, int(H * 0.14)), BK_BROWN)
+    done(im, path, w, h, rgb=True)
+
+
+def bk_window(path, w=1024, h=600):
+    im, d = canvas(w, h)
+    W, H = w * SS, h * SS
+    lg = Image.open(os.path.join(OUT, "burgerkong/logo.png")).resize((int(H * 0.56), int(H * 0.56)), Image.LANCZOS)
+    im.alpha_composite(lg, (int((W - lg.width) / 2), int(H * 0.02)))
+    text_c(d, (W / 2, H * 0.7), "OPEN 6 AM - MIDNIGHT", font(int(H * 0.1), "Black"), BK_GOLD, stroke=int(H * 0.01), stroke_fill=BK_BROWN)
+    text_c(d, (W / 2, H * 0.86), "KIDS MEAL WITH A TOY  \u2022  FREE REFILLS", font(int(H * 0.065), "Black"), BK_CREAM, stroke=int(H * 0.008), stroke_fill=BK_BROWN)
+    done(im, path, w, h)
+
+
+def counter_panel(path, bg, band, logo, w=1024, h=440):
+    """a chain's counter front (the kit counter's own front is blue): its colour, a kick band, the badge"""
+    im, d = canvas(w, h, bg)
+    W, H = w * SS, h * SS
+    for k in range(1, 6):
+        d.line([W * k / 6, 0, W * k / 6, H * 0.84], fill=tuple(max(0, c - 22) for c in bg[:3]) + (255,), width=SS * 3)
+    d.rectangle([0, H * 0.84, W, H], fill=band)
+    if logo:
+        lg = Image.open(logo).resize((int(H * 0.5), int(H * 0.5)), Image.LANCZOS)
+        im.alpha_composite(lg, (int((W - lg.width) / 2), int(H * 0.17)))
+    done(im, path, w, h, rgb=True)
+
+
+def burgerkong():
+    o = os.path.join(OUT, "burgerkong")
+    bk_logo(1024)
+    counter_panel(os.path.join(o, "counter_front.png"), BK_RED, BK_BUN, os.path.join(o, "logo.png"))
+    counter_panel(os.path.join(o, "counter_plain.png"), BK_RED, BK_BUN, None)
+    bk_band(os.path.join(o, "band_front.png"), 2240, 160)
+    bk_menu(os.path.join(o, "menu_burgers.png"), "BURGERS", [("Kong Burger", "$5.99"), ("Double Kong", "$7.49"),
+            ("Cheeseburger", "$3.49"), ("Chicken Burger", "$4.49"), ("Veggie Burger", "$4.49")], "Make it a meal: + fries + drink  $2.99")
+    bk_menu(os.path.join(o, "menu_sides.png"), "SIDES & DRINKS", [("Small Fries", "$1.99"), ("Large Fries", "$2.99"),
+            ("Onion Rings", "$2.49"), ("Soda  (free refills)", "$1.79"), ("Milkshake", "$2.99"), ("Coffee", "$1.29")])
+    bk_menu(os.path.join(o, "menu_kids.png"), "KIDS & DESSERTS", [("Kids Meal (with a toy)", "$4.99"), ("Apple Pie", "$1.49"),
+            ("Ice Cream Cone", "$1.29"), ("Cookies (3)", "$1.99"), ("Water", "$1.00")], "Ask us: \"Can I have ... , please?\"")
+    bk_hanging(os.path.join(o, "order_here.png"), "ORDER HERE")
+    bk_hanging(os.path.join(o, "pick_up.png"), "PICK UP")
+    bk_hanging(os.path.join(o, "restrooms.png"), "RESTROOMS  \u2192")
+    bk_poster(os.path.join(o, "poster_kong.png"), "NEW!", "THE KONG BURGER", "$5.99")
+    bk_poster(os.path.join(o, "poster_meal.png"), "TODAY", "KONG MEAL", "$8.99")
+    bk_notice(os.path.join(o, "notice_tray.png"), "THANK YOU!", "Please put your tray here.")
+    bk_notice(os.path.join(o, "notice_wifi.png"), "FREE WI-FI", "Password: BANANA")
+    bk_window(os.path.join(o, "window.png"))
+    sd_door_plate(os.path.join(o, "door_staff.png"), "STAFF ONLY", "Kitchen")
+
+
+# ======================================================================================================= BIG BANG FIREARMS
+# The gun shop (Yasin 29 Nov: "We do need a gun shop as there are guns in the game. It's a learning game for adults").
+# Gunmetal black, signal red, brass: a target with a red bullseye inside a starburst. The rules on the walls are A1.
+BB_BLACK = hexc("#17181A")
+BB_RED = hexc("#C8102E")
+BB_BRASS = hexc("#C9A23F")
+BB_STEEL = hexc("#8A9096")
+BB_WHITE = hexc("#F2F2F0")
+
+
+def bb_logo(size=1024, path=None):
+    im, d = canvas(size, size)
+    W = size * SS
+    c = W / 2
+    # the starburst
+    pts = []
+    for k in range(32):
+        r = W * (0.49 if k % 2 == 0 else 0.4)
+        a = math.radians(k * 360 / 32)
+        pts.append((c + r * math.sin(a), c - r * math.cos(a)))
+    d.polygon(pts, fill=BB_RED)
+    d.ellipse([W * 0.13, W * 0.13, W * 0.87, W * 0.87], fill=BB_BLACK)
+    for r, col in ((0.3, BB_WHITE), (0.24, BB_BLACK), (0.18, BB_WHITE), (0.12, BB_BLACK), (0.065, BB_RED)):
+        d.ellipse([c - W * r, c - W * r, c + W * r, c + W * r], fill=col)
+    d.line([c, W * 0.15, c, W * 0.85], fill=BB_BRASS, width=int(W * 0.008))
+    d.line([W * 0.15, c, W * 0.85, c], fill=BB_BRASS, width=int(W * 0.008))
+    f = font(int(W * 0.085), "Black")
+    ring_text(im, c, c, W * 0.335, "BIG BANG", f, BB_BRASS, -58, 116)
+    ring_text(im, c, c, W * 0.335, "FIREARMS", f, BB_BRASS, 180 + 62, -124, upright=False)
+    done(im, path or os.path.join(OUT, "bigbang/logo.png"), size, size)
+
+
+def bb_band(path, w, h, sub="GUNS  \u2022  AMMO  \u2022  INDOOR RANGE  \u2022  CLASSES"):
+    im, d = canvas(w, h, BB_BLACK)
+    W, H = w * SS, h * SS
+    d.rectangle([0, H * 0.06, W, H * 0.1], fill=BB_BRASS); d.rectangle([0, H * 0.9, W, H * 0.94], fill=BB_BRASS)
+    lg = Image.open(os.path.join(OUT, "bigbang/logo.png")).resize((int(H * 0.86), int(H * 0.86)), Image.LANCZOS)
+    for x in (int(H * 0.1), int(W - H * 0.1 - lg.width)):
+        im.alpha_composite(lg, (x, int(H * 0.07)))
+    f = text_fit(d, "BIG BANG FIREARMS", "Black", W - H * 2.4, int(H * 0.46))
+    tw = d.textlength("BIG BANG ", font=f); tw2 = d.textlength("FIREARMS", font=f); x0 = W / 2 - (tw + tw2) / 2
+    d.text((x0, H * 0.38), "BIG BANG ", font=f, fill=BB_RED, anchor="lm")
+    d.text((x0 + tw, H * 0.38), "FIREARMS", font=f, fill=BB_WHITE, anchor="lm")
+    text_c(d, (W / 2, H * 0.72), sub, text_fit(d, sub, "Bold", W - H * 2.4, int(H * 0.16)), BB_BRASS)
+    done(im, path, w, h, rgb=True)
+
+
+def bb_notice(path, top, bottom, w=640, h=320, bg=None, fg=None):
+    im, d = canvas(w, h, bg or BB_WHITE)
+    W, H = w * SS, h * SS
+    d.rectangle([0, 0, W, H * 0.12], fill=fg or BB_RED); d.rectangle([0, H * 0.88, W, H], fill=fg or BB_RED)
+    text_c(d, (W / 2, H * 0.42), top, text_fit(d, top, "Black", W * 0.88, int(H * 0.24)), fg or BB_RED)
+    text_c(d, (W / 2, H * 0.7), bottom, text_fit(d, bottom, "Bold", W * 0.88, int(H * 0.13)), BB_BLACK if (bg is None) else BB_WHITE)
+    done(im, path, w, h, rgb=True)
+
+
+def bb_target(path, w=460, h=600):
+    """a paper range target: a man-shaped silhouette with scoring rings"""
+    im, d = canvas(w, h, BB_WHITE)
+    W, H = w * SS, h * SS
+    d.ellipse([W * 0.38, H * 0.08, W * 0.62, H * 0.27], fill=BB_BLACK)
+    d.rounded_rectangle([W * 0.18, H * 0.26, W * 0.82, H * 0.95], radius=W * 0.12, fill=BB_BLACK)
+    for r, col in ((0.24, BB_WHITE), (0.2, BB_BLACK), (0.14, BB_WHITE), (0.1, BB_BLACK), (0.05, BB_RED)):
+        d.ellipse([W * 0.5 - W * r, H * 0.55 - W * r, W * 0.5 + W * r, H * 0.55 + W * r], fill=col)
+    done(im, path, w, h, rgb=True)
+
+
+def bb_window(path, w=1024, h=600):
+    im, d = canvas(w, h)
+    W, H = w * SS, h * SS
+    lg = Image.open(os.path.join(OUT, "bigbang/logo.png")).resize((int(H * 0.56), int(H * 0.56)), Image.LANCZOS)
+    im.alpha_composite(lg, (int((W - lg.width) / 2), int(H * 0.02)))
+    text_c(d, (W / 2, H * 0.7), "INDOOR RANGE  $15 AN HOUR", font(int(H * 0.09), "Black"), BB_WHITE, stroke=int(H * 0.01), stroke_fill=BB_BLACK)
+    text_c(d, (W / 2, H * 0.86), "YOU MUST BE 21  \u2022  BRING YOUR ID", font(int(H * 0.065), "Black"), BB_BRASS, stroke=int(H * 0.008), stroke_fill=BB_BLACK)
+    done(im, path, w, h)
+
+
+def bigbang():
+    o = os.path.join(OUT, "bigbang")
+    bb_logo(1024)
+    bb_band(os.path.join(o, "band_front.png"), 2240, 160)
+    bb_logo(512, os.path.join(o, "blade.png"))
+    bb_notice(os.path.join(o, "notice_21.png"), "YOU MUST BE 21", "Show your ID at the counter.")
+    bb_notice(os.path.join(o, "notice_loaded.png"), "NO LOADED GUNS", "past this point. Thank you.")
+    bb_notice(os.path.join(o, "notice_eyes.png"), "EYES AND EARS ON!", "Glasses and ear protection on the range.")
+    bb_notice(os.path.join(o, "notice_range.png"), "RANGE  $15 AN HOUR", "Lanes 1 and 2. Ask at the counter.", bg=BB_BLACK, fg=BB_BRASS)
+    bb_notice(os.path.join(o, "notice_check.png"), "BACKGROUND CHECK", "Please take a number and wait.")
+    bb_notice(os.path.join(o, "notice_rules.png"), "SAFETY FIRST", "Always point the gun at the floor.")
+    bb_target(os.path.join(o, "target.png"))
+    bb_window(os.path.join(o, "window.png"))
+    sd_door_plate(os.path.join(o, "door_range.png"), "RANGE", "Eyes and ears on!")
+
+
+CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

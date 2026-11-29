@@ -39,7 +39,15 @@ const ROOMS := [["wf_cafe", "f_ne", "seaside_cafe", "O_shopdoor", [Vector3(-0.9,
 		[["class", Vector3(-1.4, 1.6, 1.9), Vector3(-0.9, 1.3, -6.6)], ["lobby", Vector3(-5.0, 1.7, 5.8), Vector3(1.5, 1.1, 3.0)],
 		["reception", Vector3(-2.0, 1.6, 5.6), Vector3(1.4, 1.1, 3.5)], ["walls_l", Vector3(0.8, 1.6, -1.0), Vector3(-5.5, 1.5, -0.5)],
 		["walls_r", Vector3(-4.0, 1.6, -1.0), Vector3(2.1, 1.5, -1.4)], ["street_front", Vector3(-2.0, 1.8, 18.0), Vector3(-2.0, 2.4, 7.0)],
-		["street_near", Vector3(-1.0, 1.7, 11.5), Vector3(-2.2, 2.2, 6.9)]]]]
+		["street_near", Vector3(-1.0, 1.7, 11.5), Vector3(-2.2, 2.2, 6.9)]]],
+	["bk_m_ne", "m_ne", "burger_barn", "O_shopdoor", [Vector3(-5.0, 1.75, 4.6), Vector3(0.5, 1.2, -2.6)], [Vector3(5.0, 1.75, -1.6), Vector3(-3.0, 1.0, 3.0)], 1.2,
+		[["counter", Vector3(1.2, 1.65, 2.5), Vector3(-0.5, 1.6, -2.6)], ["kitchen", Vector3(-0.5, 1.65, -1.4), Vector3(-1.5, 1.0, -5.4)],
+		["dining", Vector3(2.0, 1.7, -1.5), Vector3(-4.0, 0.9, 3.5)], ["exit", Vector3(-3.0, 1.7, 1.0), Vector3(4.5, 1.1, -2.2)],
+		["street_front", Vector3(0.0, 1.8, 16.0), Vector3(0.0, 2.4, 6.0)], ["street_near", Vector3(2.0, 1.7, 10.0), Vector3(1.0, 2.0, 6.0)]]],
+	["bb_j5sw", "g_v3_j5sw", "corner_shop", "O_shopdoor", [Vector3(-4.8, 1.75, 4.8), Vector3(1.5, 1.2, -1.5)], [Vector3(5.0, 1.75, 4.6), Vector3(-2.0, 1.2, -1.0)], -1.4,
+		[["cases", Vector3(1.4, 1.6, 1.6), Vector3(1.4, 1.1, -1.8)], ["rack", Vector3(2.0, 1.65, 0.9), Vector3(2.0, 1.4, -2.2)],
+		["range", Vector3(-4.9, 1.7, -3.4), Vector3(5.5, 1.4, -3.4)], ["range_window", Vector3(-2.0, 1.65, 0.6), Vector3(-2.0, 1.4, -5.0)],
+		["street_front", Vector3(0.0, 1.8, 16.0), Vector3(0.0, 2.4, 6.0)], ["street_near", Vector3(-2.5, 1.7, 10.0), Vector3(-2.0, 2.0, 6.0)]]]]
 var out := "user://room_shots"
 var only: PackedStringArray = []   # --only=room,room
 var nosun := false

@@ -100,6 +100,68 @@
    "source": "chains 29 Nov",
    "built": "es_cc_b2",
    "why": "the English school (keep list A: learning places), in the old Sixth Street Dental, City Centre"
+  },
+  {
+   "id": "bk_m_ne",
+   "piece": "m_ne",
+   "label": "burger_barn",
+   "model": "ck/mod_fastfood",
+   "cell": "cell_2_-7",
+   "pos": [
+    554.0,
+    4.15000009536743,
+    -1238.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -4.8,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "fast_food",
+   "name": "Burger Kong",
+   "style": "sun",
+   "why": "Burger Kong, the strip fast food (keep list: parody chains), the whole fast-food box of the old McDowell's",
+   "source": "chains 29 Nov",
+   "built": "bk_m_ne",
+   "signs": [],
+   "chain": "burgerkong"
+  },
+  {
+   "id": "bb_j5sw",
+   "piece": "g_v3_j5sw",
+   "label": "corner_shop",
+   "model": "ck/mod_fastfood",
+   "pos": [
+    -816.200000762939,
+    4.15091450512409,
+    -982.299999237061
+   ],
+   "yaw": 180.000005008956,
+   "door_index": 1,
+   "door_along": -1.4,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "gun_shop",
+   "name": "Big Bang Firearms",
+   "style": "sun",
+   "font": "Overpass",
+   "built": "bb_j5sw",
+   "why": "Big Bang Firearms, the gun shop with an indoor range (Yasin 29 Nov), the whole building of the old Textbook Pawn & Loan",
+   "signs": [
+    {
+     "facade": "front",
+     "along": 3.0,
+     "w": 4.0
+    }
+   ],
+   "chain": "bigbang",
+   "source": "chains 29 Nov"
   }
  ]
 }

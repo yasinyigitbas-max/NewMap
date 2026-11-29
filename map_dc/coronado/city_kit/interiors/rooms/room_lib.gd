@@ -9,7 +9,8 @@ extends RefCounted
 const K := preload("res://tools/city/pilot/kit_lib.gd")
 const TEX := "res://map_dc/coronado/shops/interior/assets/tex/"
 const INDOOR := "res://assets/coronado_kit/props/indoor/"
-const HOUSE_DIRS := ["res://assets/coronado_kit/props/house/furn/", "res://assets/coronado_kit/props/house/decor/", "res://assets/coronado_kit/props/house/rugs/"]
+const HOUSE_DIRS := ["res://assets/coronado_kit/props/house/furn/", "res://assets/coronado_kit/props/house/decor/", "res://assets/coronado_kit/props/house/rugs/",
+	"res://assets/coronado_kit/props/weapons/"]
 
 var root: Node3D
 var _mats := {}
@@ -123,6 +124,15 @@ func prop(base: String, x: float, z: float, yaw := 0.0, y := 0.0) -> void:
 	if not (base.begins_with("prop_") or base.begins_with("plant_") or base.begins_with("tree_") or base.begins_with("palm_")): base = "prop_" + base
 	if not _props.has(base): _props[base] = []
 	(_props[base] as Array).append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), Vector3(x, floor_y + y, z)))
+
+## (29 Nov) goods: small kit things placed with any rotation - a rifle standing in its rack, pistols lying in a glass
+## case - kept apart from the floor props (node "Goods", not "Props": the indoor checker's footprints and the bake's
+## furniture colliders are for furniture, and a pistol is not furniture)
+var _goods := {}            # base -> Array[Transform3D]
+func goods(base: String, xf: Transform3D) -> void:
+	if not (base.begins_with("prop_") or base.begins_with("plant_")): base = "prop_" + base
+	if not _goods.has(base): _goods[base] = []
+	(_goods[base] as Array).append(Transform3D(xf.basis, xf.origin + Vector3(0, floor_y, 0)))
 
 ## a ceiling light fixture: an emissive pendant shade (or flush panel) + a real omni light under it
 func pendant(x: float, z: float, ceil_y: float, drop := 0.9, col := Color(1.0, 0.82, 0.6), energy := 1.4, rng := 5.5, panel := false) -> void:
@@ -569,6 +579,26 @@ func build() -> Node3D:
 			var wm: Material = K.prop_wear_mat(src.mesh.surface_get_material(0), PROP_WEAR)
 			if wm != src.mesh.surface_get_material(0): mmi.material_override = wm
 		pn.add_child(mmi); inst.free()
+	if not _goods.is_empty():
+		var gn := Node3D.new(); gn.name = "Goods"; root.add_child(gn)
+		for base: String in _goods:
+			var f := indoor_file(base)
+			if f == "": f = K.prop_file(base, "normal", "near")
+			if f == "":
+				for hd: String in HOUSE_DIRS:
+					if FileAccess.file_exists(hd + base + "_clean_near.glb"): f = hd + base + "_clean_near.glb"; break
+			if f == "": print("ROOM missing goods ", base); continue
+			var inst: Node = (load(f) as PackedScene).instantiate()
+			var src := K._first_mesh(inst)
+			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = src.mesh
+			var ts: Array = _goods[base]; mm.instance_count = ts.size()
+			for i in ts.size(): mm.set_instance_transform(i, (ts[i] as Transform3D) * src.transform)
+			var mmi := MultiMeshInstance3D.new(); mmi.name = base; mmi.multimesh = mm
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if src.mesh.get_surface_count() == 1:
+				var wm2: Material = K.prop_wear_mat(src.mesh.surface_get_material(0), PROP_WEAR)
+				if wm2 != src.mesh.surface_get_material(0): mmi.material_override = wm2
+			gn.add_child(mmi); inst.free()
 	var wm := dec.build()
 	if wm: wm.name = "wear"; root.add_child(wm)
 	root.set_meta(&"floors", _floors); root.set_meta(&"solids", _solids); root.set_meta(&"entrances", _doors); root.set_meta(&"cut", _cut); root.set_meta(&"openings", _openings); root.set_meta(&"boxes", _boxes)
