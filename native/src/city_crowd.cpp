@@ -351,6 +351,13 @@ void CityCrowd::step_brain(double p_delta) {
 		crowd->cfg.old_spawn = OLD;
 		if (OLD) { crowd->cfg.ring_in = 40.0f; crowd->cfg.ring_out = 130.0f; crowd->cfg.despawn_r = 156.0f; crowd->cfg.view_r = 80.0f; }
 	}
+	{   // (30 Nov) where the people go: the street life of cfg.local (ped_crowd.h; Yasin: "they just migrate from place to
+		// place around us, in long lines") with the crowd meta local_peds (rig.gd sets it from --localpeds, also on the
+		// phone's args file) or the user arg --localpeds; off: the old goals, 120-520 m away
+		static const bool LOCAL_ARG = OS::get_singleton()->get_cmdline_user_args().has(String("--localpeds"));
+		static const StringName LOCAL_META("local_peds");
+		crowd->cfg.local = has_meta(LOCAL_META) ? (bool)get_meta(LOCAL_META) : LOCAL_ARG;
+	}
 	crowd->set_time((float)hour, weekday, 6.5f, 19.0f);
 	crowd->set_rain((float)rain);
 	if (cells_dirty) { crowd->set_cells(cells_all ? std::vector<uint8_t>() : cells); cells_dirty = false; }

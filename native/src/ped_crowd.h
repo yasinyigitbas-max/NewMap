@@ -16,6 +16,9 @@
 //  - EVERYBODY IS GOING SOMEWHERE: a route (shortest way over the graph) to a place 120-520 m off, chosen by the hour
 //    and the weather: a door (he goes in and is gone; shops let people out again), a bench, a beach or park place, a
 //    cafe table, a bus stop. Off the pavement's line he walks the last metres straight to the door or seat.
+//    (30 Nov, Config::local, off by default: STREET LIFE instead. Most people live where they appear: errands near by,
+//    a block or two of wandering with random turns, lingering, a turn back past their home ground; a few go far, each
+//    by his own way; gaps that grow with the pace, lanes across wide pavements. reports/CROWD BEHAVIOUR.md)
 //  - PEOPLE WALK TOGETHER: couples, friends, families, sailors: one leads, the others keep their places beside or
 //    behind him on his own trail, abreast where there is room and nobody comes, in single file where not.
 //  - STREET LIFE: a phone call, a shop window, people who know each other meet (a wave, a chat, a hug, a quarrel),
@@ -50,6 +53,7 @@ constexpr int ROUTE_N = 40;             // pavements and crossings of a planned 
 constexpr int TRAIL_N = 32;             // a party leader's last points, a quarter metre apart (8 m)
 constexpr float TRAIL_STEP = 0.25f;
 constexpr int MAX_PARTY = 4;
+constexpr int SHOP_LOOKS = 6;
 
 // what a walker is doing on the pavement's line
 enum { ST_WALK = 0, ST_WAIT = 1, ST_CROSS = 2, ST_PAUSE = 3 };
@@ -113,6 +117,23 @@ struct Config {
 	bool old_spawn = false;     // (measuring runs, --oldspawn) the spawning before 29 Nov: shops unbounded and letting people out above the target, no refill
 	float stuck_s = 45.0f;      // held this long and out of view: taken away
 	float pace = 1.0f;          // everybody's pace (rain: people hurry)
+	// (30 Nov, Yasin: "they just migrate from place to place around us, in long lines. it has nothing to do with how gta
+	// npcs work") LOCAL street life, off by default (the game's switch: user arg --localpeds or the crowd meta local_peds):
+	// most people live where they appear (their home ground: roam_min..roam_max m round it): they wander a block or two
+	// turning at random at corners, go on errands near by (a shop, a bench, a bus stop, a cafe, home) and linger; a few
+	// (through_share, more on busy streets) cross the city, each by his own way (route_noise), not all by the shortest.
+	// Walkers keep a gap that grows with their pace and pass a slower one sooner; on a wide pavement each keeps his own
+	// lane across his half instead of the two files of a narrow one.
+	bool local = false;
+	float through_share = 0.10f;  // of the people who appear, this share goes far (busy streets and the promenade: 1.5 x)
+	float errand_share = 0.45f;   // a local choosing again: this share goes somewhere near; the rest wander a block or two
+	float errand_r = 150.0f;      // ... within this far of him
+	float roam_min = 60.0f, roam_max = 140.0f;   // a local's home ground
+	float route_noise = 0.8f;     // a far walker's own liking of each street: its length counts x (1 .. 1 + this)
+	float gap_s = 1.1f;           // walking behind somebody: 0.30 m + this many seconds of his pace (0.30 m when he stands; 1.1 s: the lines bench, 30 Nov)
+	float pass_dv = 0.10f;        // passes somebody this much slower (m/s; the old: 0.22)
+	float roll_min = 12.0f, roll_max = 32.0f;   // seconds between a lone walker's rolls for a call, a window, a look round (the old: 18-50)
+	float linger_spawn = 0.12f;   // of the lone people who appear on a pavement, this share stands a while first
 };
 
 struct Stats {
@@ -120,6 +141,7 @@ struct Stats {
 	int plans = 0, plan_fails = 0, arrivals = 0, went_in = 0, came_out = 0, sat = 0, lay = 0, drank = 0, bus_waits = 0, boarded = 0, alighted = 0;
 	int parties = 0, meetings = 0, fights = 0, coins = 0, lines_said = 0, circles = 0, ducks = 0, fled = 0, stared = 0, dodges = 0, lookouts = 0, bumps = 0, sheltered = 0;
 	int taken_stuck = 0, taken_extra = 0, settled = 0;
+	int errands = 0, wanders = 0, far_goals = 0, lingers = 0;   // (cfg.local) choices made
 	double step_us = 0.0;
 };
 
@@ -144,6 +166,8 @@ public:
 	std::vector<int32_t> swim_of;               // a place on the beach -> its spot in the sea (-1: none)
 	std::vector<int32_t> occ;                   // per place: who is there or on his way (a walker's id), -1 = free
 	std::vector<int16_t> inside;                // per shop door: how many are in the shop
+	std::vector<uint32_t> shop_look;            // (30 Nov, cfg.local) per place, SHOP_LOOKS slots: who went in (his look), the first in first out
+	std::vector<uint8_t> shop_look_n;
 	std::vector<uint8_t> place_off;             // per place: 1 = switched off by the game (a knocked-over bench)
 	std::vector<std::vector<int32_t>> seg_places;   // per pavement: its places
 	int n_place_kind[PL_KINDS] = { 0 };
@@ -184,6 +208,12 @@ public:
 	uint8_t kept_enter[MAX_PEDS], kept_kind[MAX_PEDS];
 	int32_t kept_mate[MAX_PEDS];                // one of the people it walked with when it was knocked about (an id, 0 = it walked alone): it goes back to them
 	uint8_t rise_from[MAX_PEDS];
+	// (30 Nov, cfg.local) who he is in the street's life: 0 a local (home_x, home_z, roam_r: his home ground), 1 one who
+	// goes far; corners left to wander before he chooses again; his lane across a wide pavement (0 = near the middle,
+	// 1 = at his right edge)
+	uint8_t role[MAX_PEDS];
+	int8_t wander_n[MAX_PEDS];
+	float home_x[MAX_PEDS], home_z[MAX_PEDS], roam_r[MAX_PEDS], lane[MAX_PEDS];
 	int32_t mate[MAX_PEDS];                     // whom it met (the other's id) while the meeting lasts, else 0
 	float act_t[MAX_PEDS], stay_t[MAX_PEDS], roll_t[MAX_PEDS], meet_cd[MAX_PEDS], flee_t[MAX_PEDS], say_cd[MAX_PEDS], bump_cd[MAX_PEDS], lookout_cd[MAX_PEDS];
 	float face_yaw[MAX_PEDS];
@@ -321,6 +351,8 @@ private:
 	// ped_goals.cpp: going somewhere
 	bool plan(int i, int to_seg, float to_u);
 	void pick_goal(int i);
+	void pick_goal_local(int i);   // (30 Nov, cfg.local) a local's choice: an errand near by, or a block or two of wandering
+	bool near_errand(int i);
 	void leave_line(int i);
 	void arrive(int i);
 	bool settle(int p);   // (29 Nov) somebody already at place p, as if he had come and arrived

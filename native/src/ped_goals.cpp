@@ -104,6 +104,10 @@ bool Crowd::plan(int i, int to_seg, float to_u) {
 	const Seg &T = segs[to_seg];
 	const float tu_ = clampf(to_u, 0.0f, T.len);
 	float best = BIG; int best_n = -1;
+	// (30 Nov, cfg.local) one who goes far likes some streets more than others (his own, fixed by who he is): the far
+	// walkers spread over the streets beside the shortest way instead of all taking the same few
+	const float noise = (cfg.local && role[i]) ? cfg.route_noise : 0.0f;
+	const uint32_t nkey = hash32(look[i] ^ 0x0C0FFEE5u);
 	while (!heap.empty()) {
 		std::pop_heap(heap.begin(), heap.end(), std::greater<uint64_t>());
 		const uint64_t top = heap.back(); heap.pop_back();
@@ -116,7 +120,8 @@ bool Crowd::plan(int i, int to_seg, float to_u) {
 		for (int k : node_segs[n]) {
 			const Seg &E = segs[k];
 			if (k == seg[i] || k == to_seg || E.np < 2) continue;
-			push(E.a == n ? E.b : E.a, c + E.len + (E.kind == 1 ? 12.0f : 0.0f), k);   // (a crossing costs the wait at its kerb too)
+			const float el = noise > 0.0f ? E.len * (1.0f + noise * (float)(hash32(nkey ^ ((uint32_t)k * 2654435761u)) % 1024u) / 1024.0f) : E.len;
+			push(E.a == n ? E.b : E.a, c + el + (E.kind == 1 ? 12.0f : 0.0f), k);   // (a crossing costs the wait at its kerb too)
 		}
 	}
 	if (best_n < 0) { st.plan_fails++; return false; }
@@ -142,6 +147,8 @@ bool Crowd::plan(int i, int to_seg, float to_u) {
 // Where to? A kind of place by the hour and the weather, then one of that kind 120-520 m off that is open and free;
 // failing that a spot on some pavement that far off.
 void Crowd::pick_goal(int i) {
+	if (cfg.local && !role[i] && pkind[i] != PK_JOGGER) { pick_goal_local(i); return; }   // (30 Nov, cfg.local: a local)
+	if (cfg.local) st.far_goals++;
 	goal[i] = -3;   // (if nothing is found: it wanders to the next corner and chooses again there)
 	if (places.empty()) return;
 	const bool day = hour >= sunrise && hour < sunset, wet = rain > 0.5f;
@@ -194,6 +201,70 @@ void Crowd::pick_goal(int i) {
 		goal[i] = -2; goal_seg[i] = k; goal_u[i] = gu; enter_goal[i] = 0; stay_t[i] = 0.0f;
 		return;
 	}
+}
+
+// (30 Nov, cfg.local) A local chooses again: somewhere near (errand_share), else a block or two of wandering, a turn at
+// random at each corner (pick_next draws him back toward his home ground once he is out of it).
+void Crowd::pick_goal_local(int i) {
+	goal[i] = -3; goal_seg[i] = -1; wander_n[i] = 0; route_n[i] = 0;
+	if (rnd_of(i) < cfg.errand_share && near_errand(i)) { st.errands++; return; }
+	wander_n[i] = (int8_t)(1 + std::min((int)(rnd_of(i) * 3.0f), 2));   // 1-3 pavements
+	st.wanders++;
+}
+
+// (30 Nov, cfg.local) An errand near by: a kind of place by the hour and the weather among those within errand_r of him
+// and within his home ground (+ 40 m), then one of that kind. false = none (he wanders instead).
+bool Crowd::near_errand(int i) {
+	if (places.empty()) return false;
+	const bool day = hour >= sunrise && hour < sunset, wet = rain > 0.5f;
+	float w[PL_KINDS] = { 0 };
+	w[PL_SHOP] = wet ? 4.0f : 2.5f;
+	w[PL_HOME] = hour >= 21.0f || hour < 5.0f ? 5.0f : (hour >= 17.0f ? 2.0f : 0.8f);
+	w[PL_BENCH] = wet ? 0.0f : 2.0f;
+	w[PL_PARK] = wet ? 0.0f : (day ? 1.2f : 0.1f);
+	w[PL_BEACH] = wet ? 0.0f : (day ? 1.2f : 0.05f);
+	w[PL_CAFE] = wet || hour < 7.0f || hour >= 22.0f ? 0.0f : 1.5f;
+	w[PL_BUS] = 0.8f;
+	static thread_local std::vector<int32_t> cp;
+	cp.clear();
+	int kn[PL_KINDS] = { 0 };
+	const int cx0 = (int)std::floor(x[i] / 100.0f) + 32, cz0 = (int)std::floor(z[i] / 100.0f) + 32;
+	const float rr = cfg.errand_r * cfg.errand_r, rh = (roam_r[i] + 40.0f) * (roam_r[i] + 40.0f);
+	for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) {
+		const int cx = cx0 + a, cz = cz0 + b;
+		if (cx < 0 || cz < 0 || cx >= 64 || cz >= 64) continue;
+		for (int p : place_grid[cz * 64 + cx]) {
+			const Place &P = places[p];
+			if (w[P.kind] <= 0.0f || place_off[p]) continue;
+			if (seat_kind(P.kind) && occ[p] != -1) continue;
+			if (P.kind == PL_SHOP && !shop_open(p)) continue;
+			if (!cell_ok.empty() && (segs[P.seg].cell < 0 || !cell_ok[segs[P.seg].cell])) continue;
+			const float dx = P.ax - x[i], dz = P.az - z[i], d2 = dx * dx + dz * dz;
+			if (d2 < 12.0f * 12.0f || d2 > rr) continue;
+			const float hx_ = P.ax - home_x[i], hz_ = P.az - home_z[i];
+			if (hx_ * hx_ + hz_ * hz_ > rh) continue;
+			if (cp.size() < 256) { cp.push_back(p); kn[P.kind]++; }
+		}
+	}
+	if (cp.empty()) return false;
+	float sum = 0.0f;
+	for (int k = 0; k < PL_KINDS; k++) if (kn[k] > 0) sum += w[k];
+	if (sum <= 0.0f) return false;
+	float r = rnd_of(i) * sum;
+	int kind = -1;
+	for (int k = 0; k < PL_KINDS; k++) { if (kn[k] <= 0) continue; kind = k; r -= w[k]; if (r <= 0.0f) break; }
+	if (kind < 0) return false;
+	int nth = std::min((int)(rnd_of(i) * (float)kn[kind]), kn[kind] - 1);
+	int p = -1;
+	for (int q : cp) if (places[q].kind == kind && nth-- == 0) { p = q; break; }
+	if (p < 0) return false;
+	const Place &P = places[p];
+	const int d0 = dir[i];
+	if (!plan(i, P.seg, P.u)) return false;
+	if (psize[i] > 1 && dir[i] != d0) { dir[i] = (int8_t)d0; route_n[i] = 0; nxt[i] = -1; return false; }   // (a group's leader does not turn round through his own people for an errand)
+	goal[i] = p; goal_seg[i] = P.seg; goal_u[i] = P.u; enter_goal[i] = door_kind(kind) ? 1 : 0; stay_t[i] = 0.0f;
+	if (seat_kind(kind)) occ[p] = id[i];
+	return true;
 }
 
 void Crowd::free_place(int i) {
@@ -279,6 +350,11 @@ void Crowd::stay_step(int i, float h) {
 	if (enter_goal[i]) {
 		if (stay_t[i] > 0.0f) return;
 		if (P.kind == PL_SHOP) inside[g] = (int16_t)std::min((int)inside[g] + (int)psize[i], cfg.old_spawn ? 30000 : 6);
+		if (cfg.local && P.kind == PL_SHOP && g < (int)shop_look_n.size()) {   // (30 Nov, cfg.local) the shop keeps who went in: he is the one who comes out
+			uint32_t *q = &shop_look[(size_t)g * SHOP_LOOKS];
+			if (shop_look_n[g] == SHOP_LOOKS) { for (int k = 1; k < SHOP_LOOKS; k++) q[k - 1] = q[k]; shop_look_n[g]--; }
+			q[shop_look_n[g]++] = look[i];
+		}
 		st.went_in++;
 		if (leader[i] == i) for (int j = 0; j < hi; j++) if (alive[j] && j != i && leader[j] == i) { leader[j] = -1; party[j] = 0; st.went_in++; kill(j, 3); }   // its people go in with it
 		party[i] = 0; leader[i] = -1;
@@ -327,7 +403,7 @@ bool Crowd::settle(int p) {
 	if (!cfg.whole) {
 		const float dx = P.x - cam_x, dz = P.z - cam_z, dd = std::sqrt(dx * dx + dz * dz);
 		if (dd > cfg.ring_out || dd < 8.0f) return false;
-		const bool in_front = (cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz > 0.5f * dd;
+		const bool in_front = (cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz > (cfg.local ? 0.42f : 0.5f) * dd;
 		if (in_front && dd < ((tick < 6 || refill > 0) ? 40.0f : cfg.view_r)) return false;
 	}
 	if (!free_at(-1, P.x, P.z)) return false;
@@ -355,7 +431,14 @@ void Crowd::come_out(int place, bool from_bus, float dx_, float dz_) {
 		if (!from_bus && dd < 35.0f && (cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz > 0.3f * dd) return;
 	}
 	if (!free_at(-1, ox, oz)) return;
-	const int i = new_row(P.seg, P.u, rnd() < 0.5f ? 1 : -1, 0.0f, 0);
+	uint32_t who = 0;   // (30 Nov, cfg.local) out of a shop comes the first who went in (0: somebody new)
+	if (cfg.local && !from_bus && P.kind == PL_SHOP && place < (int)shop_look_n.size() && shop_look_n[place] > 0) {
+		uint32_t *q = &shop_look[(size_t)place * SHOP_LOOKS];
+		who = q[0];
+		for (int k = 1; k < shop_look_n[place]; k++) q[k - 1] = q[k];
+		shop_look_n[place]--;
+	}
+	const int i = new_row(P.seg, P.u, rnd() < 0.5f ? 1 : -1, 0.0f, who);
 	if (i < 0) return;
 	bx[i] = x[i]; bz[i] = z[i]; tx[i] = x[i]; tz[i] = z[i]; ty[i] = y[i];
 	move_row(i, ox, oz); y[i] = py[i] = from_bus ? y[i] : P.y;

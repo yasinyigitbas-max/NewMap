@@ -291,6 +291,9 @@ func _ready() -> void:
 			# (29 Nov night, perf-2x) --perf=N: the crowd's cheaper ways (CityCrowd::PERF_*, city_crowd.h; 0 = as before);
 			# --midsplit=A,B: the middle tier's simplified level from A m (dissolving A..B), as the set_mid_split property
 			people.set_meta(&"perf", int(opt.perf))
+			# (30 Nov) --localpeds: where people go, the street life (CityCrowd, cfg.local in native/src/ped_crowd.h; off = the
+			# old goals 120-520 m away); reports/CROWD BEHAVIOUR.md
+			if "--localpeds" in all_args: people.set_meta(&"local_peds", true)
 			if String(opt.midsplit) != "":
 				var ms := String(opt.midsplit).split(",")
 				if ms.size() == 2: people.set(&"mid_split", Vector2(float(ms[0]), float(ms[1])))
