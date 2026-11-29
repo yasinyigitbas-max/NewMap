@@ -295,8 +295,14 @@ wire them into the game." Full report: `reports/CAR LIFE REPORT.md`; every clip'
       `traversal_lab/review/car_life/`; the hands over the dash in the Stern E, Taxi and Police E (their wheel mark
       is probably the instrument hood); the Sakura, where he must lean back 31 + 13 degrees and his palms are 8 cm
       off the rim (its cabin is too low for him at that seat).
-- [ ] NOT DONE: see the report's list (brace has no impact prediction in the game; the glass does not look broken;
-      the hijack victims are not handed to the crowd's brain after they run; the phone run).
+- [x] Yasin's five follow-ups (29 Nov, "fix all of these too"): GET IN by the passenger's door (he shuffles across to
+      the wheel); brace before a crash (the car sees the impact coming); a broken window drawn as a hole with shards;
+      the hijack's people handed to the crowd; the traffic's drivers run on the baked streets (a lag found and fixed).
+      Each with its own game test; see the report's section "29 Nov follow-ups".
+- [ ] WAITING ON YASIN'S DECISION: the traffic's drivers cannot be seen through the opaque glass (his 27 Nov rule,
+      "keep opaque glass everywhere"): see-through glass on the near traffic cars, or turn the drivers off
+      (`CityTraffic.set_wheel_men(false)`) to save four bodies.
+- [ ] NOT DONE: the phone run; Android and Windows builds.
 
 ## CARRYING AND THINGS IN THE HAND (27 Nov evening, his words; after the C++ port)
 
