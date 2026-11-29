@@ -131,10 +131,26 @@ Ref<Shader> CityStream::shader_variant(const Ref<Shader> &p_plain, const PackedS
 	if (p_plain.is_null()) return p_plain;
 	const String key = p_plain->get_path() + "|" + String(",").join(p_defines);
 	if (!sh_variants.has(key)) {
-		String head = "shader_type spatial;";
-		for (int i = 0; i < p_defines.size(); i++) head += "\n#define " + p_defines[i];
+		// A variant has no path, so a RELATIVE include ("rt_tier.gdshaderinc") gets the rt folder; an absolute one
+		// (res://...) stays as it is. Until 30 Nov every include got the folder, and rt_bldg's absolute include of
+		// rt_city_light (28 Nov) became "res://.../rt/res://...": the preprocessor failed, the raw code reached the
+		// tokenizer and every rt_bldg variant (the census's CK_CHEAP, CK_TIERS) failed on all GPUs with "Unknown
+		// character #35: '#'" at the first #define. The defines go on the line right after the shader_type line.
+		const PackedStringArray lines = p_plain->get_code().split("\n");
+		PackedStringArray out;
+		bool head = false;
+		for (int i = 0; i < lines.size(); i++) {
+			String ln = lines[i];
+			const String t = ln.strip_edges();
+			if (t.begins_with("#include \"") && !t.begins_with("#include \"res://")) ln = ln.replace("#include \"", String("#include \"") + RT_SH);
+			out.push_back(ln);
+			if (!head && t.begins_with("shader_type ")) {
+				for (int d = 0; d < p_defines.size(); d++) out.push_back("#define " + p_defines[d]);
+				head = true;
+			}
+		}
 		Ref<Shader> sh; sh.instantiate();
-		sh->set_code(p_plain->get_code().replace("#include \"", String("#include \"") + RT_SH).replace("shader_type spatial;", head));
+		sh->set_code(String("\n").join(out));
 		sh_variants[key] = sh;
 	}
 	return sh_variants[key];
