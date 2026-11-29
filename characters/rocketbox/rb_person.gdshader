@@ -78,6 +78,7 @@ void vertex() {
 	v_solid = 0.0;
 	if (p.w < 0.0) { p.w = -p.w - 1.0; v_solid = 1.0; }
 	float layer_in = UV2.x;
+	vec3 vcol = vec3(-1.0);
 	if (use_pose_tex && far_merged) {
 		int pose = int((p.z + 0.5) / pose_k);
 		p.z -= float(pose) * pose_k;
@@ -89,6 +90,7 @@ void vertex() {
 		NORMAL = texelFetch(pose_tex, cv + ivec2(0, 2 * pose * corner_h + corner_h), 0).xyz;
 		vec4 uvl = texelFetch(pose_tex, cv + ivec2(0, 2 * pose_n * corner_h), 0);
 		UV = uvl.xy; layer_in = uvl.z;
+		if (uvl.w > 1.5) { vcol = uvl.xyz; UV = vec2(0.0); layer_in = 0.0; }   // (29 Nov) a corner colour, not a place in the picture
 	} else if (use_pose_tex) {
 		int pose = int((p.z + 0.5) / pose_k);
 		p.z -= float(pose) * pose_k;
@@ -121,6 +123,9 @@ void vertex() {
 		v_top = tops[min(px, 43)]; v_bot = bottoms[min(py, 29)];
 	}
 	v_hobo = role == 2 ? 1.0 : 0.0;
+	// (29 Nov, the far figures of the new bodies, tools/city/traffic/make_people_new.gd) their colour is the corner's own,
+	// in linear light; v_layer -1 tells the fragment stage, v_top carries it (these layers are never re-dyed)
+	if (vcol.x >= 0.0) { v_layer = -1.0; v_top = vcol; }
 	int fr = int(fract(p.w) * 997.0) + 13 * px;
 	float fm = face[li];
 	v_face = 0.0; v_lip = vec3(0.0);
@@ -133,6 +138,9 @@ void fragment() {
 	float dn = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (use_instance) { if (v_solid < 0.5 && dn >= v_f) discard; }
 	else if (dn < v_f) discard;
+	if (v_layer < -0.5) {
+		ALBEDO = v_top; EMISSION = ALBEDO * light_k; ALPHA = 1.0; ALPHA_SCISSOR_THRESHOLD = 0.5; ROUGHNESS = 0.8;
+	} else {
 	int li = clamp(int(v_layer + 0.5), 0, 47);
 	vec2 uv = UV; vec2 gx = dFdx(UV); vec2 gy = dFdy(UV);
 	if (v_la.x > 0.5) {   // bottom-row cell k (0 body, 1 head, 2 hair) -> 2 x 2 cell (k % 2, k / 2)
@@ -211,4 +219,5 @@ void fragment() {
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ROUGHNESS = mix(0.82, 0.6, m.r);
+	}
 }

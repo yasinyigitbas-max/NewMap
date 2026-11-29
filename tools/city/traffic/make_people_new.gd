@@ -48,9 +48,6 @@ func _run() -> void:
 		var b := _pose_body(id, lib, bool(female.get(id, false)))
 		if b.is_empty(): continue
 		var layer := stack.size(); stack.append(b[5]); b[5] = layer
-		var dd: PackedFloat32Array = b[4]; var cn := int(b[2]); var ou := 2 * POSES * cn * 3
-		for c in cn: dd[ou + c * 3 + 2] = float(layer)
-		b[4] = dd
 		bodies.append(b)
 	if bodies.is_empty(): print("PEOPLE ERROR no body could be posed"); quit(1); return
 	var most := 0
@@ -65,7 +62,7 @@ func _run() -> void:
 			for c in corners:
 				var o := ((d * block_rows + blk * corner_h) * W + c) * 4
 				var s := (blk * corners + c) * 3
-				px[o] = data[s]; px[o + 1] = data[s + 1]; px[o + 2] = data[s + 2]; px[o + 3] = 1.0
+				px[o] = data[s]; px[o + 1] = data[s + 1]; px[o + 2] = data[s + 2]; px[o + 3] = 2.0 if blk == 2 * POSES else 1.0
 	var img := Image.create_from_data(W, H, false, Image.FORMAT_RGBAF, px.to_byte_array())
 	img.convert(Image.FORMAT_RGBAH)
 	var f := FileAccess.open_compressed(OUT + "far_poses.bin", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
@@ -112,7 +109,8 @@ func _pose_body(id: String, lib: AnimationLibrary, fem: bool) -> Array:
 	# fewer triangles: Godot's own LOD of this surface, the level nearest TARGET_TRIS
 	# fewer triangles: vertices that fall in one small cell (and lie near each other in the picture, so the seams of the
 	# texture do not smear) become one; the cell grows until the body is near TARGET_TRIS
-	var IX := _cluster(V, UV, arr[Mesh.ARRAY_INDEX])
+	var CL := _cluster(V, UV, arr[Mesh.ARRAY_INDEX])
+	var IX: PackedInt32Array = CL[0]; var VMAP: PackedInt32Array = CL[1]
 	var corners := IX.size()
 	# the skin: bind i -> bone and its bind pose
 	var skin: Skin = mi.skin
@@ -171,11 +169,32 @@ func _pose_body(id: String, lib: AnimationLibrary, fem: bool) -> Array:
 				data[on + c * 3 + 1] = -s * nz; data[on + c * 3 + 2] = s * ny
 				m = minf(m, data[o + c * 3 + 1])
 			for c in corners: data[o + c * 3 + 1] -= m - 0.02
-	# the UVs and this body's layer (filled in by the caller's order: the layer is its place in the stack)
+	# (29 Nov, Yasin: far people "made of colorless triangles", "they look like that when they come near too") each
+	# corner's own COLOUR, not a place in the picture: the merging above joins corners from different islands of the
+	# Meshy picture (its islands are small and scattered), so a triangle's picture coordinates ran across unrelated
+	# islands and the gaps between them: white, black and random patches. Here each kept corner is the mean colour of
+	# the picture under every vertex merged into it (each read at its own place, in the full-size picture), in linear
+	# light; the shader draws it as is (the 4th value 2 marks such a block: rb_person.gdshader). The layer is unused.
 	var ou := 2 * POSES * corners * 3
+	var mat0 := mi.get_active_material(0)
+	var full: Image = null
+	if mat0 is BaseMaterial3D and (mat0 as BaseMaterial3D).albedo_texture:
+		full = (mat0 as BaseMaterial3D).albedo_texture.get_image()
+		if full.is_compressed(): full.decompress()
+		full.convert(Image.FORMAT_RGBA8)
+	var sum := {}      # rep vertex -> [r, g, b, n] in linear light
+	for v in V.size():
+		var r := VMAP[v]
+		var col := Color(0.5, 0.5, 0.5)
+		if full:
+			var uv := UV[v]
+			col = full.get_pixel(clampi(int(fposmod(uv.x, 1.0) * full.get_width()), 0, full.get_width() - 1), clampi(int(fposmod(uv.y, 1.0) * full.get_height()), 0, full.get_height() - 1)).srgb_to_linear()
+		if not sum.has(r): sum[r] = [0.0, 0.0, 0.0, 0]
+		var a: Array = sum[r]; a[0] += col.r; a[1] += col.g; a[2] += col.b; a[3] += 1
 	for c in corners:
-		var uv := UV[IX[c]]
-		data[ou + c * 3] = uv.x; data[ou + c * 3 + 1] = uv.y; data[ou + c * 3 + 2] = 0.0
+		var a: Array = sum.get(IX[c], [0.2, 0.2, 0.2, 1])
+		var nn := maxf(float(a[3]), 1.0)
+		data[ou + c * 3] = a[0] / nn; data[ou + c * 3 + 1] = a[1] / nn; data[ou + c * 3 + 2] = a[2] / nn
 	# its picture, small
 	var pic := Image.create(TEX, TEX, false, Image.FORMAT_RGBA8); pic.fill(Color(0.5, 0.5, 0.5))
 	var mat := mi.get_active_material(0)
@@ -186,8 +205,11 @@ func _pose_body(id: String, lib: AnimationLibrary, fem: bool) -> Array:
 	root_n.queue_free()
 	return [id, fem, corners, height, data, pic]
 
-func _cluster(V: PackedVector3Array, UV: PackedVector2Array, I0: PackedInt32Array) -> PackedInt32Array:
+## [the kept triangles' vertex indices, every vertex -> the vertex it was merged into]
+func _cluster(V: PackedVector3Array, UV: PackedVector2Array, I0: PackedInt32Array) -> Array:
 	var out := I0
+	var last := PackedInt32Array(); last.resize(V.size())
+	for v in V.size(): last[v] = v
 	for cell: float in [0.03, 0.04, 0.05, 0.06, 0.07, 0.085, 0.1, 0.12, 0.14, 0.17, 0.21, 0.26]:
 		if out.size() / 3 <= 850: break
 		var rep := {}; var map := PackedInt32Array(); map.resize(V.size())
@@ -202,5 +224,5 @@ func _cluster(V: PackedVector3Array, UV: PackedVector2Array, I0: PackedInt32Arra
 			var key := Vector3i(mini(a, mini(b, c)), maxi(a, maxi(b, c)), a + b + c)
 			if seen.has(key): continue
 			seen[key] = true; I.append(a); I.append(b); I.append(c)
-		out = I
-	return out
+		out = I; last = map
+	return [out, last]

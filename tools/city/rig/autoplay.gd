@@ -180,7 +180,7 @@ func _process(delta: float) -> void:
 			if t - t0 < 25.0: return
 			_key(KEY_W, false)
 			_check(old_most == 0, "no old figure seen while walking (most %d at once%s)" % [old_most, (", first: " + old_where) if old_where != "" else ""])
-			_check(far_most == 0, "the far crowd draws nobody (most %d)" % far_most)
+			_check(far_most > 0, "the far crowd is drawn, from the new bodies (most %d)" % far_most)      # (29 Nov, Yasin: "far people are supposed to be drawn.. just with the new npc bodies")
 			_check(new_most > 0, "new people seen near him (most %d at once)" % new_most)
 			_check(pl.global_position.distance_to(walk_from) > 10.0, "he walked (%.0f m in 25 s, %d turns where he was stuck)" % [pl.global_position.distance_to(walk_from), turns])
 			_phase("to_car"); step = 4; t0 = t
