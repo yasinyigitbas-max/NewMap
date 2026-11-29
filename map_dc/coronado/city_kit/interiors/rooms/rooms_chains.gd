@@ -1,0 +1,249 @@
+extends SceneTree
+## The parody chains' rooms (29 Nov 2026, Yasin: "make the shops that we do keep parody places like Starducks for a
+## cafe ... complete with their signs and stuff"; "be thorough, work like an interior designer"; the keep list:
+## interiors/KEEP_LIST.md). One design per chain, made by hand, prop by prop, each with its reason; every branch of a
+## chain is that design fitted to its building. The brand's pictures (logo, boards, menus, mural ...) come from
+## tools/city/rooms/brands/brand_art.py -> interiors/brands/<chain>/.
+## Opaque windows (Yasin 29 Nov: "replace them all with their opaque window variants ... outside world won't be rendered
+## in the shops anyway"): only the entrance is cut; the facade keeps its painted windows and, inside, each window is a
+## dressed frame with a lit frosted pane. Zero loading: the room wakes with its building (CityRooms), the door swings
+## open as you walk up and you are inside - nothing waits, nothing fades in.
+##   xvfb-run -a godot --path . --rendering-driver opengl3 -s res://map_dc/coronado/city_kit/interiors/rooms/rooms_chains.gd [-- --only=sd_b_nw]
+const R := preload("res://map_dc/coronado/city_kit/interiors/rooms/room_lib.gd")
+const RC := "res://map_dc/coronado/city_kit/interiors/room_contracts.json"
+const ASG := "res://map_dc/coronado/city_kit/interiors/assignment_chains.json"
+const BR := "res://map_dc/coronado/city_kit/interiors/brands/"
+var rc := {}
+var asg := {}
+var only: PackedStringArray = []
+
+func _init() -> void: _run.call_deferred()
+
+func _run() -> void:
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--only="): only = a.trim_prefix("--only=").split(",")
+	rc = JSON.parse_string(FileAccess.get_file_as_string(RC)).models
+	asg = JSON.parse_string(FileAccess.get_file_as_string(ASG))
+	if only.is_empty() or only.has("sd_b_nw"): await _starducks_corner()
+	quit()
+
+func _entry(id: String) -> Dictionary:
+	for e: Dictionary in asg.rooms:
+		if String(e.built) == id: return e
+	push_error("rooms_chains: no entry " + id); return {}
+
+func _start(id: String, F: float) -> Array:
+	var e := _entry(id)
+	var r := R.new(id, F)
+	var p: Array = e.pos
+	r.world_xf = Transform3D(Basis(Vector3.UP, deg_to_rad(float(e.yaw))), Vector3(float(p[0]), float(p[1]), float(p[2])))
+	r.opaque = true
+	return [r, e]
+
+func _daylight(r: R, x: float, y: float, z: float, e := 0.7, rng := 6.0) -> void:
+	var d := OmniLight3D.new(); d.position = Vector3(x, y, z); d.light_color = Color(0.88, 0.93, 1.0); d.light_energy = e; d.omni_range = rng
+	d.omni_attenuation = 1.4
+	r.lights.add_child(d)
+
+## a pendant fixture with no light of its own (the row shares one lamp's light: fewer lights, same look)
+func _shade(r: R, x: float, z: float, H: float, drop: float) -> void:
+	var y := H - drop
+	r.box("pendant_cord", Vector3(x, (H + y) * 0.5, z), Vector3(0.012, drop, 0.012))
+	r.box("pendant_shade", Vector3(x, y, z), Vector3(0.34, 0.2, 0.34))
+	r.box("bulb", Vector3(x, y - 0.11, z), Vector3(0.13, 0.04, 0.13))
+
+func _wear(r: R, F: float, spots: Array) -> void:
+	var fy := func(_x: float, _z: float) -> float: return F
+	for s: Array in spots:
+		var w := float(s[2]); var d := float(s[3]); var c := Vector2(float(s[0]), float(s[1]))
+		var nx := maxi(1, ceili(w / 1.4)); var nz := maxi(1, ceili(d / 1.4))
+		for ix in nx:
+			for iz in nz:
+				var p := c + Vector2((ix + 0.5) * w / nx - w * 0.5, (iz + 0.5) * d / nz - d * 0.5)
+				var j := float((ix * 7 + iz * 13) % 5) * 0.06
+				r.dec.add(14, p + Vector2(j, -j), 90.0 * float((ix + iz) % 2), w / nx * 1.15, d / nz * 1.15, fy, Color(1, 1, 1, 0.28 + j * 0.5), 0.004)
+
+## ======================================================================================== STARDUCKS (flagship)
+## High Street, b_nw: urb_brick_corner, the corner cafe at the main junction ("first coffee on the way to work, people
+## watch the crossing"). Inside 17.1 x 14.9 m, ceiling 2.95 m (flats above). Front: a 9 m storefront (x -6.5..2.5) and
+## the door at the corner (x 5.9..7.7); right side: an 8 m storefront (z -1..7); left wall: three small windows (z -5.2,
+## 0, 5.2); back: the flats' stair door (x 0) and a roll-up (x -5).
+## The customer's walk: in at the corner door; the first 1.5 m clear; straight ahead and to the left the counter -
+## the pastry case first (you decide there), ORDER HERE at the till, PICK UP HERE at its far end, milk and sugar at
+## the condiment station after it. Seats for every kind of visitor: the window bar onto the crossing (alone, a laptop),
+## two-tops in the middle (a pair), the long communal table under the pendants (a group, strangers), booths along the
+## left wall under the windows (a family, a meeting), the lounge corner in the side window (stay an hour).
+## Back of house behind a partition: the back bar against it (espresso machines, the milk fridge, the back counter)
+## under the three menu boards; the staff door to the back room (stock, the manager's desk, the roll-up for deliveries);
+## two customer restrooms on the right.
+func _starducks_corner() -> void:
+	var s := _start("sd_b_nw", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var model := "urban/urb_brick_corner"
+	var c: Dictionary = rc[model]
+	var X0 := -8.55; var X1 := 8.55; var ZB := -7.6; var ZF := 7.3; var F := 0.02; var H := 2.95
+	var PZ := -4.9      # the partition between the cafe and the back of house
+	# ---- materials: warm oak floor, cream plaster, the brand's green on the partition, the building's own brick on
+	# the left wall (the corner building is brick: show it inside), tiles in the back
+	r.mat("floor", "WoodFloor051", 2.0, Color(0.95, 0.88, 0.78))
+	r.mat("bfloor", "Tiles143", 1.0, Color(0.9, 0.9, 0.88))
+	r.mat("wall", "PaintedPlaster017", 2.0, Color(0.97, 0.93, 0.86))
+	r.mat("brick", "Bricks066", 2.5, Color(1.0, 0.68, 0.56))
+	r.mat("wall_green", "PaintedPlaster017", 2.0, Color(0.22, 0.45, 0.33))
+	r.mat("ceil", "Plaster001", 2.0, Color(0.96, 0.95, 0.93))
+	r.mat("wains", "Wood058", 1.0, Color(0.5, 0.36, 0.24))
+	r.mat("wall_low", "Wood058", 1.0, Color(0.5, 0.36, 0.24))
+	r.mat("oak", "Wood058", 1.0, Color(0.74, 0.58, 0.4))
+	r.mat("door", "Wood058", 1.0, Color(0.45, 0.33, 0.22))
+	r.plain("skirt", Color(0.16, 0.14, 0.12), 0.5)
+	r.plain("pendant_shade", Color(0.07, 0.24, 0.16), 0.35)
+	r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5)
+	r.plain("bulb", Color(1.0, 0.85, 0.6), 0.3, 6.0)
+	r.plain("light_panel", Color(1.0, 0.97, 0.9), 0.3, 3.0)
+	r.plain("rod", Color(0.1, 0.1, 0.1), 0.4)
+	r.mat("bulkhead", "Wood058", 1.0, Color(0.42, 0.3, 0.2))      # the storefronts' bulkhead inside: dark oak, not tile
+	# ---- shell: cafe floor in oak, back of house in tile; the four outer walls with the building's openings (the door
+	# real, every window dressed shut); ceiling over all
+	r.flat("floor", X0, PZ, X1, ZF, F); r.flat("bfloor", X0, ZB, X1, PZ, F)
+	r.flat("ceil", X0, ZB, X1, ZF, H, false)
+	r.walls4(c, X0, X1, ZB, ZF, F, H)
+	# the left wall's cafe part shows brick (a 2 cm skin over the plaster), wainscot under it along the booths
+	r.box("brick", Vector3(X0 + 0.012, (F + H) * 0.5, (PZ + ZF) * 0.5), Vector3(0.02, H - F, ZF - PZ))
+	r.box("wains", Vector3(X0 + 0.03, F + 0.5, (PZ + ZF) * 0.5), Vector3(0.025, 1.0, ZF - PZ))
+	# the partition (green on the cafe side), a staff doorway behind the counter (x -2.5..-1.7) with a header,
+	# the restroom block on the right (a wall at x 4.4 and between the two rooms at x 6.25)
+	r.box("wall_green", Vector3((X0 - 2.5) * 0.5, (F + H) * 0.5, PZ), Vector3(-2.5 - X0, H - F, 0.12))
+	r.box("wall_green", Vector3((-1.7 + X1) * 0.5, (F + H) * 0.5, PZ), Vector3(X1 + 1.7, H - F, 0.12))
+	r.box("wall_green", Vector3(-2.1, (2.15 + H) * 0.5, PZ), Vector3(0.8, H - 2.15, 0.12))
+	r.box("wall", Vector3(4.4, (F + H) * 0.5, (ZB + PZ) * 0.5), Vector3(0.12, H - F, PZ - ZB - 0.12))
+	r.box("wall", Vector3(6.25, (F + H) * 0.5, (ZB + PZ) * 0.5), Vector3(0.12, H - F, PZ - ZB - 0.12))
+	# the restroom doors (closed: rooms of their own are not modelled), frames, their plates
+	for dx: float in [5.35, 7.15]:
+		r.box("door", Vector3(dx, F + 1.05, PZ + 0.075), Vector3(0.86, 2.06, 0.04))
+		r.box("wains", Vector3(dx, F + 2.13, PZ + 0.07), Vector3(1.0, 0.08, 0.05))
+		r.box("wains", Vector3(dx - 0.47, F + 1.05, PZ + 0.07), Vector3(0.06, 2.1, 0.05))
+		r.box("wains", Vector3(dx + 0.47, F + 1.05, PZ + 0.07), Vector3(0.06, 2.1, 0.05))
+		r.plate(BR + "starducks/door_restroom.png", Vector3(dx, F + 1.6, PZ + 0.1), Vector3(0, 0, 1), 0.36, 0.24)
+	r.plate(BR + "starducks/restrooms.png", Vector3(3.75, F + 2.2, PZ + 0.07), Vector3(0, 0, 1), 1.0, 0.25)
+	# staff door: a plate over it on the cafe side
+	r.plate(BR + "starducks/door_staff.png", Vector3(-2.1, F + 2.42, PZ + 0.07), Vector3(0, 0, 1), 0.48, 0.32)
+	# skirting along the cafe's walls (gaps at the doors)
+	r.box("skirt", Vector3((X0 + X1) * 0.5, F + 0.05, PZ + 0.07), Vector3(X1 - X0, 0.1, 0.02))
+	# ---- the counter run (customer side +Z, faces the door): pastry case, the till's counter, the pick-up counter
+	var CZ := -2.2
+	r.prop("pastry_case", 2.25, CZ, 0.0)                    # first thing on the way from the door: you decide here
+	r.prop("bar_counter", 0.4, CZ + 0.07, 0.0)              # ORDER HERE (oak and cream, the foot rail on the customer's side)
+	r.prop("cash_register", 0.15, CZ, 180.0, 1.11)          # drawer to the staff (kit: staff side +Z)
+	r.prop("bar_counter", -1.8, CZ + 0.07, 0.0)             # PICK UP HERE: drinks come out at this end
+	# the counters' customer side clad in the brand's oak slats (the kit counter's own front is blue): one badge at the
+	# till, plain slats at the pick-up and on the return
+	r.plate(BR + "starducks/counter_front.png", Vector3(0.4, F + 0.5, CZ + 0.07 + 0.415), Vector3(0, 0, 1), 2.16, 0.93)
+	r.plate(BR + "starducks/counter_plain.png", Vector3(-1.8, F + 0.5, CZ + 0.07 + 0.415), Vector3(0, 0, 1), 2.16, 0.93)
+	r.plate(BR + "starducks/counter_plain.png", Vector3(3.37 + 0.415, F + 0.5, -2.95), Vector3(1, 0, 0), 2.16, 0.93)
+	# the counter's return on the right closes the staff side off from the restroom corridor; a low wall to the partition
+	r.prop("bar_counter", 3.37, -2.95, 90.0)
+	r.box("wall_low", Vector3(3.37, F + 0.52, -4.44), Vector3(0.5, 1.04, 0.76))
+	# the staff gate on the left (open), a low wall from it to the partition: staff walk out to clear the tables
+	r.box("wall_low", Vector3(-2.6, F + 0.52, -4.07), Vector3(0.12, 1.04, 1.54))
+	r.box("oak", Vector3(-2.6, F + 1.06, -4.07), Vector3(0.2, 0.04, 1.58))
+	# the hanging signs over the counter, both faces (seen from the door and from the staff side)
+	for hs: Array in [["order_here", 0.4], ["pickup_here", -1.8]]:
+		var hx := float(hs[1])
+		r.plate(BR + "starducks/%s.png" % hs[0], Vector3(hx, H - 0.42, CZ + 0.75), Vector3(0, 0, 1), 1.0, 0.25, false, true)
+		r.box("rod", Vector3(hx - 0.4, H - 0.15, CZ + 0.75), Vector3(0.012, 0.3, 0.012))
+		r.box("rod", Vector3(hx + 0.4, H - 0.15, CZ + 0.75), Vector3(0.012, 0.3, 0.012))
+	# ---- the back bar against the partition, under the menu boards: the back counter, two espresso machines (their
+	# group heads to the barista, kit +Z), the milk fridge at the end
+	r.prop("sideboard", -0.85, PZ + 0.32, 0.0)
+	r.prop("espresso_machine", 0.35, PZ + 0.54, 0.0)
+	r.prop("espresso_machine", 1.2, PZ + 0.54, 0.0)
+	r.prop("drinks_fridge", 2.6, PZ + 0.45, 0.0)
+	r.prop("kettle", -1.25, PZ + 0.3, 15.0, 0.85)            # on the back counter: hot water for tea
+	r.prop("dish_rack", -0.45, PZ + 0.3, 0.0, 0.85)          # cups drying
+	for mb: Array in [["menu_coffee", -1.0], ["menu_drinks", 0.3], ["menu_food", 1.6]]:
+		r.plate(BR + "starducks/%s.png" % mb[0], Vector3(float(mb[1]), F + 2.1, PZ + 0.07), Vector3(0, 0, 1), 1.2, 0.8)
+	# ---- after the pick-up: milk, sugar, lids at the condiment station; the bin beside it
+	r.prop("condiment_station", -3.75, CZ - 0.05, 0.0)       # oak, the milk jugs and the lids on top
+	# ---- grab & go on the right wall, along the restroom corridor: cold drinks, bags of coffee to take home, snacks
+	r.prop("drinks_fridge", X1 - 0.4, -4.15, -90.0)
+	r.prop("coffee_grinder_retail_shelf", X1 - 0.22, -3.0, -90.0)
+	r.prop("bread_basket_rack", X1 - 0.27, -1.72, -90.0)      # pastries and bread to take away
+	# ---- the window bar onto the crossing: an oak ledge along the front storefront, stools facing out
+	r.box("oak", Vector3(-2.0, F + 1.04, ZF - 0.2), Vector3(8.6, 0.05, 0.4))
+	for bx: float in [-5.9, -3.9, -1.9, 0.1, 1.9]: r.box("rod", Vector3(bx, F + 0.52, ZF - 0.08), Vector3(0.04, 1.0, 0.04))
+	for sx: float in [-5.85, -5.05, -4.25, -3.45, -1.55, -0.75, 0.05, 0.85, 1.65]: r.prop("bar_stool", sx, ZF - 0.72, 0.0)
+	# ---- the communal table: two dining tables end to end, eight chairs, three pendants over it
+	for tx: float in [-5.35, -3.85]: r.prop("dining_table", tx, 2.6, 0.0)
+	for cx: float in [-5.75, -4.95, -4.15, -3.35]:
+		r.prop("dining_chair", cx, 1.9, 0.0); r.prop("dining_chair", cx, 3.3, 180.0)
+	# ---- booths under the left windows (and one by the partition): benches face across their table
+	for bz: float in [-2.75, 0.0, 5.2]:
+		r.prop("restaurant_table", X0 + 0.66, bz, 0.0)
+		r.prop("booth_bench", X0 + 0.66, bz - 0.74, 0.0); r.prop("booth_bench", X0 + 0.66, bz + 0.74, 180.0)
+	# the brand wall between the two window booths: the mural on the brick
+	r.plate(BR + "starducks/mural.png", Vector3(X0 + 0.03, F + 1.72, 2.6), Vector3(1, 0, 0), 2.9, 1.16)
+	# ---- two-tops in the middle (pairs), each with two chairs facing across
+	for t2: Vector2 in [Vector2(0.4, 2.2), Vector2(2.4, 2.2), Vector2(0.4, 4.6), Vector2(2.4, 4.6), Vector2(-1.6, 4.6)]:
+		r.prop("cafe_table", t2.x, t2.y)
+		r.prop("cafe_chair", t2.x - 0.55, t2.y, 90.0); r.prop("cafe_chair", t2.x + 0.55, t2.y, -90.0)
+	# ---- the lounge corner in the side window: a sofa with its back to the glass, a coffee table, two armchairs
+	# facing it, a rug, a reading lamp, a side table with a lamp-plant
+	r.prop("rug_living_mcm", 6.95, 2.2, 90.0)
+	r.prop("sofa_3seat", X1 - 0.5, 2.2, -90.0)
+	r.prop("coffee_table", 6.95, 2.2, 90.0)
+	r.prop("lounge_chair", 5.8, 1.42, 90.0); r.prop("lounge_chair", 5.8, 2.98, 90.0)
+	r.prop("floor_lamp", X1 - 0.35, 0.75)
+	r.prop("side_table", X1 - 0.35, 3.75)
+	r.prop("books_stack", 6.95, 2.4, 20.0, 0.4)
+	# ---- the wall by the door (front, x 2.5..5.9): the chalkboard of the day, the wi-fi plate, a plant
+	r.plate(BR + "starducks/chalk.png", Vector3(4.3, F + 1.4, ZF - 0.03), Vector3(0, 0, -1), 0.58, 0.85)
+	r.plate(BR + "starducks/door_wifi.png", Vector3(3.3, F + 1.55, ZF - 0.03), Vector3(0, 0, -1), 0.45, 0.3)
+	r.prop("potted_plant", 3.1, ZF - 0.35)
+	# ---- art on the green partition over the condiment station and the back booth, a clock where staff see it
+	r.prop("gallery_frame", -7.4, PZ + 0.1, 0.0, 1.35)
+	r.prop("gallery_frame", -6.2, PZ + 0.1, 0.0, 1.35)
+	r.prop("frame_print_large", -4.0, PZ + 0.1, 0.0, 1.55)
+	r.prop("clock_wall_sunburst", -3.1, PZ + 0.08, 0.0, 2.25)
+	# ---- plants and bins where people pass
+	r.prop("potted_plant", X0 + 0.35, ZF - 0.35)          # the front-left corner, end of the window bar
+	r.prop("potted_plant", -2.95, -1.45)                  # by the staff gate, softens the counter's end
+	r.prop("plant_potted_leafy", 4.1, -0.9)               # at the head of the queue, by the counter's return
+	r.prop("indoor_bin", 4.05, PZ + 0.25)                 # at the corridor to the restrooms, against the partition
+	r.prop("indoor_bin", X0 + 0.25, 1.35)                 # against the brick between the window booth and the mural
+	# ---- back of house: stock on the left (cabinets, boxes by the roll-up), the manager's corner on the right
+	r.prop("storage_cabinet", X0 + 0.5, ZB + 0.28, 0.0)
+	r.prop("storage_cabinet", X0 + 1.45, ZB + 0.28, 0.0)
+	r.prop("wall_shelf", X0 + 0.2, -6.3, 90.0)
+	r.prop("box_stack", -3.25, ZB + 0.45, 10.0)
+	r.prop("box_open", -2.4, -6.6, -25.0)
+	r.prop("office_desk", 2.7, ZB + 0.4, 0.0)
+	r.prop("office_chair", 2.7, ZB + 1.0, 180.0)
+	r.prop("filing_cabinet", 3.75, ZB + 0.34, 0.0)
+	r.prop("water_cooler", 1.35, ZB + 0.25, 0.0)
+	r.prop("noticeboard_wall", 4.33, -6.2, -90.0, 1.0)
+	# ---- light: two lamps over the counter, one over the communal table (three shades), one per booth pair, one over
+	# the window bar, the lounge's lamp, the back room's panel; daylight from the two storefronts
+	r.pendant(0.4, CZ - 0.15, H, 0.5, Color(1.0, 0.82, 0.6), 1.4, 5.0)
+	r.pendant(2.25, CZ - 0.15, H, 0.5, Color(1.0, 0.82, 0.6), 1.2, 4.5)
+	_shade(r, -1.8, CZ - 0.15, H, 0.5)
+	r.pendant(-4.6, 2.6, H, 0.55, Color(1.0, 0.8, 0.56), 1.6, 5.5)
+	_shade(r, -5.6, 2.6, H, 0.55); _shade(r, -3.6, 2.6, H, 0.55)
+	r.pendant(X0 + 0.66, 0.0, H, 0.6, Color(1.0, 0.8, 0.56), 1.2, 4.5)
+	_shade(r, X0 + 0.66, 5.2, H, 0.6); _shade(r, X0 + 0.66, -2.75, H, 0.6)
+	r.pendant(-2.0, ZF - 0.6, H, 0.45, Color(1.0, 0.84, 0.62), 1.2, 6.0)
+	r.pendant(1.4, 3.4, H, 0.0, Color(1.0, 0.9, 0.75), 1.0, 6.0, true)      # a flush panel over the two-tops
+	var lamp := OmniLight3D.new(); lamp.position = Vector3(X1 - 0.35, F + 1.45, 0.75); lamp.light_color = Color(1.0, 0.78, 0.5)
+	lamp.light_energy = 0.9; lamp.omni_range = 3.5; r.lights.add_child(lamp)
+	r.pendant(-2.5, -6.3, H, 0.0, Color(0.95, 0.97, 1.0), 1.0, 5.5, true)
+	_daylight(r, -2.0, F + 1.6, ZF - 0.8, 0.6, 6.5)
+	_daylight(r, X1 - 0.8, F + 1.6, 3.0, 0.5, 5.5)
+	# ---- worn floor: door to the counter, the queue, behind the counter, to the restrooms, to the pick-up
+	_wear(r, F, [[4.6, 0.6, 3.4, 1.4], [1.2, -1.3, 3.0, 0.9], [0.7, -3.3, 4.6, 1.2], [6.2, -3.6, 2.2, 1.2], [-1.6, -1.4, 1.6, 0.8]])
+	# ---- outside: the brand on the building's board, the round blade sign at the corner over the door, the decals on
+	# the (painted) storefronts
+	r.board_art(c, "front", 0.0, BR + "starducks/fascia.png")
+	r.blade(BR + "starducks/blade.png", "front", 7.6, 8.25, 3.75, 0.8, 0.7)
+	r.plate(BR + "starducks/window.png", Vector3(-2.0, 1.6, 7.88 + 0.02), Vector3(0, 0, 1), 2.3, 1.35)
+	r.plate(BR + "starducks/window.png", Vector3(8.88 + 0.02, 1.6, 3.0), Vector3(1, 0, 0), 2.3, 1.35)
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "cafe", "name": "Starducks", "chain": "starducks"})
+	r.save("sd_b_nw")
+	root.free()

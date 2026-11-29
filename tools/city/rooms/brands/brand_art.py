@@ -259,6 +259,41 @@ def sd_hanging(path, text, w=720, h=180):
     done(im, path, w, h, rgb=True)
 
 
+def sd_door_plate(path, top, bottom, w=360, h=240):
+    """a small plate for a door: a word and a second line (cream on dark green)"""
+    im, d = canvas(w, h, SD_DARK)
+    W, H = w * SS, h * SS
+    d.rectangle([H * 0.05, H * 0.05, W - H * 0.05, H - H * 0.05], outline=SD_GOLD, width=int(H * 0.03))
+    f1 = text_fit(d, top, "Black", W * 0.82, int(H * 0.34))
+    f2 = text_fit(d, bottom, "SemiBold", W * 0.82, int(H * 0.17))
+    text_c(d, (W / 2, H * 0.42), top, f1, SD_CREAM)
+    text_c(d, (W / 2, H * 0.74), bottom, f2, SD_GOLD)
+    done(im, path, w, h, rgb=True)
+
+
+def sd_counter_front(path, w=1024, h=440, badge=True):
+    """the counter's customer side: vertical oak slats, a dark green kick plate, a small badge"""
+    import random
+    rnd = random.Random(7)
+    im, d = canvas(w, h, SD_WOOD)
+    W, H = w * SS, h * SS
+    n = 18
+    sw = W / n
+    for k in range(n):
+        base = 150 + rnd.randint(-14, 14)
+        col = (base, int(base * 0.72), int(base * 0.48), 255)
+        d.rectangle([k * sw, 0, (k + 1) * sw - SS * 3, H], fill=col)
+        for g in range(5):   # grain
+            gx = k * sw + rnd.uniform(0.1, 0.9) * sw
+            d.line([gx, 0, gx + rnd.uniform(-8, 8) * SS, H], fill=(col[0] - 18, col[1] - 14, col[2] - 10, 255), width=SS)
+    d.rectangle([0, H * 0.86, W, H], fill=SD_DARK)
+    d.rectangle([0, H * 0.84, W, H * 0.86], fill=SD_GOLD)
+    if badge:
+        lg = Image.open(os.path.join(OUT, "starducks/logo.png")).resize((int(H * 0.42), int(H * 0.42)), Image.LANCZOS)
+        im.alpha_composite(lg, (int((W - lg.width) / 2), int(H * 0.22)))
+    done(im, path, w, h, rgb=True)
+
+
 def sd_window(path, w=1024, h=600):
     """a window decal (alpha): the badge and the hours, cream with a thin dark edge so it reads on glass"""
     im, d = canvas(w, h)
@@ -317,6 +352,11 @@ def starducks():
     sd_hanging(os.path.join(o, "pickup_here.png"), "PICK UP HERE")
     sd_hanging(os.path.join(o, "restrooms.png"), "RESTROOMS  →")
     sd_window(os.path.join(o, "window.png"))
+    sd_counter_front(os.path.join(o, "counter_front.png"))
+    sd_counter_front(os.path.join(o, "counter_plain.png"), badge=False)
+    sd_door_plate(os.path.join(o, "door_staff.png"), "STAFF ONLY", "Thank you!")
+    sd_door_plate(os.path.join(o, "door_restroom.png"), "RESTROOM", "For customers")
+    sd_door_plate(os.path.join(o, "door_wifi.png"), "FREE WI-FI", "Password: QUACK123")
     sd_chalk(os.path.join(o, "chalk.png"))
     sd_apron(os.path.join(o, "apron_print.png"))
 

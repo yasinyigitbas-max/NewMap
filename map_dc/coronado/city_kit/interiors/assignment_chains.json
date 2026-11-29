@@ -1,0 +1,39 @@
+{
+ "_doc": "Hand-made parody chain rooms (KEEP_LIST.md, rooms/rooms_chains.gd). The bake prefers these over a building's built-in bays.",
+ "rooms": [
+  {
+   "id": "sd_b_nw",
+   "piece": "b_nw",
+   "label": "urb_brick_corner",
+   "model": "urban/urb_brick_corner",
+   "cell": "cell_-1_-1",
+   "pos": [
+    -24.0,
+    4.15000009536743,
+    -18.7000007629395
+   ],
+   "yaw": 90.0000025044782,
+   "door_index": 0,
+   "door_along": 6.8,
+   "door_w": 1.8,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "kind": "cafe",
+   "name": "Starducks",
+   "style": "green",
+   "why": "Starducks flagship (Yasin 29 Nov keep list: parody chains): the corner cafe at the main junction, first coffee on the way to work, people watch the crossing",
+   "source": "chains 29 Nov",
+   "built": "sd_b_nw",
+   "signs": [
+    {
+     "facade": "front",
+     "along": 0.0,
+     "w": 2.48
+    }
+   ],
+   "chain": "starducks"
+  }
+ ]
+}

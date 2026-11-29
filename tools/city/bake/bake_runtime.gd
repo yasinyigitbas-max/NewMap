@@ -1323,7 +1323,10 @@ func _building(b: Node3D, piece: String, inst_name: String) -> void:
 	if gap_col and not rec.col.is_empty():      # B15: the parts the kit's col shell leaves out (stairs, columns, low walls)
 		var lay: int = int(rec.col[0][2]); var msk: int = int(rec.col[0][3])
 		for g: Array in _gap_hulls(String(rec.kit)): rec.col.append([g[0], g[1], lay, msk])
-	if rooms_on and BL.has_builtin(String(rec.kit)): _builtin_building(rec, piece)      # (22 Nov: the model carries its interior)
+	# (29 Nov, Yasin: the generated rooms go, hand-made ones replace them) a building with a hand-made room keeps it,
+	# even where its model carries built-in bays; the rest as before
+	var hand := rooms_on and rooms_idx.has("%s|%s" % [piece, String(rec.label)])
+	if rooms_on and BL.has_builtin(String(rec.kit)) and not hand: _builtin_building(rec, piece)      # (22 Nov: the model carries its interior)
 	else: _room_building(rec, piece)      # B14: the rooms' openings cut, the rooms listed
 	rec["pivot"] = pivot      # the far version's pivot: near and mid measure their distance to the same point (rt_tier)
 	if _cell_wanted(c): _cell(c).bld.append(rec)

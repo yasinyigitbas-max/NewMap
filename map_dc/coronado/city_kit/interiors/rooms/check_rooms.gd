@@ -275,6 +275,7 @@ func _room(name: String, root: Node3D) -> void:
 			var a: Array = ground[i]; var b: Array = ground[j]
 			if (a[1] as Vector2).distance_to(b[1]) > (a[2] as Vector2).length() + (b[2] as Vector2).length(): continue
 			if _tucked(String(a[0]), String(b[0])): continue      # a chair pushed in under its table or desk
+			if String(a[0]).begins_with("prop_rug_") or String(b[0]).begins_with("prop_rug_"): continue      # (29 Nov) a rug lies under the furniture on it
 			if _hit(a[1], (a[2] as Vector2) * 0.95, a[3], b[1], (b[2] as Vector2) * 0.95, b[3]):
 				_report(name, "overlap", "%s at %s  x  %s at %s" % [a[0], _v(a[1]), b[0], _v(b[1])])
 	# stack: two items standing on furniture at the same height overlap each other
@@ -361,6 +362,7 @@ func _room(name: String, root: Node3D) -> void:
 					if c.x > float(s2[0]) - 0.22 and c.x < float(s2[2]) + 0.22 and c.y > float(s2[1]) - 0.22 and c.y < float(s2[3]) + 0.22: ok = false
 			if ok:
 				for p: Array in ground:
+					if String(p[0]).begins_with("prop_rug_"): continue      # (29 Nov) a rug is walked on
 					if _hit(c, Vector2(0.22, 0.22), 0.0, p[1], p[2], p[3]): ok = false; break
 			free[ix * nz + iz] = 1 if ok else 0
 	var seen := PackedByteArray(); seen.resize(nx * nz)

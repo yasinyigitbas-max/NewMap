@@ -20,9 +20,19 @@ const ROOMS := [["wf_cafe", "f_ne", "seaside_cafe", "O_shopdoor", [Vector3(-0.9,
 	["ap_laundromat", "a_nw", "laundromat", "O_shopdoor", [Vector3(1.0, 2.1, -5.0), Vector3(4.0, 1.0, 4.5)], [Vector3(5.1, 2.2, 4.9), Vector3(1.5, 1.0, -4.5)], 4.6,
 		[["dryers", Vector3(1.6, 1.6, 4.2), Vector3(5.2, 0.7, -0.6)], ["washers", Vector3(4.3, 1.6, 4.2), Vector3(0.5, 0.7, -0.6)]]],
 	["ap_corner_bar", "a_se", "corner_bar", "O_shopdoor", [Vector3(-3.5, 2.0, -3.0), Vector3(2.0, 1.0, 5.5)], [Vector3(3.6, 2.1, 5.8), Vector3(-2.0, 1.0, -2.5)]],
-	["ap_corner_cafe", "a_sw", "corner_cafe", "O_shopdoor", [Vector3(0.6, 1.9, -3.0), Vector3(4.5, 1.0, 5.0)], [Vector3(5.2, 2.0, 5.9), Vector3(0.8, 1.0, -2.5)], 4.9]]
+	["ap_corner_cafe", "a_sw", "corner_cafe", "O_shopdoor", [Vector3(0.6, 1.9, -3.0), Vector3(4.5, 1.0, 5.0)], [Vector3(5.2, 2.0, 5.9), Vector3(0.8, 1.0, -2.5)], 4.9],
+	# (29 Nov) the Starducks flagship (rooms_chains.gd): opaque windows, only the corner door is cut
+	["sd_b_nw", "b_nw", "urb_brick_corner", "O_shopdoor", [Vector3(-7.8, 1.75, 6.7), Vector3(1.5, 1.0, -2.5)], [Vector3(7.0, 1.8, -3.5), Vector3(-4.0, 1.0, 4.0)], 6.8,
+		[["counter", Vector3(4.6, 1.65, 2.2), Vector3(0.3, 1.2, -2.6)], ["menus", Vector3(1.2, 1.6, 0.6), Vector3(0.3, 1.9, -4.9)],
+		["staff", Vector3(0.6, 1.65, -3.7), Vector3(0.5, 1.3, 6.5)], ["lounge", Vector3(3.6, 1.6, 5.0), Vector3(8.2, 0.8, 1.2)],
+		["booths", Vector3(-2.6, 1.6, 6.3), Vector3(-8.4, 1.2, 0.5)], ["communal", Vector3(-1.2, 1.7, 0.3), Vector3(-5.6, 0.9, 3.2)],
+		["window_bar", Vector3(-6.6, 1.7, 3.6), Vector3(0.5, 1.1, 6.9)], ["grabgo", Vector3(4.2, 1.6, 0.6), Vector3(8.5, 1.0, -3.5)],
+		["back_room", Vector3(3.9, 1.7, -5.3), Vector3(-6.0, 0.9, -7.3)],
+		["street_corner", Vector3(17.0, 2.0, 17.0), Vector3(6.0, 3.0, 6.0)], ["street_front", Vector3(0.0, 1.8, 20.0), Vector3(0.0, 2.6, 7.6)],
+		["street_side", Vector3(16.0, 1.8, 3.0), Vector3(8.8, 2.4, 3.0)]]]]
 var out := "user://room_shots"
 var only: PackedStringArray = []   # --only=room,room
+var nosun := false
 
 func _init() -> void: _run.call_deferred()
 
@@ -30,6 +40,7 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="): out = a.trim_prefix("--out=")
 		if a.begins_with("--only="): only = a.trim_prefix("--only=").split(",")
+		if a == "--nosun": nosun = true      # (29 Nov) diagnosis: no sunlight, to tell light leaks from the room's own lights
 	DirAccess.make_dir_recursive_absolute(out)
 	var env := Environment.new()
 	var sky := Sky.new(); var psm := ProceduralSkyMaterial.new()
@@ -40,6 +51,7 @@ func _run() -> void:
 	var we := WorldEnvironment.new(); we.environment = env; root.add_child(we)
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-48, -35, 0); sun.light_energy = 1.25; sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 120.0; root.add_child(sun)
+	if nosun: sun.visible = false
 	var world := Node3D.new(); world.name = "World"; root.add_child(world)
 	var pieces := K.place_layout(world)
 	var gp := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(4000, 4000); gp.mesh = pm
