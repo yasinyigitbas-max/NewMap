@@ -13,6 +13,7 @@
 #include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/os.hpp>
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/classes/viewport.hpp>
@@ -45,7 +46,7 @@ bool CityGame::text_loaded = false;
 
 namespace {
 const int MAX_SLOTS = 4;
-const char *const DEVICE_KEYS[] = { "pscale", "pcolors", "msaa" };
+const char *const DEVICE_KEYS[] = { "pscale", "pcolors", "msaa", "fps" };
 bool is_device_key(const String &k) { for (const char *d : DEVICE_KEYS) if (k == d) return true; return false; }
 // One line of a CSV with quotes ("a, b" and "" inside quotes), from position i; it may run over line ends.
 bool csv_row(const String &s, int64_t &i, PackedStringArray &out) {
@@ -147,6 +148,10 @@ void CityGame::settings_defaults() {
 	settings["master"] = 1.0; settings["music"] = 0.8; settings["voice"] = 1.0; settings["sfx"] = 0.9;
 	settings["preset"] = "high"; settings["locale"] = "tr"; settings["cam_sens"] = 1.0; settings["invert_y"] = false;
 	settings["touch_scale"] = 1.0; settings["pscale"] = 0.67; settings["pcolors"] = 0; settings["msaa"] = "auto"; settings["battery_saver"] = false;
+	// (29 Nov night, perf-2x; Yasin: "im totally okay with 30fps so long as it is rock solid") the frame rate the game is held
+	// at: 30 on a phone (half the work a second of the uncapped 60, the phones thermal-throttled within ~5 min), none on a PC;
+	// Settings: 30 / 60 / Max (0)
+	settings["fps"] = OS::get_singleton()->has_feature("android") ? 30 : 0;
 }
 
 void CityGame::load_device() {
@@ -211,6 +216,7 @@ void CityGame::apply_settings() {
 			vp->set_fsr_sharpness(0.2f);
 		}
 		if (vp) vp->set_msaa_3d((m == "off" || (m == "auto" && !want) || (m == "on" && !want)) ? Viewport::MSAA_DISABLED : Viewport::MSAA_2X);
+		{ const int f = (int)settings.get("fps", 0); Engine::get_singleton()->set_max_fps(f > 0 ? f : 0); }      // (perf-2x: the frame rate)
 	}
 	emit_signal("settings_applied");
 }

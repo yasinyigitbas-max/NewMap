@@ -186,7 +186,7 @@ func _ready() -> void:
 		# (Yasin, 20 Nov: "game just runs laps instead of showing the menu or releasing us into the world": a phone keeps the
 		# last measuring run's user://rig_args.txt; started by the game, none of a measuring run's choices may apply)
 		opt.plan = "default"; opt.shots = ""; opt.car = ""; own_drives.clear(); opt.census = "both"
-		opt.walk = "1"; opt.people = 200; opt.pdensity = 3.0; opt.maxfps = 0; opt.traffic = 60; opt.density = 1.5; opt.parked = 1; opt.quit = false
+		opt.walk = "1"; opt.people = 200; opt.pdensity = 3.0; opt.maxfps = -1; opt.traffic = 60; opt.density = 1.5; opt.parked = 1; opt.quit = false
 		# (28 Nov night, the measuring runs only) --olddefaults: the game as before the look uplift (200 people at density 1, 40
 		# moving cars, no frame cap), so a change is measured against the same city as the baseline
 		if "--olddefaults" in all_args: opt.people = 200; opt.pdensity = 1.0; opt.maxfps = 0; opt.traffic = 40; opt.density = 1.0      # (look uplift, 28 Nov; Yasin: "add more traffic too": moving cars 40 -> 100 at 1.5 x the streets' load; the parked stay as they are)
@@ -197,17 +197,29 @@ func _ready() -> void:
 		# (29 Nov night, perf-2x) --fps=N: the game held at N frames a second (vsync on, Android's frame pacing); 0 = no cap
 		for a4: String in all_args:
 			if a4.begins_with("--fps="): opt.maxfps = int(a4.trim_prefix("--fps="))
+		# (29 Nov night, perf-2x: measured on the Redmi and the S23, reports/PERF 2X.md) the game's defaults: the crowd's cheaper
+		# ways (CityCrowd PERF_* all on), the middle tier's simplified level from 14 m, the sun's shadow map 2048, the cars out
+		# of the view not drawn. A run's own --perf= / --midsplit= / --shadowmap= / --carcull= still decide (the old game:
+		# --perf=0 --midsplit=1000,1001 --shadowmap=4096 --carcull=0 --nocap)
+		var given := func(pfx: String) -> bool:
+			for a5: String in all_args:
+				if a5.begins_with(pfx): return true
+			return false
+		if not given.call("--perf="): opt.perf = 255
+		if not given.call("--midsplit="): opt.midsplit = "14,16"
+		if not given.call("--shadowmap="): opt.shadowmap = 2048
+		if not given.call("--carcull="): opt.carcull = 1
 		for a2: String in all_args:      # (29 Nov, the measuring runs only) --gamepdensity=X: the people's density over whatever the defaults said
 			if a2.begins_with("--gamepdensity="): opt.pdensity = float(a2.trim_prefix("--gamepdensity="))
 		var ws: Vector3 = game.call(&"world_start")
 		opt.at = "%f,%f" % [ws.x, ws.z]
 	else: game = null
-	Engine.max_fps = int(opt.maxfps)      # --maxfps=30: the frame-rate cap test (Yasin, 20 Nov: "if we lock the fps at 30 ..."); 0 = no cap
+	if int(opt.maxfps) >= 0: Engine.max_fps = int(opt.maxfps)      # (perf-2x: in the game -1 = the game's own Settings value, CityGame "fps") --maxfps=30: the frame-rate cap test (Yasin, 20 Nov: "if we lock the fps at 30 ..."); 0 = no cap
 	# (look uplift, 28 Nov; Yasin: "the game is running well once the phone is cool, but it gets hot in the first 10 minutes"):
 	# the GAME is held at 30 frames a second (above). --physhz=30 tries the physics at 30 steps (0 = the project's 60):
 	# a test only, the traversal moves are tuned at 60 (its study gate)
 	if int(opt.physhz) > 0: Engine.physics_ticks_per_second = int(opt.physhz)
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if int(opt.maxfps) > 0 else DisplayServer.VSYNC_DISABLED)      # (perf-2x: on when held)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if Engine.max_fps > 0 else DisplayServer.VSYNC_DISABLED)      # (perf-2x: on when held)
 	# (29 Nov) in the game the render scale is the game's own setting (CityGame.apply_settings: 0.67 + SGSR by default, the
 	# settings menu changes it); only a measuring run's --scale= / --upscale= overrides it
 	var game_scale := game != null
