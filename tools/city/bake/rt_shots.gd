@@ -108,6 +108,29 @@ func _run() -> void:
 		print("SHOT %s draws=%d prims=%d cells=%d | visible draws=%d prims=%d | shadow draws=%d prims=%d" % [c[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), st.loaded_count(),
 			VR.viewport_get_render_info(vpr, VR.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, VR.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), VR.viewport_get_render_info(vpr, VR.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, VR.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
 			VR.viewport_get_render_info(vpr, VR.VIEWPORT_RENDER_INFO_TYPE_SHADOW, VR.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), VR.viewport_get_render_info(vpr, VR.VIEWPORT_RENDER_INFO_TYPE_SHADOW, VR.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)])
+		if "--shadowgroups" in OS.get_cmdline_user_args():      # (28 Nov) what each kind of node costs in the sun's shadow pass: hidden in turn
+			var by := {}
+			for g: GeometryInstance3D in st.find_children("*", "GeometryInstance3D", true, false):
+				if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or not g.is_visible_in_tree(): continue
+				var nm := String(g.name); var par := String(g.get_parent().name); var kind := "misc"
+				var mt: Material = g.material_override if g.material_override else ((g as MeshInstance3D).get_surface_override_material(0) if g is MeshInstance3D else null)
+				var plant := mt is ShaderMaterial and String((mt as ShaderMaterial).shader.resource_path).contains("foliage")
+				if par == "Ground": kind = "ground"
+				elif g.get_parent().has_meta(&"kit"): kind = "bldg_" + nm
+				elif par == "Props": kind = ("plants_" if plant else "props_") + ("merged_" if nm.begins_with("m") else "inst_") + ("mid" if nm.ends_with("_mid") else "near")
+				if not by.has(kind): by[kind] = []
+				by[kind].append(g)
+			var base := [VR.viewport_get_render_info(vpr, VR.VIEWPORT_RENDER_INFO_TYPE_SHADOW, VR.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), VR.viewport_get_render_info(vpr, VR.VIEWPORT_RENDER_INFO_TYPE_SHADOW, VR.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)]
+			var parts := []
+			for kind: String in by:
+				for g: GeometryInstance3D in by[kind]: g.visible = false
+				for i in 3: await process_frame
+				await RenderingServer.frame_post_draw
+				var h := [VR.viewport_get_render_info(vpr, VR.VIEWPORT_RENDER_INFO_TYPE_SHADOW, VR.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), VR.viewport_get_render_info(vpr, VR.VIEWPORT_RENDER_INFO_TYPE_SHADOW, VR.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)]
+				for g: GeometryInstance3D in by[kind]: g.visible = true
+				parts.append("%s %d/%d" % [kind, base[0] - h[0], base[1] - h[1]])
+			for i in 3: await process_frame
+			print("SHADOWGROUPS %s shadow draws/prims: total %d/%d | %s" % [c[0], base[0], base[1], " | ".join(parts)])
 	if probe:
 		cam.fov = 70.0; cam.far = 2600.0; gp.visible = false; sun.shadow_enabled = false; env.background_mode = Environment.BG_COLOR
 		var res: Array = []

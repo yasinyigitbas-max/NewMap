@@ -81,6 +81,7 @@ const FAR_LOD_STEPS := [0.03, 0.06, 0.12, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0]   ## a 
 var far_lod := true
 var far_tile := FAR_TILE
 var far_lod_fence := false   # --farlodfence: simplify the far fences too (a few single pixels of posts change)
+var shadow_tally := {}      # near merged prop name -> [copies, triangles each, size, kind] (shadow casters)
 var far_mix := {}           # far LOD: category -> [objects, triangles, coarsest]
 var far_tpl := {}            # far object template key -> [arrays (indexed, its own space), [[error, indices], ...]]
 ## TREES OUT (19 Nov, Yasin: "we can turn off the trees entirely from the current builders and place your hand placed
@@ -1461,7 +1462,10 @@ func _props(mmi: MultiMeshInstance3D) -> void:
 			var key3 := [sub, tier, rm2.resource_path]
 			if not cell.merged.has(key3): cell.merged[key3] = {"mat": rm2, "items": [], "shadow": mmi.cast_shadow, "tangents": false}
 			if has_n: cell.merged[key3].tangents = true
-			cell.merged[key3].items.append([use_mesh, xf, wear, float(page), u2y]); stat.merged += 1
+			cell.merged[key3].items.append([use_mesh, xf, wear, float(page), u2y, nm, kind]); stat.merged += 1      # (5, 6: the shadow cut's name and kind)
+			if tier == "near" and mmi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:      # (28 Nov) what casts the near props' shadows
+				if not shadow_tally.has(nm): shadow_tally[nm] = [0, _tris(use_mesh), snappedf(size, 0.1), kind]
+				shadow_tally[nm][0] += 1
 
 ## one far object: its far mesh into the chunk's bucket for that material
 func _far_add(where: Vector3, matkey: String, mesh: Mesh, xf: Transform3D, pivot: Vector3, end: float, flat: bool, two: bool, atlas: Texture2D, page: float, tint := Color.WHITE) -> void:
@@ -1659,6 +1663,8 @@ func _build_cell(c: Vector2i) -> Dictionary:
 			var tv := _tint_for(String(b.name), String(b.kit)) if tint_on else [Color(1, 1, 1), 0.0]
 			mi2.set_instance_shader_parameter(&"lit_seed", seed_v); mi2.set_instance_shader_parameter(&"tint", tv[0]); mi2.set_instance_shader_parameter(&"wear_add", tv[1])
 			node.add_child(mi2); counts.draw_nodes += 1
+			if shadow_bld != "near" and String(t.name) == "near" and t.shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				counts.draw_nodes += _bld_shadow(node, mi2, b, seed_v)
 		if not b.col.is_empty():
 			var body := _col_marker("col", int(b.col[0][2]), int(b.col[0][3])); node.add_child(body)
 			for cs: Array in b.col: _col_add(body, cs[0], cs[1])
@@ -1677,6 +1683,31 @@ func _build_cell(c: Vector2i) -> Dictionary:
 			var wm2 := MeshInstance3D.new(); wm2.mesh = _merge([mb.items[0]], (mb.items[0][1] as Transform3D).origin, mb.tangents); wm2.material_override = mb.mat; wm2.cast_shadow = mb.shadow; warm[wk] = wm2
 		_range(mi3, String(key[1]), float(cr[1])); mi3.cast_shadow = mb.shadow
 		pn.add_child(mi3); counts.draw_nodes += 1
+		if shadow_props and String(key[1]) == "near" and mb.shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			mi3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var groups := {}      # [32 m square, small?] -> items: small batches, so whole batches of casters drop out by distance
+			for it: Array in mb.items:
+				var smesh := _shadow_mesh(it[0], String(it[5]) if it.size() > 5 else "", String(it[6]) if it.size() > 6 else "")
+				if smesh == null: continue      # (flat in the ground: it casts nothing anyone sees)
+				var o3: Vector3 = (it[1] as Transform3D).origin
+				var gk := [Vector2i(floori(o3.x / shadow_sub), floori(o3.z / shadow_sub)), shadow_small > 0.0 and _prop_size(it[0]) < SHADOW_SMALL_SIZE]
+				if not groups.has(gk): groups[gk] = []
+				groups[gk].append([smesh, it[1], it[2], it[3], it[4]])
+			for gk2: Array in groups:
+				var gi: Array = groups[gk2]; var small: bool = gk2[1]
+				var gpts: Array = []
+				for it2: Array in gi: gpts.append((it2[1] as Transform3D).origin)
+				var gcr := _centre_radius(gpts)
+				var gmat: Material = _mat_range_end(mb.mat, shadow_small) if small else mb.mat
+				var ms := MeshInstance3D.new(); ms.name = "m%d_sh_near" % k; k += 1      # ("m.._near": the census counts it with the near merged props)
+				ms.mesh = _merge(gi, gcr[0], mb.tangents); ms.position = gcr[0]; ms.material_override = gmat
+				_range(ms, "near", float(gcr[1]))
+				if small: ms.visibility_range_end = shadow_small + float(gcr[1]) + 1.0
+				ms.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				pn.add_child(ms); counts.draw_nodes += 1
+				var wks := "%s|merged|%s|shadow" % [gmat.resource_path, str(mb.tangents)]
+				if not warm.has(wks):
+					var wsh := MeshInstance3D.new(); wsh.mesh = _merge([gi[0]], (gi[0][1] as Transform3D).origin, mb.tangents); wsh.material_override = gmat; wsh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON; warm[wks] = wsh
 	for key2: Array in rec.inst:
 		var ib: Dictionary = rec.inst[key2]
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = ib.kind != "pass"; mm.mesh = _lib_mesh(ib.mesh, ib.kind == "pass" and ib.mat == null)
@@ -1772,6 +1803,142 @@ func _tint_for(name: String, kit: String) -> Array:
 	var pal := [Color(1, 1, 1), Color(1.0, 0.94, 0.84), Color(0.93, 0.97, 1.0), Color(1.0, 0.9, 0.86), Color(0.9, 0.96, 0.9), Color(0.98, 0.96, 0.78), Color(0.86, 0.9, 0.96), Color(1.0, 0.86, 0.74), Color(0.84, 0.86, 0.84)]
 	var col: Color = pal[h % pal.size()]
 	return [col, float((h / 97) % 100) / 100.0 * 0.3 - 0.12]
+
+## SHADOW CUT (28 Nov; night session, at Yasin's word "cant far world session do them all?", and "if we can make the
+## shadows by mid tier, cant we also make them with far tier? wouldnt it save much more?"). Measured: the sun's shadow
+## pass drew 30-430k triangles a view, 50-75 % of it the near props' merged batches, 10-20 % the near buildings.
+## - a near building no longer casts; SHADOWS_ONLY copies do: its near model to SHADOW_HANDOVER + 2 m, its own mid
+##   model (same outline, ~1/4 of the triangles) from SHADOW_HANDOVER - 2 m to the near window's end as the streamer
+##   sets it (near_m, 100 m: SHADOW_NEAR_M); both cast in the overlap, so a shadow never vanishes at the hand-over.
+##   (The mid from 0 m lost the porch roofs' and eaves' shadows close up.) --shadowbld=mid: the mid from 0 m;
+##   --shadowbld=midfar: the mid to 32 m, the far model from 28 m (Yasin's question); --shadowbld=near: as before.
+## - a near merged prop batch no longer casts; a SHADOWS_ONLY batch of the same props does, each simplified to an error
+##   of at most SHADOW_ERR (a shadow-map texel is 2-8 cm at 0-50 m), the props flat in the ground (under SHADOW_FLAT
+##   tall: covers, inlets) left out. --shadowsmall=M: props smaller than SHADOW_SMALL_SIZE cast only to M metres.
+##   --noshadowprops: as before. No shader changes: the copies use the same materials (or a copy with another range).
+const SHADOW_NEAR_M := 100.0
+const SHADOW_HANDOVER := 50.0     ## = the game's sun shadow distance (look.gd): at 30 m the mid model left the eaves' soft shadow off a wall (28 Nov pictures)
+var shadow_handover := SHADOW_HANDOVER
+const SHADOW_ERR := 0.01
+const SHADOW_FLAT := 0.04
+const SHADOW_SMALL_SIZE := 1.2
+var shadow_bld := "nearmid"
+var shadow_props := true
+var shadow_small := 0.0
+var shadow_plants := "near"   # --shadowplants=mid: the plants' mid models cast (their crowns are a little smaller)
+const SHADOW_SUB := 32.0     ## the shadow batches' squares (the visible batches stay 64 m)
+var shadow_sub := SHADOW_SUB  # --shadowsub=64: one shadow batch per visible batch (fewer shadow draws, less culled by distance)
+var shadow_meshes := {}      # mesh instance id -> its shadow version (or null: casts nothing)
+var shadow_stat := {"props_tris": 0, "props_shadow_tris": 0, "props_flat": 0, "bld": 0}
+
+## the kit's mid model of a near prop or plant ("x_near" -> "x_mid.glb" anywhere in the kit), or null
+var kit_files := {}
+var kit_mid := {}
+func _kit_mid(nm: String) -> Mesh:
+	if not nm.ends_with("_near"): return null
+	if kit_mid.has(nm): return kit_mid[nm]
+	if kit_files.is_empty():
+		var stack := ["res://assets/coronado_kit"]
+		while not stack.is_empty():
+			var d: String = stack.pop_back()
+			for sd in DirAccess.get_directories_at(d): stack.append(d.path_join(sd))
+			for f in DirAccess.get_files_at(d):
+				if f.ends_with("_mid.glb"): kit_files[f.get_basename()] = d.path_join(f)
+	var r: Mesh = null
+	var f2: String = kit_files.get(nm.trim_suffix("_near") + "_mid", "")
+	if f2 != "":
+		var inst: Node = (load(f2) as PackedScene).instantiate()
+		var mis := inst.find_children("*", "MeshInstance3D", true, false)
+		if mis.size() == 1 and (mis[0] as MeshInstance3D).transform.is_equal_approx(Transform3D.IDENTITY) and (mis[0] as MeshInstance3D).mesh.get_surface_count() == 1: r = (mis[0] as MeshInstance3D).mesh
+		inst.free()
+	kit_mid[nm] = r
+	return r
+
+func _prop_size(m: Mesh) -> float:
+	var ab := m.get_aabb(); return maxf(ab.size.y + ab.position.y, maxf(ab.size.x, ab.size.z))
+
+## a prop's shadow caster: the same arrays, its coarsest own LOD whose error is at most SHADOW_ERR, unused vertices
+## dropped; null when it lies flat in the ground
+func _shadow_mesh(m: Mesh, nm := "", kind := "") -> Mesh:
+	var id := m.get_instance_id()
+	if shadow_meshes.has(id): return shadow_meshes[id]
+	var r: Mesh = m
+	var a := _arrays(m)
+	var mid: Mesh = _kit_mid(nm) if (kind == "prop" or (kind == "fol" and shadow_plants == "mid")) else null
+	if m.get_aabb().size.y < SHADOW_FLAT: r = null
+	elif mid: r = mid      # (its own mid model: the same outline in a fraction of the triangles, like the buildings)
+	elif a[Mesh.ARRAY_INDEX] != null and (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() > 24:
+		var arr := []; arr.resize(Mesh.ARRAY_MAX)
+		for ai in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]: arr[ai] = a[ai]
+		var im := ImporterMesh.new(); im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr)
+		im.generate_lods(25.0, 0.0, [])
+		var best: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var lv := []
+		for li in im.get_surface_lod_count(0): lv.append([im.get_surface_lod_size(0, li), im.get_surface_lod_indices(0, li)])
+		lv.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
+		for l: Array in lv:
+			if float(l[0]) <= SHADOW_ERR: best = l[1]
+		if best.size() < (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size():
+			var remap := {}; var out := []; out.resize(Mesh.ARRAY_MAX)
+			var keepv := PackedInt32Array()
+			for ix in best:
+				if not remap.has(ix): remap[ix] = keepv.size(); keepv.append(ix)
+			for ai in Mesh.ARRAY_MAX:
+				if a[ai] == null or ai == Mesh.ARRAY_INDEX: continue
+				var src = a[ai]; var per := 4 if ai == Mesh.ARRAY_TANGENT else 1
+				var dst = src.duplicate(); dst.resize(keepv.size() * per)
+				for j in keepv.size():
+					for q in per: dst[j * per + q] = src[keepv[j] * per + q]
+				out[ai] = dst
+			var ni := PackedInt32Array(); ni.resize(best.size())
+			for j in best.size(): ni[j] = remap[best[j]]
+			out[Mesh.ARRAY_INDEX] = ni
+			var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out); r = am
+	shadow_meshes[id] = r
+	return r
+
+## the merged props' material with another far end (rt_prop's range_end), once
+func _mat_range_end(src: Material, e: float) -> Material:
+	var sig := "%s_end%d" % [src.resource_path.get_file().get_basename(), int(e)]
+	if mats.has(sig): return mats[sig]
+	var m: ShaderMaterial = (src as ShaderMaterial).duplicate(); m.set_shader_parameter(&"range_end", e)
+	return _save_mat(sig, m)
+
+## a near building's shadow: SHADOWS_ONLY copies of its mid (and with --shadowbld=midfar its far) model. Returns the
+## number of nodes added.
+func _bld_shadow(node: Node3D, near: MeshInstance3D, b: Dictionary, seed_v: float) -> int:
+	var mid: Dictionary = {}
+	for t2: Dictionary in b.tiers:
+		if String(t2.name) == "mid": mid = t2
+	if mid.is_empty(): return 0      # (no mid model: the near keeps casting)
+	near.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var parts := [[_lib_mesh(mid.mesh), Vector2(0.0, SHADOW_NEAR_M), mid.lxf, "shadow_mid"]]
+	if shadow_bld == "nearmid":      # (default) the near model itself casts close up (porch roofs, eaves, balconies: the mid has
+		# none of them, and the porch floor and the wall under the eave came out lit, 28 Nov pictures), the mid from SHADOW_HANDOVER
+		# (the near with its openings, as the near casts once its room is in)
+		var nmesh: Mesh = near.get_meta(&"open") if near.has_meta(&"open") else near.mesh
+		parts = [[nmesh, Vector2(0.0, shadow_handover + 2.0), near.transform, "shadow_near"], [_lib_mesh(mid.mesh), Vector2(shadow_handover - 2.0, SHADOW_NEAR_M), mid.lxf, "shadow_mid"]]
+	if shadow_bld == "midfar":
+		var lt := _lod_tier(String(b.kit), "far")
+		if not lt.is_empty():
+			parts = [[_lib_mesh(mid.mesh), Vector2(0.0, shadow_handover + 2.0), mid.lxf, "shadow_mid"], [_lib_mesh(lt.mesh), Vector2(shadow_handover - 2.0, SHADOW_NEAR_M), mid.lxf, "shadow_far"]]
+	var bmat := _mat_bldg(mid.mat)
+	for p2: Array in parts:
+		var ms := MeshInstance3D.new(); ms.name = p2[3]; ms.mesh = p2[0]; ms.transform = p2[2]
+		var smat: Material = near.get_surface_override_material(0) if String(p2[3]) == "shadow_near" else bmat
+		ms.set_surface_override_material(0, smat)
+		var w: Vector2 = p2[1]
+		ms.visibility_range_begin = maxf(0.0, w.x - BAND_MAX * 0.5) if w.x > 0.0 else 0.0; ms.visibility_range_end = w.y + BAND_MAX * 0.5
+		ms.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		ms.set_instance_shader_parameter(&"ck_win", w); ms.set_instance_shader_parameter(&"ck_pivot", b.pivot)
+		ms.set_instance_shader_parameter(&"lit_seed", seed_v); ms.set_instance_shader_parameter(&"tint", Color(1, 1, 1)); ms.set_instance_shader_parameter(&"wear_add", 0.0)
+		ms.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		node.add_child(ms)
+		var wk4 := "%s|bldg|%d|shadow" % [smat.resource_path, ms.mesh.surface_get_format(0)]
+		if not warm.has(wk4):
+			var wb := MeshInstance3D.new(); wb.mesh = ms.mesh; wb.set_surface_override_material(0, smat); wb.scale = Vector3.ONE * 0.05; wb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON; warm[wk4] = wb
+	shadow_stat.bld += 1
+	return parts.size()
 
 ## FAR LOD (28 Nov): one far object's mesh in its own space, indexed, with exactly the corners the old far world made
 ## for it (two-sided: the back copy with the normal turned; a far prop: one flat colour per triangle from its atlas),
@@ -2112,6 +2279,12 @@ func _run() -> void:
 		if a == "--nofarground": fg_on = false
 		if a == "--nofarlod": far_lod = false; far_tile = CHUNK_FAR      # the far world exactly as before 28 Nov (1 km chunks, no LOD)
 		if a == "--farlodfence": far_lod_fence = true
+		if a.begins_with("--shadowbld="): shadow_bld = a.trim_prefix("--shadowbld=")
+		if a == "--noshadowprops": shadow_props = false
+		if a.begins_with("--shadowsub="): shadow_sub = float(a.trim_prefix("--shadowsub="))
+		if a.begins_with("--shadowhandover="): shadow_handover = float(a.trim_prefix("--shadowhandover="))
+		if a.begins_with("--shadowplants="): shadow_plants = a.trim_prefix("--shadowplants=")
+		if a.begins_with("--shadowsmall="): shadow_small = float(a.trim_prefix("--shadowsmall="))
 		if a.begins_with("--fartile="): far_tile = float(a.trim_prefix("--fartile="))
 		if a == "--notrees": no_trees = true
 		if a == "--keepwells": well_fill = false
@@ -2207,6 +2380,11 @@ func _run() -> void:
 	var man := {"version": VERSION, "keep": keep.keys(), "warm": wi, "layout_sha": FileAccess.get_sha256(LAYOUT), "area": area, "tint": tint_on, "no_trees": no_trees, "wells_filled": well_fill and no_trees, "cells": manifest_cells, "far": fw, "stat": stat, "cell_m": CELL}
 	var f := FileAccess.open(out + "manifest.json", FileAccess.WRITE); f.store_string(JSON.stringify(man, " ")); f.close()
 	print("BAKE small plants: %d colliders left out (NO_COL_PLANTS)" % int(stat.get("plant_cols_out", 0)))
+	var stk := shadow_tally.keys(); stk.sort_custom(func(x: String, y: String) -> bool: return shadow_tally[x][0] * shadow_tally[x][1] > shadow_tally[y][0] * shadow_tally[y][1])
+	var stt := 0
+	for k2: String in stk: stt += shadow_tally[k2][0] * shadow_tally[k2][1]
+	print("BAKE near merged shadow casters: %d kinds, %d triangles in all; the heaviest [copies, triangles each, size m, kind]:" % [stk.size(), stt])
+	for k2: String in stk.slice(0, 45): print("BAKE   shadow %s %s = %d" % [k2, str(shadow_tally[k2]), shadow_tally[k2][0] * shadow_tally[k2][1]])
 	print("BAKE collision: %d triangle shapes cut into pieces, %d pieces in all, largest %d triangles; shape kinds left out: %s" % [int(stat.col_split), int(stat.col_pieces), int(stat.col_piece_max), str(stat.get("col_unknown", {}))])
 	print("BAKE_DONE cells=%d draw nodes=%d nodes=%d lib meshes=%d shapes=%d materials=%d in %d ms" % [cells.size(), tot.draw_nodes, tot.nodes, lib_mesh.size(), int(stat.get("col_shapes", 0)), mats.size(), Time.get_ticks_msec() - t0])
 	quit()
