@@ -81,6 +81,11 @@ const FAR_LOD_STEPS := [0.03, 0.06, 0.12, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0]   ## a 
 var far_lod := true
 var far_tile := FAR_TILE
 var far_lod_fence := false   # --farlodfence: simplify the far fences too (a few single pixels of posts change)
+# (30 Nov, perf-2x) --fenceend=N: the far fences end at N m (default 500: their mark in the far lists stays 500); beyond
+# ~200 m a post is under a pixel at the phone's 0.67 render scale and only shimmers. --fencetile=N: the fences' own tiles
+# N m across (default: far_tile), so that a tile goes nearer to where its fences end
+var far_fence_end := 500.0
+var far_fence_tile := 0.0
 var shadow_tally := {}      # near merged prop name -> [copies, triangles each, size, kind] (shadow casters)
 var far_mix := {}           # far LOD: category -> [objects, triangles, coarsest]
 var far_tpl := {}            # far object template key -> [arrays (indexed, its own space), [[error, indices], ...]]
@@ -1472,6 +1477,7 @@ func _far_add(where: Vector3, matkey: String, mesh: Mesh, xf: Transform3D, pivot
 	# far LOD: the fences (81 % of the far world's triangles, 28 Nov) get tiles of their own that end where they end
 	# (500 m); props share the buildings' tiles; plants (2 % of it) stay in 1 km chunks: each tile is a draw
 	var ts := CHUNK_FAR if (not far_lod or matkey == "far_cut") else far_tile
+	if far_lod and end == 500.0 and far_fence_tile > 0.0 and matkey != "far_cut": ts = far_fence_tile      # (--fencetile)
 	var key := [Vector2i(floori(where.x / ts), floori(where.z / ts)), matkey]
 	if far_lod: key.append(end if end == 500.0 else 1.0e9)
 	if not far.has(key): far[key] = []
@@ -2018,7 +2024,7 @@ func _build_far() -> Dictionary:
 					for j: int in o:
 						var ix := idx[t + j]
 						V.append(v[ix]); N.append(nn[ix] if o[1] == 1 else -nn[ix]); UV.append(uv[ix]); UV2.append(Vector2((1.0 if flat else 0.0) + 2.0 * float(e[7]), code)); C.append(fc)
-						CU.append(pv.x); CU.append(pv.y); CU.append(pv.z); CU.append(float(e[3]))
+						CU.append(pv.x); CU.append(pv.y); CU.append(pv.z); CU.append(far_fence_end if float(e[3]) == 500.0 else float(e[3]))
 		var arr := []; arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_TEX_UV] = UV; arr[Mesh.ARRAY_TEX_UV2] = UV2; arr[Mesh.ARRAY_COLOR] = C; arr[Mesh.ARRAY_CUSTOM0] = CU
 		var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
@@ -2047,7 +2053,9 @@ func _build_far_lod() -> Dictionary:
 	var keys := far.keys()
 	keys.sort_custom(func(x: Array, y: Array) -> bool: return str(x) < str(y))
 	for key: Array in keys:
-		var ch: Vector2i = key[0]; var ts := CHUNK_FAR if String(key[1]) == "far_cut" else far_tile; var cc := Vector3((ch.x + 0.5) * ts, 0, (ch.y + 0.5) * ts)
+		var ch: Vector2i = key[0]; var ts := CHUNK_FAR if String(key[1]) == "far_cut" else far_tile
+		if key.size() > 2 and float(key[2]) == 500.0 and far_fence_tile > 0.0 and String(key[1]) != "far_cut": ts = far_fence_tile      # (--fencetile)
+		var cc := Vector3((ch.x + 0.5) * ts, 0, (ch.y + 0.5) * ts)
 		var V := PackedVector3Array(); var N := PackedVector3Array(); var UV := PackedVector2Array(); var UV2 := PackedVector2Array(); var C := PackedColorArray(); var CU := PackedFloat32Array()
 		var I := PackedInt32Array(); var LI: Array = []; var LE: Array = []
 		for k in FAR_LOD_STEPS.size(): LI.append(PackedInt32Array()); LE.append(0.0)
@@ -2066,7 +2074,7 @@ func _build_far_lod() -> Dictionary:
 			var fc: Color = e[8]
 			for i in tv.size():
 				UV2.append(u2); C.append(tc[i] if colored else fc)
-				CU.append(pv.x); CU.append(pv.y); CU.append(pv.z); CU.append(float(e[3]))
+				CU.append(pv.x); CU.append(pv.y); CU.append(pv.z); CU.append(far_fence_end if float(e[3]) == 500.0 else float(e[3]))
 			var s := xf.basis.get_scale().abs(); var sm := maxf(s.x, maxf(s.y, s.z))
 			for i in ti.size(): I.append(ti[i] + off)
 			for k in FAR_LOD_STEPS.size():
@@ -2087,6 +2095,7 @@ func _build_far_lod() -> Dictionary:
 		arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_TEX_UV] = UV; arr[Mesh.ARRAY_TEX_UV2] = UV2; arr[Mesh.ARRAY_COLOR] = C; arr[Mesh.ARRAY_CUSTOM0] = CU; arr[Mesh.ARRAY_INDEX] = I
 		var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], lods, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 		var fend: float = key[2]
+		if fend == 500.0: fend = far_fence_end      # (--fenceend)
 		var mi := MeshInstance3D.new(); mi.name = "far_%d_%d_%s%s" % [ch.x, ch.y, String(key[1]).trim_prefix("far_"), "" if fend > 1.0e8 else "_e%d" % int(fend)]; mi.mesh = am; mi.position = cc
 		mi.material_override = mats[key[1]]; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if fend < 1.0e8:      # every object here collapses from its far end on (rt_far): the tile goes when even its nearest pivot is past it
@@ -2286,6 +2295,8 @@ func _run() -> void:
 		if a.begins_with("--shadowplants="): shadow_plants = a.trim_prefix("--shadowplants=")
 		if a.begins_with("--shadowsmall="): shadow_small = float(a.trim_prefix("--shadowsmall="))
 		if a.begins_with("--fartile="): far_tile = float(a.trim_prefix("--fartile="))
+		if a.begins_with("--fenceend="): far_fence_end = float(a.trim_prefix("--fenceend="))
+		if a.begins_with("--fencetile="): far_fence_tile = float(a.trim_prefix("--fencetile="))
 		if a == "--notrees": no_trees = true
 		if a == "--keepwells": well_fill = false
 		if a == "--nogapcol": gap_col = false

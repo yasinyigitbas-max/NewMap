@@ -40,7 +40,9 @@ window/size/viewport_width=1600
 window/size/viewport_height=900
 ; (29 Nov night, perf-2x) Android's frame pacing (Swappy, in the engine) with its swap interval FIXED to the frame rate
 ; the game is held at (Settings > Frame rate), not chosen by Swappy itself: with the default (2) the screens showed a
-; 30 fps cap as 16.7 / 33.3 / 50 ms (S23) and 8.3 / 25 / 33.3 / 41.7 ms (Redmi, 120 Hz) frames (SurfaceFlinger's present times)
+; 30 fps cap as 16.7 / 33.3 / 50 ms (S23) and 8.3 / 25 / 33.3 / 41.7 ms (Redmi, 120 Hz) frames (SurfaceFlinger's present times).
+; Mode 0: S23 98.5 % of frames on the 33.3 ms slot; Redmi with its screen at 60 Hz 79 % (mode 1: 76 %); Redmi at 120 Hz ~21 fps
+; in mode 0 (the screen's rate is the phone's setting: the engine does not ask for 60)
 window/frame_pacing/android/swappy_mode=0
 
 [editor_plugins]

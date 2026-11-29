@@ -79,10 +79,15 @@ on the Redmi), MSAA off (no gain on either GPU: tile-based), render scale 0.5 (S
 | M4, default mode (2), --fps=30 | Redmi (120 Hz) | 58.4 % | 8.3 ms 8 %, 25 ms 16 %, 41.7 ms 11 % |
 | N, mode 0, Settings 30 | **S23** | **98.5 %** | 66.7 ms 1 % |
 | N, mode 0, any cap or none | Redmi | 11 % | ~48 ms a frame: its GPU 46 ms (16 ms in M4) |
+| O, mode 1, Settings 30 | Redmi, screen set to 60 Hz | 76 % | 16.7 ms 10 %, 50 ms 11 % |
+| N, mode 0, Settings 30 | Redmi, screen set to 60 Hz | **79 %** | 16.7 ms 9 %, 50 ms 9 % |
+| M4 / N with the app exempt from MIUI's battery saver | Redmi, 120 Hz | 59 % / 11 % | no change: not the battery saver |
 
 The game's own frame timer (the autoplay's frames line) showed 33.3 ms medians in all the M4 runs: only the
-screen's present times show the judder. With mode 0 the Redmi runs ~21 fps whatever the cap (also with none): its GPU
-and CPU are clocked far down (every system 2-3x its M4 time). Not solved: see "Open".
+screen's present times show the judder. With mode 0 the Redmi at 120 Hz runs ~21 fps whatever the cap (also with
+none): its GPU and CPU are clocked far down (every system 2-3x its M4 time). With its screen at 60 Hz (Yasin set it)
+mode 0 holds 30 on average and 79 % of frames on the slot: what is left is load (the GPU at its lowered clock
+~30 ms a frame), not pacing. Mode 0 is kept (best on both).
 
 ## The player: byte-identical
 
