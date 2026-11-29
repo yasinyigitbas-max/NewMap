@@ -1042,11 +1042,11 @@ def g_band(path, w, h, bg, line, logo, title, tcol, sub, scol):
     done(im, path, w, h, rgb=True)
 
 
-def g_menu(path, title, items, bg, head, tcol, pcol, note=None, w=900, h=600):
+def g_menu(path, title, items, bg, head, tcol, pcol, note=None, w=900, h=600, title_col=None):
     im, d = canvas(w, h, bg)
     W, H = w * SS, h * SS
     d.rectangle([0, 0, W, H * 0.2], fill=head)
-    text_c(d, (W / 2, H * 0.1), title, text_fit(d, title, "Black", W * 0.9, int(H * 0.12)), tcol)
+    text_c(d, (W / 2, H * 0.1), title, text_fit(d, title, "Black", W * 0.9, int(H * 0.12)), title_col or tcol)
     n = len(items); top, bot = H * 0.27, H * (0.86 if note else 0.95); step = (bot - top) / n
     fi = font(int(min(step * 0.55, H * 0.07)), "Bold")
     for i, (nm, pr) in enumerate(items):
@@ -2206,13 +2206,146 @@ def closed():
     done(im, os.path.join(o, "sign_opening_soon.png"), 600, 800, rgb=True)
 
 
+def heroes():
+    """29 Nov (Yasin: "build the hotel rooms, hospital ward and main lobby, indoors of hero locations too"): the boards of
+    the new places - hanging signs, door plates, notices, and one A1 English board each (the words of the place)."""
+    def P(*a): return os.path.join(OUT, "heroes", *a)
+    C = hexc
+    places = {
+        # name: (bg, line/head, text, accent)
+        "hb": (C("#14284B"), C("#C9A24A"), C("#FBF5E6"), C("#C9A24A")),
+        "hm": (C("#0E6E5C"), C("#FFFFFF"), C("#FFFFFF"), C("#0E6E5C")),
+        "vt": (C("#7A0E16"), C("#E8B83A"), C("#FFF3D6"), C("#E8B83A")),
+        "rc": (C("#1F3A5F"), C("#E9DFC7"), C("#FBF6EA"), C("#8A2B22")),
+        "fl": (C("#0D5C8C"), C("#FFFFFF"), C("#FFFFFF"), C("#F2B705")),
+        "mm": (C("#1B2A3A"), C("#B8893B"), C("#F4EBD8"), C("#B8893B")),
+        "ch": (C("#23523A"), C("#D9C38A"), C("#FFFFFF"), C("#D9C38A")),
+        "ct": (C("#3B2416"), C("#C9A24A"), C("#F7EEDC"), C("#C9A24A")),
+        "fh": (C("#1C2D5A"), C("#E0B13B"), C("#FFFFFF"), C("#E0B13B")),
+        "am": (C("#111111"), C("#FFFFFF"), C("#FFFFFF"), C("#D2302C")),
+    }
+    def hang(pl, name, text):
+        bg, ln, tx, ac = places[pl]; g_hanging(P(pl + "_" + name + ".png"), text, bg, ln, tx)
+    def note(pl, name, top, bottom):
+        bg, ln, tx, ac = places[pl]; g_notice(P(pl + "_" + name + ".png"), top, bottom, tx, bg, bg, ac if pl not in ("hm", "fl") else bg)
+    def board(pl, name, title, items, note_=None):
+        bg, ln, tx, ac = places[pl]; g_menu(P(pl + "_" + name + ".png"), title, items, tx, bg, bg, ac if pl not in ("hm", "fl", "am") else C("#D2302C"), note_, title_col=tx if pl != "am" else C("#FFFFFF"))
+    # ---- Hotel Bel
+    hang("hb", "reception", "RECEPTION"); hang("hb", "crown_room", "THE CROWN ROOM"); hang("hb", "rooms", "ROOMS 101 - 110  →")
+    note("hb", "door101", "101", "HOTEL BEL"); note("hb", "checkin", "CHECK-IN 3 PM", "Check-out 11 am")
+    note("hb", "dnd", "PLEASE DO NOT DISTURB", "Room service: dial 0")
+    board("hb", "menu", "THE CROWN ROOM", [("Coffee", "$3"), ("Tea", "$3"), ("Lemonade", "$4"), ("Wine (glass)", "$9"), ("Club sandwich", "$14")])
+    board("hb", "words", "IN YOUR ROOM", [("the bed", "the pillow"), ("the towel", "the shower"), ("the key card", "the TV"), ("\"Can I have more towels?\"", ""), ("\"The air conditioning is broken.\"", "")])
+    # ---- the motel room, the inn's room
+    board("hb", "motel_rules", "ROOM RULES", [("No smoking", ""), ("Check-out", "11 am"), ("Ice machine", "outside"), ("Pool", "8 am - 8 pm"), ("Front desk", "dial 9")], "Motel 5½: we'll leave the light on. Mostly.")
+    note("hb", "door6", "6", "MOTEL 5½"); note("hb", "door1", "ROOM 1", "CASA DEL MAR INN")
+    # ---- Island Hospital
+    hang("hm", "information", "INFORMATION"); hang("hm", "ward3", "WARD 3"); hang("hm", "cafe", "ATRIUM CAFE")
+    note("hm", "visiting", "VISITING HOURS", "2 pm - 8 pm every day"); note("hm", "quiet", "QUIET PLEASE", "Patients are resting")
+    board("hm", "guide", "FLOOR GUIDE", [("Emergency", "→"), ("Ward 3", "→"), ("X-ray", "←"), ("Atrium Cafe", "←"), ("Toilets", "↑")])
+    board("hm", "words", "IN THE WARD", [("the nurse", "the doctor"), ("the bed", "the medicine"), ("\"How are you feeling?\"", ""), ("\"I feel better, thank you.\"", ""), ("\"Can I go home today?\"", "")])
+    board("hm", "cafe_menu", "ATRIUM CAFE", [("Coffee", "$2.50"), ("Tea", "$2"), ("Soup of the day", "$5"), ("Sandwich", "$6"), ("Fruit cup", "$3")])
+    # ---- Village Theatre
+    hang("vt", "box_office", "BOX OFFICE"); hang("vt", "snacks", "SNACKS"); hang("vt", "screen1", "SCREEN 1  →")
+    board("vt", "snacks_menu", "SNACKS", [("Popcorn (small)", "$5"), ("Popcorn (large)", "$8"), ("Soda", "$4"), ("Candy", "$3"), ("Nachos", "$6")])
+    board("vt", "prices", "TICKETS", [("Adult", "$12"), ("Child", "$7"), ("Senior", "$8"), ("Tuesday: all seats", "$6")])
+    board("vt", "words", "AT THE CINEMA", [("the ticket", "the seat"), ("the row", "the screen"), ("\"Two tickets, please.\"", ""), ("\"What time does it start?\"", ""), ("\"Where is screen 1?\"", "")])
+    for k, (t, b) in enumerate((("THE BIG WAVE", "Now showing"), ("CROWN OF THE BAY", "Now showing"), ("NIGHT FERRY", "Coming soon"))):
+        note("vt", "poster%d" % k, t, b)
+    # ---- Red Spire Church
+    note("rc", "welcome", "WELCOME", "All are welcome here"); board("rc", "hymns", "HYMNS", [("Opening", "112"), ("", "245"), ("", "378"), ("Closing", "401")])
+    board("rc", "notices", "THIS WEEK", [("Sunday service", "10 am"), ("Choir practice", "Thu 7 pm"), ("Food bank", "Sat 9 am"), ("Coffee morning", "Wed 10 am")])
+    # ---- Ferry Landing
+    hang("fl", "tickets", "TICKETS"); hang("fl", "to_ferry", "TO THE FERRY  →")
+    board("fl", "timetable", "FERRY TO SAN DIEGO", [("Every day", "every 30 min"), ("First ferry", "6:30 am"), ("Last ferry", "11:00 pm"), ("Trip time", "15 min")])
+    board("fl", "fares", "FARES", [("Adult", "$8"), ("Child", "$4"), ("Senior", "$5"), ("Bike", "$1")])
+    board("fl", "words", "AT THE FERRY", [("the ticket", "the pier"), ("one way", "return"), ("\"One ticket to San Diego, please.\"", ""), ("\"When is the next ferry?\"", ""), ("\"Which pier is it?\"", "")])
+    # ---- Maritime Museum
+    hang("mm", "admission", "ADMISSION"); hang("mm", "gallery_bay", "THE BAY"); hang("mm", "gallery_air", "NAVAL AIR"); hang("mm", "shop", "MUSEUM SHOP")
+    board("mm", "prices", "ADMISSION", [("Adults", "$12"), ("Students", "$6"), ("Children", "free"), ("Open", "10 am - 5 pm")])
+    board("mm", "panel_boat", "THE CROWN LAUNCH", [("Built", "1912"), ("Length", "9 metres"), ("Used for", "ferry and fishing"), ("Engine", "steam, then diesel")])
+    board("mm", "panel_air", "NAVAL AIR", [("First flight here", "1911"), ("North Island", "the air station"), ("Planes", "seaplanes, jets"), ("Today", "helicopters")])
+    board("mm", "words", "AT THE MUSEUM", [("the ship", "the sail"), ("the map", "the anchor"), ("\"How old is it?\"", ""), ("\"Can I take a photo?\"", ""), ("\"Where is the gift shop?\"", "")])
+    # ---- City Hall
+    hang("ch", "information", "INFORMATION"); hang("ch", "permits", "PERMITS"); hang("ch", "bills", "PAY BILLS"); hang("ch", "council", "COUNCIL CHAMBER")
+    note("ch", "number", "TAKE A NUMBER", "Please wait to be called")
+    board("ch", "words", "AT CITY HALL", [("the form", "the permit"), ("sign here", "the bill"), ("\"I need a parking permit.\"", ""), ("\"Where do I pay this bill?\"", ""), ("\"Can you help me fill this in?\"", "")])
+    # ---- Courthouse
+    hang("ct", "courtroom1", "COURTROOM 1"); note("ct", "all_rise", "ALL RISE", "when the judge comes in"); note("ct", "silence", "SILENCE", "No phones in court")
+    board("ct", "words", "IN COURT", [("the judge", "the jury"), ("the witness", "the lawyer"), ("guilty", "not guilty"), ("\"I swear to tell the truth.\"", ""), ("\"Objection!\"", "")])
+    board("ct", "list", "TODAY IN COURTROOM 1", [("9:30", "Parking appeal"), ("11:00", "Small claims"), ("2:00", "Traffic court"), ("3:30", "Hearing")])
+    # ---- Founders Hall
+    hang("fh", "welcome", "FOUNDERS HALL"); hang("fh", "lecture", "LECTURE HALL A")
+    board("fh", "timetable", "TODAY IN HALL A", [("9:00", "English 101"), ("11:00", "History of the Bay"), ("2:00", "Biology"), ("4:00", "Film club")])
+    board("fh", "words", "AT UNIVERSITY", [("the lecture", "the professor"), ("the student", "the exam"), ("homework", "the library"), ("\"Is this seat free?\"", ""), ("\"Can you say that again, please?\"", "")])
+    # ---- Art Museum
+    hang("am", "admission", "ADMISSION - FREE"); hang("am", "gallery1", "GALLERY 1: THE SEA"); hang("am", "gallery2", "GALLERY 2: PEOPLE")
+    note("am", "touch", "PLEASE DO NOT TOUCH", "Photos OK - no flash")
+    board("am", "words", "AT THE MUSEUM", [("the painting", "the artist"), ("the sculpture", "the frame"), ("\"Who painted this?\"", ""), ("\"I like the colours.\"", ""), ("\"Where is gallery 2?\"", "")])
+
+    # ---- paintings for the museums' walls (flat pictures in their frames: a gallery is all walls)
+    import random
+    def painting(path, kind, seed, w=600, h=450):
+        rnd = random.Random(seed)
+        im, d = canvas(w, h, C("#2B2B2B")); W, H = w * SS, h * SS; m = int(H * 0.07)
+        frame = C("#B8893B") if kind != "people" else C("#1A1A1A")
+        d.rectangle([0, 0, W, H], fill=frame); d.rectangle([m, m, W - m, H - m], fill=C("#F4EBD8"))
+        x0, y0, x1, y1 = m * 1.6, m * 1.6, W - m * 1.6, H - m * 1.6
+        if kind in ("sea", "ship"):
+            sky = [hexc(c) for c in rnd.choice([("#9EC9E2", "#F6D7A7"), ("#F2A65A", "#6A4C93"), ("#BFD7EA", "#FFFFFF"), ("#1D3557", "#E9C46A")])]
+            hz = y0 + (y1 - y0) * rnd.uniform(0.42, 0.6)
+            for k in range(40):
+                t = k / 39.0; c = tuple(int(sky[0][i] * (1 - t) + sky[1][i] * t) for i in range(3)) + (255,)
+                d.rectangle([x0, y0 + (hz - y0) * k / 40, x1, y0 + (hz - y0) * (k + 1) / 40 + 1], fill=c)
+            sea = hexc(rnd.choice(["#1F5F8B", "#2A6F97", "#14405E", "#3D7EA6"]))
+            d.rectangle([x0, hz, x1, y1], fill=sea)
+            sx = rnd.uniform(x0 + (x1 - x0) * 0.2, x1 - (x1 - x0) * 0.2); r = (y1 - y0) * 0.07
+            d.ellipse([sx - r, hz - r * 2.4, sx + r, hz - r * 0.4], fill=hexc("#FFF1C1"))
+            for k in range(14):
+                yy = rnd.uniform(hz + 8, y1 - 8); xx = rnd.uniform(x0, x1 - 60 * SS)
+                d.line([(xx, yy), (xx + rnd.uniform(30, 90) * SS, yy)], fill=hexc("#E8F1F5"), width=SS * 3)
+            if kind == "ship":
+                bx = rnd.uniform(x0 + (x1 - x0) * 0.25, x1 - (x1 - x0) * 0.35); bw = (x1 - x0) * 0.3; bh = (y1 - y0) * 0.08
+                d.polygon([(bx, hz - bh * 0.2), (bx + bw, hz - bh * 0.2), (bx + bw * 0.85, hz + bh), (bx + bw * 0.12, hz + bh)], fill=hexc("#3A2618"))
+                for k, mx in enumerate((0.3, 0.6)):
+                    px = bx + bw * mx; d.line([(px, hz - bh * 0.2), (px, hz - bh * 5)], fill=hexc("#3A2618"), width=SS * 3)
+                    d.polygon([(px + 3, hz - bh * 4.8), (px + bw * 0.22, hz - bh * 1.2), (px + 3, hz - bh * 1.0)], fill=hexc("#F7F1E3"))
+        else:
+            bg = hexc(rnd.choice(["#7A9E7E", "#C97C5D", "#5B6C8F", "#D8B26E", "#8E6C88"]))
+            d.rectangle([x0, y0, x1, y1], fill=bg)
+            cx = (x0 + x1) / 2 + rnd.uniform(-0.1, 0.1) * (x1 - x0); hr = (y1 - y0) * 0.17
+            cloth = hexc(rnd.choice(["#22333B", "#6D2E46", "#1D4E89", "#3E5641", "#F2E8CF"]))
+            d.ellipse([cx - hr * 2.4, y1 - hr * 2.2, cx + hr * 2.4, y1 + hr * 2.0], fill=cloth)
+            skin = hexc(rnd.choice(["#F1C27D", "#C68642", "#8D5524", "#E0AC69", "#FFDBAC"]))
+            d.ellipse([cx - hr, y1 - hr * 4.6, cx + hr, y1 - hr * 2.1], fill=skin)
+            hair = hexc(rnd.choice(["#2B1B17", "#5A3825", "#B55239", "#DCD0C0", "#111111"]))
+            d.chord([cx - hr * 1.05, y1 - hr * 4.75, cx + hr * 1.05, y1 - hr * 3.0], 180, 360, fill=hair)
+        # the mat and the frame over whatever ran past the picture's edge
+        for (a0, a1, b0, b1, col) in ((m, W - m, m, y0, C("#F4EBD8")), (m, W - m, y1, H - m, C("#F4EBD8")), (m, x0, m, H - m, C("#F4EBD8")), (x1, W - m, m, H - m, C("#F4EBD8")),
+                                      (0, W, 0, m, frame), (0, W, H - m, H, frame), (0, m, 0, H, frame), (W - m, W, 0, H, frame)):
+            d.rectangle([a0, b0, a1, b1], fill=col)
+        done(im, path, w, h, rgb=True)
+    for k in range(6): painting(P("am_paint_sea%d.png" % k), "sea", 11 + k)
+    for k in range(6): painting(P("am_paint_people%d.png" % k), "people", 31 + k, 450, 600)
+    for k in range(6): painting(P("mm_paint_ship%d.png" % k), "ship", 51 + k)
+
+    # ---- the badges on the hero places' uniforms (make_uniform.py: <chain>/logo.png)
+    for ch, (bg, fg, ini) in {"theatre": ("#7A0E16", "#E8B83A", "VT"), "ferry": ("#0D5C8C", "#FFFFFF", "CF"), "museum": ("#1B2A3A", "#B8893B", "MM"),
+                              "cityhall": ("#23523A", "#D9C38A", "CH"), "court": ("#3B2416", "#C9A24A", "CC"), "university": ("#1C2D5A", "#E0B13B", "CU"),
+                              "artmuseum": ("#111111", "#FFFFFF", "AM")}.items():
+        im, d = canvas(1024, 1024); W = 1024 * SS
+        d.ellipse([W * 0.04, W * 0.04, W * 0.96, W * 0.96], fill=hexc(bg), outline=hexc(fg), width=int(W * 0.04))
+        text_c(d, (W / 2, W / 2), ini, text_fit(d, ini, "Black", W * 0.62, int(W * 0.42)), hexc(fg))
+        done(im, os.path.join(OUT, ch, "logo.png"), 1024, 1024)
+
+
 CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang,
           "police": police, "hospital": hospital, "kfp": kfp, "pizzahurt": pizzahurt, "wallgreeds": wallgreeds, "wellscargo": wellscargo,
           "iffylube": iffylube, "motel5": motel5, "grateclips": grateclips,
           "traderjoses": traderjoses, "oldgravy": oldgravy, "planetfitless": planetfitless,
           "library": library, "englishclub": englishclub, "drivingschool": drivingschool,
           "pawn": pawn, "tattoo": tattoo, "pub": pub, "divebar": divebar, "hotel": hotel,
-          "shoal": shoal, "drunkin": drunkin, "tacohell": tacohell, "branches": branches, "closed": closed}
+          "shoal": shoal, "drunkin": drunkin, "tacohell": tacohell, "branches": branches, "closed": closed, "heroes": heroes}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

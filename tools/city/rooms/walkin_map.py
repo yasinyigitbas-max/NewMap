@@ -26,7 +26,7 @@ PLANNED = [
     ("ct_cc_b1", "n_cc_b1_court", "courthouse", "Courthouse", "a courtroom"),
     ("fh_un_ne", "n_un_ne", "uni_hall", "Founders Hall", "lecture hall"),
     ("am_un_nw", "n_un_nw", "uni_museum", "Art Museum", "galleries"),
-    ("sx_stadium", "st_stadium", "stadium", "Stadium", "ticket hall + concourse"),
+    # (the stadium: the kit model is an open bowl with no door - nothing to walk into; not built)
 ]
 KIND_COL = {"chain": (210, 40, 40), "learning": (30, 100, 200), "service": (30, 140, 70), "hero": (130, 50, 170)}
 LEARN = {"school", "library", "community", "driving_school"}
@@ -122,7 +122,7 @@ def main():
     # the legend
     x0 = W + 20; y = 20
     d.text((x0, y), "WALK-IN PLACES", font=fh, fill=(30, 30, 30)); y += 40
-    for cat, t in (("chain", "chain stores"), ("learning", "learning places"), ("service", "services, bars, hotel"), ("hero", "hero places / new")):
+    for cat, t in (("chain", "chain stores"), ("learning", "learning places"), ("service", "services, bars, hotel"), ("hero", "hero places, hospital, hotel rooms")):
         d.ellipse([x0, y, x0 + 18, y + 18], fill=KIND_COL[cat]); d.text((x0 + 26, y - 1), t, font=fl, fill=(30, 30, 30)); y += 24
     d.ellipse([x0, y, x0 + 18, y + 18], fill=(255, 255, 255), outline=KIND_COL["hero"], width=3); d.text((x0 + 26, y - 1), "ring: being built now", font=fl, fill=(30, 30, 30)); y += 34
     for n, ((u, v, _), name, cat, planned, rid) in enumerate(marks, 1):

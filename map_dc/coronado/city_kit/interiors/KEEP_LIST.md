@@ -108,6 +108,28 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
   each storefront, a blade sign at the door.
 - Clerks in the chain's uniform ("change their aprons and accessories to match the chain stores designs").
 
+## The hero places, the hotel rooms, the hospital (Yasin 29 Nov: "Build the hotel rooms, hospital ward and main lobby, indoors of hero locations too")
+Built 29 Nov, drafts, check_rooms 0, the staff in uniform (test_shop_staff PASS on all 51 staffed places):
+- Hotel Bel (hb_hs_b4, landmarks/lmk_hotel_bel): the grand lobby, the Crown Room (bar and tables), the east corridor and
+  ROOM 101 (a suite: bed, sofa and TV, desk, armchairs, its bathroom with the tub). Four working doors.
+- Casa del Mar Inn (ci_wf_b1): ROOM 1 off the lobby (bed, dresser and TV, its bathroom).
+- Motel 5 1/2 room 6 (m5_room): a guest room behind its own unit door. NEEDS THE BAKE: the bake opens only shop and civic
+  doors (bake_runtime.gd ROOM_OPEN / ROOM_DOORS); add O_apt_door there for a room that names it (room_lib "entry").
+- Island Hospital (hm_hp_main, public/pub_hospital): INFORMATION with the nurse, the waiting benches, the Atrium Cafe,
+  flowers and cards, WARD 3 (five beds behind curtains, the nurses' station, a chair for each visitor), the corridor.
+- Village Theatre (vt_b_ne): the foyer (box office, snacks, posters) and the auditorium (98 seats, the stage, curtains).
+- Red Spire Church (rc_hs_b2): the nave, 22 pews, the altar, the lectern, hymns, WELCOME, THIS WEEK.
+- Ferry Landing terminal (fl_ferry): ticket windows, DEPARTURES, machines, benches, the newsstand, timetable and fares.
+- Maritime Museum (mm_ferry): ADMISSION, the shop, THE BAY (the old launch, cases, paintings, the chart table), NAVAL AIR.
+- City Hall (ch_v_ne): INFORMATION, TAKE A NUMBER, PERMITS and PAY BILLS with the offices behind, the council chamber.
+- Courthouse (ct_cc_b1): the hall (the line, TODAY IN COURTROOM 1), courtroom 1 (judge, witness, jury, counsel, the
+  public), the jury room, the judge's chambers.
+- Founders Hall (fh_un_ne): the entrance hall and LECTURE HALL A, the study room, the professors' office.
+- University Art Museum (am_un_nw): ADMISSION, the sculpture court, GALLERY 1: THE SEA, GALLERY 2: PEOPLE.
+- Not built: the stadium (public/pub_stadium is an open bowl: the kit model has no door to walk in by).
+- Each place has its A1 words board (brand_art.py heroes()); the new uniforms: theatre, ferry, museum, cityhall, court,
+  university, artmuseum. The map of every walk-in place: review/walkin_map.png (tools/city/rooms/walkin_map.py).
+
 ## For the city roll-out (Yasin 29 Nov: "I want these cheap extras too when the time comes to roll out to the city")
 - Closed shops: a painted "fake room" in the window (an interior-mapping shader on the storefront glass: a room seen
   in depth, no room drawn), or, on a few, "For Lease" / "Closed" signs. They then read as real shops, not dead boxes.

@@ -67,6 +67,15 @@ CHAINS.update({
     "shoal": _c((221, 29, 33), (255, 210, 0), (255, 255, 255), (221, 29, 33), "JANE", "OTIS"),
     "drunkin": _c((255, 103, 31), (224, 21, 127), (255, 244, 232), (224, 21, 127), "BETH", "SAM"),
     "tacohell": _c((106, 27, 154), (30, 18, 48), (255, 196, 0), (106, 27, 154), "LUPE", "RICO"),
+    # the hero places (29 Nov: "indoors of hero locations too"): the usher in theatre red, the ferry's crew in sea blue,
+    # the museums' guides in navy and in black, City Hall's clerk in green, the court clerk in brown, the campus in navy
+    "theatre": _c((122, 14, 22), (40, 12, 16), (232, 184, 58), (122, 14, 22), "VERA", "LOU"),
+    "ferry": _c((13, 92, 140), (24, 40, 60), (255, 255, 255), (13, 92, 140), "SKYE", "FINN"),
+    "museum": _c((27, 42, 58), (184, 137, 59), (244, 235, 216), (27, 42, 58), "IRIS", "HAL"),
+    "cityhall": _c((35, 82, 58), (40, 44, 48), (255, 255, 255), (35, 82, 58), "JUNE", "WES"),
+    "court": _c((240, 236, 228), (59, 36, 22), (247, 238, 220), (59, 36, 22), "RUTH", "SOL"),
+    "university": _c((28, 45, 90), (40, 44, 60), (224, 177, 59), (28, 45, 90), "KATE", "ARUN"),
+    "artmuseum": _c((20, 20, 20), (60, 60, 60), (255, 255, 255), (210, 48, 44), "NINA", "THEO"),
 })
 
 

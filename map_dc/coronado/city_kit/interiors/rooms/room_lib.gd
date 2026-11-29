@@ -296,7 +296,9 @@ func openings(contract: Dictionary, walls: Dictionary, bounds: Array = [], outer
 		var at: float = walls[fac]
 		var s0 := float(o.along) - float(o.w) * 0.5; var s1 := float(o.along) + float(o.w) * 0.5
 		var y0 := float(o.y0); var y1 := float(o.y1)
-		if reg == "O_shopdoor" or reg == "O_civic_door":
+		var as_entry := false      # (29 Nov) a painted unit door this room names as its own entrance (a motel room)
+		for en: Array in entry: if String(en[0]) == fac and absf(float(en[1]) - float(o.along)) < 0.05: as_entry = true
+		if reg == "O_shopdoor" or reg == "O_civic_door" or as_entry:
 			# the building's own pier stands in front of part of the painted door ("clear" in the contract): the door
 			# takes the clear part, a dark frame panel closes the doorway behind the pier
 			var c0 := s0; var c1 := s1
@@ -424,6 +426,10 @@ var _openings: Array = []
 ## inside the wall stays shut with a dressed window on it: frame, sill board, a soft lit daylight pane (frosted), blinds
 ## on the small windows. Not in the "cut" list, so the bake leaves the facade untouched there.
 var opaque := false
+## (29 Nov) [[facade, along], ...]: residential doors (O_apt_door) this room uses as its entrance - built and cut as a
+## shop door is (a motel guest room's own door off the court). NOTE the bake opens only shop and civic doors today
+## (bake_runtime.gd ROOM_OPEN / ROOM_DOORS): a room with an entry here needs O_apt_door added there for these.
+var entry: Array = []
 ## (29 Nov, Yasin: "what's that triangle shape in the room? It's in every other room too") sunlight came in through
 ## past the building's shell and drew a bright L on the floor (the room's shell casts no shadow). Every outer wall and
 ## every entrance gets a seal: a box at the room's wall that casts the sun's shadow and is never drawn (shadows only).

@@ -66,6 +66,17 @@ func _run() -> void:
 	if only.is_empty() or only.has("ss_hs_b6"): await _six_seven_flats()
 	if only.is_empty() or only.has("og_hs_b3"): await _old_gravy_condo()
 	if only.is_empty() or only.has("bk_m_nw"): await _bk_strip()
+	if only.is_empty() or only.has("hb_hs_b4"): await _hotel_bel()
+	if only.is_empty() or only.has("m5_room"): await _motel_room()
+	if only.is_empty() or only.has("hm_hp_main"): await _hospital_main()
+	if only.is_empty() or only.has("vt_b_ne"): await _theatre()
+	if only.is_empty() or only.has("rc_hs_b2"): await _church()
+	if only.is_empty() or only.has("fl_ferry"): await _ferry()
+	if only.is_empty() or only.has("mm_ferry"): await _maritime()
+	if only.is_empty() or only.has("ch_v_ne"): await _city_hall()
+	if only.is_empty() or only.has("ct_cc_b1"): await _courthouse()
+	if only.is_empty() or only.has("fh_un_ne"): await _founders()
+	if only.is_empty() or only.has("am_un_nw"): await _art_museum()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -2266,8 +2277,9 @@ func _divebar() -> void:
 func _hotel() -> void:
 	var s := _start("ci_wf_b1", 0.32); var r: R = s[0]; var e: Dictionary = s[1]
 	var c: Dictionary = rc["apartments/apt_spanish_revival"]
-	var X0 := -5.6; var X1 := 5.6; var ZB := -4.7; var ZF := 4.55; var F := 0.32; var H := 2.7
-	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "Tiles143", "Tiles143", Color(0.97, 0.93, 0.84), {"front": true, "back": true, "left": false, "right": false})
+	var X0 := -5.6; var X1 := 5.6; var ZB := -4.7; var ZF := 4.55; var F := 0.32; var H := 2.7; var RX1 := 8.7; var BZ := -2.0
+	# (29 Nov, Yasin: "build the hotel rooms") the shell runs on to the east end: ROOM 1 beside the lobby (x 5.6 .. 8.7)
+	_shell(r, c, X0, RX1, ZB, ZF, F, H, ZB, "Tiles143", "Tiles143", Color(0.97, 0.93, 0.84), {"front": true, "back": true, "left": false, "right": true})
 	r.mat("floor", "Tiles143", 1.0, Color(0.88, 0.58, 0.42))
 	r.mat("wains", "Wood058", 1.0, Color(0.42, 0.26, 0.16))
 	r.plain("pendant_shade", Color(0.75, 0.35, 0.22), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.85, 0.6), 0.3, 6.0)
@@ -2297,6 +2309,25 @@ func _hotel() -> void:
 	r.prop("potted_plant", X0 + 0.3, ZF - 0.3); r.prop("potted_plant", X1 - 0.3, ZF - 0.3); r.prop("potted_plant", X0 + 0.3, ZB + 0.3)
 	r.prop("indoor_bin", 0.6, ZB + 0.25)
 	r.prop("clock_wall_sunburst", -2.6, ZB + 0.08, 0.0, 1.8)
+	# ---- ROOM 1 (29 Nov): its door off the lobby (z 1.4 .. 2.3), the bed against the bathroom's wall, the dresser and the
+	# TV, the armchair by the street door (the painted door at 6.4 stays shut), the bathroom at the back
+	r.mat("wall_room", "PaintedPlaster017", 2.0, Color(0.95, 0.9, 0.8))
+	r.mat("tile", "Tiles143", 1.0, Color(0.95, 0.95, 0.95))
+	_wall_x(r, "wall_room", X1, [[ZB, 1.4, F, H], [2.3, ZF, F, H], [1.4, 2.3, F + 2.1, H]])
+	r.plate(HB + "hb_door1.png", Vector3(X1 - 0.08, F + 1.6, 2.75), Vector3(-1, 0, 0), 0.4, 0.2)
+	_wall_z(r, "wall_room", BZ, [[6.6, RX1, F, H], [X1, 5.8, F, H], [5.8, 6.6, F + 2.1, H]])
+	r.flat("tile", X1 + 0.06, ZB, RX1, BZ - 0.06, F + 0.003)
+	r.prop("toilet", RX1 - 0.35, -3.0, -90.0)
+	r.prop("vanity_sink", 7.3, ZB + 0.3, 0.0)
+	r.prop("bath_mat", 7.2, -2.7, 0.0)
+	r.prop("bed_queen", 7.6, -0.9, 0.0)
+	r.prop("rug_motel_floral", 7.4, 0.9, 90.0)
+	r.prop("dresser", RX1 - 0.28, 2.4, -90.0)
+	r.prop("tv_set", RX1 - 0.28, 2.4, -90.0, 0.85)
+	r.prop("lounge_chair", 6.3, 3.8, 180.0)
+	r.prop("frame_motel_floral", 7.6, BZ + 0.06, 0.0, 1.5)
+	r.pendant(7.2, 0.6, H, 0.3, Color(1.0, 0.84, 0.62), 0.7, 4.5)
+	r.pendant(7.2, -3.4, H, 0.0, Color(1.0, 0.95, 0.88), 0.5, 3.5, true)
 	# ---- light: low pendants
 	for lp: Vector2 in [Vector2(-4.1, 0.0), Vector2(2.8, -1.8), Vector2(0.0, 2.0), Vector2(-1.8, -3.0)]:
 		r.pendant(lp.x, lp.y, H, 0.35, Color(1.0, 0.84, 0.62), 0.8, 4.5)
@@ -2886,5 +2917,666 @@ func _bk_strip(id := "bk_m_nw") -> void:
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "fast_food", "name": "Burger Kong", "chain": "burgerkong"})
+	r.save(id)
+	root.free()
+
+## ============================================================================================ THE HERO PLACES (29 Nov)
+## Yasin 29 Nov: "Build the hotel rooms, hospital ward and main lobby, indoors of hero locations too ... then work
+## nonstop until everything is done other than the bake". Each is the building's ground floor, made by hand from the
+## kit's props; the boards from brand_art.py heroes() (brands/heroes/<place>_*.png), each with its A1 words.
+const HB := BR + "heroes/"
+
+func _cm(model: String) -> Dictionary:
+	return rc[model] if rc.has(model) else _contract_any(model)
+
+func _frame_wall(r: R, base: String, x: float, z: float, yaw: float, y := 1.4) -> void:
+	r.prop(base, x, z, yaw, y)
+
+## ------------------------------------------------------------------------------------------------------- HOTEL BEL
+## The beach, n_hs_b4_amber: landmarks/lmk_hotel_bel, the grand old hotel. Its ground floor behind the 6.9 m frontage:
+## 34.5 x 14.5 m, 3.7 m high (the floor 0.5 up); the main door (x -0.97) in the porch bay, the west door into the Crown
+## Room, the east door into the rooms' corridor, the back door to the beach. From the main door: the lounge on the left
+## round its rug, the reception desk at the back right with the keys behind it, the bell cart; the Crown Room through
+## the arch on the left (the bar along the west wall, tables); on the right past the pillars the corridor of the east
+## wing (ROOMS 101 - 110) and the door of room 101: the bed against the east wall, the dresser and TV, two armchairs at
+## the windows, the desk; its bathroom at the back (the tub, the basin, the toilet).
+func _hotel_bel(id := "hb_hs_b4") -> void:
+	var s := _start(id, 0.52); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("landmarks/lmk_hotel_bel")
+	var X0 := -18.2; var X1 := 16.3; var ZB := -7.75; var ZF := 6.75; var F := 0.52; var H := 4.2; var RX := 10.0; var BZ := -4.2
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "WoodFloor034", "WoodFloor034", Color(0.97, 0.94, 0.86))
+	r.mat("floor", "WoodFloor034", 2.0, Color(0.78, 0.6, 0.42))
+	r.mat("wains", "Wood058", 1.0, Color(0.36, 0.22, 0.13))
+	r.mat("wall_wood", "Wood058", 1.0, Color(0.4, 0.25, 0.15))
+	r.mat("wall_room", "PaintedPlaster017", 2.0, Color(0.93, 0.9, 0.82))
+	r.mat("wall_col", "PaintedPlaster017", 1.0, Color(0.98, 0.97, 0.94))
+	r.mat("tile", "Tiles143", 1.0, Color(0.95, 0.95, 0.95))
+	r.plain("pendant_shade", Color(0.85, 0.72, 0.35), 0.3); r.plain("pendant_cord", Color(0.2, 0.16, 0.08), 0.5); r.plain("bulb", Color(1, 0.88, 0.65), 0.3, 6.0)
+	for wz: Array in [[X0, 1.0], [RX, -1.0]]:
+		r.box("wains", Vector3(float(wz[0]) + float(wz[1]) * 0.015, F + 0.5, (ZB + ZF) * 0.5), Vector3(0.03, 1.0, ZF - ZB))
+	# ---- the Crown Room's wall (dark wood): the arch to the lobby (z -2 .. 3)
+	_wall_x(r, "wall_wood", -6.0, [[ZB, -2.0, F, H], [3.0, ZF, F, H], [-2.0, 3.0, F + 2.9, H]])
+	_hang(r, HB + "hb_crown_room.png", -6.6, 0.5, F + 2.6, 1.4, 0.35, H, false)
+	r.plate(HB + "hb_menu.png", Vector3(-6.08, F + 1.6, -4.5), Vector3(-1, 0, 0), 1.2, 0.8)
+	r.prop("bar_counter", X0 + 1.5, -4.75, 90.0); r.prop("bar_counter", X0 + 1.5, -2.45, 90.0)
+	r.prop("wine_backbar", X0 + 0.25, -3.6, 90.0)
+	r.prop("beer_taps", X0 + 1.5, -4.4, 90.0, 1.05)
+	for bz: float in [-5.2, -4.2, -3.2, -2.2]: r.prop("bar_stool", X0 + 2.5, bz, -90.0)
+	for tb: Vector2 in [Vector2(-13.2, -5.4), Vector2(-9.8, -5.4), Vector2(-13.2, -0.6), Vector2(-9.8, -0.6), Vector2(-13.6, 3.4), Vector2(-8.2, 3.4)]:
+		r.prop("restaurant_table", tb.x, tb.y, 0.0)
+		for cx: float in [tb.x - 0.35, tb.x + 0.35]:
+			r.prop("dining_chair", cx, tb.y - 0.65, 0.0); r.prop("dining_chair", cx, tb.y + 0.65, 180.0)
+	r.prop("potted_plant", -6.5, ZF - 0.35); r.prop("potted_plant", X0 + 0.35, ZF - 0.35)
+	# ---- the lobby: the lounge round its rug (west), the reception at the back right, the bell cart, the palms
+	r.prop("rug_living_mcm", -4.2, 2.0, 90.0)
+	r.prop("sofa_3seat", -5.4, 2.0, 90.0)
+	r.prop("coffee_table", -4.2, 2.0, 90.0)
+	r.prop("lounge_chair", -3.0, 1.2, -90.0); r.prop("lounge_chair", -3.0, 2.8, -90.0)
+	r.prop("floor_lamp", -5.5, 0.4)
+	r.prop("reception_desk", 2.4, -5.6, 0.0)
+	r.prop("key_rack_wall", 2.4, ZB + 0.09, 0.0, 1.3)
+	_hang(r, HB + "hb_reception.png", 2.4, -4.4, F + 2.7, 1.4, 0.35, H)
+	r.plate(HB + "hb_checkin.png", Vector3(4.6, F + 1.7, ZB + 0.02), Vector3(0, 0, 1), 0.7, 0.35)
+	r.plate(HB + "hb_words.png", Vector3(-3.9, F + 1.6, ZB + 0.02), Vector3(0, 0, 1), 1.5, 1.0)
+	r.prop("luggage_cart", 5.6, -3.4, 90.0)
+	r.prop("brochure_rack", -5.4, ZB + 0.3, 0.0)
+	for pc: Vector2 in [Vector2(4.6, -2.4), Vector2(4.6, 2.4)]: r.box("wall_col", Vector3(pc.x, (F + H) * 0.5, pc.y), Vector3(0.5, H - F, 0.5))
+	r.prop("potted_plant", -2.4, ZF - 0.35); r.prop("potted_plant", 0.8, ZF - 0.35); r.prop("potted_plant", 5.6, ZB + 0.35)
+	# ---- the corridor of the east wing: the console, the mirror, a bench, ROOMS 101 - 110
+	r.prop("sideboard", 9.0, ZB + 0.3, 0.0)
+	r.prop("vase_tall", 8.6, ZB + 0.3, 0.0, 0.85)
+	r.prop("mirror_round", 9.0, ZB + 0.05, 0.0, 1.6)
+	r.prop("waiting_bench", RX - 0.4, -2.0, -90.0)
+	r.prop("frame_print_large", RX - 0.06, 4.6, -90.0, 1.5)
+	_hang(r, HB + "hb_rooms.png", 7.3, 0.4, F + 2.7, 1.4, 0.35, H)
+	r.prop("potted_plant", RX - 0.35, ZF - 0.35)
+	# ---- room 101: its door off the corridor, the bathroom at the back
+	_wall_x(r, "wall_room", RX, [[ZB, 1.6, F, H], [2.6, ZF, F, H], [1.6, 2.6, F + 2.2, H]])
+	r.plate(HB + "hb_door101.png", Vector3(RX - 0.08, F + 1.6, 3.0), Vector3(-1, 0, 0), 0.3, 0.15)
+	_wall_z(r, "wall_room", BZ, [[RX, 10.6, F, H], [11.5, X1, F, H], [10.6, 11.5, F + 2.2, H]])
+	r.flat("tile", RX + 0.06, ZB, X1, BZ - 0.06, F + 0.003)
+	r.prop("bathtub", 14.6, ZB + 0.5, 0.0)
+	r.prop("toilet", 12.6, ZB + 0.35, 0.0)
+	r.prop("vanity_sink", X1 - 0.3, -5.8, -90.0)
+	r.prop("bath_mat", 14.4, -6.4, 0.0)
+	# (the bed's head on the bathroom's wall: the east wall has the shut patio doors)
+	r.prop("bed_queen", 13.2, BZ + 1.1, 0.0)
+	for nx: float in [11.95, 14.45]:
+		r.prop("nightstand", nx, BZ + 0.3, 0.0)
+		r.prop("hurricane_lamp", nx, BZ + 0.3, 0.0, 0.6)
+	r.prop("frame_ocean", 13.2, BZ + 0.06, 0.0, 1.6)
+	r.prop("rug_living_jute", 13.2, -0.6, 0.0)
+	r.prop("dresser", RX + 0.36, 0.6, 90.0)
+	r.prop("tv_set", RX + 0.36, 0.6, 90.0, 0.85)
+	r.prop("lounge_chair", 12.2, 5.2, 90.0); r.prop("lounge_chair", 13.8, 5.2, -90.0)
+	r.prop("side_table", 13.0, 5.2)
+	r.prop("office_desk", X1 - 0.45, 3.4, -90.0); r.prop("dining_chair", X1 - 1.1, 3.4, 90.0)
+	r.plate(HB + "hb_dnd.png", Vector3(RX + 0.08, F + 1.5, 3.2), Vector3(1, 0, 0), 0.5, 0.25)
+	# (a suite: the sofa facing the TV, the low table, a lamp, plants)
+	r.prop("sofa_3seat", 13.0, 0.6, -90.0)
+	r.prop("coffee_table", 11.7, 0.6, 90.0)
+	r.prop("floor_lamp", 13.1, 2.0)
+	r.prop("potted_plant", X1 - 0.35, ZF - 0.35); r.prop("potted_plant", RX + 0.4, ZF - 0.35)
+	r.prop("laundry_hamper", X1 - 0.35, -4.7)
+	# ---- light: chandeliers in the lobby and the Crown Room, lamps in the corridor and room 101
+	for lp: Vector2 in [Vector2(-1.0, 0.0), Vector2(1.6, -3.6), Vector2(-4.2, 2.0), Vector2(-12.0, -3.0), Vector2(-12.0, 2.0), Vector2(7.3, -2.0), Vector2(7.3, 3.0)]:
+		r.pendant(lp.x, lp.y, H, 0.7, Color(1.0, 0.84, 0.6), 1.0, 6.0)
+	for lp2: Vector2 in [Vector2(13.0, -2.0), Vector2(13.0, 1.4), Vector2(13.0, 4.6), Vector2(13.0, -6.0)]:
+		r.pendant(lp2.x, lp2.y, H, 0.0, Color(1.0, 0.92, 0.8), 1.0, 6.0, true)
+	_daylight(r, -1.0, F + 1.8, ZF - 0.8, 0.5, 6.0)
+	_wear(r, F, [[-1.0, 3.5, 1.6, 5.0], [1.0, -2.0, 6.0, 1.2], [-6.0, 0.5, 2.0, 4.0], [7.3, 0.0, 2.0, 8.0]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "hotel", "name": "Hotel Bel", "chain": "hotel",
+		"staff": [2.4, -6.32, 0.0], "queue": [2.4, -4.6, PI]})      # (the clerk at RECEPTION, not behind the Crown Room's bar)
+	r.save(id)
+	root.free()
+
+## ---------------------------------------------------------------------------------------------- MOTEL 5 1/2: ROOM 6
+## The strip, m_gr_ad3se: extras/motel_inn_court (Motel 5 1/2), the unit at x 0.75 .. 4.5 by its door at 1.5 (the office
+## is at the east end): 3.75 x 9.25 m, 3 m high. Its own door off the court (room_lib entry: an apt door used as the
+## entrance). From the door: the TV on the left wall, the bed against the bathroom's wall, the armchair at the window,
+## the rules; the bathroom at the back (the toilet, the basin).
+func _motel_room(id := "m5_room") -> void:
+	var s := _start(id, 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("extras/motel_inn_court")
+	var X0 := 0.75; var X1 := 4.5; var ZB := -4.6; var ZF := 4.55; var F := 0.32; var H := 3.0; var BZ := -1.6      # (the floor at the unit door's sill, 0.3)
+	r.entry = [["front", 1.5]]
+	_shell(r, c, X0, X1, ZB, ZF, F, H, BZ, "Tiles143", "Tiles143", Color(0.93, 0.88, 0.76), {"front": true, "back": true})
+	r.mat("floor", "Concrete034", 1.0, Color(0.55, 0.42, 0.36))
+	r.mat("wall_room", "PaintedPlaster017", 2.0, Color(0.9, 0.84, 0.7))
+	r.plain("pendant_shade", Color(0.8, 0.7, 0.5), 0.5); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.86, 0.62), 0.3, 6.0)
+	_wall_z(r, "wall_room", BZ, [[1.7, X1, F, H], [X0, 0.9, F, H], [0.9, 1.7, F + 2.1, H]])
+	r.prop("toilet", X1 - 0.35, -3.0, -90.0)
+	r.prop("vanity_sink", 3.0, ZB + 0.3, 0.0)
+	r.prop("bath_mat", 2.6, -2.6, 0.0)
+	r.prop("bed_queen", 3.45, -0.45, 0.0)
+	r.prop("nightstand", 2.35, -1.28, 0.0)
+	r.prop("frame_motel_floral", 3.45, BZ + 0.06, 0.0, 1.5)
+	r.prop("rug_motel_floral", 3.3, 0.9, 90.0)
+	r.prop("tv_console", X0 + 0.25, 0.4, 90.0)
+	r.prop("tv_set", X0 + 0.25, 0.4, 90.0, 0.5)
+	r.prop("lounge_chair", 3.7, 3.4, 180.0)
+	r.prop("side_table", 2.8, 3.6)
+	r.plate(HB + "hb_motel_rules.png", Vector3(X0 + 0.02, F + 1.6, -0.9), Vector3(1, 0, 0), 0.9, 0.6)
+	r.plate(HB + "hb_door6.png", Vector3(2.15, F + 1.7, 4.93), Vector3(0, 0, 1), 0.3, 0.15)
+	r.pendant(2.6, 0.6, H, 0.3, Color(1.0, 0.84, 0.6), 0.8, 4.5)
+	r.pendant(2.6, -3.2, H, 0.0, Color(1.0, 0.95, 0.88), 0.6, 3.5, true)
+	_daylight(r, 3.2, F + 1.6, ZF - 0.7, 0.4, 4.0)
+	_wear(r, F, [[1.6, 2.5, 1.0, 4.0], [1.6, -0.4, 1.0, 2.0]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "motel_room", "name": "Motel 5½ Room 6", "chain": "motel5"})
+	r.save(id)
+	root.free()
+
+## ------------------------------------------------------------------------------------------------- ISLAND HOSPITAL
+## The hospital, n_hp_main: public/pub_hospital, the main building's ground floor: 35.2 x 19.05 m, 2.7 m high. Front: two
+## doors (x -2.2, 2.2) between two long storefronts. From the doors: INFORMATION straight ahead (a nurse at the desk),
+## the waiting benches either side, the floor guide; the Atrium Cafe on the left (its counter, the tables in the
+## window), the flowers and cards on the right; through the partition on the right WARD 3: the nurses' station, five
+## beds along the back wall with their curtains, a chair for each visitor; on the left the corridor to X-ray.
+func _hospital_main(id := "hm_hp_main") -> void:
+	var s := _start(id, 0.22); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("public/pub_hospital")
+	var X0 := -17.6; var X1 := 17.6; var ZB := -9.6; var ZF := 9.45; var F := 0.22; var H := 2.7; var PZ := -1.5; var WX := 2.0
+	_shell(r, c, X0, X1, ZB, ZF, F, H, PZ, "Terrazzo005", "Tiles143", Color(0.95, 0.97, 0.98))
+	r.mat("floor", "Terrazzo005", 2.0, Color(0.88, 0.92, 0.94))
+	r.mat("bfloor", "Tiles143", 1.0, Color(0.9, 0.93, 0.95))
+	r.mat("wall_green", "PaintedPlaster017", 2.0, Color(0.62, 0.8, 0.74))
+	r.mat("wall_room", "PaintedPlaster017", 2.0, Color(0.95, 0.97, 0.98))
+	r.mat("curtain", "Fabric061", 1.0, Color(0.55, 0.75, 0.85))
+	r.plain("pendant_shade", Color(0.9, 0.9, 0.9), 0.4); r.plain("pendant_cord", Color(0.3, 0.3, 0.3), 0.5); r.plain("bulb", Color(1, 0.97, 0.9), 0.3, 6.0)
+	# the partition: to the corridor (x -1 .. 1) and into the ward (x 7 .. 8.6); the ward's wall at x 2
+	_wall_z(r, "wall_green", PZ, [[X0, -1.0, F, H], [1.0, 7.0, F, H], [8.6, X1, F, H], [-1.0, 1.0, F + 2.2, H], [7.0, 8.6, F + 2.2, H]])
+	_wall_x(r, "wall_room", WX, [[ZB, PZ, F, H]])
+	# ---- INFORMATION, the waiting benches, the guide, the cooler, the blood pressure machine
+	r.prop("reception_desk", 0.0, 3.0, 0.0)
+	_hang(r, HB + "hm_information.png", 0.0, 3.6, F + 2.2, 1.4, 0.35, H)
+	r.plate(HB + "hm_guide.png", Vector3(-3.6, F + 1.5, PZ + 0.08), Vector3(0, 0, 1), 1.2, 0.8)
+	r.plate(HB + "hm_visiting.png", Vector3(4.2, F + 1.6, PZ + 0.08), Vector3(0, 0, 1), 0.7, 0.35)
+	for bz: float in [3.2, 5.6]:
+		r.prop("waiting_bench", -4.6, bz, 90.0); r.prop("waiting_bench", 4.6, bz, -90.0)
+	r.prop("water_cooler", 2.0, PZ + 0.3, 0.0)
+	r.prop("blood_pressure_kiosk", -2.2, PZ + 0.5, 0.0)
+	r.prop("potted_plant", -5.6, ZF - 0.35); r.prop("potted_plant", 5.6, ZF - 0.35)
+	# ---- the Atrium Cafe (west): the counter, the pastries, tables by the window
+	r.prop("shop_counter", -14.6, 0.2, 0.0); r.prop("shop_counter", -12.8, 0.2, 0.0)
+	r.prop("espresso_machine", -14.6, 0.15, 180.0, 0.96)
+	r.prop("pastry_case", -10.9, 0.2, 0.0)
+	_hang(r, HB + "hm_cafe.png", -12.8, 1.2, F + 2.2, 1.4, 0.35, H)
+	r.plate(HB + "hm_cafe_menu.png", Vector3(-12.8, F + 1.6, PZ + 0.08), Vector3(0, 0, 1), 1.2, 0.8)
+	for ct: Vector2 in [Vector2(-15.0, 4.0), Vector2(-12.6, 4.0), Vector2(-10.2, 4.0), Vector2(-15.0, 6.8), Vector2(-12.6, 6.8), Vector2(-10.2, 6.8), Vector2(-7.8, 5.4)]:
+		r.prop("cafe_table", ct.x, ct.y)
+		r.prop("cafe_chair", ct.x, ct.y - 0.55, 0.0); r.prop("cafe_chair", ct.x, ct.y + 0.55, 180.0)
+	r.prop("indoor_bin", X0 + 0.3, 2.2)
+	# ---- flowers and cards (east front), the benches by the window
+	r.prop("flower_bucket_stand", 9.0, 2.0, 0.0); r.prop("flower_bucket_stand", 10.4, 2.0, 0.0)
+	r.prop("card_spinner", 12.0, 2.4); r.prop("magazine_rack", 13.4, 0.0, 0.0)
+	r.prop("shop_counter", 15.4, 2.2, -90.0)
+	for wb: float in [8.0, 11.0, 14.0]: r.prop("waiting_bench", wb, 7.6, 180.0)
+	r.prop("potted_plant", 16.9, ZF - 0.35); r.prop("potted_plant", 16.9, 0.0); r.prop("potted_plant", -16.9, ZF - 0.35)
+	r.prop("water_cooler", 16.9, 4.4, -90.0)
+	r.prop("potted_plant", -6.4, PZ + 0.4); r.prop("potted_plant", 6.4, PZ + 0.4); r.prop("magazine_rack", -5.6, 7.6, 180.0)
+	for wb3: float in [3.2, 5.6]: r.prop("waiting_bench", -2.4, wb3, 90.0)
+	# ---- WARD 3: the nurses' station, five beds along the back wall with their curtains, a chair for each visitor
+	_hang(r, HB + "hm_ward3.png", 7.8, PZ - 0.6, F + 2.2, 1.2, 0.3, H)
+	r.prop("reception_desk", 4.2, -3.6, 90.0)
+	r.prop("storage_cabinet", WX + 0.3, -6.0, 90.0)
+	r.prop("blood_pressure_kiosk", WX + 0.5, -8.6, 90.0)
+	for bx: float in [5.6, 8.2, 10.8, 13.4, 16.0]:
+		r.prop("exam_bed", bx, ZB + 1.1, 90.0)
+		r.prop("nightstand", bx + 0.75, ZB + 0.3, 0.0)
+		r.prop("side_chair", bx + 0.95, -6.4, 180.0)
+	# the curtains between the beds (the kit's cubicle rail is a 2.5 m square: no room for it here), hung from the ceiling
+	for cx2: float in [6.9, 9.5, 12.1, 14.7]: r.box("curtain", Vector3(cx2, (F + 0.35 + H) * 0.5, ZB + 1.25), Vector3(0.04, H - F - 0.35, 2.3))
+	r.plate(HB + "hm_words.png", Vector3(10.0, F + 1.5, PZ - 0.08), Vector3(0, 0, -1), 1.2, 0.8)
+	r.plate(HB + "hm_quiet.png", Vector3(13.6, F + 1.6, PZ - 0.08), Vector3(0, 0, -1), 0.6, 0.3)
+	# ---- the corridor to X-ray (west back): benches, the lockers, the staff table
+	for cb: float in [-4.0, -8.0, -12.0]: r.prop("waiting_bench", cb, ZB + 0.35, 0.0)
+	for cb2: float in [-6.0, -10.0]: r.prop("waiting_bench", cb2, PZ - 0.35, 180.0)
+	r.prop("potted_plant", -1.6, ZB + 0.35); r.prop("potted_plant", -16.9, ZB + 0.35)
+	r.prop("brochure_rack", -14.0, ZB + 0.3, 0.0)
+	r.prop("storage_cabinet", X0 + 0.3, -4.0, 90.0); r.prop("storage_cabinet", X0 + 0.3, -5.2, 90.0)
+	r.prop("folding_table_chairs", -15.0, -6.6, 0.0)
+	r.prop("water_cooler", 1.6, -9.2, 0.0)
+	# ---- light
+	for lx: float in [-14.0, -9.0, -4.0, 0.0, 4.0, 9.0, 14.0]:
+		for lz: float in [1.5, 6.5]: r.pendant(lx, lz, H, 0.0, Color(1.0, 1.0, 0.97), 0.7, 5.5, true)
+	for lx2: float in [-14.0, -8.0, -2.0, 5.0, 9.0, 13.0, 16.5]: r.pendant(lx2, -5.6, H, 0.0, Color(1.0, 1.0, 0.97), 0.6, 5.0, true)
+	_daylight(r, 0.0, F + 1.5, ZF - 0.8, 0.5, 7.0)
+	_wear(r, F, [[0.0, 6.0, 4.0, 6.0], [0.0, 1.5, 8.0, 1.0], [7.8, -3.0, 2.0, 3.0], [11.0, -5.6, 10.0, 1.2]])
+	var fronts := [["w1", "z", 9.9, ZF, -14.0, -6.0, 0.85, 2.75, 4], ["w2", "z", 9.9, ZF, 6.0, 14.0, 0.85, 2.75, 4]]
+	_storefronts(r, id, fronts, "", 0.0, 0.0)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "clinic", "name": "Island Hospital",
+		"staff": [0.0, 2.28, 0.0], "queue": [0.0, 4.0, PI],      # (INFORMATION: the nurse at the desk, not the cafe's till)
+		"staff_cast": [{"npc": "npc_30", "female": true}]})
+	r.save(id)
+	root.free()
+
+## -------------------------------------------------------------------------------------------------- VILLAGE THEATRE
+## Downtown, b_ne: landmarks/lmk_village_theatre, the old cinema: 15.2 x 22.95 m, 3.9 m high (the floor 0.3 up). Two
+## doors under the marquee. From the doors: the BOX OFFICE on the left, SNACKS on the right (the popcorn behind the
+## counter), the posters on both walls; through the doorways at both ends the auditorium: rows of seats either side of
+## the middle, the stage and the screen at the back, red curtains.
+func _theatre(id := "vt_b_ne") -> void:
+	var s := _start(id, 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("landmarks/lmk_village_theatre")
+	var X0 := -7.6; var X1 := 7.6; var ZB := -11.6; var ZF := 11.35; var F := 0.32; var H := 4.2; var FZ := 4.0
+	_shell(r, c, X0, X1, ZB, ZF, F, H, FZ, "Terrazzo005", "Carpet012", Color(0.95, 0.9, 0.82))
+	r.mat("floor", "Terrazzo005", 2.0, Color(0.9, 0.82, 0.72))
+	r.mat("bfloor", "Carpet012", 1.0, Color(0.55, 0.12, 0.14))
+	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.5, 0.08, 0.1))
+	r.mat("curtain", "Fabric061", 1.0, Color(0.6, 0.06, 0.1))
+	r.plain("pendant_shade", Color(0.8, 0.62, 0.2), 0.3); r.plain("pendant_cord", Color(0.1, 0.1, 0.1), 0.5); r.plain("bulb", Color(1, 0.85, 0.6), 0.3, 6.0)
+	# the auditorium's wall: a doorway at each end
+	_wall_z(r, "wall_red", FZ, [[-5.4, 5.4, F, H], [X0, -6.6, F, H], [6.6, X1, F, H], [-6.6, -5.4, F + 2.2, H], [5.4, 6.6, F + 2.2, H]])
+	_hang(r, HB + "vt_screen1.png", 6.0, FZ + 0.8, F + 2.6, 1.2, 0.3, H)
+	# ---- the foyer: the box office, the snacks counter with the popcorn, the posters, a bench
+	r.prop("ticket_booth", -4.4, 6.2, 0.0)
+	_hang(r, HB + "vt_box_office.png", -4.4, 7.2, F + 2.7, 1.4, 0.35, H)
+	r.plate(HB + "vt_prices.png", Vector3(-2.6, F + 1.7, FZ + 0.08), Vector3(0, 0, 1), 0.9, 0.6)
+	r.prop("shop_counter", 1.4, 5.4, 0.0); r.prop("shop_counter", 3.22, 5.4, 0.0)
+	r.prop("cash_register", 1.15, 5.36, 180.0, 0.964)
+	r.prop("concession_popcorn_machine", 3.4, FZ + 0.45, 0.0)
+	r.prop("soda_fountain", 1.2, FZ + 0.4, 0.0)
+	_hang(r, HB + "vt_snacks.png", 2.3, 6.4, F + 2.7, 1.4, 0.35, H)
+	r.plate(HB + "vt_snacks_menu.png", Vector3(2.3, F + 2.4, FZ + 0.08), Vector3(0, 0, 1), 1.2, 0.8)
+	for k in 3:
+		r.plate(HB + "vt_poster%d.png" % k, Vector3(X0 + 0.02, F + 1.6, 6.0 + k * 1.6), Vector3(1, 0, 0), 1.0, 0.5)
+	r.prop("poster_case", X1 - 0.12, 5.4, -90.0, 0.4); r.prop("poster_case", X1 - 0.12, 6.6, -90.0, 0.4)
+	r.plate(HB + "vt_words.png", Vector3(X1 - 0.02, F + 1.6, 7.9), Vector3(-1, 0, 0), 1.2, 0.8)
+	r.prop("waiting_bench", X0 + 0.35, 10.0, 90.0)
+	r.prop("indoor_bin", 5.0, 10.8); r.prop("potted_plant", -5.6, ZF - 0.35)
+	# ---- the auditorium: the stage, the screen over it, curtains, rows of seats facing it either side of the middle
+	r.prop("stage_platform", 0.0, -10.0, 0.0)
+	for cx2: float in [-5.4, 5.4]: r.box("curtain", Vector3(cx2, (F + H) * 0.5, ZB + 0.25), Vector3(3.2, H - F, 0.15))
+	# (7 rows of 14: the seats are 0.63 m wide, 1.2 m from row to row to get along them)
+	for rz: float in [-6.6, -5.4, -4.2, -3.0, -1.8, -0.6, 0.6]:
+		for k in 7:
+			r.prop("theatre_seat", -(1.3 + k * 0.66), rz, 180.0); r.prop("theatre_seat", 1.3 + k * 0.66, rz, 180.0)
+	# ---- light: warm sconces in the foyer, dim panels in the auditorium
+	for lp: Vector2 in [Vector2(-4.0, 8.5), Vector2(2.0, 8.5), Vector2(0.0, 6.0)]: r.pendant(lp.x, lp.y, H, 0.6, Color(1.0, 0.82, 0.55), 1.0, 5.5)
+	for lp2: Vector2 in [Vector2(-3.6, -2.5), Vector2(3.6, -2.5), Vector2(0.0, -9.0)]: r.pendant(lp2.x, lp2.y, H, 0.0, Color(1.0, 0.85, 0.65), 0.5, 7.0, true)
+	_daylight(r, 0.0, F + 1.7, ZF - 0.8, 0.5, 6.0)
+	_wear(r, F, [[0.0, 8.0, 3.0, 5.0], [6.0, 4.0, 1.2, 2.0], [-6.0, 4.0, 1.2, 2.0], [0.0, -3.0, 2.0, 8.0]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "theatre", "name": "Village Theatre", "chain": "theatre"})
+	r.save(id)
+	root.free()
+
+## ------------------------------------------------------------------------------------------------- RED SPIRE CHURCH
+## The high street, n_hs_b2_amber: landmarks/lmk_red_spire_church: the nave 11.2 x 21.05 m, 7 m high (the floor 0.3 up).
+## The door under the porch, the lancets down both sides. From the door: WELCOME and THIS WEEK by the door, the pews in
+## two blocks either side of the aisle, the step, the altar under the east window, the lectern, the hymn board.
+func _church(id := "rc_hs_b2") -> void:
+	var s := _start(id, 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("landmarks/lmk_red_spire_church")
+	var X0 := -5.6; var X1 := 5.6; var ZB := -10.6; var ZF := 10.45; var F := 0.32; var H := 7.4
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "WoodFloor034", "WoodFloor034", Color(0.97, 0.95, 0.9))
+	r.mat("floor", "WoodFloor034", 2.0, Color(0.7, 0.52, 0.36))
+	r.mat("wains", "Wood058", 1.0, Color(0.45, 0.3, 0.18))
+	r.mat("runner", "Fabric061", 1.0, Color(0.55, 0.1, 0.12))
+	r.plain("pendant_shade", Color(0.25, 0.22, 0.18), 0.4); r.plain("pendant_cord", Color(0.1, 0.1, 0.1), 0.5); r.plain("bulb", Color(1, 0.86, 0.6), 0.3, 6.0)
+	for wz: Array in [[X0, 1.0], [X1, -1.0]]:
+		r.box("wains", Vector3(float(wz[0]) + float(wz[1]) * 0.015, F + 0.6, (ZB + ZF) * 0.5), Vector3(0.03, 1.2, ZF - ZB))
+	r.flat("runner", -0.6, -7.4, 0.6, ZF - 0.4, F + 0.004)
+	# ---- the chancel: the step, the altar, the lectern, flowers, the hymn board
+	r.prop("altar_table", 0.0, -9.9, 0.0)      # (its candles and its cross are its own)
+	r.prop("lectern", -3.2, -7.2, 0.0)
+	r.prop("flower_bucket_stand", 3.0, -8.6, 0.0)
+	r.prop("flower_bucket_stand", -1.8, -10.0, 0.0)
+	r.plate(HB + "rc_hymns.png", Vector3(X1 - 0.02, F + 2.0, -6.6), Vector3(-1, 0, 0), 0.9, 0.6)
+	# ---- the pews: two blocks either side of the aisle, facing the altar
+	for pz: float in [-5.8, -4.6, -3.4, -2.2, -1.0, 0.2, 1.4, 2.6, 3.8, 5.0, 6.2]:
+		r.prop("church_pew", -2.9, pz, 180.0); r.prop("church_pew", 2.9, pz, 180.0)
+	# ---- by the door: WELCOME, THIS WEEK, the noticeboard, the box for the food bank
+	r.plate(HB + "rc_welcome.png", Vector3(X0 + 0.02, F + 1.7, 8.8), Vector3(1, 0, 0), 0.8, 0.4)
+	r.plate(HB + "rc_notices.png", Vector3(X1 - 0.02, F + 1.6, 8.8), Vector3(-1, 0, 0), 1.0, 0.67)
+	r.prop("brochure_rack", X0 + 0.3, 9.8, 90.0)
+	r.prop("box_open", X1 - 0.5, 9.9, 20.0)
+	r.prop("potted_plant", -3.6, -8.6)
+	# ---- light: three lanterns down the nave, the altar's light
+	for lz: float in [6.0, 1.0, -4.0]: r.pendant(0.0, lz, H, 2.6, Color(1.0, 0.84, 0.58), 1.1, 7.0)
+	r.pendant(0.0, -9.0, H, 3.0, Color(1.0, 0.88, 0.66), 1.2, 6.0)
+	_daylight(r, 0.0, F + 2.0, ZF - 1.0, 0.5, 6.0)
+	_wear(r, F, [[0.0, 2.0, 1.4, 16.0], [0.0, 9.0, 4.0, 1.4]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "church", "name": "Red Spire Church"})
+	r.save(id)
+	root.free()
+
+## ---------------------------------------------------------------------------------------------- THE FERRY LANDING
+## The ferry landing, n_ferry_landing: landmarks/lmk_ferry_landing, the terminal: 19.2 x 9.85 m, a tall hall (the floor
+## 0.3 up). The door from the plaza; the pier's door at the back left. From the door: the ticket windows and the
+## DEPARTURES board on the back wall, the machines beside them, rows of benches facing them; the newsstand on the right;
+## the timetable, the fares and AT THE FERRY on the left wall; TO THE FERRY over the pier's door.
+func _ferry(id := "fl_ferry") -> void:
+	var s := _start(id, 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("landmarks/lmk_ferry_landing")
+	var X0 := -9.6; var X1 := 9.6; var ZB := -5.1; var ZF := 4.95; var F := 0.32; var H := 6.0
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "Terrazzo005", "Terrazzo005", Color(0.95, 0.96, 0.95))
+	r.mat("floor", "Terrazzo005", 2.0, Color(0.86, 0.88, 0.86))
+	r.mat("wains", "Wood058", 1.0, Color(0.5, 0.38, 0.26))
+	r.plain("pendant_shade", Color(0.2, 0.3, 0.35), 0.4); r.plain("pendant_cord", Color(0.1, 0.1, 0.1), 0.5); r.plain("bulb", Color(1, 0.95, 0.85), 0.3, 6.0)
+	for wz: Array in [[X0, 1.0], [X1, -1.0]]:
+		r.box("wains", Vector3(float(wz[0]) + float(wz[1]) * 0.015, F + 0.6, (ZB + ZF) * 0.5), Vector3(0.03, 1.2, ZF - ZB))
+	# ---- the ticket windows, the board, the machines
+	r.prop("ticket_booth", -3.0, ZB + 0.7, 0.0); r.prop("ticket_booth", -0.8, ZB + 0.7, 0.0)
+	_hang(r, HB + "fl_tickets.png", -1.9, -3.4, F + 3.0, 1.6, 0.4, H)
+	r.prop("departure_board", 5.2, ZB + 0.06, 0.0, 2.4)
+	r.prop("ticket_machine", 2.0, ZB + 0.4, 0.0); r.prop("ticket_machine", 3.2, ZB + 0.4, 0.0)
+	_hang(r, HB + "fl_to_ferry.png", -7.0, -3.6, F + 2.8, 1.6, 0.4, H)
+	# ---- the benches facing them
+	for bz: float in [-0.6, 1.0, 2.6]:
+		for bx: float in [-4.6, -1.8, 1.0, 3.8]: r.prop("waiting_bench", bx, bz, 180.0)
+	# ---- the newsstand on the right
+	r.prop("shop_counter", 7.6, -1.4, -90.0)
+	r.prop("cash_register", 7.64, -1.65, 90.0, 0.964)
+	r.prop("drinks_fridge", X1 - 0.4, -3.8, -90.0)
+	r.prop("magazine_rack", 7.4, 1.4, -90.0); r.prop("postcard_rack", 6.6, 3.4)
+	# ---- the left wall: the timetable, the fares, AT THE FERRY
+	r.plate(HB + "fl_timetable.png", Vector3(X0 + 0.02, F + 1.8, -2.4), Vector3(1, 0, 0), 1.5, 1.0)
+	r.plate(HB + "fl_fares.png", Vector3(X0 + 0.02, F + 1.8, 0.0), Vector3(1, 0, 0), 1.2, 0.8)
+	r.plate(HB + "fl_words.png", Vector3(X0 + 0.02, F + 1.8, 2.4), Vector3(1, 0, 0), 1.2, 0.8)
+	r.prop("indoor_bin", -6.4, 4.4); r.prop("potted_plant", X0 + 0.35, ZF - 0.35); r.prop("potted_plant", 5.6, ZF - 0.35)
+	for lp: Vector2 in [Vector2(-5.0, 0.0), Vector2(0.0, 0.0), Vector2(5.0, 0.0), Vector2(0.0, -3.6)]: r.pendant(lp.x, lp.y, H, 1.8, Color(1.0, 0.92, 0.78), 1.0, 7.0)
+	_daylight(r, 0.0, F + 1.8, ZF - 0.8, 0.5, 6.0)
+	_wear(r, F, [[0.0, 3.0, 2.0, 3.0], [-1.9, -3.8, 4.0, 1.0], [7.0, -0.5, 1.2, 3.0]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "transit", "name": "Crownado Ferry Landing", "chain": "ferry"})
+	r.save(id)
+	root.free()
+
+## ----------------------------------------------------------------------------------------------- MARITIME MUSEUM
+## The ferry landing, n_ferry_landing: public/pub_museum, the maritime and naval air museum: 27.2 x 19.05 m, 4.2 m high.
+## The door between two storefronts. From the door: ADMISSION on the right, the museum shop on the left; THE BAY ahead:
+## the old Crown launch on its stands, the chart table, cases of ship models, paintings of the bay, a bench; through the
+## doorway at the back NAVAL AIR: cases, the pictures, the film on the screen.
+func _maritime(id := "mm_ferry") -> void:
+	var s := _start(id, 0.82); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("public/pub_museum")
+	var X0 := -13.6; var X1 := 13.6; var ZB := -9.6; var ZF := 9.45; var F := 0.82; var H := 4.2; var PZ := -4.6      # (the floor at the door's sill, 0.8)
+	_shell(r, c, X0, X1, ZB, ZF, F, H, PZ, "WoodFloor034", "WoodFloor034", Color(0.93, 0.92, 0.88))
+	r.mat("floor", "WoodFloor034", 2.0, Color(0.72, 0.6, 0.48))
+	r.mat("bfloor", "WoodFloor034", 2.0, Color(0.6, 0.52, 0.44))
+	r.mat("wall_navy", "PaintedPlaster017", 2.0, Color(0.15, 0.22, 0.32))
+	r.plain("pendant_shade", Color(0.6, 0.46, 0.2), 0.3); r.plain("pendant_cord", Color(0.1, 0.1, 0.1), 0.5); r.plain("bulb", Color(1, 0.9, 0.72), 0.3, 6.0)
+	_wall_z(r, "wall_navy", PZ, [[X0, -1.6, F, H], [1.6, X1, F, H], [-1.6, 1.6, F + 2.6, H]])
+	_hang(r, HB + "mm_gallery_air.png", 0.0, PZ + 0.7, F + 3.0, 1.4, 0.35, H)
+	# ---- admission (right of the door), the prices, the museum shop (left)
+	r.prop("reception_desk", 3.8, 6.4, -90.0)
+	_hang(r, HB + "mm_admission.png", 3.0, 6.4, F + 2.8, 1.4, 0.35, H, false)
+	r.plate(HB + "mm_prices.png", Vector3(1.9, F + 1.8, ZF - 0.02), Vector3(0, 0, -1), 1.0, 0.67)
+	r.prop("shop_counter", -6.0, 6.0, 0.0)
+	r.prop("cash_register", -6.25, 5.96, 180.0, 0.964)
+	r.prop("postcard_rack", -9.0, 5.2); r.prop("glass_display_case", -11.4, 6.0, 90.0); r.prop("poster_case", -12.0, ZF - 0.06, 180.0, 0.4)
+	_hang(r, HB + "mm_shop.png", -7.6, 4.6, F + 2.8, 1.4, 0.35, H)
+	# ---- THE BAY: the launch, the chart table, model cases, paintings, a bench, the words
+	_hang(r, HB + "mm_gallery_bay.png", 0.0, 3.4, F + 3.0, 1.4, 0.35, H)
+	r.prop("boat_on_stands", -1.0, -0.6, 0.0)
+	r.plate(HB + "mm_panel_boat.png", Vector3(-6.2, F + 1.6, PZ + 0.08), Vector3(0, 0, 1), 1.2, 0.8)
+	r.prop("chart_table", -9.6, -1.0, 0.0)
+	for gx: float in [6.0, 8.6, 11.2]: r.prop("glass_display_case", gx, PZ + 0.5, 0.0)
+	r.prop("crate_rope", 4.6, 1.8, 20.0); r.prop("crate_wine", -12.6, -3.6, 0.0)
+	# the paintings of the bay (flat pictures in their frames, brand_art heroes()), two kit frames
+	for k in 3:
+		r.plate(HB + "mm_paint_ship%d.png" % k, Vector3(X0 + 0.02, F + 1.8, -2.6 + k * 2.8), Vector3(1, 0, 0), 1.3, 0.98)
+		r.plate(HB + "mm_paint_ship%d.png" % (k + 3), Vector3(X1 - 0.02, F + 1.8, -2.6 + k * 2.8), Vector3(-1, 0, 0), 1.3, 0.98)
+	r.prop("gallery_frame", -4.0, PZ + 0.06, 0.0, 1.4)
+	for dc: Vector2 in [Vector2(-6.0, 1.6), Vector2(4.0, 1.6), Vector2(-6.0, -2.6), Vector2(4.0, -2.6)]: r.prop("glass_display_case", dc.x, dc.y, 90.0)
+	for pb: Vector2 in [Vector2(8.6, 1.4), Vector2(11.0, 1.4)]:
+		r.prop("display_plinth", pb.x, pb.y); r.prop("statue_bust", pb.x, pb.y, 0.0, 1.05)
+	r.prop("crate_rope", -12.4, 2.8, -10.0); r.prop("box_long", 11.8, -2.6, 90.0)
+	r.prop("chart_table", 8.6, -2.6, 0.0)
+	for sn: Vector2 in [Vector2(-4.4, -2.6), Vector2(-4.4, 1.4), Vector2(2.4, -2.6), Vector2(2.4, 1.4), Vector2(-1.0, -2.6), Vector2(-1.0, 1.4)]: r.prop("stanchion", sn.x, sn.y)
+	for gc: Vector2 in [Vector2(-9.0, 2.6), Vector2(-11.4, -2.4), Vector2(11.4, -0.2), Vector2(6.0, 4.0)]: r.prop("glass_display_case", gc.x, gc.y, 90.0)
+	r.prop("waiting_bench", 6.6, 1.0, -90.0); r.prop("waiting_bench", -7.6, 1.0, 90.0)
+	for pb3: Vector2 in [Vector2(-8.0, -7.4), Vector2(8.0, -7.4)]: r.prop("display_plinth", pb3.x, pb3.y); r.prop("statue_bust", pb3.x, pb3.y, 0.0, 1.05)
+	r.prop("crate_produce", 12.6, 2.8, 15.0); r.prop("box_long", -12.4, -6.0, 90.0); r.prop("crate_rope", 12.4, -5.6, 40.0); r.prop("potted_plant", -13.1, -9.1); r.prop("potted_plant", 13.1, -9.1)
+	r.prop("waiting_bench", -1.0, 2.8, 180.0)
+	r.plate(HB + "mm_words.png", Vector3(X1 - 0.02, F + 1.6, 4.6), Vector3(-1, 0, 0), 1.2, 0.8)
+	# ---- NAVAL AIR: cases, pictures, the film, a bench
+	for ax: float in [-9.0, -5.0, 5.0, 9.0]: r.prop("glass_display_case", ax, -7.2, 0.0)
+	r.prop("projector_screen", 3.6, ZB + 0.06, 0.0, 1.2)
+	r.prop("waiting_bench", 3.6, -6.8, 180.0); r.prop("waiting_bench", 2.0, -6.8, 180.0)
+	for pb2: Vector2 in [Vector2(-11.6, -7.4), Vector2(11.6, -7.4)]: r.prop("display_plinth", pb2.x, pb2.y); r.prop("statue_bust", pb2.x, pb2.y, 0.0, 1.05)
+	r.plate(HB + "mm_panel_air.png", Vector3(-11.0, F + 1.6, ZB + 0.02), Vector3(0, 0, 1), 1.2, 0.8)
+	r.plate(HB + "am_paint_sea0.png", Vector3(X0 + 0.02, F + 1.8, -7.2), Vector3(1, 0, 0), 1.3, 0.98)
+	r.plate(HB + "am_paint_sea1.png", Vector3(X1 - 0.02, F + 1.8, -7.2), Vector3(-1, 0, 0), 1.3, 0.98)
+	r.prop("potted_plant", X0 + 0.4, ZF - 0.4); r.prop("potted_plant", X1 - 0.4, ZF - 0.4); r.prop("indoor_bin", -2.6, ZF - 0.3)
+	r.prop("potted_plant", -1.9, PZ + 0.4); r.prop("potted_plant", 1.9, PZ + 0.4)
+	for lp: Vector2 in [Vector2(-1.0, -0.6), Vector2(-9.6, -1.0), Vector2(8.0, -1.0), Vector2(-7.0, 6.4), Vector2(3.8, 6.4), Vector2(-6.0, -7.2), Vector2(6.0, -7.2)]:
+		r.pendant(lp.x, lp.y, H, 0.6, Color(1.0, 0.9, 0.72), 0.9, 6.0)
+	_daylight(r, 0.0, F + 1.6, ZF - 0.8, 0.5, 7.0)
+	_wear(r, F, [[0.0, 6.0, 3.0, 6.0], [0.0, 1.0, 10.0, 1.2], [0.0, -4.6, 3.0, 2.0]])
+	var fronts := [["w1", "z", 9.88, ZF, -9.0, -3.0, 1.35, 3.75, 3], ["w2", "z", 9.88, ZF, 3.0, 9.0, 1.35, 3.75, 3]]
+	_storefronts(r, id, fronts, "", 0.0, 0.0)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "museum", "name": "Crownado Maritime Museum", "chain": "museum",
+		"staff": [4.52, 6.4, PI * 0.5], "queue": [2.8, 6.4, -PI * 0.5]})      # (ADMISSION, not the shop's till)
+	r.save(id)
+	root.free()
+
+## --------------------------------------------------------------------------------------------------------- CITY HALL
+## Civic square, v_ne: civic/civ_city_hall: 25.2 x 13.95 m, 3.4 m high (the floor 0.3 up). The door in the middle.
+## From the door: INFORMATION ahead, TAKE A NUMBER, the benches; PERMITS and PAY BILLS at the counters on the right (the
+## offices behind them); the COUNCIL CHAMBER on the left: the council's table, the public's chairs facing it.
+func _city_hall(id := "ch_v_ne") -> void:
+	var s := _start(id, 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("civic/civ_city_hall")
+	var X0 := -12.6; var X1 := 12.6; var ZB := -7.1; var ZF := 6.85; var F := 0.32; var H := 3.6; var CX := -4.4; var OZ := -3.6
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "Terrazzo005", "Terrazzo005", Color(0.96, 0.95, 0.92))
+	r.mat("floor", "Terrazzo005", 2.0, Color(0.85, 0.84, 0.8))
+	r.mat("wall_green", "PaintedPlaster017", 2.0, Color(0.3, 0.48, 0.38))
+	r.mat("wains", "Wood058", 1.0, Color(0.42, 0.28, 0.18))
+	r.plain("pendant_shade", Color(0.85, 0.85, 0.82), 0.4); r.plain("pendant_cord", Color(0.2, 0.2, 0.2), 0.5); r.plain("bulb", Color(1, 0.96, 0.88), 0.3, 6.0)
+	_wall_x(r, "wall_green", CX, [[ZB, -1.0, F, H], [1.0, ZF, F, H], [-1.0, 1.0, F + 2.3, H]])
+	_hang(r, HB + "ch_council.png", CX + 0.6, 0.0, F + 2.6, 1.4, 0.35, H, false)
+	_wall_z(r, "wall_green", OZ, [[5.9, X1, F, H], [4.6, 5.0, F, H], [5.0, 5.9, F + 2.1, H]])      # (the offices' door)
+	_wall_x(r, "wall_green", 4.6, [[ZB, OZ, F, H]])
+	# ---- INFORMATION, the number machine, the benches, the directory
+	r.prop("reception_desk", 0.0, 1.8, 0.0)
+	_hang(r, HB + "ch_information.png", 0.0, 2.6, F + 2.5, 1.4, 0.35, H)
+	r.prop("queue_ticket_dispenser", -2.0, 4.6, 0.0)
+	r.plate(HB + "ch_number.png", Vector3(-2.6, F + 1.6, ZF - 0.02), Vector3(0, 0, -1), 0.7, 0.35)
+	for bz: float in [3.0, 4.8]: r.prop("waiting_bench", 2.8, bz, -90.0)
+	r.prop("directory_board", -1.2, ZB + 0.05, 0.0)
+	r.plate(HB + "ch_words.png", Vector3(1.6, F + 1.6, ZB + 0.02), Vector3(0, 0, 1), 1.2, 0.8)
+	r.prop("potted_plant", -3.8, ZF - 0.35); r.prop("potted_plant", 3.8, ZF - 0.35)
+	# ---- the counters: PERMITS, PAY BILLS; the offices behind
+	for kx: Array in [[7.0, "ch_permits"], [10.2, "ch_bills"]]:
+		r.prop("shop_counter", float(kx[0]), OZ + 1.2, 0.0)
+		r.prop("cash_register", float(kx[0]) - 0.25, OZ + 1.16, 180.0, 0.964)
+		_hang(r, HB + "%s.png" % kx[1], float(kx[0]), OZ + 2.2, F + 2.5, 1.2, 0.3, H)
+	for ox: float in [6.4, 9.0, 11.6]: r.prop("filing_cabinet", ox, ZB + 0.38, 0.0)
+	r.prop("office_desk", 8.0, -5.6, 180.0); r.prop("office_chair", 8.0, -6.2, 0.0)
+	r.prop("copier_large_format_printer", 11.8, -5.0, -90.0)
+	for wb2: float in [7.0, 10.0]: r.prop("waiting_bench", wb2, 3.8, 180.0)
+	# ---- the council chamber: the council's table at the back, the public's chairs facing it
+	r.prop("conference_table", -8.5, -4.6, 0.0)
+	for cc: float in [-10.2, -8.5, -6.8]: r.prop("office_chair", cc, -6.25, 0.0)
+	r.prop("lectern", -8.5, -2.4, 180.0)
+	for prz: float in [0.0, 1.4, 2.8, 4.2]:
+		for prx: float in [-11.4, -10.6, -9.8, -9.0, -7.4, -6.6, -5.8]: r.prop("side_chair", prx, prz, 180.0)
+	for lp: Vector2 in [Vector2(0.0, 3.0), Vector2(0.0, -3.0), Vector2(8.6, 0.5), Vector2(8.6, -5.4), Vector2(-8.5, -4.0), Vector2(-8.5, 2.0)]:
+		r.pendant(lp.x, lp.y, H, 0.6, Color(1.0, 0.92, 0.78), 0.9, 6.0)
+	_daylight(r, 0.0, F + 1.7, ZF - 0.8, 0.5, 6.0)
+	_wear(r, F, [[0.0, 4.5, 2.0, 4.0], [8.6, -1.6, 6.0, 1.0], [-4.4, 0.0, 2.0, 2.0]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "office", "name": "Crownado City Hall", "chain": "cityhall"})
+	r.save(id)
+	root.free()
+
+## ------------------------------------------------------------------------------------------------------- COURTHOUSE
+## City centre, n_cc_b1_court: urban/urb_courthouse: 27.2 x 19.05 m, 3.5 m high (the floor 1.2 up). The door in the
+## middle. From the door: the hall - the information desk, the benches, TODAY IN COURTROOM 1; through the doors
+## COURTROOM 1: the judge's bench at the back, the witness box beside it, the jury box on the right, the two counsel
+## tables, the rail, the public's benches; the jury room on the left, the judge's chambers on the right.
+func _courthouse(id := "ct_cc_b1") -> void:
+	var s := _start(id, 1.22); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("urban/urb_courthouse")
+	var X0 := -13.6; var X1 := 13.6; var ZB := -9.6; var ZF := 9.45; var F := 1.22; var H := 4.6; var HZ := 4.0; var SX := 9.2
+	_shell(r, c, X0, X1, ZB, ZF, F, H, HZ, "WoodFloor034", "Terrazzo005", Color(0.95, 0.93, 0.88))
+	r.mat("floor", "Terrazzo005", 2.0, Color(0.84, 0.82, 0.78))
+	r.mat("bfloor", "WoodFloor034", 2.0, Color(0.6, 0.44, 0.3))
+	r.mat("wall_wood", "Wood058", 1.0, Color(0.36, 0.22, 0.13))
+	r.mat("rail", "Wood058", 1.0, Color(0.4, 0.25, 0.15))
+	r.plain("pendant_shade", Color(0.8, 0.7, 0.4), 0.3); r.plain("pendant_cord", Color(0.1, 0.1, 0.1), 0.5); r.plain("bulb", Color(1, 0.9, 0.7), 0.3, 6.0)
+	_wall_z(r, "wall_wood", HZ, [[X0, -1.0, F, H], [1.0, X1, F, H], [-1.0, 1.0, F + 2.6, H]])
+	for wx: float in [-SX, SX]: _wall_x(r, "wall_wood", wx, [[ZB, -2.4, F, H], [-1.4, HZ, F, H], [-2.4, -1.4, F + 2.2, H]])
+	_hang(r, HB + "ct_courtroom1.png", 0.0, HZ + 0.6, F + 2.9, 1.4, 0.35, H)
+	# ---- the hall
+	r.prop("reception_desk", 6.0, 6.8, 0.0)
+	for hb2: float in [-9.0, -5.6, 5.6, 9.6]: r.prop("court_bench", hb2, HZ + 0.4, 0.0)
+	r.prop("water_cooler", 12.9, 5.4, -90.0); r.prop("potted_plant", -12.9, 8.9); r.prop("potted_plant", 12.9, 8.9)
+	r.prop("brochure_rack", -12.9, 5.6, 90.0)
+	for st: float in [-2.6, -1.4, 1.4, 2.6]: r.prop("stanchion", st, 7.4)
+	for st2: float in [-2.6, 2.6]: r.prop("stanchion", st2, 6.0)
+	r.prop("potted_plant", -7.4, 8.9); r.prop("potted_plant", 7.4, 8.9)
+	r.prop("filing_cabinet", 12.4, -9.2, 0.0); r.prop("filing_cabinet", 11.9, -9.2, 0.0)
+	r.prop("waiting_bench", -12.9, -2.0, 90.0); r.prop("potted_plant", 9.6, -9.2)
+	r.prop("directory_board", X0 + 0.04, 7.4, 90.0)
+	r.plate(HB + "ct_list.png", Vector3(-2.6, F + 1.7, HZ + 0.08), Vector3(0, 0, 1), 1.2, 0.8)
+	r.plate(HB + "ct_silence.png", Vector3(2.4, F + 1.7, HZ + 0.08), Vector3(0, 0, 1), 0.7, 0.35)
+	r.plate(HB + "ct_words.png", Vector3(X1 - 0.02, F + 1.7, 6.6), Vector3(-1, 0, 0), 1.2, 0.8)
+	r.prop("potted_plant", -2.0, ZF - 0.4); r.prop("potted_plant", 2.0, ZF - 0.4)
+	# ---- courtroom 1
+	r.prop("judge_bench", 0.0, -7.6, 0.0)
+	r.prop("office_chair", 0.0, -9.15, 0.0)
+	r.prop("witness_box", 3.4, -7.4, -20.0)
+	r.prop("jury_box", 7.6, -4.6, -90.0)
+	r.prop("office_desk", -4.6, -7.0, 0.0); r.prop("office_chair", -4.6, -7.7, 0.0)
+	for tx: float in [-2.6, 2.6]:
+		r.prop("dining_table", tx, -4.0, 0.0)
+		for cx: float in [tx - 0.45, tx + 0.45]: r.prop("dining_chair", cx, -3.3, 180.0)
+	r.plate(HB + "ct_all_rise.png", Vector3(-6.6, F + 2.0, ZB + 0.02), Vector3(0, 0, 1), 0.8, 0.4)
+	for rl: Vector2 in [Vector2(-7.0, -0.8), Vector2(0.8, 7.0)]: r.box("rail", Vector3((rl.x + rl.y) * 0.5, F + 0.45, -2.0), Vector3(rl.y - rl.x, 0.9, 0.08))
+	for bz: float in [-0.8, 0.5, 1.8, 3.1]:
+		for bx: float in [-4.6, 4.6]: r.prop("court_bench", bx, bz, 180.0)
+	# ---- the jury room (west), the judge's chambers (east)
+	r.prop("conference_table", -11.4, -5.0, 90.0)
+	for jz: float in [-6.4, -5.0, -3.6]: r.prop("dining_chair", -12.4, jz, 90.0); r.prop("dining_chair", -10.4, jz, -90.0)
+	r.prop("dining_chair", -11.4, -7.2, 0.0); r.prop("bookcase", -10.3, -8.9, 0.0); r.prop("potted_plant", -12.9, 3.4)
+	r.prop("water_cooler", -12.9, -0.4, 90.0)
+	r.prop("office_desk", 11.4, -6.4, 0.0); r.prop("office_chair", 11.4, -7.1, 0.0)
+	r.prop("bookcase", X1 - 0.25, -3.6, -90.0); r.prop("bookcase", X1 - 0.25, -1.8, -90.0)
+	r.prop("lounge_chair", 10.6, 1.6, 180.0); r.prop("side_table", 11.6, 1.6); r.prop("potted_plant", 12.9, 3.4); r.prop("filing_cabinet", 12.9, -9.2, 0.0)
+	for lp: Vector2 in [Vector2(0.0, -6.0), Vector2(0.0, 0.8), Vector2(-4.0, -3.0), Vector2(4.0, -3.0), Vector2(0.0, 6.8), Vector2(-8.0, 6.8), Vector2(8.0, 6.8), Vector2(-11.4, -4.0), Vector2(11.4, -4.0)]:
+		r.pendant(lp.x, lp.y, H, 0.8, Color(1.0, 0.9, 0.72), 0.9, 6.0)
+	_daylight(r, 0.0, F + 1.7, ZF - 0.8, 0.5, 6.0)
+	_wear(r, F, [[0.0, 6.6, 3.0, 5.0], [0.0, 0.6, 1.4, 6.0], [0.0, -5.6, 6.0, 1.2]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "court", "name": "Crownado County Courthouse", "chain": "court"})
+	r.save(id)
+	root.free()
+
+## ---------------------------------------------------------------------------------------------------- FOUNDERS HALL
+## The university, n_un_ne: public/pub_university, Founders Hall: 31.2 x 17.0 m, 3.1 m high (the floor 0.6 up). The door
+## in the middle. From the door: the entrance hall (the information desk, the noticeboard, TODAY IN HALL A, benches, the
+## trophy case); through the doors at both ends LECTURE HALL A: rows of seats facing the lectern, the screen and the
+## whiteboard; the study room on the west, the professors' office on the east.
+func _founders(id := "fh_un_ne") -> void:
+	var s := _start(id, 0.62); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("public/pub_university")
+	var X0 := -15.6; var X1 := 15.6; var ZB := -8.6; var ZF := 8.4; var F := 0.62; var H := 3.6; var HZ := 3.0; var SX := 10.0
+	_shell(r, c, X0, X1, ZB, ZF, F, H, HZ, "WoodFloor034", "Terrazzo005", Color(0.96, 0.95, 0.92))
+	r.mat("floor", "Terrazzo005", 2.0, Color(0.86, 0.84, 0.8))
+	r.mat("bfloor", "WoodFloor034", 2.0, Color(0.68, 0.52, 0.36))
+	r.mat("wall_navy", "PaintedPlaster017", 2.0, Color(0.2, 0.28, 0.48))
+	r.plain("pendant_shade", Color(0.9, 0.9, 0.88), 0.4); r.plain("pendant_cord", Color(0.2, 0.2, 0.2), 0.5); r.plain("bulb", Color(1, 0.96, 0.88), 0.3, 6.0)
+	_wall_z(r, "wall_navy", HZ, [[X0, -8.0, F, H], [-6.8, 6.8, F, H], [8.0, X1, F, H], [-8.0, -6.8, F + 2.2, H], [6.8, 8.0, F + 2.2, H]])
+	for wx: float in [-SX, SX]: _wall_x(r, "wall_navy", wx, [[ZB, 0.6, F, H], [1.8, HZ, F, H], [0.6, 1.8, F + 2.2, H]])
+	_hang(r, HB + "fh_welcome.png", 0.0, 6.4, F + 2.3, 1.6, 0.4, H)
+	_hang(r, HB + "fh_lecture.png", 7.4, HZ + 0.6, F + 2.3, 1.4, 0.35, H)
+	# ---- the hall
+	r.prop("reception_desk", 3.6, 5.4, 0.0)
+	r.prop("noticeboard_wall", -3.4, HZ + 0.06, 0.0, 1.0)
+	r.plate(HB + "fh_timetable.png", Vector3(5.2, F + 1.6, HZ + 0.08), Vector3(0, 0, 1), 1.2, 0.8)
+	r.plate(HB + "fh_words.png", Vector3(X0 + 0.02, F + 1.6, 5.8), Vector3(1, 0, 0), 1.2, 0.8)
+	for hb2: float in [-11.0, -5.6, 11.6]: r.prop("waiting_bench", hb2, ZF - 0.4, 180.0)
+	for hb3: float in [-12.6, 12.6]: r.prop("waiting_bench", hb3, HZ + 0.4, 0.0)
+	r.prop("potted_plant", -15.2, ZF - 0.35); r.prop("potted_plant", 15.2, ZF - 0.35); r.prop("water_cooler", 15.2, 4.4, -90.0)
+	r.prop("glass_display_case", 10.4, HZ + 0.5, 0.0)
+	r.prop("potted_plant", -8.6, HZ + 0.4); r.prop("potted_plant", 9.0, HZ + 0.4); r.prop("potted_plant", -10.6, 2.4)
+	r.prop("waiting_bench", -8.6, ZF - 0.4, 180.0); r.prop("waiting_bench", 8.6, ZF - 0.4, 180.0)
+	r.prop("glass_display_case", -10.0, HZ + 0.5, 0.0)
+	r.prop("brochure_rack", 1.4, HZ + 0.3, 0.0)
+	r.prop("potted_plant", -1.6, ZF - 0.35); r.prop("potted_plant", 1.6, ZF - 0.35)
+	# ---- lecture hall A
+	r.prop("lectern", 0.0, -6.8, 0.0)
+	r.prop("projector_screen", 1.8, ZB + 0.06, 0.0, 1.2)
+	r.prop("whiteboard_wall", -7.0, ZB + 0.04, 0.0, 1.0)
+	r.prop("office_desk", -2.4, -7.6, 180.0)
+	for lz: float in [-4.6, -3.4, -2.2, -1.0, 0.2, 1.4]:
+		for lx: float in [-4.0, 4.0]: r.prop("lecture_seating_row", lx, lz, 180.0)
+	# ---- the study room (west), the professors' office (east)
+	for st: Vector2 in [Vector2(-13.4, -5.8), Vector2(-13.4, -2.2), Vector2(-13.4, 1.2)]:
+		r.prop("dining_table", st.x, st.y, 90.0)
+		for sz: float in [st.y - 0.45, st.y + 0.45]: r.prop("dining_chair", st.x - 0.75, sz, 90.0); r.prop("dining_chair", st.x + 0.75, sz, -90.0)
+	r.prop("bookcase", X0 + 0.25, -7.6, 90.0); r.prop("bookcase", X0 + 0.25, 2.2, 90.0); r.prop("potted_plant", -10.5, -8.2)
+	for od: Vector2 in [Vector2(12.4, -6.8), Vector2(12.4, -3.0)]:
+		r.prop("office_desk", od.x, od.y, 0.0); r.prop("office_chair", od.x, od.y - 0.7, 0.0)
+	r.prop("bookcase", X1 - 0.25, 0.6, -90.0); r.prop("filing_cabinet", 14.8, -8.2, 0.0); r.prop("filing_cabinet", 14.2, -8.2, 0.0)
+	r.prop("side_chair", 12.4, -5.6, 180.0); r.prop("side_chair", 12.4, -1.8, 180.0); r.prop("potted_plant", 10.5, 2.4)
+	for lp: Vector2 in [Vector2(0.0, 5.8), Vector2(-8.0, 5.8), Vector2(8.0, 5.8), Vector2(-4.0, -2.0), Vector2(4.0, -2.0), Vector2(0.0, -6.0), Vector2(-12.8, -2.0), Vector2(12.8, -3.0)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.94), 0.8, 6.0, true)
+	_daylight(r, 0.0, F + 1.7, ZF - 0.8, 0.5, 6.0)
+	_wear(r, F, [[0.0, 6.0, 3.0, 4.0], [7.4, 3.0, 1.2, 2.0], [-7.4, 3.0, 1.2, 2.0], [0.0, -2.0, 1.4, 8.0]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "lecture", "name": "Founders Hall", "chain": "university"})
+	r.save(id)
+	root.free()
+
+## ------------------------------------------------------------------------------------------------ UNIVERSITY ART MUSEUM
+## The university, n_un_nw: civic/civ_museum: 23.2 x 13.95 m, 3.9 m high (the floor 0.3 up). The door in the middle.
+## From the door: ADMISSION (free) ahead, the sculpture court behind it; GALLERY 1: THE SEA on the left, GALLERY 2: PEOPLE
+## on the right, each through its doorway: paintings on every wall, a sculpture on its plinth, a bench in the middle.
+func _art_museum(id := "am_un_nw") -> void:
+	var s := _start(id, 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c := _cm("civic/civ_museum")
+	var X0 := -11.6; var X1 := 11.6; var ZB := -7.1; var ZF := 6.85; var F := 0.32; var H := 4.1; var GX := 3.0
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "WoodFloor034", "WoodFloor034", Color(0.98, 0.98, 0.97))
+	r.mat("floor", "WoodFloor034", 2.0, Color(0.82, 0.74, 0.64))
+	r.mat("wall_white", "PaintedPlaster017", 2.0, Color(0.98, 0.98, 0.97))
+	r.plain("pendant_shade", Color(0.15, 0.15, 0.15), 0.4); r.plain("pendant_cord", Color(0.1, 0.1, 0.1), 0.5); r.plain("bulb", Color(1, 0.97, 0.9), 0.3, 6.0)
+	for wx: float in [-GX, GX]: _wall_x(r, "wall_white", wx, [[ZB, 2.6, F, H], [4.2, ZF, F, H], [2.6, 4.2, F + 2.6, H]])
+	_hang(r, HB + "am_gallery1.png", -GX - 0.8, 3.4, F + 3.0, 1.6, 0.4, H, false)
+	_hang(r, HB + "am_gallery2.png", GX + 0.8, 3.4, F + 3.0, 1.6, 0.4, H, false)
+	# ---- the foyer: ADMISSION, the words, the sculpture court
+	r.prop("reception_desk", 0.0, 1.4, 0.0)
+	_hang(r, HB + "am_admission.png", 0.0, 2.2, F + 2.8, 1.6, 0.4, H)
+	r.plate(HB + "am_words.png", Vector3(-1.6, F + 1.6, ZF - 0.02), Vector3(0, 0, -1), 1.2, 0.8)
+	r.plate(HB + "am_touch.png", Vector3(1.8, F + 1.6, ZF - 0.02), Vector3(0, 0, -1), 0.7, 0.35)
+	for sc: Array in [[-1.4, -4.0, "statue_bust"], [1.4, -4.0, "sculpture_organic"], [0.0, -6.0, "sculpture_coral"]]:
+		r.prop("display_plinth", float(sc[0]), float(sc[1]))
+		r.prop(String(sc[2]), float(sc[0]), float(sc[1]), 0.0, 1.05)
+	# ---- gallery 1: THE SEA (west)
+	# the paintings (flat pictures in their frames, brand_art heroes(): a gallery is all walls), between the windows
+	for k in 2: r.plate(HB + "am_paint_sea%d.png" % k, Vector3(X0 + 0.02, F + 1.7, -2.45 + k * 4.9), Vector3(1, 0, 0), 1.6, 1.2)
+	for k2 in 2: r.plate(HB + "am_paint_sea%d.png" % (k2 + 2), Vector3(-7.4 + k2 * 2.6, F + 1.7, ZB + 0.02), Vector3(0, 0, 1), 1.6, 1.2)
+	for k3 in 2: r.plate(HB + "am_paint_sea%d.png" % (k3 + 4), Vector3(-GX - 0.08, F + 1.7, -4.6 + k3 * 3.6), Vector3(-1, 0, 0), 1.6, 1.2)
+	r.prop("frame_ocean", -GX - 0.06, 1.4, -90.0, 1.5)
+	r.prop("waiting_bench", -7.4, -1.4, 90.0)
+	r.prop("display_plinth", -7.4, 2.6); r.prop("vase_ginger", -7.4, 2.6, 0.0, 1.05)
+	# ---- gallery 2: PEOPLE (east)
+	for k in 2: r.plate(HB + "am_paint_people%d.png" % k, Vector3(X1 - 0.02, F + 1.7, -2.45 + k * 4.9), Vector3(-1, 0, 0), 1.0, 1.33)
+	for k2 in 2: r.plate(HB + "am_paint_people%d.png" % (k2 + 2), Vector3(5.0 + k2 * 1.8, F + 1.7, ZB + 0.02), Vector3(0, 0, 1), 1.0, 1.33)
+	for k3 in 2: r.plate(HB + "am_paint_people%d.png" % (k3 + 4), Vector3(GX + 0.08, F + 1.7, -4.6 + k3 * 3.6), Vector3(1, 0, 0), 1.0, 1.33)
+	r.prop("frame_print_tall", GX + 0.06, 1.4, 90.0, 1.3)
+	r.prop("waiting_bench", 7.4, -1.4, -90.0)
+	r.prop("display_plinth", 7.4, 2.6); r.prop("statue_bust", 7.4, 2.6, 180.0, 1.05)
+	r.prop("potted_plant", -2.4, ZF - 0.35); r.prop("potted_plant", 2.4, ZF - 0.35); r.prop("indoor_bin", 2.4, 4.6)
+	r.prop("waiting_bench", -7.4, -4.6, 90.0); r.prop("waiting_bench", 7.4, -4.6, -90.0); r.prop("potted_plant", -10.9, -6.5); r.prop("potted_plant", 10.9, -6.5)
+	for sn: Vector2 in [Vector2(-10.6, -3.6), Vector2(-10.6, -1.3), Vector2(-10.6, 1.3), Vector2(-10.6, 3.6), Vector2(10.6, -3.6), Vector2(10.6, -1.3), Vector2(10.6, 1.3), Vector2(10.6, 3.6)]: r.prop("stanchion", sn.x, sn.y)
+	for pp2: Vector2 in [Vector2(-5.4, -6.0), Vector2(5.4, -6.0)]: r.prop("display_plinth", pp2.x, pp2.y); r.prop("sculpture_organic", pp2.x, pp2.y, 0.0, 1.05)
+	r.prop("glass_display_case", -5.0, 5.6, 0.0); r.prop("glass_display_case", 5.0, 5.6, 0.0); r.prop("brochure_rack", -2.4, 4.4, 0.0); r.prop("potted_plant", -10.9, 6.3); r.prop("potted_plant", 10.9, 6.3)
+	for lp: Vector2 in [Vector2(0.0, 0.0), Vector2(0.0, -4.6), Vector2(-7.4, -3.0), Vector2(-7.4, 2.0), Vector2(7.4, -3.0), Vector2(7.4, 2.0)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.97, 0.92), 0.9, 6.0, true)
+	_daylight(r, 0.0, F + 1.7, ZF - 0.8, 0.5, 6.0)
+	_wear(r, F, [[0.0, 4.0, 2.0, 4.0], [-GX, 3.4, 1.4, 2.0], [GX, 3.4, 1.4, 2.0], [-7.4, -1.0, 3.0, 6.0], [7.4, -1.0, 3.0, 6.0]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "gallery", "name": "University Art Museum", "chain": "artmuseum"})
 	r.save(id)
 	root.free()

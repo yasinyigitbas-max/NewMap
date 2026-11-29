@@ -732,7 +732,7 @@
    "door_w": 1.8,
    "bay": [
     -5.6,
-    5.6
+    8.7
    ],
    "kind": "hotel",
    "name": "Casa del Mar Inn",
@@ -741,7 +741,7 @@
    "source": "one-off 29 Nov",
    "built": "ci_wf_b1",
    "chain": "hotel",
-   "why": "the hotel lobby (keep list B11): a room for the night, on the waterfront"
+   "why": "the hotel lobby (keep list B11): a room for the night, on the waterfront; and ROOM 1 beside the lobby (29 Nov: \"build the hotel rooms\")"
   },
   {
    "id": "sh_m_ne",
@@ -1206,6 +1206,303 @@
    "signs": [],
    "chain": "oldgravy",
    "source": "branches 29 Nov (option A)"
+  },
+  {
+   "id": "hb_hs_b4",
+   "piece": "n_hs_b4_amber",
+   "label": "hotel_bel",
+   "model": "landmarks/lmk_hotel_bel",
+   "pos": [
+    30.0,
+    2.3999999761581403,
+    301.5
+   ],
+   "yaw": -90.0000025044782,
+   "door_index": 0,
+   "door_along": -0.97,
+   "door_w": 2.2,
+   "bay": [
+    -19.07,
+    19.07
+   ],
+   "kind": "hotel",
+   "name": "Hotel Bel",
+   "style": "sea",
+   "signs": [],
+   "why": "the hero hotel on the beach (Yasin 29 Nov: 'indoors of hero locations too', 'build the hotel rooms'): the grand lobby, the Crown Room bar, the corridor of the east wing and guest room 101",
+   "source": "heroes 29 Nov",
+   "built": "hb_hs_b4",
+   "hero": true
+  },
+  {
+   "id": "m5_room",
+   "piece": "m_gr_ad3se",
+   "label": "harbor_view_motel",
+   "model": "extras/motel_inn_court",
+   "pos": [
+    552.0,
+    2.405673116445541,
+    -1376.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 1.5,
+   "door_w": 1.0,
+   "bay": [
+    0.75,
+    4.5
+   ],
+   "kind": "motel_room",
+   "name": "Motel 5½ Room 6",
+   "style": "navy",
+   "signs": [],
+   "why": "a Motel 5½ guest room (Yasin 29 Nov: 'build the hotel rooms'): the unit by the door at 1.5, the key from the office",
+   "source": "heroes 29 Nov",
+   "built": "m5_room",
+   "hero": true
+  },
+  {
+   "id": "hm_hp_main",
+   "piece": "n_hp_main",
+   "label": "hospital",
+   "model": "public/pub_hospital",
+   "pos": [
+    541.0,
+    2.1018,
+    -1482.46
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 2.2,
+   "door_w": 2.0,
+   "bay": [
+    -17.7,
+    17.7
+   ],
+   "kind": "clinic",
+   "name": "Island Hospital",
+   "style": "green",
+   "signs": [],
+   "why": "the hospital's main lobby and a ward (Yasin 29 Nov: 'hospital ward and main lobby')",
+   "source": "heroes 29 Nov",
+   "built": "hm_hp_main",
+   "hero": true
+  },
+  {
+   "id": "vt_b_ne",
+   "piece": "b_ne",
+   "label": "lmk_village_theatre",
+   "model": "landmarks/lmk_village_theatre",
+   "pos": [
+    28.0,
+    4.150000005960464,
+    -41.7000007629395
+   ],
+   "yaw": -90.0000025044782,
+   "door_index": 0,
+   "door_along": 1.75,
+   "door_w": 1.4,
+   "bay": [
+    -7.7,
+    7.7
+   ],
+   "kind": "theatre",
+   "name": "Village Theatre",
+   "style": "red",
+   "signs": [],
+   "why": "the Village Theatre (hero): the foyer with the box office and the popcorn, the auditorium and its stage",
+   "source": "heroes 29 Nov",
+   "built": "vt_b_ne",
+   "hero": true
+  },
+  {
+   "id": "rc_hs_b2",
+   "piece": "n_hs_b2_amber",
+   "label": "church",
+   "model": "landmarks/lmk_red_spire_church",
+   "pos": [
+    -32.0,
+    5.1314307451248204,
+    -140.740005493164
+   ],
+   "yaw": 90.00000250447818,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "church",
+   "name": "Red Spire Church",
+   "style": "green",
+   "signs": [],
+   "why": "the Red Spire Church (hero): the nave, the pews, the altar under the east window",
+   "source": "heroes 29 Nov",
+   "built": "rc_hs_b2",
+   "hero": true
+  },
+  {
+   "id": "fl_ferry",
+   "piece": "n_ferry_landing",
+   "label": "terminal",
+   "model": "landmarks/lmk_ferry_landing",
+   "pos": [
+    350.0,
+    1.5,
+    -1739.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -9.7,
+    9.7
+   ],
+   "kind": "transit",
+   "name": "Crownado Ferry Landing",
+   "style": "sea",
+   "signs": [],
+   "why": "the Ferry Landing terminal (hero): the ticket hall, the departures board, the waiting benches",
+   "source": "heroes 29 Nov",
+   "built": "fl_ferry",
+   "hero": true
+  },
+  {
+   "id": "mm_ferry",
+   "piece": "n_ferry_landing",
+   "label": "museum",
+   "model": "public/pub_museum",
+   "pos": [
+    398.0,
+    1.8721250295639,
+    -1683.0
+   ],
+   "yaw": -90.0000025044782,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 2.0,
+   "bay": [
+    -13.7,
+    13.7
+   ],
+   "kind": "museum",
+   "name": "Crownado Maritime Museum",
+   "style": "sea",
+   "signs": [],
+   "why": "the maritime and naval air museum at the Ferry Landing (hero, the MUST museum)",
+   "source": "heroes 29 Nov",
+   "built": "mm_ferry",
+   "hero": true
+  },
+  {
+   "id": "ch_v_ne",
+   "piece": "v_ne",
+   "label": "city_hall",
+   "model": "civic/civ_city_hall",
+   "pos": [
+    -120.0,
+    6.15000009536743,
+    -626.700012207031
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -12.7,
+    12.7
+   ],
+   "kind": "office",
+   "name": "Crownado City Hall",
+   "style": "green",
+   "signs": [],
+   "why": "City Hall (hero): the front desk, the queue, the council chamber",
+   "source": "heroes 29 Nov",
+   "built": "ch_v_ne",
+   "hero": true
+  },
+  {
+   "id": "ct_cc_b1",
+   "piece": "n_cc_b1_court",
+   "label": "courthouse",
+   "model": "urban/urb_courthouse",
+   "pos": [
+    -75.0,
+    6.15,
+    -638.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -13.7,
+    13.7
+   ],
+   "kind": "court",
+   "name": "Crownado County Courthouse",
+   "style": "green",
+   "signs": [],
+   "why": "the courthouse (hero, a MUST): the hall and courtroom 1",
+   "source": "heroes 29 Nov",
+   "built": "ct_cc_b1",
+   "hero": true
+  },
+  {
+   "id": "fh_un_ne",
+   "piece": "n_un_ne",
+   "label": "uni_hall",
+   "model": "public/pub_university",
+   "pos": [
+    -500.0,
+    6.38,
+    -736.7
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -15.7,
+    15.7
+   ],
+   "kind": "lecture",
+   "name": "Founders Hall",
+   "style": "navy",
+   "signs": [],
+   "why": "Founders Hall (hero, the university): the entrance hall and the big lecture hall",
+   "source": "heroes 29 Nov",
+   "built": "fh_un_ne",
+   "hero": true
+  },
+  {
+   "id": "am_un_nw",
+   "piece": "n_un_nw",
+   "label": "uni_museum",
+   "model": "civic/civ_museum",
+   "pos": [
+    -750.0,
+    6.238,
+    -760.55
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "kind": "gallery",
+   "name": "University Art Museum",
+   "style": "navy",
+   "signs": [],
+   "why": "the University Art Museum (hero): two galleries",
+   "source": "heroes 29 Nov",
+   "built": "am_un_nw",
+   "hero": true
   }
  ]
 }
