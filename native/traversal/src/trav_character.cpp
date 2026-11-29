@@ -35,7 +35,7 @@ static inline void put(T &field, const V &value) {
 	field = (T)Variant(value);
 }
 // an AnimationTree parameter's name, made once (a StringName from a text costs a lookup in the engine's table)
-#define TSN(text) ([]() -> const StringName & { static const StringName sn(text); return sn; }())
+#define TSN(text) ([]() -> const StringName & { static const StringName *sn = new StringName(text); return *sn; }())      // (never freed: it must outlive the engine)
 
 using namespace trav;
 
