@@ -12,10 +12,10 @@ enum Id { ROOMS, BREAKABLES, CROWD, CROWD_PHYS, TRAFFIC, TRAFFIC_PHYS, AMBIENCE,
 	TRAV_BODY, TRAV_CHAR, TRAV_TRAVERSE, TRAV_INTERACT, TRAV_HOLD, TRAV_MODS,
 	TB_NARROW, TB_SQUEEZE, TB_STAIRS, TB_MOVE, TB_GROUND, TB_SAMPLE,
 	// (29 Nov, drive cost: reports/GAME COST.md) what ran outside any timer. Nested marks are parts of their parent, not
-	// added to it: trav_car_step and trav_seatfit sit inside trav_body / trav_mods; car_brace inside car_forces;
+	// added to it: trav_car_step sits inside trav_body (trav_seatfit is a modifier of its own, not in trav_mods); car_brace inside car_forces;
 	// crowd_trav inside crowd_phys; ct_benches (the player's seats), ct_make (a body made), ct_loop (the
 	// bodies led, each tick) inside crowd_trav; crowd_brain, crowd_near, crowd_draw, crowd_actors inside crowd; crowd_mid inside
-	// crowd_draw; crowd_pop inside crowd_brain; crowd_settle inside crowd_pop; trf_drivers inside traffic
+	// crowd_draw; crowd_pop inside crowd_brain; crowd_settle inside crowd_pop; trf_drivers inside traffic; trf_loose inside traffic_phys
 	TRAV_CAR, TRAV_CAR_STEP, TRAV_SEATFIT, CAR_PHYS, CAR_FORCES, CAR_BRACE, RIDE_POSE,
 	CROWD_TRAV, CROWD_DRAW, CROWD_MID, CROWD_BRAIN, CROWD_NEAR, CROWD_ACTORS, CROWD_POP, CROWD_SETTLE,
 	CT_BENCHES, CT_MAKE, CT_LOOP,
