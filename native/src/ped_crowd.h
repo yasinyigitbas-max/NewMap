@@ -16,6 +16,9 @@
 //  - EVERYBODY IS GOING SOMEWHERE: a route (shortest way over the graph) to a place 120-520 m off, chosen by the hour
 //    and the weather: a door (he goes in and is gone; shops let people out again), a bench, a beach or park place, a
 //    cafe table, a bus stop. Off the pavement's line he walks the last metres straight to the door or seat.
+//    (30 Nov, Config::local, off by default: STREET LIFE instead. Most people live where they appear: errands near by,
+//    a block or two of wandering with random turns, lingering, a turn back past their home ground; a few go far, each
+//    by his own way; gaps that grow with the pace, lanes across wide pavements. reports/CROWD BEHAVIOUR.md)
 //  - PEOPLE WALK TOGETHER: couples, friends, families, sailors: one leads, the others keep their places beside or
 //    behind him on his own trail, abreast where there is room and nobody comes, in single file where not.
 //  - STREET LIFE: a phone call, a shop window, people who know each other meet (a wave, a chat, a hug, a quarrel),

@@ -70,14 +70,15 @@ def render(path, out):
 		d.line([ox, oz, ox + math.sin(a) * 50 * sc, oz + math.cos(a) * 50 * sc], fill=(200, 40, 40), width=2)
 	d.ellipse([ox - 6, oz - 6, ox + 6, oz + 6], fill=(200, 40, 40))
 	names = ["stands", "walks", "drives", "stands on the promenade"]
-	title = "%s logic (%s), the player %s; 120 m across; blue = walking, orange = standing, lines = each one's last minute" % (
-		"OLD" if logic == 0 else "NEW", "goals 120-520 m" if logic == 0 else "local", names[scene])
+	title = "%s logic (%s), the player %s; 120 m across" % ("OLD" if logic == 0 else "NEW", "goals 120-520 m" if logic == 0 else "local street life", names[scene])
+	title2 = "blue = walking, orange = standing, a ring = a group; thin lines = each one's last minute; red = the camera's view"
 	try:
 		font = ImageFont.load_default(size=18)
 	except TypeError:
 		font = ImageFont.load_default()
-	d.rectangle([0, 0, SIZE, 30], fill=(255, 255, 255))
-	d.text((8, 6), title, fill=(0, 0, 0), font=font)
+	d.rectangle([0, 0, SIZE, 54], fill=(255, 255, 255))
+	d.text((8, 4), title, fill=(0, 0, 0), font=font)
+	d.text((8, 28), title2, fill=(60, 60, 60), font=font)
 	img.save(out)
 
 

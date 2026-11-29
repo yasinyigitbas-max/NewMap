@@ -197,3 +197,15 @@ Measure with a no-traffic run of the SAME app in the SAME session. Numbers of 19
   CityPed::launch starts every part at one speed. The body's ground is the world's only: a ray that can hit a car or a
   bicycle puts the ground above the legs and the solver shoots the body 20 m up. Film it (`--write-movie`) before
   saying a crash looks right: the numbers said "thrown, got up" while he flew.
+
+- Where people go (30 Nov, `reports/CROWD BEHAVIOUR.md`): `Config::local` (switch `--localpeds` / crowd meta
+  `local_peds`, off by default) = street life: locals with a home ground, errands near by, wandering, lingering; a few
+  far walkers with their own route preference; gap 0.30 m + 1.1 s of pace; lanes on wide pavements. Bench:
+  `bash native/tests/run_crowd_lines.sh` (files, overlaps, lingering, both ways, step cost; `--pics=DIR` +
+  `tools/city/traffic/crowd_lines_pics.py`). Paid for: (1) the centre's and promenade's pavements are 4-6 m wide but
+  everybody walked two files 0.42 m off the middle (`file_off`): the lines were there, not only in the goals.
+  (2) One 8-minute run is noise: judge a change on eight seeds. (3) A row used again keeps fields `new_row` does not
+  set (`left_far`): a reset crowd ran differently on the same seed; find it by stepping a reused and a fresh `Crowd`
+  side by side. (4) Somebody set down exactly on the screen's edge steps into view on his first step: keep a margin.
+  (5) Phone runs read their args from `rig_args.txt` through rig.gd: a switch only the C++ reads from the command
+  line never reaches the phone; set a meta from rig.gd.
