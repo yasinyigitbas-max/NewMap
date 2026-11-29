@@ -256,7 +256,12 @@ func _ready() -> void:
 		if ClassDB.class_exists(&"CityCrowd"):
 			people = ClassDB.instantiate(&"CityCrowd")
 			people.set(&"max_people", int(opt.people)); people.set(&"hour", float(opt.hour)); people.set(&"density", float(opt.pdensity))
-			if new_people: people.set(&"near_max", 18)
+			# (29 Nov, the middle tier: native/src/city_crowd_mid.cpp) 8 full bodies; everybody else within ~27 m is the middle
+			# figure of his own body, farther the card of his body. `-- --nearmax=N` for another count
+			if new_people:
+				var nm := 8
+				for a in all_args: if String(a).begins_with("--nearmax="): nm = int(String(a).get_slice("=", 1))
+				people.set(&"near_max", nm)
 			people.call(&"attach", st)
 			if traffic: people.call(&"set_traffic", traffic)
 			add_child(people)

@@ -273,6 +273,12 @@ void CityCrowd::_exit_tree() {
 	RenderingServer *rs = RenderingServer::get_singleton();
 	if (inst.is_valid()) rs->free_rid(inst);
 	if (mm.is_valid()) rs->free_rid(mm);
+	if (mid_inst.is_valid()) rs->free_rid(mid_inst);
+	if (mid_mm.is_valid()) rs->free_rid(mid_mm);
+	if (mid_inst2.is_valid()) rs->free_rid(mid_inst2);
+	if (imp_inst.is_valid()) rs->free_rid(imp_inst);
+	if (imp_mm.is_valid()) rs->free_rid(imp_mm);
+	if (mid_mm2.is_valid()) rs->free_rid(mid_mm2);
 	inst = RID(); mm = RID(); gfx = false;
 	near_pool.clear();
 	free_extras();
@@ -493,6 +499,10 @@ void CityCrowd::draw(double p_alpha) {
 	int n = 0;
 	const float alpha = (float)p_alpha;
 	close_far10 = 0; close_far24 = 0;
+	mid_drawn = 0; mid_within_10 = 0; mid_within_24 = 0; full_drawn = 0; close_far_in = 0;
+	int n_mid = 0; n_mid2 = 0; mid2_drawn = 0;
+	int n_imp = 0; imp_drawn = 0; imp_within_24 = 0;
+	const float mid_in2 = (float)(mid_in * mid_in), mid_out2 = (float)(mid_out * mid_out);
 	Vector3 ccam;
 	{ Viewport *cv = get_viewport(); Camera3D *cc = cv ? cv->get_camera_3d() : nullptr; ccam = cc ? cc->get_global_position() : Vector3(1e9f, 0, 1e9f); }
 	for (int i = 0; i < crowd->hi && n < pc::MAX_PEDS; i++) {
@@ -525,11 +535,47 @@ void CityCrowd::draw(double p_alpha) {
 		// far figure dissolving at a walker who has one was drawn as a scatter of dithered pixels over him (or alone,
 		// while his body was not yet made). With the new people: his body shown = no far figure; else his far figure whole.
 		if (trav_people) {
-			bool body_shown = false;
-			for (size_t k = 0; k < near_pool.size() && k < trav_pool.size(); k++)
-				if (near_pool[k].walker == crowd->id[i] && trav_pool[k].body && trav_pool[k].body->is_visible()) { body_shown = true; break; }
-			if (body_shown) continue;
-			{ const float qx = x - ccam.x, qz = z - ccam.z, q2 = qx * qx + qz * qz; close_far10 += q2 < 100.0f; close_far24 += q2 < 576.0f; }
+			int slot = -1; bool leaving = false;
+			for (size_t k = 0; k < near_pool.size() && k < trav_pool.size(); k++) {
+				const TravNb &t = trav_pool[k];
+				if (!t.body || !t.body->is_visible()) continue;
+				if (t.leave_t > 0.0f) { if (t.leave_walker == crowd->id[i]) { slot = (int)k; leaving = true; break; } continue; }
+				// (whom the body shows: its own walker while it is set down; the place's walker may already be the next one,
+				// freed this frame, before the body's hand-back begins at the next physics step)
+				const int who = t.walker >= 0 ? t.walker : near_pool[k].walker;
+				if (who == crowd->id[i]) { slot = (int)k; break; }
+			}
+			const float qx = x - ccam.x, qz = z - ccam.z, q2 = qx * qx + qz * qz;
+			// (29 Nov, the middle tier: city_crowd_mid.cpp) his full body, or the middle figure of his body within mid_out
+			// m; the far figure only beyond mid_in m, dissolving into the middle one up to mid_out m
+			if (mid_on) {
+				const int n_mid0 = mid_drawn;
+				mid_walker(i, Vector3(x, r[7], z), yaw, pose, slot, leaving, q2, n_mid);
+				MidRow *mr = i < (int)mid_rows.size() ? &mid_rows[(size_t)i] : nullptr;
+				if (mr) mr->tier = slot >= 0 ? (mid_drawn > n_mid0 ? 5 : 1) : (mid_drawn > n_mid0 ? 2 : 0);
+				if (slot >= 0) continue;
+				const int fb = far_body_of(i);
+				const bool has_mid = fb >= 0 && fb < (int)mid_of_far.size() && mid_of_far[(size_t)fb] >= 0;
+				if (has_mid && q2 < mid_in2) continue;
+				if (mr) mr->tier = mr->tier == 2 ? 4 : 3;
+				// (29 Nov) the far card of his own body instead of the old far figure
+				if (imp_on && has_mid && n_imp < pc::MAX_PEDS) {
+					static const int CARD[13] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 10 };
+					int cp = CARD[std::min(std::max(pose, 0), 12)];
+					if (cp < 8 && mr) cp = std::min((int)(mr->ph * 8.0f), 7);
+					float *q = imp_buf.ptrw() + (size_t)n_imp * ROW;
+					q[0] = 1; q[1] = 0; q[2] = 0; q[3] = x; q[4] = 0; q[5] = 1; q[6] = 0; q[7] = r[7]; q[8] = 0; q[9] = 0; q[10] = 1; q[11] = z;
+					q[12] = (float)fb; q[13] = (float)cp; q[14] = yaw; q[15] = 0.0f;
+					n_imp++; imp_drawn++; imp_within_24 += q2 < 576.0f;
+					continue;
+				}
+				close_far10 += q2 < 100.0f; close_far24 += q2 < 576.0f; close_far_in += q2 < mid_in2;
+				r[15] = (has_mid && q2 < mid_out2) ? pr[3] : -(pr[3] + 1.0f);   // (0 and over: it dissolves over the band)
+				n++;
+				continue;
+			}
+			if (slot >= 0) continue;
+			close_far10 += q2 < 100.0f; close_far24 += q2 < 576.0f;
 			r[15] = -(pr[3] + 1.0f);
 			n++;
 			continue;
@@ -578,6 +624,20 @@ void CityCrowd::draw(double p_alpha) {
 	}
 	close_far10_most = std::max(close_far10_most, close_far10); close_far24_most = std::max(close_far24_most, close_far24);
 	RenderingServer *rs = RenderingServer::get_singleton();
+	if (mid_on) {
+		close_far_in_most = std::max(close_far_in_most, close_far_in);
+		mid_most = std::max(mid_most, mid_drawn); full_most = std::max(full_most, full_drawn); mid_within_10_most = std::max(mid_within_10_most, mid_within_10);
+		if (n_mid > 0) rs->multimesh_set_buffer(mid_mm, mid_buf);
+		if (n_mid != mid_shown) { rs->multimesh_set_visible_instances(mid_mm, n_mid); rs->instance_set_visible(mid_inst, n_mid > 0); mid_shown = n_mid; }
+		mid2_most = std::max(mid2_most, mid2_drawn);
+		if (imp_on) {
+			imp_most = std::max(imp_most, imp_drawn);
+			if (n_imp > 0) rs->multimesh_set_buffer(imp_mm, imp_buf);
+			if (n_imp != imp_shown) { rs->multimesh_set_visible_instances(imp_mm, n_imp); rs->instance_set_visible(imp_inst, n_imp > 0); imp_shown = n_imp; }
+		}
+		if (n_mid2 > 0) rs->multimesh_set_buffer(mid_mm2, mid_buf2);
+		if (n_mid2 != mid_shown2) { rs->multimesh_set_visible_instances(mid_mm2, n_mid2); rs->instance_set_visible(mid_inst2, n_mid2 > 0); mid_shown2 = n_mid2; }
+	}
 	if (n > 0) rs->multimesh_set_buffer(mm, buf);
 	if (n != shown) { rs->multimesh_set_visible_instances(mm, n); rs->instance_set_visible(inst, n > 0); shown = n; }
 	cnt.people += n; cnt.most = std::max(cnt.most, n);
@@ -598,8 +658,9 @@ bool CityCrowd::use_new_far() {
 	for (int g = 0; g < 2; g++) for (int q = 0; q < 6; q++) g2[g][q] = f->get_float();
 	if (poses != POSES || n <= 0 || n > 48 || tw <= 0 || th <= 0) { UtilityFunctions::push_error("CityCrowd: ", far_new_dir, "far_poses.bin is of another make"); return false; }
 	std::vector<int> by_kind[2];
+	far_ids.clear();
 	for (int k = 0; k < n; k++) {
-		f->get_pascal_string(); f->get_32(); const int fem = (int)f->get_32(); f->get_32(); f->get_float();
+		far_ids.push_back(f->get_pascal_string()); f->get_32(); const int fem = (int)f->get_32(); f->get_32(); f->get_float();
 		by_kind[fem ? 1 : 0].push_back(k);
 	}
 	const PackedByteArray px = f->get_buffer((int64_t)tw * th * 8);
@@ -1411,6 +1472,7 @@ void CityCrowd::_process(double p_delta) {
 	rage_update(p_delta);
 	player_fight(p_delta);
 	near_update(p_delta, acc / STEP_S);
+	draw_dt = p_delta;
 	draw(acc / STEP_S);
 	extras_update(acc / STEP_S);
 	crowd->events.clear();
@@ -1893,6 +1955,16 @@ Dictionary CityCrowd::stats() const {
 		for (int i = 0; i < crowd->hi; i++) { if (!crowd->alive[i]) continue; const float dx = crowd->x[i] - crowd->cam_x, dz = crowd->z[i] - crowd->cam_z, d2 = dx * dx + dz * dz; n50 += d2 < 2500.0f; n150 += d2 < 22500.0f; }
 		d["target"] = crowd->get_target(); d["within_50"] = n50; d["within_150"] = n150;
 		d["far_within_10"] = close_far10; d["far_within_24"] = close_far24; d["far_within_10_most"] = close_far10_most; d["far_within_24_most"] = close_far24_most;
+		// (29 Nov) the middle tier: on, drawn now and at most, within 10 / 24 m; full bodies seen; hand-offs (in, back with
+		// a dissolve, back at once); new bodies built (and the slowest build), bodies swapped for a walker's own
+		d["far_inside_mid"] = close_far_in; d["far_inside_mid_most"] = close_far_in_most;
+		d["cards_on"] = imp_on; d["cards_drawn"] = imp_drawn; d["cards_most"] = imp_most; d["cards_within_24"] = imp_within_24;
+		d["mid_far_level_drawn"] = mid2_drawn; d["mid_far_level_most"] = mid2_most;
+		d["mid_on"] = mid_on; d["mid_drawn"] = mid_drawn; d["mid_most"] = mid_most; d["mid_within_10"] = mid_within_10; d["mid_within_24"] = mid_within_24; d["mid_within_10_most"] = mid_within_10_most;
+		d["full_drawn"] = full_drawn; d["full_most"] = full_most; d["hand_in"] = hand_in; d["hand_out"] = hand_out; d["hand_out_cut"] = hand_out_cut;
+#ifdef TRAV_IN_GAME
+		d["bodies_built"] = trav_builds; d["body_build_ms_worst"] = trav_build_ms_worst; d["body_build_ms_avg"] = trav_builds ? trav_build_ms_sum / trav_builds : 0.0; d["bodies_swapped"] = trav_swaps; d["bodies_spare"] = (int)trav_spare.size(); d["bodies_made_ahead"] = trav_warm; d["bodies_built_in_play"] = trav_builds_play;
+#endif
 	}
 	d["riders"] = riders_drawn; d["riders_near"] = riders_near; d["riders_miss"] = riders_miss; d["riders_miss_hand"] = riders_miss_hand; d["riders_limbs"] = riders_limbs; d["riders_thrown"] = riders_thrown; d["riders_given_a_body"] = riders_bodied;
 	d["inside_each_other"] = r[0]; d["beside_pavement"] = r[1]; d["standing_a_minute"] = r[3]; d["bad_numbers"] = r[4];
@@ -1981,6 +2053,16 @@ void CityCrowd::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "weekday"), "set_weekday", "get_weekday");
 	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "rain"), "set_rain", "get_rain");
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "near_max"), "set_near_max", "get_near_max");
+	ClassDB::bind_method(D_METHOD("set_mid_tier", "on"), &CityCrowd::set_mid_tier);
+	ClassDB::bind_method(D_METHOD("get_mid_tier"), &CityCrowd::get_mid_tier);
+	ClassDB::bind_method(D_METHOD("set_mid_band", "band"), &CityCrowd::set_mid_band);
+	ClassDB::bind_method(D_METHOD("get_mid_band"), &CityCrowd::get_mid_band);
+	ClassDB::bind_method(D_METHOD("tier_of", "walker"), &CityCrowd::tier_of);
+	ClassDB::bind_method(D_METHOD("set_mid_split", "band"), &CityCrowd::set_mid_split);
+	ClassDB::bind_method(D_METHOD("get_mid_split"), &CityCrowd::get_mid_split);
+	ADD_PROPERTY(PropertyInfo(Variant::VECTOR2, "mid_split"), "set_mid_split", "get_mid_split");
+	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "mid_tier"), "set_mid_tier", "get_mid_tier");
+	ADD_PROPERTY(PropertyInfo(Variant::VECTOR2, "mid_band"), "set_mid_band", "get_mid_band");
 	ADD_PROPERTY(PropertyInfo(Variant::STRING, "streets_path"), "set_streets_path", "get_streets_path");
 	ADD_PROPERTY(PropertyInfo(Variant::STRING, "places_path"), "set_places_path", "get_places_path");
 	ClassDB::bind_method(D_METHOD("place_walker", "at", "look"), &CityCrowd::place_walker);
