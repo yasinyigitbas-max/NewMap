@@ -187,9 +187,15 @@ void CityCrowd::trav_people_update() {
 			if (hit.is_empty()) show = false;
 			else {
 				const Vector3 p = hit["position"];
+				// (29 Nov, Yasin: people "land on wrong direction" at the change of detail and turn round) the old figure faces its
+				// +Z, a new body its -Z (TravBody turns to atan2(-x, -z)): set down with the old figure's yaw, he stood backwards.
+				// Turned first, then placed (place resets the drawn interpolation: no half-turn drawn); the stick's yaw too, or
+				// a body reused from another walker steers by that walker's last heading until this one moves.
+				const float face = std::atan2(-at.basis.get_column(2).x, -at.basis.get_column(2).z);
 				t->body->set_process_mode(Node::PROCESS_MODE_INHERIT);
+				t->body->set_rotation(Vector3(0, face, 0));
 				t->body->call("place", p + Vector3(0, 0.02f, 0));
-				t->body->set_rotation(Vector3(0, std::atan2(at.basis.get_column(2).x, at.basis.get_column(2).z), 0));
+				t->tape->s["yaw"] = (double)face;
 				t->on = true; t->walker = nb.walker; t->going = false;
 				if (t->sit) { if (trav_seat_busy == k) { trav_seat_busy = -1; if (t->seat) t->seat->remove_from_group("tl_seat"); } t->sit = 0; }
 			}
