@@ -1,5 +1,6 @@
 // Life in and around a car: see trav_car.h for what it is and which study lines it follows.
 #include "trav_car.h"
+#include "trav_probe.h"
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/os.hpp>
@@ -77,6 +78,7 @@ bool TravSeatFit::_set(const StringName &p_name, const Variant &p_value) {
 }
 
 void TravSeatFit::_process_modification_with_delta(double p_delta) {
+	TRAV_PM(TRAV_SEATFIT);   // (29 Nov drive-cost)
 	Skeleton3D *sk = get_skeleton();
 	lean_deg = 0.0; mid_deg = 0.0; short_by = 0.0; sink = 0.0; leg_deg[0] = leg_deg[1] = 0.0;
 	if (!sk || weight <= 0.0) return;
@@ -710,6 +712,7 @@ bool TravCar::_walk_to(const Vector3 &to, double dt) {
 }
 
 void TravCar::_physics_process(double dt) {
+	TRAV_PM(TRAV_CAR);   // (29 Nov drive-cost)
 	if (!enabled || !body || Engine::get_singleton()->is_editor_hint()) return;
 	_alive();
 	if (_lib.is_null() && character) _lib = character->get("_lib");
@@ -774,6 +777,7 @@ void TravCar::_physics_process(double dt) {
 
 // the move: called by the body every tick with the seconds since it began
 Dictionary TravCar::_step(double t) {
+	TRAV_PM(TRAV_CAR_STEP);   // (29 Nov drive-cost)
 	_alive();
 	double t0 = _plan.get("t0", -1.0);
 	if (t0 < 0.0) { t0 = t; _plan["t0"] = t; }

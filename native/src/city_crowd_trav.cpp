@@ -8,6 +8,7 @@
 // Every number here is mine, none is the study's.
 #ifdef TRAV_IN_GAME
 #include "city_crowd.h"
+#include "perf_marks.h"
 #include "city_ped.h"
 #include "trav_mirror.h"
 #include "trav_probe.h"
@@ -208,6 +209,7 @@ void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_f
 // every physics step (CityCrowd::_physics_process): each new body is led to where its old figure stands, sits where it sits (its own
 // take), or is given its pose (the pose copy)
 void CityCrowd::trav_people_update() {
+	pm::Scope _pm(pm::CROWD_TRAV);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (!trav_people) return;
 	// (Yasin, 28 Nov: "there are still npcs from the old version, i need them to be out of the game entirely"; "some near
 	// people are also old npcs") with the new people on, an old figure is never drawn: a body not made, not set down or

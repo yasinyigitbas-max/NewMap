@@ -1,5 +1,6 @@
 // See city_car_lights.h.
 #include "city_car_lights.h"
+#include "perf_marks.h"
 #include <godot_cpp/classes/camera3d.hpp>
 #include <godot_cpp/classes/viewport.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -26,6 +27,7 @@ void CityCarLights::_ready() {
 }
 
 void CityCarLights::_process(double p_delta) {
+	pm::Scope _pm(pm::CAR_LIGHTS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	t += p_delta;
 	if (t < every) return;
 	t = 0.0;

@@ -1035,6 +1035,7 @@ void CityPlayer::set_traversal(bool p_on) {
 void CityPlayer::set_ride_figure(CityPed *p_fig) { ride_fig = p_fig ? p_fig->get_instance_id() : 0; }
 
 void CityPlayer::ride_pose() {
+	pm::Scope _pm(pm::RIDE_POSE);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (!trav || !frozen || !ride_fig) return;
 	CityPed *rf = Object::cast_to<CityPed>(ObjectDB::get_instance(ObjectID(ride_fig)));
 	if (!rf || !rf->is_visible_in_tree() || !rf->skeleton()) { if (ride_mir.on) { ride_mir.set(trav, nullptr, nullptr, false); trav->set_process_mode(Node::PROCESS_MODE_DISABLED); trav->set_visible(false); } return; }

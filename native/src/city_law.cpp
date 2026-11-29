@@ -1,5 +1,6 @@
 // CityLaw (city_law.h says what it does).
 #include "city_law.h"
+#include "perf_marks.h"
 
 #include "city_car.h"
 #include "city_crowd.h"
@@ -507,6 +508,7 @@ void CityLaw::patrol_update(double p_delta) {
 }
 
 void CityLaw::_process(double p_delta) {
+	pm::Scope _pm(pm::LAW);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	CityCrowd *cr = crowd();
 	CityTraffic *tr = traffic();
 	CityPlayer *pl = player();

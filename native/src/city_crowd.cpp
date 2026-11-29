@@ -342,6 +342,7 @@ void CityCrowd::attach(Object *p_streamer) {
 
 // ---------------------------------------------------------------- the step
 void CityCrowd::step_brain(double p_delta) {
+	pm::Scope _pm(pm::CROWD_BRAIN);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	hour += clock_rate * p_delta;
 	while (hour >= 24.0) { hour -= 24.0; weekday = (weekday + 1) % 7; }
 	crowd->cfg.max_peds = max_people; crowd->cfg.density = (float)density;
@@ -494,6 +495,7 @@ int CityCrowd::pose_of(int i) const {
 
 // ---------------------------------------------------------------- every frame
 void CityCrowd::draw(double p_alpha) {
+	pm::Scope _pm(pm::CROWD_DRAW);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (!gfx) return;
 	float *w = buf.ptrw();
 	int n = 0;
@@ -933,6 +935,7 @@ void CityCrowd::clip_of(int i, float p_t, float p_v, StringName &r_clip, double 
 
 // Who has a near body this frame, what it shows, and the hand-over to its physical body and back.
 void CityCrowd::near_update(double p_delta, double p_alpha) {
+	pm::Scope _pm(pm::CROWD_NEAR);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (near_pool.empty()) return;
 	clip_lengths();
 	Viewport *vp = get_viewport();

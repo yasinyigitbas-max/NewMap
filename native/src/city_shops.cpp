@@ -1,5 +1,6 @@
 // CityShops (city_shops.h says what it does).
 #include "city_shops.h"
+#include "perf_marks.h"
 
 #include "city_crowd.h"
 #include "city_game.h"
@@ -396,6 +397,7 @@ void CityShops::sit_update(Shop &s, double p_delta) {
 }
 
 void CityShops::_process(double p_delta) {
+	pm::Scope _pm(pm::SHOPS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	CityCrowd *cr = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
 	if (!cr || !loaded) return;
 	Vector3 cam;

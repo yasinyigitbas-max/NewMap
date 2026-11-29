@@ -5,6 +5,7 @@
 // come to them, and what the guns (none yet) will tell the people live here too. CityLaw (city_law.cpp) directs the
 // police, the ambulance and the crimes through these hooks.
 #include "city_crowd.h"
+#include "perf_marks.h"
 
 #include "city_ped.h"
 #include "city_player.h"
@@ -282,6 +283,7 @@ void CityCrowd::helpers_for(int p_victim, const Vector3 &p_at) {
 }
 
 void CityCrowd::actors_update(double p_delta) {
+	pm::Scope _pm(pm::CROWD_ACTORS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (!crowd) return;
 	const float dt = (float)p_delta;
 	CityPlayer *pl = player_id ? Object::cast_to<CityPlayer>(ObjectDB::get_instance(ObjectID(player_id))) : nullptr;

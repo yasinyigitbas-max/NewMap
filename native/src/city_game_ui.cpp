@@ -79,6 +79,7 @@ void CityGame::_ready() {
 
 // The start's hold asks the world's collision (the ground under him): only in the physics step (the phones' physics thread)
 void CityGame::_physics_process(double p_delta) {
+	pm::Scope _pm(pm::GAME_PHYS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (start_hold >= 0.0) hold_start(p_delta);
 }
 
