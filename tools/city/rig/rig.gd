@@ -205,14 +205,21 @@ func _ready() -> void:
 	# a test only, the traversal moves are tuned at 60 (its study gate)
 	if int(opt.physhz) > 0: Engine.physics_ticks_per_second = int(opt.physhz)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# (29 Nov) in the game the render scale is the game's own setting (CityGame.apply_settings: 0.67 + SGSR by default, the
+	# settings menu changes it); only a measuring run's --scale= / --upscale= overrides it
+	var game_scale := game != null
+	for a3: String in all_args:
+		if a3.begins_with("--scale=") or a3.begins_with("--upscale="): game_scale = false
+	if game_scale: opt.scale = get_viewport().scaling_3d_scale; opt.upscale = 1 if get_viewport().scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR else 0
 	if float(opt.scale) <= 0.0:      # no --scale given: 720p (1640x720 on the Redmi's 2460x1080)
 		var ws := DisplayServer.window_get_size(); opt.scale = clampf(720.0 / maxf(1.0, float(mini(ws.x, ws.y))), 0.25, 1.0)
-	var vp := get_viewport(); vp.scaling_3d_scale = float(opt.scale); vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	var vp := get_viewport(); vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	if not game_scale: vp.scaling_3d_scale = float(opt.scale)
 	# (28 Nov night) the upscaler ON by default on the phone: measured on the Redmi with --autoplay, +0.9 ms GPU walking (the
 	# phone is held by the CPU, not the GPU) and a plainly sharper picture (leaves, roof lines, window frames: pictures
 	# review/night_28nov/upscale_*.png). -1 = the default (on with the phone's engine, off on a PC); --upscale=0 turns it off.
 	if int(opt.upscale) < 0: opt.upscale = 1 if OS.has_feature("android") else 0
-	if int(opt.upscale) == 1:      # look job 2: the engine's FSR 1 mode, which Yasin's engine (patch c) runs as SGSR 1 in the Mobile renderer
+	if int(opt.upscale) == 1 and not game_scale:      # look job 2: the engine's FSR 1 mode, which Yasin's engine (patch c) runs as SGSR 1 in the Mobile renderer
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR; vp.fsr_sharpness = float(opt.sharp)
 	if String(opt.look) != "0":      # the look pack: sky, haze, light colours, colour treatment
 		look = Look.new(); look.bloom = int(opt.bloom) == 1; look.glow = int(opt.glow) == 1; look.blobs = int(opt.blobs) == 1; look.wet = float(opt.wet); look.cycle = float(opt.cycle); look.celestial = int(opt.celestial) == 1; look.sea = int(opt.sea) == 1; look.weather = String(opt.weather); look.air = int(opt.air) == 1; look.cars = int(opt.cars) == 1; look.car_env = int(opt.carenv) == 1; look.shadow_tune = int(opt.shadowtune) == 1; look.city_light = float(opt.citylight); RenderingServer.global_shader_parameter_set(&"ck_look_ground", float(opt.ground)); look.hour = float(opt.clock); add_child(look); env = look.env; sun = look.sun
