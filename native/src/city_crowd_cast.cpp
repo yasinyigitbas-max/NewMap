@@ -1,0 +1,128 @@
+// The crowd's cast (29 Nov): which of the new bodies a walker is. Yasin, 29 Nov: "npcs should belong to some zones",
+// "worn people are on the beach instead of people in bikini or tourists", "hookers should appear only at specific
+// times". The roles (where each body may be seen, and when) are data: characters/meshy_far/npc_roles.json, made by
+// tools/city/traffic/make_npc_roles.py from the cast list the bodies were made from. A walker is cast ONCE, the first
+// time anything asks (he is drawn or given a near body), from the bodies of his sex whose role fits where he is and
+// the hour; the same walker keeps that body near and far.
+#include "city_crowd.h"
+#include "ped_crowd.h"
+
+#include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/json.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
+
+using namespace godot;
+
+namespace {
+// the contexts (bits), as the roles file names them
+const char *const CTX[] = { "quiet", "ordinary", "busy", "promenade", "main", "beach", "park", "beggar", "night_corner", "police", "medical", "navy" };
+enum { C_BEACH = 5, C_PARK = 6, C_BEG = 7, C_NIGHT = 8, C_POLICE = 9, C_MEDICAL = 10, C_NAVY = 11, C_N = 12 };
+const uint32_t STREETS = 0x1Fu;
+bool in_hours(float h, float from, float to) {
+	if (to - from >= 24.0f) return true;
+	return from <= to ? (h >= from && h < to) : (h >= from || h < to);
+}
+} // namespace
+
+void CityCrowd::cast_load() {
+	cast_loaded = true;
+	for (int k = 0; k < 1024; k++) { cast_row_id[k] = -1; cast_row[k] = -1; }
+	cast_roles.clear();
+	const Variant v = JSON::parse_string(FileAccess::get_file_as_string(far_new_dir + String("npc_roles.json")));
+	if (v.get_type() != Variant::DICTIONARY) { UtilityFunctions::push_warning("CityCrowd: characters/meshy_far/npc_roles.json missing: the new bodies are cast by sex only"); return; }
+	const Dictionary d = v;
+	const Array keys = d.keys();
+	for (int k = 0; k < keys.size(); k++) {
+		const Dictionary r = d[keys[k]];
+		CastRole c;
+		c.id = keys[k];
+		c.female = (bool)r.get("female", false) ? 1 : 0;
+		c.from = (float)(double)r.get("from", 0.0); c.to = (float)(double)r.get("to", 24.0);
+		const Array w = r.get("where", Array());
+		for (int j = 0; j < w.size(); j++) for (int b = 0; b < C_N; b++) if (String(w[j]) == String(CTX[b])) c.where |= 1u << b;
+		for (size_t f = 0; f < far_new_ids.size(); f++) if (far_new_ids[f] == c.id) c.far = (int)f;
+		cast_roles.push_back(c);
+	}
+}
+
+// Where walker i is, as the roles name it: a uniform's service; a resident's place; a party of sailors; the beach he is
+// going to or is at (nothing else); a park (and its street); else the street's zone.
+uint32_t CityCrowd::cast_ctx(int i) const {
+	if (!uniforms.empty()) {
+		const int ut = uniform_of(crowd->id[i]);
+		if (ut == 2) return 1u << C_POLICE;
+		if (ut == 3) return 1u << C_MEDICAL;
+	}
+	const int g = crowd->goal[i];
+	const int gk = g >= 0 && g < (int)crowd->places.size() ? (int)crowd->places[g].kind : -1;
+	if (crowd->flags[i] & pc::F_RESIDENT) return 1u << (gk == pc::PL_NIGHT ? C_NIGHT : C_BEG);
+	if (crowd->pkind[i] == pc::PK_SAILORS) return 1u << C_NAVY;
+	if (gk == pc::PL_BEACH || gk == pc::PL_SWIM) return 1u << C_BEACH;
+	const int s = crowd->seg[i];
+	const uint32_t zone = s >= 0 && s < (int)crowd->segs.size() ? 1u << std::min(std::max((int)crowd->segs[s].zone, 0), 4) : 1u << 1;
+	if (gk == pc::PL_PARK) return zone | (1u << C_PARK);
+	return zone;
+}
+
+int CityCrowd::cast_of(int i) {
+	if (!cast_loaded) cast_load();
+	if (cast_roles.empty() || !crowd || i < 0 || i >= 1024) return -1;
+	if (cast_row_id[i] == crowd->id[i]) return cast_row[i];
+	const uint32_t h = crowd->look[i];
+	const int female = (h >> 3) & 1u;
+	const uint32_t ctx = cast_ctx(i);
+	const float hour = crowd->hour;
+	// the roles that fit: his sex, where he is, the hour; failing that, where he is at any hour (a beach at night);
+	// failing that, anybody of his sex who may walk a street (never a role kept for a place or a uniform)
+	int pick = -1;
+	for (int pass = 0; pass < 3 && pick < 0; pass++) {
+		int n = 0;
+		for (const CastRole &c : cast_roles) {
+			if (c.female != female) continue;
+			const bool fit = pass < 2 ? (c.where & ctx) != 0 : (c.where & STREETS) != 0;
+			if (fit && (pass > 0 || in_hours(hour, c.from, c.to))) n++;
+		}
+		if (n == 0) continue;
+		int want = (int)((h >> 4) % (uint32_t)n);
+		for (int k = 0; k < (int)cast_roles.size(); k++) {
+			const CastRole &c = cast_roles[k];
+			if (c.female != female) continue;
+			const bool fit = pass < 2 ? (c.where & ctx) != 0 : (c.where & STREETS) != 0;
+			if (!(fit && (pass > 0 || in_hours(hour, c.from, c.to)))) continue;
+			if (want-- == 0) { pick = k; break; }
+		}
+	}
+	if (crowd->goal[i] != -1 || (crowd->flags[i] & pc::F_RESIDENT)) { cast_row_id[i] = crowd->id[i]; cast_row[i] = (int16_t)pick; }   // (not before he has chosen where he goes: one who appears and then makes for the beach is a beach goer)
+	return pick;
+}
+
+String CityCrowd::get_cast_of(int p_walker) {
+	if (!crowd) return String();
+	const int i = crowd->find(p_walker);
+	const int r = i >= 0 ? cast_of(i) : -1;
+	return r >= 0 ? cast_roles[(size_t)r].id : String();
+}
+
+// Every walker's cast and the rules it must keep: his sex; somebody going to or at the beach is cast from the beach's
+// roles; the roles kept for a place (a beggar's spot, a night corner) or a uniform are nobody else's.
+void CityCrowd::cast_stats(Dictionary &d) {
+	if (!crowd) return;
+	if (!cast_loaded) cast_load();
+	Dictionary roles;
+	int wrong_sex = 0, wrong_beach = 0, wrong_kept = 0, cast_n = 0;
+	const uint32_t KEPT = (1u << C_BEG) | (1u << C_NIGHT) | (1u << C_POLICE) | (1u << C_MEDICAL);
+	for (int i = 0; i < crowd->hi; i++) {
+		if (!crowd->alive[i]) continue;
+		const int r = cast_of(i);
+		if (r < 0) continue;
+		const CastRole &c = cast_roles[(size_t)r];
+		cast_n++;
+		roles[c.id] = (int)roles.get(c.id, 0) + 1;
+		const uint32_t ctx = cast_ctx(i);
+		if (c.female != (int)((crowd->look[i] >> 3) & 1u)) wrong_sex++;
+		if ((ctx & (1u << C_BEACH)) && !(c.where & (1u << C_BEACH))) wrong_beach++;
+		if ((c.where & KEPT) && !(c.where & ~KEPT & STREETS) && !(ctx & c.where & KEPT)) wrong_kept++;
+	}
+	d["cast_walkers"] = cast_n; d["cast_roles"] = roles;
+	d["cast_wrong_sex"] = wrong_sex; d["cast_wrong_beach"] = wrong_beach; d["cast_wrong_kept"] = wrong_kept;
+}

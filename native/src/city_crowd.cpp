@@ -506,7 +506,12 @@ void CityCrowd::draw(double p_alpha) {
 		float pr[4]; int body; float sc;
 		person_of(i, pr, body, sc);
 #ifdef TRAV_IN_GAME
-		if (far_new && body >= 0 && body < (int)far_map.size()) { pr[1] = std::fmod(pr[1], 64.0f) + 64.0f * (float)far_map[(size_t)body]; body = far_map[(size_t)body]; }
+		if (far_new) {   // (29 Nov) his cast's far figure; the old mapping only without the roles table
+			const int cr = cast_of(i);
+			const int fb = cr >= 0 ? cast_roles[(size_t)cr].far : -1;
+			if (fb >= 0) { pr[1] = std::fmod(pr[1], 64.0f) + 64.0f * (float)fb; body = fb; }
+			else if (body >= 0 && body < (int)far_map.size()) { pr[1] = std::fmod(pr[1], 64.0f) + 64.0f * (float)far_map[(size_t)body]; body = far_map[(size_t)body]; }
+		}
 #endif
 		const float cy = std::cos(yaw) * sc, sy = std::sin(yaw) * sc;
 		float *r = w + (size_t)n * ROW;
@@ -598,10 +603,12 @@ bool CityCrowd::use_new_far() {
 	for (int g = 0; g < 2; g++) for (int q = 0; q < 6; q++) g2[g][q] = f->get_float();
 	if (poses != POSES || n <= 0 || n > 48 || tw <= 0 || th <= 0) { UtilityFunctions::push_error("CityCrowd: ", far_new_dir, "far_poses.bin is of another make"); return false; }
 	std::vector<int> by_kind[2];
+	far_new_ids.clear();
 	for (int k = 0; k < n; k++) {
-		f->get_pascal_string(); f->get_32(); const int fem = (int)f->get_32(); f->get_32(); f->get_float();
+		far_new_ids.push_back(f->get_pascal_string()); f->get_32(); const int fem = (int)f->get_32(); f->get_32(); f->get_float();
 		by_kind[fem ? 1 : 0].push_back(k);
 	}
+	cast_loaded = false;   // (the roles learn their far figures' numbers)
 	const PackedByteArray px = f->get_buffer((int64_t)tw * th * 8);
 	if (px.size() != (int64_t)tw * th * 8) { UtilityFunctions::push_error("CityCrowd: ", far_new_dir, "far_poses.bin is cut short"); return false; }
 	ResourceLoader *rl = ResourceLoader::get_singleton();
@@ -1891,6 +1898,7 @@ Dictionary CityCrowd::stats() const {
 		int n50 = 0, n150 = 0;
 		for (int i = 0; i < crowd->hi; i++) { if (!crowd->alive[i]) continue; const float dx = crowd->x[i] - crowd->cam_x, dz = crowd->z[i] - crowd->cam_z, d2 = dx * dx + dz * dz; n50 += d2 < 2500.0f; n150 += d2 < 22500.0f; }
 		d["target"] = crowd->get_target(); d["within_50"] = n50; d["within_150"] = n150;
+		const_cast<CityCrowd *>(this)->cast_stats(d);
 		d["far_within_10"] = close_far10; d["far_within_24"] = close_far24; d["far_within_10_most"] = close_far10_most; d["far_within_24_most"] = close_far24_most;
 	}
 	d["riders"] = riders_drawn; d["riders_near"] = riders_near; d["riders_miss"] = riders_miss; d["riders_miss_hand"] = riders_miss_hand; d["riders_limbs"] = riders_limbs; d["riders_thrown"] = riders_thrown; d["riders_given_a_body"] = riders_bodied;
@@ -2017,6 +2025,7 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("people_near", "at", "radius"), &CityCrowd::people_near);
 	ClassDB::bind_method(D_METHOD("take_events"), &CityCrowd::take_events);
 	ClassDB::bind_method(D_METHOD("stats"), &CityCrowd::stats);
+	ClassDB::bind_method(D_METHOD("get_cast_of", "walker"), &CityCrowd::get_cast_of);
 	ClassDB::bind_method(D_METHOD("report"), &CityCrowd::report);
 	ADD_SIGNAL(MethodInfo("crowd_event", PropertyInfo(Variant::INT, "type"), PropertyInfo(Variant::INT, "id"), PropertyInfo(Variant::INT, "aux"), PropertyInfo(Variant::FLOAT, "f")));
 }

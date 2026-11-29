@@ -22,6 +22,7 @@
 #include <godot_cpp/classes/physics_direct_space_state3d.hpp>
 #include <godot_cpp/classes/physics_ray_query_parameters3d.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/world3d.hpp>
@@ -43,14 +44,52 @@ void CityCrowd::set_trav_people(bool p_on) {
 	if (p_on) use_new_far();      // (look uplift: the far crowd from the new bodies, if their table is there)
 	if (!p_on) {
 		for (TravNb &t : trav_pool) { if (t.body) t.body->queue_free(); if (t.tape) t.tape->queue_free(); if (t.seat) t.seat->queue_free(); }
+		for (TravNb &t : trav_spare) { if (t.body) t.body->queue_free(); if (t.tape) t.tape->queue_free(); if (t.seat) t.seat->queue_free(); }
+		trav_spare.clear();
 		trav_seat_busy = -1;
 		trav_pool.clear();
 		for (Near &nb : near_pool) if (nb.ped) nb.ped->set_drawn(true);
 	}
 }
 
+// (29 Nov) slot k's body goes to the spares (hidden, still), and the body `p_want` takes its place: a spare one if there
+// is one, else trav_make makes it. At most one change a frame (making a body is a scene's worth of loading).
+bool CityCrowd::trav_recast(int k, const String &p_want) {
+	const int fr = (int)Engine::get_singleton()->get_process_frames();
+	if (trav_recast_frame == fr) return false;
+	trav_recast_frame = fr;
+	TravNb &t = trav_pool[(size_t)k];
+	if (t.body) {
+		Near &nb = near_pool[(size_t)k];
+		if (t.mir.on && nb.ped) t.mir.set(t.body, nb.ped, nb.ped->skeleton(), false);
+		if (t.sit && trav_seat_busy == k) trav_seat_busy = -1;
+		if (t.seat && t.seat->is_in_group("tl_seat")) t.seat->remove_from_group("tl_seat");
+		t.body->set_visible(false); t.body->set_process_mode(Node::PROCESS_MODE_DISABLED);
+		TravNb s;   // (only what belongs to the body itself is kept)
+		s.body = t.body; s.tape = t.tape; s.seat = t.seat; s.base_pace = t.base_pace; s.id = t.id;
+		for (int m = 0; m < 8; m++) s.lod_mods[m] = t.lod_mods[m];
+		s.lod_n = t.lod_n; s.lod_far = t.lod_far;
+		trav_spare.push_back(s);
+		if (trav_spare.size() > 12) {   // (the oldest spare goes)
+			TravNb &o = trav_spare.front();
+			if (o.body) o.body->queue_free();
+			if (o.tape) o.tape->queue_free();
+			if (o.seat) o.seat->queue_free();
+			trav_spare.erase(trav_spare.begin());
+		}
+	}
+	t = TravNb();
+	for (size_t q = 0; q < trav_spare.size(); q++) {
+		if (trav_spare[q].id != p_want) continue;
+		t = trav_spare[q];
+		trav_spare.erase(trav_spare.begin() + (long)q);
+		break;
+	}
+	return true;
+}
+
 // one new body for pool place k, made the first time it is needed (a body is 1 to 2 MB of mesh and picture: not all at once)
-void CityCrowd::trav_make(int k) {
+void CityCrowd::trav_make(int k, const String &p_want) {
 	if ((int)trav_pool.size() <= k) trav_pool.resize((size_t)k + 1);
 	TravNb &t = trav_pool[(size_t)k];
 	if (t.body || t.failed) return;
@@ -91,7 +130,11 @@ void CityCrowd::trav_make(int k) {
 		if (j == 0) {
 			const int sx = k < (int)near_pool.size() && near_pool[(size_t)k].female ? 1 : 0;
 			const std::vector<String> &ids = trav_ids_sex[sx].empty() ? trav_ids : trav_ids_sex[sx];
-			n->set("model_path", String("res://traversal/npc/") + ids[(size_t)((k * 7 + 3) % (int)ids.size())] + String(".scn"));
+			// (29 Nov) the cast of the walker it is made for (CityCrowd::cast_of), if that body exists; else as before
+			bool have = false;
+			for (const String &q : ids) if (q == p_want) have = true;
+			t.id = have ? p_want : ids[(size_t)((k * 7 + 3) % (int)ids.size())];
+			n->set("model_path", String("res://traversal/npc/") + t.id + String(".scn"));
 		}
 		// (28 Nov night, Yasin: people "climb over the door", "climb onto tables") no climbing, vaulting or stepping up onto
 		// things for a person: they walk where their walker walks. Kerbs still pass under the body's float (0.32 m).
@@ -157,7 +200,15 @@ void CityCrowd::trav_people_update() {
 		const int i = nb.walker >= 0 ? crowd->find(nb.walker) : -1;
 		const int a = i >= 0 ? (int)crowd->act[i] : 0;
 		const bool shown = i >= 0 && nb.ped->is_visible();
-		if (shown) trav_make(k);
+		if (shown) {   // (29 Nov) his own cast's body: a slot's body is changed when a walker of another cast takes it
+			const int cr = cast_of(i);
+			const String want = cr >= 0 ? cast_roles[(size_t)cr].id : String();
+			const bool fresh = k >= (int)trav_pool.size() || trav_pool[(size_t)k].walker != nb.walker;
+			if (!want.is_empty() && fresh && k < (int)trav_pool.size() && trav_pool[(size_t)k].body && trav_pool[(size_t)k].id != want) {
+				if (!trav_recast(k, want)) { nb.ped->set_drawn(false); continue; }   // (one change a frame: the rest wait unseen a frame)
+			}
+			trav_make(k, want);
+		}
 		TravNb *t = k < (int)trav_pool.size() ? &trav_pool[(size_t)k] : nullptr;
 		if (!t || !t->body) { nb.ped->set_drawn(false); continue; }
 		if (cam3) trav_lod(*t, cam);
@@ -183,7 +234,22 @@ void CityCrowd::trav_people_update() {
 		// (28 Nov night, Yasin: people "sit on tables instead of chairs") the lab's sit move is a street bench's: stand in front
 		// of it, sit back. In a shop or a cafe "in front" is the table, and he walked onto it; there the pose copy sits him on
 		// the shop's own seat (where the old figure sits, at the floor's height)
-		if (seat_act && t->sit == 0 && own && is_actor(nb.walker)) copy = true;
+		// (29 Nov, Yasin's phone pictures: a man sitting in the air beside a bench, people at a picnic table "half their
+		// body buried" in its benches) every sitter first: is there a seat where he sits (the ray below, once per walker)?
+		// None: he stands there, whichever way he would have sat. Only a street bench is sat on with the body's own take
+		// (stand in front, sit back); a picnic table's, a cafe's or a yard's seat by the pose copy, set onto the seat's height.
+		if (seat_act && t->sit == 0 && t->seat_chk != nb.walker) {
+			t->seat_chk = nb.walker; t->seat_ok = true; t->seat_dy = 0.0f;
+			Ref<PhysicsRayQueryParameters3D> sq = PhysicsRayQueryParameters3D::create(at.origin + Vector3(0, 1.1f, 0), at.origin - Vector3(0, 0.3f, 0), 1);
+			const Dictionary sh = TRAV_RAY(this, sq);
+			const float h = sh.is_empty() ? -1.0f : ((Vector3)sh["position"]).y - at.origin.y;
+			if (h >= 0.25f && h <= 0.7f) t->seat_dy = std::min(std::max(h - 0.45f, -0.2f), 0.2f);
+			else t->seat_ok = false;
+		}
+		bool street_bench = false;
+		{ const int g = crowd->goal[i]; if (g >= 0 && g < (int)crowd->places.size()) street_bench = crowd->places[g].kind == pc::PL_BENCH && crowd->places[g].sub != 2; }
+		if (seat_act && t->sit == 0 && !t->seat_ok) copy = false;
+		else if (seat_act && t->sit == 0 && own && (is_actor(nb.walker) || !street_bench)) copy = true;
 		else if (seat_act && t->sit == 0 && own) {
 			// a seat of his own where the old figure sits, the only one in the lab's group while he takes it (two on a
 			// bench would each take the nearer); if his take cannot be begun in 4 s, the pose copy sits him
@@ -204,14 +270,6 @@ void CityCrowd::trav_people_update() {
 		// set onto it (its height against the 0.45 m the sitting pose is made for, at most 0.2 m either way). None: he
 		// stands where the walker sits (no sitting in the air or on the ground).
 		if (seat_act && copy) {
-			if (t->seat_chk != nb.walker) {
-				t->seat_chk = nb.walker; t->seat_ok = true; t->seat_dy = 0.0f;
-				Ref<PhysicsRayQueryParameters3D> sq = PhysicsRayQueryParameters3D::create(at.origin + Vector3(0, 1.1f, 0), at.origin - Vector3(0, 0.3f, 0), 1);
-				const Dictionary sh = TRAV_RAY(this, sq);
-				const float h = sh.is_empty() ? -1.0f : ((Vector3)sh["position"]).y - at.origin.y;
-				if (h >= 0.25f && h <= 0.7f) t->seat_dy = std::min(std::max(h - 0.45f, -0.2f), 0.2f);
-				else t->seat_ok = false;
-			}
 			if (!t->seat_ok && t->sit == 0) copy = false;
 		} else if (!seat_act) t->seat_chk = -1;
 		if (copy) {

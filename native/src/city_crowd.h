@@ -99,6 +99,20 @@ private:
 	Ref<ImageTexture> pose_tex_new;
 	Ref<Mesh> far_mesh_new;
 	bool use_new_far();
+	std::vector<String> far_new_ids;   // (29 Nov) the new far table's bodies by number (npc_NN)
+	// (29 Nov, Yasin: "npcs should belong to some zones", "worn people are on the beach instead of people in bikini or
+	// tourists", "hookers should appear only at specific times") the cast: city_crowd_cast.cpp, data
+	// characters/meshy_far/npc_roles.json (tools/city/traffic/make_npc_roles.py). Every walker gets ONE body when first
+	// seen, from those of his sex whose role fits where he is and the hour; his far figure and near body are that body.
+	struct CastRole { String id; int female = 0; uint32_t where = 0; float from = 0.0f, to = 24.0f; int far = -1; };
+	std::vector<CastRole> cast_roles;
+	bool cast_loaded = false;
+	int32_t cast_row_id[1024]; int16_t cast_row[1024];   // (per crowd row: the walker it was decided for, and his role; pc::MAX_PEDS)
+	void cast_load();
+	uint32_t cast_ctx(int i) const;
+	int cast_of(int i);             // his role (cast_roles), or -1 (no table)
+	String get_cast_of(int p_walker);
+	void cast_stats(Dictionary &d);   // (29 Nov) for the tests: who is cast as what, and how many are cast against the rules
 	RID mm, inst;
 	PackedFloat32Array buf;
 	int shown = -1;
@@ -145,14 +159,20 @@ private:
 		class SkeletonModifier3D *lod_mods[8] = {}; int lod_n = -1; bool lod_far = false;
 		// a seat for the pose copy's sitting (28 Nov, Yasin: sitting people "either disabled looking or sinking in the
 		// furniture"): looked at once per walker: is there a seat where the old figure sits, and how far off its height is
-		int seat_chk = -1; bool seat_ok = true; float seat_dy = 0.0f; };
+		int seat_chk = -1; bool seat_ok = true; float seat_dy = 0.0f;
+		String id;   // (29 Nov) which body it is (npc_NN): a new walker of another cast has it changed (trav_recast)
+	};
 	void trav_lod(TravNb &t, const Vector3 &cam);      // the pose copy (an act the new bodies have no take for): trav_mirror.h
 	std::vector<TravNb> trav_pool;
 	std::vector<String> trav_ids;
 	std::vector<String> trav_ids_sex[2];   // (29 Nov) the new bodies of each sex, from characters/meshy_far/npc_female.json: [0] men, [1] women
 	bool trav_people = false;
 	bool trav_due = false;      // a frame was drawn since the last trav_people_update (set in _process)
-	void trav_make(int k);
+	void trav_make(int k, const String &p_want = String());
+	// (29 Nov) the slot's body set aside, the walker's cast's body put in (from the spares, else made); a few spares kept
+	std::vector<TravNb> trav_spare;
+	bool trav_recast(int k, const String &p_want);
+	int trav_recast_frame = -1;
 	int trav_seat_busy = -1;
 	// the benches near the player as seats his own sitting take can use (the lab's group "tl_seat"): the nearest four
 	class Node3D *trav_bench[4] = { nullptr, nullptr, nullptr, nullptr }; int trav_bench_t = 0;
