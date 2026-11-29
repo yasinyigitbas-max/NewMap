@@ -78,10 +78,36 @@ class CityCar : public RigidBody3D {
 	Vector3 door_pivot[2];
 	float door_max_a[2] = { 1.19f, 1.19f };
 	float door_rv = 0.0f;                                  // the passenger's door, 0 shut .. 1 open
+	// CRASH PARTS (28 Nov, Yasin: GTA IV's cars "hang and come off"; city_car_parts.cpp): a model cut by tools/vehicles_doors
+	// with its bonnet, boot lid and bumpers apart (the cut body's meta "parts": pivot, axis, bounds; <id>_q_part_<name>.res)
+	// has each on its pivot. A blow near one wears it down: loose (it swings: a bonnet flaps up with speed, a bumper hangs
+	// from one end), then off (a body of its own that falls and is gone after a while). repair() puts them back.
+	struct Part {
+		String name; MeshInstance3D *vis = nullptr; Ref<ShaderMaterial> mat;
+		Vector3 pivot, axis, lo, hi; float sgn = 1.0f;   // (sgn: the turn about axis that opens it)
+		float hp = 1.0f, ang = 0.0f, vel = 0.0f; int state = 0;   // 0 on, 1 loose, 2 off
+		int door = -1;      // (a front door: 0 the driver's, 1 the passenger's - its node is the car's own, door_pose draws it)
+		float top = 1.2f;   // how far it swings
+	};
+	int door_part(int p_door) const;   // its index in parts, or -1
+	std::vector<Part> parts;
+	float parts_vy = 0.0f;
+	void fit_parts(const Ref<Mesh> &p_body, const String &p_base);
+	void parts_hit(const Vector3 &p_at, const Vector3 &p_dir, float p_sev);
+	void parts_step(double p_delta);
+	void part_pose(Part &p);
+	void part_off(int p_i, const Vector3 &p_push);
 	MeshInstance3D *cabin_vis = nullptr;
 	Ref<ShaderMaterial> mat_cabin;
 	void door_pose();
 	void fit_doors(const Ref<Mesh> &p_body, const String &p_base);
+	// SEE-THROUGH WINDOWS (29 Nov, Yasin: "go with your suggestion": the car the player drives and the cars next to it - the
+	// CityCars; the traffic's batches keep their opaque glass): the cut body's and the doors' meshes carry their windows as
+	// surface 1 (meta glass_surface), drawn by vehicles/car_glass.gdshader (the car material's own code, alpha-blended) with
+	// a copy of the surface's material kept in step (sync_glass: paint, maps, dents)
+	Ref<ShaderMaterial> mat_glass[3];   // the body's, the left door's, the right door's
+	void glass_on(MeshInstance3D *p_mi, const Ref<ShaderMaterial> &p_opaque, Ref<ShaderMaterial> &r_glass);
+	void sync_glass();
 	// GETTING IN AND OUT (city_car_door.cpp): the driver figure and where it is in the sequence
 	enum { DR_NONE, DR_WALK, DR_FACE, DR_OPEN_IN, DR_SIT_IN, DR_TURN_IN, DR_CLOSE_IN, DR_SEATED, DR_OPEN_OUT, DR_TURN_OUT, DR_STAND_OUT, DR_CLOSE_OUT, DR_MX_IN, DR_MX_OUT,
 		DR_TRAV_IN, DR_TRAV_SEATED, DR_TRAV_OUT };     // (the traversal character in a car: TravCar, native/traversal/src/trav_car.*)
@@ -111,6 +137,7 @@ class CityCar : public RigidBody3D {
 	double occ_gone[2] = { 0.0, 0.0 };
 	int occ_joined = 0;      // hijack people handed to the crowd (tests)
 	int get_occ_joined() const { return occ_joined; }
+	bool door_gone(int p_side) const { const int dp = door_part(p_side & 1); return dp >= 0 && parts[dp].state == 2; }      // (torn off in a crash)
 	CharacterBody3D *make_occupant(int p_side, int p_pick);
 	bool window_out[2] = { false, false };
 	bool dr_riding = false;
@@ -231,6 +258,7 @@ public:
 	void hit(const Vector3 &p_dv);
 	void repair();
 	Dictionary get_damage() const;
+	Dictionary get_parts() const;   // name -> 0 on, 1 loose, 2 off
 	bool is_damaged() const { return !dents.empty() || health < 0.999f; }
 	// speed m/s, km/h, revs, gear, side and forward g, each wheel's load / slip / on the ground, metres driven, hardest knock (g)
 	Dictionary get_state() const;

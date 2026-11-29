@@ -18,7 +18,6 @@
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/class_db_singleton.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
-#include <godot_cpp/classes/shader.hpp>
 #include <godot_cpp/classes/shader_material.hpp>
 #include <godot_cpp/classes/mesh_instance3d.hpp>
 #include <godot_cpp/classes/camera3d.hpp>
@@ -56,8 +55,10 @@ bool CityCar::enter(CityPlayer *p_pl) {
 	if (Node *tc = p_pl->get_trav_car()) {      // the new character: his own body plays it (TravCar)
 		if (!has_meta("car_marks")) return false;
 		String how;
-		if (has_meta("parked_take")) how = locked && !window_out[0] ? "break+hotwire" : "hotwire";      // (a parked car: no key)
-		else if (locked && !window_out[0]) how = "break";
+		// (a door torn off in a crash, city_car_parts.cpp: nothing to break, the car is open on that side)
+		const bool open_l = window_out[0] || door_gone(0), open_r = window_out[1] || door_gone(1);
+		if (has_meta("parked_take")) how = locked && !open_l ? "break+hotwire" : "hotwire";      // (a parked car: no key)
+		else if (locked && !open_l) how = "break";
 		// the nearer front door (29 Nov, Yasin's list: "no way to get in on the passenger side"): on the car's right half he
 		// gets in by the passenger's door and shuffles across to the wheel (TravCar "shuffle")
 		int side = 0;
@@ -67,8 +68,8 @@ bool CityCar::enter(CityPlayer *p_pl) {
 			if ((double)l.x < -0.25 * (double)mk.get("half_w", 0.9)) side = 1;
 		}
 		if (side == 1) {
-			if (has_meta("parked_take")) how = locked && !window_out[1] ? "break+hotwire" : "hotwire";
-			else how = locked && !window_out[1] ? "break" : "";
+			if (has_meta("parked_take")) how = locked && !open_r ? "break+hotwire" : "hotwire";
+			else how = locked && !open_r ? "break" : "";
 			how += "+shuffle";
 		}
 		if (!(bool)tc->call("enter", this, side, how)) return false;
@@ -249,25 +250,19 @@ void CityCar::break_window(int p_side) {
 	if (p_side < 0 || p_side > 1 || window_out[p_side]) return;
 	window_out[p_side] = true;
 	locked = false;
-	// the glass goes: drawn as a hole with a jagged fringe of shards (the door's own material onto the paint shader's
-	// GLASS_OUT variant, made once from its code; the window's box from the marks: glass_l / glass_r), and its sound (the
-	// crash sounds' own glass)
-	if (p_side < 2 && door_vis[p_side] && mat_door[p_side].is_valid() && has_meta("car_marks")) {
-		const Dictionary g = Dictionary(get_meta("car_marks")).get(p_side == 0 ? "glass_l" : "glass_r", Dictionary());
-		const Ref<Shader> base = mat_door[p_side]->get_shader();
-		if (g.has("lo") && base.is_valid()) {
-			static Ref<Shader> *out_sh = new Ref<Shader>();      // (never destroyed: see city_car.cpp's marks cache)
-			if (out_sh->is_null()) {
-				String code = base->get_code();
-				const int nl = code.find("\n");
-				code = nl >= 0 ? code.substr(0, nl + 1) + String("#define GLASS_OUT\n") + code.substr(nl + 1) : String("#define GLASS_OUT\n") + code;
-				out_sh->instantiate();
-				(*out_sh)->set_code(code);
+	// the glass goes: the door's own pane (its glass surface, car_glass.gdshader) is drawn broken: a hole with a jagged
+	// fringe of shards (glass_gone; the pane's box from its mesh), and its sound (the crash sounds' own glass)
+	if (door_vis[p_side] && mat_glass[1 + p_side].is_valid()) {
+		const Ref<Mesh> dm = door_vis[p_side]->get_mesh();
+		if (dm.is_valid() && dm->get_surface_count() == 2) {
+			const PackedVector3Array vs = Array(dm->surface_get_arrays(1))[Mesh::ARRAY_VERTEX];
+			if (vs.size() > 0) {
+				Vector3 lo = vs[0], hi = vs[0];
+				for (int k = 1; k < vs.size(); k++) { lo = lo.min(vs[k]); hi = hi.max(vs[k]); }
+				mat_glass[1 + p_side]->set_shader_parameter("glass_lo", lo);
+				mat_glass[1 + p_side]->set_shader_parameter("glass_hi", hi);
+				mat_glass[1 + p_side]->set_shader_parameter("glass_gone", 1.0f);
 			}
-			const Array lo = g["lo"], hi = g["hi"];
-			mat_door[p_side]->set_shader(*out_sh);
-			mat_door[p_side]->set_shader_parameter("glass_lo", Vector3((real_t)(double)lo[0], (real_t)(double)lo[1], (real_t)(double)lo[2]));
-			mat_door[p_side]->set_shader_parameter("glass_hi", Vector3((real_t)(double)hi[0], (real_t)(double)hi[1], (real_t)(double)hi[2]));
 		}
 	}
 	elsfx::play(this, "res://audio/sfx/car/glass_shatter_", -2.0f, 0.03f, Vector3(p_side == 0 ? 0.9f : -0.9f, 1.0f, 0.2f), 30.0f);

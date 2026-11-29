@@ -26,13 +26,22 @@ func _init() -> void:
 	arr[Mesh.ARRAY_VERTEX] = P; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_TANGENT] = T
 	arr[Mesh.ARRAY_TEX_UV] = U; arr[Mesh.ARRAY_TEX_UV2] = U2; arr[Mesh.ARRAY_INDEX] = I
 	var m := ArrayMesh.new()
-	if "--tangents" in a:
-		# (Godot's own MikkTSpace on Godot's UVs: what its normal mapping expects; for meshes made outside Godot)
-		var st := SurfaceTool.new()
-		st.create_from_arrays(arr)
-		st.generate_tangents()
-		arr = st.commit_to_arrays()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	# --glass_from=<k>: indices from k on are the windows: a second surface (CityCar draws it with car_glass.gdshader)
+	var gf := -1
+	for x in a:
+		if x.begins_with("--glass_from="): gf = int(x.substr(13))
+	var ranges := [[0, ni]] if gf <= 0 or gf >= ni else [[0, gf], [gf, ni]]
+	for rg in ranges:
+		var sa := arr.duplicate()
+		sa[Mesh.ARRAY_INDEX] = I.slice(rg[0], rg[1])
+		if "--tangents" in a:
+			# (Godot's own MikkTSpace on Godot's UVs: what its normal mapping expects; for meshes made outside Godot)
+			var st := SurfaceTool.new()
+			st.create_from_arrays(sa)
+			st.generate_tangents()
+			sa = st.commit_to_arrays()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sa)
+	if ranges.size() == 2: m.set_meta("glass_surface", 1)
 	var metas: Dictionary = j.get("metas", {})
 	for k in metas: m.set_meta(k, str_to_var(metas[k]))
 	for extra in a.slice(2):
@@ -52,6 +61,13 @@ func _init() -> void:
 			var h: Array = d["doors"][sd]["hinge"]
 			doors[sd] = {"hinge": Vector3(h[0], h[1], h[2]), "max_angle_deg": float(d["doors"][sd]["max_angle_deg"])}
 		m.set_meta("doors", doors)
+		if d.get("parts") != null and (d["parts"] as Dictionary).size() > 0:   # (28 Nov) the crash parts: pivot, axis, bounds
+			var parts := {}
+			for nm in d["parts"]:
+				var q: Dictionary = d["parts"][nm]
+				var pv: Array = q["pivot"]; var ax: Array = q["axis"]; var lo: Array = q["lo"]; var hi: Array = q["hi"]
+				parts[nm] = {"pivot": Vector3(pv[0], pv[1], pv[2]), "axis": Vector3(ax[0], ax[1], ax[2]), "lo": Vector3(lo[0], lo[1], lo[2]), "hi": Vector3(hi[0], hi[1], hi[2])}
+			m.set_meta("parts", parts)
 		if d.get("cabin") != null:
 			var c: Dictionary = d["cabin"]
 			m.set_meta("cabin", {"lo": Vector3(c["lo"][0], c["lo"][1], c["lo"][2]), "hi": Vector3(c["hi"][0], c["hi"][1], c["hi"][2])})

@@ -69,6 +69,10 @@ for o in list(bpy.data.objects):          # flatten the hierarchy into world tra
         o.matrix_world = mw
 for o in [o for o in bpy.data.objects if o.type != 'MESH']:
     bpy.data.objects.remove(o)
+# (29 Nov) every one of these files carries the artist's leftover default cube ("Cube", 2 m, at the car's middle, glTF's
+# default material): not part of the car, out of the bake
+for o in [o for o in bpy.data.objects if o.type == 'MESH' and re.fullmatch(r'Cube(\.\d+)?', o.name)]:
+    bpy.data.objects.remove(o)
 hi = [o for o in bpy.data.objects if o.type == 'MESH']
 for o in hi:
     if o.data.users > 1:
@@ -145,6 +149,12 @@ for h in hubs:
 for o in low:
     if o.get('kind') != 'wheel':
         o['kind'] = kind_of(o.name)
+# (28 Nov) the parts that come off in a crash, by their source object (with their inner shells): 1 bonnet, 2 boot lid,
+# 3 front bumper, 4 rear bumper; 0 the rest. They stay in the body (traffic draws one mesh) and are also dumped alone
+DMG = [(1, 'hood', re.compile(r'hood', re.I)), (2, 'trunk', re.compile(r'trunk', re.I)),
+       (3, 'bump_f', re.compile(r'bumper_?front', re.I)), (4, 'bump_r', re.compile(r'bumper_?rear', re.I))]
+for o in low:
+    o['dmg'] = next((k for k, _, rx in DMG if rx.search(o.name)), 0) if o.get('kind') != 'wheel' else 0
 
 
 def join(obs, name):
@@ -156,6 +166,10 @@ def join(obs, name):
 
 
 # texel weights go on the faces before the parts are joined (a face attribute survives the join)
+for o in low:
+    o.data.attributes.new('dmg', 'INT', 'FACE')
+    for d in o.data.attributes['dmg'].data:
+        d.value = int(o.get('dmg', 0))
 for o in low:
     o.data.attributes.new('texel', 'FLOAT', 'FACE')
     w = TEXEL.get(o['kind'], 1.0)
@@ -388,7 +402,17 @@ bake('EMIT', 'color', S(4, 8))
 emission_mode(None)
 bake('ROUGHNESS', 'rough', S(4, 8))
 bake('NORMAL', 'normal', S(4, 8))
+# (28 Nov) the windows let the sky in: hidden for the AO bake (opaque glass had shut the cabin into a black box: AO ~0)
+# (the game mesh itself, glass and all, shadowed the cabin too: neither it nor the high model's glass casts for this bake)
+_gl = [o for o in hi if GLASS_OBJ.search(o.name)] + [bake_lo]
+def _rays(o, on):
+    for a in ('visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_shadow', 'visible_volume_scatter'):
+        setattr(o, a, on)
+for o in _gl:
+    _rays(o, False)
 bake('AO', 'ao', S(32, 96))
+for o in _gl:
+    _rays(o, True)
 emission_mode(lambda m, b: (b.inputs['Metallic'].links[0].from_socket if b.inputs['Metallic'].links else None, b.inputs['Metallic'].default_value))
 bake('EMIT', 'metal', S(4, 8))
 glass_mats = set()
@@ -456,6 +480,21 @@ for o in lows:
     o.data.set_sharp_from_angle(angle=math.radians(40))
 info = {'id': ID, 'source': os.path.basename(SRC), 'wheels': [], 'tris': {}}
 info['tris']['body'] = dump(body, ID + '_body')
+# the crash parts alone, in the body's frame (cut_doors.py lifts them out of the CityCar body and hangs them on pivots)
+info['parts'] = []
+for k, nm, _ in DMG:
+    me = body.data.copy()
+    bm = bmesh.new(); bm.from_mesh(me)
+    lay = bm.faces.layers.int.get('dmg')
+    keep = [f for f in bm.faces if lay is not None and f[lay] == k]
+    if len(keep) < 4:
+        bm.free(); bpy.data.meshes.remove(me); continue
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[lay] != k], context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(me); bm.free()
+    po = bpy.data.objects.new(nm, me); bpy.context.scene.collection.objects.link(po)
+    info['tris']['part_' + nm] = dump(po, '%s_part_%s' % (ID, nm))
+    info['parts'].append(nm)
 for i, o in enumerate(wheel_objs):
     c = sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
     lo_w, hi_w = bounds([o])

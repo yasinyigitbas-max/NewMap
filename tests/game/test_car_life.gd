@@ -348,10 +348,12 @@ func _run() -> void:
 			ok(int(pc.call(&"get_windows_broken")) == 1, "9 the driver's window broke")
 			var holed := 0
 			for dmi: MeshInstance3D in pc.find_children("*", "MeshInstance3D", false, false):
-				var sm := dmi.material_override as ShaderMaterial
-				if sm and sm.shader and sm.shader.code.contains("#define GLASS_OUT") and (sm.get_shader_parameter(&"glass_hi") as Vector3).y > (sm.get_shader_parameter(&"glass_lo") as Vector3).y:
+				if dmi.mesh == null or dmi.mesh.get_surface_count() != 2:
+					continue
+				var sm := dmi.get_surface_override_material(1) as ShaderMaterial
+				if sm and sm.get_shader_parameter(&"glass_gone") != null and float(sm.get_shader_parameter(&"glass_gone")) > 0.5 and (sm.get_shader_parameter(&"glass_hi") as Vector3).y > (sm.get_shader_parameter(&"glass_lo") as Vector3).y:
 					holed += 1
-			ok(holed == 1, "9 it is drawn broken: one door's material on the GLASS_OUT shader, its window box set (%d)" % holed)
+			ok(holed == 1, "9 it is drawn broken: one door's pane (its glass surface) set gone, its box set (%d)" % holed)
 			if shots:
 				await window_picture(pc)
 		end_flow()
