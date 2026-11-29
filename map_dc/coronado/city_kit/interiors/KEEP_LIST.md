@@ -74,6 +74,8 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
    (n_hs_b2_amber), 29 Nov, drafts.
    Then Iffy Lube (m_gr_ad5ne quick_lube, with its two bays), Motel 5½ (m_gr_ad3se, the motel's office) and Grate
    Clips (n_apt_b1_bw), 29 Nov, drafts.
+   Then Trader José's (n_cc_b6, the whole ground floor of the flats), Old Gravy (n_cc_b2_7th, the department store's
+   ground floor) and Planet Fitless (n_un_se, the campus Rec Center: the Iron Tide Gym lost its room on 22 Nov), 29 Nov, drafts.
 3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
 

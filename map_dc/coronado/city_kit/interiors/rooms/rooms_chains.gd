@@ -37,6 +37,9 @@ func _run() -> void:
 	if only.is_empty() or only.has("il_ad5ne"): await _iffy_lube()
 	if only.is_empty() or only.has("m5_ad3se"): await _motel5()
 	if only.is_empty() or only.has("gc_apt_b1"): await _grate_clips()
+	if only.is_empty() or only.has("tj_cc_b6"): await _trader_joses()
+	if only.is_empty() or only.has("og_cc_b2"): await _old_gravy()
+	if only.is_empty() or only.has("pf_un_se"): await _planet_fitless()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -1476,4 +1479,262 @@ func _grate_clips() -> void:
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "barber", "name": "Grate Clips", "chain": "grateclips"})
 	r.save("gc_apt_b1")
+	root.free()
+
+## ===================================================================================================== TRADER JOSE'S
+## City centre, n_cc_b6: apartments/apt_stucco3_peach (the old Eighth St Grocer), the whole ground floor under the flats:
+## inside 18.4 x 11.25 m, 2.9 m high (the floor 0.3 up). Front: the door in the middle, two sliders each side (the
+## flats' painted windows outside: the room's pictures on them); back: the crew door and four windows; a window each side.
+## From the door: the carts and baskets, flowers on the left, the fruit and veg island with its prices, the wine barrels;
+## the two checkouts on the right (PAPER OR PLASTIC?); three aisles ahead (pantry, snacks, the bread racks); the dairy
+## fridges along the back right, the frozen chests along the back left; the sample table and SHOPPING WORDS on the left.
+func _trader_joses() -> void:
+	var s := _start("tj_cc_b6", 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["apartments/apt_stucco3_peach"]
+	var X0 := -9.2; var X1 := 9.2; var ZB := -5.7; var ZF := 5.55; var F := 0.32; var H := 3.2
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "WoodFloor034", "WoodFloor034", Color(0.96, 0.93, 0.86))
+	r.mat("floor", "WoodFloor034", 2.0, Color(0.85, 0.75, 0.62))
+	r.mat("wains", "Wood058", 1.0, Color(0.62, 0.45, 0.28))
+	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.75, 0.12, 0.16))
+	r.plain("pendant_shade", Color(0.62, 0.45, 0.28), 0.5); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.9, 0.7), 0.3, 6.0)
+	# a planked dado round the shop, red over the fridges
+	for wz: Array in [[X0, 1.0], [X1, -1.0]]:
+		r.box("wains", Vector3(float(wz[0]) + float(wz[1]) * 0.015, F + 0.5, (ZB + ZF) * 0.5), Vector3(0.03, 1.0, ZF - ZB))
+	r.box("wall_red", Vector3(4.6, F + 2.55, ZB + 0.012), Vector3(9.2, 0.6, 0.02))
+	# ---- by the door: carts, baskets, flowers
+	r.prop("shopping_cart", -1.55, 4.95, 0.0); r.prop("shopping_cart", 8.3, 2.2, 90.0)      # (one by the door, one left by the checkouts)
+	r.prop("shopping_basket_stack", -2.6, ZF - 0.3)
+	r.prop("flower_bucket_stand", -4.2, ZF - 0.4, 180.0); r.prop("flower_bucket_stand", -5.4, ZF - 0.4, 180.0)
+	_hang(r, BR + "traderjoses/aisle_flowers.png", -4.8, 4.2, 2.55, 1.0, 0.25, H)
+	# ---- fruit and veg: an island of stands back to back, the prices on the left wall, wine barrels in the corner
+	for px: float in [-6.8, -5.4, -4.0]:
+		r.prop("produce_stand", px, 2.76, 0.0); r.prop("produce_stand", px, 1.94, 180.0)
+	_hang(r, BR + "traderjoses/aisle_fruit.png", -5.4, 2.35, 2.6, 1.2, 0.3, H)
+	r.plate(BR + "traderjoses/prices.png", Vector3(X0 + 0.02, F + 1.85, 0.6), Vector3(1, 0, 0), 1.2, 0.8)
+	r.prop("wine_barrel_display", -8.45, 4.75); r.prop("wine_barrel_display", -7.35, 4.95)
+	r.plate(BR + "traderjoses/aisle_wine.png", Vector3(X0 + 0.02, F + 2.2, 4.6), Vector3(1, 0, 0), 1.0, 0.25)
+	# ---- the checkouts (the cashier's side to the front wall), PAPER OR PLASTIC?
+	for cx: float in [2.6, 5.4]:
+		r.prop("checkout_counter", cx, 3.9, 0.0)
+		r.prop("cash_register", cx + 0.35, 3.95, 0.0, 0.95)
+	_hang(r, BR + "traderjoses/checkout.png", 4.0, 3.0, 2.55, 1.2, 0.3, H)
+	r.plate(BR + "traderjoses/notice_bags.png", Vector3(X1 - 0.02, F + 1.8, 4.6), Vector3(-1, 0, 0), 0.6, 0.3)
+	# ---- three aisles: pantry, snacks (gondolas back to back), the bread racks
+	for ar: Array in [[-1.0, "gondola_aisle", "aisle_pantry"], [2.2, "gondola_aisle", "aisle_snacks"], [5.4, "bread_basket_rack", "aisle_bakery"]]:
+		var ax := float(ar[0]); var dp := 0.27 if String(ar[1]) == "gondola_aisle" else 0.25
+		for az: float in [-2.8, -1.58, -0.36]:
+			r.prop(String(ar[1]), ax - dp, az, -90.0); r.prop(String(ar[1]), ax + dp, az, 90.0)
+		_hang(r, BR + "traderjoses/%s.png" % ar[2], ax, -1.58, 2.6, 1.0, 0.25, H, false)
+	# ---- the back wall: dairy fridges between the windows (right), frozen chests under them (left), the crew door
+	for fx: float in [1.2, 2.0, 4.4, 5.2, 6.0, 8.6]: r.prop("drinks_fridge", fx, ZB + 0.4, 0.0)
+	r.plate(BR + "traderjoses/aisle_dairy.png", Vector3(5.2, F + 2.55, ZB + 0.03), Vector3(0, 0, 1), 1.4, 0.35)
+	for zx: float in [-1.6, -3.3, -5.0, -6.7, -8.35]: r.prop("chest_freezer", zx, ZB + 0.4, 0.0)
+	_hang(r, BR + "traderjoses/aisle_frozen.png", -5.0, -4.4, 2.6, 1.0, 0.25, H)
+	r.plate(BR + "traderjoses/notice_staff.png", Vector3(0.0, F + 2.45, ZB + 0.02), Vector3(0, 0, 1), 0.5, 0.25)
+	# ---- the sample table, SHOPPING WORDS, a bin
+	r.prop("display_table", -5.4, -1.4, 0.0)
+	r.plate(BR + "traderjoses/notice_sample.png", Vector3(-5.4, F + 1.25, -1.0), Vector3(0, 0, 1), 0.6, 0.3)
+	r.plate(BR + "traderjoses/words.png", Vector3(X0 + 0.02, F + 1.75, -2.0), Vector3(1, 0, 0), 1.6, 0.8)
+	r.prop("indoor_bin", 7.6, 4.9)
+	r.prop("potted_plant", X1 - 0.3, -0.6)
+	# ---- light: warm pendants over the fruit and the checkouts, panels over the aisles
+	r.pendant(-5.4, 2.35, H, 0.5, Color(1.0, 0.85, 0.62), 1.0, 5.0)
+	r.pendant(4.0, 3.2, H, 0.5, Color(1.0, 0.85, 0.62), 0.9, 5.0)
+	for lp: Vector2 in [Vector2(0.6, -1.6), Vector2(3.8, -1.6), Vector2(-5.4, -3.2), Vector2(5.2, -4.4)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.94), 0.8, 5.5, true)
+	_daylight(r, 0.0, F + 1.7, ZF - 0.8, 0.5, 5.0)
+	_wear(r, F, [[0.0, 3.5, 1.4, 4.0], [0.6, -1.5, 1.6, 4.0], [3.8, -1.5, 1.6, 4.0], [-2.5, 0.8, 4.0, 1.2], [4.0, 3.2, 4.0, 0.8]])
+	# ---- outside: a long sign each side of the door under the balconies; the room's pictures on the four sliders
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.55, 0.08, 0.1))
+	for sx: float in [-5.1, 5.1]:
+		r.box("sign_box", Vector3(sx, 2.79, 6.06), Vector3(8.0, 0.5, 0.12))
+		r.plate(BR + "traderjoses/band_front.png", Vector3(sx, 2.79, 6.125), Vector3(0, 0, 1), 7.9, 0.47, true)
+	var fronts := [["s1", "z", 5.9, ZF, -4.25, -2.45, 1.15, 2.45, 1], ["s2", "z", 5.9, ZF, 2.45, 4.25, 1.15, 2.45, 1],
+		["s3", "z", 5.9, ZF, -8.35, -6.55, 1.15, 2.45, 1], ["s4", "z", 5.9, ZF, 6.55, 8.35, 1.15, 2.45, 1]]
+	_storefronts(r, "tj_cc_b6", fronts, BR + "traderjoses/window.png", 1.0, 0.59, 1.8)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "grocery", "name": "Trader José's", "chain": "traderjoses"})
+	r.save("tj_cc_b6")
+	root.free()
+
+## ========================================================================================================= OLD GRAVY
+## City centre, n_cc_b2_7th: urban/urb_dept_store (the old Harbor & Main), the ground floor: 35.4 x 23.25 m, 3 m high.
+## Front: four storefronts and the door at the right end (x 15.4); right: a long storefront; ribbon windows down both
+## sides; back: a roll-up and a door. The sales floor is the front 16.5 m, the stock room behind a partition.
+## From the door: SALE bins straight ahead, the tills on your left (CHECKOUT); KIDS beyond them, MEN in the middle,
+## WOMEN on the left, mannequins in every window looking out; the shoe wall and benches at the back right, T-shirt walls
+## along the back, the fitting rooms at the back left with the clothes words, the shop phrases and the sizes.
+func _old_gravy() -> void:
+	var s := _start("og_cc_b2", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["urban/urb_dept_store"]
+	var X0 := -17.7; var X1 := 17.7; var ZB := -11.7; var ZF := 11.55; var F := 0.02; var H := 3.0; var PZ := -5.0
+	_shell(r, c, X0, X1, ZB, ZF, F, H, PZ, "WoodFloor034", "Concrete034", Color(0.97, 0.97, 0.96))
+	r.mat("floor", "WoodFloor034", 2.0, Color(0.92, 0.86, 0.78))
+	r.mat("bfloor", "Concrete034", 3.0, Color(0.75, 0.75, 0.73))
+	r.mat("wall_navy", "PaintedPlaster017", 2.0, Color(0.05, 0.17, 0.36))
+	# the stock room's partition (navy), the staff doorway at x 3.0 .. 3.9
+	_wall_z(r, "wall_navy", PZ, [[X0, 3.0, F, H], [3.9, X1, F, H], [3.0, 3.9, 2.2, H]])
+	r.plate(BR + "oldgravy/notice_staff.png", Vector3(3.45, F + 2.45, PZ + 0.07), Vector3(0, 0, 1), 0.5, 0.25)
+	# ---- the windows: mannequins looking out (their backs to the shop), plinths between
+	for mx: float in [-15.5, -13.3, -11.2, -6.5, -4.5, -2.5, 2.5, 4.5, 6.5, 10.3, 12.1]:
+		r.prop("mannequin", mx, ZF - 0.55, 0.0)
+	for px: float in [-14.4, -5.5, 5.5, 11.2]: r.prop("display_plinth", px, ZF - 0.5)
+	for mz: float in [5.0, 7.0, 9.0]: r.prop("mannequin", X1 - 0.55, mz, 90.0)
+	# ---- the tills: three counters facing the shop, the clerks between them and the SALE bins
+	for tx: float in [9.5, 11.32, 13.14]:
+		r.prop("shop_counter", tx, 4.0, 180.0)
+		r.plate(BR + "oldgravy/counter_front.png", Vector3(tx, F + 0.5, 3.655), Vector3(0, 0, -1), 1.82, 0.95)
+	r.prop("cash_register", 9.75, 4.04, 0.0, 0.964); r.prop("cash_register", 12.89, 4.04, 0.0, 0.964)
+	_hang(r, BR + "oldgravy/checkout.png", 11.32, 3.2, 2.45, 1.4, 0.35, H)
+	for bx: Vector2 in [Vector2(10.5, 8.2), Vector2(12.5, 8.2), Vector2(10.5, 6.6), Vector2(12.5, 6.6)]: r.prop("bargain_bin", bx.x, bx.y)
+	_hang(r, BR + "oldgravy/dept_sale.png", 11.5, 7.4, 2.45, 1.2, 0.3, H)
+	# ---- WOMEN (left): rails in rows, folded tables; the fitting rooms against the partition
+	for wx: float in [-15.0, -11.5, -8.5]:
+		for wz: float in [7.5, 4.5, 1.5]: r.prop("clothes_rack", wx, wz, 0.0)
+	r.prop("folded_stack_table", -13.3, -1.6); r.prop("folded_stack_table", -9.8, -1.6)
+	r.prop("clothes_rack", -11.5, -3.2, 0.0); r.prop("clothes_rack", -8.5, -3.2, 0.0)
+	_hang(r, BR + "oldgravy/dept_women.png", -11.5, 3.0, 2.45, 1.2, 0.3, H)
+	for fx: float in [-15.8, -14.66, -13.52]: r.prop("fitting_room", fx, PZ + 0.74, 0.0)
+	_hang(r, BR + "oldgravy/fitting.png", -14.66, -3.2, 2.45, 1.4, 0.35, H)
+	r.plate(BR + "oldgravy/notice_fitting.png", Vector3(-12.6, F + 1.6, PZ + 0.07), Vector3(0, 0, 1), 0.6, 0.3)
+	r.prop("mirror_rect", X0 + 0.04, 5.25, 90.0, 0.7)
+	r.plate(BR + "oldgravy/words.png", Vector3(-10.6, F + 1.6, PZ + 0.07), Vector3(0, 0, 1), 1.6, 0.8)
+	r.plate(BR + "oldgravy/phrases.png", Vector3(-8.4, F + 1.6, PZ + 0.07), Vector3(0, 0, 1), 1.2, 0.8)
+	r.plate(BR + "oldgravy/sizes.png", Vector3(-6.6, F + 1.6, PZ + 0.07), Vector3(0, 0, 1), 1.2, 0.8)
+	# ---- MEN (middle): rails, the T-shirt walls along the partition, a folded table
+	for mx2: float in [-4.2, -0.8, 2.5]:
+		for mz2: float in [7.5, 4.5, 1.5]: r.prop("clothes_rack", mx2, mz2, 0.0)
+	for tw: float in [-4.6, -3.0, -1.4, 0.2, 1.8]: r.prop("tshirt_wall", tw, PZ + 0.24, 0.0)
+	r.prop("folded_stack_table", -2.5, -1.8)
+	_hang(r, BR + "oldgravy/dept_men.png", -2.5, 3.0, 2.45, 1.2, 0.3, H)
+	r.plate(BR + "oldgravy/poster_jeans.png", Vector3(X0 + 0.02, F + 1.6, 0.0), Vector3(1, 0, 0), 0.6, 0.84)
+	# ---- KIDS (right of middle): rails, a folded table
+	for kz: float in [1.5, -1.5]: r.prop("clothes_rack", 6.6, kz, 0.0)
+	r.prop("folded_stack_table", 6.6, 7.0)
+	r.prop("display_table", 6.6, 4.5); r.prop("clothes_rack", 6.6, -3.2, 0.0)
+	_hang(r, BR + "oldgravy/dept_kids.png", 6.6, 0.0, 2.45, 1.2, 0.3, H)
+	# ---- SHOES (back right): the shoe wall on the partition, benches, boots on the right wall
+	for sw: float in [10.0, 11.3, 12.6, 13.9, 15.2]: r.prop("shoe_wall", sw, PZ + 0.24, 0.0)
+	r.prop("shoe_bench", 11.5, -2.8, 0.0); r.prop("shoe_bench", 14.0, -2.8, 0.0)
+	r.prop("foot_measure_stool", 12.7, -2.0); r.prop("foot_measure_stool", 15.2, -2.0)
+	r.prop("boot_display_wall", X1 - 0.17, 1.0, -90.0); r.prop("boot_display_wall", X1 - 0.17, 2.5, -90.0)
+	_hang(r, BR + "oldgravy/dept_shoes.png", 12.6, -1.6, 2.45, 1.2, 0.3, H)
+	r.plate(BR + "oldgravy/poster_sale.png", Vector3(8.2, F + 1.5, PZ + 0.07), Vector3(0, 0, 1), 0.6, 0.84)
+	r.prop("potted_plant", 14.0, ZF - 0.4); r.prop("indoor_bin", 16.9, 4.4)
+	r.prop("potted_plant", X0 + 0.35, -4.5); r.prop("potted_plant", -7.4, ZF - 0.4); r.prop("potted_plant", 8.3, ZF - 0.4)
+	r.prop("shopping_basket_stack", 17.2, 10.9); r.prop("indoor_bin", -6.3, -4.6)
+	# ---- the stock room: rails of new stock, cabinets, the manager's desk by the back door
+	for gx: float in [-14.0, -11.0, -8.0, -2.0, 0.0, 3.0, 6.0]:
+		r.prop("garment_rail", gx, -8.0, 0.0); r.prop("garment_rail", gx, -9.6, 0.0)
+	for cx2: float in [-16.0, 9.0, 10.0, 11.0]: r.prop("storage_cabinet", cx2, ZB + 0.26, 0.0)
+	r.prop("office_desk", 9.0, -7.0, 180.0); r.prop("office_chair", 9.0, -7.75, 0.0)
+	# ---- light
+	for lp: Vector2 in [Vector2(-13.0, 6.0), Vector2(-13.0, 0.0), Vector2(-4.5, 6.0), Vector2(-4.5, 0.0), Vector2(4.5, 3.0), Vector2(11.5, 6.0), Vector2(12.5, -2.0)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.95), 1.0, 7.0, true)
+	r.pendant(-6.0, -8.5, H, 0.0, Color(1.0, 0.98, 0.95), 0.8, 7.0, true)
+	r.pendant(6.0, -8.5, H, 0.0, Color(1.0, 0.98, 0.95), 0.8, 7.0, true)
+	_daylight(r, -4.5, F + 1.7, ZF - 1.0, 0.5, 6.0)
+	_daylight(r, 13.0, F + 1.7, ZF - 1.0, 0.5, 6.0)
+	_wear(r, F, [[15.4, 8.5, 1.6, 6.0], [11.0, 5.0, 6.0, 1.2], [3.0, 3.0, 2.0, 12.0], [-10.0, 3.0, 2.0, 12.0], [-6.0, -3.5, 22.0, 1.2]])
+	# ---- outside: a sign over each run of windows above the awning
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.0, 0.14, 0.32))
+	for sb: Vector2 in [Vector2(-13.35, 7.3), Vector2(-4.5, 7.3), Vector2(4.5, 7.3), Vector2(12.95, 7.3)]:
+		r.box("sign_box", Vector3(sb.x, 3.66, 12.06), Vector3(sb.y, 0.5, 0.12))
+		r.plate(BR + "oldgravy/band_front.png", Vector3(sb.x, 3.66, 12.125), Vector3(0, 0, 1), sb.y - 0.1, 0.46, true)
+	var fronts := [["f1", "z", 11.88, ZF, -17.1, -9.6, 0.55, 2.75, 4], ["f2", "z", 11.88, ZF, -8.4, -0.6, 0.55, 2.75, 4],
+		["f3", "z", 11.88, ZF, 0.6, 8.4, 0.55, 2.75, 4], ["f4", "z", 11.88, ZF, 9.6, 12.8, 0.55, 2.75, 2], ["side", "x", 17.88, X1, 3.5, 10.5, 0.55, 2.75, 4]]
+	_storefronts(r, "og_cc_b2", fronts, BR + "oldgravy/window.png", 1.7, 1.0, 1.75)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "clothes", "name": "Old Gravy", "chain": "oldgravy"})
+	r.save("og_cc_b2")
+	root.free()
+
+## ===================================================================================================== PLANET FITLESS
+## University, n_un_se: civic/civ_rec_center (the campus Rec Center), the ground floor: 23.4 x 13.25 m, 3.4 m high (the
+## floor 0.3 up). Front: the civic door in the middle, two windows each side; windows down both sides and on the back;
+## the back door into the locker room.
+## From the door: the front desk on the right (MEMBERSHIP, free pizza on Mondays); CARDIO on the left - a row of
+## treadmills facing the front windows, rowers behind them; WEIGHTS on the right - dumbbells under the side windows,
+## benches; STRETCH at the back on mats under GYM WORDS (lift! push! pull! ...); the locker rooms behind the back left
+## partition; the drinks machine and water at the back.
+func _planet_fitless() -> void:
+	var s := _start("pf_un_se", 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["civic/civ_rec_center"]
+	var X0 := -11.7; var X1 := 11.7; var ZB := -6.7; var ZF := 6.55; var F := 0.32; var H := 3.7; var LX := -7.0; var LZ := -2.0
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "Carpet012", "Tiles143", Color(0.96, 0.95, 0.97))
+	r.mat("floor", "Carpet012", 1.5, Color(0.3, 0.3, 0.34))
+	r.mat("lfloor", "Tiles143", 1.0, Color(0.85, 0.85, 0.88))
+	r.mat("wall_purple", "PaintedPlaster017", 2.0, Color(0.36, 0.18, 0.57))
+	r.plain("stripe", Color(1.0, 0.82, 0.0), 0.6)
+	r.plain("mat_rubber", Color(0.25, 0.12, 0.4), 0.9)
+	r.plain("mirror", Color(0.75, 0.8, 0.85), 0.05)
+	# the back wall purple, a yellow stripe round the gym
+	r.box("wall_purple", Vector3((LX + X1) * 0.5, (F + H) * 0.5, ZB + 0.012), Vector3(X1 - LX, H - F, 0.02))
+	for sw: Array in [["z", ZF - 0.012, X0, -0.95], ["z", ZF - 0.012, 0.95, X1], ["x", X1 - 0.012, ZB, ZF], ["x", X0 + 0.012, LZ, ZF]]:      # (clear of the door)
+		if sw[0] == "z": r.box("stripe", Vector3((float(sw[2]) + float(sw[3])) * 0.5, F + 0.95, float(sw[1])), Vector3(float(sw[3]) - float(sw[2]), 0.12, 0.02))
+		else: r.box("stripe", Vector3(float(sw[1]), F + 0.95, (float(sw[2]) + float(sw[3])) * 0.5), Vector3(0.02, 0.12, float(sw[3]) - float(sw[2])))
+	# ---- the locker rooms (back left): purple partitions, the doorway, benches, lockers, a mirror
+	r.flat("lfloor", X0, ZB, LX, LZ, F + 0.002)
+	_wall_z(r, "wall_purple", LZ, [[X0, LX, F, H]])
+	_wall_x(r, "wall_purple", LX, [[ZB, -3.3, F, H], [-2.4, LZ, F, H], [-3.3, -2.4, 2.2, H]])
+	_hang(r, BR + "planetfitless/lockers.png", LX + 0.75, -2.85, 2.6, 1.2, 0.3, H, false)
+	r.prop("storage_cabinet", X0 + 0.26, -6.2, 90.0); r.prop("storage_cabinet", -10.6, ZB + 0.26, 0.0); r.prop("storage_cabinet", -7.75, ZB + 0.26, 0.0)      # (clear of the window and the back door)
+	r.prop("storage_cabinet", -10.0, LZ - 0.32, 180.0); r.prop("storage_cabinet", -9.1, LZ - 0.32, 180.0); r.prop("storage_cabinet", -8.2, LZ - 0.32, 180.0)
+	r.prop("indoor_bin", -11.35, -2.4)
+	r.prop("waiting_bench", -9.3, -4.2, 0.0)
+	r.prop("mirror_rect", LX - 0.1, -5.6, -90.0, 0.8)
+	# ---- the front desk (right of the door): the counter faces the door path, the clerk behind it
+	r.prop("shop_counter", 3.0, 3.7, -90.0); r.prop("shop_counter", 3.0, 5.52, -90.0)
+	r.plate(BR + "planetfitless/counter_front.png", Vector3(2.655, F + 0.5, 3.7), Vector3(-1, 0, 0), 1.82, 0.95)
+	r.plate(BR + "planetfitless/counter_front.png", Vector3(2.655, F + 0.5, 5.52), Vector3(-1, 0, 0), 1.82, 0.95)
+	r.prop("cash_register", 3.05, 4.2, 90.0, 0.964)
+	r.prop("office_chair", 3.9, 4.4, -90.0)
+	_hang(r, BR + "planetfitless/front_desk.png", 2.6, 4.6, 2.7, 1.2, 0.3, H, false)
+	r.plate(BR + "planetfitless/prices.png", Vector3(6.2, F + 2.0, ZF - 0.02), Vector3(0, 0, -1), 1.2, 0.8)
+	r.plate(BR + "planetfitless/notice_pizza.png", Vector3(2.6, F + 2.0, 2.73), Vector3(0, 0, -1), 0.6, 0.3)
+	r.plate(BR + "planetfitless/logo.png", Vector3(X1 - 0.02, F + 2.4, 5.6), Vector3(-1, 0, 0), 0.8, 0.8)
+	r.prop("potted_plant", -1.5, ZF - 0.3); r.prop("potted_plant", 1.5, ZF - 0.3); r.prop("potted_plant", X1 - 0.3, ZF - 0.3)
+	# ---- CARDIO: treadmills facing the front windows, rowers behind them
+	for tx: float in [-10.6, -9.4, -8.2, -7.0, -5.8, -4.6, -3.4]: r.prop("treadmill", tx, 4.8, 90.0)
+	for rx: float in [-10.4, -9.4, -8.4, -7.4, -6.4, -5.4, -4.4]: r.prop("rowing_machine", rx, 1.4, -90.0)
+	_hang(r, BR + "planetfitless/zone_cardio.png", -7.6, 3.1, 2.7, 1.2, 0.3, H)
+	r.plate(BR + "planetfitless/notice_wipe.png", Vector3(X0 + 0.02, F + 1.9, 2.2), Vector3(1, 0, 0), 0.6, 0.3)
+	# ---- WEIGHTS: dumbbells under the right windows, benches, mirrors on the back wall, the rules
+	r.prop("dumbbell_rack", X1 - 0.33, 2.2, -90.0); r.prop("dumbbell_rack", X1 - 0.33, -2.2, -90.0)
+	for bz: float in [-2.4, 0.0, 2.4]: r.prop("weight_bench", 8.6, bz, 90.0)
+	r.prop("weight_bench", 6.4, -1.2, 90.0); r.prop("weight_bench", 6.4, 1.2, 90.0)
+	r.prop("waiting_bench", X0 + 0.28, -1.0, 90.0)
+	_hang(r, BR + "planetfitless/zone_weights.png", 8.6, 0.0, 2.7, 1.2, 0.3, H, false)
+	r.plate(BR + "planetfitless/notice_rack.png", Vector3(X1 - 0.02, F + 1.9, 2.2), Vector3(-1, 0, 0), 0.6, 0.3)
+	r.plate(BR + "planetfitless/notice_grunt.png", Vector3(X1 - 0.02, F + 1.9, -2.2), Vector3(-1, 0, 0), 0.6, 0.3)
+	for mx: float in [5.8, 7.0]: r.box("mirror", Vector3(mx, F + 1.6, ZB + 0.03), Vector3(1.1, 2.0, 0.02))
+	# ---- STRETCH: mats on the floor at the back, GYM WORDS over them
+	for mtx: float in [-5.4, -3.9, -2.4, -0.9]: r.box("mat_rubber", Vector3(mtx, F + 0.006, -4.6), Vector3(0.65, 0.012, 1.8))
+	r.plate(BR + "planetfitless/words.png", Vector3(0.0, F + 1.9, ZB + 0.03), Vector3(0, 0, 1), 2.0, 1.0)
+	_hang(r, BR + "planetfitless/zone_stretch.png", -3.2, -3.2, 2.7, 1.2, 0.3, H)
+	# ---- drinks at the back right
+	r.prop("vending_soda", 5.0, ZB + 0.72, 0.0)
+	r.prop("water_cooler", 6.4, -2.6, 0.0)
+	r.prop("indoor_bin", 4.1, ZB + 0.25)
+	# ---- light: panels over each zone, one in the lockers
+	for lp: Vector2 in [Vector2(-7.6, 4.0), Vector2(-7.6, 0.8), Vector2(-2.0, 2.0), Vector2(-3.0, -4.0), Vector2(4.0, 4.0), Vector2(8.0, 0.0), Vector2(5.0, -4.0)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.96), 1.0, 6.5, true)
+	r.pendant(-9.3, -4.3, H, 0.0, Color(1.0, 0.98, 0.95), 0.7, 4.5, true)
+	_wear(r, F, [[0.0, 4.0, 1.4, 4.0], [-7.6, 4.8, 7.0, 2.0], [8.6, 0.0, 2.0, 6.0], [-3.2, -4.6, 5.0, 2.0]])
+	# ---- outside: the brand over the old board front and back, a long sign each side of the porch
+	r.board_art(c, "front", 0.0, BR + "planetfitless/band_front.png")
+	r.board_art(c, "back", 0.0, BR + "planetfitless/band_front.png")
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.3, 0.14, 0.48))
+	for sx: float in [-5.0, 5.0]:
+		r.box("sign_box", Vector3(sx, 4.27, 7.06), Vector3(5.4, 0.56, 0.12))
+		r.plate(BR + "planetfitless/band_side.png", Vector3(sx, 4.27, 7.125), Vector3(0, 0, 1), 5.3, 0.53, true)
+	var fronts := [["w1", "z", 6.9, ZF, -9.0, -7.6, 1.2, 3.2, 1], ["w2", "z", 6.9, ZF, -4.8, -3.4, 1.2, 3.2, 1],
+		["w3", "z", 6.9, ZF, 3.4, 4.8, 1.2, 3.2, 1], ["w4", "z", 6.9, ZF, 7.6, 9.0, 1.2, 3.2, 1]]
+	_storefronts(r, "pf_un_se", fronts, "", 0.0, 0.0)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "gym", "name": "Planet Fitless", "chain": "planetfitless"})
+	r.save("pf_un_se")
 	root.free()

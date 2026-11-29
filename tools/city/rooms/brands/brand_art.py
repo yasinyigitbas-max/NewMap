@@ -1424,9 +1424,221 @@ def grateclips():
     g_window(os.path.join(o, "window.png"), L, "WALK-INS WELCOME", "MEN  •  WOMEN  •  KIDS  •  FROM $14", GC_WHITE, GC_WHITE, GC_BLUE)
 
 
+# ================================================================================================================ TRADER JOSE'S
+TJ_RED = hexc("#C8102E"); TJ_CREAM = hexc("#FBF3E2"); TJ_NAVY = hexc("#1F3354"); TJ_GREEN = hexc("#3B7D3A"); TJ_DARK = hexc("#2A2420"); TJ_KRAFT = hexc("#C9A97A")
+
+
+def tj_logo(size=1024, path=None):
+    """a red ship's wheel round a cream disc, TRADER JOSE'S across it (the parody: a neighbourhood grocer with a sailor's past)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    cx = cy = W / 2
+    for k in range(8):
+        a = math.radians(k * 45)
+        d.line([cx, cy, cx + W * 0.48 * math.sin(a), cy - W * 0.48 * math.cos(a)], fill=TJ_RED, width=int(W * 0.05))
+        x, y = cx + W * 0.46 * math.sin(a), cy - W * 0.46 * math.cos(a)
+        d.ellipse([x - W * 0.04, y - W * 0.04, x + W * 0.04, y + W * 0.04], fill=TJ_RED)
+    d.ellipse([W * 0.12, W * 0.12, W * 0.88, W * 0.88], fill=TJ_RED)
+    d.ellipse([W * 0.16, W * 0.16, W * 0.84, W * 0.84], fill=TJ_CREAM)
+    text_c(d, (cx, W * 0.42), "TRADER", text_fit(d, "TRADER", "Black", W * 0.58, int(W * 0.13)), TJ_RED)
+    text_c(d, (cx, W * 0.58), "JOSÉ'S", text_fit(d, "JOSÉ'S", "Black", W * 0.58, int(W * 0.15)), TJ_RED)
+    done(im, path or os.path.join(OUT, "traderjoses/logo.png"), size, size)
+
+
+def tj_items(d, cx, cy, s, i):
+    """a bunch of bananas, a loaf of bread, a carton of milk, a bottle of water, a bag of apples, a can of beans, a jar of jam, a box of cereal"""
+    k = TJ_DARK; w = int(s * 0.06)
+    if i == 0:
+        for a in (-0.5, 0, 0.5): d.arc([cx - s + a * s * 0.4, cy - s * 0.9, cx + s + a * s * 0.4, cy + s * 0.9], 30, 150, fill=hexc("#F2C230"), width=int(s * 0.3))
+    elif i == 1:
+        d.rounded_rectangle([cx - s, cy - s * 0.4, cx + s, cy + s * 0.6], radius=s * 0.4, fill=hexc("#C98B45"))
+        for a in (-0.5, 0, 0.5): d.line([cx + a * s - s * 0.1, cy - s * 0.3, cx + a * s + s * 0.1, cy + s * 0.1], fill=hexc("#8A5A2A"), width=w)
+    elif i == 2:
+        d.rectangle([cx - s * 0.5, cy - s * 0.5, cx + s * 0.5, cy + s], fill=hexc("#FFFFFF"), outline=k, width=w)
+        d.polygon([(cx - s * 0.5, cy - s * 0.5), (cx, cy - s), (cx + s * 0.5, cy - s * 0.5)], fill=hexc("#7FB3E0"), outline=k)
+        text_c(d, (cx, cy + s * 0.3), "MILK", font(int(s * 0.3), "Black"), hexc("#1F5FA8"))
+    elif i == 3:
+        d.rounded_rectangle([cx - s * 0.35, cy - s * 0.5, cx + s * 0.35, cy + s], radius=s * 0.15, fill=hexc("#9CD3F0"), outline=k, width=w)
+        d.rectangle([cx - s * 0.15, cy - s, cx + s * 0.15, cy - s * 0.5], fill=hexc("#1F5FA8"))
+    elif i == 4:
+        d.polygon([(cx - s * 0.8, cy - s * 0.5), (cx + s * 0.8, cy - s * 0.5), (cx + s * 0.7, cy + s), (cx - s * 0.7, cy + s)], fill=TJ_KRAFT, outline=k)
+        for ax, ay in ((-0.35, -0.6), (0.3, -0.65), (0, -0.85)): d.ellipse([cx + ax * s - s * 0.3, cy + ay * s - s * 0.3, cx + ax * s + s * 0.3, cy + ay * s + s * 0.3], fill=hexc("#C8102E"))
+    elif i == 5:
+        d.rectangle([cx - s * 0.5, cy - s * 0.7, cx + s * 0.5, cy + s * 0.8], fill=hexc("#B0B5BA"), outline=k, width=w)
+        d.rectangle([cx - s * 0.5, cy - s * 0.3, cx + s * 0.5, cy + s * 0.4], fill=TJ_GREEN)
+    elif i == 6:
+        d.rounded_rectangle([cx - s * 0.55, cy - s * 0.4, cx + s * 0.55, cy + s * 0.9], radius=s * 0.2, fill=hexc("#8E1B3A"), outline=k, width=w)
+        d.rectangle([cx - s * 0.6, cy - s * 0.75, cx + s * 0.6, cy - s * 0.4], fill=hexc("#E8D9B5"), outline=k, width=w)
+    else:
+        d.rectangle([cx - s * 0.6, cy - s, cx + s * 0.6, cy + s], fill=hexc("#F28C28"), outline=k, width=w)
+        d.ellipse([cx - s * 0.35, cy - s * 0.35, cx + s * 0.35, cy + s * 0.35], fill=hexc("#FFF2CC"))
+
+
+def traderjoses():
+    o = os.path.join(OUT, "traderjoses"); L = os.path.join(o, "logo.png")
+    tj_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2000, 120, TJ_RED, TJ_CREAM, L, "TRADER JOSÉ'S", TJ_CREAM, "YOUR NEIGHBORHOOD GROCERY STORE (MOSTLY)", TJ_CREAM)
+    for nm, t, c in (("aisle_fruit", "FRUIT & VEG", TJ_GREEN), ("aisle_bakery", "BAKERY", TJ_KRAFT), ("aisle_dairy", "DAIRY & EGGS", hexc("#1F5FA8")),
+                     ("aisle_frozen", "FROZEN", hexc("#2E86C1")), ("aisle_snacks", "SNACKS", TJ_RED), ("aisle_wine", "WINE", hexc("#7B1E3A")),
+                     ("aisle_pantry", "PANTRY", TJ_NAVY), ("aisle_flowers", "FLOWERS", hexc("#C2185B")), ("checkout", "CHECKOUT", TJ_RED)):
+        g_hanging(os.path.join(o, nm + ".png"), t, c, TJ_CREAM, TJ_CREAM)
+    g_cards(os.path.join(o, "words.png"), "SHOPPING WORDS", ["a bunch of bananas", "a loaf of bread", "a carton of milk", "a bottle of water",
+            "a bag of apples", "a can of beans", "a jar of jam", "a box of cereal"], 4, TJ_CREAM, TJ_RED, TJ_CREAM, TJ_DARK, draw=tj_items)
+    g_menu(os.path.join(o, "prices.png"), "FRUIT & VEG", [("Bananas", "19¢ each"), ("Apples", "$1.29 / lb"), ("Avocados", "2 for $3"),
+           ("Tomatoes", "$2.49 / lb"), ("Lemons", "49¢ each"), ("Flowers", "$4.99")], TJ_DARK, TJ_GREEN, TJ_CREAM, hexc("#F2C230"), "\"How much are the apples?\"")
+    g_notice(os.path.join(o, "notice_sample.png"), "FREE SAMPLES", "Today: mango salsa. Try it!", TJ_CREAM, TJ_RED, TJ_RED, TJ_DARK)
+    g_notice(os.path.join(o, "notice_bags.png"), "PAPER OR PLASTIC?", "Bring your own bag, save a tree", TJ_CREAM, TJ_NAVY, TJ_NAVY, TJ_RED)
+    g_notice(os.path.join(o, "notice_staff.png"), "CREW ONLY", "", TJ_CREAM, TJ_DARK, TJ_DARK, TJ_DARK)
+    counter_panel(os.path.join(o, "counter_front.png"), TJ_NAVY, TJ_RED, L)
+    g_window(os.path.join(o, "window.png"), L, "FRESH FLOWERS  •  BAKERY", "OPEN 8 AM - 9 PM EVERY DAY", TJ_CREAM, TJ_CREAM, TJ_RED)
+
+
+# ================================================================================================================ OLD GRAVY
+OG_NAVY = hexc("#002A5C"); OG_WHITE = hexc("#FFFFFF"); OG_YEL = hexc("#FFD23F"); OG_RED = hexc("#E4002B"); OG_GREY = hexc("#EEF1F5"); OG_BROWN = hexc("#7A4A21")
+
+
+def og_logo(size=1024, path=None):
+    """OLD GRAVY in white on a navy square, a gravy boat pouring over the words (the parody: navy - gravy)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rectangle([0, 0, W - 1, W - 1], fill=OG_NAVY)
+    text_c(d, (W * 0.5, W * 0.6), "OLD", text_fit(d, "OLD", "Black", W * 0.8, int(W * 0.22)), OG_WHITE)
+    text_c(d, (W * 0.5, W * 0.8), "GRAVY", text_fit(d, "GRAVY", "Black", W * 0.86, int(W * 0.2)), OG_WHITE)
+    d.chord([W * 0.26, W * 0.08, W * 0.7, W * 0.44], 0, 180, fill=OG_WHITE)
+    d.polygon([(W * 0.66, W * 0.26), (W * 0.84, W * 0.18), (W * 0.8, W * 0.27)], fill=OG_WHITE)
+    d.rectangle([W * 0.4, W * 0.42, W * 0.56, W * 0.45], fill=OG_WHITE)
+    d.arc([W * 0.14, W * 0.14, W * 0.34, W * 0.34], 90, 270, fill=OG_WHITE, width=int(W * 0.025))
+    d.line([W * 0.82, W * 0.25, W * 0.84, W * 0.44], fill=OG_BROWN, width=int(W * 0.025))
+    done(im, path or os.path.join(OUT, "oldgravy/logo.png"), size, size)
+
+
+def og_clothes(d, cx, cy, s, i):
+    """shirt, T-shirt, jeans, dress, skirt, jacket, shoes, hat"""
+    k = OG_NAVY; w = int(s * 0.05)
+    if i in (0, 1, 5):
+        col = (hexc("#FFFFFF"), hexc("#E4002B"), hexc("#7A4A21"))[(0, 1, 5).index(i)]
+        sl = 1.0 if i != 1 else 0.6
+        d.polygon([(cx - s * 0.5, cy - s * 0.8), (cx - s, cy - s * 0.5), (cx - s * (1.0 if sl > 0.8 else 0.9), cy - s * (0.5 - sl * 0.6)), (cx - s * 0.55, cy - s * 0.1),
+                   (cx - s * 0.55, cy + s), (cx + s * 0.55, cy + s), (cx + s * 0.55, cy - s * 0.1), (cx + s * (1.0 if sl > 0.8 else 0.9), cy - s * (0.5 - sl * 0.6)),
+                   (cx + s, cy - s * 0.5), (cx + s * 0.5, cy - s * 0.8)], fill=col, outline=k)
+        if i == 0: d.polygon([(cx - s * 0.2, cy - s * 0.8), (cx, cy - s * 0.5), (cx + s * 0.2, cy - s * 0.8)], fill=hexc("#BBD3EA"), outline=k)
+        if i == 5: d.line([cx, cy - s * 0.7, cx, cy + s], fill=k, width=w)
+    elif i == 2:
+        d.polygon([(cx - s * 0.6, cy - s), (cx + s * 0.6, cy - s), (cx + s * 0.65, cy + s), (cx + s * 0.1, cy + s), (cx, cy - s * 0.3), (cx - s * 0.1, cy + s), (cx - s * 0.65, cy + s)], fill=hexc("#3B5F8F"), outline=k)
+    elif i == 3:
+        d.polygon([(cx - s * 0.3, cy - s), (cx + s * 0.3, cy - s), (cx + s * 0.35, cy - s * 0.3), (cx + s * 0.8, cy + s), (cx - s * 0.8, cy + s), (cx - s * 0.35, cy - s * 0.3)], fill=hexc("#C2185B"), outline=k)
+    elif i == 4:
+        d.polygon([(cx - s * 0.5, cy - s * 0.5), (cx + s * 0.5, cy - s * 0.5), (cx + s * 0.85, cy + s * 0.7), (cx - s * 0.85, cy + s * 0.7)], fill=hexc("#6A4C93"), outline=k)
+    elif i == 6:
+        d.polygon([(cx - s, cy + s * 0.5), (cx - s, cy - s * 0.2), (cx - s * 0.3, cy - s * 0.2), (cx + s * 0.9, cy + s * 0.25), (cx + s, cy + s * 0.5)], fill=hexc("#4E342E"), outline=k)
+    else:
+        d.ellipse([cx - s, cy + s * 0.1, cx + s, cy + s * 0.5], fill=hexc("#C9A97A"), outline=k)
+        d.rounded_rectangle([cx - s * 0.55, cy - s * 0.6, cx + s * 0.55, cy + s * 0.3], radius=s * 0.3, fill=hexc("#C9A97A"), outline=k)
+        d.rectangle([cx - s * 0.55, cy, cx + s * 0.55, cy + s * 0.15], fill=OG_NAVY)
+
+
+def oldgravy():
+    o = os.path.join(OUT, "oldgravy"); L = os.path.join(o, "logo.png")
+    og_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2000, 128, OG_NAVY, OG_YEL, L, "OLD GRAVY", OG_WHITE, "CLOTHES FOR THE WHOLE FAMILY. GRAVY NOT INCLUDED.", OG_WHITE)
+    for nm, t, c, tc in (("dept_women", "WOMEN", OG_NAVY, OG_WHITE), ("dept_men", "MEN", OG_NAVY, OG_WHITE), ("dept_kids", "KIDS", OG_YEL, OG_NAVY),
+                         ("dept_shoes", "SHOES", OG_NAVY, OG_WHITE), ("dept_sale", "SALE", OG_RED, OG_WHITE), ("fitting", "FITTING ROOMS", OG_NAVY, OG_YEL),
+                         ("checkout", "CHECKOUT", OG_YEL, OG_NAVY)):
+        g_hanging(os.path.join(o, nm + ".png"), t, c, OG_WHITE if c != OG_NAVY else OG_YEL, tc)
+    g_cards(os.path.join(o, "words.png"), "CLOTHES WORDS", ["shirt", "T-shirt", "jeans", "dress", "skirt", "jacket", "shoes", "hat"], 4,
+            OG_GREY, OG_NAVY, OG_WHITE, OG_NAVY, draw=og_clothes)
+    g_menu(os.path.join(o, "phrases.png"), "IN THE SHOP", [("\"Can I try this on?\"", ""), ("\"Do you have this in a large?\"", ""),
+           ("\"It's too small. / It's too big.\"", ""), ("\"Where are the fitting rooms?\"", ""), ("\"I'll take it.\"", "")], OG_WHITE, OG_NAVY, OG_NAVY, OG_RED)
+    g_menu(os.path.join(o, "sizes.png"), "SIZES", [("XS  extra small", "0 - 2"), ("S  small", "4 - 6"), ("M  medium", "8 - 10"),
+           ("L  large", "12 - 14"), ("XL  extra large", "16 - 18")], OG_NAVY, OG_YEL, OG_WHITE, OG_YEL)
+    for nm, a, b in (("poster_sale", "50% OFF", "EVERYTHING WITH A RED TAG"), ("poster_jeans", "JEANS $19", "ALL FITS. ALL WEEK.")):
+        im, d = canvas(600, 840, OG_RED if nm == "poster_sale" else OG_YEL)
+        W, H = 600 * SS, 840 * SS
+        tc = OG_WHITE if nm == "poster_sale" else OG_NAVY
+        text_c(d, (W / 2, H * 0.4), a, text_fit(d, a, "Black", W * 0.88, int(H * 0.2)), tc)
+        text_c(d, (W / 2, H * 0.62), b, text_fit(d, b, "Bold", W * 0.86, int(H * 0.05)), tc)
+        lg = Image.open(L).resize((int(W * 0.3), int(W * 0.3)), Image.LANCZOS); im.alpha_composite(lg, (int(W * 0.35), int(H * 0.74)))
+        done(im, os.path.join(o, nm + ".png"), 600, 840, rgb=True)
+    g_notice(os.path.join(o, "notice_fitting.png"), "MAX 6 ITEMS", "Please hang up what you don't take", OG_WHITE, OG_NAVY, OG_NAVY, OG_RED)
+    g_notice(os.path.join(o, "notice_staff.png"), "STAFF ONLY", "", OG_GREY, OG_NAVY, OG_NAVY, OG_NAVY)
+    counter_panel(os.path.join(o, "counter_front.png"), OG_NAVY, OG_YEL, L)
+    g_window(os.path.join(o, "window.png"), L, "NEW SEASON  •  50% OFF", "WOMEN  •  MEN  •  KIDS  •  BABY", OG_WHITE, OG_WHITE, OG_NAVY)
+
+
+# ================================================================================================================ PLANET FITLESS
+PF_PURPLE = hexc("#5C2D91"); PF_YEL = hexc("#FFD100"); PF_WHITE = hexc("#FFFFFF"); PF_DARK = hexc("#221B2E"); PF_GREY = hexc("#EFECF4")
+
+
+def pf_logo(size=1024, path=None):
+    """a yellow planet with a purple ring, a little couch sitting on the ring (the parody: fitless)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([0, 0, W - 1, W - 1], fill=PF_PURPLE)
+    cx, cy, r = W * 0.5, W * 0.48, W * 0.26
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=PF_YEL)
+    d.arc([cx - r * 1.65, cy - r * 0.45, cx + r * 1.65, cy + r * 0.45], 0, 180, fill=PF_WHITE, width=int(W * 0.035))
+    d.arc([cx - r * 1.65, cy - r * 0.45, cx + r * 1.65, cy + r * 0.45], 200, 340, fill=PF_WHITE, width=int(W * 0.02))
+    sx, sy = cx + r * 0.95, cy + r * 0.2
+    d.rounded_rectangle([sx - W * 0.09, sy - W * 0.07, sx + W * 0.09, sy], radius=W * 0.02, fill=hexc("#E4572E"))
+    d.rounded_rectangle([sx - W * 0.11, sy - W * 0.04, sx + W * 0.11, sy + W * 0.035], radius=W * 0.02, fill=hexc("#B83B1E"))
+    text_c(d, (W * 0.5, W * 0.86), "FITLESS", text_fit(d, "FITLESS", "Black", W * 0.6, int(W * 0.1)), PF_WHITE)
+    done(im, path or os.path.join(OUT, "planetfitless/logo.png"), size, size)
+
+
+def pf_moves(d, cx, cy, s, i):
+    """stick figures: lift, push, pull, run, stretch, jump, sit up, breathe"""
+    k = PF_PURPLE; w = int(s * 0.12)
+    def fig(hx, hy, body, arms, legs):
+        d.ellipse([hx - s * 0.18, hy - s * 0.18, hx + s * 0.18, hy + s * 0.18], fill=k)
+        d.line(body, fill=k, width=w)
+        for a in arms + legs: d.line(a, fill=k, width=w)
+    if i == 0:
+        fig(cx, cy - s * 0.45, [cx, cy - s * 0.27, cx, cy + s * 0.4], [[cx, cy - s * 0.1, cx - s * 0.5, cy - s * 0.9], [cx, cy - s * 0.1, cx + s * 0.5, cy - s * 0.9]], [[cx, cy + s * 0.4, cx - s * 0.35, cy + s], [cx, cy + s * 0.4, cx + s * 0.35, cy + s]])
+        d.line([cx - s * 0.9, cy - s * 0.9, cx + s * 0.9, cy - s * 0.9], fill=PF_DARK, width=w); [d.ellipse([x - s * 0.15, cy - s * 1.1, x + s * 0.15, cy - s * 0.7], fill=PF_DARK) for x in (cx - s * 0.9, cx + s * 0.9)]
+    elif i == 1:
+        fig(cx - s * 0.6, cy - s * 0.1, [cx - s * 0.45, cy, cx + s * 0.6, cy + s * 0.25], [[cx - s * 0.35, cy + s * 0.05, cx - s * 0.35, cy + s * 0.7]], [[cx + s * 0.6, cy + s * 0.25, cx + s, cy + s * 0.7]])
+        d.line([cx - s, cy + s * 0.72, cx + s, cy + s * 0.72], fill=PF_DARK, width=w // 2)
+    elif i == 2:
+        fig(cx, cy - s * 0.2, [cx, cy - s * 0.02, cx, cy + s * 0.6], [[cx, cy + s * 0.15, cx + s * 0.8, cy + s * 0.1], [cx, cy + s * 0.25, cx + s * 0.8, cy + s * 0.2]], [[cx, cy + s * 0.6, cx - s * 0.4, cy + s], [cx, cy + s * 0.6, cx + s * 0.2, cy + s]])
+        d.line([cx + s * 0.85, cy - s, cx + s * 0.85, cy + s], fill=PF_DARK, width=w // 2)
+    elif i == 3:
+        fig(cx + s * 0.1, cy - s * 0.6, [cx + s * 0.05, cy - s * 0.42, cx - s * 0.1, cy + s * 0.25], [[cx, cy - s * 0.2, cx + s * 0.5, cy], [cx, cy - s * 0.2, cx - s * 0.5, cy - s * 0.4]], [[cx - s * 0.1, cy + s * 0.25, cx + s * 0.5, cy + s * 0.6], [cx - s * 0.1, cy + s * 0.25, cx - s * 0.6, cy + s]])
+    elif i == 4:
+        fig(cx, cy - s * 0.6, [cx, cy - s * 0.42, cx, cy + s * 0.3], [[cx, cy - s * 0.3, cx - s * 0.2, cy - s], [cx, cy - s * 0.3, cx + s * 0.2, cy - s]], [[cx, cy + s * 0.3, cx - s * 0.8, cy + s], [cx, cy + s * 0.3, cx + s * 0.8, cy + s]])
+    elif i == 5:
+        fig(cx, cy - s * 0.75, [cx, cy - s * 0.57, cx, cy + s * 0.1], [[cx, cy - s * 0.4, cx - s * 0.6, cy - s * 0.9], [cx, cy - s * 0.4, cx + s * 0.6, cy - s * 0.9]], [[cx, cy + s * 0.1, cx - s * 0.5, cy + s * 0.6], [cx, cy + s * 0.1, cx + s * 0.5, cy + s * 0.6]])
+        d.line([cx - s, cy + s, cx + s, cy + s], fill=PF_DARK, width=w // 2)
+    elif i == 6:
+        fig(cx - s * 0.3, cy - s * 0.2, [cx - s * 0.2, cy - s * 0.05, cx + s * 0.3, cy + s * 0.6], [[cx - s * 0.1, cy + s * 0.1, cx - s * 0.5, cy - s * 0.3]], [[cx + s * 0.3, cy + s * 0.6, cx + s * 0.8, cy + s * 0.2], [cx + s * 0.8, cy + s * 0.2, cx + s, cy + s * 0.65]])
+        d.line([cx - s, cy + s * 0.68, cx + s, cy + s * 0.68], fill=PF_DARK, width=w // 2)
+    else:
+        fig(cx, cy - s * 0.3, [cx, cy - s * 0.12, cx, cy + s * 0.5], [[cx, cy + s * 0.05, cx - s * 0.5, cy + s * 0.3], [cx, cy + s * 0.05, cx + s * 0.5, cy + s * 0.3]], [[cx, cy + s * 0.5, cx - s * 0.6, cy + s * 0.8], [cx, cy + s * 0.5, cx + s * 0.6, cy + s * 0.8]])
+        for a in (-1, 1): d.arc([cx + a * s * 0.5 - s * 0.3, cy - s * 0.9, cx + a * s * 0.5 + s * 0.3, cy - s * 0.3], 200 if a < 0 else -20, 340 if a < 0 else 160, fill=hexc("#7FB3E0"), width=w // 2)
+
+
+def planetfitless():
+    o = os.path.join(OUT, "planetfitless"); L = os.path.join(o, "logo.png")
+    pf_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 1800, 300, PF_PURPLE, PF_YEL, L, "PLANET FITLESS", PF_YEL, "THE NO-SWEAT ZONE  •  OPEN 24/7", PF_WHITE)
+    g_band(os.path.join(o, "band_side.png"), 2000, 200, PF_PURPLE, PF_YEL, L, "PLANET FITLESS", PF_YEL, "$10 A MONTH  •  NO JUDGEMENT, NO RESULTS", PF_WHITE)
+    for nm, t in (("zone_cardio", "CARDIO"), ("zone_weights", "WEIGHTS"), ("zone_stretch", "STRETCH"), ("lockers", "LOCKER ROOMS"), ("front_desk", "FRONT DESK")):
+        g_hanging(os.path.join(o, nm + ".png"), t, PF_PURPLE if nm != "front_desk" else PF_YEL, PF_YEL if nm != "front_desk" else PF_PURPLE, PF_YEL if nm != "front_desk" else PF_PURPLE)
+    g_cards(os.path.join(o, "words.png"), "GYM WORDS", ["lift!", "push!", "pull!", "run!", "stretch!", "jump!", "sit up!", "breathe!"], 4,
+            PF_GREY, PF_PURPLE, PF_YEL, PF_DARK, draw=pf_moves)
+    g_menu(os.path.join(o, "prices.png"), "MEMBERSHIP", [("Classic", "$10 / month"), ("Black Card", "$25 / month"), ("Day pass", "$5"),
+           ("Towel", "$1"), ("Personal trainer", "Ask us")], PF_PURPLE, PF_YEL, PF_WHITE, PF_YEL, "\"How do I use this machine?\"")
+    g_notice(os.path.join(o, "notice_pizza.png"), "FREE PIZZA MONDAYS", "Seriously. Every Monday.", PF_YEL, PF_PURPLE, PF_PURPLE, PF_DARK)
+    g_notice(os.path.join(o, "notice_rack.png"), "RE-RACK YOUR WEIGHTS", "Put them back. Thank you!", PF_WHITE, PF_PURPLE, PF_PURPLE, PF_DARK)
+    g_notice(os.path.join(o, "notice_grunt.png"), "NO GRUNTING", "This is a no-sweat zone", PF_WHITE, PF_YEL, PF_PURPLE, PF_DARK)
+    g_notice(os.path.join(o, "notice_wipe.png"), "WIPE IT DOWN", "after you use it", PF_WHITE, PF_PURPLE, PF_PURPLE, PF_DARK)
+    counter_panel(os.path.join(o, "counter_front.png"), PF_PURPLE, PF_YEL, L)
+    g_window(os.path.join(o, "window.png"), L, "JOIN FOR $10", "OPEN 24 HOURS  •  7 DAYS", PF_YEL, PF_WHITE, PF_PURPLE)
+
+
 CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang,
           "police": police, "hospital": hospital, "kfp": kfp, "pizzahurt": pizzahurt, "wallgreeds": wallgreeds, "wellscargo": wellscargo,
-          "iffylube": iffylube, "motel5": motel5, "grateclips": grateclips}
+          "iffylube": iffylube, "motel5": motel5, "grateclips": grateclips,
+          "traderjoses": traderjoses, "oldgravy": oldgravy, "planetfitless": planetfitless}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

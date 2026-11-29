@@ -441,6 +441,87 @@
    "source": "chains 29 Nov",
    "built": "gc_apt_b1",
    "chain": "grateclips"
+  },
+  {
+   "id": "tj_cc_b6",
+   "piece": "n_cc_b6",
+   "label": "eighth_s_grocer_block",
+   "model": "apartments/apt_stucco3_peach",
+   "pos": [
+    198.0,
+    8.089,
+    -381.9
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.6,
+   "bay": [
+    -9.2,
+    9.2
+   ],
+   "kind": "grocery",
+   "name": "Trader José's",
+   "style": "green",
+   "signs": [],
+   "source": "chains 29 Nov",
+   "built": "tj_cc_b6",
+   "chain": "traderjoses",
+   "why": "Trader José's (keep list chains), the old Eighth St Grocer: the whole ground floor of the flats"
+  },
+  {
+   "id": "og_cc_b2",
+   "piece": "n_cc_b2_7th",
+   "label": "seventh_dept_store",
+   "model": "urban/urb_dept_store",
+   "pos": [
+    130.6,
+    6.15,
+    -624.2
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 15.4,
+   "door_w": 2.0,
+   "bay": [
+    -17.7,
+    17.7
+   ],
+   "kind": "clothes",
+   "name": "Old Gravy",
+   "style": "navy",
+   "signs": [],
+   "source": "chains 29 Nov",
+   "built": "og_cc_b2",
+   "chain": "oldgravy",
+   "why": "Old Gravy (keep list chains), the old Harbor & Main department store on Seventh"
+  },
+  {
+   "id": "pf_un_se",
+   "piece": "n_un_se",
+   "label": "uni_rec",
+   "model": "civic/civ_rec_center",
+   "pos": [
+    -540.0,
+    6.17,
+    -575.05
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "kind": "gym",
+   "name": "Planet Fitless",
+   "style": "teal",
+   "signs": [],
+   "source": "chains 29 Nov",
+   "built": "pf_un_se",
+   "chain": "planetfitless",
+   "why": "Planet Fitless (keep list chains): the campus Rec Center, the one gym building with a real entrance (Iron Tide Gym lost its room on 22 Nov)"
   }
  ]
 }

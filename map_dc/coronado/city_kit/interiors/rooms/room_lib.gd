@@ -275,8 +275,9 @@ func place(piece: String, label: String) -> void:
 ## and glass always match the panel the bake cuts - nothing typed by hand. walls = {"front": z, "back": z, "left": x,
 ## "right": x} (the room's inner wall faces). Returns the holes per wall for wall(). Entrance doors (shop / civic)
 ## get an open frame + leaves; other doors (back / side) a closed solid leaf; windows by their atlas type.
+## (29 Nov: O_apt_slider added - a room over a flat's slider had it cut with nothing built in it)
 const WIN_KIND := {"O_storefront": "storefront", "O_glass_plain": "storefront", "O_civic_win": "civic", "O_lancet": "civic",
-	"O_win_dh_white": "dh", "O_win_dh_div": "dh", "O_ribbon": "small", "O_small_white": "small", "O_small_dark": "small"}
+	"O_win_dh_white": "dh", "O_win_dh_div": "dh", "O_apt_slider": "dh", "O_ribbon": "small", "O_small_white": "small", "O_small_dark": "small"}
 ## bounds = [x0, z0, x1, z1] of the room (a bay of a row): only openings inside it are built (and cut); outer = the
 ## facades whose wall IS the building's outer wall (a party wall between two bays has no openings)
 func openings(contract: Dictionary, walls: Dictionary, bounds: Array = [], outer: Dictionary = {}) -> Dictionary:
