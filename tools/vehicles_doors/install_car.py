@@ -65,10 +65,25 @@ def glass_last(prefix):
     h, w = ALB.shape
     a = ALB[np.clip((uv[:, 1] % 1) * h, 0, h - 1).astype(int), np.clip((uv[:, 0] % 1) * w, 0, w - 1).astype(int)]
     g = (a > 0.3) & (a < 0.7)
-    T = np.concatenate([T[~g], T[g]])
+    # (a window pane with another one straight in front of it, a pane inside the door: two layers of glass read near black
+    # once glass is see-through) the inner layer is dropped
+    gi = np.where(g)[0]
+    C = T[gi, :, 0:3].mean(1)
+    N = np.cross(T[gi, 1, 0:3] - T[gi, 0, 0:3], T[gi, 2, 0:3] - T[gi, 0, 0:3])
+    N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+    N *= np.sign((N * T[gi, :, 3:6].mean(1)).sum(1))[:, None]          # (outwards: as the vertex normals point)
+    drop = np.zeros(len(gi), bool)
+    for k in range(len(gi)):
+        d = C - C[k]
+        along = d @ N[k]
+        side = np.linalg.norm(d - np.outer(along, N[k]), axis=1)
+        drop[k] = np.any((along > 0.02) & (along < 0.4) & (side < 0.2) & ((N @ N[k]) > 0.7))
+    keep = np.ones(len(T), bool); keep[gi[drop]] = False
+    g = g & keep
+    T = np.concatenate([T[~g & keep], T[g]])
     out = prefix + '_gl'
     meshio.write(out, T.reshape(-1, V2.shape[1]), np.arange(len(T) * 3), j2)
-    return out, int((~g).sum()) * 3, int(g.sum())
+    return out, int((~g & keep).sum()) * 3, int(g.sum())
 if os.path.exists(os.path.join(cut, ID + '_doors.json')):
     for src, dst, extra in ((ID + '_body', ID + '_q_body_cut', [os.path.join(cut, ID + '_doors.json'), '--meta=' + mp]),
                             (ID + '_door_l', ID + '_q_door_l', []), (ID + '_door_r', ID + '_q_door_r', [])):

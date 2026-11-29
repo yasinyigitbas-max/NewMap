@@ -229,7 +229,12 @@ def main(dump, out_dir, car):
         # inner card: the skin pushed in, wound the other way, facing in
         if car not in CARS:
             # the card: the door's outward-facing skin pushed in (behind its own modelled trim, which hides it), facing in
-            outw = [t for t in skin if t[:, NRM].mean() * s > 0.3]
+            # (29 Nov: not behind the window: the see-through glass showed this card, the front windows read black)
+            def is_glass(t):
+                u = t[:, UV:UV + 2].mean(0)
+                a = trim[int(np.clip((u[1] % 1) * th, 0, th - 1)), int(np.clip((u[0] % 1) * tw, 0, tw - 1)), 3]
+                return 0.3 < a < 0.7
+            outw = [t for t in skin if t[:, NRM].mean() * s > 0.3 and not is_glass(t)]
             card = [np.array([new_vert(v[:3] + inn * C['card'], -s * np.array([1.0, 0, 0])) for v in (t[0], t[2], t[1])]) for t in outw]
         elif C.get('flat_card', False):
             # a flat card across the outline, just inside the skin's innermost point (a handful of triangles; the edge
