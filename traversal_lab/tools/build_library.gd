@@ -23,7 +23,9 @@ const SKEL := "Skeleton3D"
 # The side steps go to his left (+X) and to his right, not ahead. (interact.gd turns its own tables the same way.)
 const AIM_DEG := {"Stand_To_Cover": 47.0, "Cover_To_Stand_High": 180.0, "Left_Cover_Sneak": 90.0, "Right_Cover_Sneak": -90.0}
 const MIRRORED := ["Crouch_Look_Around_Corner", "Standing_Cover_Turn", "KM_Side_Step", "Female_Stop_Walking", "Run_To_Stop", "Left_Turn_90", "Walking_Turn_180", "Running_Turn_180", "Female_Start_Walking", "Idle_To_Sprint",
-		"KM_Stop_Walk", "KM_Walk_To_Run", "KM_Run_To_Walk", "KM_Turn_180", "KM_Step_Up", "Vault_1_Hand", "Step_Onto_Platform", "Running_Jump_Climb"]
+		"KM_Stop_Walk", "KM_Walk_To_Run", "KM_Run_To_Walk", "KM_Turn_180", "KM_Step_Up", "Vault_1_Hand", "Step_Onto_Platform", "Running_Jump_Climb",
+		# the car-life job (28 Nov): the passenger side, getting in and out, is the driver-side take mirrored
+		"Entering_Car", "Exiting_Car", "CL_Exit_Hands_Up"]
 # Starts, stops and changes of gait are chosen "by which foot is forward" (the study, Stage 5): for these clips how far
 # the left ankle is ahead of the right, frame by frame, is noted on the animation ("lead", metres).
 const LEADS := ["Female_Start_Walking", "Female_Stop_Walking", "Idle_To_Sprint", "KM_Walk_To_Run", "KM_Run_To_Walk", "KM_Stop_Walk", "KM_Slope_Down_Start", "KM_Slope_Down_Stop", "KM_Start_Walk",

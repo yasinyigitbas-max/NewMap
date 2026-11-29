@@ -1,0 +1,189 @@
+{
+  "CL_Dive_Out": {
+    "length": 3.96666666666667,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.598490538717318,
+    "travel": [
+      2.35722637176514,
+      -0.281814068555832
+    ],
+    "turn_deg": 2.42747313668463
+  },
+  "CL_Elbow_Window": {
+    "length": 2.96666666666667,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0129775857824958,
+    "travel": [
+      0.0337240844964981,
+      0.018572811037302
+    ],
+    "turn_deg": -13.7835992215208
+  },
+  "CL_Exit_Hands_Up": {
+    "length": 5.8,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.335963491735787,
+    "travel": [
+      1.93971765041351,
+      0.185719102621078
+    ],
+    "turn_deg": 87.4516930760923
+  },
+  "CL_Getting_Up": {
+    "length": 2.7,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0161916817779894,
+    "travel": [
+      0.0435275658965111,
+      -0.0040711835026741
+    ],
+    "turn_deg": -28.7587983682838
+  },
+  "CL_Hands_Up_Back": {
+    "length": 2.96666666666667,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 1.32263596138258,
+    "travel": [
+      -0.295391261577606,
+      -3.91268539428711
+    ],
+    "turn_deg": 0.23825722201329
+  },
+  "CL_Pull_Out": {
+    "length": 3.96666666666667,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0274912242879387,
+    "travel": [
+      -0.040461964905262,
+      -0.10126405954361
+    ],
+    "turn_deg": 4.81698749705691
+  },
+  "CL_Pulled_Out": {
+    "length": 3.96666666666667,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.236652804022076,
+    "travel": [
+      0.101291090250015,
+      -0.933241963386536
+    ],
+    "turn_deg": 139.260385477931
+  },
+  "CL_Run_Look_Back": {
+    "length": 2.23333333333333,
+    "loop": true,
+    "phase_offset": 0.2,
+    "speed": 1.84335217547061,
+    "travel": [
+      0.00000000814907252788544,
+      4.11681985855103
+    ],
+    "turn_deg": 0.00000683018917001275
+  },
+  "CL_Seat": {
+    "length": 4.3,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0,
+    "travel": [
+      0.0,
+      0.0
+    ],
+    "turn_deg": 0.0
+  },
+  "CL_Seat_Brace": {
+    "length": 2.96666666666667,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0,
+    "travel": [
+      0.0,
+      0.0
+    ],
+    "turn_deg": 0.0
+  },
+  "CL_Seat_Cower": {
+    "length": 2.96666666666667,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0,
+    "travel": [
+      0.0,
+      0.0
+    ],
+    "turn_deg": 0.0
+  },
+  "CL_Seat_Crash": {
+    "length": 2.96666666666667,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0,
+    "travel": [
+      0.0,
+      0.0
+    ],
+    "turn_deg": 0.0
+  },
+  "CL_Seat_Disbelief": {
+    "length": 4.63333333333333,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0,
+    "travel": [
+      0.0,
+      0.0
+    ],
+    "turn_deg": 0.0
+  },
+  "CL_Seat_Hands_Up": {
+    "length": 2.96666666666667,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0,
+    "travel": [
+      0.0,
+      0.0
+    ],
+    "turn_deg": 0.0
+  },
+  "CL_Seat_Hotwire": {
+    "length": 3.96666666666667,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0,
+    "travel": [
+      0.0,
+      0.0
+    ],
+    "turn_deg": 0.0
+  },
+  "CL_Seat_Idle": {
+    "length": 4.3,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0,
+    "travel": [
+      0.0,
+      0.0
+    ],
+    "turn_deg": 0.0
+  },
+  "CL_Seat_Look_Back": {
+    "length": 4.3,
+    "loop": false,
+    "phase_offset": 0.0,
+    "speed": 0.0,
+    "travel": [
+      0.0,
+      0.0
+    ],
+    "turn_deg": 0.0
+  }
+}
