@@ -2,6 +2,8 @@
 #include "perf_marks.h"
 #include "city_car.h"
 #include "city_damage.h"
+#include <godot_cpp/classes/shader.hpp>
+#include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/classes/box_mesh.hpp>
 #include <godot_cpp/classes/geometry_instance3d.hpp>
 #include "city_crowd.h"
@@ -317,6 +319,7 @@ void CityCar::upload_dents() {
 	};
 	for (int i = 0; i < 2; i++) if (real_doors) shifted(mat_door[i], door_pivot[i]);
 	for (const Part &p : parts) shifted(p.mat, p.pivot);
+	sync_glass();
 }
 
 void CityCar::apply_health() {
@@ -604,6 +607,43 @@ void CityCar::fit_doors(const Ref<Mesh> &p_body, const String &p_base) {
 	} else if (cabin_vis) { cabin_vis->set_visible(false); cabin_vis->set_mesh(Ref<Mesh>()); }   // (nothing for door_pose to show)
 	if (real_doors) door_pose();
 	fit_parts(real_doors ? body_cut : Ref<Mesh>(), p_base);
+	glass_on(mi_body, mat, mat_glass[0]);
+	for (int i = 0; i < 2; i++) { if (real_doors && door_vis[i]) glass_on(door_vis[i], mat_door[i], mat_glass[1 + i]); else mat_glass[1 + i].unref(); }
+}
+
+// a mesh with its windows apart (surface 1): the opaque material on surface 0, the see-through copy on 1; else as before
+void CityCar::glass_on(MeshInstance3D *p_mi, const Ref<ShaderMaterial> &p_opaque, Ref<ShaderMaterial> &r_glass) {
+	if (!p_mi || p_opaque.is_null()) return;
+	const Ref<Mesh> m = p_mi->get_mesh();
+	const bool two = m.is_valid() && m->get_surface_count() == 2 && m->has_meta("glass_surface");
+	if (!two) {
+		r_glass.unref();
+		for (int s2 = 0; s2 < (m.is_valid() ? m->get_surface_count() : 0); s2++) p_mi->set_surface_override_material(s2, Ref<Material>());
+		p_mi->set_material_override(p_opaque);
+		return;
+	}
+	static Ref<Shader> sh_glass;
+	if (sh_glass.is_null()) sh_glass = ResourceLoader::get_singleton()->load("res://vehicles/car_glass.gdshader");
+	if (sh_glass.is_null()) { p_mi->set_material_override(p_opaque); return; }
+	r_glass.instantiate();
+	r_glass->set_shader(sh_glass);
+	p_mi->set_material_override(Ref<Material>());
+	p_mi->set_surface_override_material(0, p_opaque);
+	p_mi->set_surface_override_material(1, r_glass);
+	sync_glass();
+}
+
+// the see-through copies take every setting of the material they copy (paint, maps, dents)
+void CityCar::sync_glass() {
+	const Ref<ShaderMaterial> src[3] = { mat, mat_door[0], mat_door[1] };
+	for (int i = 0; i < 3; i++) {
+		if (mat_glass[i].is_null() || src[i].is_null() || src[i]->get_shader().is_null()) continue;
+		const TypedArray<Dictionary> ul = src[i]->get_shader()->get_shader_uniform_list(true);
+		for (int k = 0; k < ul.size(); k++) {
+			const StringName nm = Dictionary(ul[k]).get("name", "");
+			mat_glass[i]->set_shader_parameter(nm, src[i]->get_shader_parameter(nm));
+		}
+	}
 }
 
 Vector3 CityCar::door_spot() const {

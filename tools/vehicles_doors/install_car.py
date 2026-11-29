@@ -54,10 +54,27 @@ pack(os.path.join(G, ID + '_q'), ID + '_q', ['--meta=' + mp])
 for k in range(len(info['wheels'])):
     pack(os.path.join(G, '%s_w%d' % (ID, k)), '%s_q_w%d' % (ID, k))
 cut = os.path.join(G, 'cut')
+# (29 Nov) the windows of the CityCar meshes as their own surface (see-through on the car the player drives): a triangle is
+# glass when its colour map's alpha there is the glass mask (0.5); they go last, mesh_pack's --glass_from makes them surface 1
+from PIL import Image
+ALB = np.asarray(Image.open(os.path.join(G, 'tex', ID + '_veh_albedo.png')).convert('RGBA'))[..., 3].astype(np.float32) / 255
+def glass_last(prefix):
+    j2, V2, I2 = meshio.read(prefix)
+    T = V2[I2].reshape(-1, 3, V2.shape[1])
+    uv = T[:, :, 10:12].mean(1)
+    h, w = ALB.shape
+    a = ALB[np.clip((uv[:, 1] % 1) * h, 0, h - 1).astype(int), np.clip((uv[:, 0] % 1) * w, 0, w - 1).astype(int)]
+    g = (a > 0.3) & (a < 0.7)
+    T = np.concatenate([T[~g], T[g]])
+    out = prefix + '_gl'
+    meshio.write(out, T.reshape(-1, V2.shape[1]), np.arange(len(T) * 3), j2)
+    return out, int((~g).sum()) * 3, int(g.sum())
 if os.path.exists(os.path.join(cut, ID + '_doors.json')):
-    pack(os.path.join(cut, ID + '_body'), ID + '_q_body_cut', [os.path.join(cut, ID + '_doors.json'), '--meta=' + mp])
-    pack(os.path.join(cut, ID + '_door_l'), ID + '_q_door_l')
-    pack(os.path.join(cut, ID + '_door_r'), ID + '_q_door_r')
+    for src, dst, extra in ((ID + '_body', ID + '_q_body_cut', [os.path.join(cut, ID + '_doors.json'), '--meta=' + mp]),
+                            (ID + '_door_l', ID + '_q_door_l', []), (ID + '_door_r', ID + '_q_door_r', [])):
+        p2, k, ng = glass_last(os.path.join(cut, src))
+        pack(p2, dst, extra + (['--glass_from=%d' % k] if ng else []))
+        print('  ', dst, 'glass triangles', ng)
     for nm in json.load(open(os.path.join(cut, ID + '_doors.json'))).get('parts', {}):   # (the crash parts, about their pivots)
         pack(os.path.join(cut, '%s_part_%s' % (ID, nm)), '%s_q_part_%s' % (ID, nm))
 for lid in [ID] + ALSO:

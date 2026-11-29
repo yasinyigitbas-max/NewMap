@@ -97,6 +97,13 @@ class CityCar : public RigidBody3D {
 	Ref<ShaderMaterial> mat_cabin;
 	void door_pose();
 	void fit_doors(const Ref<Mesh> &p_body, const String &p_base);
+	// SEE-THROUGH WINDOWS (29 Nov, Yasin: "go with your suggestion": the car the player drives and the cars next to it - the
+	// CityCars; the traffic's batches keep their opaque glass): the cut body's and the doors' meshes carry their windows as
+	// surface 1 (meta glass_surface), drawn by vehicles/car_glass.gdshader (the car material's own code, alpha-blended) with
+	// a copy of the surface's material kept in step (sync_glass: paint, maps, dents)
+	Ref<ShaderMaterial> mat_glass[3];   // the body's, the left door's, the right door's
+	void glass_on(MeshInstance3D *p_mi, const Ref<ShaderMaterial> &p_opaque, Ref<ShaderMaterial> &r_glass);
+	void sync_glass();
 	// GETTING IN AND OUT (city_car_door.cpp): the driver figure and where it is in the sequence
 	enum { DR_NONE, DR_WALK, DR_FACE, DR_OPEN_IN, DR_SIT_IN, DR_TURN_IN, DR_CLOSE_IN, DR_SEATED, DR_OPEN_OUT, DR_TURN_OUT, DR_STAND_OUT, DR_CLOSE_OUT, DR_MX_IN, DR_MX_OUT };
 	// (Yasin, 21 Nov: "make player get in out animations too") Mixamo's Entering_Car and Exiting_Car, each one clip: the root

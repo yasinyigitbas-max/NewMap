@@ -26,13 +26,22 @@ func _init() -> void:
 	arr[Mesh.ARRAY_VERTEX] = P; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_TANGENT] = T
 	arr[Mesh.ARRAY_TEX_UV] = U; arr[Mesh.ARRAY_TEX_UV2] = U2; arr[Mesh.ARRAY_INDEX] = I
 	var m := ArrayMesh.new()
-	if "--tangents" in a:
-		# (Godot's own MikkTSpace on Godot's UVs: what its normal mapping expects; for meshes made outside Godot)
-		var st := SurfaceTool.new()
-		st.create_from_arrays(arr)
-		st.generate_tangents()
-		arr = st.commit_to_arrays()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	# --glass_from=<k>: indices from k on are the windows: a second surface (CityCar draws it with car_glass.gdshader)
+	var gf := -1
+	for x in a:
+		if x.begins_with("--glass_from="): gf = int(x.substr(13))
+	var ranges := [[0, ni]] if gf <= 0 or gf >= ni else [[0, gf], [gf, ni]]
+	for rg in ranges:
+		var sa := arr.duplicate()
+		sa[Mesh.ARRAY_INDEX] = I.slice(rg[0], rg[1])
+		if "--tangents" in a:
+			# (Godot's own MikkTSpace on Godot's UVs: what its normal mapping expects; for meshes made outside Godot)
+			var st := SurfaceTool.new()
+			st.create_from_arrays(sa)
+			st.generate_tangents()
+			sa = st.commit_to_arrays()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sa)
+	if ranges.size() == 2: m.set_meta("glass_surface", 1)
 	var metas: Dictionary = j.get("metas", {})
 	for k in metas: m.set_meta(k, str_to_var(metas[k]))
 	for extra in a.slice(2):
