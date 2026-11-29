@@ -88,13 +88,17 @@ func _phase(name: String) -> void:
 	ph = name; ph_frames = 0; ph_over33 = 0; ph_over50 = 0; ph_worst = 0.0; ph_sum = 0.0
 	ph_sys = {}; ph_proc = 0.0; ph_phys = 0.0; ph_gpu = 0.0; ph_draws = 0.0; ph_tris = 0.0; ph_ft = []
 
-func _people() -> void:
+func _people(sweep := true) -> void:
 	if crowd and pl:
 		var cs: Dictionary = crowd.call(&"stats")
 		ph_near[0] += float(cs.get("within_50", 0)); ph_near[1] += float(cs.get("within_150", 0)); ph_near[2] += float(cs.get("target", 0))
 		if trf:
 			ph_near[3] += float((trf.call(&"cars_near", pl.global_position, 50.0) as Array).size()); ph_near[4] += float((trf.call(&"cars_near", pl.global_position, 150.0) as Array).size())
 		ph_near[5] = int(ph_near[5]) + 1
+	# (29 Nov, reports/GAME COST.md) while driving only the counts above: the sweeps below (old figures, far figures, new
+	# bodies: every node of the scene, in script) feed checks judged after the walk, and at run E (the drive's yardstick)
+	# the drive had no sampling at all; in I3 they ran twice a second in the measured drive
+	if not sweep: return
 	far_most = maxi(far_most, int((crowd.call(&"stats") as Dictionary).get("drawn", 0))) if crowd else far_most
 	var old := 0
 	var scene := get_tree().current_scene
@@ -230,7 +234,7 @@ func _process(delta: float) -> void:
 			_phase("drive"); _key(KEY_W, true); step = 6; t0 = t
 		6:
 			if st: focus_worst = maxf(focus_worst, (st.call(&"get_focus") as Vector3).distance_to(car.global_position))
-			if t >= next_sample: _people(); next_sample = t + 0.5
+			if t >= next_sample: _people(false); next_sample = t + 0.5
 			if t - t0 > 10.0: _shot("drive")
 			if t - t0 < 20.0: return
 			_key(KEY_W, false); _key(KEY_S, true)
