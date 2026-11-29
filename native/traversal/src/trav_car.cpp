@@ -354,14 +354,23 @@ double TravCar::_len(const String &act) const {
 	return a.is_valid() ? (double)a->get("length") : 1.0;
 }
 
+const TravCar::ClipNums &TravCar::_nums(const String &c) const {
+	for (const std::pair<String, ClipNums> &e : _clip_nums) if (e.first == c) return e.second;
+	ClipNums n;
+	Ref<Resource> cd = ResourceLoader::get_singleton()->load(vformat(CLIPS, c));
+	if (cd.is_valid()) { n.ok = true; n.hips = cd->get("hips"); n.yaw = cd->get("yaw"); n.fps = cd->get("fps"); }
+	_clip_nums.emplace_back(c, n);
+	return _clip_nums.back().second;
+}
+
 // travel along the take's own line, and its turn, from its ClipData (a mirror image: the same, sideways and turn flipped)
 double TravCar::_along(const String &act, double t) const {
 	String c = _clip_of(act);
 	if (c.ends_with("_M")) c = c.substr(0, c.length() - 2);
-	Ref<Resource> cd = ResourceLoader::get_singleton()->load(vformat(CLIPS, c));
-	if (cd.is_null()) return 0.0;
-	PackedVector3Array h = cd->get("hips");
-	const double fps = cd->get("fps");
+	const ClipNums &cn = _nums(c);
+	if (!cn.ok) return 0.0;
+	const PackedVector3Array &h = cn.hips;
+	const double fps = cn.fps;
 	Vector3 net = h[h.size() - 1] - h[0]; net.y = 0;
 	if (net.length() < 0.02) return 0.0;
 	const Vector3 d = net.normalized();
@@ -375,9 +384,9 @@ Vector3 TravCar::_dir(const String &act) const {
 	String c = _clip_of(act);
 	const bool m = c.ends_with("_M");
 	if (m) c = c.substr(0, c.length() - 2);
-	Ref<Resource> cd = ResourceLoader::get_singleton()->load(vformat(CLIPS, c));
-	if (cd.is_null()) return Vector3(0, 0, 1);
-	PackedVector3Array h = cd->get("hips");
+	const ClipNums &cn = _nums(c);
+	if (!cn.ok) return Vector3(0, 0, 1);
+	const PackedVector3Array &h = cn.hips;
 	Vector3 net = h[h.size() - 1] - h[0]; net.y = 0;
 	if (net.length() < 0.02) return Vector3();
 	net = net.normalized();
@@ -389,11 +398,11 @@ double TravCar::_turn(const String &act, double t) const {
 	String c = _clip_of(act);
 	const bool m = c.ends_with("_M");
 	if (m) c = c.substr(0, c.length() - 2);
-	Ref<Resource> cd = ResourceLoader::get_singleton()->load(vformat(CLIPS, c));
-	if (cd.is_null()) return 0.0;
-	PackedFloat32Array y = cd->get("yaw");
+	const ClipNums &cn = _nums(c);
+	if (!cn.ok) return 0.0;
+	const PackedFloat32Array &y = cn.yaw;
 	if (y.size() < 2) return 0.0;
-	const double fps = cd->get("fps");
+	const double fps = cn.fps;
 	const double x = std::min(std::max(t * fps, 0.0), (double)y.size() - 1.001);
 	const int i = (int)x;
 	const double v = (double)y[i] + ((double)y[i + 1] - (double)y[i]) * (x - i);

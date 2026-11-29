@@ -51,6 +51,10 @@ var sample_walk := false
 var next_sample := 0.0
 var start_pos := Vector3.ZERO
 var keys := {}
+var do_hash := false      # (--hash) every 30 ticks a hash of his body's place and every bone's finished pose, and the car's place
+var pose_h := 0
+var hooked := false
+var hash_n := 0
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -65,6 +69,7 @@ func _initialize() -> void:
 		elif a == "--sample": sample = true
 		elif a == "--sample-walk": sample_walk = true
 		elif a.begins_with("--slow="): slow_ms = float(a.substr(7))
+		elif a == "--hash": do_hash = true
 	if not ClassDB.class_exists(&"CityCrowd") or not ClassDB.class_exists(&"TravBody"):
 		print("BENCH ERROR the native module is not built with the traversal classes"); quit(1); return
 	stream = ClassDB.instantiate(&"CityStream")      # (only for perf_take: never in the tree)
@@ -153,8 +158,27 @@ func _process(delta: float) -> bool:
 			if t >= next_sample: _people(); next_sample = t + 0.5
 	return false
 
+func _on_skel(sk: Skeleton3D) -> void:
+	var buf := PackedFloat32Array()
+	for i in sk.get_bone_count():
+		var p := sk.get_bone_global_pose(i)
+		for v in [p.origin, p.basis.x, p.basis.y, p.basis.z]: buf.append_array([v.x, v.y, v.z])
+	pose_h = hash([pose_h, Engine.get_physics_frames(), buf.to_byte_array()])
+
+func _hash_tick() -> void:
+	if not do_hash or player == null or ph == "": return
+	var b: Node3D = player.call(&"get_traversal_body")
+	if b == null: return
+	if not hooked:
+		var sk: Skeleton3D = b.get_node("Character").get(&"skel")
+		if sk: sk.skeleton_updated.connect(_on_skel.bind(sk)); hooked = true
+	if Engine.get_physics_frames() % 30 == 0:
+		hash_n += 1
+		print("BENCH_HASH %s %d %d" % [ph, hash_n, hash([pose_h, b.global_transform, car.global_transform if car else Transform3D()])])
+
 func _physics_process(delta: float) -> bool:
 	t += delta
+	_hash_tick()
 	match step:
 		0:
 			if t < 6.0: return false
