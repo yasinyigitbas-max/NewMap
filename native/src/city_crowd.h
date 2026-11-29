@@ -212,6 +212,7 @@ private:
 		class Node *lod_chr = nullptr; int lod_every = 1;
 		// (29 Nov night, perf-2x PERF_SHADOW) the body's meshes that cast a sun shadow, switched by his distance
 		class GeometryInstance3D *lod_geo[6] = {}; int lod_geo_n = -1; bool lod_shadow = true;
+		bool lod_step = false; int lod_probe = 1;      // (perf-2x PERF_STEP) his body is stepped once per drawn frame (TravBody::step_frames)
 		// (29 Nov, reports/NPC BODY COST.md) his old figure's animation player, paused while he walks on his own (nothing
 		// reads or draws it then) and advanced by the time it missed when the pose copy needs it again
 		class AnimationPlayer *old_anim = nullptr; class Node *old_anim_of = nullptr; bool old_paused = false; double old_paused_t = 0.0; int old_anim_mode = 0;
@@ -247,7 +248,7 @@ private:
 #endif
 	// (29 Nov night, perf-2x) the crowd meta "perf" (the rig's --perf=N), read once a frame: which of the cheaper ways
 	// are on (0 = all off, as before). The camera's look along the ground and whether the frame rate is held at 35 or less.
-	enum { PERF_BANDS = 1, PERF_VIEW = 2, PERF_FRAME = 4, PERF_SHADOW = 8, PERF_TAKE_SEEN = 16, PERF_MID_CULL = 32 };
+	enum { PERF_BANDS = 1, PERF_VIEW = 2, PERF_FRAME = 4, PERF_SHADOW = 8, PERF_TAKE_SEEN = 16, PERF_MID_CULL = 32, PERF_STEP = 64, PERF_PROBES = 128 };
 	int trav_perf = 0; bool trav_capped = false; Vector3 trav_cam_fwd = Vector3(0, 0, -1);
 	Plane perf_fr[6]; bool perf_fr_ok = false;      // (PERF_MID_CULL) the camera's frustum this frame
 	void perf_read(class Camera3D *p_cam);           // (city_crowd_mid.cpp) the above, once a frame

@@ -661,6 +661,20 @@ void TravBody::_physics_process(double dt) {
 	if (Engine::get_singleton()->is_editor_hint()) {
 		return;
 	}
+	// (perf-2x PERF_STEP, trav_body.h) once per drawn frame: the ticks of one drawn frame share its process frame number
+	if (step_frames) {
+		const uint64_t pf = (uint64_t)Engine::get_singleton()->get_process_frames();
+		if (pf == _step_pf) {
+			_step_acc += dt;
+			step_skip = true;
+			return;
+		}
+		_step_pf = pf;
+		dt += minf(_step_acc, 0.1);
+		_step_acc = 0.0;
+	}
+	step_skip = false;
+	_probe_now = true;      // (perf-2x PERF_PROBES: probing unless a calm step below says otherwise; a move of his own always probes)
 	Dictionary s;
 	Object *tape_o = tape;
 	if (tape_o) {
@@ -752,7 +766,17 @@ void TravBody::_physics_process(double dt) {
 		land_hold -= dt;
 		_wish = ZERO;
 	}
-	_find_stairs(dt);
+	{   // (perf-2x PERF_PROBES, trav_body.h) a calm person of the crowd probes every probe_every-th step
+		const bool calm = lite && probe_every > 1 && state == GROUND && stairs == 0 && slope_deg < 4.0 && !run_asked && !move_path.is_valid();
+		_probe_n = calm ? _probe_n + 1 : 0;
+		_probe_now = !calm || _probe_n >= probe_every;
+		if (_probe_now) {
+			_probe_n = 0;
+		}
+	}
+	if (_probe_now) {
+		_find_stairs(dt);
+	}
 	if (stairs != 0 && D(_wish.length()) > 0.05) {
 		_wish = limit(_wish, _stair_speed(D(_wish.length()) > WALK + 0.1));
 	} else if (state == GROUND && D(_wish.length()) > 0.05) {
@@ -807,7 +831,9 @@ void TravBody::_physics_process(double dt) {
 				}
 			}
 			hvel = _steer(hvel, wish, dt);
-			_slow_for_rising_ground();
+			if (_probe_now) {
+				_slow_for_rising_ground();
+			}
 			vy = 0.0;
 			_move(mul(hvel, dt), true);
 		} break;
@@ -1119,6 +1145,9 @@ void TravBody::_slow_for_rising_ground() {
 void TravBody::_update_ground(double dt) {
 	TRAV_PM(TB_GROUND);
 	Vector3 feet = get_global_position();
+	if (!_probe_now && state == GROUND) {
+		return;      // (perf-2x PERF_PROBES: a calm step between probes keeps his height; the next probe follows the ground)
+	}
 	if (state == GROUND || state == STEEP) {
 		Dictionary g = probe(feet);
 		if (!(bool)g["hit"] || (double)g["y"] - D(feet.y) > FLOAT - 0.005) {

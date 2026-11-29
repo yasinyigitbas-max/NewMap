@@ -248,7 +248,7 @@ void CityCrowd::trav_people_update() {
 		// meanwhile. Cut short when its walker has a body again (another place took him).
 		if (k < (int)trav_pool.size() && trav_pool[(size_t)k].leave_t > 0.0f) {
 			TravNb &lt = trav_pool[(size_t)k];
-			lt.leave_t -= (float)get_physics_process_delta_time();
+			lt.leave_t -= (float)frames_t;      // (perf-2x: was a physics tick per drawn frame, 1.5-2x too long at 30-40 fps)
 			bool again = false;
 			for (int q = 0; q < n; q++) if (q != k && near_pool[(size_t)q].walker == lt.leave_walker && near_pool[(size_t)q].walker >= 0) again = true;
 			if (lt.leave_t > 0.0f && !again && crowd->find(lt.leave_walker) >= 0) { nb.ped->set_drawn(false); continue; }
@@ -432,7 +432,7 @@ void CityCrowd::trav_people_update() {
 		if (t->sit != 0) {
 			// 1: the key held until his take has him (the body walks the last steps to it itself); 2: seated for as long
 			// as his walker sits; 3: the stick held, which is how he gets up, until he stands
-			t->sit_t += 1.0f / 60.0f;
+			t->sit_t += (float)frames_t;      // (perf-2x: was 1/60 per drawn frame, 1.5-2x too long at 30-40 fps)
 			if (t->sit == 1) {
 				s["act"] = true;
 				if (seated_now) { t->sit = 2; t->seat->remove_from_group("tl_seat"); if (trav_seat_busy == k) trav_seat_busy = -1; }
@@ -533,6 +533,14 @@ void CityCrowd::trav_lod(TravNb &t, const Vector3 &cam) {
 		else every = d < POSE2_OFF ? 1 : (d < POSE3_OFF ? 2 : 3);
 		if (unseen) every = 4;
 		if ((trav_perf & PERF_FRAME) && trav_capped) every = std::max(every, 2);
+		// (PERF_STEP) stepped once per drawn frame, his pose_every counts his steps (TravNpcCharacter::_pose_tick): at 30
+		// frames a second 2 ticks are one step, so the bands' ticks halve (1 -> 1: a pose every drawn frame near)
+		const bool step = (trav_perf & PERF_STEP) && trav_capped;
+		if (step != t.lod_step) { t.body->set("step_frames", step); t.lod_step = step; }
+		if (step) every = std::max(1, (every + 1) / 2);
+		// (PERF_PROBES) a calm body probes the ground every 2nd step when stepped once per drawn frame, else every 3rd tick
+		const int pe = (trav_perf & PERF_PROBES) ? (step ? 2 : 3) : 1;
+		if (pe != t.lod_probe) { t.body->set("probe_every", pe); t.lod_probe = pe; }
 		if (!trav_pose_rate) every = 1;
 		if (every != t.lod_every) {
 			if (!t.lod_chr) t.lod_chr = t.body->get_node_or_null("Character");

@@ -98,7 +98,7 @@ namespace godot {
 	X(move_landing) X(move_step) X(move_base) X(move_hand) X(move_soft) X(_wish_was_moving) X(narrow) X(stick_held) \
 	X(squeeze) X(stick_wish) X(squeeze_side) X(squeeze_w) X(ledge_wall) X(ledge_out) X(squeeze_mid) \
 	X(squeeze_across) X(_gap_mid) X(_gap_n) X(radius) X(stick_dir) X(cover_drop) X(act_held) X(act_now) X(phone) \
-	X(auto_on) X(auto_to) X(_text_was) X(_call_was) X(run_asked) X(crouched) X(last_sample) X(pace) X(lite)
+	X(auto_on) X(auto_to) X(_text_was) X(_call_was) X(run_asked) X(crouched) X(last_sample) X(pace) X(lite) X(step_frames) X(probe_every)
 
 class TravBody : public CharacterBody3D {
 	GDCLASS(TravBody, CharacterBody3D)
@@ -170,6 +170,22 @@ public:
 	// animations to change") a person of the crowd: no narrow-passage and no squeeze probes (the crowd's own walker leads
 	// him along the pavement; those probes were 3 ms a frame for the crowd on the phone). Off (the player, the lab): as before.
 	bool lite = false;
+	// (29 Nov night, perf-2x PERF_STEP; the game's, not in the study) a person of the crowd stepped once per DRAWN frame: the
+	// first physics tick after a frame was drawn steps him by the time since his last step, the others are skipped (60
+	// ticks a second against 30 frames: every other tick moved a body nobody saw move). Set by the crowd only with the frame
+	// rate held; off (the player, the lab, the crowd by default): as before. step_skip: this tick was skipped (read by his
+	// Character, a child, processed after him).
+	bool step_frames = false;
+	// (29 Nov night, perf-2x PERF_PROBES; the game's, not in the study) a CALM person of the crowd (lite, on the ground, not
+	// on stairs, a slope under 4 deg, not running, no move of his own) probes the ground ahead and under him every
+	// probe_every-th step instead of every step: the stairs rays, the rising-ground probe and the ground probe (his collision
+	// move is made every step). Anything else probes every step at once. 1 (the player, the lab, the crowd by default): as before.
+	int probe_every = 1;
+	int _probe_n = 0;
+	bool _probe_now = true;
+	bool step_skip = false;
+	uint64_t _step_pf = ~0ull;
+	double _step_acc = 0.0;
 	Vector3 ledge_wall;
 	Vector3 ledge_out = Vector3(1, 0, 0);
 	Vector3 squeeze_mid;
