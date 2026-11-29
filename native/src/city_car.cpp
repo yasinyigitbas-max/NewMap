@@ -549,7 +549,7 @@ void CityCar::fit_doors(const Ref<Mesh> &p_body, const String &p_base) {
 		const Dictionary d = dd[key[i]];
 		door_pivot[i] = d.get("hinge", Vector3());
 		door_max_a[i] = (float)(double)d.get("max_angle_deg", 68.0) * 0.017453293f;
-		if (!door_vis[i]) { door_vis[i] = memnew(MeshInstance3D); add_child(door_vis[i]); }
+		if (!door_vis[i]) { door_vis[i] = memnew(MeshInstance3D); door_vis[i]->set_name(i == 0 ? "DoorL" : "DoorR"); add_child(door_vis[i]); }
 		if (mat.is_valid()) { mat_door[i] = mat->duplicate(); door_vis[i]->set_material_override(mat_door[i]); }
 		door_vis[i]->set_mesh(dm[i]);
 		door_vis[i]->set_visible(true);

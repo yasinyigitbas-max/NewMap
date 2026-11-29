@@ -31,6 +31,7 @@ const double PART_LIFE = 40.0;  // seconds a part that came off lies about
 float box_dist(const Vector3 &p, const Vector3 &lo, const Vector3 &hi) {
 	Vector3 d;
 	for (int k = 0; k < 3; k++) d[k] = std::max(std::max(lo[k] - p[k], 0.0f), p[k] - hi[k]);
+	d.y *= 0.4f;   // (the blow's point sits at the hull's middle height; a bumper takes a front or back blow at any height)
 	return d.length();
 }
 }
@@ -57,6 +58,7 @@ void CityCar::fit_parts(const Ref<Mesh> &p_body, const String &p_base) {
 		// boot lid's is behind (-z): plus; a bumper hangs from its left end (+x), its right end drops: plus about +z
 		p.sgn = nm == String("hood") ? -1.0f : 1.0f;
 		p.vis = memnew(MeshInstance3D);
+		p.vis->set_name(String("Part_") + nm);
 		p.vis->set_mesh(m);
 		if (mat.is_valid()) { p.mat = mat->duplicate(); p.vis->set_material_override(p.mat); }
 		add_child(p.vis);
