@@ -38,6 +38,10 @@ limits/global_shader_variables/buffer_size=262144
 [display]
 window/size/viewport_width=1600
 window/size/viewport_height=900
+; (29 Nov night, perf-2x) Android's frame pacing (Swappy, in the engine) with its swap interval FIXED to the frame rate
+; the game is held at (Settings > Frame rate), not chosen by Swappy itself: with the default (2) the screens showed a
+; 30 fps cap as 16.7 / 33.3 / 50 ms (S23) and 8.3 / 25 / 33.3 / 41.7 ms (Redmi, 120 Hz) frames (SurfaceFlinger's present times)
+window/frame_pacing/android/swappy_mode=0
 
 [editor_plugins]
 
