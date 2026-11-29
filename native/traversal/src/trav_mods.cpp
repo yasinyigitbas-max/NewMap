@@ -1,5 +1,7 @@
 // See trav_mods.h. Each function is its script's function, line for line.
 #include "trav_mods.h"
+#include "trav_foot_place.h"
+#include "trav_hand_place.h"
 #include "trav_probe.h"
 
 #include "trav_math.h"
@@ -200,17 +202,21 @@ void TravHandHold::_process_modification_with_delta(double p_delta) {
 		_hand[0] = sk->find_bone("mixamorig_LeftHand");
 		_hand[1] = sk->find_bone("mixamorig_RightHand");
 	}
-	Array w = pl->get("hold_w");
+	// (29 Nov, reports/NPC BODY COST.md) a C++ hand place's arrays are read directly (the same arrays its _get hands
+	// out), not by name five times a hand; a script one by name as before
+	TravHandPlace *hp = Object::cast_to<TravHandPlace>(pl);
+	auto arr = [&](const char *name, Array TravHandPlace::*field) -> Array { return hp ? hp->*field : (Array)pl->get(name); };
+	Array w = arr("hold_w", &TravHandPlace::hold_w);
 	Basis world = sk->get_global_transform().basis.orthonormalized();
 	for (int f = 0; f < 2; f++) {
 		Transform3D g = sk->get_bone_global_pose(_hand[f]);
-		if ((double)w[f] > 0.0 && (bool)((Array)pl->get("hold_turned"))[f]) {
+		if ((double)w[f] > 0.0 && (bool)(arr("hold_turned", &TravHandPlace::hold_turned))[f]) {
 			_on[f] = false;
-			g.basis = g.basis.orthonormalized().slerp(((Basis)((Array)pl->get("hold_basis"))[f]).orthonormalized(), (real_t)clampf((double)w[f], 0.0, 1.0));
+			g.basis = g.basis.orthonormalized().slerp(((Basis)(arr("hold_basis", &TravHandPlace::hold_basis))[f]).orthonormalized(), (real_t)clampf((double)w[f], 0.0, 1.0));
 			sk->set_bone_global_pose(_hand[f], g);
 			continue;
 		}
-		if ((double)w[f] <= 0.0 || (bool)((Array)pl->get("hold_loose"))[f]) {
+		if ((double)w[f] <= 0.0 || (bool)(arr("hold_loose", &TravHandPlace::hold_loose))[f]) {
 			_on[f] = false;
 			continue;
 		}
@@ -219,7 +225,7 @@ void TravHandHold::_process_modification_with_delta(double p_delta) {
 			_kept[f] = (world * g.basis).orthonormalized();
 		}
 		Basis want = (world.inverse() * _kept[f]).orthonormalized();
-		Array flat = pl->get("hold_flat");
+		Array flat = arr("hold_flat", &TravHandPlace::hold_flat);
 		if ((bool)flat[f]) {
 			want = (turned(UP, f == 0 ? -PI * 0.5 : PI * 0.5) * sk->get_bone_global_rest(_hand[f]).basis).orthonormalized();
 		}
@@ -247,7 +253,8 @@ void TravFootOrient::_process_modification_with_delta(double p_delta) {
 		_foot[0] = sk->find_bone("mixamorig_LeftFoot");
 		_foot[1] = sk->find_bone("mixamorig_RightFoot");
 	}
-	Array goal = pl->get("goal");
+	TravFootPlace *fp = Object::cast_to<TravFootPlace>(pl);      // (29 Nov: read directly; a script one by name)
+	Array goal = fp ? fp->goal : (Array)pl->get("goal");
 	for (int f = 0; f < 2; f++) {
 		Transform3D t = sk->get_bone_global_pose(_foot[f]);
 		t.basis = (Basis)goal[f];

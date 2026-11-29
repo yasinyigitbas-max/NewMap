@@ -2,6 +2,7 @@
 #include "trav_foot_place.h"
 #include "trav_probe.h"
 #include "trav_body.h"
+#include "trav_hand_place.h"
 
 #include "trav_math.h"
 
@@ -341,7 +342,8 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 	}
 	_ride += (off - _ride) * (1.0 - std::exp(-dt / HIPS_TIME));
 	Object *hands_o = hands;
-	double for_hands = hands_o ? (double)hands_o->get("hips_down") : 0.0;
+	TravHandPlace *thp = Object::cast_to<TravHandPlace>(hands_o);      // (29 Nov: read directly; a script one by name)
+	double for_hands = hands_o ? (thp ? (double)Variant(thp->hips_down) : (double)hands_o->get("hips_down")) : 0.0;
 	want_pelvis = on_ground ? maxf(minf(want_pelvis, hips_fit - _ride) - for_hands, -HIPS_MOST) : 0.0;
 	if (want_pelvis < _pelvis) {
 		_pelvis = maxf(want_pelvis, _pelvis - HIPS_DOWN * dt);

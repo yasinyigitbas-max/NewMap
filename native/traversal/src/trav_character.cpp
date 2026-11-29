@@ -26,6 +26,17 @@
 #include <godot_cpp/variant/typed_array.hpp>
 
 using namespace godot;
+
+// (29 Nov, reports/NPC BODY COST.md) a value for one of this character's own modifiers, given to its field
+// directly: the same Variant conversion as Object::set by name (the modifier's _set: take(field, value)), without the
+// engine's name lookup and the modifier's chain of name comparisons, every tick, for every body
+template <class T, class V>
+static inline void put(T &field, const V &value) {
+	field = (T)Variant(value);
+}
+// an AnimationTree parameter's name, made once (a StringName from a text costs a lookup in the engine's table)
+#define TSN(text) ([]() -> const StringName & { static const StringName *sn = new StringName(text); return *sn; }())      // (never freed: it must outlive the engine)
+
 using namespace trav;
 
 static const Vector3 UP(0, 1, 0);
@@ -221,13 +232,21 @@ bool TravCharacter::_get(const StringName &p_name, Variant &r_ret) const {
 		r_ret = v; \
 		return true; \
 	}
-	G(ACTS) G(body) G(skel) G(tree) G(player) G(model_path) G(note) G(landing_kind) G(lean) G(arm_open_deg) G(_mode) G(_act)
+	G(ACTS) G(body) G(skel) G(tree) G(player) G(model_path) G(landing_kind) G(lean) G(arm_open_deg) G(_mode) G(_act)
 	G(_act_t) G(_mode_t) G(_moving) G(_scale) G(_natural) G(_settled) G(_measured) G(feet) G(_leg_ik) G(_orient)
 	G(_stair_phase) G(_stair_on) G(_steep_on) G(_steep_up) G(_steep_phase) G(_steep_w) G(_arms) G(_sub) G(_sub_in)
 	G(hands) G(_slope) G(_hips_fit) G(_free) G(_soft) G(_low_w) G(_narrow_w) G(_squeeze_w) G(_side_t) G(_trunk)
 	G(_turn_deg) G(_phone_w) G(_phone_kind) G(_phone_box) G(_phone_box_l) G(_grip) G(_beam_arms) G(_lib) G(_pivot)
 	G(_foot_len) G(_jump_low) G(_lean_s) G(_own_mean) G(_gone) G(_slope_sub) G(_slope_in)
 #undef G
+	if (n == "note") {
+		if (!_note_set) {
+			r_ret = note;
+			return true;
+		}
+		r_ret = vformat("%s  gait x%.2f", _note_mode != "land" ? _note_mode : vformat("land (%s)", _note_landing), _note_scale);
+		return true;
+	}
 	return false;
 }
 
@@ -247,44 +266,64 @@ bool TravCharacter::_set(const StringName &p_name, const Variant &p_value) {
 		return true;
 	}
 	if (n == "item_grip_w") {
-		Array ig = p_value;
-		item_grip[0] = ig[0];
-		item_grip[1] = ig[1];
+		put_item_grip_w(p_value);
 		return true;
 	}
 	if (n == "item_turned") {
-		Array itn = p_value;
-		item_turned[0] = itn[0];
-		item_turned[1] = itn[1];
+		put_item_turned(p_value);
 		return true;
 	}
 	if (n == "item_hold_w") {
-		Array iw = p_value;
-		item_w[0] = iw[0];
-		item_w[1] = iw[1];
+		put_item_hold_w(p_value);
 		return true;
 	}
 	for (int k = 0; k < 2; k++) {
 		const char *pre = k == 0 ? "hold_r_" : "hold_b_";
 		if (n == String(pre) + "take") {
-			if (hold_take[k] != (String)p_value) {
-				hold_take[k] = p_value;
-				if (_hold_anim[k].is_valid()) {
-					_hold_anim[k]->set_animation(hold_take[k]);
-				}
-			}
+			put_hold_take(k, p_value);
 			return true;
 		}
 		if (n == String(pre) + "w") {
-			hold_w[k] = p_value;
+			put_hold_w(k, p_value);
 			return true;
 		}
 		if (n == String(pre) + "t") {
-			hold_t[k] = p_value;
+			put_hold_t(k, p_value);
 			return true;
 		}
 	}
 	return false;
+}
+
+// what _set does with these names, also called directly by TravHold each tick (29 Nov, reports/NPC BODY COST.md)
+void TravCharacter::put_item_grip_w(const Variant &p_value) {
+	Array ig = p_value;
+	item_grip[0] = ig[0];
+	item_grip[1] = ig[1];
+}
+void TravCharacter::put_item_turned(const Variant &p_value) {
+	Array itn = p_value;
+	item_turned[0] = itn[0];
+	item_turned[1] = itn[1];
+}
+void TravCharacter::put_item_hold_w(const Variant &p_value) {
+	Array iw = p_value;
+	item_w[0] = iw[0];
+	item_w[1] = iw[1];
+}
+void TravCharacter::put_hold_take(int k, const Variant &p_value) {
+	if (hold_take[k] != (String)p_value) {
+		hold_take[k] = p_value;
+		if (_hold_anim[k].is_valid()) {
+			_hold_anim[k]->set_animation(hold_take[k]);
+		}
+	}
+}
+void TravCharacter::put_hold_w(int k, const Variant &p_value) {
+	hold_w[k] = p_value;
+}
+void TravCharacter::put_hold_t(int k, const Variant &p_value) {
+	hold_t[k] = p_value;
 }
 
 static SkeletonModifier3D *two_bone_ik() {
@@ -840,7 +879,7 @@ void TravCharacter::_set_mode(const String &m) {
 void TravCharacter::_show(const String &input, double t) {
 	String in = input;      // (a copy: `input` may be _act itself)
 	if (in != _act) {
-		tree->set("parameters/act/transition_request", in);
+		tree->set(TSN("parameters/act/transition_request"), in);
 		_settled = 0.0;
 	}
 	_act = in;
@@ -850,7 +889,13 @@ void TravCharacter::_show(const String &input, double t) {
 
 void TravCharacter::_seek() {
 	if (ACTS.has(_act)) {
-		tree->set(StringName(vformat("parameters/seek_%s/seek_request", _act)), _act_t);
+		// (29 Nov, reports/NPC BODY COST.md) the parameter's name made again only when the act changes
+		if (!_seek_sn_ok || _seek_sn_act != _act) {
+			_seek_sn = StringName(vformat("parameters/seek_%s/seek_request", _act));
+			_seek_sn_act = _act;
+			_seek_sn_ok = true;
+		}
+		tree->set(_seek_sn, _act_t);
 	}
 }
 
@@ -889,9 +934,11 @@ void TravCharacter::_physics_process(double dt) {
 	if (_mode != "move") {
 		_soft = move_toward(_soft, 0.0, dt / FADE);
 	}
+	static const StringName SOFT_BLEND[2] = { StringName(vformat("parameters/soft_%s/blend_amount", SOFTEN_KEY[0])), StringName(vformat("parameters/soft_%s/blend_amount", SOFTEN_KEY[1])) };
+	static const StringName SOFT_SEEK[2] = { StringName(vformat("parameters/hold_%s/seek_request", SOFTEN_KEY[0])), StringName(vformat("parameters/hold_%s/seek_request", SOFTEN_KEY[1])) };
 	for (int k = 0; k < 2; k++) {
-		tree->set(StringName(vformat("parameters/soft_%s/blend_amount", SOFTEN_KEY[k])), _act == SOFTEN_KEY[k] ? _soft : 0.0);
-		tree->set(StringName(vformat("parameters/hold_%s/seek_request", SOFTEN_KEY[k])), SOFTEN_AT[k]);
+		tree->set(SOFT_BLEND[k], _act == SOFTEN_KEY[k] ? _soft : 0.0);
+		tree->set(SOFT_SEEK[k], SOFTEN_AT[k]);
 	}
 	if (_mode == "ground") {
 		int st = (_tb ? (int)_tb->stairs : (int)(int64_t)body->get("stairs"));
@@ -1008,7 +1055,7 @@ void TravCharacter::_physics_process(double dt) {
 			if (_stair_on && ACTS.has(_act)) {
 				Ref<Animation> a = _lib->get_animation((String)ACTS[_act]);
 				double since_left = fposmod(_stair_phase - _phase_offset((String)ACTS[_act]) / len(a), 1.0);
-				tree->set("parameters/gait_seek/seek_request", since_left);
+				tree->set(TSN("parameters/gait_seek/seek_request"), since_left);
 			}
 			_stair_on = false;
 			_steep_on = false;
@@ -1100,18 +1147,18 @@ void TravCharacter::_physics_process(double dt) {
 	_lean(dt, !in_air);
 	if (feet) {
 		double want_slope = ((_stair_on || _steep_on) && ACTS.has(_act)) ? (double)_lib->get_animation((String)ACTS[_act])->get_meta("slope", 0.0) : 0.0;
-		feet->set("by_speed", _steep_on);
+		put(static_cast<TravFootPlace *>(feet)->by_speed, _steep_on);
 		Array st_m;
 		if ((_tb ? _tb->in_move() : (bool)body->call("in_move"))) {
 			st_m = (_tb ? Variant(_tb->move_step) : body->get("move_step"));
 		}
-		feet->set("step_high", st_m.size() >= 3 ? (double)st_m[1] : 0.0);
-		feet->set("step_edge", st_m.size() >= 3 ? (double)st_m[0] : 0.0);
-		feet->set("step_rise", st_m.size() >= 3 ? (double)st_m[2] : 0.0);
-		feet->set("step_real", st_m.size() >= 4 ? (double)st_m[3] : 0.0);
-		feet->set("base", (_tb ? _tb->in_move() : (bool)body->call("in_move")) ? (_tb ? (double)_tb->move_base : (double)body->get("move_base")) : 0.0);
-		feet->set("stand_wide", _act == "ground" ? STAND_WIDE * (1.0 - _moving) * (1.0 - _low_w) : 0.0);
-		feet->set("stand_on", _act == "ground" ? (1.0 - _moving) : 0.0);
+		put(static_cast<TravFootPlace *>(feet)->step_high, st_m.size() >= 3 ? (double)st_m[1] : 0.0);
+		put(static_cast<TravFootPlace *>(feet)->step_edge, st_m.size() >= 3 ? (double)st_m[0] : 0.0);
+		put(static_cast<TravFootPlace *>(feet)->step_rise, st_m.size() >= 3 ? (double)st_m[2] : 0.0);
+		put(static_cast<TravFootPlace *>(feet)->step_real, st_m.size() >= 4 ? (double)st_m[3] : 0.0);
+		put(static_cast<TravFootPlace *>(feet)->base, (_tb ? _tb->in_move() : (bool)body->call("in_move")) ? (_tb ? (double)_tb->move_base : (double)body->get("move_base")) : 0.0);
+		put(static_cast<TravFootPlace *>(feet)->stand_wide, _act == "ground" ? STAND_WIDE * (1.0 - _moving) * (1.0 - _low_w) : 0.0);
+		put(static_cast<TravFootPlace *>(feet)->stand_on, _act == "ground" ? (1.0 - _moving) : 0.0);
 		if (want_slope != _slope_to) {
 			_slope_from = _slope;
 			_slope_to = want_slope;
@@ -1119,7 +1166,7 @@ void TravCharacter::_physics_process(double dt) {
 		}
 		_slope_t += dt;
 		_slope = lerpf(_slope_from, _slope_to, clampf(_slope_t / FADE, 0.0, 1.0));
-		feet->set("clip_slope", _slope);
+		put(static_cast<TravFootPlace *>(feet)->clip_slope, _slope);
 		double riser = (_tb ? (double)_tb->stair_riser : (double)body->get("stair_riser"));
 		bool on_stairs = _stair_on && riser > 0.0 && ACTS.has(_act);
 		double want_fit = 0.0;
@@ -1135,18 +1182,18 @@ void TravCharacter::_physics_process(double dt) {
 				double to_go = fposmod(down + 0.5 * f - _stair_phase, 1.0);
 				lands.push_back(body->get_global_position() + mul(dir, to_go * 2.0 * tread + (double)a->get_meta("reach", 0.0)));
 			}
-			feet->set("land_at", lands);
-			feet->set("stride_dir", dir);
+			put(static_cast<TravFootPlace *>(feet)->land_at, lands);
+			put(static_cast<TravFootPlace *>(feet)->stride_dir, dir);
 		}
-		feet->set("stride_fit", on_stairs);
+		put(static_cast<TravFootPlace *>(feet)->stride_fit, on_stairs);
 		if (_low_w > 0.0 && _act == "ground") {
 			double top = D(skel->get_global_transform().xform(skel->get_bone_global_pose(_head_i).origin).y) - D(body->get_global_position().y) + HEAD_OVER_JOINT;
 			want_fit -= maxf(top - ((_tb ? (double)_tb->CROUCH_HEIGHT : (double)body->get("CROUCH_HEIGHT")) - HEAD_ROOM), 0.0) * _low_w;
 		}
 		want_fit -= (_tb ? (double)_tb->cover_drop : (double)body->get("cover_drop"));
 		_hips_fit += (want_fit - _hips_fit) * minf(dt / FADE, 1.0);
-		feet->set("hips_fit", _hips_fit);
-		double w = (double)feet->get("weight");
+		put(static_cast<TravFootPlace *>(feet)->hips_fit, _hips_fit);
+		double w = (double)Variant(static_cast<TravFootPlace *>(feet)->weight);
 		_free = move_toward(_free, ((_tb ? _tb->in_move() : (bool)body->call("in_move")) && (_tb ? (bool)_tb->move_free : (bool)body->get("move_free"))) ? 1.0 : 0.0, dt / 0.15);
 		w *= 1.0 - _free;
 		feet->set_influence(1.0 - _free);
@@ -1164,24 +1211,24 @@ void TravCharacter::_physics_process(double dt) {
 		_phone_kind = (double)(ph - 1);
 	}
 	_phone_kind = move_toward(_phone_kind, ph > 0 ? (double)(ph - 1) : _phone_kind, dt / PHONE_FADE);
-	tree->set("parameters/phone/blend_amount", _phone_w);
-	tree->set("parameters/hold_r/blend_amount", hold_w[0]);
-	tree->set("parameters/hold_b/blend_amount", hold_w[1]);
+	tree->set(TSN("parameters/phone/blend_amount"), _phone_w);
+	tree->set(TSN("parameters/hold_r/blend_amount"), hold_w[0]);
+	tree->set(TSN("parameters/hold_b/blend_amount"), hold_w[1]);
 	if (hold_w[0] > 0.0) {
-		tree->set("parameters/hold_r_seek/seek_request", hold_t[0]);
+		tree->set(TSN("parameters/hold_r_seek/seek_request"), hold_t[0]);
 	}
 	if (hold_w[1] > 0.0) {
-		tree->set("parameters/hold_b_seek/seek_request", hold_t[1]);
+		tree->set(TSN("parameters/hold_b_seek/seek_request"), hold_t[1]);
 	}
-	tree->set("parameters/phone_pick/blend_amount", _phone_kind);
+	tree->set(TSN("parameters/phone_pick/blend_amount"), _phone_kind);
 	if (_phone_box) {
 		_phone_box->set_visible(_phone_w > 0.5 && _phone_kind < 0.5);
 		_phone_box_l->set_visible(_phone_w > 0.5 && _phone_kind >= 0.5);
 	}
-	_arms->set("palm_back", _squeeze_w);
-	_arms->set("flat", _squeeze_w);
-	_arms->set("fwd_deg", (_tb ? (int)_tb->squeeze : (int)(int64_t)body->get("squeeze")) == 3 ? SIDLE_ARMS_FWD_DEG * _squeeze_w : 0.0);
-	_arms->set("open_deg", arm_open_deg * (1.0 - maxf(maxf(absf(_turn_deg) / SHOULDER_TURN_DEG, _squeeze_w), _phone_w)) + SIDE_ARMS_DEG * _squeeze_w + (_steep_up ? STEEP_ARMS_UP_DEG : STEEP_ARMS_DEG) * _steep_w + BEAM_ARMS_DEG * _beam_arms);
+	put(static_cast<TravArmOpen *>(_arms)->palm_back, _squeeze_w);
+	put(static_cast<TravArmOpen *>(_arms)->flat, _squeeze_w);
+	put(static_cast<TravArmOpen *>(_arms)->fwd_deg, (_tb ? (int)_tb->squeeze : (int)(int64_t)body->get("squeeze")) == 3 ? SIDLE_ARMS_FWD_DEG * _squeeze_w : 0.0);
+	put(static_cast<TravArmOpen *>(_arms)->open_deg, arm_open_deg * (1.0 - maxf(maxf(absf(_turn_deg) / SHOULDER_TURN_DEG, _squeeze_w), _phone_w)) + SIDE_ARMS_DEG * _squeeze_w + (_steep_up ? STEEP_ARMS_UP_DEG : STEEP_ARMS_DEG) * _steep_w + BEAM_ARMS_DEG * _beam_arms);
 	if (hands) {
 		Array mh;
 		if ((_tb ? _tb->in_move() : (bool)body->call("in_move"))) {
@@ -1195,8 +1242,8 @@ void TravCharacter::_physics_process(double dt) {
 			held = mh;
 		}
 		bool flat[2] = { false, false };
-		Array hold_at = hands->get("hold_at");
-		Array hold_basis = hands->get("hold_basis");
+		Array hold_at = Variant(static_cast<TravHandPlace *>(hands)->hold_at);
+		Array hold_basis = Variant(static_cast<TravHandPlace *>(hands)->hold_basis);
 		for (int k = 0; k < held.size(); k++) {
 			Array one = held[k];
 			int which = (int)(int64_t)one[0];
@@ -1229,22 +1276,22 @@ void TravCharacter::_physics_process(double dt) {
 		Array a_turned;
 		a_turned.push_back(turned[0]);
 		a_turned.push_back(turned[1]);
-		hands->set("hold_turned", a_turned);
+		put(static_cast<TravHandPlace *>(hands)->hold_turned, a_turned);
 		if (_grip) {
 			double calling = _phone_w * _phone_kind;
 			double texting = _phone_w * (1.0 - _phone_kind);
 			Array gw;
 			gw.push_back(turned[0] ? w[0] : 0.0);
 			gw.push_back(turned[1] ? w[1] : 0.0);
-			_grip->set("w", gw);
+			put(static_cast<TravFingerGrip *>(_grip)->w, gw);
 			Array gd;
 			gd.push_back(arr3(calling >= texting ? PHONE_CALL_CURL : PHONE_TEXT_CURL));
 			gd.push_back(arr3(PHONE_TEXT_CURL));
-			_grip->set("deg", gd);
+			put(static_cast<TravFingerGrip *>(_grip)->deg, gd);
 			Array tw;
 			tw.push_back(turned[0] ? w[0] : 0.0);
 			tw.push_back(turned[1] ? w[1] : 0.0);
-			_grip->set("thumb_w", tw);
+			put(static_cast<TravFingerGrip *>(_grip)->thumb_w, tw);
 			_phone_thumbs();
 			if (item_grip[0] > 0.0 || item_grip[1] > 0.0 || item_w[0] > 0.0 || item_w[1] > 0.0) {
 				// a thing in the hand: the study, "everyday grips use about 61, 60 and 39 degrees at the three finger
@@ -1253,37 +1300,42 @@ void TravCharacter::_physics_process(double dt) {
 				Array gw2;
 				gw2.push_back(item_grip[0]);
 				gw2.push_back(item_grip[1]);
-				_grip->set("w", gw2);
+				put(static_cast<TravFingerGrip *>(_grip)->w, gw2);
 				Array gd2;
 				gd2.push_back(arr3(ITEM_CURL));
 				gd2.push_back(arr3(ITEM_CURL));
-				_grip->set("deg", gd2);
+				put(static_cast<TravFingerGrip *>(_grip)->deg, gd2);
 				Array tw2;
 				tw2.push_back(0.0);
 				tw2.push_back(0.0);
-				_grip->set("thumb_w", tw2);
+				put(static_cast<TravFingerGrip *>(_grip)->thumb_w, tw2);
 			}
 		}
 		Array a_loose;
 		a_loose.push_back(false);
 		a_loose.push_back(false);
-		hands->set("hold_loose", a_loose);
+		put(static_cast<TravHandPlace *>(hands)->hold_loose, a_loose);
 		Array a_w;
 		a_w.push_back(w[0]);
 		a_w.push_back(w[1]);
-		hands->set("hold_w", a_w);
+		put(static_cast<TravHandPlace *>(hands)->hold_w, a_w);
 		Array a_flat;
 		a_flat.push_back(flat[0]);
 		a_flat.push_back(flat[1]);
-		hands->set("hold_flat", a_flat);
-		hands->set("on", _steep_on && ACTS.has(_act));
+		put(static_cast<TravHandPlace *>(hands)->hold_flat, a_flat);
+		put(static_cast<TravHandPlace *>(hands)->on, _steep_on && ACTS.has(_act));
 		if (_steep_on && ACTS.has(_act)) {
 			Ref<Animation> a = _lib->get_animation((String)ACTS[_act]);
-			hands->set("clip_slope", (double)a->get_meta("slope", 0.0));
-			hands->set("hand_low", (double)a->get_meta("hand_low", 0.0));
+			put(static_cast<TravHandPlace *>(hands)->clip_slope, (double)a->get_meta("slope", 0.0));
+			put(static_cast<TravHandPlace *>(hands)->hand_low, (double)a->get_meta("hand_low", 0.0));
 		}
 	}
-	note = vformat("%s  gait x%.2f", _mode != "land" ? _mode : vformat("land (%s)", landing_kind), _scale);
+	// (29 Nov, reports/NPC BODY COST.md) the readout's line is made when it is read (_get "note"), from what it would
+	// have been made of here: not a formatted text every tick for every person of the crowd, whom no readout reads
+	_note_mode = _mode;
+	_note_landing = landing_kind;
+	_note_scale = _scale;
+	_note_set = true;
 }
 
 void TravCharacter::_stairs(double dt, int st, double speed) {
@@ -1344,7 +1396,7 @@ void TravCharacter::_to_loops() {
 			}
 		}
 	}
-	tree->set("parameters/gait_seek/seek_request", at);
+	tree->set(TSN("parameters/gait_seek/seek_request"), at);
 	_show("ground", 0.0);
 }
 
@@ -1537,24 +1589,24 @@ void TravCharacter::_steep(double dt, double speed) {
 void TravCharacter::_ground(double dt, double speed) {
 	double want = speed > 0.15 ? 1.0 : 0.0;
 	_moving = move_toward(_moving, want, dt / FADE);
-	tree->set("parameters/ground/blend_amount", _moving);
+	tree->set(TSN("parameters/ground/blend_amount"), _moving);
 	bool low = (_tb ? (bool)_tb->crouched : (bool)body->get("crouched"));
 	if (_sub != "crouch") {
 		_low_w = move_toward(_low_w, low ? 1.0 : 0.0, dt / CROUCH_FADE);
 	}
-	tree->set("parameters/stance/blend_amount", _low_w);
-	tree->set("parameters/crouch_ground/blend_amount", _moving);
-	tree->set("parameters/crouch_speed/scale", clampf(maxf(speed, 0.3) / ((double)_stride[String(CROUCH_WALK)] / (double)_length[String(CROUCH_WALK)]), SCALE_LEAST, SCALE_MOST));
+	tree->set(TSN("parameters/stance/blend_amount"), _low_w);
+	tree->set(TSN("parameters/crouch_ground/blend_amount"), _moving);
+	tree->set(TSN("parameters/crouch_speed/scale"), clampf(maxf(speed, 0.3) / ((double)_stride[String(CROUCH_WALK)] / (double)_length[String(CROUCH_WALK)]), SCALE_LEAST, SCALE_MOST));
 	_narrow_w = move_toward(_narrow_w, ((_tb ? (int)_tb->narrow : (int)(int64_t)body->get("narrow")) > 0 && !low) ? 1.0 : 0.0, dt / NARROW_FADE);
-	tree->set("parameters/narrow/blend_amount", _narrow_w);
-	tree->set("parameters/beam_ground/blend_amount", _moving);
-	tree->set("parameters/beam_speed/scale", clampf(maxf(speed, 0.2) / ((double)_stride[String(BEAM_WALK)] / (double)_length[String(BEAM_WALK)]), SCALE_LEAST, SCALE_MOST));
+	tree->set(TSN("parameters/narrow/blend_amount"), _narrow_w);
+	tree->set(TSN("parameters/beam_ground/blend_amount"), _moving);
+	tree->set(TSN("parameters/beam_speed/scale"), clampf(maxf(speed, 0.2) / ((double)_stride[String(BEAM_WALK)] / (double)_length[String(BEAM_WALK)]), SCALE_LEAST, SCALE_MOST));
 	int sq = !low ? (_tb ? (int)_tb->squeeze : (int)(int64_t)body->get("squeeze")) : 0;
 	_squeeze_w = move_toward(_squeeze_w, sq >= 2 ? 1.0 : 0.0, dt / NARROW_FADE);
-	tree->set("parameters/squeeze/blend_amount", _squeeze_w);
+	tree->set(TSN("parameters/squeeze/blend_amount"), _squeeze_w);
 	if (feet) {
-		feet->set("gap_fit", (_tb ? (int)_tb->squeeze : (int)(int64_t)body->get("squeeze")) == 2 ? _squeeze_w : 0.0);
-		feet->set("ledge_fit", (_tb ? (int)_tb->squeeze : (int)(int64_t)body->get("squeeze")) == 3 ? _squeeze_w : 0.0);
+		put(static_cast<TravFootPlace *>(feet)->gap_fit, (_tb ? (int)_tb->squeeze : (int)(int64_t)body->get("squeeze")) == 2 ? _squeeze_w : 0.0);
+		put(static_cast<TravFootPlace *>(feet)->ledge_fit, (_tb ? (int)_tb->squeeze : (int)(int64_t)body->get("squeeze")) == 3 ? _squeeze_w : 0.0);
 	}
 	double side_len = (double)_length[String(SIDE_STEP)];
 	if (speed > 0.05) {
@@ -1565,22 +1617,22 @@ void TravCharacter::_ground(double dt, double speed) {
 			_side_t = 0.0;
 		}
 	}
-	tree->set("parameters/seek_side/seek_request", _side_t);
-	tree->set("parameters/seek_side_m/seek_request", _side_t);
+	tree->set(TSN("parameters/seek_side/seek_request"), _side_t);
+	tree->set(TSN("parameters/seek_side_m/seek_request"), _side_t);
 	double turned = (double)(_tb ? (int)_tb->squeeze_side : (int)(int64_t)body->get("squeeze_side"));
 	if (_squeeze_w <= 0.0 || sq >= 2) {
-		tree->set("parameters/side_pick/blend_amount", turned > 0.0 ? 0.0 : 1.0);
+		tree->set(TSN("parameters/side_pick/blend_amount"), turned > 0.0 ? 0.0 : 1.0);
 	}
 	_turn_deg = move_toward(_turn_deg, (sq == 1 && _mode == "ground") ? SHOULDER_TURN_DEG * turned : 0.0, SHOULDER_TURN_DEG * dt / FADE);
-	_trunk->set("turn_deg", _turn_deg);
-	_trunk->set("head_deg", -SIDE_HEAD_DEG * _squeeze_w * ((double)tree->get("parameters/side_pick/blend_amount") < 0.5 ? 1.0 : -1.0));
+	put(static_cast<TravTrunkTurn *>(_trunk)->turn_deg, _turn_deg);
+	put(static_cast<TravTrunkTurn *>(_trunk)->head_deg, -SIDE_HEAD_DEG * _squeeze_w * ((double)tree->get(TSN("parameters/side_pick/blend_amount")) < 0.5 ? 1.0 : -1.0));
 	Vector2 g = _gait_for(maxf(speed, 0.3));
-	tree->set("parameters/gait/blend_position", D(g.x));
+	tree->set(TSN("parameters/gait/blend_position"), D(g.x));
 	_natural = D(g.y);
 	double natural = (_measured > 0.0 && D(g.x) > 0.0) ? _measured : _natural;
 	_scale = clampf(maxf(speed, 0.3) / maxf(natural, 0.05), SCALE_LEAST, SCALE_MOST);
 	double own_time = D(g.x) <= 1.0 ? lerpf((double)_length[String(WALK)], (double)_length[String(JOG)], D(g.x)) : lerpf((double)_length[String(JOG)], (double)_length[String(RUN)], D(g.x) - 1.0);
-	tree->set("parameters/gait_speed/scale", _scale / own_time);
+	tree->set(TSN("parameters/gait_speed/scale"), _scale / own_time);
 }
 
 Vector2 TravCharacter::_gait_for(double v) {

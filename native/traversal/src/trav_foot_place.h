@@ -20,6 +20,8 @@ namespace godot {
 
 class TravFootPlace : public SkeletonModifier3D {
 	GDCLASS(TravFootPlace, SkeletonModifier3D)
+	friend class TravCharacter;      // (its fields set directly each tick: trav_character.cpp put)
+	friend class TravFootOrient;      // (goal, read each tick: trav_mods.cpp)
 
 public:
 #define X(n, v) static constexpr double n = v;

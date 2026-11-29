@@ -2,6 +2,7 @@
 // A line-for-line translation of traversal_lab/traversal/moves/interact.gd (the script version, the reference): the
 // same names, the same numbers, the same order of work. The reasons for each thing are in the script.
 #include "trav_interact.h"
+#include "trav_body.h"
 #include "trav_probe.h"
 
 #include "trav_math.h"
@@ -104,10 +105,12 @@ double TravInteract::_at(const PackedFloat32Array &table, double t) {
 
 void TravInteract::_physics_process(double _dt) {
 	TRAV_PM(TRAV_INTERACT);
-	if (body == nullptr || !enabled || (bool)body->call("in_move")) {
+	// (29 Nov, reports/NPC BODY COST.md) a C++ body's fields read directly (the same values its _get hands out by name)
+	TravBody *tb = Object::cast_to<TravBody>(body);
+	if (body == nullptr || !enabled || (tb ? tb->in_move() : (bool)body->call("in_move"))) {
 		return;
 	}
-	if ((int64_t)body->get("state") != 0 || (bool)body->get("crouched")) {
+	if ((tb ? (int64_t)tb->state : (int64_t)body->get("state")) != 0 || (tb ? tb->crouched : (bool)body->get("crouched"))) {
 		return;
 	}
 	if (_to_seat != nullptr) {
@@ -122,10 +125,10 @@ void TravInteract::_physics_process(double _dt) {
 		_walk_to_cover(_dt);
 		return;
 	}
-	if ((bool)body->get("act_now") && (_try_seat() || _try_car() || _try_cover())) {
+	if ((tb ? tb->act_now : (bool)body->get("act_now")) && (_try_seat() || _try_car() || _try_cover())) {
 		return;
 	}
-	Vector3 wish = body->get("stick_wish");
+	Vector3 wish = tb ? tb->stick_wish : (Vector3)body->get("stick_wish");
 	if (D(wish.length()) > 0.05) {
 		_try_door(wish.normalized());
 	}
@@ -146,7 +149,8 @@ double TravInteract::_keyed(const Array &keys, double t) {
 // ---------------------------------------------------------------------------------------------------------- doors
 
 bool TravInteract::_try_door(const Vector3 &dir) {
-	TypedArray<Node> doors = get_tree()->get_nodes_in_group("tl_door");
+	static const StringName TL_DOOR("tl_door");
+	TypedArray<Node> doors = get_tree()->get_nodes_in_group(TL_DOOR);
 	for (int k = 0; k < doors.size(); k++) {
 		Node3D *door = Object::cast_to<Node3D>((Object *)doors[k]);
 		if (F(door->get("open_deg")) > 2.0) {
