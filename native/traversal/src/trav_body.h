@@ -178,6 +178,8 @@ public:
 	// (28 Nov night, the phone) one box over all the squeeze rays' reach: empty, the rays are not cast (_find_squeeze)
 	Ref<BoxShape3D> _clear_box;
 	Ref<PhysicsShapeQueryParameters3D> _clear_q;
+	Ref<PhysicsShapeQueryParameters3D> _probe_q;      // (probe's query, kept: trav_body.cpp)
+	RID _probe_q_rid;
 	Vector3 _gap_n = Vector3(1, 0, 0);
 	double radius = RADIUS;
 	Vector3 stick_dir;

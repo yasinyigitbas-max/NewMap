@@ -269,13 +269,24 @@ Dictionary TravBody::probe(const Vector3 &feet, double from_up, double reach) {
 		none["hit"] = false;
 		return none;
 	}
-	Ref<PhysicsShapeQueryParameters3D> q;
-	q.instantiate();
+	// (29 Nov, reports/NPC BODY COST.md) one query object per body, kept, instead of a new one (and a new exclude list)
+	// at every probe, four to six a tick: every field it has is set again here, as a new one would have it (margin 0,
+	// bodies, no areas), so the query is the same
+	if (_probe_q.is_null()) {
+		_probe_q.instantiate();
+	}
+	Ref<PhysicsShapeQueryParameters3D> q = _probe_q;
 	q->set_shape(_probe);
-	TypedArray<RID> ex;
-	ex.push_back(get_rid());
-	q->set_exclude(ex);
+	if (_probe_q_rid != get_rid()) {
+		TypedArray<RID> ex;
+		ex.push_back(get_rid());
+		q->set_exclude(ex);
+		_probe_q_rid = get_rid();
+	}
 	q->set_collision_mask(trav::probe_mask(this));
+	q->set_margin(0.0);
+	q->set_collide_with_bodies(true);
+	q->set_collide_with_areas(false);
 	Vector3 start = feet + mul(UP, from_up);
 	double length = from_up - PROBE_R + reach;
 	q->set_transform(Transform3D(Basis(), start));

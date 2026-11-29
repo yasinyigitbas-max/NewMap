@@ -62,26 +62,52 @@ bool TravBodyFit::_set(const StringName &p_name, const Variant &p_value) {
 	return false;
 }
 
+// (29 Nov, reports/NPC BODY COST.md) what is read off the player's skeleton is the same for every body: it is read
+// once per run and kept. Before, each new body loaded the player's scene and made a whole copy of it (his mesh, his
+// skeleton, his animation player) only to read nine numbers: on the PC 15 % of the first 20 s of the crowd bench,
+// a hitch each time the crowd made a new body. The numbers kept are the ones read before, so nothing moves otherwise.
+struct PlayerLegs {
+	bool ok = false;
+	Vector3 theirs[2][4];
+	double sole_p[2] = { 0.0, 0.0 };
+};
+static const PlayerLegs &player_legs() {
+	static PlayerLegs pl;
+	if (!pl.ok) {
+		Ref<PackedScene> ps = ResourceLoader::get_singleton()->load(PLAYER);
+		Node *scene = ps->instantiate();
+		Skeleton3D *p = find_skel(scene);
+		const char *side[2] = { "Left", "Right" };
+		for (int f = 0; f < 2; f++) {
+			for (int k = 0; k < 4; k++) {
+				pl.theirs[f][k] = p->get_bone_rest(p->find_bone(vformat("mixamorig_%s%s", side[f], LEG[k]))).origin;
+			}
+		}
+		pl.sole_p[0] = D(p->get_bone_global_rest(p->find_bone("mixamorig_LeftFoot")).origin.y);
+		pl.sole_p[1] = D(p->get_bone_global_rest(p->find_bone("mixamorig_LeftToeBase")).origin.y);
+		memdelete(scene);
+		pl.ok = true;
+	}
+	return pl;
+}
+
 void TravBodyFit::bind(Skeleton3D *sk) {
-	Ref<PackedScene> ps = ResourceLoader::get_singleton()->load(PLAYER);
-	Node *scene = ps->instantiate();
-	Skeleton3D *p = find_skel(scene);
+	const PlayerLegs &pl = player_legs();
 	_hips = sk->find_bone("mixamorig_Hips");
 	const char *side[2] = { "Left", "Right" };
 	for (int f = 0; f < 2; f++) {
 		for (int k = 0; k < 4; k++) {
 			String name = vformat("mixamorig_%s%s", side[f], LEG[k]);
 			_chain[f][k] = sk->find_bone(name);
-			_theirs[f][k] = p->get_bone_rest(p->find_bone(name)).origin;
+			_theirs[f][k] = pl.theirs[f][k];
 		}
 	}
 	double mine_len = D(sk->get_bone_rest(_chain[0][1]).origin.length()) + D(sk->get_bone_rest(_chain[0][2]).origin.length());
 	leg = mine_len / (D(_theirs[0][1].length()) + D(_theirs[0][2].length()));
 	_sole[0] = D(sk->get_bone_global_rest(_chain[0][2]).origin.y);
 	_sole[1] = D(sk->get_bone_global_rest(_chain[0][3]).origin.y);
-	_sole_p[0] = D(p->get_bone_global_rest(p->find_bone("mixamorig_LeftFoot")).origin.y);
-	_sole_p[1] = D(p->get_bone_global_rest(p->find_bone("mixamorig_LeftToeBase")).origin.y);
-	memdelete(scene);
+	_sole_p[0] = pl.sole_p[0];
+	_sole_p[1] = pl.sole_p[1];
 }
 
 void TravBodyFit::_process_modification_with_delta(double p_delta) {

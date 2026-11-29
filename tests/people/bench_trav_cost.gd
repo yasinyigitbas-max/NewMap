@@ -32,12 +32,15 @@ var dist_sum := 0.0
 var fp_of := {}
 var pose_h := 0
 var hooked := {}
+var exp_nopose := false      # (--exp-nopose: an experiment only, what the pose costs: every body's AnimationTree and skeleton modifiers stopped)
+var stopped := {}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--near="): near_n = int(a.substr(7))
 		elif a.begins_with("--secs="): secs = float(a.substr(7))
 		elif a == "--hash": do_hash = true
+		elif a == "--exp-nopose": exp_nopose = true
 		elif a.begins_with("--back="): back = float(a.substr(7))
 	if not ClassDB.class_exists(&"CityCrowd") or not ClassDB.class_exists(&"TravBody"):
 		print("BENCH ERROR the native module is not built with the traversal classes"); quit(1); return
@@ -109,6 +112,12 @@ func _physics_process(delta: float) -> bool:
 			step = 2
 		2:
 			_cam_follow()
+			if exp_nopose:
+				for b: Node3D in _bodies():
+					if stopped.has(b): continue
+					stopped[b] = true
+					for n in b.find_children("*", "AnimationMixer", true, false): (n as AnimationMixer).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+					for n in b.find_children("*", "Skeleton3D", true, false): (n as Skeleton3D).modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
 			var d: Dictionary = stream.call(&"perf_take")
 			for k in d: sums[k] = sums.get(k, 0.0) + float(d[k])
 			frames += 1
