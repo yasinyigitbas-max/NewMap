@@ -418,9 +418,10 @@ void Crowd::population(double clock) {
 	}
 	// who is far, or whose street has left, goes; so does somebody held for long where nobody sees it; and, one at a
 	// time, people nobody sees when there are too many (the hour grew late)
-	int walkers = 0, extra = -1; float extra_d = 0.0f;
+	int walkers = 0, extra = -1, staying = 0; float extra_d = 0.0f;
 	for (int i = 0; i < hi; i++) {
 		if (!alive[i]) continue;
+		if (mode[i] == M_STAY) staying++;
 		const Seg &S = segs[seg[i]];
 		const float dx = x[i] - cam_x, dz = z[i] - cam_z, d2 = dx * dx + dz * dz;
 		if (mode[i] == M_BODY || mode[i] == M_HELD || (flags[i] & F_SCRIPT)) { walkers++; continue; }   // (the game has it)
@@ -438,9 +439,11 @@ void Crowd::population(double clock) {
 	// who is missing appears: about half out of a door, the rest on a pavement at the far edge or out of sight
 	const int tries = filling ? 6000 : 60;
 	for (int t = 0; t < tries && walkers < target && !cand.empty(); t++) {
-		if (cfg.goals && !cfg.old_spawn && !settle_cand.empty() && rnd() < cfg.settle_share) {   // already at a place (also while the streets fill)
+		// already at a place (also while the streets fill), while those at places are fewer than settle_share of the
+		// crowd (29 Nov: with the yards and far parks, a share of every newcomer emptied the streets: crowd test H)
+		if (cfg.goals && !cfg.old_spawn && !settle_cand.empty() && rnd() < cfg.settle_share && (float)staying < cfg.settle_share * (float)target) {
 			const int p = settle_cand[std::min((int)(rnd() * (float)settle_cand.size()), (int)settle_cand.size() - 1)];
-			if (settle(p)) walkers++;
+			if (settle(p)) { walkers++; staying++; }
 			continue;
 		}
 		if (cfg.goals && !filling && !door_cand.empty() && rnd() < cfg.door_share) {
@@ -768,7 +771,11 @@ void Crowd::walk_line(int i, float h, double clock) {
 			const float al = dx * fx + dz * fz, sd = dx * lx + dz * lz;
 			if (al > 0.0f && al < 3.0f && std::fabs(sd) < mine + 0.1f) {
 				if (al - 0.51f < lead_gap) { lead_gap = al - 0.51f; lead_v = std::max(pl_vx * fx + pl_vz * fz, 0.0f); lead_j = -1; }
-				if (side_t[i] <= 0.0f) { side_goal[i] = sd > 0.0f ? -e : e; side_t[i] = 1.5f; }
+				// (29 Nov) to the side of the pavement with more room past him (his place across it, not this one's): one
+				// already at the edge with the player a hand to his left chose "right" again and stood 7 minutes (crowd test H)
+				const float pl_lt = ls[i] * (float)d + sd;
+				if (side_t[i] <= 0.0f) { side_goal[i] = pl_lt > 0.0f ? -e : e; side_t[i] = 1.5f; }
+				if (still_t[i] > 3.0f) blocked_t[i] += h;   // (held by him: then as by anybody, a free place beside, sideways, round)
 				wy = WHY_PLAYER;
 			}
 		}

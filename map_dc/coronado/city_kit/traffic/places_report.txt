@@ -1,6 +1,7 @@
-PLACES read 1214 pieces placed (1159 different, 0 not found), 33 shop doors
-PLACES found: 1402 home doors, 31 shop doors, 150 beach places, 546 park places, 8 gates, 154 bus stops, 886 bench seats, 6 cafe seats, 5 beggars' spots, 34 night corners, 0 spots to swim at, 3222 in all
-PLACES left out (no pavement near enough): 203 home doors, 2 shop doors, 296 beach places, 258 park places, 8 bus stops, 590 bench seats,
+PLACES read 1216 pieces placed (1161 different, 0 not found), 33 shop doors
+PLACES found: 1403 home doors, 31 shop doors, 446 beach places, 2135 park places, 8 gates, 154 bus stops, 2154 bench seats, 6 cafe seats, 5 beggars' spots, 34 night corners, 0 spots to swim at, 6376 in all
+PLACES left out (no pavement near enough): 203 home doors, 2 shop doors, 8 bus stops,
+PLACES nobody walks to (29 Nov: people are only ever already there; no pavement near, or a house's patio set; within 800 m of one for its zone): 296 beach places, 1589 park places, 1270 bench seats, (in yards: 338 patio sets, 664 grills (163 of them within 2 m of a building); 14 spots refused for a building within 0.35 m)
 PLACES bus stops with no lane within 14 m: 72
-PLACES benches: 443, of which 213 turn their back to the pavement they are reached from
-PLACES swim: 150 places on the beach, a spot to swim at for 34 of them (the farthest 54 m out)
+PLACES benches: 442, of which 213 turn their back to the pavement they are reached from
+PLACES swim: 446 places on the beach, a spot to swim at for 228 of them (the farthest 90 m out)

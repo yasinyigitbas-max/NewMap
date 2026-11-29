@@ -1,0 +1,498 @@
+{
+ "npc_05": {
+  "role": "young_black_man",
+  "female": false,
+  "where": [
+   "quiet",
+   "ordinary",
+   "busy",
+   "promenade",
+   "main",
+   "park"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_06": {
+  "role": "black_woman_office",
+  "female": true,
+  "where": [
+   "busy",
+   "main",
+   "ordinary"
+  ],
+  "from": 7,
+  "to": 20
+ },
+ "npc_07": {
+  "role": "police_officer_man",
+  "female": false,
+  "where": [
+   "police"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_08": {
+  "role": "police_officer_woman",
+  "female": true,
+  "where": [
+   "police"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_09": {
+  "role": "shop_clerk_woman",
+  "female": true,
+  "where": [
+   "busy",
+   "ordinary"
+  ],
+  "from": 7,
+  "to": 22
+ },
+ "npc_10": {
+  "role": "shop_clerk_man",
+  "female": false,
+  "where": [
+   "busy",
+   "ordinary"
+  ],
+  "from": 7,
+  "to": 22
+ },
+ "npc_11": {
+  "role": "beach_goer_man",
+  "female": false,
+  "where": [
+   "beach",
+   "promenade"
+  ],
+  "from": 8,
+  "to": 20
+ },
+ "npc_12": {
+  "role": "beach_goer_woman",
+  "female": true,
+  "where": [
+   "beach",
+   "promenade"
+  ],
+  "from": 8,
+  "to": 20
+ },
+ "npc_13": {
+  "role": "elderly_man",
+  "female": false,
+  "where": [
+   "quiet",
+   "ordinary",
+   "park",
+   "promenade"
+  ],
+  "from": 7,
+  "to": 20
+ },
+ "npc_14": {
+  "role": "elderly_woman",
+  "female": true,
+  "where": [
+   "quiet",
+   "ordinary",
+   "park",
+   "promenade",
+   "busy"
+  ],
+  "from": 7,
+  "to": 20
+ },
+ "npc_15": {
+  "role": "construction_worker",
+  "female": false,
+  "where": [
+   "main",
+   "ordinary",
+   "quiet"
+  ],
+  "from": 6,
+  "to": 18
+ },
+ "npc_16": {
+  "role": "businessman",
+  "female": false,
+  "where": [
+   "busy",
+   "main"
+  ],
+  "from": 7,
+  "to": 21
+ },
+ "npc_17": {
+  "role": "elderly_woman_slim",
+  "female": true,
+  "where": [
+   "quiet",
+   "ordinary",
+   "park",
+   "promenade"
+  ],
+  "from": 7,
+  "to": 20
+ },
+ "npc_18": {
+  "role": "street_sex_worker",
+  "female": true,
+  "where": [
+   "night_corner"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_19": {
+  "role": "femme_fatale",
+  "female": true,
+  "where": [
+   "busy",
+   "promenade",
+   "night_corner"
+  ],
+  "from": 18,
+  "to": 4
+ },
+ "npc_20": {
+  "role": "beggar",
+  "female": false,
+  "where": [
+   "beggar"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_21": {
+  "role": "hobo",
+  "female": false,
+  "where": [
+   "beggar"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_22": {
+  "role": "graffiti_artist",
+  "female": true,
+  "where": [
+   "ordinary",
+   "main",
+   "busy",
+   "quiet"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_23": {
+  "role": "street_musician",
+  "female": false,
+  "where": [
+   "busy",
+   "promenade"
+  ],
+  "from": 10,
+  "to": 23
+ },
+ "npc_24": {
+  "role": "mime",
+  "female": false,
+  "where": [
+   "promenade",
+   "busy"
+  ],
+  "from": 10,
+  "to": 19
+ },
+ "npc_25": {
+  "role": "street_painter",
+  "female": true,
+  "where": [
+   "promenade",
+   "park",
+   "busy"
+  ],
+  "from": 9,
+  "to": 19
+ },
+ "npc_26": {
+  "role": "street_dancer",
+  "female": false,
+  "where": [
+   "promenade",
+   "busy"
+  ],
+  "from": 11,
+  "to": 23
+ },
+ "npc_27": {
+  "role": "skater",
+  "female": false,
+  "where": [
+   "promenade",
+   "ordinary",
+   "park",
+   "quiet"
+  ],
+  "from": 8,
+  "to": 22
+ },
+ "npc_28": {
+  "role": "jogger_woman",
+  "female": true,
+  "where": [
+   "promenade",
+   "beach",
+   "park",
+   "quiet"
+  ],
+  "from": 6,
+  "to": 21
+ },
+ "npc_29": {
+  "role": "bodybuilder",
+  "female": false,
+  "where": [
+   "beach",
+   "promenade",
+   "busy"
+  ],
+  "from": 8,
+  "to": 21
+ },
+ "npc_30": {
+  "role": "nurse",
+  "female": true,
+  "where": [
+   "medical",
+   "ordinary",
+   "busy",
+   "quiet",
+   "park"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_31": {
+  "role": "paramedic",
+  "female": false,
+  "where": [
+   "medical"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_32": {
+  "role": "firefighter",
+  "female": false,
+  "where": [],
+  "from": 0,
+  "to": 24
+ },
+ "npc_33": {
+  "role": "taxi_driver",
+  "female": false,
+  "where": [
+   "busy",
+   "main"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_34": {
+  "role": "courier",
+  "female": true,
+  "where": [
+   "busy",
+   "main"
+  ],
+  "from": 7,
+  "to": 21
+ },
+ "npc_35": {
+  "role": "cook",
+  "female": false,
+  "where": [
+   "busy"
+  ],
+  "from": 8,
+  "to": 23
+ },
+ "npc_36": {
+  "role": "waitress",
+  "female": true,
+  "where": [
+   "busy",
+   "promenade"
+  ],
+  "from": 8,
+  "to": 24
+ },
+ "npc_37": {
+  "role": "bartender",
+  "female": false,
+  "where": [
+   "busy"
+  ],
+  "from": 16,
+  "to": 3
+ },
+ "npc_38": {
+  "role": "mechanic",
+  "female": false,
+  "where": [
+   "main",
+   "ordinary"
+  ],
+  "from": 7,
+  "to": 19
+ },
+ "npc_39": {
+  "role": "street_sweeper",
+  "female": true,
+  "where": [
+   "busy",
+   "main",
+   "promenade"
+  ],
+  "from": 5,
+  "to": 14
+ },
+ "npc_40": {
+  "role": "security_guard",
+  "female": false,
+  "where": [
+   "busy",
+   "main"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_41": {
+  "role": "gang_member_man",
+  "female": false,
+  "where": [
+   "ordinary",
+   "main"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_42": {
+  "role": "gang_member_woman",
+  "female": true,
+  "where": [
+   "ordinary",
+   "main"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_43": {
+  "role": "dealer",
+  "female": false,
+  "where": [
+   "ordinary",
+   "main"
+  ],
+  "from": 18,
+  "to": 5
+ },
+ "npc_44": {
+  "role": "biker",
+  "female": false,
+  "where": [
+   "main",
+   "ordinary",
+   "busy",
+   "quiet"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_45": {
+  "role": "punk",
+  "female": true,
+  "where": [
+   "busy",
+   "ordinary",
+   "quiet",
+   "promenade",
+   "park"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_46": {
+  "role": "hipster",
+  "female": false,
+  "where": [
+   "busy",
+   "ordinary",
+   "promenade",
+   "park"
+  ],
+  "from": 0,
+  "to": 24
+ },
+ "npc_47": {
+  "role": "tourist",
+  "female": false,
+  "where": [
+   "promenade",
+   "beach",
+   "busy",
+   "park"
+  ],
+  "from": 8,
+  "to": 21
+ },
+ "npc_48": {
+  "role": "student_hijab",
+  "female": true,
+  "where": [
+   "ordinary",
+   "busy",
+   "quiet",
+   "park"
+  ],
+  "from": 7,
+  "to": 22
+ },
+ "npc_49": {
+  "role": "businesswoman",
+  "female": true,
+  "where": [
+   "busy",
+   "main"
+  ],
+  "from": 7,
+  "to": 21
+ },
+ "npc_50": {
+  "role": "lifeguard",
+  "female": false,
+  "where": [
+   "beach"
+  ],
+  "from": 9,
+  "to": 18
+ },
+ "npc_51": {
+  "role": "navy_sailor",
+  "female": true,
+  "where": [
+   "navy",
+   "promenade",
+   "busy"
+  ],
+  "from": 0,
+  "to": 24
+ }
+}

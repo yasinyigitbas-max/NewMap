@@ -132,7 +132,12 @@ bool CityCrowd::load_mid() {
 int CityCrowd::far_body_of(int i) const {
 	float pr[4]; int body; float sc;
 	person_of(i, pr, body, sc);
-	if (!far_new || body < 0 || body >= (int)far_map.size()) return -1;
+	if (!far_new) return -1;
+	// (29 Nov, merge of the parks session's cast into the middle tier) his cast's body (by where he is and the hour,
+	// city_crowd_cast.cpp) when the roles table has one: his card, middle figure and full body are then all that person
+	const int cr = const_cast<CityCrowd *>(this)->cast_of(i);
+	if (cr >= 0 && cr < (int)cast_roles.size() && cast_roles[(size_t)cr].far >= 0) return cast_roles[(size_t)cr].far;
+	if (body < 0 || body >= (int)far_map.size()) return -1;
 	return far_map[(size_t)body];
 }
 

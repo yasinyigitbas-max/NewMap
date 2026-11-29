@@ -4,7 +4,9 @@ extends SceneTree
 ## All the work is C++ (native/src/people_places.cpp, class PeoplePlaces); this script only calls it.
 ## It reads the layout, the pieces, the interiors' shop list and streets.bin: run it after make_streets.gd.
 ##   godot --path . --rendering-method mobile --resolution 320x180 -s res://tools/city/traffic/make_places.gd
-## A real renderer is needed (the benches' meshes are read to see which way they face).
+## Headless is fine since 29 Nov (the props' transforms are read from their multimesh buffers):
+##   godot --headless --path . -s res://tools/city/traffic/make_places.gd
+## Then: godot --headless --path . -s res://tools/city/traffic/check_places.gd -- --fix
 const OUT := "res://map_dc/coronado/city_kit/traffic/"
 
 func _init() -> void:

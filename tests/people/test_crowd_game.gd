@@ -62,6 +62,11 @@ func _physics_process(delta: float) -> bool:
 			if t - t0 < 1.5: return false
 			var st: Dictionary = crowd.call(&"stats")
 			_check(int(st.near_bodies) >= 3, "the nearest people have animated bodies (%d of %d in the pool; %d people in all)" % [int(st.near_bodies), int(st.near_pool), int(st.people)])
+			# (29 Nov) the cast (CityCrowd::cast_of, characters/meshy_far/npc_roles.json): every walker one body of his sex,
+			# beach goers from the beach's roles, the beggars', night corners' and uniforms' roles nobody else's
+			var roles: Dictionary = st.get("cast_roles", {})
+			_check(int(st.get("cast_walkers", 0)) > 0 and roles.size() >= 8 and int(st.cast_wrong_sex) == 0 and int(st.cast_wrong_beach) == 0 and int(st.cast_wrong_kept) == 0,
+				"the cast: %d walkers as %d different people at %s; wrong sex %d, not a beach role at the beach %d, a place's or a uniform's role elsewhere %d" % [int(st.get("cast_walkers", 0)), roles.size(), str(crowd.get(&"hour")) if crowd.get(&"hour") != null else "?", int(st.get("cast_wrong_sex", -1)), int(st.get("cast_wrong_beach", -1)), int(st.get("cast_wrong_kept", -1))])
 			phase = 2; t0 = t
 		2:
 			var p := _person(target)

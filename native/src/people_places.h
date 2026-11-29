@@ -25,6 +25,8 @@ public:
 	PackedStringArray add_swim(const String &p_places, const String &p_sea_png, const String &p_sea_json);
 	bool save(const String &p_path);
 	int count() const;
+	// (29 Nov) for tools/city/traffic/check_places.gd: the pavements' line points of streets.bin, one every p_step metres
+	PackedVector3Array walk_points(const String &p_streets, float p_step) const;
 };
 
 } // namespace godot

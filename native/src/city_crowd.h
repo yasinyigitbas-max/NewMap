@@ -146,6 +146,20 @@ private:
 	// a walker of the middle tier: drawn into mid_buf at n_mid; p_slot the pool place whose full body is his (-1 none),
 	// p_leaving: that body is handing him back
 	void mid_walker(int i, const Vector3 &p_at, float p_yaw, int p_pose, int p_slot, bool p_leaving, float p_d2, int &n_mid);
+	std::vector<String> far_new_ids;   // (29 Nov) the new far table's bodies by number (npc_NN)
+	// (29 Nov, Yasin: "npcs should belong to some zones", "worn people are on the beach instead of people in bikini or
+	// tourists", "hookers should appear only at specific times") the cast: city_crowd_cast.cpp, data
+	// characters/meshy_far/npc_roles.json (tools/city/traffic/make_npc_roles.py). Every walker gets ONE body when first
+	// seen, from those of his sex whose role fits where he is and the hour; his far figure and near body are that body.
+	struct CastRole { String id; int female = 0; uint32_t where = 0; float from = 0.0f, to = 24.0f; int far = -1; };
+	std::vector<CastRole> cast_roles;
+	bool cast_loaded = false;
+	int32_t cast_row_id[1024]; int16_t cast_row[1024];   // (per crowd row: the walker it was decided for, and his role; pc::MAX_PEDS)
+	void cast_load();
+	uint32_t cast_ctx(int i) const;
+	int cast_of(int i);             // his role (cast_roles), or -1 (no table)
+	String get_cast_of(int p_walker);
+	void cast_stats(Dictionary &d);   // (29 Nov) for the tests: who is cast as what, and how many are cast against the rules
 	RID mm, inst;
 	PackedFloat32Array buf;
 	int shown = -1;

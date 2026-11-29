@@ -24,6 +24,7 @@
 #include <godot_cpp/classes/physics_direct_space_state3d.hpp>
 #include <godot_cpp/classes/physics_ray_query_parameters3d.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/world3d.hpp>
@@ -332,7 +333,24 @@ void CityCrowd::trav_people_update() {
 		// (28 Nov night, Yasin: people "sit on tables instead of chairs") the lab's sit move is a street bench's: stand in front
 		// of it, sit back. In a shop or a cafe "in front" is the table, and he walked onto it; there the pose copy sits him on
 		// the shop's own seat (where the old figure sits, at the floor's height)
-		if (seat_act && t->sit == 0 && own && is_actor(nb.walker)) copy = true;
+		// (29 Nov, Yasin's phone pictures: a man sitting in the air beside a bench, people at a picnic table "half their
+		// body buried" in its benches) every sitter first: is there a seat where he sits (the ray below, once per walker)?
+		// None: he stands there, whichever way he would have sat. Only a street bench is sat on with the body's own take
+		// (stand in front, sit back); a picnic table's, a cafe's or a yard's seat by the pose copy, set onto the seat's height.
+		if (seat_act && t->sit == 0 && t->seat_chk != nb.walker) {
+			t->seat_chk = nb.walker; t->seat_ok = true; t->seat_dy = 0.0f;
+			Ref<PhysicsRayQueryParameters3D> sq = PhysicsRayQueryParameters3D::create(at.origin + Vector3(0, 1.1f, 0), at.origin - Vector3(0, 0.3f, 0), 1);
+			const Dictionary sh = TRAV_RAY(this, sq);
+			const float h = sh.is_empty() ? -1.0f : ((Vector3)sh["position"]).y - at.origin.y;
+			// (a bench's collider is its convex hull: straight down at the seat the ray meets the hull's slope up to the
+			// backrest, 0.8-0.9 m: still a seat, at its own height; only a hit at seat height moves him)
+			if (h >= 0.25f && h <= 0.7f) t->seat_dy = std::min(std::max(h - 0.45f, -0.2f), 0.2f);
+			else if (!(h > 0.7f && h <= 1.0f)) t->seat_ok = false;
+		}
+		bool street_bench = false;
+		{ const int g = crowd->goal[i]; if (g >= 0 && g < (int)crowd->places.size()) street_bench = crowd->places[g].kind == pc::PL_BENCH && crowd->places[g].sub != 2; }
+		if (seat_act && t->sit == 0 && !t->seat_ok) copy = false;
+		else if (seat_act && t->sit == 0 && own && (is_actor(nb.walker) || !street_bench)) copy = true;
 		else if (seat_act && t->sit == 0 && own) {
 			// a seat of his own where the old figure sits, the only one in the lab's group while he takes it (two on a
 			// bench would each take the nearer); if his take cannot be begun in 4 s, the pose copy sits him
@@ -353,14 +371,6 @@ void CityCrowd::trav_people_update() {
 		// set onto it (its height against the 0.45 m the sitting pose is made for, at most 0.2 m either way). None: he
 		// stands where the walker sits (no sitting in the air or on the ground).
 		if (seat_act && copy) {
-			if (t->seat_chk != nb.walker) {
-				t->seat_chk = nb.walker; t->seat_ok = true; t->seat_dy = 0.0f;
-				Ref<PhysicsRayQueryParameters3D> sq = PhysicsRayQueryParameters3D::create(at.origin + Vector3(0, 1.1f, 0), at.origin - Vector3(0, 0.3f, 0), 1);
-				const Dictionary sh = TRAV_RAY(this, sq);
-				const float h = sh.is_empty() ? -1.0f : ((Vector3)sh["position"]).y - at.origin.y;
-				if (h >= 0.25f && h <= 0.7f) t->seat_dy = std::min(std::max(h - 0.45f, -0.2f), 0.2f);
-				else t->seat_ok = false;
-			}
 			if (!t->seat_ok && t->sit == 0) copy = false;
 		} else if (!seat_act) t->seat_chk = -1;
 		if (copy) {
@@ -379,7 +389,12 @@ void CityCrowd::trav_people_update() {
 		if (!t->on || t->walker != nb.walker) {
 			// set down where the old figure stands, if the ground is there (the streamer's collision reaches less far than
 			// the figures do: without ground under him he would fall out of the world)
-			Ref<PhysicsRayQueryParameters3D> q = PhysicsRayQueryParameters3D::create(at.origin + Vector3(0, 1.0f, 0), at.origin - Vector3(0, 2.0f, 0), 1);
+			// (29 Nov) one who already sits (people found on a bench when the player comes) is set down on the ground in front
+			// of his seat, not where he sits: the ray there met the bench's top (its hull, 0.9 m) and he began on top of it,
+			// then sat in the air beside it (Yasin's picture). His own take sits him down from there.
+			Vector3 o = at.origin;
+			if (seat_act && t->seat_ok) o += Vector3(at.basis.get_column(2).x, 0, at.basis.get_column(2).z).normalized() * 0.55f;
+			Ref<PhysicsRayQueryParameters3D> q = PhysicsRayQueryParameters3D::create(o + Vector3(0, 1.0f, 0), o - Vector3(0, 2.0f, 0), 1);
 			const Dictionary hit = TRAV_RAY(this, q);
 			if (hit.is_empty()) show = false;
 			else {

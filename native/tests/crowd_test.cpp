@@ -376,7 +376,7 @@ int main(int argc, char **argv) {
 				const float dx = c->x[i] - pxx, dz = c->z[i] - pzz, d2 = dx * dx + dz * dz;
 				const float lim = (c->thin[i] ? RAD_THIN : RAD) + 0.30f - 0.03f;
 				if (d2 < lim * lim) { if (inside_player == 0) who(*c, i, "inside the player", clock); inside_player++; }
-				if (c->seg[i] == k_best && c->mode[i] == M_LINE) {
+				if (c->seg[i] == k_best && (c->mode[i] == M_LINE || c->mode[i] == M_FOLLOW)) {   // (29 Nov: every person who walks past; a couple counted as one before)
 					const float al = (dx * tx + dz * tz);
 					if (last_al[i] != 0.0f && ((last_al[i] < 0.0f) != (al < 0.0f)) && std::fabs(al) < 1.0f) passed++;
 					last_al[i] = al;
