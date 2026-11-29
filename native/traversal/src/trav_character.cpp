@@ -353,6 +353,7 @@ void TravCharacter::_ready() {
 	const char *side[2] = { "Left", "Right" };
 	if (body) {
 		feet = memnew(TravFootPlace);
+		trav::parallel_safe(feet);
 		feet->set_name("FootPlace");
 		feet->set("body", body);
 		feet->call("bind", skel);
@@ -382,6 +383,7 @@ void TravCharacter::_ready() {
 		feet->set("pole", poles);
 		_leg_ik = ik;
 		_orient = memnew(TravFootOrient);
+		trav::parallel_safe(_orient);
 		_orient->set_name("FootOrient");
 		_orient->set("place", feet);
 		skel->add_child(_orient);
@@ -420,15 +422,18 @@ void TravCharacter::_ready() {
 	}
 	skel->connect("skeleton_updated", Callable(this, "_place_phones"));
 	_trunk = memnew(TravTrunkTurn);
+	trav::parallel_safe(_trunk);
 	_trunk->set_name("TrunkTurn");
 	skel->add_child(_trunk);
 	SkeletonModifier3D *arms = memnew(TravArmOpen);
+	trav::parallel_safe(arms);
 	arms->set_name("ArmOpen");
 	arms->set("open_deg", arm_open_deg);
 	skel->add_child(arms);
 	_arms = arms;
 	if (body) {
 		hands = memnew(TravHandPlace);
+		trav::parallel_safe(hands);
 		hands->set_name("HandPlace");
 		hands->set("body", body);
 		hands->set("refit", Callable(this, "_phone_refit"));
@@ -462,12 +467,14 @@ void TravCharacter::_ready() {
 		hands->set("pole", h_poles);
 		hands->set("ik", h_ik);
 		SkeletonModifier3D *hand_hold = memnew(TravHandHold);
+		trav::parallel_safe(hand_hold);
 		hand_hold->set_name("HandHold");
 		hand_hold->set("place", hands);
 		skel->add_child(hand_hold);
 		feet->set("hands", hands);
 	}
 	_grip = memnew(TravFingerGrip);
+	trav::parallel_safe(_grip);
 	_grip->set_name("FingerGrip");
 	skel->add_child(_grip);
 	if (body) {

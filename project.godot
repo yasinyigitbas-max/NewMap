@@ -9,7 +9,16 @@ config/quit_on_go_back=false
 config/name="Coronado City Kit"
 run/main_scene="res://tools/city/rig/rig.tscn"
 
+[animation]
+
+; (29 Nov, the engine patches tonight, Yasin: "get all 3 engine changes done") engine patch g: the skeleton modifier chains
+; (feet, hands, IKs) on worker threads; the AnimationTree stage (parallel_mixers) stays off, as its report says
+threading/parallel_skeletons=true
+threading/parallel_mixers=false
+
 [rendering]
+; engine patch f: the far sun cascades redrawn every second frame (the game's 2-split sun, look.gd shadow_tune)
+lights_and_shadows/directional_shadow/far_cascade_interval=2
 ; (28 Nov, Yasin: occlusion culling first) what stands fully behind buildings is not drawn: the bake puts every
 ; building's collision walls in an OccluderInstance3D per cell (bake_runtime.gd occ_on). OFF for now: measured on the PC over 24
 ; views it drew only 3% fewer triangles (the far world is 24 island-wide meshes, props are merged per cell: a chunk is

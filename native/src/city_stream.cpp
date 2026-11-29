@@ -655,7 +655,7 @@ void CityStream::warm_step() {
 // ---------------------------------------------------------------- binding
 Dictionary CityStream::perf_take() {
 	Dictionary d;
-	for (int k = 0; k < pm::N; k++) { if (pm::acc_ms[k] > 0.0) d[pm::NAME[k]] = pm::acc_ms[k]; pm::acc_ms[k] = 0.0; }
+	for (int k = 0; k < pm::N; k++) { const double ms = pm::acc_ms[k].exchange(0.0); if (ms > 0.0) d[pm::NAME[k]] = ms; }
 	return d;
 }
 
