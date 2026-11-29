@@ -67,6 +67,7 @@ func _initialize() -> void:
 	traffic.set(&"parked", false)
 	traffic.set(&"cyclists", 0)
 	traffic.set(&"buses", false)
+	traffic.call(&"set_wheel_men", true)      # (off by default since 29 Nov: unseen behind the opaque glass)
 	root.add_child(traffic)
 
 

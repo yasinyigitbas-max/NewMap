@@ -477,8 +477,20 @@ void TravCar::_begin(String ph) {
 	if (body && !(bool)body->call("in_move")) body->call("begin_move", Callable(this, "_step"), String("cl_seat"));
 }
 
+// (29 Nov, Yasin: "he should only be able to use get in animation when very near, it can take forever ... it should happen
+// just like in the gta games we will be chased by police when we try to get into new cars") no long walk to a far car:
+// GET IN only beside it, TAKE CAR only near it
+double TravCar::_off_car(Node3D *p_car) const {
+	const Dictionary mk = p_car->get_meta("car_marks");
+	const Vector3 l = p_car->get_global_transform().orthonormalized().affine_inverse().xform(body->get_global_position());
+	const double hw = (double)mk.get("half_w", 0.9), hl = (double)mk.get("half_len", 2.2);
+	const double dx = std::max(std::fabs((double)l.x) - hw, 0.0), dz = std::max(std::fabs((double)l.z) - hl, 0.0);
+	return std::sqrt(dx * dx + dz * dz);
+}
+
 bool TravCar::enter(Node3D *p_car, int p_side, const String &p_how) {
 	if (!enabled || !body || !p_car || !p_car->has_meta("car_marks") || (bool)body->call("in_move")) return false;
+	if (_off_car(p_car) > REACH_IN) { last = "too_far"; return false; }
 	return _plan_entry(p_car, p_side, p_how);
 }
 
@@ -503,7 +515,7 @@ bool TravCar::_plan_entry(Node3D *p_car, int p_side, const String &p_how) {
 	_plan["dy"] = (double)end_hips.y - ((double)start.y + (double)_hips(act, L).y);
 	_plan["h0"] = (double)_hips(act, 0.0).y;
 	_plan["hL"] = (double)_hips(act, L).y;
-	_walked = 0.0;
+	_walked = 0.0; _walk_best = 1e9; _walk_total = 0.0;
 	if (p_how.contains("break") && !window_broken) {
 		// side-on to the window, his right side to it (the elbow take strikes out to his right)
 		const Transform3D cx = _car_xf();
@@ -591,13 +603,28 @@ bool TravCar::hotwire() {
 
 bool TravCar::hijack(Node3D *p_car, const String &p_how, Object *p_victim, Object *p_passenger) {
 	if (!enabled || !body || !p_car || !p_car->has_meta("car_marks") || (bool)body->call("in_move")) return false;
-	car = p_car; side = 0; _car_id = p_car->get_instance_id();
+	if (_off_car(p_car) > REACH_TAKE) { last = "too_far"; return false; }
+	car = p_car; _car_id = p_car->get_instance_id();
 	_marks = car->get_meta("car_marks");
-	_victim = p_victim; _passenger = p_passenger; _hijack = p_how;
-	_victim_id = p_victim ? p_victim->get_instance_id() : 0; _passenger_id = p_passenger ? p_passenger->get_instance_id() : 0;
 	_plan = Dictionary();
 	const Transform3D cx = _car_xf();
-	const Vector3 out_dir = cx.basis.xform(Vector3(1, 0, 0)).normalized();
+	// (29 Nov, Yasin: "he should be able to get in and take the car from either door, which ever is nearer") from the car's
+	// right he takes it by the passenger's door: by hand, the passenger (if any) is pulled out and the driver gets out by
+	// his own door in a hurry; at gunpoint both get out with their hands up; then he gets in by that door and shuffles across
+	{
+		const Vector3 l = cx.affine_inverse().xform(body->get_global_position());
+		_hside = (double)l.x < 0.0 ? 1 : 0;
+	}
+	side = _hside;
+	_runner = nullptr; _runner_id = 0;
+	if (_hside == 1 && p_how != "gun") {
+		_runner = p_victim;      // (the driver, out of reach across the car)
+		p_victim = p_passenger; p_passenger = nullptr;
+	}
+	_victim = p_victim; _passenger = p_passenger; _hijack = p_how;
+	_victim_id = p_victim ? p_victim->get_instance_id() : 0; _passenger_id = p_passenger ? p_passenger->get_instance_id() : 0;
+	_runner_id = _runner ? _runner->get_instance_id() : 0;
+	const Vector3 out_dir = cx.basis.xform(Vector3(_hside == 0 ? 1.0f : -1.0f, 0, 0)).normalized();
 	const real_t gy = cx.origin.y + (real_t)(double)_marks.get("ground", 0.0);
 	if (p_how == "gun") {
 		Vector3 at = _mark("window") + out_dir * (real_t)AIM_OUT;
@@ -611,7 +638,7 @@ bool TravCar::hijack(Node3D *p_car, const String &p_how, Object *p_victim, Objec
 	_plan["face"] = _yaw_of(-out_dir);
 	phase = "walk";
 	_after = p_how == "gun" ? "aim" : "pull";
-	_walked = 0.0;
+	_walked = 0.0; _walk_best = 1e9; _walk_total = 0.0;
 	last = "hijack_" + p_how;
 	plays++;
 	return true;
@@ -652,13 +679,22 @@ void TravCar::_alive() {
 	if (_victim && ObjectDB::get_instance(ObjectID(_victim_id)) == nullptr) _victim = nullptr;
 	if (_passenger && ObjectDB::get_instance(ObjectID(_passenger_id)) == nullptr) _passenger = nullptr;
 	if (_against && ObjectDB::get_instance(ObjectID(_against_id)) == nullptr) _against = nullptr;
+	if (_runner && ObjectDB::get_instance(ObjectID(_runner_id)) == nullptr) _runner = nullptr;
+}
+
+// stuck: WALK_MOST seconds without getting 0.25 m nearer (however far the door is: he walks back to a car left far behind)
+bool TravCar::_walk_stuck(double d, double dt) {
+	_walk_total += dt;
+	if (d < _walk_best - 0.25) { _walk_best = d; _walked = 0.0; }
+	else _walked += dt;
+	return _walked > WALK_MOST;
 }
 
 bool TravCar::_walk_to(const Vector3 &to, double dt) {
-	_walked += dt;
 	Vector3 off = to - body->get_global_position();
 	off.y = 0;
-	if (_walked > WALK_MOST || ((bool)body->get("stick_held") && _walked > 0.2)) {
+	_walk_stuck(off.length(), dt);
+	if (_walk_stuck(off.length(), 0.0) || ((bool)body->get("stick_held") && _walk_total > 0.2)) {
 		body->set("auto_on", false);
 		phase = ""; _after = "";
 		last = "walk_given_up";
@@ -680,11 +716,10 @@ void TravCar::_physics_process(double dt) {
 	if (!_skel) _hook_skeleton();
 	if (phase == "walk" && !_route.empty()) {      // round the car's end first
 		Vector3 off = _route.front() - body->get_global_position(); off.y = 0;
-		_walked += dt;
-		if (_walked > WALK_MOST * 2.0 || ((bool)body->get("stick_held") && _walked > 0.2)) { body->set("auto_on", false); phase = ""; _after = ""; _route.clear(); last = "walk_given_up"; return; }
+		if (_walk_stuck(off.length(), dt) || ((bool)body->get("stick_held") && _walk_total > 0.2)) { body->set("auto_on", false); phase = ""; _after = ""; _route.clear(); last = "walk_given_up"; return; }
 		if (off.length() > 0.35) { body->set("auto_on", true); body->set("auto_to", _route.front()); return; }
 		_route.erase(_route.begin());
-		_walked = 0.0;
+		_walked = 0.0; _walk_best = 1e9; _walk_total = 0.0;
 		return;
 	}
 	if (phase == "walk") {
@@ -704,11 +739,17 @@ void TravCar::_physics_process(double dt) {
 				aim_wanted = true;
 				if (_victim) _victim->call("be_hijacked", this, String("gun"));
 				if (_passenger) _passenger->call("be_hijacked", this, String("gun"));
+			} else if (_after == "pull" && !_victim) {
+				// (by the passenger's door, nobody on that seat: nothing to pull; the driver bolts out of his own door and he
+				// gets in at once)
+				if (_runner) { _runner->call("be_hijacked", this, String("pull")); _runner->call("exit", String("hurry")); }
+				_plan_entry(car, _hside, _hside == 1 ? "shuffle" : "");
 			} else {
 				_begin(_after);
 				if (_after == "pull") {
 					if (_victim) _victim->call("be_hijacked", this, String("pull"));
 					if (_passenger) _passenger->call("be_hijacked", this, String("pull"));
+					if (_runner) _runner->call("be_hijacked", this, String("pull"));
 				}
 			}
 		}
@@ -726,7 +767,7 @@ void TravCar::_physics_process(double dt) {
 		if ((double)_plan["aim_t"] > 1.0 && (!_victim || vp == "back_away" || vp == "flee" || vp == "")) {
 			aim_wanted = false;
 			// then in, the usual way (the door is open)
-			enter(car, 0, "");
+			_plan_entry(car, _hside, _hside == 1 ? "shuffle" : "");
 		}
 	}
 }
@@ -806,7 +847,7 @@ Dictionary TravCar::_step(double t) {
 		if (tau >= _len(act)) {
 			o["done"] = true; o["exit"] = Vector3();
 			// then the door, the usual way (walk to the take's start)
-			phase = "walk"; _after = "align"; _walked = 0.0;
+			phase = "walk"; _after = "align"; _walked = 0.0; _walk_best = 1e9; _walk_total = 0.0;
 		}
 		return o;
 	}
@@ -822,11 +863,12 @@ Dictionary TravCar::_step(double t) {
 			_plan["grabbed"] = true;
 			if (_victim) _victim->call("pulled_out");
 			if (_passenger) _passenger->call("exit", String("hurry"));
+			if (_runner) _runner->call("exit", String("hurry"));
 		}
 		Dictionary o = _out(at, lerp_angle(_plan["yaw_from"], _plan["face"], u), act, ct, false);
 		if (tau >= L) {
 			o["done"] = true; o["exit"] = Vector3();
-			_plan_entry(car, 0, "");      // (the door is open; he walks to the take's start and gets in)
+			_plan_entry(car, _hside, _hside == 1 ? "shuffle" : "");      // (the door is open; he walks to the take's start and gets in)
 		}
 		return o;
 	}

@@ -240,7 +240,10 @@ bool CityCar::hijack(CityPlayer *p_pl, const String &p_how, bool p_fight, bool p
 	Node *v = occ[0] ? occ[0]->get_node_or_null(NodePath("Car")) : nullptr;
 	Node *p = occ[1] ? occ[1]->get_node_or_null(NodePath("Car")) : nullptr;
 	if (v) v->call("fight_back", p_fight);
-	if (!(bool)tc->call("hijack", this, p_how, v, p)) return false;
+	if (!(bool)tc->call("hijack", this, p_how, v, p)) {      // (refused, too far: nobody is left in it)
+		for (int s = 0; s < 2; s++) if (occ[s]) { occ[s]->queue_free(); occ[s] = nullptr; }
+		return false;
+	}
 	dr_player = p_pl->get_instance_id();
 	dr_state = DR_TRAV_IN; dr_t = 0.0f;
 	return true;
