@@ -90,6 +90,14 @@ private:
 	Ref<ImageTexture> pose_tex;
 	Ref<ShaderMaterial> mat_far, mat_near;
 	Ref<Mesh> far_mesh;
+	// (look uplift, 28 Nov) the far figures from the NEW bodies (tools/city/traffic/make_people_new.gd): with the new people
+	// on, the far crowd is drawn from this table instead of none; each walker's body maps to a new body of his kind
+	String far_new_dir = "res://characters/meshy_far/";
+	bool far_new = false;
+	std::vector<int> far_map;
+	Ref<ImageTexture> pose_tex_new;
+	Ref<Mesh> far_mesh_new;
+	bool use_new_far();
 	RID mm, inst;
 	PackedFloat32Array buf;
 	int shown = -1;
@@ -128,10 +136,20 @@ private:
 	struct TravNb { class CharacterBody3D *body = nullptr; class CityTravTape *tape = nullptr; bool on = false, going = false, failed = false; int walker = -1; float base_pace = 1.0f;
 		// sitting with the body's own take: 0 not, 1 asked (its seat is the one seat in the group "tl_seat"), 2 seated, 3 getting up
 		int sit = 0; float sit_t = 0.0f; class Node3D *seat = nullptr;
-		TravMirror mir; };      // the pose copy (an act the new bodies have no take for): trav_mirror.h
+		// his walker's own motion, as drawn (28 Nov night: followed by its velocity, not by stop-and-go on the gap)
+		Vector3 prev_at, wv; double prev_t = 0.0; bool prev_set = false;
+		TravMirror mir;
+		// the far detail (28 Nov night, CityCrowd::trav_lod): his feet's and hands' fitting, off beyond LOD_OFF m from the
+		// camera, on again within LOD_ON m
+		class SkeletonModifier3D *lod_mods[8] = {}; int lod_n = -1; bool lod_far = false;
+		// a seat for the pose copy's sitting (28 Nov, Yasin: sitting people "either disabled looking or sinking in the
+		// furniture"): looked at once per walker: is there a seat where the old figure sits, and how far off its height is
+		int seat_chk = -1; bool seat_ok = true; float seat_dy = 0.0f; };
+	void trav_lod(TravNb &t, const Vector3 &cam);      // the pose copy (an act the new bodies have no take for): trav_mirror.h
 	std::vector<TravNb> trav_pool;
 	std::vector<String> trav_ids;
 	bool trav_people = false;
+	bool trav_due = false;      // a frame was drawn since the last trav_people_update (set in _process)
 	void trav_make(int k);
 	int trav_seat_busy = -1;
 	// the benches near the player as seats his own sitting take can use (the lab's group "tl_seat"): the nearest four
@@ -240,6 +258,7 @@ private:
 		int landed = 0, missed = 0, attacks = 0, hits_on_player = 0, dodges = 0, npc_beaten = 0, player_beaten = 0, locks = 0;
 	} pf;
 	void player_fight(double p_delta);
+	bool strike_due = false; Vector3 strike_a, strike_b; uint64_t strike_by = 0;   // (a blow for the damage system, made in the physics step)
 	// ROAD RAGE: the drivers who got out of hit cars (CityTraffic::take_rage). Each gets out (Sitting_Exit), yells and
 	// waves his arms (Counter_Angry), then goes for whoever hit him: the player (put into combat, locked on him, the
 	// moment the player is on foot and sees him: Yasin "whenever there is an aggressor in the screen, we should get into

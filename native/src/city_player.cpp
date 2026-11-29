@@ -50,6 +50,11 @@ namespace godot {
 
 void CityPlayer::_ready() {
 	if (Engine::get_singleton()->is_editor_hint()) return;
+	// (28 Nov, the jitter: physics interpolation, project.godot) on only for what the physics step moves: him, his traversal
+	// body, the people's bodies (TravBody), the car he drives (CityCar). Everything moved in the drawn frame (doors, the old
+	// figures, the HUD's markers, the streamer's nodes) keeps its own place as set: the root is off, those nodes inherit it.
+	if (get_tree() && get_tree()->get_root()) get_tree()->get_root()->set_physics_interpolation_mode(Node::PHYSICS_INTERPOLATION_MODE_OFF);
+	set_physics_interpolation_mode(Node::PHYSICS_INTERPOLATION_MODE_ON);
 	Ref<CapsuleShape3D> sh; sh.instantiate();
 	sh->set_radius(0.3f); sh->set_height(1.75f);
 	CollisionShape3D *cs = memnew(CollisionShape3D);
@@ -127,15 +132,17 @@ void CityPlayer::_input(const Ref<InputEvent> &p_event) {
 			}
 		}
 		if (t->is_pressed()) {
-			if (on_button(p)) return;
+			if (on_button(p)) { btn_on[id] = true; move_on[id] = false; return; }
+			btn_on[id] = false;
 			const int half = p.x < sz.x * 0.5f ? 0 : 1;
 			if (clock_s - tap_t[half] < 0.32 && p.distance_to(tap_p[half]) < 110.0f) {   // a double tap: crouch (left) / jump (right)
 				if (half == 0) crouch = !crouch; else jump_want = true;
 				tap_t[half] = -9.0;
 			} else { tap_t[half] = clock_s; tap_p[half] = p; }
-			if (half == 0) { move_on[id] = true; move_start[id] = p; }
+			move_on[id] = half == 0;
+			if (half == 0) move_start[id] = p;
 		} else {
-			move_on[id] = false;
+			move_on[id] = false; btn_on[id] = false;
 			bool any = false;
 			for (int k = 0; k < 16; k++) any = any || move_on[k];
 			if (!any) touch_mv = Vector2();
@@ -145,6 +152,7 @@ void CityPlayer::_input(const Ref<InputEvent> &p_event) {
 	if (const InputEventScreenDrag *d = Object::cast_to<InputEventScreenDrag>(p_event.ptr())) {
 		const int id = d->get_index();
 		for (int k = 0; k < TB_N; k++) if (tb_touch[k] == id) return;      // (a thumb sliding on a button does not turn the view)
+		if (id >= 0 && id < 16 && btn_on[id]) return;      // (nor one that went down on a HUD box: the map's pan, the phone's scroll)
 		if (id >= 0 && id < 16 && move_on[id]) { touch_mv = ((d->get_position() - move_start[id]) / 80.0f).limit_length(1.0f); return; }
 		Vector2 rel = d->get_relative() * 1.2f * sens();   // the look: 0.25 deg a pixel, x1.2 for a thumb
 		if (inv()) rel.y = -rel.y;
@@ -956,9 +964,13 @@ void CityPlayer::tb_layout(const Vector2 &p_size) {
 	const float bw = p_size.y * 0.17f, bh = p_size.y * 0.115f, gap = p_size.y * 0.018f;
 	for (int k = 0; k < TB_N; k++) {
 		const int col = k % 2, row = k / 2;
-		tb_rect[k] = Rect2(p_size.x - gap - (float)(2 - col) * (bw + gap) + gap, p_size.y * 0.30f + (float)row * (bh + gap), bw, bh);
+		tb_rect[k] = Rect2(p_size.x - gap - (float)(2 - col) * (bw + gap) + gap, p_size.y * 0.36f + (float)row * (bh + gap), bw, bh);   // (0.36: clear of the HUD's Use box above, 28 Nov night)
 		if (tb_box[k]) { tb_box[k]->set_position(tb_rect[k].position); tb_box[k]->set_size(tb_rect[k].size); }
-		if (tb_label[k]) { tb_label[k]->set_position(tb_rect[k].position); tb_label[k]->set_size(tb_rect[k].size); }
+		if (tb_label[k]) {
+			tb_label[k]->set_position(tb_rect[k].position); tb_label[k]->set_size(tb_rect[k].size);
+			// (28 Nov night) the words in proportion to the box: a fixed 22 px overflowed "RELOAD" with the phones' UI scale
+			tb_label[k]->add_theme_font_size_override("font_size", std::max(10, (int)std::lround(bw * 0.19f)));
+		}
 	}
 }
 
@@ -1032,7 +1044,18 @@ void CityPlayer::ride_pose() {
 }
 #endif
 
+void CityPlayer::touch_reset() {
+	for (int k = 0; k < 16; k++) { move_on[k] = false; btn_on[k] = false; }
+	for (int k = 0; k < TB_N; k++) tb_touch[k] = -1;
+	touch_mv = Vector2();
+}
+
+void CityPlayer::_notification(int p_what) {
+	if (p_what == NOTIFICATION_PAUSED || p_what == NOTIFICATION_UNPAUSED) touch_reset();   // (releases made while paused never come)
+}
+
 void CityPlayer::set_riding(bool p_on) {
+	touch_reset();      // (28 Nov night: the finger that pressed USE to get in is never seen lifting while he rides: it stayed held)
 	if (trav) {     // (in a car or on the bicycle the traversal body is put away, and brought back by stand_at)
 #ifdef TRAV_IN_GAME
 		if (!p_on) {
@@ -1063,6 +1086,7 @@ void CityPlayer::set_riding(bool p_on) {
 
 void CityPlayer::stand_at(const Vector3 &p_at, double p_yaw) {
 	set_global_position(p_at);
+	reset_physics_interpolation();      // (a jump to a new place: not drawn sliding there)
 	yaw = (float)p_yaw;
 	if (trav) {
 		if (trav->has_method("place")) trav->call("place", p_at); else trav->set_global_position(p_at);
@@ -1082,13 +1106,19 @@ void CityPlayer::_process(double p_delta) {
 	// what it frames: him (his head), his body on its way into or out of a vehicle, or the vehicle he drives
 	Node3D *veh = view_id ? Object::cast_to<Node3D>(ObjectDB::get_instance(ObjectID(view_id))) : nullptr;
 	if (view_id && !veh) view_id = 0;
-	Vector3 pivot = get_global_position() + Vector3(0, 1.5f, 0);   // (his shoulders: the God of War framing, close over the right shoulder, him in the left third)
+	// (28 Nov, Yasin: "car camera jitter still there, and now character himself moves extremely jittery") the physics runs at
+	// its own 60 steps a second (on its own thread on the phone) and the drawn frames do not line up with it: a frame with
+	// no step, then one with two. With physics interpolation on (project.godot) everything moved in the physics step is drawn
+	// between its last two steps; the camera, set here every drawn frame, follows those same drawn (interpolated) places
+	// and is not interpolated itself.
+	if (cam->get_physics_interpolation_mode() != Node::PHYSICS_INTERPOLATION_MODE_OFF) cam->set_physics_interpolation_mode(Node::PHYSICS_INTERPOLATION_MODE_OFF);
+	Vector3 pivot = get_global_transform_interpolated().origin + Vector3(0, 1.5f, 0);   // (his shoulders: the God of War framing, close over the right shoulder, him in the left third)
 	float want_d = 1.7f, want_side = 0.72f, want_fov = 56.0f, spd = 0.0f, roll = 0.0f, bob = 0.0f;
 	bool driving = false;
 	Vector3 heading;
 	RID skip;
 	if (CityCar *c = Object::cast_to<CityCar>(veh)) {
-		const Transform3D t = c->get_global_transform();
+		const Transform3D t = c->get_global_transform_interpolated();
 
 		if (c->get_player() || c->view_in_car()) {   // (sitting in, at the wheel, getting up out of it: the car's framing)
 			const cm::CarModel &m = cm::MODELS[std::min(std::max(c->get_model(), 0), cm::N_MODELS - 1)];
@@ -1103,7 +1133,7 @@ void CityPlayer::_process(double p_delta) {
 			want_d = 2.7f; want_side = 0.7f; want_fov = 58.0f;   // (a little back: the car round him)
 		}
 	} else if (CityBike *b = Object::cast_to<CityBike>(veh)) {
-		const Transform3D t = b->get_global_transform();
+		const Transform3D t = b->get_global_transform_interpolated();
 		skip = b->get_rid();
 		const int st = b->get_ride_state();
 		spd = std::fabs(b->get_speed());
@@ -1155,8 +1185,11 @@ void CityPlayer::_process(double p_delta) {
 		// (Yasin, 21 Nov: "camera is fighting the use now ... make it look for better angle only when blocked", "no just make it seek
 		// a new angle whenever its blocked, not a timed camera"): it moves only when its view is blocked (under 45 % clear):
 		// to the other shoulder if that one is clear, up over him if both are blocked; otherwise it stays where it is
-		if (pc_fresh && here < 0.45f && other > 0.9f) { side_sign = -side_sign; pc_fresh = false; }   // (then a fresh look from the new side first: the old one would swap it straight back)
-		const float lift_want = (here < 0.45f && other < 0.45f) ? 0.55f : 0.0f;
+		// (28 Nov night, Yasin: the camera behind the car "trying to adapt ... every half second") at the wheel it never
+		// swaps sides or rises: lamp posts, trees and corners passing between it and the car swapped and lifted it again
+		// and again. On foot as before.
+		if (!driving && pc_fresh && here < 0.45f && other > 0.9f) { side_sign = -side_sign; pc_fresh = false; }   // (then a fresh look from the new side first: the old one would swap it straight back)
+		const float lift_want = (!driving && here < 0.45f && other < 0.45f) ? 0.55f : 0.0f;
 		cam_lift += (lift_want - cam_lift) * (1.0f - std::exp(-dt * 3.0f));
 	}
 	pr_pivot = cam_pivot; pr_right = right; pr_back = back; pr_d = cam_d; pr_here_side = want_side * side_sign; pr_want_side = want_side; pr_skip = skip;
@@ -1168,7 +1201,12 @@ void CityPlayer::_process(double p_delta) {
 		const float sl = cam_pivot.distance_to(shoulder);
 		const Vector3 sh = sl > 0.01f ? cam_pivot + (shoulder - cam_pivot) * (std::max(std::min(pc_s0, sl) - 0.2f, 0.0f) / sl) : cam_pivot;
 		const float L = sh.distance_to(want);
-		const float c = std::min(pc_c, L);
+		float c = std::min(pc_c, L);
+		if (driving) {   // (driving: in fast when something is in the way, back out slowly: no springing as posts pass)
+			if (drive_clear > 1.0e8f) drive_clear = c;
+			drive_clear += (c - drive_clear) * (1.0f - std::exp(-dt * (c < drive_clear ? 10.0f : 1.2f)));
+			c = drive_clear;
+		} else drive_clear = 1.0e9f;
 		if (L > 0.01f) want = sh + (want - sh) * (std::max(c - 0.25f, std::min(0.3f, L)) / L);
 	}
 	if (!cam_set) { cam_pos = want; cam_set = true; }

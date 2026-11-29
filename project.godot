@@ -10,6 +10,11 @@ config/name="Coronado City Kit"
 run/main_scene="res://tools/city/rig/rig.tscn"
 
 [rendering]
+; (28 Nov, Yasin: occlusion culling first) what stands fully behind buildings is not drawn: the bake puts every
+; building's collision walls in an OccluderInstance3D per cell (bake_runtime.gd occ_on). OFF for now: measured on the PC over 24
+; views it drew only 3% fewer triangles (the far world is 24 island-wide meshes, props are merged per cell: a chunk is
+; rarely hidden whole); to be switched on and measured on the phone when the far world is tiled (claude/far-world-lod)
+occlusion_culling/use_occlusion_culling=false
 renderer/rendering_method="mobile"
 ; B28 (Yasin, 20 Nov: "moving draws into its own thread? it won big in the old build"): the separate render thread
 driver/threads/thread_model=2
@@ -45,6 +50,14 @@ sensors/enable_gyroscope=true
 ; the phone test rig runs the game's physics setup (Jolt on its own thread); the PC tools keep the default engine
 3d/physics_engine.android="Jolt Physics"
 3d/run_on_separate_thread.android=true
+; (28 Nov night) at most 4 physics steps a drawn frame on the phone (Godot's default 8): a frame that ran long was
+; followed by up to 8 steps of the new bodies' physics, which made the next frame long too (a spiral seen on the Redmi:
+; 133 ms frames, 8 steps each). With 4, a slow moment slows the game a little instead of locking it there.
+common/max_physics_steps_per_frame.android=4
+; (28 Nov, Yasin: "car camera jitter still there, and now character himself moves extremely jittery") the physics steps
+; (60 a second) and the drawn frames do not line up: what physics moves is drawn between its last two steps. On only for
+; him, the people's bodies and the car he drives (CityPlayer::_ready turns the root off); the camera follows the drawn places.
+common/physics_interpolation=true
 
 [shader_globals]
 ; city kit runtime shaders (map_dc/coronado/city_kit/shaders/rt): the game drives these (day cycle, weather)
@@ -103,6 +116,40 @@ ck_look_between={
 ck_look_signs={
 "type": "float",
 "value": 1.0
+}
+; city light (look uplift, 28 Nov; shaders/rt/rt_city_light.gdshaderinc): the island's baked sky / height maps.
+; look.gd loads them from runtime/far and turns ck_city_light on; 0 = off (nothing read)
+ck_look_ground={
+"type": "float",
+"value": 1.0
+}
+ck_look_noise={
+"type": "sampler2D",
+"value": "res://tools/city/look/sky_noise.png"
+}
+ck_city_light={
+"type": "float",
+"value": 0.0
+}
+ck_city_ao={
+"type": "sampler2D",
+"value": ""
+}
+ck_city_hg={
+"type": "sampler2D",
+"value": ""
+}
+ck_city_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+ck_city_sun={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}
+ck_city_bounce={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
 }
 ck_cells_loaded={
 "type": "sampler2D",

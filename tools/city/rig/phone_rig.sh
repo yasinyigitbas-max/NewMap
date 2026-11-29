@@ -17,8 +17,13 @@ cd "$(dirname "$0")/../../.." || exit 1
 ROOT=$(pwd)
 GAME=${GAME:-/c/coronado_b17int19_hud_onelap_rebake1_treevis1_mobilevk1_actprobe1_src6_source}
 GAME_P=${GAME_P:-$GAME/coronado-actprobe1-source/project}
-GODOT=${GODOT:-/c/Users/yasin/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe}
+GODOT_DL=/c/Users/yasin/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe
+# (28 Nov: that folder was deleted; the same 4.7.2 stays at C:/Users/yasin/Godot_v4.7.2-stable_win64.exe)
+[ -f "$GODOT_DL" ] || GODOT_DL=/c/Users/yasin/Godot_v4.7.2-stable_win64.exe
+GODOT=${GODOT:-$GODOT_DL}
 ED_ALL3=$GAME/engine_bins/ed_all3/Godot_v4.7.2-coronado_ed_all3_win64_console.exe
+# (28 Nov: the game folder was deleted; the same editor from coronado-source branch engine-bin/ed_all3, sha256 checked)
+[ -f "$ED_ALL3" ] || ED_ALL3=/c/Users/yasin/tools_native/ed_all3/Godot_v4.7.2-coronado_ed_all3_win64_console.exe
 GODOT_EXPORT=${GODOT_EXPORT:-$([ -f "$ED_ALL3" ] && echo "$ED_ALL3" || echo "$GODOT")}
 ADB=${ADB:-/c/Users/yasin/AppData/Local/Android/Sdk/platform-tools/adb.exe}
 DEV=${DEV:-FEMFRK8PYDMBKBAQ}
@@ -48,6 +53,9 @@ do_bake() {
   "$GODOT" --path . --render-thread safe --rendering-method mobile --resolution 640x360 -s res://tools/city/bake/bake_runtime.gd -- --all > "$OUT/bake.log" 2>&1
   grep -a "^BAKE_DONE\|^BAKE check\|SCRIPT ERROR" "$OUT/bake.log" | cut -c1-200
   grep -aq "^BAKE_DONE" "$OUT/bake.log" || die "the bake did not finish: see OUT/bake.log"
+  echo "PHONE_RIG city light (the sky and far-shadow maps, ~2 minutes)"
+  GODOT="$GODOT" bash tools/city/look/city_light.sh > "$OUT/city_light.log" 2>&1 || echo "PHONE_RIG city light FAILED (see OUT/city_light.log): the game runs without it"
+  grep -a "^CITYLIGHT" "$OUT/city_light.log" | tail -3
 }
 
 do_export() {
@@ -69,6 +77,10 @@ do_export() {
   # the native module (traffic and people in C++, docs/TRAFFIC_PEOPLE_PORT.md) is built here, not kept in git: a
   # few seconds when nothing changed. If it cannot be built the app is exported without it and says so at start.
   if [ -f native/build.sh ]; then bash native/build.sh | grep -a "NATIVE_BUILD" || true; [ -f native/bin/libcoronado_city.android.arm64.so ] || echo "PHONE_RIG the native module did not build: exporting without it"; fi
+  # (28 Nov night) a kit texture re-imported with Godot's defaults loses its mipmaps and its compression: bricks seen at a
+  # distance turned to streaks on the phone (bld_color.png.import, rewritten by a headless import). No export like that.
+  BAD=$(grep -l "^mipmaps/generate=false" assets/coronado_kit/textures/*.png.import assets/coronado_kit/atlases/*.png.import 2>/dev/null)
+  [ -z "$BAD" ] || die "kit textures without mipmaps (restore them: git checkout HEAD -- <file>, then --import): $BAD"
   touch android/build/.gdignore      # the editor must not read the template folder as project files (the stock template ships this file)
   # No gradle daemon: on Windows it stays alive after the build, holds the log open, and the export never returns.
   export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.daemon=false"

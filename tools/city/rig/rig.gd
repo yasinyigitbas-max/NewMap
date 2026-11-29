@@ -127,7 +127,8 @@ var _shot_place := -1          # --walkshot: the place the picture is of
 var game: Node = null           # the game's shell (CityGame) when it started this world
 var _shot_cam: Camera3D
 var people: Node             # the C++ crowd (--people=N); null without it
-var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": 0, "sharp": 0.2, "glow": 1, "blobs": 0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 20, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "near": 100.0}
+var all_args: PackedStringArray = []      # the user args and the args file together (_ready)
+var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0}
 var out_lines: PackedStringArray = []
 var own_drives: Array = []      # from --drive=...: used instead of the plan
 
@@ -142,8 +143,19 @@ func _ready() -> void:
 	# (Yasin, 28 Nov, the downloaded build: "goes straight into test laps instead of letting me roam") on a phone with no
 	# rig_args.txt the app is the GAME: a measuring run always writes that file (phone_rig.sh run), a downloaded build has none
 	elif OS.has_feature("android") and OS.get_cmdline_user_args().is_empty(): args.append("--game")
+	all_args = args      # (28 Nov night: --oldplayer / --oldpeople are read from here, so a phone run's args file takes them too)
 	# --game (Yasin, 20 Nov: "cant you just inject skipping the rig?"): the rig app opens the game's menu instead of a measuring
 	# run (game/boot.tscn; the game then loads this scene as its world, with its own Game node at the root)
+	# --autoplay (28 Nov night): the game played by itself for a phone test (tools/city/rig/autoplay.gd): it lives on the root
+	# across the change to the game's menu and presses New game itself
+	if "--autoplay" in args and get_tree().root.get_node_or_null(^"Game") == null and get_tree().root.get_node_or_null(^"Autoplay") == null:
+		var ap: Node = load("res://tools/city/rig/autoplay.gd").new(); ap.name = "Autoplay"
+		get_tree().root.add_child.call_deferred(ap)
+		args.append("--game")
+	# the play session's cost in the log every 10 s (tools/city/rig/perflog.gd), with the file user://perflog_on
+	if FileAccess.file_exists("user://perflog_on") and get_tree().root.get_node_or_null(^"PerfLog") == null:
+		var pf: Node = load("res://tools/city/rig/perflog.gd").new(); pf.name = "PerfLog"
+		get_tree().root.add_child.call_deferred(pf)
 	if "--game" in args and get_tree().root.get_node_or_null(^"Game") == null:
 		get_tree().change_scene_to_file.call_deferred("res://game/boot.tscn")
 		return
@@ -161,10 +173,10 @@ func _ready() -> void:
 			var f := a.trim_prefix("--drive=").split("/")
 			if f.size() == 5: own_drives.append([f[0], f[1], float(f[2]) / 3.6, float(f[3]), float(f[4])])
 			else: push_warning("RIG: --drive needs NAME/ROUTE/SPEED_KMH/SECONDS/NIGHT, got: " + a)
-		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "near"]:
+		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near"]:
 			if a.begins_with("--%s=" % k):
 				var v := a.trim_prefix("--%s=" % k)
-				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views"] else (float(v) if k in ["water", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near"] else int(v))
+				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views"] else (float(v) if k in ["water", "citylight", "ground", "pdensity", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near"] else int(v))
 	if from_file and not ("--loop" in args): opt.quit = true
 	# STARTED BY THE GAME'S SHELL (C++ CityGame, game/boot.tscn: New game / Continue): on foot in the city with the people,
 	# the traffic and the parked cars, where the shell says (the city centre for a new game, the saved place otherwise);
@@ -174,19 +186,30 @@ func _ready() -> void:
 		# (Yasin, 20 Nov: "game just runs laps instead of showing the menu or releasing us into the world": a phone keeps the
 		# last measuring run's user://rig_args.txt; started by the game, none of a measuring run's choices may apply)
 		opt.plan = "default"; opt.shots = ""; opt.car = ""; own_drives.clear(); opt.census = "both"
-		opt.walk = "1"; opt.people = 200; opt.traffic = 40; opt.parked = 1; opt.quit = false
+		opt.walk = "1"; opt.people = 400; opt.pdensity = 3.5; opt.maxfps = 30; opt.traffic = 100; opt.density = 1.5; opt.parked = 1; opt.quit = false
+		# (28 Nov night, the measuring runs only) --olddefaults: the game as before the look uplift (200 people at density 1, 40
+		# moving cars, no frame cap), so a change is measured against the same city as the baseline
+		if "--olddefaults" in all_args: opt.people = 200; opt.pdensity = 1.0; opt.maxfps = 0; opt.traffic = 40; opt.density = 1.0      # (look uplift, 28 Nov; Yasin: "add more traffic too": moving cars 40 -> 100 at 1.5 x the streets' load; the parked stay as they are)
 		var ws: Vector3 = game.call(&"world_start")
 		opt.at = "%f,%f" % [ws.x, ws.z]
 	else: game = null
 	Engine.max_fps = int(opt.maxfps)      # --maxfps=30: the frame-rate cap test (Yasin, 20 Nov: "if we lock the fps at 30 ..."); 0 = no cap
+	# (look uplift, 28 Nov; Yasin: "the game is running well once the phone is cool, but it gets hot in the first 10 minutes"):
+	# the GAME is held at 30 frames a second (above). --physhz=30 tries the physics at 30 steps (0 = the project's 60):
+	# a test only, the traversal moves are tuned at 60 (its study gate)
+	if int(opt.physhz) > 0: Engine.physics_ticks_per_second = int(opt.physhz)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	if float(opt.scale) <= 0.0:      # no --scale given: 720p (1640x720 on the Redmi's 2460x1080)
 		var ws := DisplayServer.window_get_size(); opt.scale = clampf(720.0 / maxf(1.0, float(mini(ws.x, ws.y))), 0.25, 1.0)
 	var vp := get_viewport(); vp.scaling_3d_scale = float(opt.scale); vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	# (28 Nov night) the upscaler ON by default on the phone: measured on the Redmi with --autoplay, +0.9 ms GPU walking (the
+	# phone is held by the CPU, not the GPU) and a plainly sharper picture (leaves, roof lines, window frames: pictures
+	# review/night_28nov/upscale_*.png). -1 = the default (on with the phone's engine, off on a PC); --upscale=0 turns it off.
+	if int(opt.upscale) < 0: opt.upscale = 1 if OS.has_feature("android") else 0
 	if int(opt.upscale) == 1:      # look job 2: the engine's FSR 1 mode, which Yasin's engine (patch c) runs as SGSR 1 in the Mobile renderer
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR; vp.fsr_sharpness = float(opt.sharp)
 	if String(opt.look) != "0":      # the look pack: sky, haze, light colours, colour treatment
-		look = Look.new(); look.bloom = int(opt.bloom) == 1; look.glow = int(opt.glow) == 1; look.blobs = int(opt.blobs) == 1; look.wet = float(opt.wet); look.cycle = float(opt.cycle); look.celestial = int(opt.celestial) == 1; look.sea = int(opt.sea) == 1; look.weather = String(opt.weather); look.air = int(opt.air) == 1; look.cars = int(opt.cars) == 1; look.car_env = int(opt.carenv) == 1; look.shadow_tune = int(opt.shadowtune) == 1; look.hour = float(opt.clock); add_child(look); env = look.env; sun = look.sun
+		look = Look.new(); look.bloom = int(opt.bloom) == 1; look.glow = int(opt.glow) == 1; look.blobs = int(opt.blobs) == 1; look.wet = float(opt.wet); look.cycle = float(opt.cycle); look.celestial = int(opt.celestial) == 1; look.sea = int(opt.sea) == 1; look.weather = String(opt.weather); look.air = int(opt.air) == 1; look.cars = int(opt.cars) == 1; look.car_env = int(opt.carenv) == 1; look.shadow_tune = int(opt.shadowtune) == 1; look.city_light = float(opt.citylight); RenderingServer.global_shader_parameter_set(&"ck_look_ground", float(opt.ground)); look.hour = float(opt.clock); add_child(look); env = look.env; sun = look.sun
 		if String(opt.look) != "1": look.set_preset(String(opt.look))
 	else:                       # the old plain setup, kept to compare against
 		env = Environment.new()
@@ -212,7 +235,7 @@ func _ready() -> void:
 	# (Yasin, 28 Nov: the old people "out of the game entirely") with the new character and people (the default, see below),
 	# no old figure is drawn: the crowd shows only its near new bodies, 18 of them (the pool's most; it was 12), and the
 	# traffic has no cyclists (their riders are old figures). `-- --oldpeople` or `-- --oldplayer` keep the old ones.
-	var new_people := not ("--oldplayer" in OS.get_cmdline_user_args()) and not ("--oldpeople" in OS.get_cmdline_user_args()) and ResourceLoader.exists("res://traversal/character/library.res")
+	var new_people := not ("--oldplayer" in all_args) and not ("--oldpeople" in all_args) and ResourceLoader.exists("res://traversal/character/library.res")
 	if int(opt.traffic) > 0:      # the traffic: one C++ node; this script sets its numbers and asks for a line at the end of a drive
 		if ClassDB.class_exists(&"CityTraffic"):
 			traffic = ClassDB.instantiate(&"CityTraffic")
@@ -220,11 +243,13 @@ func _ready() -> void:
 			traffic.set(&"shadows", int(opt.carshadows) == 1); traffic.set(&"bodies", int(opt.carbodies) == 1)
 			if new_people: traffic.call(&"set_cyclists", 0)
 			traffic.call(&"attach", st); add_child(traffic)
+			if ClassDB.class_exists(&"CityCarLights"):      # look uplift (28 Nov): the nearest moving cars' headlights light the road at night
+				var cl: Node = ClassDB.instantiate(&"CityCarLights"); cl.call(&"set_traffic", traffic); add_child(cl)
 		else: push_error("RIG ERROR --traffic needs the native module (bash native/build.sh): no traffic in this run")
 	if int(opt.people) > 0:       # the people: one C++ node (CityCrowd); it follows the streamer's cells and is joined to the traffic
 		if ClassDB.class_exists(&"CityCrowd"):
 			people = ClassDB.instantiate(&"CityCrowd")
-			people.set(&"max_people", int(opt.people)); people.set(&"hour", float(opt.hour))
+			people.set(&"max_people", int(opt.people)); people.set(&"hour", float(opt.hour)); people.set(&"density", float(opt.pdensity))
 			if new_people: people.set(&"near_max", 18)
 			people.call(&"attach", st)
 			if traffic: people.call(&"set_traffic", traffic)
@@ -233,6 +258,7 @@ func _ready() -> void:
 	cam = Camera3D.new(); cam.fov = 74.0; cam.near = 0.08; cam.far = 900.0; add_child(cam); cam.current = true      # the game's driving camera
 	var layer := CanvasLayer.new(); add_child(layer)
 	hud = Label.new(); hud.position = Vector2(24, 24); hud.add_theme_font_size_override("font_size", 26); hud.add_theme_color_override("font_outline_color", Color.BLACK); hud.add_theme_constant_override("outline_size", 8); layer.add_child(hud)
+	if game: hud.visible = false      # (28 Nov night: the rig's own speed / note line sat under the game's money box: "0.0 m/s" in every picture)
 	_run.call_deferred()
 
 func _pts(route: String) -> Array:
@@ -451,10 +477,10 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 	# (28 Nov, Yasin: "i need to see the new npcs and the character in the game"): it is the DEFAULT now, on the phone too
 	# (no arguments there); `-- --oldplayer` gives the old player back. Without res://traversal/ (sync_to_game.sh) he stays
 	# as he was.
-	if not ("--oldplayer" in OS.get_cmdline_user_args()) and ResourceLoader.exists("res://traversal/character/library.res"):
+	if not ("--oldplayer" in all_args) and ResourceLoader.exists("res://traversal/character/library.res"):
 		pl.call(&"set_traversal", true)
 		# the crowd's near figures are drawn as the new bodies, on the traversal system (CityCrowd::set_trav_people)
-		if people and people.has_method(&"set_trav_people") and not ("--oldpeople" in OS.get_cmdline_user_args()):
+		if people and people.has_method(&"set_trav_people") and not ("--oldpeople" in all_args):
 			people.call(&"set_trav_people", true)
 		_say("the player is on the traversal body: %s" % str(pl.call(&"get_traversal")))
 	if game:      # the shell sets him down (a new game: the pavement nearest the centre, with his bicycle and a car; or where he was saved)
@@ -481,6 +507,21 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 	while game != null or not Input.is_key_pressed(KEY_ESCAPE):
 		await get_tree().process_frame
 		if Time.get_ticks_msec() - t_start > 2000: frame_ms.append(get_process_delta_time() * 1000.0)      # (after two seconds of settling)
+		# (look uplift, 28 Nov) on foot and in the game the night reached neither the traffic (its lamps stayed dark) nor the
+		# street lamps' real lights (only the drives updated them): twice a second, from the look's own night
+		# (look uplift, 28 Nov; Yasin: "fix all of them") the game's own clock (CityGame: one game hour = ten real minutes)
+		# drove nothing: the game was always the look's day. Every 2 s its hour sets the look's time of day (the sky, the
+		# light, the lamps and the windows follow it), the crowd's and the traffic's hour
+		if game and look and Engine.get_process_frames() % 120 == 0 and game.has_method(&"get_hour"):
+			var gh := float(game.call(&"get_hour"))
+			if absf(gh - look.hour) > 0.02 or look.preset != "":
+				look.cycle = 0.0; look.preset = ""; look.set_hour(gh); st.set_night(look.lights())
+				if people: people.set(&"hour", gh)
+				if traffic and traffic.has_method(&"set_hour"): traffic.call(&"set_hour", gh)
+		if look and Engine.get_process_frames() % 30 == 0:
+			var lit_w: float = look.lights()
+			if traffic: traffic.set(&"night", lit_w)
+			lights.update_lights(cam.global_position if cam.current else pl.global_position, lit_w)
 		if _shot_place >= 0:      # (--walkshot: people are sent to the place once the crowd is there; the picture after 16 s)
 			pl.call(&"set_move", Vector2.ZERO, false)
 			var el := Time.get_ticks_msec() - t_start

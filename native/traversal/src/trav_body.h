@@ -5,6 +5,8 @@
 // (Yasin, 27 Nov 2026: "make all the code c plus plus and make god damn sure nothing ever breaks".)
 #pragma once
 
+#include <godot_cpp/classes/box_shape3d.hpp>
+#include <godot_cpp/classes/physics_shape_query_parameters3d.hpp>
 #include <godot_cpp/classes/capsule_shape3d.hpp>
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/collision_shape3d.hpp>
@@ -13,6 +15,7 @@
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/callable.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
+#include "trav_probe.h"
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/variant.hpp>
 #include <godot_cpp/variant/vector3.hpp>
@@ -95,7 +98,7 @@ namespace godot {
 	X(move_landing) X(move_step) X(move_base) X(move_hand) X(move_soft) X(_wish_was_moving) X(narrow) X(stick_held) \
 	X(squeeze) X(stick_wish) X(squeeze_side) X(squeeze_w) X(ledge_wall) X(ledge_out) X(squeeze_mid) \
 	X(squeeze_across) X(_gap_mid) X(_gap_n) X(radius) X(stick_dir) X(cover_drop) X(act_held) X(act_now) X(phone) \
-	X(auto_on) X(auto_to) X(_text_was) X(_call_was) X(run_asked) X(crouched) X(last_sample) X(pace)
+	X(auto_on) X(auto_to) X(_text_was) X(_call_was) X(run_asked) X(crouched) X(last_sample) X(pace) X(lite)
 
 class TravBody : public CharacterBody3D {
 	GDCLASS(TravBody, CharacterBody3D)
@@ -163,11 +166,18 @@ public:
 	Vector3 stick_wish;
 	int squeeze_side = 1;
 	double squeeze_w = INFINITY;
+	// (28 Nov, the game's, not in the study; Yasin: "everything needs to run much more economically", "i dont want player
+	// animations to change") a person of the crowd: no narrow-passage and no squeeze probes (the crowd's own walker leads
+	// him along the pavement; those probes were 3 ms a frame for the crowd on the phone). Off (the player, the lab): as before.
+	bool lite = false;
 	Vector3 ledge_wall;
 	Vector3 ledge_out = Vector3(1, 0, 0);
 	Vector3 squeeze_mid;
 	Vector3 squeeze_across = Vector3(1, 0, 0);
 	Vector3 _gap_mid;
+	// (28 Nov night, the phone) one box over all the squeeze rays' reach: empty, the rays are not cast (_find_squeeze)
+	Ref<BoxShape3D> _clear_box;
+	Ref<PhysicsShapeQueryParameters3D> _clear_q;
 	Vector3 _gap_n = Vector3(1, 0, 0);
 	double radius = RADIUS;
 	Vector3 stick_dir;
@@ -208,6 +218,8 @@ private:
 	void _slow_for_rising_ground();
 	void _update_ground(double dt);
 	Dictionary _ray(const Vector3 &from, const Vector3 &to);
+	trav::Hit _hit(const Vector3 &from, const Vector3 &to);
+	void _hit2(const Vector3 &f0, const Vector3 &t0, const Vector3 &f1, const Vector3 &t1, trav::Hit *out);
 	double _rot_y() const;
 	void _set_rot_y(double y);
 
@@ -228,6 +240,7 @@ public:
 	bool in_move() const;
 	double stop_distance();
 	Dictionary _ray_down(const Vector3 &at);
+	trav::Hit _hit_down(const Vector3 &at);
 	Dictionary landing_ahead();
 	Dictionary get_readout();
 	void place(const Vector3 &at);

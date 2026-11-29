@@ -1,6 +1,7 @@
 // See trav_hand_place.h. Translated from traversal_lab/traversal/character/hand_place.gd, line for line.
 #include "trav_hand_place.h"
 #include "trav_probe.h"
+#include "trav_body.h"
 
 #include "trav_math.h"
 
@@ -38,7 +39,7 @@ void TravHandPlace::_bind_methods() {
 }
 
 #define HP_VARS(X) X(body) X(hold_at) X(hold_w) X(hold_turned) X(hold_basis) X(hold_loose) X(hold_flat) X(refit) X(on) \
-	X(clip_slope) X(hand_low) X(target) X(pole) X(ik) X(hips_down) X(reach) X(bend_deg)
+	X(clip_slope) X(hand_low) X(target) X(pole) X(ik) X(hips_down) X(reach) X(bend_deg) X(twist_deg)
 
 static inline void take(double &d, const Variant &v) { d = (double)v; }
 static inline void take(bool &d, const Variant &v) { d = (bool)v; }
@@ -86,9 +87,14 @@ void TravHandPlace::bind(Skeleton3D *sk) {
 		_len[f] = D(sk->get_bone_rest(_fore[f]).origin.length()) + D(sk->get_bone_rest(_hand[f]).origin.length());
 	}
 	_spine = sk->find_bone("mixamorig_Spine");
+	const char *tw[4] = { "mixamorig_Spine", "mixamorig_Spine1", "mixamorig_Spine2", "mixamorig_Neck" };
+	for (int k = 0; k < 4; k++) {
+		_twist_bone[k] = sk->find_bone(tw[k]);
+	}
 }
 
 void TravHandPlace::_process_modification_with_delta(double dt) {
+	TRAV_PM(TRAV_MODS);
 	Skeleton3D *sk = get_skeleton();
 	CharacterBody3D *bd = Object::cast_to<CharacterBody3D>((Object *)body);
 	if (sk == nullptr || bd == nullptr || target.size() < 2 || ik.size() < 2 || _hand[0] < 0) {
@@ -96,6 +102,18 @@ void TravHandPlace::_process_modification_with_delta(double dt) {
 	}
 	Transform3D xf = sk->get_global_transform();
 	Transform3D inv = xf.affine_inverse();
+	if (twist_deg != 0.0 && _twist_bone[0] >= 0 && _twist_bone[1] >= 0 && _twist_bone[2] >= 0 && _twist_bone[3] >= 0) {
+		// (before anything is placed: the thing in his hands is placed from his shoulders and head as they end up)
+		Basis share(Vector3(0, 1, 0), (real_t)deg_to_rad(twist_deg / 3.0));
+		for (int k = 0; k < 3; k++) {
+			Transform3D g = sk->get_bone_global_pose(_twist_bone[k]);
+			g.basis = share * g.basis;
+			sk->set_bone_global_pose(_twist_bone[k], g);
+		}
+		Transform3D g = sk->get_bone_global_pose(_twist_bone[3]);
+		g.basis = Basis(Vector3(0, 1, 0), (real_t)deg_to_rad(-twist_deg)) * g.basis;
+		sk->set_bone_global_pose(_twist_bone[3], g);
+	}
 	if (refit.is_valid()) {
 		refit.call();
 	}
@@ -129,7 +147,8 @@ void TravHandPlace::_process_modification_with_delta(double dt) {
 			refit.call();
 		}
 	}
-	bool grounded = (int)(int64_t)bd->get("state") == 0;
+	TravBody *tb = Object::cast_to<TravBody>(bd);      // (28 Nov: read directly; a script body by name as before)
+	bool grounded = (tb ? tb->state : (int)(int64_t)bd->get("state")) == 0;
 	double short_ = -1.0;
 	bool reaching = false;
 	for (int f = 0; f < 2; f++) {
@@ -143,13 +162,11 @@ void TravHandPlace::_process_modification_with_delta(double dt) {
 			want = clampf(1.0 - over / BAND, 0.0, 1.0);
 			if (want > 0.0) {
 				Vector3 hand = xf.xform(hand_s);
-				TypedArray<RID> ex;
-				ex.push_back(bd->get_rid());
-				Dictionary hit = TRAV_RAY(bd, PhysicsRayQueryParameters3D::create(hand + V(0.0, 1.0, 0.0), hand - V(0.0, 1.5, 0.0), trav::probe_mask(bd), ex));
+				trav::Hit hit = TRAV_HIT_FROM(bd, hand + V(0.0, 1.0, 0.0), hand - V(0.0, 1.5, 0.0));
 				if (hit.is_empty()) {
 					want = 0.0;
 				} else {
-					goal = inv.xform((Vector3)hit["position"] + mul((Vector3)hit["normal"], PALM));
+					goal = inv.xform(hit.position + mul(hit.normal, PALM));
 				}
 			}
 		}

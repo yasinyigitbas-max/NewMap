@@ -12,7 +12,9 @@
 #include "trav_mirror.h"
 #include "trav_probe.h"
 #include "ped_crowd.h"
+#include <godot_cpp/classes/camera3d.hpp>
 #include <godot_cpp/classes/character_body3d.hpp>
+#include <godot_cpp/classes/viewport.hpp>
 #include <godot_cpp/classes/class_db_singleton.hpp>
 #include <godot_cpp/classes/mesh_instance3d.hpp>
 #include <godot_cpp/classes/skeleton3d.hpp>
@@ -21,6 +23,7 @@
 #include <godot_cpp/classes/physics_ray_query_parameters3d.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/world3d.hpp>
+#include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #include <cmath>
 
@@ -35,6 +38,7 @@ void CityCrowd::set_trav_people(bool p_on) {
 	ClassDBSingleton *db = ClassDBSingleton::get_singleton();
 	if (p_on && !(db->class_exists("TravBody") && db->class_exists("TravNpcCharacter"))) return;
 	trav_people = p_on;
+	if (p_on) use_new_far();      // (look uplift: the far crowd from the new bodies, if their table is there)
 	if (!p_on) {
 		for (TravNb &t : trav_pool) { if (t.body) t.body->queue_free(); if (t.tape) t.tape->queue_free(); if (t.seat) t.seat->queue_free(); }
 		trav_seat_busy = -1;
@@ -75,9 +79,14 @@ void CityCrowd::trav_make(int k) {
 		n->set_name(parts[j][1]);
 		n->set("body", t.body);
 		if (j == 0) n->set("model_path", String("res://traversal/npc/") + trav_ids[(size_t)((k * 7 + 3) % (int)trav_ids.size())] + String(".scn"));
+		// (28 Nov night, Yasin: people "climb over the door", "climb onto tables") no climbing, vaulting or stepping up onto
+		// things for a person: they walk where their walker walks. Kerbs still pass under the body's float (0.32 m).
+		if (j == 2) n->set("enabled", false);
 		t.body->add_child(n);
 	}
 	if (t.body->has_method("show_capsule")) t.body->call("show_capsule", false);   // (the lab draws the body's capsule: not in the game)
+	t.body->set("lite", true);      // (no narrow / squeeze probes for a person of the crowd: trav_body.h)
+	t.body->add_to_group("door_opener");      // (the shops' doors open for him as for the player: CityRooms::doors)
 	t.base_pace = (float)(double)t.body->get("pace");   // (the body's own pace, set by its character from its legs)
 	if (!(t.base_pace > 0.1f)) t.base_pace = 1.0f;
 	t.body->set_visible(false);
@@ -125,6 +134,8 @@ void CityCrowd::trav_people_update() {
 	// people are also old npcs") with the new people on, an old figure is never drawn: a body not made, not set down or
 	// whose pose cannot be copied leaves its walker unseen (set_drawn(false) below), as the far crowd is (CityCrowd::draw)
 	trav_benches();
+	Camera3D *cam3 = get_viewport() ? get_viewport()->get_camera_3d() : nullptr;
+	const Vector3 cam = cam3 ? cam3->get_global_position() : Vector3(0, -1e9f, 0);
 	const int n = (int)near_pool.size();
 	for (int k = 0; k < n; k++) {
 		Near &nb = near_pool[(size_t)k];
@@ -135,6 +146,7 @@ void CityCrowd::trav_people_update() {
 		if (shown) trav_make(k);
 		TravNb *t = k < (int)trav_pool.size() ? &trav_pool[(size_t)k] : nullptr;
 		if (!t || !t->body) { nb.ped->set_drawn(false); continue; }
+		if (cam3) trav_lod(*t, cam);
 		if (!shown) {
 			if (t->mir.on) t->mir.set(t->body, nb.ped, nb.ped->skeleton(), false), t->on = false;
 			if (t->sit && trav_seat_busy == k) trav_seat_busy = -1;
@@ -154,7 +166,11 @@ void CityCrowd::trav_people_update() {
 		const bool seated_now = inter && (bool)inter->get("seated");
 		bool copy = !own || !(plain || seat_act || t->sit != 0);
 		if (t->sit != 0 && !own) { copy = true; }      // (knocked off his seat)
-		if (seat_act && t->sit == 0 && own) {
+		// (28 Nov night, Yasin: people "sit on tables instead of chairs") the lab's sit move is a street bench's: stand in front
+		// of it, sit back. In a shop or a cafe "in front" is the table, and he walked onto it; there the pose copy sits him on
+		// the shop's own seat (where the old figure sits, at the floor's height)
+		if (seat_act && t->sit == 0 && own && is_actor(nb.walker)) copy = true;
+		else if (seat_act && t->sit == 0 && own) {
 			// a seat of his own where the old figure sits, the only one in the lab's group while he takes it (two on a
 			// bench would each take the nearer); if his take cannot be begun in 4 s, the pose copy sits him
 			if (t->sit_t > 4.0f) copy = true;
@@ -168,10 +184,27 @@ void CityCrowd::trav_people_update() {
 			}
 		}
 		if (!seat_act && t->sit == 0) t->sit_t = 0.0f;
+		// (28 Nov, Yasin's phone pictures: people sitting in the air, folded on a doorstep, sunk into a sofa) the pose copy
+		// sits him where the old figure sits, at its height; the old figures' seats (places.bin, 21 Nov) are not always where
+		// a seat is now. Once per walker: a ray down at the seat. A surface 0.25 to 0.7 m over his feet: a seat, and he is
+		// set onto it (its height against the 0.45 m the sitting pose is made for, at most 0.2 m either way). None: he
+		// stands where the walker sits (no sitting in the air or on the ground).
+		if (seat_act && copy) {
+			if (t->seat_chk != nb.walker) {
+				t->seat_chk = nb.walker; t->seat_ok = true; t->seat_dy = 0.0f;
+				Ref<PhysicsRayQueryParameters3D> sq = PhysicsRayQueryParameters3D::create(at.origin + Vector3(0, 1.1f, 0), at.origin - Vector3(0, 0.3f, 0), 1);
+				const Dictionary sh = TRAV_RAY(this, sq);
+				const float h = sh.is_empty() ? -1.0f : ((Vector3)sh["position"]).y - at.origin.y;
+				if (h >= 0.25f && h <= 0.7f) t->seat_dy = std::min(std::max(h - 0.45f, -0.2f), 0.2f);
+				else t->seat_ok = false;
+			}
+			if (!t->seat_ok && t->sit == 0) copy = false;
+		} else if (!seat_act) t->seat_chk = -1;
 		if (copy) {
 			if (t->sit) { if (trav_seat_busy == k) { trav_seat_busy = -1; if (t->seat) t->seat->remove_from_group("tl_seat"); } t->sit = 0; }
 			if (!t->body->is_visible()) t->body->set_visible(true);
 			t->mir.set(t->body, nb.ped, nb.ped->skeleton(), true);
+			if (t->mir.on && seat_act && t->seat_dy != 0.0f) t->body->set_global_position(t->body->get_global_position() + Vector3(0, t->seat_dy, 0));
 			if (t->mir.on) { nb.ped->set_drawn(false); if (nb.phone) nb.phone->set_visible(false); if (nb.phone2) nb.phone2->set_visible(false); }
 			else { t->body->set_visible(false); nb.ped->set_drawn(false); }
 			t->walker = nb.walker;
@@ -190,7 +223,7 @@ void CityCrowd::trav_people_update() {
 				t->body->set_process_mode(Node::PROCESS_MODE_INHERIT);
 				t->body->call("place", p + Vector3(0, 0.02f, 0));
 				t->body->set_rotation(Vector3(0, std::atan2(at.basis.get_column(2).x, at.basis.get_column(2).z), 0));
-				t->on = true; t->walker = nb.walker; t->going = false;
+				t->on = true; t->walker = nb.walker; t->going = false; t->prev_set = false; t->wv = Vector3();
 				if (t->sit) { if (trav_seat_busy == k) { trav_seat_busy = -1; if (t->seat) t->seat->remove_from_group("tl_seat"); } t->sit = 0; }
 			}
 		}
@@ -229,12 +262,24 @@ void CityCrowd::trav_people_update() {
 		if (b.y < at.origin.y - 4.0f || d > 6.0f) { t->on = false; continue; }
 		// he sets off when the place is 0.4 m ahead of him and stops within 0.12 m of it; the further behind, the faster
 		// his walk (0.85 to 1.5 of his own pace, so that he keeps up with a walker of any pace); left 4 m behind he runs
-		if (!t->going && d > 0.4f) t->going = true;
-		if (t->going && d < 0.12f) t->going = false;
-		t->body->set("pace", (double)(t->base_pace * std::min(std::max(0.85f + d * 0.6f, 0.85f), 1.5f)));
+		// (28 Nov night, Yasin: "they walk 3-4 steps, stop then continue walking again") he follows his walker's own motion:
+		// its velocity as drawn (smoothed), plus a pull on the gap; he stops only when the walker stops. Before, he set off at
+		// 0.4 m behind and stopped at 0.12 m at a pace faster than the walker's: catch up, stop, wait, set off.
+		{
+			const double now = (double)Time::get_singleton()->get_ticks_usec() * 1e-6;
+			Vector3 wv;
+			if (t->prev_set && now - t->prev_t > 0.001) { wv = (at.origin - t->prev_at) / (float)(now - t->prev_t); wv.y = 0.0f; if (wv.length() > 3.5f) wv = Vector3(); }
+			t->wv = t->prev_set ? t->wv.lerp(wv, 0.25f) : wv;
+			t->prev_at = at.origin; t->prev_t = now; t->prev_set = true;
+		}
+		const Vector3 want = t->wv + Vector3(dx, 0.0f, dz) * 1.2f;
+		const float wsp = t->wv.length(), sp = want.length();
+		if (!t->going && (wsp > 0.15f || d > 0.4f)) t->going = true;
+		if (t->going && wsp < 0.05f && d < 0.12f) t->going = false;
+		t->body->set("pace", (double)std::min(std::max(sp / 1.45f, 0.5f), 1.6f));      // (the body walks at WALK 1.45 m/s x pace)
 		s["mz"] = t->going ? -1.0 : 0.0;
-		// (the stick pushed ahead, mz -1, goes along -Z of the view: the view is turned so that -Z points at the place)
-		if (t->going) s["yaw"] = (double)std::atan2(-dx, -dz);
+		// (the stick pushed ahead, mz -1, goes along -Z of the view: the view is turned so that -Z points where he heads)
+		if (t->going && sp > 0.02f) s["yaw"] = (double)std::atan2(-want.x, -want.z);
 		s["run"] = t->going && d > 4.0f;
 		// a phone: at his ear on a call, in front of him for a text (the body's own phone holds); a thing carried: the
 		// plastic bag, the box or the briefcase in his hand (trav_hold: 2, 3, 1), put away while he is on the phone
@@ -244,5 +289,38 @@ void CityCrowd::trav_people_update() {
 		static const int ITEM_OF[3] = { 2, 3, 1 };
 		s["item"] = (!on_phone && carries(i)) ? ITEM_OF[std::min(std::max(carry_kind(i), 0), 2)] : 0;
 	}
+}
+
+// The far detail (28 Nov night, Yasin: "much more performant ... WITHOUT REDUCING THE VISUAL FIDELITY"). A new body's
+// feet and hands are fitted to the ground and to what he holds by eight bone modifiers (foot placing with two rays a foot,
+// the leg and arm IK, the foot's turn, the hand's place and hold, the finger grip): measured on the Redmi, 3-8 ms a frame
+// for the crowd. Beyond LOD_OFF m from the camera (a person there is under ~60 px tall on the phone) they are switched off:
+// his feet and hands move as the clip moves them. Within LOD_ON m they are on again (the foot placing starts afresh after
+// the gap: TravFootPlace). The body's own movement, the clip and the body fit (his legs' length) are never switched off.
+static const float LOD_OFF = 22.0f, LOD_ON = 18.0f;
+static void lod_find(Node *n, const char *const *names, int nn, SkeletonModifier3D **out, int &k) {
+	for (int c = 0; c < n->get_child_count(); c++) {
+		Node *ch = n->get_child(c);
+		if (SkeletonModifier3D *m = Object::cast_to<SkeletonModifier3D>(ch)) {
+			const String nm = m->get_name();
+			for (int j = 0; j < nn; j++) if (nm == names[j] && k < 8) { out[k++] = m; break; }
+		} else lod_find(ch, names, nn, out, k);
+	}
+}
+void CityCrowd::trav_lod(TravNb &t, const Vector3 &cam) {
+	if (t.lod_n < 0) {
+		Node *ch = t.body->get_node_or_null("Character");
+		if (!ch || ch->get_child_count() == 0) return;          // (not built yet: next frame)
+		static const char *const NAMES[8] = { "FootPlace", "LegIK", "FootOrient", "HandPlace", "LeftArmIK", "RightArmIK", "HandHold", "FingerGrip" };
+		int k = 0;
+		lod_find(ch, NAMES, 8, t.lod_mods, k);
+		if (k == 0) return;
+		t.lod_n = k;
+	}
+	const float d = t.body->get_global_position().distance_to(cam);
+	const bool far = t.lod_far ? d > LOD_ON : d > LOD_OFF;
+	if (far == t.lod_far) return;
+	t.lod_far = far;
+	for (int j = 0; j < t.lod_n; j++) t.lod_mods[j]->set_active(!far);
 }
 #endif

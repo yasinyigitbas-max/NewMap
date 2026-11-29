@@ -102,6 +102,7 @@ private:
 	Vector3 cam_pivot;                    // what the camera turns round, eased
 	float cam_d = 1.7f, cam_side = 0.72f, cam_fov = 56.0f, look_idle = 9.0f;
 	float side_sign = 1.0f, side_cd = 0.0f, cam_lift = 0.0f;
+	float drive_clear = 1.0e9f;      // (driving: the clear length behind the vehicle, eased: in fast, out slow)
 	// the camera's rays, cast in the physics step (cam_probe) from the last frame's framing (pr_*) and read in _process (pc_*)
 	Vector3 pr_pivot, pr_right, pr_back, pr_shoulder, pr_want; float pr_d = 0.0f, pr_here_side = 0.0f, pr_want_side = 0.0f; bool pr_set = false; RID pr_skip;
 	float pc_here = 1.0f, pc_right = 1.0f, pc_other = 1.0f, pc_s0 = 1e9f, pc_c = 1e9f; bool pc_ok = false, pc_fresh = false;   // (fresh: cast since the last shoulder swap)
@@ -110,6 +111,8 @@ private:
 	// an invisible floating stick (full at 80 px), the right half looks (0.25 deg a pixel x 1.2), a double tap (0.32 s,
 	// 110 px) on the left crouches, on the right jumps
 	Vector2 move_start[16]; bool move_on[16] = {}; Vector2 touch_mv;
+	bool btn_on[16] = {};      // (28 Nov night) a finger that went down on a HUD box: its drag turns nothing
+	void touch_reset();        // every finger let go: frozen, riding, paused (their releases never reach _input)
 	double tap_t[2] = { -9, -9 }; Vector2 tap_p[2];
 	bool crouch = false, jump_want = false, space_was = false, c_was = false, airborne = false;
 	float land_t = 0.0f;
@@ -200,13 +203,14 @@ public:
 	void _ready() override;
 	void _exit_tree() override;
 	void _input(const Ref<InputEvent> &p_event) override;
+	void _notification(int p_what);
 	void _physics_process(double p_delta) override;
 	void _process(double p_delta) override;
 
 	// (tests) walk this way instead of by the keys: x = to its right, y = ahead, seen from the camera
 	void set_move(const Vector2 &p_dir, bool p_run);
 	// he stands and takes no keys (while a line is typed to somebody)
-	void set_frozen(bool p_on) { frozen = p_on; }
+	void set_frozen(bool p_on) { frozen = p_on; touch_reset(); }
 	// AN ACT (Yasin, 20 Nov: "add us and npcs giving money receiving things animations"): a clip played once where he stands,
 	// turned to p_yaw, his feet still while it lasts (paying at a counter, taking what he bought)
 	void act(const StringName &p_clip, double p_seconds, double p_yaw);
