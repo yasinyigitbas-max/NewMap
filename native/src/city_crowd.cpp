@@ -464,7 +464,10 @@ void CityCrowd::person_of(int i, float r[4], int &r_body, float &r_scale) const 
 	r[1] = (float)((h >> 13) % 16u) + (float)(body * 64);
 	r[2] = (float)((h >> 17) % 8u) + 8.0f * (float)((h >> 20) % 4u);
 	r[3] = (float)((h >> 22) % 997u) / 1000.0f + (grey ? 2.0f : 0.0f);
-	const bool child = crowd->pkind[i] == pc::PK_FAMILY && crowd->slot[i] >= 2;
+	bool child = crowd->pkind[i] == pc::PK_FAMILY && crowd->slot[i] >= 2;
+#ifdef TRAV_IN_GAME
+	if (trav_people) child = false;   // (29 Nov, Yasin: children "have been taken out of the game a very long while ago")
+#endif
 	r_scale = child ? 0.62f + (float)((h >> 5) % 100u) * 0.0012f : 0.95f + (float)((h >> 5) % 100u) * 0.001f;
 }
 
@@ -489,6 +492,9 @@ void CityCrowd::draw(double p_alpha) {
 	float *w = buf.ptrw();
 	int n = 0;
 	const float alpha = (float)p_alpha;
+	close_far10 = 0; close_far24 = 0;
+	Vector3 ccam;
+	{ Viewport *cv = get_viewport(); Camera3D *cc = cv ? cv->get_camera_3d() : nullptr; ccam = cc ? cc->get_global_position() : Vector3(1e9f, 0, 1e9f); }
 	for (int i = 0; i < crowd->hi && n < pc::MAX_PEDS; i++) {
 		if (!crowd->alive[i] || (crowd->flags[i] & pc::F_HIDDEN)) continue;
 #ifdef TRAV_IN_GAME
@@ -523,6 +529,7 @@ void CityCrowd::draw(double p_alpha) {
 			for (size_t k = 0; k < near_pool.size() && k < trav_pool.size(); k++)
 				if (near_pool[k].walker == crowd->id[i] && trav_pool[k].body && trav_pool[k].body->is_visible()) { body_shown = true; break; }
 			if (body_shown) continue;
+			{ const float qx = x - ccam.x, qz = z - ccam.z, q2 = qx * qx + qz * qz; close_far10 += q2 < 100.0f; close_far24 += q2 < 576.0f; }
 			r[15] = -(pr[3] + 1.0f);
 			n++;
 			continue;
@@ -569,6 +576,7 @@ void CityCrowd::draw(double p_alpha) {
 			n++; riders_drawn++;
 		}
 	}
+	close_far10_most = std::max(close_far10_most, close_far10); close_far24_most = std::max(close_far24_most, close_far24);
 	RenderingServer *rs = RenderingServer::get_singleton();
 	if (n > 0) rs->multimesh_set_buffer(mm, buf);
 	if (n != shown) { rs->multimesh_set_visible_instances(mm, n); rs->instance_set_visible(inst, n > 0); shown = n; }
@@ -643,7 +651,7 @@ void CityCrowd::make_near() {
 	const int n = std::min(std::max(near_max, 0), (int)NEAR_MAX);
 	for (int k = 0; k < n; k++) {
 		Near nb;
-		nb.female = (k % 5) >= 3 ? 1 : 0;
+		nb.female = k & 1;   // (29 Nov: half and half; was three men to two women)
 		if (first[nb.female].is_empty()) continue;
 		nb.ped = memnew(CityPed);
 		nb.ped->set_body_id(first[nb.female]);
@@ -1883,6 +1891,7 @@ Dictionary CityCrowd::stats() const {
 		int n50 = 0, n150 = 0;
 		for (int i = 0; i < crowd->hi; i++) { if (!crowd->alive[i]) continue; const float dx = crowd->x[i] - crowd->cam_x, dz = crowd->z[i] - crowd->cam_z, d2 = dx * dx + dz * dz; n50 += d2 < 2500.0f; n150 += d2 < 22500.0f; }
 		d["target"] = crowd->get_target(); d["within_50"] = n50; d["within_150"] = n150;
+		d["far_within_10"] = close_far10; d["far_within_24"] = close_far24; d["far_within_10_most"] = close_far10_most; d["far_within_24_most"] = close_far24_most;
 	}
 	d["riders"] = riders_drawn; d["riders_near"] = riders_near; d["riders_miss"] = riders_miss; d["riders_miss_hand"] = riders_miss_hand; d["riders_limbs"] = riders_limbs; d["riders_thrown"] = riders_thrown; d["riders_given_a_body"] = riders_bodied;
 	d["inside_each_other"] = r[0]; d["beside_pavement"] = r[1]; d["standing_a_minute"] = r[3]; d["bad_numbers"] = r[4];

@@ -65,6 +65,7 @@ private:
 	int weekday = 2;
 	double near_r = 24.0, near_fade = 6.0;
 	int near_max = 12;
+	int close_far10 = 0, close_far24 = 0, close_far10_most = 0, close_far24_most = 0;   // (29 Nov) far figures drawn near the camera: this frame, the most
 	bool draw_on = true;
 	// the step
 	double acc = 0.0, own_clock = 0.0;
@@ -148,6 +149,7 @@ private:
 	void trav_lod(TravNb &t, const Vector3 &cam);      // the pose copy (an act the new bodies have no take for): trav_mirror.h
 	std::vector<TravNb> trav_pool;
 	std::vector<String> trav_ids;
+	std::vector<String> trav_ids_sex[2];   // (29 Nov) the new bodies of each sex, from characters/meshy_far/npc_female.json: [0] men, [1] women
 	bool trav_people = false;
 	bool trav_due = false;      // a frame was drawn since the last trav_people_update (set in _process)
 	void trav_make(int k);

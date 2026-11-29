@@ -373,7 +373,7 @@ void Crowd::population(double clock) {
 	// the pavements people may appear on and the doors they may come out of, once a second
 	if (tick - cand_tick >= 20) {
 		cand_tick = tick;
-		cand.clear(); cand_w.clear(); door_cand.clear(); cand_sum = 0.0f;
+		cand.clear(); cand_w.clear(); door_cand.clear(); settle_cand.clear(); cand_sum = 0.0f;
 		const float reach = cfg.ring_out;
 		for (int k = 0; k < (int)segs.size(); k++) {
 			const Seg &S = segs[k];
@@ -387,7 +387,10 @@ void Crowd::population(double clock) {
 			}
 			cand_sum += S.len * share * DENS[S.zone] * cfg.density * hour_factor(S.zone) / 100.0f;
 			cand.push_back(k); cand_w.push_back(cand_sum);
-			for (int p : seg_places[k]) if (places[p].kind == PL_HOME || places[p].kind == PL_SHOP) door_cand.push_back(p);
+			for (int p : seg_places[k]) {
+				if (places[p].kind == PL_HOME || places[p].kind == PL_SHOP) door_cand.push_back(p);
+				else if (places[p].kind == PL_PARK || places[p].kind == PL_BEACH || places[p].kind == PL_BENCH) settle_cand.push_back(p);
+			}
 		}
 		target = std::min(std::min(cfg.max_peds, (int)MAX_PEDS - 24), (int)cand_sum);
 		residents();
@@ -414,6 +417,11 @@ void Crowd::population(double clock) {
 	// who is missing appears: about half out of a door, the rest on a pavement at the far edge or out of sight
 	const int tries = filling ? 6000 : 60;
 	for (int t = 0; t < tries && walkers < target && !cand.empty(); t++) {
+		if (cfg.goals && !cfg.old_spawn && !settle_cand.empty() && rnd() < cfg.settle_share) {   // already at a place (also while the streets fill)
+			const int p = settle_cand[std::min((int)(rnd() * (float)settle_cand.size()), (int)settle_cand.size() - 1)];
+			if (settle(p)) walkers++;
+			continue;
+		}
 		if (cfg.goals && !filling && !door_cand.empty() && rnd() < cfg.door_share) {
 			const int p = door_cand[std::min((int)(rnd() * (float)door_cand.size()), (int)door_cand.size() - 1)];
 			if (places[p].kind == PL_SHOP && (inside[p] <= 0 || !shop_open(p))) continue;
@@ -436,7 +444,7 @@ void Crowd::population(double clock) {
 			const float dx = sx - cam_x, dz = sz - cam_z, dd = std::sqrt(dx * dx + dz * dz);
 			if (dd < (filling ? 12.0f : cfg.ring_in) || dd > cfg.ring_out) continue;
 			const bool in_front = (cam_fx != 0.0f || cam_fz != 0.0f) && (dx * cam_fx + dz * cam_fz) > 0.5f * dd;
-			if (!filling && dd < cfg.view_r && in_front) continue;                       // never close in front of the camera (once the streets are full)
+			if (in_front && dd < (filling ? 40.0f : cfg.view_r)) continue;              // never close in front of the camera (while the streets fill: not within 40 m, a group stands round its leader)
 			if (!filling && in_front && dd < cfg.ring_out * 0.75f) continue;             // in view only at the far edge
 		}
 		if (!free_at(-1, sx, sz)) continue;

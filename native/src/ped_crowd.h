@@ -109,6 +109,7 @@ struct Config {
 	bool tiers = true;          // people far from the player are stepped less often
 	float tier_full = 40.0f, tier_mid = 90.0f;
 	float door_share = 0.5f;    // of the people who appear, this share comes out of a door
+	float settle_share = 0.0f;  // (OFF until its hang in crowd test C is found: 0.35 planned) of the people who appear, this share is already at a park's, a beach's or a bench's place (29 Nov)
 	bool old_spawn = false;     // (measuring runs, --oldspawn) the spawning before 29 Nov: shops unbounded and letting people out above the target, no refill
 	float stuck_s = 45.0f;      // held this long and out of view: taken away
 	float pace = 1.0f;          // everybody's pace (rain: people hurry)
@@ -118,7 +119,7 @@ struct Stats {
 	int spawned = 0, despawned = 0, passes = 0, sidesteps = 0, turned = 0, crossings = 0, refused = 0, pauses = 0, spawn_in_view = 0, sidled = 0;
 	int plans = 0, plan_fails = 0, arrivals = 0, went_in = 0, came_out = 0, sat = 0, lay = 0, drank = 0, bus_waits = 0, boarded = 0, alighted = 0;
 	int parties = 0, meetings = 0, fights = 0, coins = 0, lines_said = 0, circles = 0, ducks = 0, fled = 0, stared = 0, dodges = 0, lookouts = 0, bumps = 0, sheltered = 0;
-	int taken_stuck = 0, taken_extra = 0;
+	int taken_stuck = 0, taken_extra = 0, settled = 0;
 	double step_us = 0.0;
 };
 
@@ -277,6 +278,7 @@ private:
 	std::vector<int32_t> cand;                  // pavements people may appear on now
 	std::vector<float> cand_w;
 	std::vector<int32_t> door_cand;             // doors people may come out of now
+	std::vector<int32_t> settle_cand;           // (29 Nov) places people may already be at: parks, beaches, benches
 	int cand_tick = -1000;
 	float cand_sum = 0.0f;
 	int target = 0;
@@ -316,6 +318,7 @@ private:
 	void pick_goal(int i);
 	void leave_line(int i);
 	void arrive(int i);
+	bool settle(int p);   // (29 Nov) somebody already at place p, as if he had come and arrived
 	void stay_step(int i, float h);
 	bool rising(int i, float h);
 	void fight_begins(int i);
