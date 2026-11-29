@@ -134,6 +134,12 @@ class CityCar : public RigidBody3D {
 	float health = 1.0f, base_torque = -1.0f;
 	Vector3 jolt_acc;
 	std::vector<Vector3> hits_due;   // (found in _integrate_forces, applied in _physics_process)
+	Ref<PhysicsRayQueryParameters3D> brace_rq;   // the new character at the wheel: something solid ahead, soon (brace_ahead)
+	int brace_k = 0;
+	bool brace_due = false;
+	int braces = 0;
+	void brace_ahead(PhysicsDirectSpaceState3D *p_ss, const Transform3D &p_t, const Vector3 &p_v);
+	int get_braces() const { return braces; }
 	int hits = 0;
 	double snd_t = -9.0, clock_t = 0.0;
 	// the recorded car sounds (el_sfx.h): the door's open / shut, the horn key, the tyres, a crash's after-sounds

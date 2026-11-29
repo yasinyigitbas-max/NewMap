@@ -670,7 +670,12 @@ void CityCar::_ready() {
 // asks the world with a ray what was hit, and on the phone (Jolt on its own thread) the world answers only in the physics
 // step. From _process every car impact fell back to plain concrete: no scrape on the real wall or tree, wrong sparks and sound.
 void CityCar::_physics_process(double p_delta) {
-	if (!made || hits_due.empty()) return;
+	if (!made) return;
+	if (brace_due) {      // (found in _integrate_forces: the man at the wheel braces; TravCar holds it while it is asked again)
+		brace_due = false;
+		if (dr_state == DR_TRAV_SEATED) if (Node *tc = trav_car()) { tc->call("brace"); braces++; }
+	}
+	if (hits_due.empty()) return;
 	const std::vector<Vector3> hd = hits_due; hits_due.clear();
 	for (const Vector3 &dv : hd) hit(dv);
 }
@@ -801,6 +806,7 @@ void CityCar::_integrate_forces(PhysicsDirectBodyState3D *p_state) {
 		}
 		if (!hit) car.set_ground(i, false, vd::V3{}, vd::V3{ 0, 1, 0 }, 1.0f);
 	}
+	if (dr_state == DR_TRAV_SEATED && ss && ++brace_k >= 3) { brace_k = 0; brace_ahead(ss, t, lv); }
 	if (player) {   // a wall or a car against its side (not the ground under it): the scrape loop
 		read_player();
 		bool side = false;
@@ -815,6 +821,39 @@ void CityCar::_integrate_forces(PhysicsDirectBodyState3D *p_state) {
 	p_state->set_angular_velocity(Vector3(c.w.x, c.w.y, c.w.z));
 	last_v = nv;
 	odo += std::fabs(car.speed) * dt;
+}
+
+// (29 Nov, Yasin's list: "Bracing before a crash is never triggered in the game, because nothing predicts an impact")
+// The new character at the wheel braces when the car is about to hit something: moving faster than BRACE_V, three rays
+// from its front (its middle and either side, at bumper and bonnet height) along its path, as far as it goes in
+// BRACE_AHEAD; a hit on something that faces the car (not the road: its normal under 0.6 up, and against the path)
+// braces him. TravCar holds the brace while it is asked again; the crash itself is CityCar::hit. Every number is mine.
+void CityCar::brace_ahead(PhysicsDirectSpaceState3D *p_ss, const Transform3D &p_t, const Vector3 &p_v) {
+	static constexpr float BRACE_V = 6.0f;        // m/s (about 22 km/h)
+	static constexpr float BRACE_AHEAD = 0.7f;    // s of travel looked ahead
+	Vector3 v(p_v.x, 0.0f, p_v.z);
+	const float sp = v.length();
+	if (sp < BRACE_V) return;
+	const Vector3 d = v / sp;
+	if (brace_rq.is_null()) {
+		brace_rq.instantiate();
+		brace_rq->set_collision_mask(0xFFFFFFFFu);
+		TypedArray<RID> ex; ex.push_back(get_rid());
+		brace_rq->set_exclude(ex);
+	}
+	const cm::CarModel &m = cm::MODELS[std::min(std::max(model, 0), cm::N_MODELS - 1)];
+	const Vector3 fw = p_t.basis.get_column(2).normalized(), lt = p_t.basis.get_column(0).normalized(), up = p_t.basis.get_column(1).normalized();
+	const float len = sp * BRACE_AHEAD;
+	for (int k = 0; k < 3; k++) {
+		const float sx = (float)(k - 1) * m.half_w * 0.75f;
+		const Vector3 from = p_t.origin + fw * (m.half_len - 0.05f) + lt * sx + up * (k == 1 ? 0.75f : 0.5f);
+		brace_rq->set_from(from);
+		brace_rq->set_to(from + d * len);
+		const Dictionary h = p_ss->intersect_ray(brace_rq);
+		if (h.is_empty()) continue;
+		const Vector3 n = h["normal"];
+		if (std::fabs(n.y) < 0.6f && n.dot(d) < -0.3f) { brace_due = true; return; }
+	}
 }
 
 void CityCar::_process(double p_delta) {
@@ -907,6 +946,7 @@ void CityCar::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("enter", "player"), &CityCar::enter_node);
 	ClassDB::bind_method(D_METHOD("hijack_node", "player", "how", "fight", "passenger"), &CityCar::hijack_node);
 	ClassDB::bind_method(D_METHOD("break_window", "side"), &CityCar::break_window);
+	ClassDB::bind_method(D_METHOD("get_braces"), &CityCar::get_braces);
 	ClassDB::bind_method(D_METHOD("set_locked", "on"), &CityCar::set_locked);
 	ClassDB::bind_method(D_METHOD("get_locked"), &CityCar::get_locked);
 	ClassDB::bind_method(D_METHOD("get_windows_broken"), &CityCar::get_windows_broken);

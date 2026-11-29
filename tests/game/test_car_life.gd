@@ -201,6 +201,45 @@ func _run() -> void:
 	ok(bool(car.call(&"is_seated")), "3 still at the wheel after it")
 	end_flow()
 
+	# 3b. bracing before a crash: driven at a wall at 10 m/s; the car sees it coming (CityCar::brace_ahead), he braces, then the hit
+	begin("03b_brace_before_crash", car)
+	var wall := StaticBody3D.new()
+	var wcs := CollisionShape3D.new()
+	var wsh := BoxShape3D.new()
+	wsh.size = Vector3(6, 2.4, 0.6)
+	wcs.shape = wsh
+	wall.add_child(wcs)
+	var wmi := MeshInstance3D.new()
+	var wbm := BoxMesh.new()
+	wbm.size = wsh.size
+	wmi.mesh = wbm
+	wall.add_child(wmi)
+	root.add_child(wall)
+	wall.global_transform = car.global_transform * Transform3D(Basis(), Vector3(0, 1.2, 14.0))
+	var b0 := int(car.call(&"get_braces"))
+	ok(b0 == 0, "3b no brace before, with nothing ahead (%d)" % b0)
+	var seq := {"brace_at": -1.0, "crash_at": -1.0, "t": 0.0, "p0": int(tcar().get(&"plays"))}
+	await until(func() -> bool:
+		seq["t"] = float(seq["t"]) + 1.0 / 60.0
+		if float(seq["crash_at"]) < 0.0:
+			car.linear_velocity = car.global_transform.basis.z * minf(10.0, float(seq["t"]) * 25.0)      # (eased up: a jump in speed reads as a knock)
+		var lst := String(tcar().get(&"last"))
+		if lst == "brace" and float(seq["brace_at"]) < 0.0:
+			seq["brace_at"] = seq["t"]
+		if lst == "crash" and float(seq["crash_at"]) < 0.0 and int(tcar().get(&"plays")) > int(seq["p0"]):
+			seq["crash_at"] = seq["t"]
+		return float(seq["crash_at"]) >= 0.0, 4.0)
+	ok(int(car.call(&"get_braces")) > b0 and float(seq["brace_at"]) >= 0.0, "3b he braced before the wall (at %.2f s)" % float(seq["brace_at"]))
+	ok(float(seq["crash_at"]) > float(seq["brace_at"]) + 0.2, "3b then the crash hit him (at %.2f s, %.2f s after the brace)" % [float(seq["crash_at"]), float(seq["crash_at"]) - float(seq["brace_at"])])
+	await tick(150)
+	wall.queue_free()
+	car.linear_velocity = Vector3.ZERO
+	car.angular_velocity = Vector3.ZERO
+	car.global_transform = Transform3D.IDENTITY
+	await tick(30)
+	ok(bool(car.call(&"is_seated")), "3b still at the wheel after it")
+	end_flow()
+
 	# 4. the phone at the wheel (the game's phone: CityHud sets it on the player)
 	begin("04_phone_at_wheel", car)
 	player.call(&"set_phone", 1)

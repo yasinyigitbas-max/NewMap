@@ -570,7 +570,11 @@ bool TravCar::exit(const String &p_how) {
 	return true;
 }
 
-void TravCar::brace() { if (phase == "seated") _brace_t = 0.0; }
+void TravCar::brace() {
+	if (phase != "seated" || _crash_t >= 0.0) return;
+	if (_brace_t < 0.0) { _brace_t = 0.0; last = "brace"; plays++; }
+	else _brace_t = std::min(_brace_t, 0.9);      // (asked again while braced: held, arms out, BRACE_MOST from now less the 0.9 s)
+}
 
 void TravCar::crash(double p_strength) {
 	if (phase == "seated" && p_strength > 0.0) { _crash_t = 0.0; _brace_t = -1.0; last = "crash"; plays++; }
