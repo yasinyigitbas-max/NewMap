@@ -28,6 +28,7 @@
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 
 #include <vector>
@@ -180,6 +181,12 @@ protected:
 	Vector3 _dir(const String &act) const;
 	double _turn(const String &act, double t) const;
 	Vector3 _hips(const String &act, double t) const;
+	// (29 Nov, reports/GAME COST.md) a take's ClipData read once: its hips and yaw arrays and fps, by clip name (without
+	// _M). The same numbers as loading it again each call (ResourceLoader's cache gives the same resource), without
+	// the load and the arrays' copies three times a tick (about 1.2 ms a tick getting in or out, cloud PC)
+	struct ClipNums { bool ok = false; PackedVector3Array hips; PackedFloat32Array yaw; double fps = 0.0; };
+	mutable std::vector<std::pair<String, ClipNums>> _clip_nums;
+	const ClipNums &_nums(const String &c) const;
 	Vector3 _line(const String &act, double yaw) const;
 	Vector3 _at_yaw(const Vector3 &v, double yaw) const;
 	double _yaw_of(const Vector3 &fwd) const;

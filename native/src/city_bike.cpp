@@ -99,6 +99,7 @@ void BikeReach::reach(Skeleton3D *sk, int a, int b, int c, const Vector3 &target
 }
 
 void BikeReach::_process_modification_with_delta(double p_delta) {
+	pm::Scope _pm(pm::PED_MODS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	Skeleton3D *sk = get_skeleton();
 	if (!sk) return;
 	if (!found) find_bones(sk);
@@ -378,6 +379,7 @@ void CityBike::read_player() {
 }
 
 void CityBike::_integrate_forces(PhysicsDirectBodyState3D *p_state) {
+	pm::Scope _pm(pm::BIKE_PHYS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (!made) return;
 	const float dt = (float)p_state->get_step();
 	if (dt <= 0.0f) return;
@@ -716,6 +718,7 @@ void CityBike::bike_sounds() {
 
 // What asks the world's collision: in the physics step (the phones run physics on its own thread and allow it only then)
 void CityBike::_physics_process(double p_delta) {
+	pm::Scope _pm(pm::BIKE_PHYS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	(void)p_delta;
 	if (!made) return;
 	if (hit_now && state == ST_RIDE) { hit_now = false; throw_rider(hit_v); }

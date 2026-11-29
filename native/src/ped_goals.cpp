@@ -2,6 +2,7 @@
 // weather, the last metres off the pavement, what one does there (go in, sit, lie, drink, wait for the bus), and the
 // way back. See ped_crowd.h.
 #include "ped_crowd.h"
+#include "perf_marks.h"
 
 #include "ped_inl.h"
 
@@ -317,6 +318,7 @@ void Crowd::stay_step(int i, float h) {
 // from the place's pavement point and arrived; he stays as long as an arrival does and walks back to that point. Not in
 // the rain, not at an hour the street is empty, never where the camera looks close by. true = he is there.
 bool Crowd::settle(int p) {
+	pm::Scope _pm(pm::CROWD_SETTLE);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (p < 0 || p >= (int)places.size() || occ[p] != -1 || place_off[p]) return false;
 	const Place &P = places[p];
 	if (P.seg < 0 || P.seg >= (int)segs.size() || rain > 0.5f) return false;

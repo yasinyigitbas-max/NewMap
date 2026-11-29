@@ -17,6 +17,7 @@
 // way; after that the middle figure eases from where the body stood to where its walker is (a second).
 // Every number here is mine; none is the study's.
 #include "city_crowd.h"
+#include "perf_marks.h"
 #include "ped_crowd.h"
 
 #include <godot_cpp/classes/array_mesh.hpp>
@@ -156,6 +157,7 @@ float CityCrowd::mid_phase_of(int p_body, Skeleton3D *p_sk, int p_lf, int p_rf, 
 }
 
 void CityCrowd::mid_walker(int i, const Vector3 &p_at, float p_yaw, int p_pose, int p_slot, bool p_leaving, float p_d2, int &n_mid) {
+	pm::Scope _pm(pm::CROWD_MID);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (i < 0 || i >= (int)mid_rows.size()) return;
 	MidRow &R = mid_rows[(size_t)i];
 	const int id = crowd->id[i];

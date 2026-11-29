@@ -1,5 +1,6 @@
 // BodyLayer: see body_layer.h.
 #include "body_layer.h"
+#include "perf_marks.h"
 
 #include <godot_cpp/core/object.hpp>
 #include <godot_cpp/variant/quaternion.hpp>
@@ -216,6 +217,7 @@ void BodyLayer::look(Skeleton3D *sk, float dt) {
 }
 
 void BodyLayer::_process_modification_with_delta(double p_delta) {
+	pm::Scope _pm(pm::PED_MODS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	Skeleton3D *sk = get_skeleton();
 	if (!sk) return;
 	if (!found) find_bones(sk);

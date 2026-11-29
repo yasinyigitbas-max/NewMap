@@ -1,5 +1,6 @@
 // CityDamage: see city_damage.h. The thresholds and the reasons for them: docs/damage/BEHAVIOUR.md.
 #include "city_damage.h"
+#include "perf_marks.h"
 #include "city_rooms.h"
 #include "el_sfx.h"
 #include <godot_cpp/classes/audio_server.hpp>
@@ -737,6 +738,7 @@ void CityDamage::_input(const Ref<InputEvent> &p_event) {
 }
 
 void CityDamage::_process(double p_delta) {
+	pm::Scope _pm(pm::DAMAGE);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	clock += p_delta;
 	if (testgun > 0) {
 		Input *in = Input::get_singleton();

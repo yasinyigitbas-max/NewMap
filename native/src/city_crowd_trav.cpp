@@ -8,6 +8,7 @@
 // Every number here is mine, none is the study's.
 #ifdef TRAV_IN_GAME
 #include "city_crowd.h"
+#include "perf_marks.h"
 #include "city_ped.h"
 #include "trav_mirror.h"
 #include "trav_probe.h"
@@ -81,6 +82,7 @@ void CityCrowd::trav_make(int k, const String &p_model, TravNb *p_into) {
 	if (!p_into && (int)trav_pool.size() <= k) trav_pool.resize((size_t)k + 1);
 	TravNb &t = p_into ? *p_into : trav_pool[(size_t)k];
 	if (t.body || t.failed) return;
+	pm::Scope _pm(pm::CT_MAKE);   // (29 Nov drive-cost)
 	const uint64_t t_start = Time::get_singleton()->get_ticks_usec();
 	ResourceLoader *rl = ResourceLoader::get_singleton();
 	if (trav_ids.empty()) {
@@ -181,7 +183,7 @@ void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_f
 	const bool p_allowed = trav_pose_rate && !has_meta(OLD_FULL);
 	if (!ped) return;
 	if (t.old_anim_of != ped) {
-		if (t.old_paused && t.old_anim) { t.old_anim->advance(t.old_paused_t); t.old_anim->set_callback_mode_process((AnimationMixer::AnimationCallbackModeProcess)t.old_anim_mode); }
+		if (t.old_paused && t.old_anim) { t.old_anim->advance(t.old_paused_t); if (CityPed *op = Object::cast_to<CityPed>(t.old_anim_of)) op->set_anim_held(false); }
 		t.old_paused = false; t.old_paused_t = 0.0;
 		const TypedArray<Node> l = ped->find_children("*", "AnimationPlayer", true, false);
 		t.old_anim = l.is_empty() ? nullptr : Object::cast_to<AnimationPlayer>((Object *)l[0]);
@@ -192,7 +194,8 @@ void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_f
 	if (want && !t.old_paused) {
 		t.old_anim_mode = (int)t.old_anim->get_callback_mode_process();
 		if (t.old_anim_mode == (int)AnimationMixer::ANIMATION_CALLBACK_MODE_PROCESS_MANUAL) return;      // (someone else drives it by hand)
-		t.old_anim->set_callback_mode_process(AnimationMixer::ANIMATION_CALLBACK_MODE_PROCESS_MANUAL);
+		// (29 Nov, reports/GAME COST.md: held by its processing, not by the MANUAL mode, whose switch cleared its caches)
+		ped->set_anim_held(true);
 		t.old_paused = true; t.old_paused_t = 0.0;
 	} else if (want) {
 		// (the time it misses: the drawn frames' since the last call, as its own processing would have taken them; its
@@ -200,7 +203,7 @@ void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_f
 		t.old_paused_t += p_frames_t;
 	} else if (t.old_paused) {
 		if (t.old_paused_t > 0.0) t.old_anim->advance(t.old_paused_t);
-		t.old_anim->set_callback_mode_process((AnimationMixer::AnimationCallbackModeProcess)t.old_anim_mode);
+		ped->set_anim_held(false);
 		t.old_paused = false; t.old_paused_t = 0.0;
 	}
 }
@@ -208,11 +211,12 @@ void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_f
 // every physics step (CityCrowd::_physics_process): each new body is led to where its old figure stands, sits where it sits (its own
 // take), or is given its pose (the pose copy)
 void CityCrowd::trav_people_update() {
+	pm::Scope _pm(pm::CROWD_TRAV);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (!trav_people) return;
 	// (Yasin, 28 Nov: "there are still npcs from the old version, i need them to be out of the game entirely"; "some near
 	// people are also old npcs") with the new people on, an old figure is never drawn: a body not made, not set down or
 	// whose pose cannot be copied leaves its walker unseen (set_drawn(false) below), as the far crowd is (CityCrowd::draw)
-	trav_benches();
+	{ pm::Scope _b(pm::CT_BENCHES); trav_benches(); }
 	static const StringName FIXED_CLOCK("trav_fixed_clock");
 	const bool trav_fixed_clock = has_meta(FIXED_CLOCK);
 	static const StringName FULL_POSE("trav_full_pose");
@@ -231,6 +235,7 @@ void CityCrowd::trav_people_update() {
 	Camera3D *cam3 = get_viewport() ? get_viewport()->get_camera_3d() : nullptr;
 	const Vector3 cam = cam3 ? cam3->get_global_position() : Vector3(0, -1e9f, 0);
 	const int n = (int)near_pool.size();
+	pm::Scope _loop(pm::CT_LOOP);   // (29 Nov drive-cost; ct_make inside it is counted in both)
 	for (int k = 0; k < n; k++) {
 		Near &nb = near_pool[(size_t)k];
 		if (!nb.ped) continue;
