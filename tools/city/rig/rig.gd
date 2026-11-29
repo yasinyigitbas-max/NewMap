@@ -128,7 +128,7 @@ var game: Node = null           # the game's shell (CityGame) when it started th
 var _shot_cam: Camera3D
 var people: Node             # the C++ crowd (--people=N); null without it
 var all_args: PackedStringArray = []      # the user args and the args file together (_ready)
-var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0, "perf": 0, "fxaa": 1, "midsplit": "", "shadowmap": 0, "carcull": 0, "lodpx": 0.0, "shadowdist": 0.0}
+var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0, "perf": 0, "fxaa": 1, "midsplit": "", "shadowmap": 0, "carcull": 0, "lodpx": 0.0, "shadowdist": 0.0, "occ": 1}
 var out_lines: PackedStringArray = []
 var own_drives: Array = []      # from --drive=...: used instead of the plan
 
@@ -173,7 +173,7 @@ func _ready() -> void:
 			var f := a.trim_prefix("--drive=").split("/")
 			if f.size() == 5: own_drives.append([f[0], f[1], float(f[2]) / 3.6, float(f[3]), float(f[4])])
 			else: push_warning("RIG: --drive needs NAME/ROUTE/SPEED_KMH/SECONDS/NIGHT, got: " + a)
-		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near", "perf", "fxaa", "midsplit", "shadowmap", "carcull", "lodpx", "shadowdist"]:
+		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near", "perf", "fxaa", "midsplit", "shadowmap", "carcull", "lodpx", "shadowdist", "occ"]:
 			if a.begins_with("--%s=" % k):
 				var v := a.trim_prefix("--%s=" % k)
 				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views", "midsplit"] else (float(v) if k in ["water", "citylight", "ground", "pdensity", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near", "lodpx", "shadowdist"] else int(v))
@@ -198,8 +198,7 @@ func _ready() -> void:
 		for a4: String in all_args:
 			if a4.begins_with("--fps="): opt.maxfps = int(a4.trim_prefix("--fps="))
 		# (29 Nov night, perf-2x: measured on the Redmi and the S23, reports/PERF 2X.md) the game's defaults: the crowd's cheaper
-		# ways (CityCrowd PERF_* all on), the middle tier's simplified level from 14 m, the sun's shadow map 2048, the cars out
-		# of the view not drawn. A run's own --perf= / --midsplit= / --shadowmap= / --carcull= still decide (the old game:
+		# ways (CityCrowd PERF_* all on), the middle tier's simplified level from 14 m, the cars out of the view not drawn. A run's own --perf= / --midsplit= / --shadowmap= / --carcull= still decide (the old game:
 		# --perf=0 --midsplit=1000,1001 --shadowmap=4096 --carcull=0 --nocap)
 		var given := func(pfx: String) -> bool:
 			for a5: String in all_args:
@@ -207,7 +206,8 @@ func _ready() -> void:
 			return false
 		if not given.call("--perf="): opt.perf = 255
 		if not given.call("--midsplit="): opt.midsplit = "14,16"
-		if not given.call("--shadowmap="): opt.shadowmap = 2048
+		# (30 Nov: the 2048 shadow map NOT a default: Yasin's S23 picture showed his own shadow on a van in big stair steps;
+		# its saving was within the noise. --shadowmap=2048 still measures it)
 		if not given.call("--carcull="): opt.carcull = 1
 		for a2: String in all_args:      # (29 Nov, the measuring runs only) --gamepdensity=X: the people's density over whatever the defaults said
 			if a2.begins_with("--gamepdensity="): opt.pdensity = float(a2.trim_prefix("--gamepdensity="))
@@ -267,6 +267,8 @@ func _ready() -> void:
 	if float(opt.lodpx) > 0.0: get_viewport().mesh_lod_threshold = float(opt.lodpx)
 	# (perf-2x) --shadowdist=N: the sun's shadow ends at N m (the look: 50, fading out over its last 40 %)
 	if float(opt.shadowdist) > 0.0 and sun: sun.directional_shadow_max_distance = float(opt.shadowdist)
+	# (perf-2x) --occ=0: no occlusion culling for this run (project.godot has it on)
+	if int(opt.occ) == 0: get_viewport().use_occlusion_culling = false
 	# (Yasin, 28 Nov: the old people "out of the game entirely") with the new character and people (the default, see below),
 	# no old figure is drawn: the crowd shows only its near new bodies, 18 of them (the pool's most; it was 12), and the
 	# traffic has no cyclists (their riders are old figures). `-- --oldpeople` or `-- --oldplayer` keep the old ones.

@@ -86,6 +86,15 @@ var far_lod_fence := false   # --farlodfence: simplify the far fences too (a few
 # N m across (default: far_tile), so that a tile goes nearer to where its fences end
 var far_fence_end := 500.0
 var far_fence_tile := 0.0
+# (30 Nov, perf-2x) --groundlod: each cell's ground gets the engine's own simplified levels (ImporterMesh.generate_lods, as
+# the far world's objects): the engine draws a level only while its error is under a pixel, so a ground seen from 100 m
+# and more is drawn with a fraction of its triangles and looks the same. Off: as before
+var ground_lod := false
+# (30 Nov, perf-2x; Yasin: "we can batch in much smaller groups") --groundsub=N: each cell's ground in N m squares
+# (default 0: one mesh a cell, as before), --submid=N: the mid props merged per N m (default SUB_MID 200). A batch is
+# culled (frustum, occlusion) only whole: a 200 m one is never wholly out of the view or behind a building
+var ground_sub := 0.0
+var sub_mid := SUB_MID
 var shadow_tally := {}      # near merged prop name -> [copies, triangles each, size, kind] (shadow casters)
 var far_mix := {}           # far LOD: category -> [objects, triangles, coarsest]
 var far_tpl := {}            # far object template key -> [arrays (indexed, its own space), [[error, indices], ...]]
@@ -1446,7 +1455,7 @@ func _props(mmi: MultiMeshInstance3D) -> void:
 		if not lamp.is_empty():
 			var hp: Vector3 = xf * (lamp[0] as Vector3)
 			cell.lights.append([hp.x, hp.y, hp.z, float(lamp[1]), (lamp[2] as Color).r, (lamp[2] as Color).g, (lamp[2] as Color).b, int(lamp[3]), xf.origin.y])
-		var subsz := SUB_NEAR if tier == "near" else SUB_MID
+		var subsz := SUB_NEAR if tier == "near" else sub_mid      # (--submid)
 		var sub := Vector2i(floori(xf.origin.x / subsz), floori(xf.origin.z / subsz))
 		if kind == "pass":
 			var key := [mmi.get_instance_id(), tier, "pass"]
@@ -1613,11 +1622,37 @@ func _build_cell(c: Vector2i) -> Dictionary:
 		GUV.append_array(ga[Mesh.ARRAY_TEX_UV]); GU2.append_array(ga[Mesh.ARRAY_TEX_UV2]); GC.append_array(ga[Mesh.ARRAY_COLOR])
 		for ix: int in (ga[Mesh.ARRAY_INDEX] as PackedInt32Array): GI.append(ix + base)
 	if GV.size() > 0:
-		var garr := []; garr.resize(Mesh.ARRAY_MAX)
-		garr[Mesh.ARRAY_VERTEX] = GV; garr[Mesh.ARRAY_NORMAL] = GN; garr[Mesh.ARRAY_TEX_UV] = GUV; garr[Mesh.ARRAY_TEX_UV2] = GU2; garr[Mesh.ARRAY_COLOR] = GC; garr[Mesh.ARRAY_INDEX] = GI
-		var gam := ArrayMesh.new(); gam.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, garr)
-		var gmi := MeshInstance3D.new(); gmi.name = "ground"; gmi.mesh = gam; gmi.position = gc; gmi.material_override = _mat_ground()
-		gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; gn.add_child(gmi); counts.draw_nodes += 1
+		# (perf-2x --groundsub) the triangles by the square their centre is in; each square its own mesh of the vertices it
+		# uses, named ground, ground_1, ground_2 ... (StreetGraph reads every "ground*" as the joined ground)
+		var groups := {}
+		if ground_sub > 0.0:
+			for t in range(0, GI.size(), 3):
+				var cen: Vector3 = (GV[GI[t]] + GV[GI[t + 1]] + GV[GI[t + 2]]) / 3.0 + gc
+				var gk := Vector2i(floori(cen.x / ground_sub), floori(cen.z / ground_sub))
+				if not groups.has(gk): groups[gk] = PackedInt32Array()
+				var ga2: PackedInt32Array = groups[gk]; ga2.append(GI[t]); ga2.append(GI[t + 1]); ga2.append(GI[t + 2]); groups[gk] = ga2
+		else: groups[Vector2i.ZERO] = GI
+		var gkeys := groups.keys(); gkeys.sort()
+		var gnum := 0
+		for gk in gkeys:
+			var oi: PackedInt32Array = groups[gk]
+			var V2 := GV; var N2 := GN; var UV2a := GUV; var U22 := GU2; var C2 := GC; var I2 := oi
+			if ground_sub > 0.0:
+				var remap := {}; V2 = PackedVector3Array(); N2 = PackedVector3Array(); UV2a = PackedVector2Array(); U22 = PackedVector2Array(); C2 = PackedColorArray(); I2 = PackedInt32Array()
+				for ix: int in oi:
+					if not remap.has(ix):
+						remap[ix] = V2.size(); V2.append(GV[ix]); N2.append(GN[ix]); UV2a.append(GUV[ix]); U22.append(GU2[ix]); C2.append(GC[ix])
+					I2.append(remap[ix])
+			var garr := []; garr.resize(Mesh.ARRAY_MAX)
+			garr[Mesh.ARRAY_VERTEX] = V2; garr[Mesh.ARRAY_NORMAL] = N2; garr[Mesh.ARRAY_TEX_UV] = UV2a; garr[Mesh.ARRAY_TEX_UV2] = U22; garr[Mesh.ARRAY_COLOR] = C2; garr[Mesh.ARRAY_INDEX] = I2
+			var gam := ArrayMesh.new()
+			if ground_lod:      # (perf-2x --groundlod)
+				var gim := ImporterMesh.new(); gim.add_surface(Mesh.PRIMITIVE_TRIANGLES, garr); gim.generate_lods(25.0, 0.0, []); gam = gim.get_mesh()
+			else: gam.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, garr)
+			var gmi := MeshInstance3D.new(); gmi.name = "ground" if gnum == 0 else "ground_%d" % gnum; gmi.mesh = gam; gmi.position = gc; gmi.material_override = _mat_ground()
+			gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; gn.add_child(gmi); counts.draw_nodes += 1
+			gnum += 1
+		var gam: Mesh = (gn.get_node("ground") as MeshInstance3D).mesh      # (the warm-up's copy below)
 		if not warm.has("ground"):
 			var wg := MeshInstance3D.new(); wg.mesh = _lib_ground(rec.ground[0][0]) if _lib_ground(rec.ground[0][0]) else gam; wg.material_override = _mat_ground(); wg.scale = Vector3.ONE * 0.02; warm["ground"] = wg
 	# wear marks of every piece in the cell: one mesh (the shader fades each mark by its own distance)
@@ -2297,6 +2332,9 @@ func _run() -> void:
 		if a.begins_with("--fartile="): far_tile = float(a.trim_prefix("--fartile="))
 		if a.begins_with("--fenceend="): far_fence_end = float(a.trim_prefix("--fenceend="))
 		if a.begins_with("--fencetile="): far_fence_tile = float(a.trim_prefix("--fencetile="))
+		if a == "--groundlod": ground_lod = true
+		if a.begins_with("--groundsub="): ground_sub = float(a.trim_prefix("--groundsub="))
+		if a.begins_with("--submid="): sub_mid = float(a.trim_prefix("--submid="))
 		if a == "--notrees": no_trees = true
 		if a == "--keepwells": well_fill = false
 		if a == "--nogapcol": gap_col = false

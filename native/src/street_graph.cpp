@@ -83,7 +83,7 @@ void StreetGraph::read_cell(Node *p_root, int p_cell) {
 			if (mi == nullptr || mi->get_mesh().is_null()) continue;
 			const Transform3D xf = xf_in_cell(mi, p_root);
 			Ref<Mesh> mesh = mi->get_mesh();
-			const bool joined = String(mi->get_name()) == "ground";
+			const bool joined = String(mi->get_name()).begins_with("ground");      // (perf-2x: the bake's --groundsub squares are ground, ground_1, ...)
 			if (!joined) grounds_other++;
 			for (int si = 0; si < mesh->get_surface_count(); si++) {
 				Array arr = mesh->surface_get_arrays(si);
