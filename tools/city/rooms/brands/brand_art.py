@@ -2164,13 +2164,55 @@ def branches():
     g_band(os.path.join(og, "band_wide.png"), 1420, 140, OG_NAVY, OG_YEL, os.path.join(og, "logo.png"), "OLD GRAVY", OG_WHITE, "CLOTHES FOR THE WHOLE FAMILY", OG_WHITE)
 
 
+def closed():
+    """29 Nov (Yasin: the cheap extras for the closed shops): FOR LEASE posters on the glass, CLOSED signs on the door -
+    A1 English a learner reads in the street (FOR LEASE, AVAILABLE NOW, SORRY WE'RE CLOSED, OPENING SOON)."""
+    o = os.path.join(OUT, "..", "fake_rooms")      # (beside the fake rooms: the game loads them, brands/ is not imported)
+    RED = hexc("#C62828"); WHITE = hexc("#FFFFFF"); INK = hexc("#1B1B1B"); KRAFT = hexc("#D9C29A"); NAVY = hexc("#1F3354")
+    # a realtor's poster: red band, FOR LEASE, the space, the phone
+    im, d = canvas(600, 800, WHITE); W, H = 600 * SS, 800 * SS
+    d.rectangle([0, 0, W, H * 0.3], fill=RED)
+    text_c(d, (W / 2, H * 0.15), "FOR LEASE", text_fit(d, "FOR LEASE", "Black", W * 0.86, int(H * 0.16)), WHITE)
+    for k, (t, wt, sz, col) in enumerate((("RETAIL SPACE", "Black", 0.07, INK), ("AVAILABLE NOW", "Bold", 0.06, RED), ("120 m\u00b2  \u2022  street front", "Bold", 0.045, INK))):
+        text_c(d, (W / 2, H * (0.4 + k * 0.1)), t, text_fit(d, t, wt, W * 0.86, int(H * sz)), col)
+    d.rectangle([W * 0.06, H * 0.72, W * 0.94, H * 0.9], fill=NAVY)
+    text_c(d, (W / 2, H * 0.77), "CALL 555-0147", text_fit(d, "CALL 555-0147", "Black", W * 0.8, int(H * 0.07)), WHITE)
+    text_c(d, (W / 2, H * 0.855), "Crownado Commercial Realty", text_fit(d, "Crownado Commercial Realty", "Bold", W * 0.8, int(H * 0.04)), WHITE)
+    done(im, os.path.join(o, "sign_for_lease.png"), 600, 800, rgb=True)
+    # the owner's own: marker on kraft paper, taped
+    im, d = canvas(700, 500, KRAFT); W, H = 700 * SS, 500 * SS
+    for tx, ty in ((0.02, 0.02), (0.86, 0.02), (0.02, 0.88), (0.86, 0.88)):
+        d.rectangle([W * tx, H * ty, W * (tx + 0.12), H * (ty + 0.1)], fill=(235, 232, 220, 255))
+    text_c(d, (W / 2, H * 0.3), "FOR RENT", text_fit(d, "FOR RENT", "Black", W * 0.8, int(H * 0.24)), INK)
+    text_c(d, (W / 2, H * 0.58), "Space available. Ask next door.", text_fit(d, "Space available. Ask next door.", "Bold", W * 0.86, int(H * 0.09)), INK)
+    text_c(d, (W / 2, H * 0.78), "555-0182", text_fit(d, "555-0182", "Black", W * 0.6, int(H * 0.14)), RED)
+    done(im, os.path.join(o, "sign_for_rent.png"), 700, 500, rgb=True)
+    # the door sign: SORRY, WE'RE CLOSED with the hours under it
+    im, d = canvas(600, 360, (0, 0, 0, 0)); W, H = 600 * SS, 360 * SS
+    d.rounded_rectangle([0, H * 0.1, W, H], radius=H * 0.08, fill=RED)
+    d.line([(W * 0.3, H * 0.1), (W * 0.5, 0), (W * 0.7, H * 0.1)], fill=INK, width=SS * 4)
+    text_c(d, (W / 2, H * 0.33), "SORRY,", text_fit(d, "SORRY,", "Bold", W * 0.6, int(H * 0.16)), WHITE)
+    text_c(d, (W / 2, H * 0.55), "WE'RE CLOSED", text_fit(d, "WE'RE CLOSED", "Black", W * 0.9, int(H * 0.22)), WHITE)
+    text_c(d, (W / 2, H * 0.82), "Open: Mon - Fri  9 am - 5 pm", text_fit(d, "Open: Mon - Fri  9 am - 5 pm", "Bold", W * 0.86, int(H * 0.09)), WHITE)
+    done(im, os.path.join(o, "sign_closed.png"), 600, 360)
+    # opening soon, behind papered glass
+    im, d = canvas(600, 800, WHITE); W, H = 600 * SS, 800 * SS
+    d.rectangle([0, 0, W, H], outline=NAVY, width=SS * 14)
+    text_c(d, (W / 2, H * 0.22), "OPENING", text_fit(d, "OPENING", "Black", W * 0.84, int(H * 0.14)), NAVY)
+    text_c(d, (W / 2, H * 0.37), "SOON!", text_fit(d, "SOON!", "Black", W * 0.7, int(H * 0.16)), RED)
+    text_c(d, (W / 2, H * 0.58), "Something new is coming.", text_fit(d, "Something new is coming.", "Bold", W * 0.84, int(H * 0.05)), INK)
+    text_c(d, (W / 2, H * 0.68), "See you next month!", text_fit(d, "See you next month!", "Bold", W * 0.84, int(H * 0.05)), INK)
+    text_c(d, (W / 2, H * 0.85), "CLOSED FOR RENOVATION", text_fit(d, "CLOSED FOR RENOVATION", "Black", W * 0.86, int(H * 0.05)), RED)
+    done(im, os.path.join(o, "sign_opening_soon.png"), 600, 800, rgb=True)
+
+
 CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang,
           "police": police, "hospital": hospital, "kfp": kfp, "pizzahurt": pizzahurt, "wallgreeds": wallgreeds, "wellscargo": wellscargo,
           "iffylube": iffylube, "motel5": motel5, "grateclips": grateclips,
           "traderjoses": traderjoses, "oldgravy": oldgravy, "planetfitless": planetfitless,
           "library": library, "englishclub": englishclub, "drivingschool": drivingschool,
           "pawn": pawn, "tattoo": tattoo, "pub": pub, "divebar": divebar, "hotel": hotel,
-          "shoal": shoal, "drunkin": drunkin, "tacohell": tacohell, "branches": branches}
+          "shoal": shoal, "drunkin": drunkin, "tacohell": tacohell, "branches": branches, "closed": closed}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

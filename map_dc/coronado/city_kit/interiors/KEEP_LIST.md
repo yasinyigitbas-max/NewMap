@@ -111,6 +111,19 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
 ## For the city roll-out (Yasin 29 Nov: "I want these cheap extras too when the time comes to roll out to the city")
 - Closed shops: a painted "fake room" in the window (an interior-mapping shader on the storefront glass: a room seen
   in depth, no room drawn), or, on a few, "For Lease" / "Closed" signs. They then read as real shops, not dead boxes.
+- 29 Nov (Yasin: "go for all other than the bake and build"): MADE, NOT WIRED INTO THE BAKE.
+  - fake_rooms/fake_room.gdshader: one quad per window, the view ray traced into a 6 x 3 x 5 m box, each face painted
+    from a photograph; unshaded, a little glass reflection; one material per set, the window's numbers as instance
+    uniforms (floor height, room width, where the glass sits in the room, the shop's light).
+  - fake_rooms/<set>_{back,left,right,floor,ceil}.jpg: five rooms built from the kit's own indoor props and
+    photographed flat (tools/city/rooms/fake_room_sets.gd): shop, cafe, office, clothes, empty.
+  - fake_rooms/sign_{for_lease,for_rent,opening_soon,closed}.png (brand_art.py closed): A1 English on the glass / door.
+  - closed_extras.json (tools/city/rooms/closed_plan.py): 116 closed shops - the set by kind, about 1 in 6 empty with
+    FOR LEASE / FOR RENT / OPENING SOON, about 1 in 8 SORRY WE'RE CLOSED on the door; 34 civic places (churches,
+    halls, lobbies, lecture rooms) keep their painted windows.
+  - rooms/closed_extras.gd: dress(plan entry, contract) -> the quads in the building's frame (ground floor, front, in
+    the shop's bay; a long bay: the windows by its door). The bake adds it under the building when it closes a room.
+  - Preview: tools/city/rooms/closed_preview.gd; review/chains_29nov/closed_extras.jpg (10 shops in their pieces).
 
 ## Open
 - The clerks (29 Nov, Yasin: "do all of the uniforms and put them behind the counters"): every place with a counter has
