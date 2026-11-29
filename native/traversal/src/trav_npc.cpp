@@ -7,6 +7,8 @@
 #include "trav_math.h"
 
 #include <godot_cpp/classes/animation.hpp>
+#include <godot_cpp/classes/animation_tree.hpp>
+#include <godot_cpp/classes/skeleton3d.hpp>
 #include <godot_cpp/classes/packed_scene.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -158,7 +160,19 @@ bool TravNpcCharacter::_get(const StringName &p_name, Variant &r_ret) const {
 		r_ret = _seat;
 		return true;
 	}
+	if (n == "pose_every") {
+		r_ret = pose_every;
+		return true;
+	}
 	return TravCharacter::_get(p_name, r_ret);
+}
+
+bool TravNpcCharacter::_set(const StringName &p_name, const Variant &p_value) {
+	if (String(p_name) == "pose_every") {
+		pose_every = (int)(int64_t)p_value;
+		return true;
+	}
+	return TravCharacter::_set(p_name, p_value);
 }
 
 void TravNpcCharacter::_ready() {
@@ -186,8 +200,58 @@ Vector2 TravNpcCharacter::_gait_for(double v) {
 }
 
 void TravNpcCharacter::_measure(double dt) {
+	if (_pose_manual) {
+		// (the pose advanced every few ticks: what the tree's root moved is measured against the time it was advanced
+		// by, once per advance; in between, the last measure stands)
+		if (!_pose_fresh) {
+			return;
+		}
+		_pose_fresh = false;
+		dt = _pose_dt;
+	}
 	TravCharacter::_measure(dt);
 	_measured *= leg;
+}
+
+// See pose_every (trav_npc.h). Called at the end of his tick, where his AnimationTree would have been processed next
+// (it is inside the Character, after it in the tree's order).
+void TravNpcCharacter::_pose_tick(double dt) {
+	if (tree == nullptr || skel == nullptr) {
+		return;
+	}
+	if (pose_every <= 1) {
+		if (_pose_manual) {
+			// back to every tick: what was not yet shown, and this tick, are advanced now (a node whose processing is
+			// switched on during the physics pass is first processed in the next one: SceneTree::_process_group)
+			tree->advance(_pose_acc + dt);
+			skel->advance(_pose_acc + dt);
+			tree->set_callback_mode_process(AnimationMixer::ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS);
+			skel->set_modifier_callback_mode_process(Skeleton3D::MODIFIER_CALLBACK_MODE_PROCESS_PHYSICS);
+			_pose_manual = false;
+			_pose_acc = 0.0;
+			_pose_n = 0;
+			_pose_fresh = false;
+		}
+		return;
+	}
+	if (!_pose_manual) {
+		tree->set_callback_mode_process(AnimationMixer::ANIMATION_CALLBACK_MODE_PROCESS_MANUAL);
+		skel->set_modifier_callback_mode_process(Skeleton3D::MODIFIER_CALLBACK_MODE_PROCESS_MANUAL);
+		_pose_manual = true;
+		_pose_acc = 0.0;
+		_pose_n = 0;
+	}
+	_pose_acc += dt;
+	if (++_pose_n >= pose_every) {
+		// the tree first (it sets the bones), then the skeleton's modifiers, with the time of the ticks together (a
+		// skeleton that is not advanced runs its modifiers with no time at all: FootPlace divides by it)
+		tree->advance(_pose_acc);
+		skel->advance(_pose_acc);
+		_pose_dt = _pose_acc;
+		_pose_fresh = true;
+		_pose_acc = 0.0;
+		_pose_n = 0;
+	}
 }
 
 void TravNpcCharacter::_physics_process(double dt) {
@@ -215,4 +279,5 @@ void TravNpcCharacter::_physics_process(double dt) {
 	}
 	_seat = move_toward(_seat, want, dt / SEAT_EASE);
 	fit->set("seat", _seat);
+	_pose_tick(dt);
 }

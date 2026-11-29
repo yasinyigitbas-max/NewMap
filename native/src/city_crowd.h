@@ -142,6 +142,8 @@ private:
 		// the far detail (28 Nov night, CityCrowd::trav_lod): his feet's and hands' fitting, off beyond LOD_OFF m from the
 		// camera, on again within LOD_ON m
 		class SkeletonModifier3D *lod_mods[8] = {}; int lod_n = -1; bool lod_far = false;
+		// (29 Nov, reports/NPC BODY COST.md) how often his drawn pose is advanced: every tick near, every 2nd / 3rd far
+		class Node *lod_chr = nullptr; int lod_every = 1;
 		// a seat for the pose copy's sitting (28 Nov, Yasin: sitting people "either disabled looking or sinking in the
 		// furniture"): looked at once per walker: is there a seat where the old figure sits, and how far off its height is
 		int seat_chk = -1; bool seat_ok = true; float seat_dy = 0.0f; };
@@ -149,6 +151,9 @@ private:
 	std::vector<TravNb> trav_pool;
 	std::vector<String> trav_ids;
 	bool trav_people = false;
+	// (29 Nov, reports/NPC BODY COST.md) the far people's pose at a lower rate (trav_lod); off with the user arg
+	// --trav-full-pose (or the crowd meta trav_full_pose, the bench's A/B), to see or time it as it was
+	bool trav_pose_rate = true;
 	bool trav_due = false;      // a frame was drawn since the last trav_people_update (set in _process)
 	void trav_make(int k);
 	int trav_seat_busy = -1;

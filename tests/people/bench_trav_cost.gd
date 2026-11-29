@@ -32,8 +32,13 @@ var dist_sum := 0.0
 var fp_of := {}
 var pose_h := 0
 var hooked := {}
+var crowd_full_pose := false      # (--full-pose: every body's pose every tick, as before 29 Nov: crowd meta trav_full_pose)
+var exp_nomods := false      # (--exp-nomods: an experiment only, the skeleton modifiers stopped, the AnimationTree running)
 var exp_nopose := false      # (--exp-nopose: an experiment only, what the pose costs: every body's AnimationTree and skeleton modifiers stopped)
 var stopped := {}
+var do_feet := false      # (--feet: the lower foot's height over his ground at each finished pose, by distance band)
+var feet_st := {}
+var feet_hooked := {}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -41,6 +46,9 @@ func _initialize() -> void:
 		elif a.begins_with("--secs="): secs = float(a.substr(7))
 		elif a == "--hash": do_hash = true
 		elif a == "--exp-nopose": exp_nopose = true
+		elif a == "--exp-nomods": exp_nomods = true
+		elif a == "--full-pose": crowd_full_pose = true
+		elif a == "--feet": do_feet = true
 		elif a.begins_with("--back="): back = float(a.substr(7))
 	if not ClassDB.class_exists(&"CityCrowd") or not ClassDB.class_exists(&"TravBody"):
 		print("BENCH ERROR the native module is not built with the traversal classes"); quit(1); return
@@ -48,6 +56,7 @@ func _initialize() -> void:
 	crowd = ClassDB.instantiate(&"CityCrowd")
 	crowd.set(&"max_people", 400); crowd.set(&"hour", 12.5); crowd.set(&"near_max", near_n)
 	crowd.set_meta(&"trav_fixed_clock", true)
+	if crowd_full_pose: crowd.set_meta(&"trav_full_pose", true)
 	root.add_child(crowd)
 	cam = Camera3D.new(); cam.position = Vector3(0, 40, -620); cam.rotation_degrees = Vector3(-90, 0, 0); root.add_child(cam); cam.current = true
 
@@ -73,6 +82,17 @@ func _on_skel(sk: Skeleton3D, who: String) -> void:
 		var p := sk.get_bone_global_pose(i)
 		for v in [p.origin, p.basis.x, p.basis.y, p.basis.z]: buf.append_array([v.x, v.y, v.z])
 	pose_h = hash([pose_h, who, Engine.get_physics_frames(), buf.to_byte_array()])
+
+func _on_feet(sk: Skeleton3D, b: Node3D) -> void:
+	if step != 2: return
+	var l := sk.find_bone("mixamorig_LeftToeBase"); var r := sk.find_bone("mixamorig_RightToeBase")
+	if l < 0 or r < 0: return
+	var y := minf(sk.to_global(sk.get_bone_global_pose(l).origin).y, sk.to_global(sk.get_bone_global_pose(r).origin).y) - b.global_position.y
+	var d := b.global_position.distance_to(root.get_viewport().get_camera_3d().global_position)
+	var band := "0-10" if d < 10.0 else ("10-12" if d < 12.0 else ("12-22" if d < 22.0 else "22+"))
+	var st: Array = feet_st.get(band, [0, 0.0, 0.0, 99.0, -99.0])
+	st[0] += 1; st[1] += y; st[2] += y * y; st[3] = minf(st[3], y); st[4] = maxf(st[4], y)
+	feet_st[band] = st
 
 func _hash_now() -> int:
 	for b: Node3D in _bodies():
@@ -112,12 +132,17 @@ func _physics_process(delta: float) -> bool:
 			step = 2
 		2:
 			_cam_follow()
-			if exp_nopose:
+			if exp_nopose or exp_nomods:
 				for b: Node3D in _bodies():
 					if stopped.has(b): continue
 					stopped[b] = true
-					for n in b.find_children("*", "AnimationMixer", true, false): (n as AnimationMixer).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+					if exp_nopose:
+						for n in b.find_children("*", "AnimationMixer", true, false): (n as AnimationMixer).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 					for n in b.find_children("*", "Skeleton3D", true, false): (n as Skeleton3D).modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
+			if exp_nomods:
+				for b: Node3D in _bodies():
+					if not hooked.has(b): hooked[b] = b.find_children("*", "SkeletonModifier3D", true, false)
+					for m: SkeletonModifier3D in hooked[b]: m.active = false
 			var d: Dictionary = stream.call(&"perf_take")
 			for k in d: sums[k] = sums.get(k, 0.0) + float(d[k])
 			frames += 1
@@ -127,6 +152,11 @@ func _physics_process(delta: float) -> bool:
 				if not fp_of.has(b): fp_of[b] = b.find_child("FootPlace", true, false)
 				var fp: Node = fp_of[b]
 				if fp and fp.active: fitted_frames += 1
+			if do_feet:
+				for b: Node3D in _bodies():
+					if feet_hooked.has(b): continue
+					var sk := _skel(b)
+					if sk: sk.skeleton_updated.connect(_on_feet.bind(sk, b)); feet_hooked[b] = true
 			if do_hash:
 				_hash_now()
 				t_hash += delta
@@ -154,6 +184,11 @@ func _report() -> void:
 	var per_frame_bodies := float(body_frames) / maxf(frames, 1)
 	print("BENCH frames=%d bodies_avg=%.2f near_max=%d wall_ms_per_frame=%.3f" % [frames, per_frame_bodies, near_n, wall / maxf(frames, 1)])
 	print("BENCH bodies with the feet and hands fitted (FootPlace active): %.2f a frame; mean distance from the camera %.1f m" % [float(fitted_frames) / maxf(frames, 1), dist_sum / maxf(body_frames, 1)])
+	for band in ["0-10", "10-12", "12-22", "22+"]:
+		if feet_st.has(band):
+			var st: Array = feet_st[band]
+			var m: float = st[1] / st[0]
+			print("BENCH_FEET %-6s poses=%d lower toe over the body's ground: mean %.4f sd %.4f min %.4f max %.4f m" % [band, st[0], m, sqrt(maxf(st[2] / st[0] - m * m, 0.0)), st[3], st[4]])
 	var keys := sums.keys(); keys.sort_custom(func(a, b): return sums[a] > sums[b])
 	for k in keys:
 		var f: float = sums[k] / maxf(frames, 1)

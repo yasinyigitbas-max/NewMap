@@ -25,6 +25,7 @@
 #include <godot_cpp/classes/world3d.hpp>
 #include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/classes/engine.hpp>
+#include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #include <cmath>
 
@@ -137,6 +138,9 @@ void CityCrowd::trav_people_update() {
 	trav_benches();
 	static const StringName FIXED_CLOCK("trav_fixed_clock");
 	const bool trav_fixed_clock = has_meta(FIXED_CLOCK);
+	static const StringName FULL_POSE("trav_full_pose");
+	static const bool full_pose_arg = OS::get_singleton()->get_cmdline_user_args().has("--trav-full-pose");
+	trav_pose_rate = !full_pose_arg && !has_meta(FULL_POSE);
 	Camera3D *cam3 = get_viewport() ? get_viewport()->get_camera_3d() : nullptr;
 	const Vector3 cam = cam3 ? cam3->get_global_position() : Vector3(0, -1e9f, 0);
 	const int n = (int)near_pool.size();
@@ -324,6 +328,22 @@ void CityCrowd::trav_lod(TravNb &t, const Vector3 &cam) {
 		t.lod_n = k;
 	}
 	const float d = t.body->get_global_position().distance_to(cam);
+	// (29 Nov, reports/NPC BODY COST.md; the numbers are mine) his pose (the AnimationTree, the skeleton and its
+	// modifiers: on the PC 38 % of what the bodies cost a frame) advanced every POSE2_ON m on every 2nd physics tick,
+	// beyond POSE3_ON m every 3rd, by the time of those ticks together (TravNpcCharacter::pose_every); his body still
+	// moves every tick. Each band is left 2 m nearer than it is entered.
+	{
+		static const float POSE2_ON = 12.0f, POSE2_OFF = 10.0f, POSE3_ON = 24.0f, POSE3_OFF = 22.0f;
+		int every = t.lod_every;
+		if (every <= 1) every = d > POSE2_ON ? (d > POSE3_ON ? 3 : 2) : 1;
+		else if (every == 2) every = d < POSE2_OFF ? 1 : (d > POSE3_ON ? 3 : 2);
+		else every = d < POSE2_OFF ? 1 : (d < POSE3_OFF ? 2 : 3);
+		if (!trav_pose_rate) every = 1;
+		if (every != t.lod_every) {
+			if (!t.lod_chr) t.lod_chr = t.body->get_node_or_null("Character");
+			if (t.lod_chr) { t.lod_chr->set("pose_every", every); t.lod_every = every; }
+		}
+	}
 	const bool far = t.lod_far ? d > LOD_ON : d > LOD_OFF;
 	if (far == t.lod_far) return;
 	t.lod_far = far;
