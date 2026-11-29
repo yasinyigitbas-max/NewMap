@@ -244,6 +244,8 @@ func _starducks_corner() -> void:
 	r.plate(BR + "starducks/window.png", Vector3(-2.0, 1.6, 7.88 + 0.02), Vector3(0, 0, 1), 2.3, 1.35)
 	r.plate(BR + "starducks/window.png", Vector3(8.88 + 0.02, 1.6, 3.0), Vector3(1, 0, 0), 2.3, 1.35)
 	var root := r.build()
-	root.set_meta(&"shop", {"id": String(e.id), "kind": "cafe", "name": "Starducks", "chain": "starducks"})
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "cafe", "name": "Starducks", "chain": "starducks",
+		"staff_look": [{"body": "npc_09", "skin": "res://assets/people/uniforms/starducks/npc_09_basecolor.jpg"},
+			{"body": "npc_10", "skin": "res://assets/people/uniforms/starducks/npc_10_basecolor.jpg"}]})
 	r.save("sd_b_nw")
 	root.free()

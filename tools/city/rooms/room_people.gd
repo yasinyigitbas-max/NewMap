@@ -81,6 +81,10 @@ func _room(r: Node) -> Dictionary:
 	var nm_parts := String(r.name).split("_")
 	res["kind"] = String(shop.get("kind", nm_parts[nm_parts.size() - 1] if String(r.name).begins_with("ap_") or String(r.name).begins_with("cv_") else ""))
 	res["name"] = String(shop.get("name", ""))
+	# (29 Nov) a chain's room: who works there and what they wear (assets/people/uniforms/<chain>/<npc>_basecolor.jpg,
+	# tools/city/rooms/brands/make_uniform.py). Read by nobody yet: CityShops still takes any body for its cashier.
+	if shop.has("chain"): res["chain"] = String(shop.chain)
+	if shop.has("staff_look"): res["staff_look"] = shop.staff_look
 	# the service point: the first kind of till or counter found, the first of them that leaves both spots on the floor
 	for sv in SERVICE:
 		for inst in _instances(props, String(sv[0])):
