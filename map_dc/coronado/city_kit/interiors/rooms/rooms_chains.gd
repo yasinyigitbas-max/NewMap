@@ -524,9 +524,10 @@ func _burger_kong() -> void:
 	r.prop("cash_register", -1.75, KZ + 0.38, 180.0, 0.964); r.prop("cash_register", -0.3, KZ + 0.38, 180.0, 0.964)
 	r.plate(BR + "burgerkong/counter_front.png", Vector3(-1.5, F + 0.5, KZ + 0.42 + 0.345), Vector3(0, 0, 1), 1.82, 0.95)
 	r.plate(BR + "burgerkong/counter_plain.png", Vector3(0.4, F + 0.5, KZ + 0.42 + 0.345), Vector3(0, 0, 1), 1.82, 0.95)
-	r.plate(BR + "burgerkong/order_here.png", Vector3(-1.0, H - 0.4, KZ + 1.0), Vector3(0, 0, 1), 1.0, 0.25, false, true)
-	r.plate(BR + "burgerkong/pick_up.png", Vector3(0.8, H - 0.4, KZ + 1.0), Vector3(0, 0, 1), 1.0, 0.25, false, true)
-	for rx: float in [-1.4, -0.6, 0.4, 1.2]: r.box("rod", Vector3(rx, H - 0.14, KZ + 1.0), Vector3(0.012, 0.28, 0.012))
+	# (hung under the menu boards, over head height, so they do not cover the menus from the room)
+	r.plate(BR + "burgerkong/order_here.png", Vector3(-1.0, 2.4, KZ + 1.0), Vector3(0, 0, 1), 1.0, 0.25, false, true)
+	r.plate(BR + "burgerkong/pick_up.png", Vector3(0.8, 2.4, KZ + 1.0), Vector3(0, 0, 1), 1.0, 0.25, false, true)
+	for rx: float in [-1.4, -0.6, 0.4, 1.2]: r.box("rod", Vector3(rx, (H + 2.52) * 0.5, KZ + 1.0), Vector3(0.012, H - 2.52, 0.012))
 	# ---- the kitchen: the line along the back wall, the warming table facing the counter, the fridge, shelves
 	r.prop("kitchen_line", -3.4, ZB + 0.45, 0.0); r.prop("kitchen_line", -1.1, ZB + 0.45, 0.0)
 	r.prop("steam_table", 0.9, -3.5, 0.0)
