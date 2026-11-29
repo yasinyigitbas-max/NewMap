@@ -145,6 +145,14 @@ bool CityCrowd::set_actor_look(int p_walker, const String &p_npc, const String &
 	return true;
 }
 
+int CityCrowd::staff_posed() const {
+	int n = 0;
+#ifdef TRAV_IN_GAME
+	for (const StaffBody &s : trav_staff) if (s.used && s.posed) n++;
+#endif
+	return n;
+}
+
 int CityCrowd::staff_bodies() const {
 	int n = 0;
 #ifdef TRAV_IN_GAME

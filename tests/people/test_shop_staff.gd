@@ -88,6 +88,9 @@ func _physics_process(delta: float) -> bool:
 				var at: Vector3 = crowd.call(&"walker_at", cash)
 				_check(at.distance_to(inf[0].staff) < 0.6, "%s: at the staff spot (%.2f m off)" % [room, at.distance_to(inf[0].staff)])
 			_check(int(crowd.call(&"staff_bodies")) == 1, "%s: drawn as a body of his own (%d)" % [room, int(crowd.call(&"staff_bodies"))])
+			# (29 Nov, Yasin: "did you animate the clerks?") behind the counter he moves with the shop's own clip (CityShops:
+			# ual/Counter_Idle_Loop), the pose copied onto his body - not the new body's plain idle
+			_check(int(crowd.call(&"staff_posed")) == 1, "%s: moves with the counter's clip (the pose copy: %d)" % [room, int(crowd.call(&"staff_posed"))])
 			var sn := _staff_node()
 			# every surface drawn with the body's own picture must now draw the uniform; anything else he holds keeps its own
 			var npc := ""; var dressed := 0; var bare := 0; var other := 0; var tex := ""

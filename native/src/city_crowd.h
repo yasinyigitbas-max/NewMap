@@ -153,7 +153,7 @@ private:
 	void trav_make(int k);
 	void trav_build(TravNb &t, const String &p_model, const String &p_name);      // a new body with its parts (trav_make's)
 	// the chains' clerks (set_actor_look): each his own body, dressed when its model is there
-	struct StaffBody { int walker = -1; String npc, tex; TravNb t; bool dressed = false, used = false; };
+	struct StaffBody { int walker = -1; String npc, tex; TravNb t; bool dressed = false, used = false, posed = false; };
 	std::vector<StaffBody> trav_staff;
 	void trav_dress(StaffBody &s);
 	void trav_staff_set(int p_walker, const String &p_npc, const String &p_tex);
@@ -392,6 +392,7 @@ public:
 	// clothes. p_female: npc_09 is a woman (her walker is made one, for her voice). Released with the actor.
 	bool set_actor_look(int p_walker, const String &p_npc, const String &p_tex, bool p_female);
 	int staff_bodies() const;      // (tests) how many clerks' own bodies stand dressed now
+	int staff_posed() const;       // (tests) how many of them move with the shop's clips now (Counter_*, Interact: the pose copy)
 	// let go as one of the crowd's own (even one the game placed): he walks back to the pavement and on with his day
 	void actor_free(int p_walker);
 	// seated on a chair: the floor's height kept (p_floor_y), a sitting clip

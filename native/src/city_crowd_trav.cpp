@@ -191,7 +191,7 @@ void CityCrowd::trav_people_update() {
 	Camera3D *cam3 = get_viewport() ? get_viewport()->get_camera_3d() : nullptr;
 	const Vector3 cam = cam3 ? cam3->get_global_position() : Vector3(0, -1e9f, 0);
 	const int n = (int)near_pool.size();
-	for (StaffBody &x : trav_staff) x.used = false;
+	for (StaffBody &x : trav_staff) { x.used = false; x.posed = false; }
 	for (int k = 0; k < n; k++) {
 		Near &nb = near_pool[(size_t)k];
 		if (!nb.ped) continue;
@@ -239,6 +239,14 @@ void CityCrowd::trav_people_update() {
 		const bool seated_now = inter && (bool)inter->get("seated");
 		bool copy = !own || !(plain || seat_act || t->sit != 0);
 		if (t->sit != 0 && !own) { copy = true; }      // (knocked off his seat)
+		// (29 Nov, Yasin: "did you animate the clerks? We have animations especially made for them ... waiting at a counter,
+		// picking things up from it and giving things") a shop's people play the shop's clips on the old figure (CityShops:
+		// Counter_Idle_Loop behind the till, Counter_Show, Counter_Give, Interact to take); the new body copies its pose
+		// while one of them runs, or a clerk in uniform would stand in the new body's own plain idle
+		if (own && is_actor(nb.walker)) {
+			const String cc = String(nb.ped->current_clip());
+			if (cc.begins_with("ual/Counter_") || cc == "ual/Interact") copy = true;
+		}
 		// (28 Nov night, Yasin: people "sit on tables instead of chairs") the lab's sit move is a street bench's: stand in front
 		// of it, sit back. In a shop or a cafe "in front" is the table, and he walked onto it; there the pose copy sits him on
 		// the shop's own seat (where the old figure sits, at the floor's height)
@@ -279,6 +287,7 @@ void CityCrowd::trav_people_update() {
 			t->mir.set(t->body, nb.ped, nb.ped->skeleton(), true);
 			if (t->mir.on && seat_act && t->seat_dy != 0.0f) t->body->set_global_position(t->body->get_global_position() + Vector3(0, t->seat_dy, 0));
 			if (t->mir.on) { nb.ped->set_drawn(false); if (nb.phone) nb.phone->set_visible(false); if (nb.phone2) nb.phone2->set_visible(false); }
+			if (sb && t->mir.on) sb->posed = true;      // (tests: staff_posed)
 			else { t->body->set_visible(false); nb.ped->set_drawn(false); }
 			t->walker = nb.walker;
 			continue;
