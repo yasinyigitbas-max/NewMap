@@ -116,7 +116,7 @@ void CityCrowd::trav_make(int k, const String &p_model, TravNb *p_into) {
 		if (j == 0) {
 			const int sx = k >= 0 && k < (int)near_pool.size() && near_pool[(size_t)k].female ? 1 : 0;
 			const std::vector<String> &ids = trav_ids_sex[sx].empty() ? trav_ids : trav_ids_sex[sx];
-			t.model = ids[(size_t)((k * 7 + 3) % (int)ids.size())];
+			t.model = ids[(size_t)((std::max(k, 0) * 7 + 3) % (int)ids.size())];
 			if (!p_model.is_empty() && std::find(trav_ids.begin(), trav_ids.end(), p_model) != trav_ids.end()) t.model = p_model;
 			n->set("model_path", String("res://traversal/npc/") + t.model + String(".scn"));
 		}

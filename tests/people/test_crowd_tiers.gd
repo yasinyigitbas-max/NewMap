@@ -27,6 +27,8 @@ func _initialize() -> void:
 	crowd = ClassDB.instantiate(&"CityCrowd")
 	crowd.set(&"max_people", int(opt.people)); crowd.set(&"hour", 12.5); crowd.set(&"near_max", int(opt.near))
 	if nomid: crowd.set(&"mid_tier", false)
+	if opt.has("density"): crowd.set(&"density", float(opt.density))
+	if opt.has("split"): var sp := String(opt.split).split_floats(","); crowd.set(&"mid_split", Vector2(sp[0], sp[1]))
 	root.add_child(crowd)
 	cam = Camera3D.new(); cam.fov = 74.0; cam.position = Vector3(xz[0], 40, xz[1]); root.add_child(cam); cam.current = true
 
@@ -68,6 +70,7 @@ func _process(delta: float) -> bool:
 				var rep := String(crowd.call(&"report"))
 				var m := rep.find("main thread a frame: avg ")
 				if m >= 0: main_ms.append(rep.substr(m + 25).get_slice(" ", 0))
+				print("TIERS  t %.0f s: cards %d (%d within 24 m)" % [t, int(st.get("cards_drawn", 0)), int(st.get("cards_within_24", 0))])
 				print("TIERS  t %.0f s: %d within 50 m, full %d, middle %d (%d within 10 m), far within 10 m %d, inside the band %d; hand-offs in %d back %d (cut %d); bodies built %d (slowest %.1f ms, avg %.1f), swapped %d, spare %d" % [t, int(st.within_50), int(st.get("full_drawn", 0)), int(st.get("mid_drawn", 0)), int(st.get("mid_within_10", 0)), int(st.far_within_10), int(st.get("far_inside_mid", 0)), int(st.get("hand_in", 0)), int(st.get("hand_out", 0)), int(st.get("hand_out_cut", 0)), int(st.get("bodies_built", 0)), float(st.get("body_build_ms_worst", 0)), float(st.get("body_build_ms_avg", 0)), int(st.get("bodies_swapped", 0)), int(st.get("bodies_spare", 0))])
 			if t < float(opt.seconds): return false
 			var st2: Dictionary = crowd.call(&"stats")

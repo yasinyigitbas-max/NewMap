@@ -2,8 +2,11 @@
 // its one MultiMesh). Every person between the full bodies and the far figures: the same Meshy body, cut down to ~3,000
 // triangles, its own picture, skinned HERE from a table of skin matrices (no skeleton, no AnimationPlayer on the CPU).
 // The mesh is only a count of corners; each corner fetches its vertex from mid_tex:
-//   per body (the uniform heads, 4 a body: the table's half floats are not exact past 2048): corners, first vertex
-//   row, first corner row, first matrix row
+//   per body (the uniform heads, 6 a body: the table's half floats are not exact past 2048): corners, first vertex
+//   row, first corner row, first matrix row, the far level's corners, its first corner row
+// Two levels (29 Nov: Yasin, "there are still triangle people in every pic"): the NEAR one is the body's whole mesh, the
+// FAR one (low_level, its own MultiMesh) Godot's simplified level; they dissolve into each other over split_band, and
+// the far level into the old far figure over fade_band (that one is drawn where dn < f).
 //   vertex v: 4 texels (pos.xyz uv.x) (normal.xyz uv.y) (four bones) (their weights)
 //   corner c: texel c/2, (hi, lo) of its vertex in .xy (even c) or .zw (odd c)
 //   frame f, bone b: texels 3 (f * bones + b) .. +2 from the first matrix row: the rows of the 3x4 skin matrix
@@ -15,14 +18,16 @@ shader_type spatial;
 render_mode cull_back;
 uniform sampler2D mid_tex : filter_nearest, repeat_disable;
 uniform sampler2DArray albedo_arr : source_color, filter_linear_mipmap, repeat_disable;
-uniform vec2 fade_band = vec2(22.0, 27.0);
+uniform vec2 fade_band = vec2(75.0, 85.0);
+uniform vec2 split_band = vec2(22.0, 27.0);
+uniform bool low_level = false;
 uniform float light_k = 0.0;
 varying flat vec2 v_lo;    // texture layer, how much is shown
-varying float v_f;
+varying vec2 v_f;   // the band of the screen-door number this level is drawn in
 
 vec4 tex_at(int i, int row, int w) { return texelFetch(mid_tex, ivec2(i % w, row + i / w), 0); }
 uniform int bones = 66;
-uniform float heads[192];
+uniform float heads[288];
 mat4 skin_m(int b, int f, int row, int w) {
 	int i = 3 * (f * bones + b);
 	vec4 r0 = tex_at(i, row, w), r1 = tex_at(i + 1, row, w), r2 = tex_at(i + 2, row, w);
@@ -31,7 +36,8 @@ mat4 skin_m(int b, int f, int row, int w) {
 void vertex() {
 	int W = textureSize(mid_tex, 0).x;
 	int body = int(INSTANCE_CUSTOM.x + 0.5);
-	vec4 hd = vec4(heads[4 * body], heads[4 * body + 1], heads[4 * body + 2], heads[4 * body + 3]);
+	vec4 hd = vec4(heads[6 * body], heads[6 * body + 1], heads[6 * body + 2], heads[6 * body + 3]);
+	if (low_level) { hd.x = heads[6 * body + 4]; hd.z = heads[6 * body + 5]; }
 	int nc = int(hd.x + 0.5);
 	v_lo = vec2(float(body), clamp(INSTANCE_CUSTOM.w, 0.0, 1.0));
 	if (VERTEX_ID >= nc) {
@@ -61,11 +67,12 @@ void vertex() {
 		UV = vec2(a.w, n.w);
 	}
 	float dist = length((MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz - CAMERA_POSITION_WORLD);
-	v_f = smoothstep(fade_band.x, fade_band.y, dist);
+	float fs = smoothstep(split_band.x, split_band.y, dist), ff = smoothstep(fade_band.x, fade_band.y, dist);
+	v_f = low_level ? vec2(ff, fs) : vec2(max(fs, ff), 1.0);
 }
 void fragment() {
 	float dn = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-	if (dn < v_f || dn - v_f >= (1.0 - v_f) * v_lo.y) discard;
+	if (dn < v_f.x || dn - v_f.x >= (v_f.y - v_f.x) * v_lo.y) discard;
 	vec4 t = texture(albedo_arr, vec3(UV, v_lo.x));
 	ALBEDO = t.rgb;
 	EMISSION = ALBEDO * light_k;

@@ -108,20 +108,32 @@ private:
 	// at the full body's own place and in its walk phase (mid_hand_s seconds).
 	String mid_dir = "res://characters/meshy_mid/";
 	bool mid_on = false, mid_want = true;
-	double mid_in = 22.0, mid_out = 27.0, mid_hand_s = 0.3;
-	struct MidBody { String id; int female = 0; float height = 1.75f; int nv = 0, nc = 0, nb = 0; std::vector<Vector3> feet; };
+	double mid_in = 24.0, mid_out = 30.0, mid_hand_s = 0.3;   // (the middle figure to the far card, dissolving)
+	// the middle tier's own far level (simplified mesh), between the near level and the cards: off (no band) unless set
+	double mid_split0 = 1000.0, mid_split1 = 1001.0;
+	// THE FAR CARDS (29 Nov, Yasin: "make the triangle people disappear"): beyond the middle tier every person is a picture
+	// card of his own body (tools/city/traffic/make_people_imp.gd, characters/meshy_imp/imp_person.gdshader), one draw
+	String imp_dir = "res://characters/meshy_imp/";
+	bool imp_on = false;
+	Ref<ShaderMaterial> mat_imp;
+	Ref<Mesh> imp_mesh;
+	RID imp_mm, imp_inst;
+	PackedFloat32Array imp_buf;
+	int imp_shown = 0, imp_drawn = 0, imp_most = 0, imp_within_24 = 0;
+	bool load_imp();
+	struct MidBody { String id; int female = 0; float height = 1.75f; int nv = 0, nc = 0, nc2 = 0, nb = 0; std::vector<Vector3> feet; };
 	std::vector<MidBody> mid_bodies;
 	std::vector<int> mid_of_far;     // far body -> middle-tier body (by name)
 	int mid_clip[7][2] = {};         // frames: walk, jog, standing loop, sitting, on the ground, lying on the back, on the front
 	float mid_walk_m = 1.45f, mid_walk_s = 1.07f, mid_jog_m = 2.4f, mid_jog_s = 0.7f, mid_idle_s = 8.0f;
 	Ref<ImageTexture> mid_tex;
-	Ref<ShaderMaterial> mat_mid;
-	Ref<Mesh> mid_mesh;
-	RID mid_mm, mid_inst;
-	PackedFloat32Array mid_buf;
-	int mid_shown = 0;
-	enum { MID_MAX = 192 };
-	struct MidRow { int id = -1; float ph = 0.0f, op = 0.0f, off_yaw = 0.0f; Vector3 off, last; bool has_last = false, full = false, drawn = false; };
+	Ref<ShaderMaterial> mat_mid, mat_mid2;
+	Ref<Mesh> mid_mesh, mid_mesh2;
+	RID mid_mm, mid_inst, mid_mm2, mid_inst2;
+	PackedFloat32Array mid_buf, mid_buf2;
+	int mid_shown = 0, mid_shown2 = 0, n_mid2 = 0, mid2_drawn = 0, mid2_most = 0;
+	enum { MID_MAX = 256 };
+	struct MidRow { int id = -1; float ph = 0.0f, op = 0.0f, off_yaw = 0.0f; Vector3 off, last; bool has_last = false, full = false, drawn = false; int tier = 0; };
 	std::vector<MidRow> mid_rows;    // per row of the crowd (its walker's id says whose)
 	int close_far_in = 0, close_far_in_most = 0;   // far figures drawn inside mid_in (must be 0: nobody there is without a middle body)
 	int mid_drawn = 0, mid_within_10 = 0, mid_within_24 = 0, full_drawn = 0, mid_most = 0, full_most = 0, mid_within_10_most = 0, hand_in = 0, hand_out = 0, hand_out_cut = 0;
@@ -391,8 +403,14 @@ public:
 	// before), and its band (the far figure only beyond mid_in m, the two dissolving into each other up to mid_out m)
 	void set_mid_tier(bool p_on) { mid_want = p_on; }
 	bool get_mid_tier() const { return mid_want; }
-	void set_mid_band(const Vector2 &p_b) { mid_in = p_b.x; mid_out = std::max(p_b.y, p_b.x + 0.5f); if (mat_mid.is_valid()) mat_mid->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out)); if (mid_on && mat_far.is_valid()) mat_far->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out)); }
+	void set_mid_band(const Vector2 &p_b) { mid_in = p_b.x; mid_out = std::max(p_b.y, p_b.x + 0.5f); if (mat_mid.is_valid()) mat_mid->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out)); if (mat_mid2.is_valid()) mat_mid2->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out)); if (mat_imp.is_valid()) mat_imp->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out)); if (mid_on && mat_far.is_valid()) mat_far->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out)); }
 	Vector2 get_mid_band() const { return Vector2((float)mid_in, (float)mid_out); }
+	// the middle tier's own far level (~3,100 triangles instead of the whole ~5,100) from x m, fully from y m (off: 1000)
+	void set_mid_split(const Vector2 &p_b) { mid_split0 = p_b.x; mid_split1 = std::max(p_b.y, p_b.x + 0.5f); for (Ref<ShaderMaterial> *m : { &mat_mid, &mat_mid2 }) if (m->is_valid()) (*m)->set_shader_parameter("split_band", Vector2((float)mid_split0, (float)mid_split1)); }
+	Vector2 get_mid_split() const { return Vector2((float)mid_split0, (float)mid_split1); }
+	// (tests, shots) how a walker was drawn last frame: 0 not at all, 1 his full body, 2 his middle figure, 3 his far figure,
+	// 4 both (the band where they dissolve into each other), 5 a hand-off (full body and middle figure dissolving)
+	int tier_of(int p_id) const { const int i = crowd ? crowd->find(p_id) : -1; return i >= 0 && i < (int)mid_rows.size() && mid_rows[(size_t)i].id == p_id ? mid_rows[(size_t)i].tier : 0; }
 	int get_near_max() const { return near_max; }
 	void set_streets_path(const String &p_path) { streets_path = p_path; }
 	String get_streets_path() const { return streets_path; }

@@ -275,6 +275,10 @@ void CityCrowd::_exit_tree() {
 	if (mm.is_valid()) rs->free_rid(mm);
 	if (mid_inst.is_valid()) rs->free_rid(mid_inst);
 	if (mid_mm.is_valid()) rs->free_rid(mid_mm);
+	if (mid_inst2.is_valid()) rs->free_rid(mid_inst2);
+	if (imp_inst.is_valid()) rs->free_rid(imp_inst);
+	if (imp_mm.is_valid()) rs->free_rid(imp_mm);
+	if (mid_mm2.is_valid()) rs->free_rid(mid_mm2);
 	inst = RID(); mm = RID(); gfx = false;
 	near_pool.clear();
 	free_extras();
@@ -496,7 +500,8 @@ void CityCrowd::draw(double p_alpha) {
 	const float alpha = (float)p_alpha;
 	close_far10 = 0; close_far24 = 0;
 	mid_drawn = 0; mid_within_10 = 0; mid_within_24 = 0; full_drawn = 0; close_far_in = 0;
-	int n_mid = 0;
+	int n_mid = 0; n_mid2 = 0; mid2_drawn = 0;
+	int n_imp = 0; imp_drawn = 0; imp_within_24 = 0;
 	const float mid_in2 = (float)(mid_in * mid_in), mid_out2 = (float)(mid_out * mid_out);
 	Vector3 ccam;
 	{ Viewport *cv = get_viewport(); Camera3D *cc = cv ? cv->get_camera_3d() : nullptr; ccam = cc ? cc->get_global_position() : Vector3(1e9f, 0, 1e9f); }
@@ -544,11 +549,26 @@ void CityCrowd::draw(double p_alpha) {
 			// (29 Nov, the middle tier: city_crowd_mid.cpp) his full body, or the middle figure of his body within mid_out
 			// m; the far figure only beyond mid_in m, dissolving into the middle one up to mid_out m
 			if (mid_on) {
+				const int n_mid0 = mid_drawn;
 				mid_walker(i, Vector3(x, r[7], z), yaw, pose, slot, leaving, q2, n_mid);
+				MidRow *mr = i < (int)mid_rows.size() ? &mid_rows[(size_t)i] : nullptr;
+				if (mr) mr->tier = slot >= 0 ? (mid_drawn > n_mid0 ? 5 : 1) : (mid_drawn > n_mid0 ? 2 : 0);
 				if (slot >= 0) continue;
 				const int fb = far_body_of(i);
 				const bool has_mid = fb >= 0 && fb < (int)mid_of_far.size() && mid_of_far[(size_t)fb] >= 0;
 				if (has_mid && q2 < mid_in2) continue;
+				if (mr) mr->tier = mr->tier == 2 ? 4 : 3;
+				// (29 Nov) the far card of his own body instead of the old far figure
+				if (imp_on && has_mid && n_imp < pc::MAX_PEDS) {
+					static const int CARD[13] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 10 };
+					int cp = CARD[std::min(std::max(pose, 0), 12)];
+					if (cp < 8 && mr) cp = std::min((int)(mr->ph * 8.0f), 7);
+					float *q = imp_buf.ptrw() + (size_t)n_imp * ROW;
+					q[0] = 1; q[1] = 0; q[2] = 0; q[3] = x; q[4] = 0; q[5] = 1; q[6] = 0; q[7] = r[7]; q[8] = 0; q[9] = 0; q[10] = 1; q[11] = z;
+					q[12] = (float)fb; q[13] = (float)cp; q[14] = yaw; q[15] = 0.0f;
+					n_imp++; imp_drawn++; imp_within_24 += q2 < 576.0f;
+					continue;
+				}
 				close_far10 += q2 < 100.0f; close_far24 += q2 < 576.0f; close_far_in += q2 < mid_in2;
 				r[15] = (has_mid && q2 < mid_out2) ? pr[3] : -(pr[3] + 1.0f);   // (0 and over: it dissolves over the band)
 				n++;
@@ -609,6 +629,14 @@ void CityCrowd::draw(double p_alpha) {
 		mid_most = std::max(mid_most, mid_drawn); full_most = std::max(full_most, full_drawn); mid_within_10_most = std::max(mid_within_10_most, mid_within_10);
 		if (n_mid > 0) rs->multimesh_set_buffer(mid_mm, mid_buf);
 		if (n_mid != mid_shown) { rs->multimesh_set_visible_instances(mid_mm, n_mid); rs->instance_set_visible(mid_inst, n_mid > 0); mid_shown = n_mid; }
+		mid2_most = std::max(mid2_most, mid2_drawn);
+		if (imp_on) {
+			imp_most = std::max(imp_most, imp_drawn);
+			if (n_imp > 0) rs->multimesh_set_buffer(imp_mm, imp_buf);
+			if (n_imp != imp_shown) { rs->multimesh_set_visible_instances(imp_mm, n_imp); rs->instance_set_visible(imp_inst, n_imp > 0); imp_shown = n_imp; }
+		}
+		if (n_mid2 > 0) rs->multimesh_set_buffer(mid_mm2, mid_buf2);
+		if (n_mid2 != mid_shown2) { rs->multimesh_set_visible_instances(mid_mm2, n_mid2); rs->instance_set_visible(mid_inst2, n_mid2 > 0); mid_shown2 = n_mid2; }
 	}
 	if (n > 0) rs->multimesh_set_buffer(mm, buf);
 	if (n != shown) { rs->multimesh_set_visible_instances(mm, n); rs->instance_set_visible(inst, n > 0); shown = n; }
@@ -1929,6 +1957,8 @@ Dictionary CityCrowd::stats() const {
 		// (29 Nov) the middle tier: on, drawn now and at most, within 10 / 24 m; full bodies seen; hand-offs (in, back with
 		// a dissolve, back at once); new bodies built (and the slowest build), bodies swapped for a walker's own
 		d["far_inside_mid"] = close_far_in; d["far_inside_mid_most"] = close_far_in_most;
+		d["cards_on"] = imp_on; d["cards_drawn"] = imp_drawn; d["cards_most"] = imp_most; d["cards_within_24"] = imp_within_24;
+		d["mid_far_level_drawn"] = mid2_drawn; d["mid_far_level_most"] = mid2_most;
 		d["mid_on"] = mid_on; d["mid_drawn"] = mid_drawn; d["mid_most"] = mid_most; d["mid_within_10"] = mid_within_10; d["mid_within_24"] = mid_within_24; d["mid_within_10_most"] = mid_within_10_most;
 		d["full_drawn"] = full_drawn; d["full_most"] = full_most; d["hand_in"] = hand_in; d["hand_out"] = hand_out; d["hand_out_cut"] = hand_out_cut;
 #ifdef TRAV_IN_GAME
@@ -2026,6 +2056,10 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_mid_tier"), &CityCrowd::get_mid_tier);
 	ClassDB::bind_method(D_METHOD("set_mid_band", "band"), &CityCrowd::set_mid_band);
 	ClassDB::bind_method(D_METHOD("get_mid_band"), &CityCrowd::get_mid_band);
+	ClassDB::bind_method(D_METHOD("tier_of", "walker"), &CityCrowd::tier_of);
+	ClassDB::bind_method(D_METHOD("set_mid_split", "band"), &CityCrowd::set_mid_split);
+	ClassDB::bind_method(D_METHOD("get_mid_split"), &CityCrowd::get_mid_split);
+	ADD_PROPERTY(PropertyInfo(Variant::VECTOR2, "mid_split"), "set_mid_split", "get_mid_split");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "mid_tier"), "set_mid_tier", "get_mid_tier");
 	ADD_PROPERTY(PropertyInfo(Variant::VECTOR2, "mid_band"), "set_mid_band", "get_mid_band");
 	ADD_PROPERTY(PropertyInfo(Variant::STRING, "streets_path"), "set_streets_path", "get_streets_path");

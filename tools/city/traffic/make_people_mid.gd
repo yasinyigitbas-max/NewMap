@@ -2,7 +2,7 @@ extends SceneTree
 ## THE MIDDLE TIER OF THE CROWD (29 Nov, Yasin: "triangle people are still there. fix it for good. i just saw them snap
 ## into near people"). Between the full bodies (TravBody + the Meshy body, the nearest few) and the far figures (one
 ## table of ~700-triangle vertex-coloured poses, beyond ~25 m) every person is drawn as the SAME Meshy body, cut down by
-## Godot's own mesh simplifier (meshoptimizer, which keeps the picture's seams) to about TARGET_TRIS triangles, with its
+## its whole mesh near (~5,100 triangles) and Godot's simplified level of ~LOW_TRIS triangles from ~25 m, with its
 ## OWN picture, and SKINNED on the GPU: the vertex shader (characters/meshy_mid/mid_person.gdshader) takes each corner's
 ## four bones from a table of the body's skin matrices, baked here for every frame of the walk, the jog and the standing
 ## loop and for the still poses (sitting, on the ground, lying). Everybody in the middle tier is ONE draw.
@@ -20,7 +20,7 @@ const FAR_META := "res://characters/meshy_far/rb_meta.json"
 const OUT := "res://characters/meshy_mid/"
 const W := 512
 const MID_TEX := 512
-const TARGET_TRIS := 3000
+const LOW_TRIS := 1200
 # the frames: [clip, frames, loop]; the still poses are one frame each
 const CLIPS := [["KM_Walk", 24, true], ["KM_Run", 16, true], ["Standing_Idle", 16, true], ["Sitting_Idle", 1, false], ["Crouching_Idle", 1, false], ["Standing_Idle", 1, false], ["Standing_Idle", 1, false]]
 # (5 and 6: the standing pose laid on its back and on its front, as the far table does: the lying clip is the old figure's)
@@ -52,29 +52,32 @@ func _run() -> void:
 	for b: Dictionary in bodies:
 		b.row_vert = rows; rows += ceili(b.nv * 4.0 / W)
 		b.row_corner = rows; rows += ceili(ceilf(b.nc / 2.0) / W)
+		b.row_corner2 = rows; rows += ceili(ceilf(b.nc2 / 2.0) / W)
 		b.row_mat = rows; rows += ceili(F * b.nb * 3.0 / W)
 		if b.nb * 3 > W: print("MID ERROR ", b.id, " has too many bones"); quit(1); return
 	var H := rows
 	var px := PackedFloat32Array(); px.resize(W * H * 4); px.fill(0.0)
-	var most := 0
+	var most := 0; var most2 := 0
 	for k in bodies.size():
 		var b: Dictionary = bodies[k]
-		most = maxi(most, int(b.nc))
+		most = maxi(most, int(b.nc)); most2 = maxi(most2, int(b.nc2))
 		var o := k * 4
 		px[o] = b.nc; px[o + 1] = b.row_vert; px[o + 2] = b.row_corner; px[o + 3] = b.row_mat
 		var vt: PackedFloat32Array = b.vtex
 		for q in vt.size(): px[b.row_vert * W * 4 + q] = vt[q]
-		var cr: PackedInt32Array = b.corners
-		for c in cr.size():
-			var t: int = int(b.row_corner) * W * 4 + (c / 2) * 4 + (c % 2) * 2
-			px[t] = floorf(cr[c] / 1024.0); px[t + 1] = cr[c] % 1024
+		for pass_i in 2:
+			var cr: PackedInt32Array = b.corners if pass_i == 0 else b.low
+			var row0: int = int(b.row_corner) if pass_i == 0 else int(b.row_corner2)
+			for c in cr.size():
+				var t: int = row0 * W * 4 + (c / 2) * 4 + (c % 2) * 2
+				px[t] = floorf(cr[c] / 1024.0); px[t + 1] = cr[c] % 1024
 		var mt: PackedFloat32Array = b.mats
 		for q in mt.size(): px[b.row_mat * W * 4 + q] = mt[q]
 	var img := Image.create_from_data(W, H, false, Image.FORMAT_RGBAF, px.to_byte_array())
 	img.convert(Image.FORMAT_RGBAH)
 	var f := FileAccess.open_compressed(OUT + "mid_people.bin", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
-	f.store_32(0x3144494D)      # "MID1"
-	f.store_32(W); f.store_32(H); f.store_32(bodies.size()); f.store_32(F); f.store_32(most)
+	f.store_32(0x3244494D)      # "MID2": two corner lists a body (near, far)
+	f.store_32(W); f.store_32(H); f.store_32(bodies.size()); f.store_32(F); f.store_32(most); f.store_32(most2)
 	var at := 0
 	for c: Array in CLIPS: f.store_32(at); f.store_32(int(c[1])); at += int(c[1])
 	var walk: Animation = lib.get_animation("KM_Walk"); var jog: Animation = lib.get_animation("KM_Run")
@@ -83,6 +86,7 @@ func _run() -> void:
 		f.store_pascal_string(String(b.id)); f.store_32(1 if b.female else 0); f.store_float(float(b.height))
 		f.store_32(int(b.nv)); f.store_32(int(b.nc)); f.store_32(int(b.nb))
 		f.store_32(int(b.row_vert)); f.store_32(int(b.row_corner)); f.store_32(int(b.row_mat))
+		f.store_32(int(b.nc2)); f.store_32(int(b.row_corner2))
 		var ft: PackedFloat32Array = b.feet
 		f.store_32(ft.size())
 		for q in ft.size(): f.store_float(ft[q])
@@ -93,10 +97,11 @@ func _run() -> void:
 	var imp := FileAccess.open(OUT + "tex/mid_albedo.jpg.import", FileAccess.WRITE)
 	imp.store_string('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[deps]\n\nsource_file="%s"\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=1\nslices/vertical=%d\n' % [OUT + "tex/mid_albedo.jpg", pics.size()])
 	imp.close()
-	var tris := 0; var verts := 0
-	for b: Dictionary in bodies: tris += int(b.nc) / 3; verts += int(b.nv)
+	var tris := 0; var verts := 0; var tris2 := 0
+	for b: Dictionary in bodies: tris += int(b.nc) / 3; verts += int(b.nv); tris2 += int(b.nc2) / 3
+	print("MID_PEOPLE far level %d triangles a body on average (the most %d)" % [tris2 / bodies.size(), most2 / 3])
 	print("MID_PEOPLE %d bodies, %d frames, %d triangles a body on average (the most %d), %d vertices a body; table %d x %d (%.2f MB as used); pictures %d px x %d" % [bodies.size(), F, tris / bodies.size(), most / 3, verts / bodies.size(), W, H, W * H * 8.0 / 1048576.0, MID_TEX, pics.size()])
-	for b: Dictionary in bodies: print("MID_BODY %s %s tris %d (of %d) verts %d bones %d height %.2f" % [b.id, "f" if b.female else "m", int(b.nc) / 3, int(b.tris0), int(b.nv), int(b.nb), float(b.height)])
+	for b: Dictionary in bodies: print("MID_BODY %s %s tris %d far %d (of %d) verts %d bones %d height %.2f" % [b.id, "f" if b.female else "m", int(b.nc) / 3, int(b.nc2) / 3, int(b.tris0), int(b.nv), int(b.nb), float(b.height)])
 	quit(0)
 
 ## one body: {id, female, height, nv, nc, nb, vtex (nv x 4 texels), corners (vertex per corner), mats (F x nb x 12),
@@ -116,20 +121,23 @@ func _body(id: String, lib: AnimationLibrary, fem: bool) -> Dictionary:
 	var I0: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 	if BN == null or WT.is_empty(): print("MID ", id, ": no bones in the mesh"); root_n.queue_free(); return {}
 	var per: int = BN.size() / V.size()
-	# fewer triangles: Godot's own simplifier (ImporterMesh.generate_lods: meshoptimizer, seams and normals kept), the
-	# level nearest TARGET_TRIS; the full mesh when it has fewer
+	# (29 Nov) the NEAR middle figure is the body's whole mesh (every simplified level tried left dark streaks where its
+	# triangles were stretched across the picture's black gaps; seen at 3 m). The FAR middle figure (from about 25 m) is
+	# Godot's own simplified level nearest LOW_TRIS: same vertices, same matrices, another list of corners; at that
+	# distance a streak is under a pixel.
+	var IX := I0
+	# the far level: Godot's own simplified level nearest LOW_TRIS (the Meshy meshes are open and cut into many picture
+	# islands: no simplifier tried went much under 3,000 without breaking them; 29 Nov)
 	var im := ImporterMesh.new()
 	var a2 := []; a2.resize(Mesh.ARRAY_MAX)
 	a2[Mesh.ARRAY_VERTEX] = V; a2[Mesh.ARRAY_NORMAL] = N; a2[Mesh.ARRAY_TEX_UV] = UV; a2[Mesh.ARRAY_INDEX] = I0
 	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a2)
 	im.generate_lods(25.0, 60.0, [])
-	var IX := I0
-	var best := absi(I0.size() / 3 - TARGET_TRIS)
-	var lods: Array = []
+	var LX := I0
+	var lbest := 1 << 30
 	for l in im.get_surface_lod_count(0):
 		var li: PackedInt32Array = im.get_surface_lod_indices(0, l)
-		lods.append(li.size() / 3)
-		if li.size() / 3 >= TARGET_TRIS / 2 and absi(li.size() / 3 - TARGET_TRIS) < best: best = absi(li.size() / 3 - TARGET_TRIS); IX = li
+		if li.size() >= 3 and absi(li.size() / 3 - LOW_TRIS) < lbest: lbest = absi(li.size() / 3 - LOW_TRIS); LX = li
 	# only the vertices the kept triangles use, numbered anew
 	var remap := {}; var order := PackedInt32Array()
 	var corners := PackedInt32Array(); corners.resize(IX.size())
@@ -137,8 +145,12 @@ func _body(id: String, lib: AnimationLibrary, fem: bool) -> Dictionary:
 		var v := IX[c]
 		if not remap.has(v): remap[v] = order.size(); order.append(v)
 		corners[c] = remap[v]
+	var low := PackedInt32Array(); low.resize(LX.size())
+	for c in LX.size():
+		var v := LX[c]
+		if not remap.has(v): remap[v] = order.size(); order.append(v)
+		low[c] = remap[v]
 	var nv := order.size()
-	if IX == I0: print("MID ", id, ": no simplified level near ", TARGET_TRIS, " (levels ", lods, "): the full mesh")
 	# the skin: bind i -> bone, its bind pose
 	var skin: Skin = mi.skin
 	var binds: Array = []
@@ -222,10 +234,10 @@ func _body(id: String, lib: AnimationLibrary, fem: bool) -> Dictionary:
 	if mat is BaseMaterial3D and (mat as BaseMaterial3D).albedo_texture:
 		var src := (mat as BaseMaterial3D).albedo_texture.get_image()
 		if src.is_compressed(): src.decompress()
-		src.convert(Image.FORMAT_RGBA8); src.resize(MID_TEX, MID_TEX, Image.INTERPOLATE_LANCZOS); pic = src
+		src.convert(Image.FORMAT_RGBA8); src.clear_mipmaps(); src.resize(MID_TEX, MID_TEX, Image.INTERPOLATE_LANCZOS); pic = _pad(src, UV, IX)
 	else: print("MID ", id, ": no picture on its material (grey)")
 	root_n.queue_free()
-	return {"id": id, "female": fem, "height": height, "nv": nv, "nc": corners.size(), "nb": nb, "vtex": vtex, "corners": corners, "mats": mats, "feet": feet, "pic": pic, "walk_m": walk_m, "jog_m": jog_m, "tris0": I0.size() / 3}
+	return {"id": id, "female": fem, "height": height, "nv": nv, "nc": corners.size(), "nc2": low.size(), "low": low, "nb": nb, "vtex": vtex, "corners": corners, "mats": mats, "feet": feet, "pic": pic, "walk_m": walk_m, "jog_m": jog_m, "tris0": I0.size() / 3}
 
 func _skin(vtex: PackedFloat32Array, n: int, M: Array[Transform3D]) -> Vector3:
 	var o := n * 16
@@ -235,3 +247,44 @@ func _skin(vtex: PackedFloat32Array, n: int, M: Array[Transform3D]) -> Vector3:
 		var w := vtex[o + 12 + k]
 		if w > 0.0: r += (M[int(vtex[o + 8 + k])] * p) * w
 	return r
+
+## The picture with its islands grown outwards (8 texels): Meshy's pictures are islands on black, and at this size, with
+## mipmaps and the simplified mesh's seams, the black bled in as dark streaks (29 Nov, first pictures). Texels no kept
+## triangle covers take the mean of their covered neighbours, ring by ring.
+func _pad(img: Image, UV: PackedVector2Array, IX: PackedInt32Array) -> Image:
+	var w := img.get_width(); var h := img.get_height()
+	var cov := PackedByteArray(); cov.resize(w * h); cov.fill(0)
+	for c in range(0, IX.size(), 3):
+		var a := UV[IX[c]] * Vector2(w, h); var b := UV[IX[c + 1]] * Vector2(w, h); var d := UV[IX[c + 2]] * Vector2(w, h)
+		var x0 := clampi(floori(minf(a.x, minf(b.x, d.x))) - 1, 0, w - 1); var x1 := clampi(ceili(maxf(a.x, maxf(b.x, d.x))) + 1, 0, w - 1)
+		var y0 := clampi(floori(minf(a.y, minf(b.y, d.y))) - 1, 0, h - 1); var y1 := clampi(ceili(maxf(a.y, maxf(b.y, d.y))) + 1, 0, h - 1)
+		var den := (b.y - d.y) * (a.x - d.x) + (d.x - b.x) * (a.y - d.y)
+		if absf(den) < 1e-9: continue
+		for y in range(y0, y1 + 1):
+			for x in range(x0, x1 + 1):
+				var px := Vector2(x + 0.5, y + 0.5)
+				var l1 := ((b.y - d.y) * (px.x - d.x) + (d.x - b.x) * (px.y - d.y)) / den
+				var l2 := ((d.y - a.y) * (px.x - d.x) + (a.x - d.x) * (px.y - d.y)) / den
+				var l3 := 1.0 - l1 - l2
+				if l1 >= -0.08 and l2 >= -0.08 and l3 >= -0.08: cov[y * w + x] = 1
+	var data := img.get_data()      # RGBA8
+	for ring in 8:
+		var add := PackedInt32Array()
+		var col := PackedInt32Array()
+		for y in h:
+			for x in w:
+				var i := y * w + x
+				if cov[i] != 0: continue
+				var r := 0; var g := 0; var bb := 0; var n := 0
+				for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var xx := x + o.x; var yy := y + o.y
+					if xx < 0 or yy < 0 or xx >= w or yy >= h: continue
+					var j := yy * w + xx
+					if cov[j] == 0: continue
+					r += data[j * 4]; g += data[j * 4 + 1]; bb += data[j * 4 + 2]; n += 1
+				if n > 0: add.append(i); col.append(r / n); col.append(g / n); col.append(bb / n)
+		for q in add.size():
+			var i := add[q]
+			data[i * 4] = col[q * 3]; data[i * 4 + 1] = col[q * 3 + 1]; data[i * 4 + 2] = col[q * 3 + 2]; data[i * 4 + 3] = 255
+			cov[i] = 1
+	return Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, data)

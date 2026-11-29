@@ -21,6 +21,7 @@
 
 #include <godot_cpp/classes/array_mesh.hpp>
 #include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/image.hpp>
 #include <godot_cpp/classes/rendering_server.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
@@ -39,15 +40,15 @@ bool CityCrowd::load_mid() {
 	if (mid_on) return true;
 	if (!gfx || !mid_want) return false;
 	Ref<FileAccess> f = FileAccess::open_compressed(mid_dir + String("mid_people.bin"), FileAccess::READ, FileAccess::COMPRESSION_ZSTD);
-	if (f.is_null() || f->get_32() != 0x3144494Du) { UtilityFunctions::push_warning("CityCrowd: no middle tier (", mid_dir, "mid_people.bin): run tools/city/traffic/make_people_mid.gd"); return false; }
-	const int tw = (int)f->get_32(), th = (int)f->get_32(), n = (int)f->get_32(), frames = (int)f->get_32(), most = (int)f->get_32();
+	if (f.is_null() || f->get_32() != 0x3244494Du) { UtilityFunctions::push_warning("CityCrowd: no middle tier (", mid_dir, "mid_people.bin): run tools/city/traffic/make_people_mid.gd"); return false; }
+	const int tw = (int)f->get_32(), th = (int)f->get_32(), n = (int)f->get_32(), frames = (int)f->get_32(), most = (int)f->get_32(), most2 = (int)f->get_32();
 	if (tw <= 0 || th <= 0 || n <= 0 || n > 48 || frames <= 0 || frames > 127 || most <= 0) { UtilityFunctions::push_error("CityCrowd: ", mid_dir, "mid_people.bin is of another make"); return false; }
 	for (int c = 0; c < 7; c++) { mid_clip[c][0] = (int)f->get_32(); mid_clip[c][1] = (int)f->get_32(); }
 	mid_walk_m = f->get_float(); mid_walk_s = f->get_float(); mid_jog_m = f->get_float(); mid_jog_s = f->get_float(); mid_idle_s = f->get_float();
 	if (!(mid_walk_m > 0.3f)) mid_walk_m = 1.45f;
 	if (!(mid_jog_m > 0.5f)) mid_jog_m = 2.4f;
 	if (!(mid_idle_s > 0.5f)) mid_idle_s = 8.0f;
-	PackedFloat32Array heads; heads.resize(192); heads.fill(0.0f);
+	PackedFloat32Array heads; heads.resize(288); heads.fill(0.0f);
 	mid_bodies.clear();
 	int bones = 0;
 	for (int k = 0; k < n; k++) {
@@ -55,10 +56,11 @@ bool CityCrowd::load_mid() {
 		b.id = f->get_pascal_string(); b.female = (int)f->get_32(); b.height = f->get_float();
 		b.nv = (int)f->get_32(); b.nc = (int)f->get_32(); b.nb = (int)f->get_32();
 		const int rv = (int)f->get_32(), rc = (int)f->get_32(), rm = (int)f->get_32();
+		b.nc2 = (int)f->get_32(); const int rc2 = (int)f->get_32();
 		const int nf = (int)f->get_32();
 		for (int q = 0; q + 2 < nf; q += 3) { const float x = f->get_float(), y = f->get_float(), z = f->get_float(); b.feet.push_back(Vector3(x, y, z)); }
 		if (nf % 3) for (int q = 0; q < nf % 3; q++) f->get_float();
-		if (k < 48) { heads[4 * k] = (float)b.nc; heads[4 * k + 1] = (float)rv; heads[4 * k + 2] = (float)rc; heads[4 * k + 3] = (float)rm; }
+		if (k < 48) { heads[6 * k] = (float)b.nc; heads[6 * k + 1] = (float)rv; heads[6 * k + 2] = (float)rc; heads[6 * k + 3] = (float)rm; heads[6 * k + 4] = (float)b.nc2; heads[6 * k + 5] = (float)rc2; }
 		if (bones && b.nb != bones) { UtilityFunctions::push_error("CityCrowd: the middle tier's bodies have different bone counts"); return false; }
 		bones = b.nb;
 		mid_bodies.push_back(b);
@@ -81,34 +83,48 @@ bool CityCrowd::load_mid() {
 	mat_mid->set_shader_parameter("mid_tex", mid_tex); mat_mid->set_shader_parameter("albedo_arr", alb);
 	mat_mid->set_shader_parameter("heads", heads); mat_mid->set_shader_parameter("bones", bones);
 	mat_mid->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out));
-	{   // the one mesh: as many corners as the largest body has (its own positions come from the table)
+	mat_mid->set_shader_parameter("split_band", Vector2((float)mid_split0, (float)mid_split1));
+	mat_mid2 = mat_mid->duplicate();
+	mat_mid2->set_shader_parameter("low_level", true);
+	// the two meshes: as many corners as the largest body has, near and far level (positions come from the table)
+	auto corners_mesh = [](int p_n) {
 		PackedVector3Array v, nn; PackedVector2Array uv;
-		v.resize(most); nn.resize(most); uv.resize(most);
-		for (int k = 0; k < most; k++) { v[k] = Vector3(); nn[k] = Vector3(0, 1, 0); uv[k] = Vector2(); }
+		v.resize(p_n); nn.resize(p_n); uv.resize(p_n);
+		for (int k = 0; k < p_n; k++) { v[k] = Vector3(); nn[k] = Vector3(0, 1, 0); uv[k] = Vector2(); }
 		Array arr; arr.resize(Mesh::ARRAY_MAX);
 		arr[Mesh::ARRAY_VERTEX] = v; arr[Mesh::ARRAY_NORMAL] = nn; arr[Mesh::ARRAY_TEX_UV] = uv;
 		Ref<ArrayMesh> am; am.instantiate();
 		am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
 		am->set_custom_aabb(AABB(Vector3(-1.4f, -0.3f, -1.4f), Vector3(2.8f, 2.6f, 2.8f)));
-		mid_mesh = am;
-	}
+		return am;
+	};
+	mid_mesh = corners_mesh(most); mid_mesh2 = corners_mesh(std::max(most2, 3));
 	RenderingServer *rs = RenderingServer::get_singleton();
-	mid_mm = rs->multimesh_create();
-	rs->multimesh_allocate_data(mid_mm, MID_MAX, RenderingServer::MULTIMESH_TRANSFORM_3D, false, true);
-	rs->multimesh_set_mesh(mid_mm, mid_mesh->get_rid());
-	rs->multimesh_set_visible_instances(mid_mm, 0);
-	mid_inst = rs->instance_create2(mid_mm, get_world_3d()->get_scenario());
-	rs->instance_set_custom_aabb(mid_inst, AABB(Vector3(-4000, -200, -4000), Vector3(8000, 600, 8000)));
-	rs->instance_geometry_set_material_override(mid_inst, mat_mid->get_rid());
-	rs->instance_geometry_set_cast_shadows_setting(mid_inst, RenderingServer::SHADOW_CASTING_SETTING_OFF);
-	rs->instance_set_visible(mid_inst, false);
+	auto batch = [&](RID &r_mm, RID &r_inst, const Ref<Mesh> &p_mesh, const Ref<ShaderMaterial> &p_mat) {
+		r_mm = rs->multimesh_create();
+		rs->multimesh_allocate_data(r_mm, MID_MAX, RenderingServer::MULTIMESH_TRANSFORM_3D, false, true);
+		rs->multimesh_set_mesh(r_mm, p_mesh->get_rid());
+		rs->multimesh_set_visible_instances(r_mm, 0);
+		r_inst = rs->instance_create2(r_mm, get_world_3d()->get_scenario());
+		rs->instance_set_custom_aabb(r_inst, AABB(Vector3(-4000, -200, -4000), Vector3(8000, 600, 8000)));
+		rs->instance_geometry_set_material_override(r_inst, p_mat->get_rid());
+		rs->instance_geometry_set_cast_shadows_setting(r_inst, RenderingServer::SHADOW_CASTING_SETTING_OFF);
+		rs->instance_set_visible(r_inst, false);
+	};
+	batch(mid_mm, mid_inst, mid_mesh, mat_mid);
+	batch(mid_mm2, mid_inst2, mid_mesh2, mat_mid2);
 	mid_buf.resize((int64_t)MID_MAX * ROW); mid_buf.fill(0.0f);
+	mid_buf2.resize((int64_t)MID_MAX * ROW); mid_buf2.fill(0.0f);
 	mid_rows.assign(pc::MAX_PEDS, MidRow());
 	mid_shown = 0;
 	// the far figures dissolve into the middle tier over the same band (rb_person.gdshader: drawn where dn < f)
 	if (mat_far.is_valid()) mat_far->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out));
 	mid_on = true;
-	UtilityFunctions::print("CityCrowd: the middle tier on (", n, " bodies, ", frames, " frames, up to ", most / 3, " triangles a body; within ", mid_out, " m)");
+	// (a full body is taken within near_r + near_fade m and given back past 4 m more: all of it inside the middle figure's
+	// solid range, so a hand-back never happens where the middle figure is dissolving into the far card)
+	near_r = std::min(near_r, std::max(mid_in - near_fade - 4.0, 6.0));
+	load_imp();
+	UtilityFunctions::print("CityCrowd: the middle tier on (", n, " bodies, ", frames, " frames, up to ", most / 3, " triangles a body near, ", most2 / 3, " from ", mid_split0, "-", mid_split1, " m; the far figure only beyond ", mid_in, "-", mid_out, " m)");
 	return true;
 }
 
@@ -168,10 +184,16 @@ void CityCrowd::mid_walker(int i, const Vector3 &p_at, float p_yaw, int p_pose, 
 	float frame = (float)start;
 	if (clip <= 1) frame = (float)start + R.ph * (float)len;
 	else if (clip == 2) { const float u = (float)(own_clock / (double)mid_idle_s) + (float)((crowd->look[i] >> 9) % 97u) / 97.0f; frame = (float)start + (u - std::floor(u)) * (float)len; }
+	// (the near level within mid_split1 m, the far level from mid_split0 m: both in the band, dissolving)
+	const bool lv_near = p_d2 < (float)(mid_split1 * mid_split1), lv_far = p_d2 > (float)(mid_split0 * mid_split0);
 	auto put = [&](const Transform3D &xf, float op) {
-		if (mb < 0 || n_mid >= MID_MAX || op <= 0.001f) return;
-		mid_put(mid_buf.ptrw() + (size_t)n_mid * ROW, xf, mb, std::min(frame, (float)(start + len) - 0.001f), start, len, std::min(op, 1.0f));
-		n_mid++; mid_drawn++;
+		if (mb < 0 || op <= 0.001f) return;
+		const float fr = std::min(frame, (float)(start + len) - 0.001f);
+		bool any = false;
+		if (lv_near && n_mid < MID_MAX) { mid_put(mid_buf.ptrw() + (size_t)n_mid * ROW, xf, mb, fr, start, len, std::min(op, 1.0f)); n_mid++; any = true; }
+		if (lv_far && n_mid2 < MID_MAX) { mid_put(mid_buf2.ptrw() + (size_t)n_mid2 * ROW, xf, mb, fr, start, len, std::min(op, 1.0f)); n_mid2++; mid2_drawn++; any = true; }
+		if (!any) return;
+		mid_drawn++;
 		mid_within_10 += p_d2 < 100.0f; mid_within_24 += p_d2 < 576.0f;
 	};
 	const Transform3D own(Basis(Vector3(0, 1, 0), p_yaw), p_at);
@@ -208,4 +230,52 @@ void CityCrowd::mid_walker(int i, const Vector3 &p_at, float p_yaw, int p_pose, 
 	R.drawn = p_d2 < (float)(mid_out * mid_out);
 	if (!R.drawn) return;
 	put(Transform3D(Basis(Vector3(0, 1, 0), p_yaw + R.off_yaw), p_at + R.off), 1.0f);
+}
+
+// The far cards (29 Nov): their pictures and how they are cut (make_people_imp.gd's imp_meta.json), one MultiMesh of
+// quads. Bodies by name: the same order as the far table, checked.
+bool CityCrowd::load_imp() {
+	if (imp_on) return true;
+	const Variant mv = JSON::parse_string(FileAccess::get_file_as_string(imp_dir + String("imp_meta.json")));
+	if (mv.get_type() != Variant::DICTIONARY) { UtilityFunctions::push_warning("CityCrowd: no far cards (", imp_dir, "imp_meta.json): run tools/city/traffic/make_people_imp.gd; the far crowd stays the old far figures"); return false; }
+	const Dictionary m = mv;
+	const Array ids = m.get("bodies", Array());
+	if (ids.size() != (int64_t)far_ids.size()) { UtilityFunctions::push_error("CityCrowd: the far cards are of other bodies than the far table"); return false; }
+	for (int k = 0; k < ids.size(); k++) if (String(ids[k]) != far_ids[(size_t)k]) { UtilityFunctions::push_error("CityCrowd: the far cards' bodies are in another order than the far table's"); return false; }
+	ResourceLoader *rl = ResourceLoader::get_singleton();
+	Ref<Shader> sh = rl->load(imp_dir + String("imp_person.gdshader"));
+	Ref<Resource> alb = rl->load(imp_dir + String("imp_albedo.png"));
+	if (sh.is_null() || alb.is_null() || !Object::cast_to<TextureLayered>(alb.ptr())) { UtilityFunctions::push_error("CityCrowd: the far cards' shader or pictures are missing or not imported (", imp_dir, ")"); return false; }
+	const Array cell = m.get("cell", Array()), lay = m.get("layer", Array());
+	mat_imp.instantiate(); mat_imp->set_shader(sh);
+	mat_imp->set_shader_parameter("albedo_arr", alb);
+	mat_imp->set_shader_parameter("cell", Vector2i((int)cell[0], (int)cell[1]));
+	mat_imp->set_shader_parameter("layer_px", Vector2i((int)lay[0], (int)lay[1]));
+	mat_imp->set_shader_parameter("cols", (int)m.get("cols", 10));
+	mat_imp->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out));
+	{   // one quad, 1 m across and 2 m up from the feet (the shader turns it)
+		PackedVector3Array v; v.push_back(Vector3(-0.5f, 0, 0)); v.push_back(Vector3(0.5f, 0, 0)); v.push_back(Vector3(0.5f, 2, 0)); v.push_back(Vector3(-0.5f, 2, 0));
+		PackedVector3Array nn; for (int k = 0; k < 4; k++) nn.push_back(Vector3(0, 0, 1));
+		PackedInt32Array ix; for (int q : { 0, 2, 1, 0, 3, 2 }) ix.push_back(q);
+		Array arr; arr.resize(Mesh::ARRAY_MAX);
+		arr[Mesh::ARRAY_VERTEX] = v; arr[Mesh::ARRAY_NORMAL] = nn; arr[Mesh::ARRAY_INDEX] = ix;
+		Ref<ArrayMesh> am; am.instantiate();
+		am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
+		am->set_custom_aabb(AABB(Vector3(-1.2f, -0.2f, -1.2f), Vector3(2.4f, 2.4f, 2.4f)));
+		imp_mesh = am;
+	}
+	RenderingServer *rs = RenderingServer::get_singleton();
+	imp_mm = rs->multimesh_create();
+	rs->multimesh_allocate_data(imp_mm, pc::MAX_PEDS, RenderingServer::MULTIMESH_TRANSFORM_3D, false, true);
+	rs->multimesh_set_mesh(imp_mm, imp_mesh->get_rid());
+	rs->multimesh_set_visible_instances(imp_mm, 0);
+	imp_inst = rs->instance_create2(imp_mm, get_world_3d()->get_scenario());
+	rs->instance_set_custom_aabb(imp_inst, AABB(Vector3(-4000, -200, -4000), Vector3(8000, 600, 8000)));
+	rs->instance_geometry_set_material_override(imp_inst, mat_imp->get_rid());
+	rs->instance_geometry_set_cast_shadows_setting(imp_inst, RenderingServer::SHADOW_CASTING_SETTING_OFF);
+	rs->instance_set_visible(imp_inst, false);
+	imp_buf.resize((int64_t)pc::MAX_PEDS * ROW); imp_buf.fill(0.0f);
+	imp_on = true;
+	UtilityFunctions::print("CityCrowd: the far crowd as cards of the bodies (", ids.size(), " bodies; from ", mid_in, "-", mid_out, " m)");
+	return true;
 }
