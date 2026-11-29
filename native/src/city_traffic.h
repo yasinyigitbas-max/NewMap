@@ -366,7 +366,9 @@ public:
 	// wheel, idle or on the phone (city_traffic_drivers.cpp); -- they follow the row's drawn pose; set_wheel_men(false) off
 	struct WheelMan { class CharacterBody3D *body = nullptr; Node3D *seat = nullptr; int32_t id = -1; int model = -1; uint64_t shown_at = 0; };
 	WheelMan wheel_men[4];
-	bool wheel_men_on = true;
+	// (29 Nov, the phone's measurement after the merge: walking 20.7 -> 24.6 ms a frame, the skeleton modifiers 6.2 -> 9.9 ms)
+	// off until the traffic's glass lets them be seen (opaque by Yasin's rule of 27 Nov: they cost four bodies, seen by no one)
+	bool wheel_men_on = false;
 	void wheel_men_update(const int32_t *p_rows, const float (*p_pose)[8], int p_n);
 	void set_wheel_men(bool p_on) { wheel_men_on = p_on; }
 	int get_wheel_men() const { int n = 0; for (const WheelMan &w : wheel_men) if (w.id >= 0) n++; return n; }

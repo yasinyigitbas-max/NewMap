@@ -503,7 +503,7 @@ bool TravCar::_plan_entry(Node3D *p_car, int p_side, const String &p_how) {
 	_plan["dy"] = (double)end_hips.y - ((double)start.y + (double)_hips(act, L).y);
 	_plan["h0"] = (double)_hips(act, 0.0).y;
 	_plan["hL"] = (double)_hips(act, L).y;
-	_walked = 0.0;
+	_walked = 0.0; _walk_best = 1e9; _walk_total = 0.0;
 	if (p_how.contains("break") && !window_broken) {
 		// side-on to the window, his right side to it (the elbow take strikes out to his right)
 		const Transform3D cx = _car_xf();
@@ -611,7 +611,7 @@ bool TravCar::hijack(Node3D *p_car, const String &p_how, Object *p_victim, Objec
 	_plan["face"] = _yaw_of(-out_dir);
 	phase = "walk";
 	_after = p_how == "gun" ? "aim" : "pull";
-	_walked = 0.0;
+	_walked = 0.0; _walk_best = 1e9; _walk_total = 0.0;
 	last = "hijack_" + p_how;
 	plays++;
 	return true;
@@ -654,11 +654,19 @@ void TravCar::_alive() {
 	if (_against && ObjectDB::get_instance(ObjectID(_against_id)) == nullptr) _against = nullptr;
 }
 
+// stuck: WALK_MOST seconds without getting 0.25 m nearer (however far the door is: he walks back to a car left far behind)
+bool TravCar::_walk_stuck(double d, double dt) {
+	_walk_total += dt;
+	if (d < _walk_best - 0.25) { _walk_best = d; _walked = 0.0; }
+	else _walked += dt;
+	return _walked > WALK_MOST;
+}
+
 bool TravCar::_walk_to(const Vector3 &to, double dt) {
-	_walked += dt;
 	Vector3 off = to - body->get_global_position();
 	off.y = 0;
-	if (_walked > WALK_MOST || ((bool)body->get("stick_held") && _walked > 0.2)) {
+	_walk_stuck(off.length(), dt);
+	if (_walk_stuck(off.length(), 0.0) || ((bool)body->get("stick_held") && _walk_total > 0.2)) {
 		body->set("auto_on", false);
 		phase = ""; _after = "";
 		last = "walk_given_up";
@@ -680,11 +688,10 @@ void TravCar::_physics_process(double dt) {
 	if (!_skel) _hook_skeleton();
 	if (phase == "walk" && !_route.empty()) {      // round the car's end first
 		Vector3 off = _route.front() - body->get_global_position(); off.y = 0;
-		_walked += dt;
-		if (_walked > WALK_MOST * 2.0 || ((bool)body->get("stick_held") && _walked > 0.2)) { body->set("auto_on", false); phase = ""; _after = ""; _route.clear(); last = "walk_given_up"; return; }
+		if (_walk_stuck(off.length(), dt) || ((bool)body->get("stick_held") && _walk_total > 0.2)) { body->set("auto_on", false); phase = ""; _after = ""; _route.clear(); last = "walk_given_up"; return; }
 		if (off.length() > 0.35) { body->set("auto_on", true); body->set("auto_to", _route.front()); return; }
 		_route.erase(_route.begin());
-		_walked = 0.0;
+		_walked = 0.0; _walk_best = 1e9; _walk_total = 0.0;
 		return;
 	}
 	if (phase == "walk") {
@@ -806,7 +813,7 @@ Dictionary TravCar::_step(double t) {
 		if (tau >= _len(act)) {
 			o["done"] = true; o["exit"] = Vector3();
 			// then the door, the usual way (walk to the take's start)
-			phase = "walk"; _after = "align"; _walked = 0.0;
+			phase = "walk"; _after = "align"; _walked = 0.0; _walk_best = 1e9; _walk_total = 0.0;
 		}
 		return o;
 	}

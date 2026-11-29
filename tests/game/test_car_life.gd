@@ -405,6 +405,22 @@ func _run() -> void:
 			await tick(3)
 			key(KEY_0, false)
 
+	# 11a. a car left far behind (29 Nov, the phone's autoplay: he walked 25 s, then GET IN; TravCar gave up walking to the
+	# door after 6 s and he never sat): GET IN from 35 m away, he walks the whole way back and sits
+	var far_car := car_at(2, Vector3(-40.0, 0.0, 60.0), Color(0.4, 0.4, 0.45))
+	await tick(10)
+	player.call(&"stand_at", far_car.global_transform * Vector3(2.0, 0.05, -35.0), 0.0)
+	player.set_meta(&"_car", far_car)
+	await tick(30)
+	begin("11a_far_car", null)
+	var far_d := player.global_position.distance_to(far_car.global_position)
+	ok(bool(far_car.call(&"enter", player)), "11a GET IN from %.0f m away" % far_d)
+	var far_seated := await until(func() -> bool: return bool(far_car.call(&"is_seated")), 60.0)
+	ok(far_seated, "11a he walked back to it and sat (last: %s)" % String(tcar().get(&"last")))
+	end_flow()
+	far_car.call(&"leave")
+	await get_out()
+
 	# 11b. the hijack's people join the crowd: with a crowd in the world (CityCrowd), the pulled-out driver and the passenger,
 	# once out and running, are handed to it (a walker each, running on as a robbed driver) and their bodies put away
 	var crowd: Node3D = ClassDB.instantiate(&"CityCrowd")
