@@ -31,7 +31,11 @@ bash tools/city/rig/phone_rig.sh run NAME --plan=census --census=day --scale=1.5
   `adb shell pidof com.yasin.citykit.rig` is empty, tell other sessions (SendMessage) when you take or free it,
   force-stop the app when done. Another session may install its own APK: re-install yours before your next run.
 - NEVER run two exports at once (also not a debug and a release): both use `android/build` and gradle's clean kills
-  the other. A failed export leaves an OLD APK on the phone that then runs the wrong plan silently: check the
+  the other.
+- NEVER export while a phone run is going (29 Nov night, perf-2x): the export's gradle restarts the adb server, every
+  phone drops off adb (USB and Wi-Fi) and the runs hang in their wait loop; a phone looks unplugged ("USB powered: true",
+  not in `adb devices`). `adb kill-server; adb start-server` brings them back. Two `adb install` at once also lost the
+  daemon once: install one phone after the other. A failed export leaves an OLD APK on the phone that then runs the wrong plan silently: check the
   `RIG start` line (plan, options) of every result before reading its numbers.
 - Yasin decides release builds ("dont make the release build yet"). Do not sign with any key on your own.
 - Heat: the battery goes 30 -> 36 C over an evening; the phone's numbers drift with it. Give it minutes between long
