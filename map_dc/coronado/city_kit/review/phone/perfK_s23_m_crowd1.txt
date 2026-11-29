@@ -1,0 +1,56 @@
+# phone rig run 'perfK_s23_m_crowd1'  2026-11-29T17:23Z  args: --autoplay --gamepdensity=1.0
+# phone: SM-S911B android 17 serial RFCW611ZNWL | battery temp 360 -> 389 (0.1 C) | exporter Godot_v4.7.2-coronado_ed_all3_win64_console.exe
+# commit d46e34672 | meminfo at 60 s:          Native Heap:   669720                         670940;            Graphics:  1764884                        1764888;           TOTAL PSS:  2534596            TOTAL RSS:  2597876       TOTAL SWAP PSS:     8112;
+Godot Engine v4.7.2.stable.coronado_all8.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+RIG auto start: to the game's menu, New game
+RIG perf log on: a line every 10 s
+RIG start engine=4.7.2-stable (coronado_all8) device=SM-S911B gpu=Adreno (TM) 740 screen=(2340, 1080) scale=0.67 look=1 bloom=0 upscale=1 sharp=0.20 reflect=1 plan=default lead=2.0 maxcells=30 loading=2 bodies=6 lights=26 loader=0 coltris=1200 cells_baked=192 tiers=false band=8.0 arrive=0.50 far_ground=true tier_materials=46
+RIG native coronado_city 0.1 release android arm64, godot-cpp 4.5 | its own threads: ok (4 threads, 0.4 ms; the device reports 8)
+RIG warmnight 532 ms
+RIG boot first_area_ms=1207 warm_ms=1853 (graphics memory reserve 192 MB: 35 ms) cells=12 static_mb=275 video_mb=819
+RIG   teleport worst frame 36 ms: streamer 4.61 ms, cells added 0, bodies made 12, cells loading 2, physics wait -, render wait -, bodies waiting 768
+RIG the player is on the traversal body: true
+RIG talk: the phone's speech plugin is there (lines are said into the microphone)
+RIG on foot at (2, -598): W A S D, Shift runs, the mouse turns, E speaks to somebody, Esc leaves
+RIG auto ok: the new game: player, start car, streamer (5 s from New game)
+RIG auto ok: he is the new character (traversal body)
+RIG perf 537 frames (54 fps): mean 18.7, median 16.8, p95 31.2, worst 77 ms, over 33 ms 21, over 50 ms 10 | process 123.5, physics 59.1, gpu 8.9 ms | draw calls 105, triangles 501k | at (-13, -608) | systems: game 5.04, crowd 1.42, crowd_draw 1.35, stream 0.27, crowd_near 0.05, breakables 0.04, car 0.03, traffic 0.03, brk_cell 0.03, engine 0.02, rooms 0.01, trav_char 0.01, crowd_brain 0.01, brk_hits 0.01
+RIG auto frames settle: 448 frames, mean 17.9 ms, median 16.7 ms, p95 28.4 ms, worst 71 ms, over 33 ms 8, over 50 ms 4
+RIG auto cost settle (ms a frame): process 22.5, physics 80.1, gpu 15.3, draw calls 212, triangles 1009k | systems: crowd_phys 1.80, crowd_trav 1.79, ct_make 1.59, trav_body 1.40, stream 1.07, trav_mods 1.06, tb_ground 0.39, tb_stairs 0.39, trav_char 0.34, ct_loop 0.29, crowd 0.23, car_forces 0.19, tb_move 0.17, trav_hold 0.17
+RIG perf 580 frames (58 fps): mean 17.3, median 16.7, p95 17.9, worst 67 ms, over 33 ms 4, over 50 ms 2 | process 36.5, physics 17.7, gpu 10.9 ms | draw calls 219, triangles 1065k | at (-12, -606) | systems: 
+RIG perf 547 frames (55 fps): mean 18.3, median 16.7, p95 32.0, worst 67 ms, over 33 ms 19, over 50 ms 6 | process 43.9, physics 23.4, gpu 14.5 ms | draw calls 231, triangles 1159k | at (-26, -606) | systems: 
+RIG perf 521 frames (52 fps): mean 19.2, median 16.8, p95 34.3, worst 53 ms, over 33 ms 41, over 50 ms 2 | process 29.7, physics 20.1, gpu 19.1 ms | draw calls 219, triangles 1064k | at (-41, -606) | systems: 
+RIG auto ok: no old figure seen while walking (most 0 at once)
+RIG auto the new tiers while walking: cards most 49, middle figures most 7, full bodies most 8 (cards on true, middle on true)
+RIG auto FAIL: the far crowd is drawn, from the new bodies (most 0)
+RIG auto ok: new people seen near him (most 8 at once)
+RIG auto far figures near the camera while walking: most 0 within 10 m, most 0 within 24 m
+RIG auto ok: no far figure within 10 m of the camera (most 0)
+RIG auto ok: he walked (31 m in 25 s, 1 turns where he was stuck)
+RIG auto frames walk: 1343 frames, mean 18.6 ms, median 16.7 ms, p95 33.3 ms, worst 67 ms, over 33 ms 67, over 50 ms 11
+RIG auto cost walk (ms a frame): process 40.7, physics 21.8, gpu 17.7, draw calls 224, triangles 1113k | systems: trav_body 3.34, trav_mods 2.19, tb_stairs 0.99, tb_ground 0.68, tb_move 0.46, trav_char 0.46, crowd_phys 0.30, tb_squeeze 0.29, crowd_trav 0.28, ct_loop 0.27, car_forces 0.24, crowd 0.23, trav_traverse 0.19, bike_phys 0.18
+RIG auto round him walk: people within 50 m 21.8, within 150 m 46.7 (the crowd wants 38) | cars within 50 m 8.7, within 150 m 18.2
+RIG auto put beside the start car (it was 36 m away)
+RIG auto ok: he goes to get into the start car (1.5 m away)
+RIG perf 450 frames (45 fps): mean 22.2, median 18.2, p95 34.9, worst 75 ms, over 33 ms 78, over 50 ms 4 | process 35.8, physics 25.5, gpu 18.7 ms | draw calls 258, triangles 1266k | at (-3, -609) | systems: 
+RIG auto ok: seated in the car (7 s)
+RIG auto frames to_car: 468 frames, mean 22.3 ms, median 19.1 ms, p95 34.9 ms, worst 75 ms, over 33 ms 81, over 50 ms 3
+RIG auto cost to_car (ms a frame): process 39.1, physics 24.2, gpu 19.4, draw calls 262, triangles 1288k | systems: trav_body 3.49, trav_mods 3.12, tb_stairs 1.07, tb_ground 0.91, trav_char 0.68, crowd_phys 0.43, tb_move 0.40, crowd_trav 0.39, ct_loop 0.38, car_forces 0.27, crowd 0.27, bike_phys 0.23, tb_squeeze 0.21, ct_make 0.16
+RIG perf 541 frames (54 fps): mean 18.5, median 16.7, p95 33.8, worst 50 ms, over 33 ms 32, over 50 ms 0 | process 34.0, physics 19.2, gpu 17.6 ms | draw calls 251, triangles 1320k | at (-9, -466) | systems: 
+RIG perf 574 frames (57 fps): mean 17.4, median 16.7, p95 17.6, worst 67 ms, over 33 ms 7, over 50 ms 1 | process 31.9, physics 16.6, gpu 16.7 ms | draw calls 246, triangles 1340k | at (-9, -93) | systems: 
+RIG auto ok: the car drove (574 m)
+RIG auto ok: his body stayed in the car as drawn: 0 of 1125 frames over 2 m, worst 0.5 m
+RIG auto ok: the city streams round the car (focus at most 14 m from it)
+RIG auto frames drive: 1125 frames, mean 17.8 ms, median 16.7 ms, p95 30.2 ms, worst 67 ms, over 33 ms 34, over 50 ms 1
+RIG auto cost drive (ms a frame): process 31.5, physics 18.0, gpu 16.0, draw calls 249, triangles 1340k | systems: trav_body 1.02, trav_mods 0.91, stream 0.60, tb_stairs 0.31, trav_char 0.31, tb_ground 0.30, crowd_phys 0.28, crowd_trav 0.26, ct_loop 0.25, car_forces 0.20, car 0.17, crowd 0.17, traffic 0.16, rooms 0.16
+RIG auto round him drive: people within 50 m 15.1, within 150 m 35.2 (the crowd wants 33) | cars within 50 m 5.3, within 150 m 16.1
+RIG perf 587 frames (59 fps): mean 17.0, median 16.7, p95 17.7, worst 40 ms, over 33 ms 6, over 50 ms 0 | process 24.6, physics 10.2, gpu 15.4 ms | draw calls 246, triangles 1238k | at (-9, 82) | systems: 
+RIG auto ok: out of the car, on foot
+RIG auto frames stop: 659 frames, mean 16.9 ms, median 16.7 ms, p95 17.0 ms, worst 38 ms, over 33 ms 4, over 50 ms 0
+RIG auto cost stop (ms a frame): process 22.8, physics 8.3, gpu 14.8, draw calls 237, triangles 1175k | systems: stream 0.52, trav_mods 0.50, trav_body 0.35, car_forces 0.27, car 0.20, traffic 0.19, crowd 0.19, trav_char 0.16, rooms 0.13, breakables 0.13, brk_hits 0.12, trav_car_step 0.11, crowd_draw 0.11, player_phys 0.09
+RIG auto ok: a parked car is taken (stall 480)
+RIG auto ok: taking the same car again gives nothing (one car per hijack)
+RIG auto frames hijack: 1 frames, mean 16.7 ms, median 16.7 ms, p95 16.7 ms, worst 17 ms, over 33 ms 0, over 50 ms 0
+RIG auto cost hijack (ms a frame): process 19.0, physics 4.4, gpu 399.0, draw calls 254, triangles 1161k | systems: trav_mods 0.31, trav_body 0.21, law 0.17, car_forces 0.16, traffic 0.14, crowd 0.14, hud 0.11, crowd_phys 0.10, tb_ground 0.10, rooms 0.09, crowd_draw 0.08, trav_char 0.06, car 0.06, talk 0.05
+RIG auto RESULT FAIL (1 failed)
+RIG plan_done
