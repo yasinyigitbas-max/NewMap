@@ -13,10 +13,12 @@ enum Id { ROOMS, BREAKABLES, CROWD, CROWD_PHYS, TRAFFIC, TRAFFIC_PHYS, AMBIENCE,
 	TB_NARROW, TB_SQUEEZE, TB_STAIRS, TB_MOVE, TB_GROUND, TB_SAMPLE,
 	// (29 Nov, drive cost: reports/GAME COST.md) what ran outside any timer. Nested marks are parts of their parent, not
 	// added to it: trav_car_step and trav_seatfit sit inside trav_body / trav_mods; car_brace inside car_forces;
-	// crowd_trav inside crowd_phys; crowd_brain, crowd_near, crowd_draw, crowd_actors inside crowd; crowd_mid inside
+	// crowd_trav inside crowd_phys; ct_benches (the player's seats), ct_make (a body made), ct_loop (the
+	// bodies led, each tick) inside crowd_trav; crowd_brain, crowd_near, crowd_draw, crowd_actors inside crowd; crowd_mid inside
 	// crowd_draw; crowd_pop inside crowd_brain; crowd_settle inside crowd_pop; trf_drivers inside traffic
 	TRAV_CAR, TRAV_CAR_STEP, TRAV_SEATFIT, CAR_PHYS, CAR_FORCES, CAR_BRACE, RIDE_POSE,
 	CROWD_TRAV, CROWD_DRAW, CROWD_MID, CROWD_BRAIN, CROWD_NEAR, CROWD_ACTORS, CROWD_POP, CROWD_SETTLE,
+	CT_BENCHES, CT_MAKE, CT_LOOP,
 	TRF_DRIVERS, TRF_LOOSE, STREAM, CAR_LIGHTS, DAMAGE, LAW, PHONE, SHOPS, GAME_PHYS, BIKE_PHYS, PED_MODS, N };
 inline const char *NAME[N] = { "rooms", "breakables", "crowd", "crowd_phys", "traffic", "traffic_phys", "ambience", "car",
 	"player", "player_phys", "ped_phys", "bike", "hud", "talk", "steps", "engine", "game", "brk_pool", "brk_hits", "brk_cell", "room_get", "room_inst", "room_add",
@@ -24,6 +26,7 @@ inline const char *NAME[N] = { "rooms", "breakables", "crowd", "crowd_phys", "tr
 	"tb_narrow", "tb_squeeze", "tb_stairs", "tb_move", "tb_ground", "tb_sample",
 	"trav_car", "trav_car_step", "trav_seatfit", "car_phys", "car_forces", "car_brace", "ride_pose",
 	"crowd_trav", "crowd_draw", "crowd_mid", "crowd_brain", "crowd_near", "crowd_actors", "crowd_pop", "crowd_settle",
+	"ct_benches", "ct_make", "ct_loop",
 	"trf_drivers", "trf_loose", "stream", "car_lights", "damage", "law", "phone", "shops", "game_phys", "bike_phys", "ped_mods" };
 // (28 Nov night: atomic; with the engine's parallel skeletons on, the traversal's skeleton modifiers (TRAV_MODS) time
 // themselves on worker threads, and their times add up here at once: the sum of their thread times)

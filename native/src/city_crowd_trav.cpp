@@ -82,6 +82,7 @@ void CityCrowd::trav_make(int k, const String &p_model, TravNb *p_into) {
 	if (!p_into && (int)trav_pool.size() <= k) trav_pool.resize((size_t)k + 1);
 	TravNb &t = p_into ? *p_into : trav_pool[(size_t)k];
 	if (t.body || t.failed) return;
+	pm::Scope _pm(pm::CT_MAKE);   // (29 Nov drive-cost)
 	const uint64_t t_start = Time::get_singleton()->get_ticks_usec();
 	ResourceLoader *rl = ResourceLoader::get_singleton();
 	if (trav_ids.empty()) {
@@ -214,7 +215,7 @@ void CityCrowd::trav_people_update() {
 	// (Yasin, 28 Nov: "there are still npcs from the old version, i need them to be out of the game entirely"; "some near
 	// people are also old npcs") with the new people on, an old figure is never drawn: a body not made, not set down or
 	// whose pose cannot be copied leaves its walker unseen (set_drawn(false) below), as the far crowd is (CityCrowd::draw)
-	trav_benches();
+	{ pm::Scope _b(pm::CT_BENCHES); trav_benches(); }
 	static const StringName FIXED_CLOCK("trav_fixed_clock");
 	const bool trav_fixed_clock = has_meta(FIXED_CLOCK);
 	static const StringName FULL_POSE("trav_full_pose");
@@ -233,6 +234,7 @@ void CityCrowd::trav_people_update() {
 	Camera3D *cam3 = get_viewport() ? get_viewport()->get_camera_3d() : nullptr;
 	const Vector3 cam = cam3 ? cam3->get_global_position() : Vector3(0, -1e9f, 0);
 	const int n = (int)near_pool.size();
+	pm::Scope _loop(pm::CT_LOOP);   // (29 Nov drive-cost; ct_make inside it is counted in both)
 	for (int k = 0; k < n; k++) {
 		Near &nb = near_pool[(size_t)k];
 		if (!nb.ped) continue;
