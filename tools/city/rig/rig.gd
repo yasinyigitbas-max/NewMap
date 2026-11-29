@@ -128,7 +128,7 @@ var game: Node = null           # the game's shell (CityGame) when it started th
 var _shot_cam: Camera3D
 var people: Node             # the C++ crowd (--people=N); null without it
 var all_args: PackedStringArray = []      # the user args and the args file together (_ready)
-var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0, "perf": 0, "fxaa": 1, "midsplit": "", "shadowmap": 0}
+var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0, "perf": 0, "fxaa": 1, "midsplit": "", "shadowmap": 0, "carcull": 0}
 var out_lines: PackedStringArray = []
 var own_drives: Array = []      # from --drive=...: used instead of the plan
 
@@ -173,7 +173,7 @@ func _ready() -> void:
 			var f := a.trim_prefix("--drive=").split("/")
 			if f.size() == 5: own_drives.append([f[0], f[1], float(f[2]) / 3.6, float(f[3]), float(f[4])])
 			else: push_warning("RIG: --drive needs NAME/ROUTE/SPEED_KMH/SECONDS/NIGHT, got: " + a)
-		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near", "perf", "fxaa", "midsplit", "shadowmap"]:
+		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near", "perf", "fxaa", "midsplit", "shadowmap", "carcull"]:
 			if a.begins_with("--%s=" % k):
 				var v := a.trim_prefix("--%s=" % k)
 				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views", "midsplit"] else (float(v) if k in ["water", "citylight", "ground", "pdensity", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near"] else int(v))
@@ -259,6 +259,7 @@ func _ready() -> void:
 			traffic = ClassDB.instantiate(&"CityTraffic")
 			traffic.set(&"max_cars", int(opt.traffic)); traffic.set(&"parked", int(opt.parked) == 1); traffic.set(&"density", float(opt.density))
 			traffic.set(&"shadows", int(opt.carshadows) == 1); traffic.set(&"bodies", int(opt.carbodies) == 1)
+			traffic.set_meta(&"perf_cull", int(opt.carcull) == 1)      # (29 Nov night, perf-2x) --carcull=1: cars out of the view not drawn (CityTraffic draw)
 			if new_people: traffic.call(&"set_cyclists", 0)
 			traffic.call(&"attach", st); add_child(traffic)
 			if ClassDB.class_exists(&"CityCarLights"):      # look uplift (28 Nov): the nearest moving cars' headlights light the road at night

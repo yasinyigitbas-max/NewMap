@@ -870,6 +870,24 @@ void CityTraffic::_process(double p_delta) {
 	box_moving.n = 0; lamps_b.n = 0; bike_b.n = 0;
 	bike_draw.clear();
 	body_want.clear();
+	// (29 Nov night, perf-2x; the traffic meta "perf_cull", the rig's --carcull=1; off = as before) the batches' bounds are the
+	// whole island, so the renderer never culls a car: one wholly outside the camera's frustum by more than 6 m (its size and
+	// a sun shadow's reach into the view) is not put in its batch. Its collision body, its lamps and its place in the list
+	// are as before.
+	Plane cfr[6]; bool cull = false;
+	{
+		static const StringName PERF_CULL("perf_cull");
+		if (has_meta(PERF_CULL) && (bool)get_meta(PERF_CULL)) {
+			const TypedArray<Plane> fr = cam->get_frustum();
+			if (fr.size() == 6) { for (int q = 0; q < 6; q++) cfr[q] = fr[q]; cull = true; }
+		}
+	}
+	auto unseen = [&](float x, float y, float z) -> bool {
+		if (!cull) return false;
+		const Vector3 c(x, y + 0.8f, z);
+		for (int q = 0; q < 6; q++) if (cfr[q].distance_to(c) > 6.0f) return true;
+		return false;
+	};
 
 	// ---- parked cars
 	if (active_dirty) rebuild_active();
@@ -906,7 +924,9 @@ void CityTraffic::_process(double p_delta) {
 			const float dn = std::sqrt(dx * dx + dz * dz);
 			float mid_a = 1.0f, mid_flag = 1.0f;   // (the light model's row: alpha, and the parked flag its shader cuts by)
 			bool mid_on = true;
-			if (dn < (float)near_r) {
+			const bool hide = unseen(f[0], f[1], f[2]);      // (perf-2x --carcull)
+			if (hide) mid_on = false;
+			else if (dn < (float)near_r) {
 				Batch &nb = near_b[m];
 				grow(nb, nb.n + 1);
 				float *row = nb.buf.ptrw() + (size_t)nb.n * ROW;
@@ -1005,7 +1025,9 @@ void CityTraffic::_process(double p_delta) {
 		const float brake = (r.flags & 1) ? 1.0f : 0.0f, ind = (float)((r.flags >> 1) & 3);
 		bool is_near = false;
 		for (int q = 0; q < n_near; q++) if (nearest[q].i == i) is_near = true;
-		if (is_near) {
+		if (unseen(p[0], p[1], p[2])) {
+			// (perf-2x --carcull) out of the view: no row in any batch; its lamps below as before
+		} else if (is_near) {
 			Batch &b = near_b[r.model];
 			if (b.n < b.cap) {
 				float *row = b.buf.ptrw() + (size_t)b.n * ROW;
