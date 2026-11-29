@@ -23,7 +23,7 @@ does not open that bay. Option (not decided): a cheap painted "fake room" in clo
 | # | Place | What is learned there |
 |---|---|---|
 | 1 | English school classroom | lessons, picture cards, the practice tests, the word book |
-| 2 | Coronado Public Library | reading, the lesson pages, a word wall |
+| 2 | Crownado Public Library | reading, the lesson pages, a word wall |
 | 3 | Community centre "English Club" | drop-in conversation practice with NPCs, repeats the lessons already met |
 | 4 | Driving school office | road rules as imperatives, the theory test as a quiz |
 

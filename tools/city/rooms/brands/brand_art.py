@@ -384,7 +384,203 @@ def starducks():
     sd_apron(os.path.join(o, "apron_print.png"))
 
 
-CHAINS = {"starducks": starducks}
+# ============================================================================================================ 6 SEVEN
+# The 24-hour corner store. Navy, sunshine yellow, signal red: a big yellow 6 on a navy tile, a red band with SEVEN on
+# it. The parody: a number short of the real one. Signs in plain A1 English (DRINKS, SNACKS, OPEN 24 HOURS ...).
+SS_NAVY = hexc("#1C2E6E")
+SS_YEL = hexc("#FFC62B")
+SS_RED = hexc("#E23B2E")
+SS_WHITE = hexc("#FFFFFF")
+
+
+def ss_logo(size=1024, path=None):
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rounded_rectangle([0, 0, W - 1, W - 1], radius=W * 0.16, fill=SS_NAVY)
+    d.rounded_rectangle([W * 0.04, W * 0.04, W * 0.96, W * 0.96], radius=W * 0.13, outline=SS_WHITE, width=int(W * 0.018))
+    # the red band with SEVEN
+    d.polygon([(W * 0.04, W * 0.64), (W * 0.96, W * 0.56), (W * 0.96, W * 0.8), (W * 0.04, W * 0.88)], fill=SS_RED)
+    f6 = font(int(W * 0.5), "Black")
+    d.text((W * 0.5, W * 0.36), "6", font=f6, fill=SS_YEL, anchor="mm", stroke_width=int(W * 0.012), stroke_fill=SS_WHITE)
+    fs = font(int(W * 0.17), "Black")
+    g = Image.new("RGBA", (W, W), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+    gd.text((W * 0.5, W * 0.72), "SEVEN", font=fs, fill=SS_WHITE, anchor="mm")
+    g = g.rotate(5, resample=Image.BICUBIC, center=(W * 0.5, W * 0.72))
+    im.alpha_composite(g)
+    done(im, path or os.path.join(OUT, "6seven/logo.png"), size, size)
+
+
+def ss_stripes(d, W, y0, y1):
+    h = (y1 - y0) / 3
+    for k, c in enumerate((SS_YEL, SS_RED, SS_YEL)):
+        d.rectangle([0, y0 + k * h, W, y0 + (k + 1) * h], fill=c)
+
+
+def ss_band(path, w, h, sub="OPEN 24 HOURS  \u2022  7 DAYS A WEEK"):
+    im, d = canvas(w, h, SS_NAVY)
+    W, H = w * SS, h * SS
+    ss_stripes(d, W, H * 0.84, H)
+    lg = Image.open(os.path.join(OUT, "6seven/logo.png")).resize((int(H * 0.74), int(H * 0.74)), Image.LANCZOS)
+    for x in (int(H * 0.12), int(W - H * 0.12 - lg.width)):
+        im.alpha_composite(lg, (x, int(H * 0.05)))
+    f = font(int(H * 0.52), "Black")
+    t1, t2 = "6", "SEVEN"
+    x0 = W / 2 - (d.textlength(t1 + " " + t2, font=f)) / 2
+    d.text((x0, H * 0.36), t1, font=f, fill=SS_YEL, anchor="lm")
+    d.text((x0 + d.textlength(t1 + " ", font=f), H * 0.36), t2, font=f, fill=SS_WHITE, anchor="lm")
+    fs = text_fit(d, sub, "Bold", W - H * 2.2, int(H * 0.15))
+    text_c(d, (W / 2, H * 0.72), sub, fs, SS_YEL)
+    done(im, path, w, h, rgb=True)
+
+
+def ss_hanging(path, text, color=None, w=800, h=200):
+    im, d = canvas(w, h, SS_NAVY)
+    W, H = w * SS, h * SS
+    ss_stripes(d, W, H * 0.82, H)
+    f = text_fit(d, text, "Black", W * 0.88, int(H * 0.5))
+    text_c(d, (W / 2, H * 0.42), text, f, color or SS_WHITE)
+    done(im, path, w, h, rgb=True)
+
+
+def ss_poster(path, lines, w=600, h=840):
+    """an offer poster: yellow, a red price burst, navy words"""
+    im, d = canvas(w, h, SS_YEL)
+    W, H = w * SS, h * SS
+    d.rectangle([0, 0, W, H * 0.16], fill=SS_NAVY)
+    text_c(d, (W / 2, H * 0.08), lines[0], text_fit(d, lines[0], "Black", W * 0.9, int(H * 0.09)), SS_WHITE)
+    text_c(d, (W / 2, H * 0.32), lines[1], text_fit(d, lines[1], "Black", W * 0.9, int(H * 0.12)), SS_NAVY)
+    d.ellipse([W / 2 - H * 0.17, H * 0.58 - H * 0.17, W / 2 + H * 0.17, H * 0.58 + H * 0.17], fill=SS_RED, outline=SS_WHITE, width=int(H * 0.012))
+    text_c(d, (W / 2, H * 0.58), lines[2], text_fit(d, lines[2], "Black", H * 0.28, int(H * 0.11)), SS_WHITE)
+    text_c(d, (W / 2, H * 0.86), lines[3], text_fit(d, lines[3], "Bold", W * 0.9, int(H * 0.06)), SS_NAVY)
+    done(im, path, w, h, rgb=True)
+
+
+def ss_notice(path, top, bottom, w=600, h=300, bg=None, fg=None):
+    im, d = canvas(w, h, bg or SS_WHITE)
+    W, H = w * SS, h * SS
+    d.rectangle([H * 0.04, H * 0.04, W - H * 0.04, H - H * 0.04], outline=fg or SS_RED, width=int(H * 0.04))
+    text_c(d, (W / 2, H * 0.4), top, text_fit(d, top, "Black", W * 0.86, int(H * 0.3)), fg or SS_RED)
+    text_c(d, (W / 2, H * 0.72), bottom, text_fit(d, bottom, "Bold", W * 0.86, int(H * 0.15)), SS_NAVY)
+    done(im, path, w, h, rgb=True)
+
+
+def ss_window(path, w=1024, h=640):
+    im, d = canvas(w, h)
+    W, H = w * SS, h * SS
+    lg = Image.open(os.path.join(OUT, "6seven/logo.png")).resize((int(H * 0.5), int(H * 0.5)), Image.LANCZOS)
+    im.alpha_composite(lg, (int((W - lg.width) / 2), int(H * 0.02)))
+    for y, t, sz in ((0.64, "OPEN 24 HOURS", 0.12), (0.8, "ATM  \u2022  ICE  \u2022  COLD DRINKS", 0.075), (0.92, "HOT COFFEE  $1.29", 0.075)):
+        text_c(d, (W / 2, H * y), t, font(int(H * sz), "Black"), SS_YEL, stroke=int(H * 0.01), stroke_fill=SS_NAVY)
+    done(im, path, w, h)
+
+
+def sixseven():
+    o = os.path.join(OUT, "6seven")
+    ss_logo(1024)
+    ss_band(os.path.join(o, "band_front.png"), 2240, 160)            # 11.2 x 0.8 m over the canopy
+    ss_logo(512, os.path.join(o, "blade.png"))
+    for nm, t in (("aisle_drinks", "DRINKS"), ("aisle_snacks", "SNACKS & CANDY"), ("aisle_food", "FOOD & MILK"),
+                  ("aisle_home", "HOME & HEALTH"), ("pay_here", "PLEASE PAY HERE"), ("coffee_bar", "HOT COFFEE & HOT DOGS")):
+        ss_hanging(os.path.join(o, nm + ".png"), t)
+    ss_poster(os.path.join(o, "poster_coffee.png"), ["ANY SIZE", "HOT COFFEE", "$1.29", "Fresh all day and all night"])
+    ss_poster(os.path.join(o, "poster_hotdog.png"), ["TODAY", "HOT DOGS", "2 for $3", "With free onions"])
+    ss_poster(os.path.join(o, "poster_ice.png"), ["SUMMER", "BAG OF ICE", "$2.49", "In the freezer by the door"])
+    ss_notice(os.path.join(o, "notice_id.png"), "WE CHECK ID", "Under 21? No beer, no wine.")
+    ss_notice(os.path.join(o, "notice_shoes.png"), "NO SHIRT, NO SHOES", "No service. Thank you!")
+    ss_notice(os.path.join(o, "notice_thanks.png"), "THANK YOU!", "Please come again.", bg=SS_NAVY, fg=SS_YEL)
+    ss_window(os.path.join(o, "window.png"))
+
+
+# ====================================================================================== CROWNADO ENGLISH SCHOOL
+# One of a kind (a learning place, KEEP_LIST A): blue and orange, a speech bubble saying Hello!. The walls teach: the
+# alphabet over the board, numbers, colours, days, classroom English.
+ES_BLUE = hexc("#1F6FB2")
+ES_ORANGE = hexc("#F28C28")
+ES_DARK = hexc("#23303B")
+ES_PAPER = hexc("#FBF7EE")
+
+
+def es_logo(size=1024, path=None):
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([0, 0, W - 1, W - 1], fill=ES_BLUE)
+    # the speech bubble
+    d.rounded_rectangle([W * 0.18, W * 0.22, W * 0.82, W * 0.62], radius=W * 0.1, fill=ES_PAPER)
+    d.polygon([(W * 0.3, W * 0.6), (W * 0.42, W * 0.6), (W * 0.26, W * 0.74)], fill=ES_PAPER)
+    text_c(d, (W * 0.5, W * 0.42), "Hello!", font(int(W * 0.17), "Black"), ES_ORANGE)
+    text_c(d, (W * 0.5, W * 0.8), "ENGLISH", font(int(W * 0.1), "Black"), ES_PAPER)
+    done(im, path or os.path.join(OUT, "english_school/logo.png"), size, size)
+
+
+def es_band(path, w, h):
+    im, d = canvas(w, h, ES_BLUE)
+    W, H = w * SS, h * SS
+    d.rectangle([0, H * 0.86, W, H], fill=ES_ORANGE)
+    lg = Image.open(os.path.join(OUT, "english_school/logo.png")).resize((int(H * 0.8), int(H * 0.8)), Image.LANCZOS)
+    im.alpha_composite(lg, (int(H * 0.1), int(H * 0.04)))
+    x0 = H * 1.05
+    f = text_fit(d, "CROWNADO ENGLISH SCHOOL", "Black", W - x0 - H * 0.2, int(H * 0.42))
+    d.text((x0, H * 0.4), "CROWNADO ENGLISH SCHOOL", font=f, fill=ES_PAPER, anchor="lm")
+    f2 = text_fit(d, "Classes for adults  \u2022  Start today!", "Bold", W - x0 - H * 0.2, int(H * 0.2))
+    d.text((x0, H * 0.72), "Classes for adults  \u2022  Start today!", font=f2, fill=ES_ORANGE, anchor="lm")
+    done(im, path, w, h, rgb=True)
+
+
+def es_strip(path, title, items, cols, w=1400, h=700, bg=None):
+    """a teaching poster: a title, then a grid of words (each word: [text, colour or None])"""
+    im, d = canvas(w, h, bg or ES_PAPER)
+    W, H = w * SS, h * SS
+    d.rectangle([0, 0, W, H * 0.17], fill=ES_BLUE)
+    text_c(d, (W / 2, H * 0.085), title, text_fit(d, title, "Black", W * 0.92, int(H * 0.11)), ES_PAPER)
+    rows = (len(items) + cols - 1) // cols
+    cw = W / cols; ch = (H * 0.78) / rows
+    fs = int(min(ch * 0.5, cw * 0.22))
+    for i, it in enumerate(items):
+        t, c = it if isinstance(it, tuple) else (it, None)
+        cx = cw * (i % cols + 0.5); cy = H * 0.2 + ch * (i // cols + 0.5)
+        if c is not None:
+            d.rounded_rectangle([cx - cw * 0.42, cy - ch * 0.4, cx + cw * 0.42, cy + ch * 0.4], radius=ch * 0.12, fill=hexc(c))
+            light = sum(hexc(c)[:3]) > 450
+            text_c(d, (cx, cy), t, text_fit(d, t, "Black", cw * 0.8, fs), ES_DARK if light else ES_PAPER)
+        else:
+            text_c(d, (cx, cy), t, text_fit(d, t, "Bold", cw * 0.9, fs), ES_DARK)
+    done(im, path, w, h, rgb=True)
+
+
+def es_alphabet(path, w=2800, h=260):
+    im, d = canvas(w, h, ES_PAPER)
+    W, H = w * SS, h * SS
+    cw = W / 26
+    for i, ch in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
+        col = (ES_BLUE, ES_ORANGE, hexc("#2E9E5B"), hexc("#C0392B"))[i % 4]
+        text_c(d, (cw * (i + 0.5), H * 0.42), ch + ch.lower(), text_fit(d, "Ww", "Black", cw * 0.86, int(H * 0.5)), col)
+    d.rectangle([0, H * 0.86, W, H], fill=ES_BLUE)
+    done(im, path, w, h, rgb=True)
+
+
+def english_school():
+    o = os.path.join(OUT, "english_school")
+    es_logo(1024)
+    es_band(os.path.join(o, "band_front.png"), 1600, 160)
+    es_logo(512, os.path.join(o, "blade.png"))
+    es_alphabet(os.path.join(o, "alphabet.png"))
+    es_strip(os.path.join(o, "colours.png"), "COLOURS", [("red", "#D63B30"), ("blue", "#1F6FB2"), ("green", "#2E9E5B"), ("yellow", "#F5C518"),
+             ("orange", "#F28C28"), ("purple", "#7D4AA8"), ("pink", "#EE82B0"), ("brown", "#8A5A35"), ("black", "#1E1E1E"),
+             ("white", "#FFFFFF"), ("grey", "#9AA3A8"), ("gold", "#D9A63A")], 4)
+    es_strip(os.path.join(o, "numbers.png"), "NUMBERS", ["1 one", "2 two", "3 three", "4 four", "5 five", "6 six", "7 seven",
+             "8 eight", "9 nine", "10 ten", "11 eleven", "12 twelve", "20 twenty", "50 fifty", "100 a hundred"], 3)
+    es_strip(os.path.join(o, "days.png"), "DAYS OF THE WEEK", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
+             "Saturday", "Sunday", "today", "tomorrow", "yesterday"], 2)
+    es_strip(os.path.join(o, "classroom_english.png"), "CLASSROOM ENGLISH", ["How do you say ... in English?", "What does ... mean?",
+             "How do you spell it?", "Can you repeat that, please?", "Can you speak slowly, please?", "I don't understand.",
+             "Mistakes are good!"], 1, w=1000, h=1100)
+    es_strip(os.path.join(o, "timetable.png"), "CLASS TIMES", ["A1 Starters  Mon - Fri  9:00", "A1 Evening  Mon - Thu  18:30",
+             "Conversation Club  Sat  11:00", "Ask at the desk: \"Can I join?\""], 1, w=900, h=760)
+    es_strip(os.path.join(o, "welcome.png"), "WELCOME", ["Hello!", "Hola!", "Merhaba!", "Bonjour!", "Ciao!", "Ni hao!", "Salam!", "Ola!"], 4, w=1400, h=560)
+    sd_door_plate(os.path.join(o, "door_class.png"), "CLASSROOM 1", "Please come in")
+
+
+CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

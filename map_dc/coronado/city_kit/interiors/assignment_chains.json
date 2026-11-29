@@ -34,6 +34,72 @@
     }
    ],
    "chain": "starducks"
+  },
+  {
+   "id": "ss_g4sw",
+   "piece": "g_v3_g4sw",
+   "label": "corner_shop",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    -616.200000762939,
+    4.14833003282547,
+    -1177.20000076294
+   ],
+   "yaw": 180.000005008956,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "corner_shop",
+   "name": "6 Seven",
+   "style": "red",
+   "font": "Nunito",
+   "built": "ss_g4sw",
+   "why": "6 Seven, the 24-hour store of the Gritty Edge (keep list: parody chains), in the old G Ave Mini Mart",
+   "signs": [
+    {
+     "facade": "front",
+     "along": -3.0,
+     "w": 5.2
+    }
+   ],
+   "chain": "6seven",
+   "source": "chains 29 Nov"
+  },
+  {
+   "id": "es_cc_b2",
+   "piece": "n_cc_b2_n",
+   "label": "sixth_e_dentist",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    164.83,
+    6.15,
+    -781.7
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": -1.1,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "kind": "school",
+   "name": "Crownado English School",
+   "style": "teal",
+   "signs": [
+    {
+     "facade": "front",
+     "along": -3.0,
+     "w": 2.4
+    }
+   ],
+   "source": "chains 29 Nov",
+   "built": "es_cc_b2",
+   "why": "the English school (keep list A: learning places), in the old Sixth Street Dental, City Centre"
   }
  ]
 }

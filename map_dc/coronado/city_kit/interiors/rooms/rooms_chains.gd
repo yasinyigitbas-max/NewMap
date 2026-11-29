@@ -24,6 +24,8 @@ func _run() -> void:
 	rc = JSON.parse_string(FileAccess.get_file_as_string(RC)).models
 	asg = JSON.parse_string(FileAccess.get_file_as_string(ASG))
 	if only.is_empty() or only.has("sd_b_nw"): await _starducks_corner()
+	if only.is_empty() or only.has("ss_g4sw"): await _six_seven()
+	if only.is_empty() or only.has("es_cc_b2"): await _english_school()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -265,4 +267,207 @@ func _starducks_corner() -> void:
 		"staff_look": [{"body": "npc_09", "skin": "res://assets/people/uniforms/starducks/npc_09_basecolor.jpg"},
 			{"body": "npc_10", "skin": "res://assets/people/uniforms/starducks/npc_10_basecolor.jpg"}]})
 	r.save("sd_b_nw")
+	root.free()
+
+## the storefronts of a room: the picture of the room through each one (storefront_pics.gd, made after a first build) and
+## a decal over it. fronts: [name, axis, glass plane, room wall, s0, s1, y0, y1, panes]
+func _storefronts(r: R, room: String, fronts: Array, decal: String, dw: float, dh: float, dy := 1.6) -> void:
+	for sf: Array in fronts:
+		var pic := "res://map_dc/coronado/city_kit/interiors/rooms/pics/%s_%s.png" % [room, sf[0]]
+		var mid := (float(sf[4]) + float(sf[5])) * 0.5; var my := (float(sf[6]) + float(sf[7])) * 0.5
+		var w := float(sf[5]) - float(sf[4]); var h := float(sf[7]) - float(sf[6])
+		var n := Vector3(0, 0, 1) if sf[1] == "z" else Vector3(1, 0, 0)
+		var at := float(sf[2])
+		if FileAccess.file_exists(pic): r.plate(pic, Vector3(mid, my, at + 0.012) if sf[1] == "z" else Vector3(at + 0.012, my, mid), n, w, h)
+		if decal != "": r.plate(decal, Vector3(mid, dy, at + 0.03) if sf[1] == "z" else Vector3(at + 0.03, dy, mid), n, minf(dw, w - 0.1), minf(dh, (w - 0.1) * dh / dw))
+
+## ========================================================================================== 6 SEVEN (the first branch)
+## Gritty Edge, g_v3_g4sw: ck_svc_trade_1d, a single-storey trade block (the old G Ave Mini Mart). Inside 11 x 10.95 m,
+## a 3.4 m ceiling. Front: the door at x -3 with a small storefront either side (x -4.9, -1.1); back: a roll-up (x 3).
+## A 24-hour store, read from the door: the clerk behind the counter on the right, facing you (he sees who comes in);
+## the hot coffee and hot dog bar beside him; three runs of aisles straight ahead under their signs, the cold drinks
+## the whole length of the back wall (you walk past everything to reach them), shelves down both side walls, ice cream
+## and donuts on the right, ice by the door; the ATM and the lottery at the front, baskets by the door; the stock room
+## behind a partition at the back right, its door by the roll-up.
+func _six_seven() -> void:
+	var s := _start("ss_g4sw", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["ck/ck_svc_trade_1d"]
+	var X0 := -5.5; var X1 := 5.5; var ZB := -5.6; var ZF := 5.35; var F := 0.02; var H := 3.4
+	var PZ := -3.6      # the stock room's partition (x 0 .. X1)
+	r.mat("floor", "Tiles141", 1.2, Color(0.93, 0.93, 0.9))
+	r.mat("sfloor", "Concrete034", 2.0, Color(0.8, 0.8, 0.78))
+	r.mat("wall", "PaintedPlaster017", 2.0, Color(0.97, 0.97, 0.95))
+	r.mat("wall_navy", "PaintedPlaster017", 2.0, Color(0.16, 0.22, 0.45))
+	r.mat("ceil", "OfficeCeiling002", 1.2, Color(1, 1, 1))
+	r.mat("wall_low", "Wood058", 1.0, Color(0.3, 0.3, 0.32))
+	r.mat("door", "Wood058", 1.0, Color(0.4, 0.4, 0.42))
+	r.mat("bulkhead", "Wood058", 1.0, Color(0.25, 0.25, 0.27))
+	r.plain("skirt", Color(0.16, 0.16, 0.18), 0.5)
+	r.plain("light_panel", Color(1.0, 1.0, 0.97), 0.3, 3.5)
+	r.plain("pendant_shade", Color(0.1, 0.12, 0.2), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.95, 0.85), 0.3, 6.0)
+	r.plain("rod", Color(0.1, 0.1, 0.1), 0.4)
+	r.flat("floor", X0, ZB, X1, ZF, F)
+	r.flat("ceil", X0, ZB, X1, ZF, H, false)
+	r.walls4(c, X0, X1, ZB, ZF, F, H)
+	# the stock room: a navy partition from x 0 to the right wall, a staff door at its right end (by the roll-up)
+	r.box("wall_navy", Vector3((0.0 + 4.1) * 0.5, (F + H) * 0.5, PZ), Vector3(4.1, H - F, 0.12))
+	r.box("wall_navy", Vector3(4.1 + 0.45, (2.2 + H) * 0.5, PZ), Vector3(0.9, H - 2.2, 0.12))
+	r.box("wall_navy", Vector3((5.0 + X1) * 0.5, (F + H) * 0.5, PZ), Vector3(X1 - 5.0, H - F, 0.12))
+	r.box("wall_navy", Vector3(0.0, (F + H) * 0.5, (ZB + PZ) * 0.5), Vector3(0.12, H - F, PZ - ZB))
+	r.flat("sfloor", 0.06, ZB, X1, PZ - 0.06, F + 0.002)
+	r.plate(BR + "starducks/door_staff.png", Vector3(4.55, F + 2.45, PZ + 0.07), Vector3(0, 0, 1), 0.42, 0.28)
+	# ---- the clerk's corner: the counter facing into the store (kit: staff side +Z = toward the front wall), the till on
+	# it, behind him a back counter with the cigarettes, the ID notice over it; a low wall closes his corner on the right
+	r.prop("checkout_counter", 2.2, 3.6, 0.0)
+	r.prop("cash_register", 2.55, 3.65, 0.0, 0.95)
+	r.prop("sideboard", 2.2, ZF - 0.27, 180.0)
+	r.prop("cigarette_cabinet", 2.2, ZF - 0.19, 180.0, 0.85)
+	r.box("wall_low", Vector3(3.36, F + 0.55, 4.67), Vector3(0.1, 1.1, 1.36))
+	r.plate(BR + "6seven/notice_id.png", Vector3(2.2, F + 2.45, ZF - 0.02), Vector3(0, 0, -1), 0.8, 0.4)
+	r.plate(BR + "6seven/pay_here.png", Vector3(2.2, H - 0.5, 3.15), Vector3(0, 0, 1), 1.2, 0.3, false, true)
+	for rx: float in [1.7, 2.7]: r.box("rod", Vector3(rx, H - 0.17, 3.15), Vector3(0.012, 0.34, 0.012))
+	# ---- the hot bar right of the clerk, against the front wall: coffee and the roller grill; donuts beside it
+	r.prop("coffee_station_roller_grill", 4.65, ZF - 0.36, 180.0)
+	r.plate(BR + "6seven/poster_coffee.png", Vector3(4.2, F + 2.45, ZF - 0.02), Vector3(0, 0, -1), 0.5, 0.7)
+	r.plate(BR + "6seven/poster_hotdog.png", Vector3(5.0, F + 2.45, ZF - 0.02), Vector3(0, 0, -1), 0.5, 0.7)
+	r.plate(BR + "6seven/coffee_bar.png", Vector3(4.65, H - 0.5, 3.75), Vector3(0, 0, 1), 1.3, 0.33, false, true)
+	for rx2: float in [4.1, 5.2]: r.box("rod", Vector3(rx2, H - 0.17, 3.75), Vector3(0.012, 0.34, 0.012))
+	r.prop("donut_display_rack", X1 - 0.33, 2.25, -90.0)
+	# ---- the front: the ATM and the lottery by the till, the baskets by the door, ice under the left window, a bin
+	r.prop("lottery_atm_stand", 0.45, ZF - 0.31, 180.0)
+	r.prop("shopping_basket_stack", -1.2, ZF - 0.3)
+	r.prop("ice_merchandiser", X0 + 0.42, 2.4, 90.0)
+	r.plate(BR + "6seven/poster_ice.png", Vector3(X0 + 0.02, F + 2.35, 2.4), Vector3(1, 0, 0), 0.5, 0.7)
+	r.prop("indoor_bin", -4.45, ZF - 0.25)
+	r.plate(BR + "6seven/notice_shoes.png", Vector3(X0 + 0.02, F + 1.65, 4.3), Vector3(1, 0, 0), 0.7, 0.35)
+	r.plate(BR + "6seven/notice_thanks.png", Vector3(-3.0, 3.2, ZF - 0.02), Vector3(0, 0, -1), 0.6, 0.3)
+	# ---- the aisles: three runs of two double-sided gondolas, each under its sign; magazines on the end facing the till
+	for ar: Array in [[-3.6, "aisle_snacks"], [-1.6, "aisle_food"], [0.4, "aisle_home"]]:
+		var ax := float(ar[0])
+		r.prop("gondola_aisle", ax, -1.9, 90.0); r.prop("gondola_aisle", ax, -0.68, 90.0)
+		r.plate(BR + "6seven/%s.png" % ar[1], Vector3(ax, H - 0.45, -1.3), Vector3(0, 0, 1), 1.2, 0.3, false, true)
+		r.box("rod", Vector3(ax - 0.5, H - 0.15, -1.3), Vector3(0.012, 0.3, 0.012)); r.box("rod", Vector3(ax + 0.5, H - 0.15, -1.3), Vector3(0.012, 0.3, 0.012))
+	r.prop("magazine_rack", 0.4, 0.17, 0.0)
+	r.prop("bargain_bin", -1.6, 0.4, 0.0)
+	# ---- the walls: cold drinks the length of the back wall (to x 0), shelves down the left wall, shelves and the ice
+	# cream freezer on the right; DRINKS over the fridges
+	for k in 7: r.prop("drinks_fridge", X0 + 0.39 + 0.78 * k, ZB + 0.39, 0.0)
+	r.plate(BR + "6seven/aisle_drinks.png", Vector3(-2.75, 2.65, ZB + 0.02), Vector3(0, 0, 1), 2.4, 0.6)
+	for lz: float in [-3.0, -1.8, -0.6, 0.6]: r.prop("grocery_shelf", X0 + 0.24, lz, 90.0)
+	r.prop("grocery_shelf", X1 - 0.24, -2.9, -90.0); r.prop("grocery_shelf", X1 - 0.24, -1.7, -90.0)
+	r.prop("chest_freezer", X1 - 0.38, 0.0, -90.0)
+	r.prop("grocery_shelf", 1.0, PZ + 0.3, 0.0); r.prop("grocery_shelf", 2.2, PZ + 0.3, 0.0)
+	r.prop("security_mirror", X0 + 0.25, ZB + 0.25, 45.0, 2.45)
+	# ---- the stock room: racks, boxes, the mop corner
+	r.prop("pallet_racking", 2.6, ZB + 0.62, 0.0)
+	r.prop("box_stack", 0.6, -4.2, 15.0); r.prop("box_open", 4.55, -5.25, -20.0)
+	r.prop("wall_shelf", X1 - 0.18, -4.6, -90.0)
+	# ---- light: bright panels over the store, one over the counter, the stock room's; daylight at the windows
+	for lp: Vector2 in [Vector2(-3.6, -2.6), Vector2(-1.6, -2.6), Vector2(-3.6, 0.6), Vector2(-1.6, 0.6), Vector2(1.6, 0.3), Vector2(2.2, 3.9)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.94), 1.25, 6.0, true)
+	r.pendant(-4.2, 3.0, H, 0.0, Color(1.0, 0.98, 0.94), 0.0, 0.1, true)
+	r.pendant(2.6, -4.6, H, 0.0, Color(0.95, 0.97, 1.0), 0.9, 4.5, true)
+	_daylight(r, -3.0, F + 1.8, ZF - 0.7, 0.5, 5.0)
+	_wear(r, F, [[-3.0, 4.0, 1.6, 2.4], [-0.6, 2.6, 4.4, 1.2], [1.8, 2.95, 1.8, 0.6], [-2.6, -1.3, 0.9, 2.6], [-0.6, -1.3, 0.9, 2.6], [-2.6, -4.2, 4.6, 1.0]])
+	# ---- outside: one box sign the whole width of the front over the canopy (the building's 5.2 m board inside it), the
+	# storefront pictures and the decals
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.1, 0.16, 0.36))
+	r.box("sign_box", Vector3(0.0, 3.8, 6.06), Vector3(11.3, 0.84, 0.12))
+	r.plate(BR + "6seven/band_front.png", Vector3(0.0, 3.8, 6.125), Vector3(0, 0, 1), 11.2, 0.8, true)
+	var fronts := [["w1", "z", 5.9, ZF, -5.65, -4.15, 1.35, 2.75, 1], ["w2", "z", 5.9, ZF, -1.85, -0.35, 1.35, 2.75, 1]]
+	_storefronts(r, "ss_g4sw", fronts, BR + "6seven/window.png", 1.3, 0.81, 2.05)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "corner_shop", "name": "6 Seven", "chain": "6seven"})
+	r.save("ss_g4sw")
+	root.free()
+
+## ================================================================================= CROWNADO ENGLISH SCHOOL (learning)
+## City Centre, n_cc_b2_n: the left bay (x -5.7 .. 2.2) of a brick row (ck_brk3_row2); the right bay is the flats' stair.
+## Inside 7.7 x 12.97 m, ceiling 2.95. Front: the door (x -1.1), a storefront (x -3.8), a window (x 1.3); left wall:
+## windows at z -4 and 4; back: a fire door (x -3) and two small windows.
+## A learning place (KEEP_LIST A1): from the door, the lobby - the receptionist at her desk facing you, two chairs for
+## visitors, the bench in the window where people wait for class, the class times, "Hello" in eight languages; straight
+## through the open doorway, Classroom 1: twenty chairs in four rows facing the whiteboard, the alphabet over it, the
+## teacher's desk with the globe, the walls that teach (colours, numbers, days, classroom English), books, a clock.
+func _english_school() -> void:
+	var s := _start("es_cc_b2", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["ck/ck_brk3_row2"]
+	var X0 := -5.55; var X1 := 2.14; var ZB := -6.62; var ZF := 6.35; var F := 0.02; var H := 2.95
+	var PZ := 2.3
+	r.mat("floor", "WoodFloor034", 2.0, Color(0.95, 0.9, 0.82))
+	r.mat("cfloor", "Carpet012", 1.5, Color(0.6, 0.66, 0.78))
+	r.mat("wall", "PaintedPlaster017", 2.0, Color(0.98, 0.96, 0.9))
+	r.mat("wall_blue", "PaintedPlaster017", 2.0, Color(0.35, 0.58, 0.82))
+	r.mat("ceil", "OfficeCeiling002", 1.2, Color(1, 1, 1))
+	r.mat("door", "Wood058", 1.0, Color(0.55, 0.42, 0.3))
+	r.mat("bulkhead", "Wood058", 1.0, Color(0.45, 0.33, 0.22))
+	r.mat("wains", "Wood058", 1.0, Color(0.55, 0.42, 0.3))
+	r.plain("skirt", Color(0.16, 0.14, 0.12), 0.5)
+	r.plain("light_panel", Color(1.0, 0.99, 0.95), 0.3, 3.2)
+	r.plain("pendant_shade", Color(0.12, 0.3, 0.55), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.88, 0.65), 0.3, 6.0)
+	r.flat("floor", X0, PZ, X1, ZF, F); r.flat("cfloor", X0, ZB, X1, PZ, F)
+	r.flat("ceil", X0, ZB, X1, ZF, H, false)
+	r.walls4(c, X0, X1, ZB, ZF, F, H, {"front": true, "back": true, "left": true, "right": false})
+	# the partition: blue, an open doorway (x -1.6 .. -0.6) in line with the entrance, a header over it, a frame
+	r.box("wall_blue", Vector3((X0 - 1.6) * 0.5, (F + H) * 0.5, PZ), Vector3(-1.6 - X0, H - F, 0.12))
+	r.box("wall_blue", Vector3((-0.6 + X1) * 0.5, (F + H) * 0.5, PZ), Vector3(X1 + 0.6, H - F, 0.12))
+	r.box("wall_blue", Vector3(-1.1, (2.2 + H) * 0.5, PZ), Vector3(1.0, H - 2.2, 0.12))
+	for fx: float in [-1.63, -0.57]: r.box("wains", Vector3(fx, F + 1.1, PZ), Vector3(0.06, 2.2, 0.16))
+	r.box("wains", Vector3(-1.1, F + 2.23, PZ), Vector3(1.12, 0.06, 0.16))
+	r.plate(BR + "english_school/door_class.png", Vector3(-1.1, F + 2.48, PZ + 0.07), Vector3(0, 0, 1), 0.42, 0.28)
+	# ---- the lobby: the receptionist's desk (she sits on its +X side facing the door path), two visitors' chairs,
+	# the bench in the window, leaflets, the water cooler, a plant; the class times and "welcome" on the partition,
+	# the school's badge on the left wall
+	r.prop("office_desk", 1.05, 4.0, 90.0)
+	r.prop("office_chair", 1.75, 4.0, -90.0)
+	r.prop("side_chair", 0.05, 3.55, 90.0); r.prop("side_chair", 0.05, 4.45, 90.0)
+	r.prop("waiting_bench", -3.8, ZF - 0.4, 180.0)
+	r.prop("brochure_rack", -2.55, PZ + 0.3, 0.0)
+	r.prop("water_cooler", X1 - 0.25, PZ + 0.3, 0.0)
+	r.prop("potted_plant", X0 + 0.3, PZ + 0.35)
+	r.prop("indoor_bin", -0.2, PZ + 0.3)
+	r.plate(BR + "english_school/welcome.png", Vector3(-3.7, F + 1.7, PZ + 0.07), Vector3(0, 0, 1), 1.5, 0.6)
+	r.plate(BR + "english_school/timetable.png", Vector3(1.05, F + 1.7, PZ + 0.07), Vector3(0, 0, 1), 0.85, 0.72)
+	r.plate(BR + "english_school/logo.png", Vector3(X0 + 0.02, F + 1.7, 5.35), Vector3(1, 0, 0), 0.9, 0.9)
+	# ---- Classroom 1: the whiteboard on the back wall (clear of the fire door at x -3.5 .. -2.5), the alphabet over it,
+	# the teacher's desk to its right (she sits facing the class), the globe on it, twenty chairs in four rows of five
+	# facing the board with an aisle up the middle
+	r.prop("whiteboard_wall", -0.95, ZB + 0.07, 0.0, 0.85)
+	r.plate(BR + "english_school/alphabet.png", Vector3(-0.95, F + 2.55, ZB + 0.02), Vector3(0, 0, 1), 2.6, 0.24)
+	r.prop("office_desk", 1.2, ZB + 1.0, 180.0)
+	r.prop("office_chair", 1.2, ZB + 0.45, 0.0)
+	r.prop("globe_desktop", 1.7, ZB + 1.1, 0.0, 0.76)
+	for rz: float in [-3.75, -2.5, -1.25, 0.0]:
+		for cx: float in [-4.75, -3.65, -2.55, -0.85, 0.25]:
+			r.prop("tablet_arm_chair", cx, rz, 180.0)
+	# the walls that teach: colours and numbers on the left (clear of the window at z -4.6 .. -3.4), classroom English
+	# and the days on the right; books and the notice board; a clock over the doorway the class can see
+	r.plate(BR + "english_school/colours.png", Vector3(X0 + 0.02, F + 1.65, -1.6), Vector3(1, 0, 0), 1.4, 0.7)
+	r.plate(BR + "english_school/numbers.png", Vector3(X0 + 0.02, F + 1.65, 0.6), Vector3(1, 0, 0), 1.4, 0.7)
+	r.plate(BR + "english_school/classroom_english.png", Vector3(X1 - 0.02, F + 1.6, -2.4), Vector3(-1, 0, 0), 1.0, 1.1)
+	r.plate(BR + "english_school/days.png", Vector3(X1 - 0.02, F + 1.65, -0.3), Vector3(-1, 0, 0), 1.4, 0.7)
+	r.prop("bookcase", X1 - 0.18, -4.4, -90.0)
+	r.prop("noticeboard_wall", X1 - 0.06, 1.3, -90.0, 1.0)
+	r.prop("clock_wall_sunburst", -2.6, PZ - 0.08, 180.0, 2.35)
+	r.prop("potted_plant", X0 + 0.3, ZB + 0.35)
+	r.prop("indoor_bin", X1 - 0.2, ZB + 0.2)
+	r.prop("water_cooler", X0 + 0.25, -5.5, 90.0)
+	# ---- light: four panels over the class, two pendants in the lobby; daylight at the storefront
+	for lp: Vector2 in [Vector2(-3.4, -3.4), Vector2(-0.4, -3.4), Vector2(-3.4, -0.6), Vector2(-0.4, -0.6)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.94), 1.1, 5.5, true)
+	r.pendant(-3.0, 4.3, H, 0.55, Color(1.0, 0.82, 0.6), 1.1, 5.0)
+	r.pendant(0.6, 4.0, H, 0.55, Color(1.0, 0.82, 0.6), 1.0, 4.5)
+	_daylight(r, -3.8, F + 1.7, ZF - 0.8, 0.5, 5.0)
+	_wear(r, F, [[-1.1, 4.3, 1.2, 3.4], [-1.1, 1.0, 1.0, 2.6], [-1.75, -2.0, 0.6, 4.0], [0.6, 4.0, 1.4, 1.2]])
+	# ---- outside: a box sign over the storefront and the door (the building's board inside it); the storefront picture
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.12, 0.4, 0.66))
+	r.box("sign_box", Vector3(-2.85, 3.48, 7.06), Vector3(5.4, 0.58, 0.12))
+	r.plate(BR + "english_school/band_front.png", Vector3(-2.85, 3.48, 7.125), Vector3(0, 0, 1), 5.3, 0.53, true)
+	var fronts := [["front", "z", 6.88, ZF, -5.4, -2.2, 0.55, 2.75, 2]]
+	_storefronts(r, "es_cc_b2", fronts, BR + "english_school/logo.png", 0.9, 0.9, 1.75)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "school", "name": "Crownado English School"})
+	r.save("es_cc_b2")
 	root.free()
