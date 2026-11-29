@@ -485,7 +485,7 @@ func _english_school() -> void:
 	_storefronts(r, "es_cc_b2", fronts, BR + "english_school/logo.png", 0.9, 0.9, 1.75)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
-	root.set_meta(&"shop", {"id": String(e.id), "kind": "school", "name": "Crownado English School"})
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "school", "name": "Crownado English School", "chain": "english_school"})
 	r.save("es_cc_b2")
 	root.free()
 
@@ -1763,7 +1763,7 @@ func _library() -> void:
 	r.prop("shop_counter", 2.9, 3.6); r.prop("shop_counter", 4.72, 3.6)
 	for dx: float in [2.9, 4.72]: r.plate(BR + "library/counter_front.png", Vector3(dx, F + 0.5, 3.945), Vector3(0, 0, 1), 1.82, 0.95)
 	r.prop("cash_register", 2.6, 3.55, 180.0, 0.964)
-	r.prop("office_chair", 2.6, 2.75, 0.0); r.prop("office_chair", 4.5, 2.75, 0.0)
+	r.prop("office_chair", 4.5, 2.75, 0.0)      # (the clerk stands at the till: CityShops)
 	r.prop("bookcase", 3.8, 1.75, 0.0); r.prop("filing_cabinet", X1 - 0.34, 4.4, -90.0)      # (on the right wall, by the desk)
 	_hang(r, BR + "library/sec_ask.png", 3.8, 4.3, 3.7, 1.2, 0.3, H)
 	_hang(r, BR + "library/ask.png", 3.8, 4.45, 2.55, 1.2, 0.8, H)
@@ -1839,7 +1839,7 @@ func _library() -> void:
 	_storefronts(r, "lb_v_ne", fronts, "", 0.0, 0.0)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
-	root.set_meta(&"shop", {"id": String(e.id), "kind": "library", "name": "Crownado Public Library"})
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "library", "name": "Crownado Public Library", "chain": "library"})
 	r.save("lb_v_ne")
 	root.free()
 
@@ -1918,7 +1918,7 @@ func _english_club() -> void:
 	# ---- outside: TONIGHT posters either side of the porch
 	for px: float in [-4.8, 4.8]: r.plate(BR + "englishclub/poster_tonight.png", Vector3(px, 2.2, 7.02), Vector3(0, 0, 1), 1.4, 0.82, true)
 	var root := r.build()
-	root.set_meta(&"shop", {"id": String(e.id), "kind": "community", "name": "Crownado English Club"})
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "community", "name": "Crownado English Club", "chain": "englishclub"})
 	r.save("ec_apt_b2")
 	root.free()
 
@@ -1981,6 +1981,6 @@ func _driving_school() -> void:
 	_storefronts(r, "ds_ad5ne", fronts, BR + "drivingschool/window.png", 1.7, 1.0, 1.7)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
-	root.set_meta(&"shop", {"id": String(e.id), "kind": "driving_school", "name": "Crownado Driving School"})
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "driving_school", "name": "Crownado Driving School", "chain": "drivingschool"})
 	r.save("ds_ad5ne")
 	root.free()

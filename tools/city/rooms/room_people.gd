@@ -15,7 +15,8 @@ extends SceneTree
 ## from its edge. A room with no till or counter is left out.
 const ROOMS := "res://map_dc/coronado/city_kit/interiors/rooms/"
 const OUT := "res://map_dc/coronado/city_kit/traffic/room_people.json"      # (beside the crowd's other data: the phone export packs it)
-const SERVICE := [["cash_register", 1], ["checkout_counter", 1], ["shop_counter", -1], ["bar_counter", -1], ["laundry_counter", 1], ["pastry_case", -1]]
+const SERVICE := [["cash_register", 1], ["checkout_counter", 1], ["shop_counter", -1], ["bar_counter", -1], ["laundry_counter", 1], ["pastry_case", -1],
+	["reception_desk", -1], ["bulletproof_teller_window", -1]]      # (29 Nov: the motel's front desk, the bank's tellers)
 const SEATS := ["cafe_chair", "side_chair", "waiting_bench", "booth_bench", "shoe_bench", "theatre_seat"]   # (seat height ~0.45 m: no bar stools, no barber chairs)
 const BROWSE := ["shelf", "fridge", "freezer", "rack", "spinner", "produce_stand", "display", "case", "cabinet", "ice_chest", "bookcase"]
 
@@ -82,7 +83,7 @@ func _room(r: Node) -> Dictionary:
 	res["kind"] = String(shop.get("kind", nm_parts[nm_parts.size() - 1] if String(r.name).begins_with("ap_") or String(r.name).begins_with("cv_") else ""))
 	res["name"] = String(shop.get("name", ""))
 	# (29 Nov) a chain's room: who works there and what they wear (assets/people/uniforms/<chain>/<npc>_basecolor.jpg,
-	# tools/city/rooms/brands/make_uniform.py). Read by nobody yet: CityShops still takes any body for its cashier.
+	# tools/city/rooms/brands/make_uniform.py). CityShops dresses the cashier from it (CityCrowd::set_actor_look).
 	if shop.has("chain"): res["chain"] = String(shop.chain)
 	if shop.has("staff_look"): res["staff_look"] = shop.staff_look
 	# the service point: the first kind of till or counter found, the first of them that leaves both spots on the floor

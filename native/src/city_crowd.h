@@ -151,6 +151,13 @@ private:
 	bool trav_people = false;
 	bool trav_due = false;      // a frame was drawn since the last trav_people_update (set in _process)
 	void trav_make(int k);
+	void trav_build(TravNb &t, const String &p_model, const String &p_name);      // a new body with its parts (trav_make's)
+	// the chains' clerks (set_actor_look): each his own body, dressed when its model is there
+	struct StaffBody { int walker = -1; String npc, tex; TravNb t; bool dressed = false, used = false; };
+	std::vector<StaffBody> trav_staff;
+	void trav_dress(StaffBody &s);
+	void trav_staff_set(int p_walker, const String &p_npc, const String &p_tex);
+	void trav_staff_drop(int p_walker);
 	int trav_seat_busy = -1;
 	// the benches near the player as seats his own sitting take can use (the lab's group "tl_seat"): the nearest four
 	class Node3D *trav_bench[4] = { nullptr, nullptr, nullptr, nullptr }; int trav_bench_t = 0;
@@ -379,6 +386,12 @@ public:
 	bool is_actor(int p_walker) const;
 	int actor_role(int p_walker) const;
 	void actor_release(int p_walker);
+	// (29 Nov, Yasin: "do all of the uniforms and put them behind the counters") a chain's clerk: this actor is drawn as
+	// the new body p_npc (res://traversal/npc/<npc>.scn, the cast's shop clerks npc_09 / npc_10) of his own, not one of
+	// the shared pool, wearing the picture p_tex (assets/people/uniforms/<chain>/<npc>_basecolor.jpg) over its own
+	// clothes. p_female: npc_09 is a woman (her walker is made one, for her voice). Released with the actor.
+	bool set_actor_look(int p_walker, const String &p_npc, const String &p_tex, bool p_female);
+	int staff_bodies() const;      // (tests) how many clerks' own bodies stand dressed now
 	// let go as one of the crowd's own (even one the game placed): he walks back to the pavement and on with his day
 	void actor_free(int p_walker);
 	// seated on a chair: the floor's height kept (p_floor_y), a sitting clip

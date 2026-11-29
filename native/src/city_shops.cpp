@@ -1,5 +1,6 @@
 // CityShops (city_shops.h says what it does).
 #include "city_shops.h"
+#include <godot_cpp/classes/resource_loader.hpp>
 
 #include "city_crowd.h"
 #include "city_game.h"
@@ -63,7 +64,7 @@ CityShops::Spots CityShops::spots_of(const String &p_room) const {
 	auto v3 = [](const Array &a) { return Vector3((float)(double)a[0], 0.0f, (float)(double)a[1]); };
 	const Array st = d.get("staff", Array()), qu = d.get("queue", Array()), di = d.get("door_in", Array()), dout = d.get("door_out", Array()), br = d.get("browse", Array());
 	if (st.size() < 3 || qu.size() < 3 || di.size() < 2 || dout.size() < 2) return sp;
-	sp.kind = d.get("kind", ""); sp.name = d.get("name", "");
+	sp.kind = d.get("kind", ""); sp.name = d.get("name", ""); sp.chain = d.get("chain", "");
 	sp.staff = v3(st); sp.staff_yaw = (float)(double)st[2];
 	sp.queue = v3(qu); sp.queue_yaw = (float)(double)qu[2];
 	sp.door_in = v3(di); sp.door_out = v3(dout);
@@ -88,6 +89,15 @@ void CityShops::open_shop(const String &p_room, const Transform3D &p_xf) {
 	s.cashier = cr->actor_place(w(s, s.sp.staff), 0, wyaw(s, s.sp.staff_yaw), 9);
 	if (s.cashier < 0) return;
 	cr->actor_stand(s.cashier, wyaw(s, s.sp.staff_yaw), C_IDLE(), -1.0, 0);
+	// (29 Nov, Yasin: "do all of the uniforms and put them behind the counters") a chain's room: its clerk is one of the
+	// cast's two shop clerks in the chain's uniform (tools/city/rooms/brands/make_uniform.py). Which of the two: the room's
+	// name decides, so a branch always has the same one.
+	if (!s.sp.chain.is_empty()) {
+		const bool her = (p_room.hash() & 1u) == 0u;
+		const String npc = her ? String("npc_09") : String("npc_10");
+		const String tex = String("res://assets/people/uniforms/") + s.sp.chain + String("/") + npc + String("_basecolor.jpg");
+		if (ResourceLoader::get_singleton()->exists(tex)) cr->set_actor_look(s.cashier, npc, tex, her);
+	}
 	s.next = 1.0f + 4.0f * rnd();
 	s.floor_y = p_xf.origin.y + 0.02f;   // (the room's floor: 2 cm over its piece's ground, the interiors' rule)
 	static const char *const SERVES[] = { "cafe", "restaurant", "bar", "bakery", "fast_food", "diner", "ice_cream", "taqueria", "canteen", "taproom", "panaderia", "coffee" };

@@ -96,9 +96,12 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
   in depth, no room drawn), or, on a few, "For Lease" / "Closed" signs. They then read as real shops, not dead boxes.
 
 ## Open
-- CityShops (C++) does not yet put the chain's clerk behind the counter: it takes any body. The room says who works
-  there and in what (room_people.json "staff_look"); the C++ step: a dedicated body for a chain shop's cashier
-  (npc_09 / npc_10 with the uniform picture), native rebuild, phone check.
+- The clerks (29 Nov, Yasin: "do all of the uniforms and put them behind the counters"): every place with a counter has
+  its uniform (tools/city/rooms/brands/make_uniform.py all -> assets/people/uniforms/<chain>/), and CityShops puts the
+  cast's shop clerk (npc_09 or npc_10, by the room's name) in it behind the counter: a new body of the clerk's own
+  (CityCrowd::set_actor_look). Test: tests/people/test_shop_staff.gd (16 rooms, PASS in the cloud's Linux build).
+  NOT done: the Windows / Android build and the phone (Yasin's PC); the police and the hospital (an officer, a nurse:
+  other bodies); the English school, the English Club (no counter: nobody stands there yet).
 - Kit counters have blue fronts: clad with the brand's oak plate (counter_front.png). The kit's coffee-bag shelf is
   reported "bare" by check_rooms (its goods are in its baked picture, the rule reads only tg_ trims): not changed.
   The same for the oil can shelf in Iffy Lube (its cans are modelled; the kit's manifest lists no goods trims for it).

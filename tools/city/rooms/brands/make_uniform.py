@@ -34,6 +34,30 @@ CHAINS = {
     "starducks": {"shirt": (24, 26, 25), "apron": (19, 107, 69), "logo": "starducks/apron_print.png",
                   "tag": ((244, 237, 225), (19, 107, 69)), "names": {"npc_09": "MIA", "npc_10": "RAJ"}},
 }
+# (29 Nov, Yasin: "do all of the uniforms and put them behind the counters") every kept place with a counter: polo,
+# apron (a vest, a smock or the trousers' colour where the job has no apron), the place's badge, two name tags.
+# The police and the hospital are not here: an officer and a nurse are other bodies, not a shop clerk re-dressed.
+def _c(shirt, apron, tag_bg, tag_fg, n9, n10, logo=None):
+    return {"shirt": shirt, "apron": apron, "tag": (tag_bg, tag_fg), "names": {"npc_09": n9, "npc_10": n10}, "logo": logo}
+CHAINS.update({
+    "6seven": _c((240, 190, 40), (28, 46, 110), (255, 255, 255), (28, 46, 110), "ANA", "LEO"),
+    "burgerkong": _c((200, 38, 27), (74, 42, 22), (255, 244, 220), (200, 38, 27), "KIM", "JOE"),
+    "bigbang": _c((200, 16, 46), (23, 24, 26), (242, 242, 240), (23, 24, 26), "TESS", "HANK"),
+    "kfp": _c((240, 240, 238), (181, 18, 27), (255, 255, 255), (181, 18, 27), "ROSA", "AL"),
+    "pizzahurt": _c((33, 26, 23), (200, 16, 46), (255, 246, 229), (200, 16, 46), "GINA", "TONY"),
+    "wallgreeds": _c((236, 239, 243), (210, 35, 42), (255, 255, 255), (210, 35, 42), "SUE", "DEV"),
+    "wellscargo": _c((247, 240, 222), (58, 39, 23), (247, 240, 222), (179, 27, 27), "MAE", "BEN"),
+    "iffylube": _c((29, 60, 120), (213, 43, 30), (255, 199, 44), (29, 60, 120), "JO", "RAY"),
+    "motel5": _c((31, 78, 156), (26, 34, 56), (255, 255, 255), (215, 38, 30), "DOT", "GUS"),
+    "grateclips": _c((11, 95, 165), (29, 43, 58), (255, 255, 255), (11, 95, 165), "LIZ", "SAL"),
+    "traderjoses": _c((200, 16, 46), (201, 169, 122), (251, 243, 226), (200, 16, 46), "PAZ", "NED"),
+    "oldgravy": _c((0, 42, 92), (40, 40, 46), (255, 210, 63), (0, 42, 92), "AMY", "TOM"),
+    "planetfitless": _c((92, 45, 145), (34, 27, 46), (255, 209, 0), (92, 45, 145), "BRI", "MAX"),
+    "english_school": _c((31, 111, 178), (35, 48, 59), (251, 247, 238), (31, 111, 178), "MS LEE", "MR ADE"),
+    "library": _c((30, 91, 58), (34, 48, 42), (250, 244, 228), (30, 91, 58), "NORA", "ELI"),
+    "englishclub": _c((242, 140, 40), (35, 48, 59), (255, 248, 236), (31, 111, 178), "SAM", "OMAR"),
+    "drivingschool": _c((198, 40, 40), (30, 30, 36), (255, 255, 255), (198, 40, 40), "PAT", "VIC"),
+})
 
 
 def glb(path):
@@ -121,13 +145,15 @@ def name_tag(name, bg, fg):
     return im
 
 
+_CACHE = {}
 def make(chain, npc):
     C = CLERKS[npc]; B = CHAINS[chain]
-    pos, uv, tri, nrm = glb(os.path.join(MESHY, npc, "rigged_meshy_mixamo.glb"))
-    H = pos[:, 1].max()
-    base = np.asarray(Image.open(os.path.join(LABTEX, npc + "_basecolor.jpg")).convert("RGB"))
+    if npc not in _CACHE:      # (the texel map is the slow part: once per body, not once per chain)
+        pos, uv, tri, nrm = glb(os.path.join(MESHY, npc, "rigged_meshy_mixamo.glb"))
+        base0 = np.asarray(Image.open(os.path.join(LABTEX, npc + "_basecolor.jpg")).convert("RGB"))
+        _CACHE[npc] = (pos[:, 1].max(), base0) + texel_positions(pos, uv, tri, nrm, base0.shape[0])
+    H, base, P, N = _CACHE[npc]
     size = base.shape[0]
-    P, N = texel_positions(pos, uv, tri, nrm, size)
     have = ~np.isnan(P[..., 0])
     yy = np.where(have, P[..., 1] / H, -1.0)
     col = base.astype(np.float64)
@@ -153,7 +179,7 @@ def make(chain, npc):
     out = recolour(out, apron, B["apron"])
     # the badge on the apron's front (13 cm, a hand under the waist), the name tag on the chest (left of his heart:
     # the wearer's left is -X when he faces +Z)
-    logo = Image.open(os.path.join(BRANDS, B["logo"]))
+    logo = Image.open(os.path.join(BRANDS, B.get("logo") or (chain + "/logo.png")))
     ay = H * (C["apron_y"][0] + (C["apron_y"][1] - C["apron_y"][0]) * 0.62)
     out = project(out, P, N, apron, logo, 0.0, ay, 0.15, 0.15)
     tag = name_tag(B["names"][npc], B["tag"][0], B["tag"][1])
@@ -165,6 +191,8 @@ def make(chain, npc):
 
 
 if __name__ == "__main__":
+    # make_uniform.py [chain|all] [npc ...]
     chain = sys.argv[1] if len(sys.argv) > 1 else "starducks"
-    for npc in (sys.argv[2:] or list(CLERKS)):
-        make(chain, npc)
+    for ch in (list(CHAINS) if chain == "all" else [chain]):
+        for npc in (sys.argv[2:] or list(CLERKS)):
+            make(ch, npc)

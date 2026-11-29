@@ -39,7 +39,7 @@ public:
 
 private:
 	uint64_t crowd_id = 0, player_id = 0, rooms_id = 0;
-	struct Spots { String kind, name; Vector3 staff, queue, door_in, door_out; float staff_yaw = 0.0f, queue_yaw = 0.0f; std::vector<Vector3> browse, seats; std::vector<float> browse_yaw, seat_yaw; bool ok = false; };
+	struct Spots { String kind, name, chain; Vector3 staff, queue, door_in, door_out; float staff_yaw = 0.0f, queue_yaw = 0.0f; std::vector<Vector3> browse, seats; std::vector<float> browse_yaw, seat_yaw; bool ok = false; };
 	Dictionary data;            // room_people.json "rooms"
 	bool loaded = false;
 	struct Customer { int walker = -1, st = C_IN; float t = 0.0f, look = 0.0f; int looks = 0, spot = -1; };

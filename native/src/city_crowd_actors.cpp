@@ -116,6 +116,41 @@ void CityCrowd::actor_release(int p_walker) {
 		break;
 	}
 	for (size_t k = 0; k < uniforms.size(); k++) if (uniforms[k].first == p_walker) { uniforms.erase(uniforms.begin() + (long)k); break; }
+#ifdef TRAV_IN_GAME
+	trav_staff_drop(p_walker);
+#endif
+}
+
+// (29 Nov) a chain's clerk in the chain's uniform (city_crowd.h). A woman's body needs a woman's walker (her voice, her
+// kind in the near pool): a new look is drawn until its body is a woman's; the old look is kept if none comes in 64.
+bool CityCrowd::set_actor_look(int p_walker, const String &p_npc, const String &p_tex, bool p_female) {
+	if (!crowd || !actor_of(p_walker)) return false;
+	const int i = crowd->find(p_walker);
+	if (i >= 0 && p_female && !bodies.empty() && !((crowd->look[i] >> 3) & 1u)) {
+		static uint32_t seed = 0x9E3779B9u;
+		const uint32_t old = crowd->look[i];
+		bool ok = false;
+		for (int tries = 0; tries < 64 && !ok; tries++) {
+			seed = seed * 1664525u + 1013904223u;
+			crowd->look[i] = (seed ^ (seed >> 15)) | 8u;
+			float pq[4]; int bq = 0; float sq;
+			person_of(i, pq, bq, sq);
+			ok = bq >= 0 && bq < (int)bodies.size() && bodies[bq].female;
+		}
+		if (!ok) crowd->look[i] = old;
+	}
+#ifdef TRAV_IN_GAME
+	trav_staff_set(p_walker, p_npc, p_tex);
+#endif
+	return true;
+}
+
+int CityCrowd::staff_bodies() const {
+	int n = 0;
+#ifdef TRAV_IN_GAME
+	for (const StaffBody &s : trav_staff) if (s.dressed && s.used) n++;
+#endif
+	return n;
 }
 
 void CityCrowd::actor_free(int p_walker) {
