@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Facing audit sheets (29 Nov 2026): puts facing_audit.gd's pictures together, 8 props a sheet, one row a prop, the
 four sides as columns, the prop's name and what its slot needs at the arrow (+Z) side.
-  python3 -I tools/city/rooms/builtin/facing_sheets.py IN_DIR OUT_DIR
+  python3 -I tools/city/rooms/builtin/facing_sheets.py IN_DIR OUT_DIR [prop,prop,...]   (default: every prop of the sets)
 """
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -27,7 +27,8 @@ def main() -> None:
         for slot, lst in st.items():
             if slot.startswith("_") or slot == "required" or not isinstance(lst, list): continue
             for p in lst: use.setdefault(p, set()).add(slot)
-    names = sorted(n for n in use if os.path.exists(os.path.join(src, n + "_z.png")))
+    want = sys.argv[3].split(",") if len(sys.argv) > 3 else list(use)
+    names = sorted(n for n in set(want) if os.path.exists(os.path.join(src, n + "_z.png")))
     try:
         font = ImageFont.truetype(os.path.join(ROOT, "ui/fonts/Overpass.ttf"), 22)
         small = ImageFont.truetype(os.path.join(ROOT, "ui/fonts/Overpass.ttf"), 17)
@@ -44,7 +45,7 @@ def main() -> None:
             y = 34 + ri * cell
             d.text((8, y + 10), "%d. %s" % (si + ri + 1, n), fill=(0, 0, 0), font=font)
             yy = y + 44
-            for s in sorted(use[n]):
+            for s in sorted(use.get(n, [])):
                 d.text((8, yy), "%s: %s" % (s, NEED.get(s, "?")), fill=(60, 60, 60), font=small); yy += 22
             for ci, (k, _) in enumerate(cols):
                 p = Image.open(os.path.join(src, "%s_%s.png" % (n, k))).resize((cell - 4, cell - 4))
