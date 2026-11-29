@@ -257,12 +257,21 @@ void Crowd::pick_next(int i) {
 			const Seg &N = segs[k];
 			if (k == seg[i] || N.np < 2) continue;
 			if (pass_ == 0 && N.kind == 1 && (S.kind == 1 || flee_t[i] > 0.0f)) continue;   // (who runs away keeps to the pavements)
-			float ww = N.kind == 1 ? 0.45f : 1.0f;
+			float ww = N.kind == 1 ? (cfg.local ? 0.6f : 0.45f) : 1.0f;
 			const bool from_a = N.a == node;
 			const float *Q = &pts[(size_t)(N.p0 + (from_a ? 0 : N.np - 2)) * 3];
 			const float ox = (Q[3] - Q[0]) * (from_a ? 1.0f : -1.0f), oz = (Q[5] - Q[2]) * (from_a ? 1.0f : -1.0f);
 			const float ol = std::sqrt(ox * ox + oz * oz);
-			if (ol > 1.0e-5f && (ox * fx + oz * fz) / ol > 0.7f) ww *= 2.5f;
+			if (ol > 1.0e-5f && (ox * fx + oz * fz) / ol > 0.7f) ww *= cfg.local ? 1.3f : 2.5f;   // (30 Nov, cfg.local: on straight less often, a turn as likely)
+			if (cfg.local && !role[i] && flee_t[i] <= 0.0f) {   // (30 Nov, cfg.local) out of his home ground: the ways back toward it
+				const float hx_ = home_x[i] - node_xz[(size_t)node * 2], hz_ = home_z[i] - node_xz[(size_t)node * 2 + 1], hd = std::sqrt(hx_ * hx_ + hz_ * hz_);
+				if (hd > roam_r[i]) {
+					const int far_n = from_a ? N.b : N.a;
+					const float wx = node_xz[(size_t)far_n * 2] - node_xz[(size_t)node * 2], wz = node_xz[(size_t)far_n * 2 + 1] - node_xz[(size_t)node * 2 + 1], wl = std::sqrt(wx * wx + wz * wz);
+					const float back = wl > 1.0e-3f ? (wx * hx_ + wz * hz_) / (wl * hd) : 0.0f;
+					ww *= back > 0.3f ? 3.0f : (back < -0.3f ? 0.3f : 1.0f);
+				}
+			}
 			if (n < 8) { opt[n] = k; w[n] = ww; sum += ww; n++; }
 		}
 		if (n == 0) continue;
@@ -287,7 +296,10 @@ void Crowd::enter(int i, int to, int node) {
 	if (route_n[i] > 0 && route_i[i] < route_n[i] && route[i][route_i[i]] == to) route_i[i]++;
 	seg[i] = to; dir[i] = from_a ? 1 : -1; u[i] = from_a ? nu : N.len + nu; ls[i] = nl; hint[i] = from_a ? 0 : N.np - 2; nxt[i] = -1;
 	looked[i] = 0; wait_t[i] = 0.0f; pass[i] = 0; side_t[i] = 0.0f;
-	if (goal[i] == -3) goal[i] = -1;   // (it found nowhere to go at the last corner: it chooses again here)
+	if (goal[i] == -3) {   // (it found nowhere to go at the last corner: it chooses again here)
+		if (cfg.local && wander_n[i] > 0) { if (N.kind == 0 && --wander_n[i] == 0) goal[i] = -1; }   // (30 Nov, cfg.local) a wanderer: pavements left before he chooses again
+		else goal[i] = -1;
+	}
 	if (N.kind == 1) {   // a crossing: its own place across the width (on the right half), and where it waits at the kerb
 		own_lat[i] = -(0.15f + rnd_of(i) * std::max(edge_off(N) - 0.15f, 0.0f));
 		wait_lat[i] = own_lat[i];   // at the kerb they stand on their own half: the other half is where the ones coming over arrive
@@ -338,8 +350,17 @@ int Crowd::new_row(int k, float su, int d, float sl, uint32_t p_look) {
 	wait_t[i] = blocked_t[i] = still_t[i] = pass_t[i] = pause_t[i] = side_t[i] = side_goal[i] = own_lat[i] = wait_lat[i] = hold_u[i] = odo[i] = 0.0f;
 	goal[i] = -1; goal_seg[i] = -1; goal_u[i] = 0.0f; route_n[i] = 0; route_i[i] = 0; tx[i] = tz[i] = ty[i] = tyaw[i] = 0.0f;
 	act_t[i] = stay_t[i] = meet_cd[i] = flee_t[i] = say_cd[i] = bump_cd[i] = lookout_cd[i] = face_yaw[i] = bx[i] = bz[i] = 0.0f;
-	roll_t[i] = 18.0f + 32.0f * rnd_of(i);
+	roll_t[i] = cfg.local ? cfg.roll_min + (cfg.roll_max - cfg.roll_min) * rnd_of(i) : 18.0f + 32.0f * rnd_of(i);
 	lagf[i] = 1.0f; enter_goal[i] = 0; boarding[i] = 0;
+	{   // (30 Nov, cfg.local) who he is in the street's life, from his own hash (no draw from a random stream)
+		const uint32_t hr = hash32(look[i] ^ 0x5EED1234u);
+		const float share = cfg.through_share * ((S.zone == 2 || S.zone == 3) ? 1.5f : 1.0f);
+		role[i] = (float)(hr % 1000u) < share * 1000.0f ? 1 : 0;
+		home_x[i] = sx; home_z[i] = sz;
+		roam_r[i] = cfg.roam_min + (cfg.roam_max - cfg.roam_min) * (float)((hr >> 10) % 1000u) / 1000.0f;
+		lane[i] = (float)((hr >> 20) % 1000u) / 1000.0f;
+		wander_n[i] = 0;
+	}
 	party[i] = 0; leader[i] = -1; pkind[i] = PK_NONE; slot[i] = 0; psize[i] = 1; abreast[i] = 0; trail_at[i] = 0; trail_d[i] = 0.0f;
 	for (int q = 0; q < TRAIL_N; q++) { trail[i][q][0] = sx; trail[i][q][1] = sy; trail[i][q][2] = sz; }
 	if (i >= hi) hi = i + 1;
@@ -461,7 +482,9 @@ void Crowd::population(double clock) {
 		const Seg &S = segs[k];
 		const float su = 2.0f + rnd() * (S.len - 4.0f);
 		const int d = rnd() < 0.5f ? 1 : -1;
-		const float sl = -file_off(S) * (float)d;
+		const bool wide = cfg.local && edge_off(S) >= 0.9f;   // (30 Nov, cfg.local) a wide pavement: in his own lane (walk_line)
+		const float ln = wide ? rnd() : 0.0f;
+		const float sl = wide ? -(0.2f + ln * (edge_off(S) - 0.2f)) * (float)d : -file_off(S) * (float)d;
 		int h = 0; float sx, sy, sz, tx_, tz_;
 		at(S, su, sl, h, sx, sy, sz, tx_, tz_);
 		if (!cfg.whole) {
@@ -473,6 +496,7 @@ void Crowd::population(double clock) {
 		const int i = new_row(k, su, d, sl, 0);
 		if (i < 0) break;
 		walkers++;
+		if (wide) lane[i] = ln;
 		if (cfg.parties) {   // who walks together, by the kind of street
 			static const float SHARE[5] = { 0.22f, 0.28f, 0.40f, 0.50f, 0.28f };
 			const float pr = rnd();
@@ -482,6 +506,9 @@ void Crowd::population(double clock) {
 				make_party(i, kr < 0.45f ? PK_COUPLE : (kr < 0.70f ? PK_FRIENDS : (kr < 1.0f - sailors ? PK_FAMILY : PK_SAILORS)));
 				walkers += psize[i] - 1;
 			} else if (pr > 1.0f - (S.zone == 3 ? 0.10f : 0.04f)) make_party(i, PK_JOGGER);
+		}
+		if (cfg.local && psize[i] <= 1 && pkind[i] != PK_JOGGER && rnd() < cfg.linger_spawn) {   // (30 Nov, cfg.local) he stands a while first: a call, a look round
+			state[i] = ST_PAUSE; pause_t[i] = 4.0f + 14.0f * rnd(); act[i] = rnd() < 0.5f ? A_PHONE : A_WAIT; v[i] = 0.0f; st.lingers++;
 		}
 	}
 }
@@ -785,6 +812,11 @@ void Crowd::walk_line(int i, float h, double clock) {
 	// ---- what it does
 	float lat_goal = S.kind == 1 ? (looked[i] ? own_lat[i] : wait_lat[i]) : clampf(-q + file_bias[i], -e, e);   // (seen along its own way: - = its right)
 	if (leader[i] == i && abreast[i] && S.kind == 0) lat_goal = clampf(-q - 0.05f, -e, e);
+	// (30 Nov, cfg.local) a wide pavement (the centre's, the promenade's: 4-6 m): his own lane across his half, not one of
+	// two files 0.42 m either side of the middle (everybody in single file down the middle of a 6 m pavement: the lines)
+	const bool wide = cfg.local && S.kind == 0 && e >= 0.9f;
+	const float lt_now = ls[i] * d;
+	if (wide && !(leader[i] == i && abreast[i])) lat_goal = clampf(-(0.2f + lane[i] * (e - 0.2f)) + file_bias[i], -e, e);
 	float vd = vmax;
 	if (pass[i]) {
 		pass_t[i] += h;
@@ -793,17 +825,25 @@ void Crowd::walk_line(int i, float h, double clock) {
 		else lat_goal = q;
 	}
 	if (lead_gap < BIG) {
-		const float vf = lead_v + (lead_gap - 0.30f) / 0.6f;
+		const float g0 = cfg.local ? 0.30f + cfg.gap_s * std::min(lead_v, own) : 0.30f;   // (30 Nov, cfg.local) the gap grows with the pace: no shoulder-to-back files
+		const float vf = lead_v + (lead_gap - g0) / 0.6f;
 		if (vf < vd) {
 			if (S.kind == 1 && looked[i] && lead_gap < 1.5f && vmax - lead_v > 0.25f && side_t[i] <= 0.0f && lead_j >= 0) {   // on the road nobody dawdles behind a slower one: round him, either side
 				side_goal[i] = clampf(ls[i] * d + (lead_sd > 0.0f ? -0.6f : 0.6f), -e, e); side_t[i] = 1.2f;
 			}
 			vd = std::max(vf, 0.0f); if (wy != WHY_PLAYER) wy = WHY_FOLLOW;
 		}
-		if (!pass[i] && S.kind == 0 && own - lead_v > 0.22f && lead_gap < 1.6f && !left_busy && onc_gap >= BIG && rem > 6.0f && lead_j >= 0) { pass[i] = 1; pass_t[i] = 0.0f; }
+		if (wide) {   // (30 Nov, cfg.local) past a slower one on a wide pavement: another lane, beside him toward the middle (or his right)
+			if (own - lead_v > cfg.pass_dv && lead_gap < 2.2f && lead_j >= 0 && side_t[i] <= 0.0f) {
+				const float their = lt_now + lead_sd;
+				float to = their + 0.62f;
+				if (to > -0.15f || left_busy) to = their - 0.62f;
+				if (to >= -e && to <= -0.15f && std::fabs(to - lt_now) > 0.3f && (to < their ? right_clear : !left_busy)) { lane[i] = clampf((-to - 0.2f) / std::max(e - 0.2f, 0.05f), 0.0f, 1.0f); st.passes++; }
+			}
+		} else if (!pass[i] && S.kind == 0 && own - lead_v > (cfg.local ? cfg.pass_dv : 0.22f) && lead_gap < (cfg.local ? 2.2f : 1.6f) && !left_busy && onc_gap >= BIG && rem > 6.0f && lead_j >= 0) { pass[i] = 1; pass_t[i] = 0.0f; }
 	}
 	if (onc_gap < BIG) {   // somebody comes at it: each leans to his own right edge, and they slow as they meet
-		lat_goal = S.kind == 1 ? std::min(own_lat[i], -q) : -e;
+		lat_goal = S.kind == 1 ? std::min(own_lat[i], -q) : (wide ? std::max(std::min(lat_goal, lt_now) - 0.5f, -e) : -e);   // (30 Nov, cfg.local: on a wide pavement half a metre to his right, not to its edge)
 		vd = std::min(vd, std::max(0.3f, onc_gap));
 		wy = WHY_ONCOMING;
 	}
