@@ -327,7 +327,7 @@ int Crowd::new_row(int k, float su, int d, float sl, uint32_t p_look) {
 	int h = 0; float sx, sy, sz, tx_, tz_;
 	at(S, su, sl, h, sx, sy, sz, tx_, tz_);
 	alive[i] = 1; id[i] = next_id++; seg[i] = k; dir[i] = (int8_t)d; u[i] = su; ls[i] = sl; hint[i] = h; nxt[i] = -1;
-	state[i] = ST_WALK; why[i] = WHY_NONE; pass[i] = 0; looked[i] = 0; thin[i] = 0; thin_t[i] = 0.0f; mode[i] = M_LINE; act[i] = A_NONE; rise_t[i] = 0.0f; rise_from[i] = 0; mate[i] = 0; kept_goal[i] = -1; kept_stay[i] = 0.0f; kept_enter[i] = 0; kept_mate[i] = 0; kept_kind[i] = 0; hurt_t[i] = 0.0f; hurt_v0[i] = 0.0f; door_t[i] = 0.0f; carry[i] = 0; fwin[i] = 0; swam[i] = 0; tier[i] = TIER_FULL; flags[i] = 0;
+	state[i] = ST_WALK; why[i] = WHY_NONE; pass[i] = 0; looked[i] = 0; thin[i] = 0; thin_t[i] = 0.0f; mode[i] = M_LINE; act[i] = A_NONE; rise_t[i] = 0.0f; rise_from[i] = 0; mate[i] = 0; kept_goal[i] = -1; kept_stay[i] = 0.0f; kept_enter[i] = 0; kept_mate[i] = 0; kept_kind[i] = 0; hurt_t[i] = 0.0f; hurt_v0[i] = 0.0f; door_t[i] = 0.0f; carry[i] = 0; fwin[i] = 0; swam[i] = 0; only_there[i] = 0; tier[i] = TIER_FULL; flags[i] = 0;
 	x[i] = px[i] = sx; y[i] = py[i] = sy; z[i] = pz[i] = sz; hx[i] = tx_ * d; hz[i] = tz_ * d; yaw[i] = pyaw[i] = std::atan2(hx[i], hz[i]);
 	tu[i] = tick; span[i] = 1;
 	rs[i] = rng ^ ((uint64_t)id[i] * 0x9E3779B97F4A7C15ull); if (rs[i] == 0) rs[i] = 1;
@@ -404,6 +404,12 @@ void Crowd::population(double clock) {
 				else if (places[p].kind == PL_PARK || places[p].kind == PL_BEACH || places[p].kind == PL_BENCH) settle_cand.push_back(p);
 			}
 		}
+		for (int p : there_places) {   // (29 Nov) the places nobody walks to: by their own distance, not a pavement's
+			const Place &P = places[p];
+			if (!cell_ok.empty() && (segs[P.seg].cell < 0 || !cell_ok[segs[P.seg].cell])) continue;
+			if (!cfg.whole) { const float dx = P.x - cam_x, dz = P.z - cam_z; if (dx * dx + dz * dz > reach * reach) continue; }
+			settle_cand.push_back(p);
+		}
 		target = std::min(std::min(cfg.max_peds, (int)MAX_PEDS - 24), (int)cand_sum);
 		residents();
 	}
@@ -415,7 +421,7 @@ void Crowd::population(double clock) {
 		const Seg &S = segs[seg[i]];
 		const float dx = x[i] - cam_x, dz = z[i] - cam_z, d2 = dx * dx + dz * dz;
 		if (mode[i] == M_BODY || mode[i] == M_HELD || (flags[i] & F_SCRIPT)) { walkers++; continue; }   // (the game has it)
-		const bool gone = (!cfg.whole && d2 > cfg.despawn_r * cfg.despawn_r) || (!cell_ok.empty() && (S.cell < 0 || !cell_ok[S.cell]));
+		const bool gone = (!cfg.whole && d2 > cfg.despawn_r * cfg.despawn_r) || (!only_there[i] && !cell_ok.empty() && (S.cell < 0 || !cell_ok[S.cell]));
 		if (gone) { kill(i, 0); continue; }
 		const bool unseen = cfg.whole || d2 > cfg.view_r * cfg.view_r || ((cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz < 0.0f);
 		if (unseen && mode[i] == M_LINE && state[i] != ST_PAUSE && still_t[i] > cfg.stuck_s) { kill(i, 2); st.taken_stuck++; continue; }
@@ -485,6 +491,23 @@ bool Crowd::spawn_seen(float sx, float sz) const {
 	return !filling_now && dd < cfg.ring_out * 0.75f;
 }
 
+bool Crowd::seen_at(float sx, float sz) const {
+	if (cfg.whole) return false;
+	const float dx = sx - cam_x, dz = sz - cam_z;
+	if (dx * dx + dz * dz > cfg.view_r * cfg.view_r) return false;
+	return !((cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz < 0.0f);
+}
+
+// An only_there row that anything (a fright, a car, the game's hooks, a bench knocked over) would send walking: it has
+// no way to a pavement, so it stands where it is and is taken away once nobody sees it.
+void Crowd::there_step(int i, float h) {
+	v[i] = 0.0f; still_t[i] = 0.0f; door_t[i] = 0.0f; boarding[i] = 0;
+	if (rising(i, h)) return;
+	act[i] = A_NONE;
+	free_place(i);
+	if (!seen_at(x[i], z[i])) kill(i, 2);
+}
+
 // A straight step toward a point off the line (a door, a seat, back to the pavement). true = it is there.
 bool Crowd::free_move(int i, float gx, float gz, float speed, float h) {
 	const float dx = gx - x[i], dz = gz - z[i], dd = std::sqrt(dx * dx + dz * dz);
@@ -520,6 +543,7 @@ void Crowd::update(int i, float h, double clock) {
 	if (meet_cd[i] > 0.0f) meet_cd[i] -= h;
 	if (bump_cd[i] > 0.0f) bump_cd[i] -= h;
 	if (lookout_cd[i] > 0.0f) lookout_cd[i] -= h;
+	if (only_there[i] && (mode[i] == M_LINE || mode[i] == M_FOLLOW || mode[i] == M_OFF || mode[i] == M_BACK)) { there_step(i, h); flags[i] &= (uint8_t)~F_MOVING; return; }
 	switch (mode[i]) {
 		case M_LINE: walk_line(i, h, clock); break;
 		case M_OFF:

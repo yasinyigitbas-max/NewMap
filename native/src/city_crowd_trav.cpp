@@ -133,7 +133,7 @@ void CityCrowd::trav_benches() {
 		float y = P.y;
 		Ref<PhysicsRayQueryParameters3D> rq = PhysicsRayQueryParameters3D::create(Vector3(P.ax, P.y + 1.5f, P.az), Vector3(P.ax, P.y - 2.0f, P.az), 1);
 		const Dictionary hit = TRAV_RAY(this, rq);
-		if (!hit.is_empty()) y = ((Vector3)hit["position"]).y;
+		if (!hit.is_empty() && !P.only_there) y = ((Vector3)hit["position"]).y;   // (29 Nov: a seat nobody walks to has its pavement far off: its own ground, the prop's foot)
 		const Vector3 f(std::sin(P.yaw), 0, std::cos(P.yaw));
 		trav_bench[q]->set_global_transform(Transform3D(Basis::looking_at(-f, Vector3(0, 1, 0)), Vector3(P.x, y, P.z)));
 		if (!trav_bench[q]->is_in_group("tl_seat")) trav_bench[q]->add_to_group("tl_seat");

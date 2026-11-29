@@ -29,8 +29,10 @@ void Crowd::set_places(const PlaceData &p) {
 	for (auto &v_ : seg_places) v_.clear();
 	place_grid.assign(64 * 64, std::vector<int32_t>());
 	for (int k = 0; k < PL_KINDS; k++) n_place_kind[k] = 0;
+	there_places.clear();
 	for (int k = 0; k < (int)places.size(); k++) {
 		const Place &q = places[k];
+		if (q.only_there) { there_places.push_back(k); continue; }   // (in no pavement's list and not in the grid goals are picked from)
 		seg_places[q.seg].push_back(k);
 		n_place_kind[q.kind]++;
 		const int cx = std::min(std::max((int)std::floor(q.ax / 100.0f) + 32, 0), 63), cz = std::min(std::max((int)std::floor(q.az / 100.0f) + 32, 0), 63);
@@ -262,6 +264,16 @@ void Crowd::stay_step(int i, float h) {
 		if (!on) kill(i, 5);
 		return;
 	}
+	if (only_there[i]) {   // (29 Nov) somebody found there: he stays while seen; he cannot walk off, he goes once unseen
+		const bool sits = act[i] == A_SIT || act[i] == A_GSIT || act[i] == A_LIE_BACK || act[i] == A_LIE_FRONT || act[i] == A_DRINK;
+		const bool up = place_off[g] || flee_t[i] > 0.0f || (rain > 0.5f && sits);
+		stay_t[i] -= h;
+		if (stay_t[i] > 0.0f && !up) return;
+		if (!seen_at(x[i], z[i])) { kill(i, 2); return; }
+		if (up) { if (!rising(i, h)) act[i] = A_NONE; return; }   // (on his feet where he was)
+		stay_t[i] = 10.0f + 20.0f * rnd_of(i);
+		return;
+	}
 	stay_t[i] -= h;
 	if (enter_goal[i]) {
 		if (stay_t[i] > 0.0f) return;
@@ -320,7 +332,7 @@ bool Crowd::settle(int p) {
 	const int i = new_row(P.seg, P.u, rnd() < 0.5f ? 1 : -1, 0.0f, 0);
 	if (i < 0) return false;
 	bx[i] = x[i]; bz[i] = z[i];              // (the pavement point he will walk back to)
-	goal[i] = p; occ[p] = id[i]; enter_goal[i] = 0; route_n[i] = 0;
+	goal[i] = p; occ[p] = id[i]; enter_goal[i] = 0; route_n[i] = 0; only_there[i] = P.only_there ? 1 : 0;
 	tx[i] = P.x; tz[i] = P.z; ty[i] = P.y; tyaw[i] = P.yaw;
 	move_row(i, P.x, P.z); y[i] = py[i] = P.y;
 	yaw[i] = pyaw[i] = P.yaw;

@@ -491,6 +491,57 @@ int main(int argc, char **argv) {
 		check(waiting == 4 && boarded == 4 && off == 3, line);
 	}
 
+	// ---- K (29 Nov): places nobody walks to (Place::only_there: parks, benches, beaches far from a pavement; back yards).
+	// Here every park, beach and bench place is made one, the camera drives as in C, then it rains a minute. Nobody may
+	// walk off such a place, nobody may vanish where the camera sees him, nobody may stand in anybody.
+	{
+		PlaceData pk = pd;
+		int marked = 0;
+		for (Place &q : pk.places) if (q.kind == PL_PARK || q.kind == PL_BEACH || q.kind == PL_BENCH) { q.only_there = 1; marked++; }
+		c->set_places(pk);
+		fresh(seed + 6, false, 300);
+		c->cfg.stuck_s = 45.0f;
+		Sum s;
+		double clock = 0.0;
+		std::vector<float> ox(MAX_PEDS, 0.0f), oz(MAX_PEDS, 0.0f);
+		std::vector<int> oid(MAX_PEDS, -1);
+		std::vector<uint8_t> seen_last(MAX_PEDS, 0);
+		int there_seen = 0, walked = 0, vanished_in_view = 0, there_now = 0;
+		float worst_walk = 0.0f;
+		const int ticks = 6 * 60 * 20;
+		for (int t = 0; t < ticks; t++) {
+			if (t == 5 * 60 * 20) c->set_rain(1.0f);
+			const float ang = (float)clock * 12.0f / 300.0f;
+			const float cx = -600.0f + 300.0f * std::cos(ang), cz = -1000.0f + 300.0f * std::sin(ang);
+			const float fx = -std::sin(ang), fz = std::cos(ang);
+			c->set_view(cx, cz, fx, fz);
+			c->step(DT, clock); clock += DT;
+			c->events.clear();
+			there_now = 0;
+			for (int i = 0; i < MAX_PEDS; i++) {
+				const bool is_there = i < c->hi && c->alive[i] && c->only_there[i];
+				if (oid[i] >= 0 && (!is_there || c->id[i] != oid[i])) {   // gone: was it in view a step ago?
+					if (seen_last[i]) vanished_in_view++;
+					oid[i] = -1;
+				}
+				if (!is_there) continue;
+				there_now++;
+				if (oid[i] != c->id[i]) { oid[i] = c->id[i]; ox[i] = c->x[i]; oz[i] = c->z[i]; there_seen++; }
+				const float wd = std::sqrt((c->x[i] - ox[i]) * (c->x[i] - ox[i]) + (c->z[i] - oz[i]) * (c->z[i] - oz[i]));
+				if (wd > 0.5f) { if (worst_walk == 0.0f || wd > worst_walk) worst_walk = wd; walked++; oid[i] = -2; }
+				const float dx = c->x[i] - cx, dz = c->z[i] - cz, d2 = dx * dx + dz * dz;
+				seen_last[i] = (d2 < c->cfg.view_r * c->cfg.view_r && dx * fx + dz * fz >= 0.0f) ? 1 : 0;
+			}
+			if (t % 20 == 19) watch(*c, clock, s);
+		}
+		std::printf("CROWD K. %d park, beach and bench places made places nobody walks to; the camera drives 5 minutes, then a minute of rain: %d people were found at them, %d there at the end\n", marked, there_seen, there_now);
+		zeros(s, "");
+		std::snprintf(line, sizeof(line), "people are found at places nobody walks to (%d)", there_seen); check(there_seen > 20, line);
+		std::snprintf(line, sizeof(line), "none of them walks off his place (%d, farthest %.1f m)", walked, worst_walk); check(walked == 0, line);
+		std::snprintf(line, sizeof(line), "none of them vanishes where the camera sees him (%d)", vanished_in_view); check(vanished_in_view == 0, line);
+		c->set_places(pd);
+	}
+
 	std::printf("RESULT %s\n", fails == 0 ? "PASS" : "FAIL");
 	delete c;
 	return fails == 0 ? 0 : 1;

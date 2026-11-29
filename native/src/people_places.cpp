@@ -32,7 +32,7 @@ namespace godot {
 
 namespace {
 
-enum { R_BENCH = 0, R_BUS_SIGN = 1, R_PICNIC = 2, R_PATIO = 3, R_BEACH = 4, R_PLAY = 5, R_HOME = 6 };
+enum { R_BENCH = 0, R_BUS_SIGN = 1, R_PICNIC = 2, R_PATIO = 3, R_BEACH = 4, R_PLAY = 5, R_HOME = 6, R_BBQ = 7, R_BOX = 8 };
 
 struct Rec {   // one thing of a piece, in the piece's own frame
 	int type = 0;
@@ -40,7 +40,22 @@ struct Rec {   // one thing of a piece, in the piece's own frame
 	Vector3 front = Vector3(0, 0, 1), along = Vector3(1, 0, 0);   // (benches, tables: in the prop's own frame)
 	float half = 0.8f;
 	int people = 1;
+	AABB box;   // R_BOX: a building's meshes, in its own frame (29 Nov: yard spots inside a building are refused)
 };
+
+// (29 Nov) the box round every mesh under a building, in the building's own frame
+void box_of(Node *n, const Transform3D &to_bld, AABB &r_box, bool &r_any) {
+	MeshInstance3D *mi = Object::cast_to<MeshInstance3D>(n);
+	if (mi && mi->get_mesh().is_valid()) {
+		const AABB b = to_bld.xform(mi->get_aabb());
+		if (r_any) r_box = r_box.merge(b); else { r_box = b; r_any = true; }
+	}
+	for (int c = 0; c < n->get_child_count(); c++) {
+		Node *ch = n->get_child(c);
+		Node3D *c3 = Object::cast_to<Node3D>(ch);
+		box_of(ch, c3 ? to_bld * c3->get_transform() : to_bld, r_box, r_any);
+	}
+}
 
 // A bench's or table's shape: its long way, and which side its back is on (the points of its upper part lie there).
 void shape_of(const Ref<Mesh> &mesh, Vector3 &r_front, Vector3 &r_along, float &r_half) {
@@ -70,6 +85,7 @@ int type_of(const String &kit) {
 	if (kit.begins_with("bus_stop_sign")) return R_BUS_SIGN;
 	if (kit.begins_with("picnic_table")) return R_PICNIC;
 	if (kit.begins_with("patio_set")) return R_PATIO;
+	if (kit.begins_with("bbq_")) return R_BBQ;
 	if (kit.begins_with("beach_umbrella") || kit.begins_with("lifeguard_tower")) return R_BEACH;
 	if (kit.begins_with("play_structure") || kit.begins_with("bandstand")) return R_PLAY;
 	return -1;
@@ -101,13 +117,23 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 	pc::Crowd *cw = new pc::Crowd();
 	if (!cw->build(d)) { rep.push_back("PLACES ERROR the streets file has no pavements"); delete cw; return rep; }
 
-	int n_kind[pc::PL_KINDS] = { 0 }, no_walk[pc::PL_KINDS] = { 0 };
-	// one place, tied to the pavement nearest to (wx, wz) within max_d; (tx, tz) = where the person ends up
-	auto add = [&](int kind, float wx, float wz, float max_d, float tx, float ty, float tz, float yaw, int pose, int sub, int name) -> int {
+	int n_kind[pc::PL_KINDS] = { 0 }, no_walk[pc::PL_KINDS] = { 0 }, n_there[pc::PL_KINDS] = { 0 };
+	// (29 Nov) a park's, a beach's or a bench's place with no pavement within max_d is kept as one nobody walks to
+	// (pc::Place::only_there: people are only ever already there), tied to the nearest pavement within this far for its
+	// zone and its streamed cell. Yasin, 29 Nov: "the world looks empty because the npcs are programmed to populate
+	// only the side walks ... can we populate those spaces too?"
+	const float THERE_REACH = 250.0f;
+	// one place, tied to the pavement nearest to (wx, wz) within max_d; (tx, tz) = where the person ends up;
+	// there: -1 never a place nobody walks to, 0 one only when no pavement is within max_d, 1 always one
+	auto add = [&](int kind, float wx, float wz, float max_d, float tx, float ty, float tz, float yaw, int pose, int sub, int name, int there = -1) -> int {
 		float u = 0, dist = 0, ax = 0, az = 0, ay = 0;
-		const int seg = cw->nearest_walk(wx, wz, max_d, u, dist, ax, az, ay);
+		int seg = there == 1 ? -1 : cw->nearest_walk(wx, wz, max_d, u, dist, ax, az, ay);
+		bool only = false;
+		if (seg < 0 && there >= 0 && ty > -900.0f) { seg = cw->nearest_walk(wx, wz, THERE_REACH, u, dist, ax, az, ay); only = seg >= 0; }
 		if (seg < 0) { no_walk[kind]++; return -1; }
 		pc::Place p;
+		p.only_there = only ? 1 : 0;
+		if (only) n_there[kind]++;
 		p.kind = (uint8_t)kind; p.sub = (uint8_t)std::min(std::max(sub, 0), 255); p.zone = (uint8_t)cw->segs[seg].zone; p.pose = (uint8_t)pose;
 		p.x = tx; p.y = ty; p.z = tz; p.yaw = yaw; p.seg = seg; p.u = u; p.ax = ax; p.az = az; p.name = name;
 		if (ty < -900.0f) p.y = ay;
@@ -123,6 +149,8 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 	std::map<std::string, std::vector<Rec>> pieces;
 	ResourceLoader *rl = ResourceLoader::get_singleton();
 	std::vector<Vector3> patios;   // cafe tables are tied to a shop afterwards
+	std::vector<Transform3D> patio_xf, bbqs;   // (29 Nov) a patio set's whole frame (a yard's seats face its table); the grills in yards
+	std::vector<std::pair<Transform3D, AABB>> boxes;   // (29 Nov) every building's box in the world
 	int n_inst = 0, n_missing = 0, benches_back_to_street = 0, benches = 0;
 	for (int ii = 0; ii < inst.size(); ii++) {
 		const Dictionary in = inst[ii];
@@ -165,6 +193,12 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 						for (int c = 0; c < bld->get_child_count(); c++) {
 							Node3D *ch = Object::cast_to<Node3D>(bld->get_child(c));
 							if (!ch || !ch->has_meta("kit")) continue;
+							{   // (29 Nov) its box, for the yard spots
+								Rec bx; bx.type = R_BOX; bx.xf = bld->get_transform() * ch->get_transform();
+								bool any = false;
+								box_of(ch, Transform3D(), bx.box, any);
+								if (any) recs.push_back(bx);
+							}
 							const int ppl = people_of(String(ch->get_meta("kit")));
 							if (ppl <= 0) continue;
 							Rec r; r.type = R_HOME; r.people = ppl; r.xf = bld->get_transform() * ch->get_transform();
@@ -189,8 +223,8 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 					const int seats = r.half >= 0.7f ? 2 : 1;
 					for (int k = 0; k < seats; k++) {
 						const Vector3 s = o + along * (seats == 2 ? (k ? 0.42f : -0.42f) : 0.0f) + front * 0.08f;
-						const int pi = add(pc::PL_BENCH, o.x, o.z, 45.0f, s.x, o.y, s.z, std::atan2(front.x, front.z), pc::POSE_SIT, 0, -1);
-						if (pi >= 0 && k == 0) {   // (for the report: does it look at the pavement it is reached from, or away?)
+						const int pi = add(pc::PL_BENCH, o.x, o.z, 45.0f, s.x, o.y, s.z, std::atan2(front.x, front.z), pc::POSE_SIT, 0, -1, 0);
+						if (pi >= 0 && k == 0 && !data.places[pi].only_there) {   // (for the report: does it look at the pavement it is reached from, or away?)
 							benches++;
 							const pc::Place &p = data.places[pi];
 							if ((p.ax - o.x) * front.x + (p.az - o.z) * front.z < 0.0f) benches_back_to_street++;
@@ -217,20 +251,22 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 					for (int k = 0; k < 2; k++) {
 						const Vector3 f = front * (k ? 1.0f : -1.0f);
 						const Vector3 s = o + f * 0.75f;
-						add(pc::PL_PARK, o.x, o.z, 60.0f, s.x, o.y, s.z, std::atan2(-f.x, -f.z), pc::POSE_SIT, 0, -1);
+						add(pc::PL_PARK, o.x, o.z, 60.0f, s.x, o.y, s.z, std::atan2(-f.x, -f.z), pc::POSE_SIT, 0, -1, 0);
 					}
 				} break;
-				case R_PATIO: patios.push_back(o); break;
+				case R_PATIO: patios.push_back(o); patio_xf.push_back(w); break;
+				case R_BBQ: bbqs.push_back(w); break;
+				case R_BOX: boxes.emplace_back(w, r.box); break;
 				case R_BEACH: {   // two places on the sand beside it
 					for (int k = 0; k < 2; k++) {
 						const Vector3 s = o + w.basis.get_column(0).normalized() * (k ? 1.4f : -1.4f);
-						add(pc::PL_BEACH, o.x, o.z, 70.0f, s.x, o.y, s.z, std::atan2(w.basis.get_column(2).x, w.basis.get_column(2).z), pc::POSE_LIE, 0, -1);
+						add(pc::PL_BEACH, o.x, o.z, 70.0f, s.x, o.y, s.z, std::atan2(w.basis.get_column(2).x, w.basis.get_column(2).z), pc::POSE_LIE, 0, -1, 0);
 					}
 				} break;
 				case R_PLAY: {   // somebody stands and watches
 					for (int k = 0; k < 2; k++) {
 						const Vector3 s = o + w.basis.get_column(2).normalized() * 4.5f + w.basis.get_column(0).normalized() * (k ? 1.2f : -1.2f);
-						add(pc::PL_PARK, o.x, o.z, 60.0f, s.x, o.y, s.z, std::atan2(o.x - s.x, o.z - s.z), pc::POSE_STAND, 1, -1);
+						add(pc::PL_PARK, o.x, o.z, 60.0f, s.x, o.y, s.z, std::atan2(o.x - s.x, o.z - s.z), pc::POSE_STAND, 1, -1, 0);
 					}
 				} break;
 				case R_HOME: {   // the door: a few steps off the pavement toward the house
@@ -278,14 +314,51 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 		}
 	}
 	// cafe tables within 18 m of a place that serves: two seats each, facing each other
-	for (const Vector3 &o : patios) {
+	int yard_sets = 0, yard_bbq = 0, yard_refused = 0;
+	auto in_building = [&](const Vector3 &p) -> bool {   // (a spot within 0.35 m of a building's box, at body height)
+		for (const auto &b : boxes) {
+			const Vector3 q = b.first.affine_inverse().xform(p + Vector3(0, 0.9f, 0));
+			const AABB g = b.second.grow(0.35f);
+			if (g.has_point(q)) return true;
+		}
+		return false;
+	};
+	for (size_t pi_ = 0; pi_ < patios.size(); pi_++) {
+		const Vector3 &o = patios[pi_];
 		int best = -1; float bd = 18.0f * 18.0f;
 		for (int pi : food) { const pc::Place &p = data.places[pi]; const float e2 = (p.x - o.x) * (p.x - o.x) + (p.z - o.z) * (p.z - o.z); if (e2 < bd) { bd = e2; best = pi; } }
-		if (best < 0) continue;
+		if (best < 0) {   // (29 Nov) no cafe near: a house's patio set, two people sit at it; nobody walks into a yard to it
+			// (the set's own frame: a chair each side of the table along its x, facing the table)
+			const Transform3D &w = patio_xf[pi_];
+			const Vector3 ax_ = Vector3(w.basis.get_column(0).x, 0.0f, w.basis.get_column(0).z).normalized();
+			bool made = false;
+			for (int k = 0; k < 2; k++) {
+				const Vector3 s = o + ax_ * (k ? 0.7f : -0.7f);
+				if (in_building(s)) { yard_refused++; continue; }
+				const Vector3 f = (o - s).normalized();
+				if (add(pc::PL_BENCH, o.x, o.z, 0.0f, s.x, o.y, s.z, std::atan2(f.x, f.z), pc::POSE_SIT, 2, -1, 1) >= 0) made = true;
+			}
+			if (made) yard_sets++;
+			continue;
+		}
 		for (int k = 0; k < 2; k++) {
 			const float sx = o.x + (k ? 0.7f : -0.7f);
 			add(pc::PL_CAFE, o.x, o.z, 30.0f, sx, o.y, o.z, k ? -1.5708f : 1.5708f, pc::POSE_SIT, data.places[best].sub, data.places[best].name);
 		}
+	}
+	// (29 Nov) a grill in a yard: two people stand at it and talk, on two sides of it, 1.1 m out, facing it; a side
+	// within reach of a building is refused (a grill stands against a house's back wall)
+	for (const Transform3D &w : bbqs) {
+		const Vector3 o = w.origin;
+		const Vector3 bx_ = Vector3(w.basis.get_column(0).x, 0.0f, w.basis.get_column(0).z).normalized(), bz_ = Vector3(w.basis.get_column(2).x, 0.0f, w.basis.get_column(2).z).normalized();
+		const Vector3 side[4] = { bz_, bx_, -bx_, -bz_ };
+		int made = 0;
+		for (int k = 0; k < 4 && made < 2; k++) {
+			const Vector3 s = o + side[k] * 1.1f;
+			if (in_building(s)) { yard_refused++; continue; }
+			if (add(pc::PL_PARK, o.x, o.z, 0.0f, s.x, o.y, s.z, std::atan2(o.x - s.x, o.z - s.z), pc::POSE_STAND, 1, -1, 1) >= 0) made++;
+		}
+		if (made) yard_bbq++;
 	}
 	// ---- the gates (where a pavement ends: the bridge, the map's edge) and the night's corners
 	for (int n = 0; n < (int)cw->node_segs.size(); n++) {
@@ -306,6 +379,9 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 	line = "PLACES left out (no pavement near enough):";
 	for (int k = 0; k < pc::PL_KINDS; k++) if (no_walk[k]) line += vformat(" %d %s,", no_walk[k], KN[k]);
 	rep.push_back(line);
+	line = vformat("PLACES nobody walks to (29 Nov: people are only ever already there; no pavement near, or a house's patio set; within %.0f m of one for its zone):", THERE_REACH);
+	for (int k = 0; k < pc::PL_KINDS; k++) if (n_there[k]) line += vformat(" %d %s,", n_there[k], KN[k]);
+	rep.push_back(line + vformat(" (in yards: %d patio sets, %d grills; %d spots refused for a building within 0.35 m)", yard_sets, yard_bbq, yard_refused));
 	int bus_no_lane = 0;
 	for (const pc::Place &p : data.places) if (p.kind == pc::PL_BUS && p.lane < 0) bus_no_lane++;
 	rep.push_back(vformat("PLACES bus stops with no lane within 14 m: %d", bus_no_lane));

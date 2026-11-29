@@ -178,6 +178,7 @@ public:
 	// and what he carries: 1 a shopping bag, out of a shop, until he is gone
 	float door_t[MAX_PEDS]; uint8_t carry[MAX_PEDS];
 	uint8_t swam[MAX_PEDS];                     // it has had its swim
+	uint8_t only_there[MAX_PEDS];               // (29 Nov) set down at an only_there place (Place::only_there): never walks; taken away once unseen
 	uint8_t fwin[MAX_PEDS];                     // in a fight: 1 = he will win it
 	int32_t kept_goal[MAX_PEDS];                // where it was going when its body was knocked about (-1 = nowhere): it goes on there afterwards
 	uint8_t kept_enter[MAX_PEDS], kept_kind[MAX_PEDS];
@@ -280,6 +281,7 @@ private:
 	std::vector<float> cand_w;
 	std::vector<int32_t> door_cand;             // doors people may come out of now
 	std::vector<int32_t> settle_cand;           // (29 Nov) places people may already be at: parks, beaches, benches
+	std::vector<int32_t> there_places;          // (29 Nov) the only_there places (in no pavement's list, never a goal)
 	int cand_tick = -1000;
 	float cand_sum = 0.0f;
 	int target = 0;
@@ -332,7 +334,9 @@ private:
 	void doors_step(float h);
 	// ped_party.cpp: walking together
 	void make_party(int lead, int kind);
-	bool spawn_seen(float sx, float sz) const;   // (29 Nov) a point where nobody may appear now: close in front of the camera
+	bool spawn_seen(float sx, float sz) const;
+	bool seen_at(float sx, float sz) const;       // (29 Nov) could the camera see somebody there (the rule population() takes people away by)
+	void there_step(int i, float h);              // (29 Nov) an only_there row outside its stay: it stands, and goes once unseen   // (29 Nov) a point where nobody may appear now: close in front of the camera
 	void trail_push(int i);
 	void follow(int i, float h);
 	void party_step(float h);
