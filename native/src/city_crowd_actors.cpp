@@ -414,6 +414,14 @@ bool CityCrowd::knock_down_walker(int p_walker) {
 	return false;
 }
 
+int CityCrowd::adopt_robbed(const Vector3 &p_at, double p_yaw) {
+	const int w = actor_place(p_at, 0, p_yaw, R_DRIVER);
+	if (w < 0) return -1;
+	if (Actor *a = actor_of(w)) { a->st = 0; a->t = 1.2f; a->placed = false; }      // (already out and on his feet: he runs at once; kept in the crowd after, as a robbed driver is)
+	hijacked_joined++;
+	return w;
+}
+
 // ---- guns (none yet): what they will tell the people
 
 void CityCrowd::gun_aimed(const Vector3 &p_from, const Vector3 &p_dir, double p_seconds) {

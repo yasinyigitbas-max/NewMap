@@ -403,6 +403,32 @@ func _run() -> void:
 			await tick(3)
 			key(KEY_0, false)
 
+	# 11b. the hijack's people join the crowd: with a crowd in the world (CityCrowd), the pulled-out driver and the passenger,
+	# once out and running, are handed to it (a walker each, running on as a robbed driver) and their bodies put away
+	var crowd: Node3D = ClassDB.instantiate(&"CityCrowd")
+	crowd.set(&"max_people", 30)
+	crowd.set(&"hour", 12.5)
+	root.add_child(crowd)
+	await tick(30)
+	var jc := car_at(2, Vector3(0.0, 0.0, 44.0), Color(0.3, 0.5, 0.3))
+	await tick(10)
+	player.call(&"stand_at", jc.global_transform * Vector3(2.6, 0.05, -1.4), 0.0)
+	player.set_meta(&"_car", jc)
+	await tick(30)
+	begin("11b_hijack_people_join_crowd", null)
+	var j0 := int((crowd.call(&"stats") as Dictionary).get("hijacked_joined", -1))
+	ok(bool(jc.call(&"hijack_node", player, "pull", false, true)), "11b TAKE CAR (by hand, a passenger), a crowd in the world")
+	var joined := await until(func() -> bool: return int(jc.call(&"get_occ_joined")) >= 2, 40.0)
+	var st: Dictionary = crowd.call(&"stats")
+	ok(joined and jc.call(&"get_occupant", 0) == null and jc.call(&"get_occupant", 1) == null, "11b both handed to the crowd, their bodies put away (%d)" % int(jc.call(&"get_occ_joined")))
+	ok(int(st.get("hijacked_joined", -1)) - j0 == 2, "11b the crowd took them in (hijacked_joined %d)" % (int(st.get("hijacked_joined", -1)) - j0))
+	await until(func() -> bool: return bool(jc.call(&"is_seated")), 30.0)
+	end_flow()
+	jc.call(&"leave")
+	await get_out()
+	crowd.queue_free()
+	await tick(5)
+
 	# 12. does he fit in every car? (29 Nov, Yasin: "his head poked out of the roof and feet were visible under"): seated in
 	# each car with cut doors, his final drawn pose against the car's own marks: the top of his head under the roof
 	# mark, his ankles and toes over the floor mark (the seat fit: TravSeatFit in trav_car.cpp)

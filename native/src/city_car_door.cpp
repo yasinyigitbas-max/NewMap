@@ -12,6 +12,7 @@
 #include "city_ped.h"
 #include "city_bike.h"
 #include "city_player.h"
+#include "city_crowd.h"
 
 #include <godot_cpp/classes/object.hpp>
 #include <godot_cpp/classes/character_body3d.hpp>
@@ -20,6 +21,8 @@
 #include <godot_cpp/classes/shader.hpp>
 #include <godot_cpp/classes/shader_material.hpp>
 #include <godot_cpp/classes/mesh_instance3d.hpp>
+#include <godot_cpp/classes/camera3d.hpp>
+#include <godot_cpp/classes/viewport.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #include "el_sfx.h"
 
@@ -272,10 +275,41 @@ void CityCar::break_window(int p_side) {
 
 // the new character in or at the car (DR_TRAV_*): every physics step
 void CityCar::trav_update(double p_delta) {
-	for (int s = 0; s < 2; s++) {      // the people of a hijack: put away a while after they have run off
+	// the people of a hijack, once out and running (29 Nov, Yasin's list: "People in a hijacked car run off and disappear
+	// instead of joining the crowd"): handed to the crowd (CityCrowd::adopt_robbed: a walker where he is, who runs on
+	// away from the player, calls, then lives as the crowd does) and this body put away. The crowd draws him with its own
+	// body, so the change is made where it cannot be seen: out of the camera's view or past 22 m (the crowd's near band),
+	// or 6 s after he got out at the latest. Until then, his run over, he walks on away from the car. With no crowd (a
+	// test) he is put away 8 s after he stopped, as before. All numbers mine.
+	for (int s = 0; s < 2; s++) {
 		if (!occ[s]) continue;
 		Node *oc = occ[s]->get_node_or_null(NodePath("Car"));
-		const bool idle = !oc || ((String)oc->get("phase") == String() && !(bool)occ[s]->call("in_move"));
+		const String oph = oc ? (String)oc->get("phase") : String();
+		const bool moving = (bool)occ[s]->call("in_move");
+		const bool out = !oc || (!(bool)oc->get("in_car") && (oph == "flee" || oph == String()));
+		const Vector3 at = occ[s]->get_global_position();
+		if (CityCrowd::the) {
+			occ_gone[s] = out ? occ_gone[s] + p_delta : 0.0;
+			if (!out) continue;
+			if (oph == String() && !moving && !(bool)occ[s]->get("auto_on")) {      // his run is over: on, away from the car
+				Vector3 away = at - get_global_position(); away.y = 0.0f;
+				if (away.length() < 0.1f) away = get_global_transform().basis.get_column(0);
+				occ[s]->set("auto_to", at + away.normalized() * 30.0f);
+				occ[s]->set("auto_on", true);
+			}
+			bool unseen = true;
+			if (Viewport *vp = get_viewport()) if (Camera3D *cam = vp->get_camera_3d()) {
+				const Vector3 head = at + Vector3(0.0f, 1.0f, 0.0f);
+				unseen = !cam->is_position_in_frustum(head) || cam->get_global_position().distance_to(head) > 22.0f;
+			}
+			if ((unseen && occ_gone[s] > 0.5) || occ_gone[s] > 6.0) {
+				const Vector3 f = -occ[s]->get_global_transform().basis.get_column(2);
+				if (CityCrowd::the->adopt_robbed(at, std::atan2((double)f.x, (double)f.z)) >= 0) occ_joined++;
+				occ[s]->queue_free(); occ[s] = nullptr;
+			}
+			continue;
+		}
+		const bool idle = !oc || (oph == String() && !moving);
 		occ_gone[s] = idle ? occ_gone[s] + p_delta : 0.0;
 		if (occ_gone[s] > 8.0) { occ[s]->queue_free(); occ[s] = nullptr; }      // (8 s: mine)
 	}

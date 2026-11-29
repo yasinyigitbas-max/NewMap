@@ -948,6 +948,7 @@ void CityCar::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("hijack_node", "player", "how", "fight", "passenger"), &CityCar::hijack_node);
 	ClassDB::bind_method(D_METHOD("break_window", "side"), &CityCar::break_window);
 	ClassDB::bind_method(D_METHOD("get_braces"), &CityCar::get_braces);
+	ClassDB::bind_method(D_METHOD("get_occ_joined"), &CityCar::get_occ_joined);
 	ClassDB::bind_method(D_METHOD("set_locked", "on"), &CityCar::set_locked);
 	ClassDB::bind_method(D_METHOD("get_locked"), &CityCar::get_locked);
 	ClassDB::bind_method(D_METHOD("get_windows_broken"), &CityCar::get_windows_broken);

@@ -109,6 +109,8 @@ class CityCar : public RigidBody3D {
 	Node *trav_car() const;
 	CharacterBody3D *occ[2] = { nullptr, nullptr };
 	double occ_gone[2] = { 0.0, 0.0 };
+	int occ_joined = 0;      // hijack people handed to the crowd (tests)
+	int get_occ_joined() const { return occ_joined; }
 	CharacterBody3D *make_occupant(int p_side, int p_pick);
 	bool window_out[2] = { false, false };
 	bool dr_riding = false;
