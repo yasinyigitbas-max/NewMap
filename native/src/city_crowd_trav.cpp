@@ -24,6 +24,7 @@
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/world3d.hpp>
 #include <godot_cpp/classes/time.hpp>
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #include <cmath>
 
@@ -134,6 +135,8 @@ void CityCrowd::trav_people_update() {
 	// people are also old npcs") with the new people on, an old figure is never drawn: a body not made, not set down or
 	// whose pose cannot be copied leaves its walker unseen (set_drawn(false) below), as the far crowd is (CityCrowd::draw)
 	trav_benches();
+	static const StringName FIXED_CLOCK("trav_fixed_clock");
+	const bool trav_fixed_clock = has_meta(FIXED_CLOCK);
 	Camera3D *cam3 = get_viewport() ? get_viewport()->get_camera_3d() : nullptr;
 	const Vector3 cam = cam3 ? cam3->get_global_position() : Vector3(0, -1e9f, 0);
 	const int n = (int)near_pool.size();
@@ -266,7 +269,10 @@ void CityCrowd::trav_people_update() {
 		// its velocity as drawn (smoothed), plus a pull on the gap; he stops only when the walker stops. Before, he set off at
 		// 0.4 m behind and stopped at 0.12 m at a pace faster than the walker's: catch up, stop, wait, set off.
 		{
-			const double now = (double)Time::get_singleton()->get_ticks_usec() * 1e-6;
+			// (29 Nov, tests only: the crowd meta "trav_fixed_clock" takes the physics step's clock instead of the wall
+			// clock, so that two runs of tests/people/bench_trav_cost.gd lead every body the same way; never set in the game)
+			const double now = trav_fixed_clock ? (double)Engine::get_singleton()->get_physics_frames() / (double)Engine::get_singleton()->get_physics_ticks_per_second()
+					: (double)Time::get_singleton()->get_ticks_usec() * 1e-6;
 			Vector3 wv;
 			if (t->prev_set && now - t->prev_t > 0.001) { wv = (at.origin - t->prev_at) / (float)(now - t->prev_t); wv.y = 0.0f; if (wv.length() > 3.5f) wv = Vector3(); }
 			t->wv = t->prev_set ? t->wv.lerp(wv, 0.25f) : wv;
