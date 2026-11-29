@@ -87,6 +87,14 @@ uniform vec3 cabin_hi = vec3(0.7, 1.2, 0.3);
 uniform mat4 cabin_xf = mat4(1.0);
 uniform sampler2D cabin_cube : source_color, filter_linear, repeat_disable;
 uniform float cabin_tint = 0.62;   // how much of the cabin the tinted glass lets through
+// A side window broken (29 Nov, the car-life job: CityCar::break_window): the broken door's own material gets this shader
+// with GLASS_OUT defined (made by CityCar from this code, so no other car pays for the discard). The window's glass, the
+// box glass_lo .. glass_hi in the door mesh's frame (vehicles/car_marks.json glass_l / glass_r), is gone but for a jagged
+// fringe of crazed shards along its frame, deepest at the bottom (the belt), as tempered side glass breaks.
+#ifdef GLASS_OUT
+uniform vec3 glass_lo = vec3(0.0);
+uniform vec3 glass_hi = vec3(0.0);
+#endif
 varying vec3 v_cp;                 // this pixel, cabin frame
 varying vec3 v_cc;                 // the camera, cabin frame
 vec3 cabin_face(vec3 d) {
@@ -247,6 +255,19 @@ void fragment() {
 				gm *= 1.0 - core * 0.6;
 			}
 		}
+#ifdef GLASS_OUT
+		if (gm > 0.3 && all(greaterThanEqual(v_mp.yz, glass_lo.yz - 0.02)) && all(lessThanEqual(v_mp.yz, glass_hi.yz + 0.02))) {
+			float n1 = texture(glass_cracks, v_mp.zy / 0.23).r;
+			float n2 = texture(glass_cracks, v_mp.zy / 0.09 + vec2(0.31, 0.67)).r;
+			float jag = n1 * 0.6 + n2 * 0.4;
+			float dz = min(v_mp.z - glass_lo.z, glass_hi.z - v_mp.z);
+			bool keep = (v_mp.y - glass_lo.y) < 0.03 + 0.09 * jag || (glass_hi.y - v_mp.y) < 0.006 + 0.03 * jag || dz < 0.006 + 0.03 * jag;
+			if (!keep) discard;
+			// a shard: crazed into small cubes, milky where it is cracked
+			ALBEDO = mix(ALBEDO, vec3(0.72, 0.75, 0.78), gm * smoothstep(0.35, 0.8, n2) * 0.75);
+			ROUGHNESS = mix(ROUGHNESS, 0.4, gm * 0.7);
+		}
+#endif
 		METALLIC = max(max(0.35 * gm, bare * 0.85), (m1 || m2) ? orm.b : 0.0);
 		SPECULAR = mix(0.6, 0.5, gm);   // (glass: F0 0.04, real glass; it was 0.08)
 		// white-tyres fix: tyres / black trim are ~0.005 albedo; at roughness 0.55 + specular 0.6 the sky reflection

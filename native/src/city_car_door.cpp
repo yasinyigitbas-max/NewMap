@@ -17,6 +17,9 @@
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/class_db_singleton.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
+#include <godot_cpp/classes/shader.hpp>
+#include <godot_cpp/classes/shader_material.hpp>
+#include <godot_cpp/classes/mesh_instance3d.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #include "el_sfx.h"
 
@@ -243,8 +246,27 @@ void CityCar::break_window(int p_side) {
 	if (p_side < 0 || p_side > 1 || window_out[p_side]) return;
 	window_out[p_side] = true;
 	locked = false;
-	// the glass goes: its sound (the crash sounds' own glass); the glass is not drawn broken (NOT done: the door's glass
-	// has no broken look of its own)
+	// the glass goes: drawn as a hole with a jagged fringe of shards (the door's own material onto the paint shader's
+	// GLASS_OUT variant, made once from its code; the window's box from the marks: glass_l / glass_r), and its sound (the
+	// crash sounds' own glass)
+	if (p_side < 2 && door_vis[p_side] && mat_door[p_side].is_valid() && has_meta("car_marks")) {
+		const Dictionary g = Dictionary(get_meta("car_marks")).get(p_side == 0 ? "glass_l" : "glass_r", Dictionary());
+		const Ref<Shader> base = mat_door[p_side]->get_shader();
+		if (g.has("lo") && base.is_valid()) {
+			static Ref<Shader> *out_sh = new Ref<Shader>();      // (never destroyed: see city_car.cpp's marks cache)
+			if (out_sh->is_null()) {
+				String code = base->get_code();
+				const int nl = code.find("\n");
+				code = nl >= 0 ? code.substr(0, nl + 1) + String("#define GLASS_OUT\n") + code.substr(nl + 1) : String("#define GLASS_OUT\n") + code;
+				out_sh->instantiate();
+				(*out_sh)->set_code(code);
+			}
+			const Array lo = g["lo"], hi = g["hi"];
+			mat_door[p_side]->set_shader(*out_sh);
+			mat_door[p_side]->set_shader_parameter("glass_lo", Vector3((real_t)(double)lo[0], (real_t)(double)lo[1], (real_t)(double)lo[2]));
+			mat_door[p_side]->set_shader_parameter("glass_hi", Vector3((real_t)(double)hi[0], (real_t)(double)hi[1], (real_t)(double)hi[2]));
+		}
+	}
 	elsfx::play(this, "res://audio/sfx/car/glass_shatter_", -2.0f, 0.03f, Vector3(p_side == 0 ? 0.9f : -0.9f, 1.0f, 0.2f), 30.0f);
 }
 

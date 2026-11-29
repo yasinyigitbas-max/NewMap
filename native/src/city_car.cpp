@@ -541,6 +541,7 @@ void CityCar::fit_doors(const Ref<Mesh> &p_body, const String &p_base) {
 	ResourceLoader *rl = ResourceLoader::get_singleton();
 	const String dl = p_base + String("_q_door_l.res"), dr = p_base + String("_q_door_r.res"), cb = p_base + String("_q_body_cut.res");
 	real_doors = false;
+	window_out[0] = window_out[1] = false;      // (a new body: its door materials are made afresh below, whole glass)
 	Dictionary dd;
 	// the body with the door openings cut is its own file (<id>_q_body_cut.res): the traffic keeps drawing the whole body
 	Ref<Mesh> body_cut = (split && rl->exists(cb) && rl->exists(dl) && rl->exists(dr)) ? Ref<Mesh>(rl->load(cb)) : Ref<Mesh>();

@@ -120,6 +120,29 @@ func hips_off_seat(c: Node3D, side: int) -> float:
 	return hips.distance_to(c.global_transform * Vector3(float(a[0]), float(a[1]), float(a[2])))
 
 
+## a close look at the broken driver's window (the door's GLASS_OUT shader), from outside it
+func window_picture(c: Node3D) -> void:
+	var mk: Dictionary = c.get_meta(&"car_marks")
+	var wa: Array = mk["window"]
+	var w: Vector3 = c.global_transform * Vector3(float(wa[0]), float(wa[1]), float(wa[2]))
+	var side := c.global_transform.basis.x
+	var keep := follow
+	follow = c
+	for k in 3:
+		for cm: Camera3D in root.find_children("*", "Camera3D", true, false):
+			if cm != cam:
+				cm.current = false
+		cam.current = true
+		cam.look_at_from_position(w + side * 1.5 + Vector3(0, 0.25, 0) + c.global_transform.basis.z * 0.5, w, Vector3.UP)
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var im: Image = root.get_texture().get_image()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	im.save_png("%s/09_broken_window_close.png" % OUT_DIR)
+	print("CARLIFE picture %s/09_broken_window_close.png" % OUT_DIR)
+	follow = keep
+
+
 func get_out() -> bool:
 	return await until(func() -> bool: return int(player.get_meta(&"_car").call(&"get_entry_state")) == 0, 20.0)
 
@@ -323,6 +346,14 @@ func _run() -> void:
 		ok(await until(func() -> bool: return bool(pc.call(&"is_seated")) and bool(pc.call(&"get_player")), 8.0), "%d the engine runs, the wheel his" % (8 + k))
 		if k == 1:
 			ok(int(pc.call(&"get_windows_broken")) == 1, "9 the driver's window broke")
+			var holed := 0
+			for dmi: MeshInstance3D in pc.find_children("*", "MeshInstance3D", false, false):
+				var sm := dmi.material_override as ShaderMaterial
+				if sm and sm.shader and sm.shader.code.contains("#define GLASS_OUT") and (sm.get_shader_parameter(&"glass_hi") as Vector3).y > (sm.get_shader_parameter(&"glass_lo") as Vector3).y:
+					holed += 1
+			ok(holed == 1, "9 it is drawn broken: one door's material on the GLASS_OUT shader, its window box set (%d)" % holed)
+			if shots:
+				await window_picture(pc)
 		end_flow()
 		pc.call(&"leave")
 		await get_out()
