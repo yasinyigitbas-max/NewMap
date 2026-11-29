@@ -350,6 +350,11 @@ void Crowd::stay_step(int i, float h) {
 	if (enter_goal[i]) {
 		if (stay_t[i] > 0.0f) return;
 		if (P.kind == PL_SHOP) inside[g] = (int16_t)std::min((int)inside[g] + (int)psize[i], cfg.old_spawn ? 30000 : 6);
+		if (cfg.local && P.kind == PL_SHOP && g < (int)shop_look_n.size()) {   // (30 Nov, cfg.local) the shop keeps who went in: he is the one who comes out
+			uint32_t *q = &shop_look[(size_t)g * SHOP_LOOKS];
+			if (shop_look_n[g] == SHOP_LOOKS) { for (int k = 1; k < SHOP_LOOKS; k++) q[k - 1] = q[k]; shop_look_n[g]--; }
+			q[shop_look_n[g]++] = look[i];
+		}
 		st.went_in++;
 		if (leader[i] == i) for (int j = 0; j < hi; j++) if (alive[j] && j != i && leader[j] == i) { leader[j] = -1; party[j] = 0; st.went_in++; kill(j, 3); }   // its people go in with it
 		party[i] = 0; leader[i] = -1;
@@ -398,7 +403,7 @@ bool Crowd::settle(int p) {
 	if (!cfg.whole) {
 		const float dx = P.x - cam_x, dz = P.z - cam_z, dd = std::sqrt(dx * dx + dz * dz);
 		if (dd > cfg.ring_out || dd < 8.0f) return false;
-		const bool in_front = (cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz > 0.5f * dd;
+		const bool in_front = (cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz > (cfg.local ? 0.42f : 0.5f) * dd;
 		if (in_front && dd < ((tick < 6 || refill > 0) ? 40.0f : cfg.view_r)) return false;
 	}
 	if (!free_at(-1, P.x, P.z)) return false;
@@ -426,7 +431,14 @@ void Crowd::come_out(int place, bool from_bus, float dx_, float dz_) {
 		if (!from_bus && dd < 35.0f && (cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz > 0.3f * dd) return;
 	}
 	if (!free_at(-1, ox, oz)) return;
-	const int i = new_row(P.seg, P.u, rnd() < 0.5f ? 1 : -1, 0.0f, 0);
+	uint32_t who = 0;   // (30 Nov, cfg.local) out of a shop comes the first who went in (0: somebody new)
+	if (cfg.local && !from_bus && P.kind == PL_SHOP && place < (int)shop_look_n.size() && shop_look_n[place] > 0) {
+		uint32_t *q = &shop_look[(size_t)place * SHOP_LOOKS];
+		who = q[0];
+		for (int k = 1; k < shop_look_n[place]; k++) q[k - 1] = q[k];
+		shop_look_n[place]--;
+	}
+	const int i = new_row(P.seg, P.u, rnd() < 0.5f ? 1 : -1, 0.0f, who);
 	if (i < 0) return;
 	bx[i] = x[i]; bz[i] = z[i]; tx[i] = x[i]; tz[i] = z[i]; ty[i] = y[i];
 	move_row(i, ox, oz); y[i] = py[i] = from_bus ? y[i] : P.y;

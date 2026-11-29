@@ -50,6 +50,7 @@ constexpr int ROUTE_N = 40;             // pavements and crossings of a planned 
 constexpr int TRAIL_N = 32;             // a party leader's last points, a quarter metre apart (8 m)
 constexpr float TRAIL_STEP = 0.25f;
 constexpr int MAX_PARTY = 4;
+constexpr int SHOP_LOOKS = 6;
 
 // what a walker is doing on the pavement's line
 enum { ST_WALK = 0, ST_WAIT = 1, ST_CROSS = 2, ST_PAUSE = 3 };
@@ -126,7 +127,7 @@ struct Config {
 	float errand_r = 150.0f;      // ... within this far of him
 	float roam_min = 60.0f, roam_max = 140.0f;   // a local's home ground
 	float route_noise = 0.8f;     // a far walker's own liking of each street: its length counts x (1 .. 1 + this)
-	float gap_s = 0.75f;          // walking behind somebody: 0.30 m + this many seconds of his pace (0.30 m when he stands)
+	float gap_s = 1.1f;           // walking behind somebody: 0.30 m + this many seconds of his pace (0.30 m when he stands; 1.1 s: the lines bench, 30 Nov)
 	float pass_dv = 0.10f;        // passes somebody this much slower (m/s; the old: 0.22)
 	float roll_min = 12.0f, roll_max = 32.0f;   // seconds between a lone walker's rolls for a call, a window, a look round (the old: 18-50)
 	float linger_spawn = 0.12f;   // of the lone people who appear on a pavement, this share stands a while first
@@ -162,6 +163,8 @@ public:
 	std::vector<int32_t> swim_of;               // a place on the beach -> its spot in the sea (-1: none)
 	std::vector<int32_t> occ;                   // per place: who is there or on his way (a walker's id), -1 = free
 	std::vector<int16_t> inside;                // per shop door: how many are in the shop
+	std::vector<uint32_t> shop_look;            // (30 Nov, cfg.local) per place, SHOP_LOOKS slots: who went in (his look), the first in first out
+	std::vector<uint8_t> shop_look_n;
 	std::vector<uint8_t> place_off;             // per place: 1 = switched off by the game (a knocked-over bench)
 	std::vector<std::vector<int32_t>> seg_places;   // per pavement: its places
 	int n_place_kind[PL_KINDS] = { 0 };

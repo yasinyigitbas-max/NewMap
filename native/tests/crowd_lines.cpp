@@ -87,17 +87,28 @@ struct Result {
 	double queue_max_sum = 0; int queue_worst = 0;   // the longest queue at a kerb in view (people waiting within 1.1 m of each other)
 	double file_on_cross = 0, file_members = 0;      // of the people in files of 4+: how many on a crossing
 	double sfile_sum = 0; int sfile_worst = 0;       // files of strangers (a group walking together counts once), linked within 3 m
+	int pic_worst = 0;
 	Stats st;
 };
 
 static int uf_find(std::vector<int> &p, int a) { while (p[a] != a) { p[a] = p[p[a]]; a = p[a]; } return a; }
 
 // one scene: 0 stand, 1 walk, 2 drive, 3 stand on the promenade
+static std::vector<std::pair<std::string, float>> sets;   // --set=NAME=VALUE: a cfg field of the new logic for this run (gap_s, pass_dv, errand_share, through_share, roll_min, roll_max, linger_spawn, roam_min, roam_max)
+static bool pics_worst = false;   // --worst: the picture at the look with the longest file (after 2 minutes), not at 4 minutes
+
 static Result run_scene(Crowd &c, int scene, int logic, int minutes, float hour, uint64_t seed, const char *pics) {
 	c.cfg = Config();
 	c.cfg.max_peds = 200; c.cfg.density = 3.0f;   // (the game's: rig.gd, started by CityGame)
 #ifdef CROWD_LOCAL
 	c.cfg.local = logic != 0;
+	for (const auto &kv : sets) {
+		const std::string &k = kv.first; const float v = kv.second;
+		if (k == "gap_s") c.cfg.gap_s = v; else if (k == "pass_dv") c.cfg.pass_dv = v; else if (k == "errand_share") c.cfg.errand_share = v;
+		else if (k == "through_share") c.cfg.through_share = v; else if (k == "roll_min") c.cfg.roll_min = v; else if (k == "roll_max") c.cfg.roll_max = v;
+		else if (k == "linger_spawn") c.cfg.linger_spawn = v; else if (k == "roam_min") c.cfg.roam_min = v; else if (k == "roam_max") c.cfg.roam_max = v;
+		else { std::printf("LINES ERROR unknown --set %s\n", k.c_str()); std::exit(1); }
+	}
 #else
 	(void)logic;
 #endif
@@ -284,7 +295,9 @@ static Result run_scene(Crowd &c, int scene, int logic, int minutes, float hour,
 			for (int q = 0; q < ns; q++) if (up[q] + dn[q] >= 3) { R.minority_sum += (double)std::min(up[q], dn[q]) / (up[q] + dn[q]); R.minority_n++; }
 		}
 		// pictures: from above at 4 minutes, and the trails of the minute before
-		if (pics && t == 4 * 60 * 20) {
+		const bool pic_now = pics && (pics_worst ? (t >= 2 * 60 * 20 && fmax > R.pic_worst) : t == 4 * 60 * 20);
+		if (pic_now) R.pic_worst = fmax;
+		if (pic_now) {
 			char path[512];
 			std::snprintf(path, sizeof(path), "%s/%s_logic%d.txt", pics, SCN[scene], logic);
 			trails = std::fopen(path, "w");
@@ -349,6 +362,8 @@ int main(int argc, char **argv) {
 		else if (s.rfind("--hour=", 0) == 0) hour = (float)std::atof(s.c_str() + 7);
 		else if (s.rfind("--seed=", 0) == 0) seed = (uint64_t)std::atoll(s.c_str() + 7);
 		else if (s.rfind("--pics=", 0) == 0) pics = argv[a] + 7;
+		else if (s == "--worst") pics_worst = true;
+		else if (s.rfind("--set=", 0) == 0) { const size_t eq = s.find('=', 6); if (eq != std::string::npos) sets.push_back({ s.substr(6, eq - 6), (float)std::atof(s.c_str() + eq + 1) }); }
 		else if (s == "--logic=0") { logic_from = 0; logic_to = 0; }
 		else if (s == "--logic=1") { logic_from = 1; logic_to = 1; }
 	}

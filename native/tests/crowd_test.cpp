@@ -580,12 +580,19 @@ int main(int argc, char **argv) {
 			const float fx = -std::sin(ang), fz = std::cos(ang);
 			c->set_view(cx, cz, fx, fz);
 			const int before = c->next_id;
+			const pc::Stats st0 = c->st;
 			c->step(DT, clock); clock += DT;
 			c->events.clear();
 			for (int i = 0; i < c->hi; i++) {
 				if (!c->alive[i] || c->id[i] < before) continue;
 				const float dx = c->x[i] - cx, dz = c->z[i] - cz, dd = std::sqrt(dx * dx + dz * dz);
-				if (dd < 35.0f && dx * fx + dz * fz > 0.5f * dd) close_in_view++;
+				if (dd < 35.0f && dx * fx + dz * fz > 0.5f * dd) {
+					close_in_view++;
+					if (close_in_view <= 5) std::printf("CROWD     appeared close in front: walker %d at tick %d, %.1f m, %.3f of the way to the screen's middle (0.5 = its edge), set down %.1f m, %.3f; mode %d, party %d (leader row %d), new this step: spawned %d, out of a door %d, off a bus %d, settled %d\n",
+							c->id[i], t, dd, (dx * fx + dz * fz) / dd, std::sqrt((c->px[i] - cx) * (c->px[i] - cx) + (c->pz[i] - cz) * (c->pz[i] - cz)),
+							((c->px[i] - cx) * fx + (c->pz[i] - cz) * fz) / std::max(std::sqrt((c->px[i] - cx) * (c->px[i] - cx) + (c->pz[i] - cz) * (c->pz[i] - cz)), 0.01f),
+							(int)c->mode[i], (int)c->party[i], (int)c->leader[i], c->st.spawned - st0.spawned, c->st.came_out - st0.came_out, c->st.alighted - st0.alighted, c->st.settled - st0.settled);
+				}
 			}
 			if (t % 20 == 19) watch(*c, clock, s);
 		}

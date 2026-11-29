@@ -93,6 +93,7 @@ void Crowd::reset(uint64_t seed) {
 	occ.assign(places.size(), -1);
 	inside.assign(places.size(), 0);
 	for (size_t p = 0; p < places.size(); p++) if (places[p].kind == PL_SHOP) inside[p] = (int16_t)(1 + hash32((uint32_t)p * 2654435761u) % 4u);   // (a shop is never empty at the start)
+	shop_look.assign(places.size() * SHOP_LOOKS, 0u); shop_look_n.assign(places.size(), 0);
 	if (place_off.size() != places.size()) place_off.assign(places.size(), 0);
 	circles_now = 0; conv_cd = 5.0f; conv_party = 0; conv_t = 0.0f;
 }
@@ -360,6 +361,10 @@ int Crowd::new_row(int k, float su, int d, float sl, uint32_t p_look) {
 		roam_r[i] = cfg.roam_min + (cfg.roam_max - cfg.roam_min) * (float)((hr >> 10) % 1000u) / 1000.0f;
 		lane[i] = (float)((hr >> 20) % 1000u) / 1000.0f;
 		wander_n[i] = 0;
+		// (old, found 30 Nov: party_step reads a new leader's left_far before his first step sets it, so a row used again
+		// took the last occupant's flag; a crowd reset and run again with the same seed came out different. Cleared here
+		// under cfg.local only, so the old logic stays exactly as it was)
+		if (cfg.local) left_far[i] = 0;
 	}
 	party[i] = 0; leader[i] = -1; pkind[i] = PK_NONE; slot[i] = 0; psize[i] = 1; abreast[i] = 0; trail_at[i] = 0; trail_d[i] = 0.0f;
 	for (int q = 0; q < TRAIL_N; q++) { trail[i][q][0] = sx; trail[i][q][1] = sy; trail[i][q][2] = sz; }
@@ -519,7 +524,7 @@ void Crowd::population(double clock) {
 bool Crowd::spawn_seen(float sx, float sz) const {
 	if (cfg.whole || (cam_fx == 0.0f && cam_fz == 0.0f)) return false;
 	const float dx = sx - cam_x, dz = sz - cam_z, dd = std::sqrt(dx * dx + dz * dz);
-	if (dx * cam_fx + dz * cam_fz <= 0.5f * dd) return false;
+	if (dx * cam_fx + dz * cam_fz <= (cfg.local ? 0.42f : 0.5f) * dd) return false;   // (30 Nov, cfg.local: a few degrees outside the screen's edge, not on it: one set down on the edge stepped into view)
 	if (dd < (filling_now ? 40.0f : cfg.view_r)) return true;
 	return !filling_now && dd < cfg.ring_out * 0.75f;
 }
@@ -816,7 +821,7 @@ void Crowd::walk_line(int i, float h, double clock) {
 	// two files 0.42 m either side of the middle (everybody in single file down the middle of a 6 m pavement: the lines)
 	const bool wide = cfg.local && S.kind == 0 && e >= 0.9f;
 	const float lt_now = ls[i] * d;
-	if (wide && !(leader[i] == i && abreast[i])) lat_goal = clampf(-(0.2f + lane[i] * (e - 0.2f)) + file_bias[i], -e, e);
+	if (wide && !(leader[i] == i && abreast[i])) lat_goal = clampf(-(0.2f + lane[i] * (e - 0.2f)) + file_bias[i], -e, e);   // (a group abreast keeps near the middle: in lanes too they made longer files, lines bench 30 Nov)
 	float vd = vmax;
 	if (pass[i]) {
 		pass_t[i] += h;
