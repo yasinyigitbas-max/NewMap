@@ -169,7 +169,22 @@ const ROOMS := [["wf_cafe", "f_ne", "seaside_cafe", "O_shopdoor", [Vector3(-0.9,
 	["bb_ind_se", "i_vb_w800_n1600_se", "workwear_store", "O_shopdoor", [Vector3(-4.8, 1.75, 4.8), Vector3(1.5, 1.2, -1.5)], [Vector3(5.0, 1.75, 4.6), Vector3(-2.0, 1.2, -1.0)], -1.4,
 		[["cases", Vector3(1.4, 1.6, 1.6), Vector3(1.4, 1.1, -1.8)], ["rack", Vector3(2.0, 1.65, 0.9), Vector3(2.0, 1.4, -2.2)],
 		["range", Vector3(-4.9, 1.7, -3.4), Vector3(5.5, 1.4, -3.4)], ["range_window", Vector3(-2.0, 1.65, 0.6), Vector3(-2.0, 1.4, -5.0)],
-		["street_front", Vector3(0.0, 1.8, 16.0), Vector3(0.0, 2.4, 6.0)], ["street_near", Vector3(-2.5, 1.7, 10.0), Vector3(-2.0, 2.0, 6.0)]]]]
+		["street_front", Vector3(0.0, 1.8, 16.0), Vector3(0.0, 2.4, 6.0)], ["street_near", Vector3(-2.5, 1.7, 10.0), Vector3(-2.0, 2.0, 6.0)]]],
+	["kfp_ind_ne", "i_vc_w600_n1400_ne", "shift_canteen", "O_shopdoor", [Vector3(-5.0, 1.75, 5.8), Vector3(1.0, 1.2, -3.0)], [Vector3(5.0, 1.75, 5.8), Vector3(-1.0, 1.2, -3.0)], -1.08,
+		[["counter", Vector3(0.0, 1.65, 2.0), Vector3(0.0, 1.4, -4.9)], ["dining", Vector3(0.0, 1.75, -2.0), Vector3(-3.0, 0.9, 5.0)],
+		["street_front", Vector3(0.0, 1.8, 18.0), Vector3(0.0, 2.6, 7.0)], ["street_side", Vector3(16.0, 1.8, 2.4), Vector3(6.0, 4.0, 2.4)]]],
+	["bk_hs_b2", "n_hs_b2_amber", "stucco", "O_shopdoor", [Vector3(-8.6, 2.05, 5.0), Vector3(1.0, 1.4, -2.4)], [Vector3(8.6, 2.05, 5.0), Vector3(-1.0, 1.4, -2.4)], 0.0,
+		[["counter", Vector3(0.0, 1.95, 4.0), Vector3(0.0, 1.8, -2.4)], ["dining", Vector3(3.0, 2.0, -1.8), Vector3(-6.0, 1.2, 3.0)],
+		["street_front", Vector3(0.0, 2.0, 20.0), Vector3(0.0, 2.8, 6.0)]]],
+	["ss_hs_b6", "n_hs_b6_ninth", "a1", "O_shopdoor", [Vector3(-8.6, 2.05, 5.0), Vector3(2.0, 1.3, -2.0)], [Vector3(8.6, 2.05, -2.6), Vector3(-2.0, 1.3, 3.0)], 0.0,
+		[["clerk", Vector3(1.0, 1.95, 1.2), Vector3(5.4, 1.5, 4.4)], ["aisles", Vector3(0.0, 2.0, 4.5), Vector3(-4.0, 1.3, -4.0)],
+		["street_front", Vector3(0.0, 2.0, 20.0), Vector3(0.0, 2.8, 6.0)]]],
+	["og_hs_b3", "n_hs_b3_amber", "condo", "O_shopdoor", [Vector3(-8.1, 2.05, 4.5), Vector3(2.0, 1.3, -2.0)], [Vector3(8.1, 2.05, 4.5), Vector3(-2.0, 1.3, -2.0)], 0.0,
+		[["tills", Vector3(1.0, 1.95, -1.5), Vector3(5.5, 1.3, 2.5)], ["women", Vector3(0.0, 1.95, 3.5), Vector3(-6.0, 1.3, -2.5)],
+		["street_front", Vector3(0.0, 2.0, 19.0), Vector3(0.0, 2.8, 5.5)]]],
+	["bk_m_nw", "m_nw", "crown_plaza", "O_shopdoor", [Vector3(13.6, 1.75, 0.8), Vector3(9.0, 1.2, -6.0)], [Vector3(6.6, 1.75, 0.8), Vector3(12.0, 1.2, -6.0)], 13.29,
+		[["counter", Vector3(10.0, 1.65, -1.0), Vector3(10.0, 1.6, -6.2)], ["dining", Vector3(13.0, 1.75, -5.5), Vector3(7.0, 1.0, 0.0)],
+		["street_front", Vector3(10.2, 1.8, 14.0), Vector3(10.2, 2.6, 2.0)]]]]
 var out := "user://room_shots"
 var only: PackedStringArray = []   # --only=room,room
 var nosun := false

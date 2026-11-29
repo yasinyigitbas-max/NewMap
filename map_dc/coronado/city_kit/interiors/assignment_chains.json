@@ -1070,6 +1070,142 @@
    "built": "bb_ind_se",
    "signs": [],
    "chain": "bigbang"
+  },
+  {
+   "id": "kfp_ind_ne",
+   "piece": "i_vc_w600_n1400_ne",
+   "label": "shift_canteen",
+   "model": "commercial/com_orange_corner",
+   "pos": [
+    -571.0,
+    2.15000009536743,
+    -1422.98547363281
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -1.08,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "fast_food",
+   "name": "KFP",
+   "style": "red",
+   "why": "KFP (keep list chains) fitted to the orange corner (Yasin 29 Nov: option A): the old Shift Canteen, fried chicken for the wholesale block and the truck services",
+   "source": "branches 29 Nov (option A)",
+   "built": "kfp_ind_ne",
+   "signs": [],
+   "chain": "kfp"
+  },
+  {
+   "id": "bk_hs_b2",
+   "piece": "n_hs_b2_amber",
+   "label": "stucco",
+   "model": "apartments/apt_stucco3_cream",
+   "pos": [
+    -22.6,
+    4.2013,
+    -107.92
+   ],
+   "yaw": 90.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.6,
+   "bay": [
+    -9.2,
+    9.2
+   ],
+   "kind": "fast_food",
+   "name": "Burger Kong",
+   "style": "red",
+   "built": "bk_hs_b2",
+   "why": "Burger Kong fitted to the cream stucco flats (option A): the old Rosa's Taqueria, the whole ground floor at the foot of the rise",
+   "signs": [],
+   "chain": "burgerkong",
+   "source": "branches 29 Nov (option A)"
+  },
+  {
+   "id": "bk_m_nw",
+   "piece": "m_nw",
+   "label": "crown_plaza",
+   "model": "commercial/com_strip_mall_l",
+   "cell": "cell_2_-7",
+   "pos": [
+    441.5,
+    4.15000009536743,
+    -1254.0
+   ],
+   "yaw": 0.0,
+   "door_index": 5,
+   "door_along": 13.29,
+   "door_w": 1.6,
+   "bay": [
+    5.995,
+    14.37
+   ],
+   "kind": "fast_food",
+   "name": "Burger Kong",
+   "style": "red",
+   "why": "Burger Kong fitted to a bay of the Crown Plaza strip mall (option A): the old Cove Kitchen",
+   "source": "branches 29 Nov (option A)",
+   "built": "bk_m_nw",
+   "signs": [],
+   "chain": "burgerkong"
+  },
+  {
+   "id": "ss_hs_b6",
+   "piece": "n_hs_b6_ninth",
+   "label": "a1",
+   "model": "apartments/apt_stucco3_cream",
+   "pos": [
+    90.5,
+    7.641,
+    -175.9
+   ],
+   "yaw": 180.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.6,
+   "bay": [
+    -9.2,
+    9.2
+   ],
+   "kind": "corner_shop",
+   "name": "6 Seven",
+   "style": "red",
+   "built": "ss_hs_b6",
+   "why": "6 Seven fitted to the cream stucco flats (option A): the old Hilltop Market, the hill's corner shop on 9th St",
+   "signs": [],
+   "chain": "6seven",
+   "source": "branches 29 Nov (option A)"
+  },
+  {
+   "id": "og_hs_b3",
+   "piece": "n_hs_b3_amber",
+   "label": "condo",
+   "model": "apartments/apt_beach_condo",
+   "pos": [
+    -22.1,
+    4.0021,
+    233.1
+   ],
+   "yaw": 90.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.6,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "kind": "clothes",
+   "name": "Old Gravy",
+   "style": "navy",
+   "built": "og_hs_b3",
+   "why": "Old Gravy fitted to the beach condo (option A): the old Swim & Sun, a smaller branch under the condos",
+   "signs": [],
+   "chain": "oldgravy",
+   "source": "branches 29 Nov (option A)"
   }
  ]
 }

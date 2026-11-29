@@ -2153,13 +2153,24 @@ def tacohell():
     g_window(os.path.join(o, "window.png"), L, "2 TACOS + DRINK $5.99", "OPEN LATE  •  FIRE SAUCE FREE", TH_YEL, TH_CREAM, TH_PURPLE)
 
 
+def branches():
+    """29 Nov (Yasin: option A, the chains' designs fitted to other buildings): the signs sized to each new building."""
+    bk = os.path.join(OUT, "burgerkong"); kf = os.path.join(OUT, "kfp"); ss = os.path.join(OUT, "6seven"); og = os.path.join(OUT, "oldgravy")
+    bk_band(os.path.join(bk, "band_wide.png"), 1560, 140)                 # 7.8 x 0.7 m, each side of a flats' door (stucco3)
+    bk_band(os.path.join(bk, "band_strip.png"), 1640, 136)                # 8.2 x 0.68 m over a strip mall bay's storefront
+    g_band(os.path.join(kf, "band_corner.png"), 2240, 124, KF_RED, KF_WHITE, os.path.join(kf, "logo.png"), "KFP  KENTUCKY FRIED PIGEON", KF_WHITE, "IT'S FINGER-PECKIN' GOOD", KF_CREAM)
+    g_band(os.path.join(kf, "board_side.png"), 1280, 280, KF_RED, KF_WHITE, os.path.join(kf, "logo.png"), "KFP", KF_WHITE, "BUCKETS  \u2022  EAT IN  \u2022  TAKE AWAY", KF_CREAM)
+    ss_band(os.path.join(ss, "band_wide.png"), 1560, 140)
+    g_band(os.path.join(og, "band_wide.png"), 1420, 140, OG_NAVY, OG_YEL, os.path.join(og, "logo.png"), "OLD GRAVY", OG_WHITE, "CLOTHES FOR THE WHOLE FAMILY", OG_WHITE)
+
+
 CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang,
           "police": police, "hospital": hospital, "kfp": kfp, "pizzahurt": pizzahurt, "wallgreeds": wallgreeds, "wellscargo": wellscargo,
           "iffylube": iffylube, "motel5": motel5, "grateclips": grateclips,
           "traderjoses": traderjoses, "oldgravy": oldgravy, "planetfitless": planetfitless,
           "library": library, "englishclub": englishclub, "drivingschool": drivingschool,
           "pawn": pawn, "tattoo": tattoo, "pub": pub, "divebar": divebar, "hotel": hotel,
-          "shoal": shoal, "drunkin": drunkin, "tacohell": tacohell}
+          "shoal": shoal, "drunkin": drunkin, "tacohell": tacohell, "branches": branches}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

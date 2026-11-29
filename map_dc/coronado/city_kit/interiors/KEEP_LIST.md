@@ -90,6 +90,11 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
    only other one is the pawn shop), Old Gravy (the only department store); the third 6 Seven (every
    ck_svc_trade_1d with a shop is taken). These need a design fitted to another model, or a building that has no
    shop today - Yasin's call.
+   Yasin 29 Nov: "Option A" (the design fitted to another model). Built: KFP in i_vc_w600_n1400_ne (orange corner,
+   the old Shift Canteen); Burger Kong in n_hs_b2_amber (stucco flats, the old Rosa's Taqueria) and in m_nw's Crown
+   Plaza strip mall bay x 6 .. 14.37 (the old Cove Kitchen, the sign on the parapet over the arcade); 6 Seven in
+   n_hs_b6_ninth (stucco flats, the old Hilltop Market); Old Gravy in n_hs_b3_amber (beach condo, the old Swim & Sun).
+   check_rooms 0, clerks in uniform (test_shop_staff PASS). 44 places.
 3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
 
