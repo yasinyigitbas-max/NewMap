@@ -1,4 +1,5 @@
 // CityCrowd: see city_crowd.h.
+#include <godot_cpp/classes/character_body3d.hpp>
 #include "perf_marks.h"
 #include "city_crowd.h"
 
@@ -507,6 +508,20 @@ void CityCrowd::draw(double p_alpha) {
 		if (y_sea < 1.0e8f) r[7] = y_sea;
 		r[12] = pr[0]; r[13] = pr[1]; r[14] = pr[2] + POSE_K * (float)pose;
 		bool has_body = false;
+#ifdef TRAV_IN_GAME
+		// (29 Nov, Yasin: "triangle people", near and far) the new near bodies do not dissolve in as the old ones did: a
+		// far figure dissolving at a walker who has one was drawn as a scatter of dithered pixels over him (or alone,
+		// while his body was not yet made). With the new people: his body shown = no far figure; else his far figure whole.
+		if (trav_people) {
+			bool body_shown = false;
+			for (size_t k = 0; k < near_pool.size() && k < trav_pool.size(); k++)
+				if (near_pool[k].walker == crowd->id[i] && trav_pool[k].body && trav_pool[k].body->is_visible()) { body_shown = true; break; }
+			if (body_shown) continue;
+			r[15] = -(pr[3] + 1.0f);
+			n++;
+			continue;
+		}
+#endif
 		for (const Near &nb : near_pool) if (nb.walker == crowd->id[i]) has_body = true;
 		r[15] = has_body ? pr[3] : -(pr[3] + 1.0f);   // (below 0: drawn whole at any distance; else it dissolves where the near body takes over)
 		n++;
