@@ -183,7 +183,7 @@ void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_f
 	const bool p_allowed = trav_pose_rate && !has_meta(OLD_FULL);
 	if (!ped) return;
 	if (t.old_anim_of != ped) {
-		if (t.old_paused && t.old_anim) { t.old_anim->advance(t.old_paused_t); t.old_anim->set_callback_mode_process((AnimationMixer::AnimationCallbackModeProcess)t.old_anim_mode); }
+		if (t.old_paused && t.old_anim) { t.old_anim->advance(t.old_paused_t); if (CityPed *op = Object::cast_to<CityPed>(t.old_anim_of)) op->set_anim_held(false); }
 		t.old_paused = false; t.old_paused_t = 0.0;
 		const TypedArray<Node> l = ped->find_children("*", "AnimationPlayer", true, false);
 		t.old_anim = l.is_empty() ? nullptr : Object::cast_to<AnimationPlayer>((Object *)l[0]);
@@ -194,7 +194,8 @@ void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_f
 	if (want && !t.old_paused) {
 		t.old_anim_mode = (int)t.old_anim->get_callback_mode_process();
 		if (t.old_anim_mode == (int)AnimationMixer::ANIMATION_CALLBACK_MODE_PROCESS_MANUAL) return;      // (someone else drives it by hand)
-		t.old_anim->set_callback_mode_process(AnimationMixer::ANIMATION_CALLBACK_MODE_PROCESS_MANUAL);
+		// (29 Nov, reports/GAME COST.md: held by its processing, not by the MANUAL mode, whose switch cleared its caches)
+		ped->set_anim_held(true);
 		t.old_paused = true; t.old_paused_t = 0.0;
 	} else if (want) {
 		// (the time it misses: the drawn frames' since the last call, as its own processing would have taken them; its
@@ -202,7 +203,7 @@ void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_f
 		t.old_paused_t += p_frames_t;
 	} else if (t.old_paused) {
 		if (t.old_paused_t > 0.0) t.old_anim->advance(t.old_paused_t);
-		t.old_anim->set_callback_mode_process((AnimationMixer::AnimationCallbackModeProcess)t.old_anim_mode);
+		ped->set_anim_held(false);
 		t.old_paused = false; t.old_paused_t = 0.0;
 	}
 }

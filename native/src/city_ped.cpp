@@ -271,6 +271,23 @@ void CityPed::drive(const Transform3D &p_at, const StringName &p_req, double p_s
 	}
 	if (p_hold < 0.0) anim->set_speed_scale((float)p_speed);
 	if (fresh) { pending_seek = -1.0; next_blend = -1.0; }
+	anim_rehold();
+}
+
+// (29 Nov, reports/GAME COST.md) held: as the player in its MANUAL mode was (no processing; play, seek and pause still act
+// at once), without the mode switch: AnimationMixer::set_callback_mode_process goes through set_active(false), which
+// clears its caches, and the next advance rebuilt them over every clip of the figure's libraries (5-8 ms a figure on the
+// cloud PC, at every hand-over of a person while driving). Let go: processing as the mode switch back gave it (on while a
+// clip plays: AnimationMixer::_set_process(processing, true), processing being on exactly while it plays).
+void CityPed::set_anim_held(bool p_on) {
+	anim_held = p_on;
+	if (!anim) return;
+	if (p_on) anim->set_process_internal(false);
+	else anim->set_process_internal(anim->is_active() && anim->is_playing());
+}
+
+void CityPed::anim_rehold() {
+	if (anim_held && anim && anim->is_processing_internal()) anim->set_process_internal(false);
 }
 
 // A made step clip's pace at t: the share of the walk's ground pace the body moves at (meta "pace", 30 a second; 1 for
@@ -331,6 +348,7 @@ void CityPed::set_clip(const String &p_clip) {
 	clip = p_clip;
 	const StringName tk = take_of(clip);
 	if (made && anim && mode == MODE_ANIM && anim->has_animation(tk)) anim->play(tk, 0.25);
+	anim_rehold();
 }
 
 // For pictures and checks: the clip held still at a moment of it (seconds); below 0 = it runs
@@ -339,6 +357,7 @@ void CityPed::set_clip_at(double p_t) {
 	const StringName tk = take_of(clip);
 	if (!made || !anim || mode != MODE_ANIM || !anim->has_animation(tk)) return;
 	if (clip_at >= 0.0) { anim->play(tk, 0.0); anim->seek(clip_at, true); anim->pause(); } else anim->play(tk, 0.25);
+	anim_rehold();
 }
 
 // The body takes over from the animation: every part where its bone is at this moment
