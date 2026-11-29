@@ -190,6 +190,27 @@ def sd_board(path, w, h, word="STARDUCKS", sub="COFFEE", logo_side="left"):
     done(im, path, w, h, rgb=True)
 
 
+def sd_band(path, w, h):
+    """the long box sign over the awnings: green, a cream line top and bottom, the badge at both ends, the wordmark in
+    the middle with COFFEE in gold after it"""
+    im, d = canvas(w, h, SD_GREEN)
+    W, H = w * SS, h * SS
+    d.rectangle([0, H * 0.07, W, H * 0.11], fill=SD_CREAM); d.rectangle([0, H * 0.89, W, H * 0.93], fill=SD_CREAM)
+    lg = Image.open(os.path.join(OUT, "starducks/logo.png")).resize((int(H * 0.9), int(H * 0.9)), Image.LANCZOS)
+    for x in (int(H * 0.35), int(W - H * 0.35 - lg.width)):
+        im.alpha_composite(lg, (x, int(H * 0.05)))
+    f = font(int(H * 0.62), "Black"); f2 = font(int(H * 0.46), "Black")
+    t1, t2 = "STARDUCKS", "COFFEE"
+    gap = H * 0.4
+    tw = d.textlength(t1, font=f) + gap + d.textlength(t2, font=f2)
+    x0 = (W - tw) / 2
+    d.text((x0, H * 0.53), t1, font=f, fill=SD_CREAM, anchor="lm")
+    x1 = x0 + d.textlength(t1, font=f) + gap
+    star(d, x1 - gap / 2, H * 0.5, H * 0.13, SD_GOLD)
+    d.text((x1, H * 0.55), t2, font=f2, fill=SD_GOLD, anchor="lm")
+    done(im, path, w, h, rgb=True)
+
+
 def sd_menu(path, title, items, note=None, w=840, h=560):
     """a menu board: dark green, cream letters, a gold title, dotted leaders to the prices"""
     im, d = canvas(w, h, SD_DARK)
@@ -337,7 +358,9 @@ def starducks():
     o = os.path.join(OUT, "starducks")
     sd_logo(1024)
     sd_board(os.path.join(o, "fascia.png"), 960, 200)                 # the building's 2.48 x 0.52 m board
-    sd_logo(512, os.path.join(o, "blade.png"))                         # the round sign over the corner door
+    sd_logo(512, os.path.join(o, "blade.png"))
+    sd_band(os.path.join(o, "band_front.png"), 2440, 112)              # 12.2 x 0.56 m over the front awning
+    sd_band(os.path.join(o, "band_side.png"), 1600, 112)               # 8.0 x 0.56 m over the side awning                         # the round sign over the corner door
     sd_menu(os.path.join(o, "menu_coffee.png"), "COFFEE", [
         ("Espresso", "$2.45"), ("Americano", "$2.95"), ("Cappuccino", "$3.95"), ("Latte", "$3.95"),
         ("Mocha", "$4.45"), ("Iced Quackuccino", "$4.95")], "Duckling  •  Duck  •  Big Duck  (+50¢ a size)")

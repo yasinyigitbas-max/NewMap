@@ -220,6 +220,8 @@ func _shell(root: Node3D) -> Array:
 			if par is Node3D: xf = (par as Node3D).transform * xf
 			par = par.get_parent()
 		if under_props or String(mi.name) == "wear" or String(mi.name) == "Signs": continue      # floor wear and signs are skins, not build
+		# (29 Nov) the brand's picture plates are skins too; the light seal casts the sun's shadow only and is never drawn
+		if String(mi.name) in ["BrandStreet", "BrandRoom", "LightSeal"]: continue
 		for si in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(si)
 			var glass := (mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED) or String(mi.mesh.surface_get_name(si)).contains("glass")

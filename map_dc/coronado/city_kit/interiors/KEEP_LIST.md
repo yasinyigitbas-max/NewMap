@@ -61,8 +61,31 @@ does not open that bay. Option (not decided): a cheap painted "fake room" in clo
 
 Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs (plus gas stations).
 
-## Order of work (proposed)
-1. Prop facing fixed at the source: one front-direction table for the 165 props, plus a check against the model itself.
-2. Yasin approves this list and the names; pick the buildings for each branch.
-3. Pilot: 3 designs by hand (Starducks, 6 Seven, the classroom), shown to Yasin, then the rest.
+## Order of work
+1. ~~Prop facing for all 165 props~~ dropped (Yasin: "since we will be hand making all the new ones, can't we skip
+   this"): facing is checked per room, for the props each design uses (facing_audit.gd --props=...).
+2. Pilot: Starducks (DONE as a draft, 29 Nov, waiting for Yasin's look), then 6 Seven and the classroom.
+3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
+
+## Yasin's decisions on the rooms' build (29 Nov)
+- Opaque windows everywhere ("replace them all with their opaque window variants"; see-through windows cost too much on
+  a phone): only the entrance is cut. Inside, windows are dressed shut (frame, lit frosted pane, blinds). From the
+  street a kept shop's storefront shows a picture of its own room (tools/city/rooms/storefront_pics.gd), one quad.
+- Above the old indoor budgets is fine without see-through windows ("outside world won't be rendered in the shops").
+- Zero loading: the room wakes with its building, the door is the only way in, nothing waits.
+- Signs sized to the shop ("the outside sign is way too small for the size of the shop"): a box sign the length of
+  each storefront, a blade sign at the door.
+- Clerks in the chain's uniform ("change their aprons and accessories to match the chain stores designs").
+
+## For the city roll-out (Yasin 29 Nov: "I want these cheap extras too when the time comes to roll out to the city")
+- Closed shops: a painted "fake room" in the window (an interior-mapping shader on the storefront glass: a room seen
+  in depth, no room drawn), or, on a few, "For Lease" / "Closed" signs. They then read as real shops, not dead boxes.
+
+## Open
+- CityShops (C++) does not yet put the chain's clerk behind the counter: it takes any body. The room says who works
+  there and in what (room_people.json "staff_look"); the C++ step: a dedicated body for a chain shop's cashier
+  (npc_09 / npc_10 with the uniform picture), native rebuild, phone check.
+- Kit counters have blue fronts: clad with the brand's oak plate (counter_front.png). The kit's coffee-bag shelf is
+  reported "bare" by check_rooms (its goods are in its baked picture, the rule reads only tg_ trims): not changed.
+- The light seal (room_lib): rooms built before 29 Nov still show the sun's L on the floor until rebuilt.

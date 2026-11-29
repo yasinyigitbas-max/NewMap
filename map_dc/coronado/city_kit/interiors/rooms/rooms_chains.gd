@@ -237,13 +237,30 @@ func _starducks_corner() -> void:
 	_daylight(r, X1 - 0.8, F + 1.6, 3.0, 0.5, 5.5)
 	# ---- worn floor: door to the counter, the queue, behind the counter, to the restrooms, to the pick-up
 	_wear(r, F, [[4.6, 0.6, 3.4, 1.4], [1.2, -1.3, 3.0, 0.9], [0.7, -3.3, 4.6, 1.2], [6.2, -3.6, 2.2, 1.2], [-1.6, -1.4, 1.6, 0.8]])
-	# ---- outside: the brand on the building's board, the round blade sign at the corner over the door, the decals on
-	# the (painted) storefronts
-	r.board_art(c, "front", 0.0, BR + "starducks/fascia.png")
-	r.blade(BR + "starducks/blade.png", "front", 7.6, 8.25, 3.75, 0.8, 0.7)
-	r.plate(BR + "starducks/window.png", Vector3(-2.0, 1.6, 7.88 + 0.02), Vector3(0, 0, 1), 2.3, 1.35)
-	r.plate(BR + "starducks/window.png", Vector3(8.88 + 0.02, 1.6, 3.0), Vector3(1, 0, 0), 2.3, 1.35)
+	# ---- outside (Yasin 29 Nov: "the outside sign is way too small for the size of the shop"; "the store front is all
+	# black from outside"): a box sign the length of each storefront over its awning, the badge at both ends; the
+	# round blade sign at the corner over the door, bigger; on each storefront a picture of this room seen through it
+	# from the pavement (tools/city/rooms/storefront_pics.gd), the window decal over it
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.06, 0.24, 0.16))
+	r.box("sign_box", Vector3(-0.5, 3.6, 8.06), Vector3(12.3, 0.6, 0.12))
+	r.plate(BR + "starducks/band_front.png", Vector3(-0.5, 3.6, 8.125), Vector3(0, 0, 1), 12.2, 0.56, true)
+	r.box("sign_box", Vector3(9.06, 3.6, 3.0), Vector3(0.12, 0.6, 8.1))
+	r.plate(BR + "starducks/band_side.png", Vector3(9.125, 3.6, 3.0), Vector3(1, 0, 0), 8.0, 0.56, true)
+	r.blade(BR + "starducks/blade.png", "front", 8.0, 8.25, 4.0, 1.1, 0.85)
+	# the storefronts: [name, axis, glass plane, room wall, s0, s1, y0, y1, panes] (the glass between bulkhead and head)
+	var fronts := [["front", "z", 7.88, ZF, -6.5, 2.5, 0.55, 2.75, 6], ["side", "x", 8.88, X1, -1.0, 7.0, 0.55, 2.75, 5]]
+	for sf: Array in fronts:
+		var pic := "res://map_dc/coronado/city_kit/interiors/rooms/pics/sd_b_nw_%s.png" % sf[0]
+		var mid := (float(sf[4]) + float(sf[5])) * 0.5; var my := (float(sf[6]) + float(sf[7])) * 0.5
+		var w := float(sf[5]) - float(sf[4]); var h := float(sf[7]) - float(sf[6])
+		var n := Vector3(0, 0, 1) if sf[1] == "z" else Vector3(1, 0, 0)
+		var at := float(sf[2])
+		var cpic := Vector3(mid, my, at + 0.012) if sf[1] == "z" else Vector3(at + 0.012, my, mid)
+		if FileAccess.file_exists(pic): r.plate(pic, cpic, n, w, h)
+		var cdec := Vector3(mid, 1.6, at + 0.03) if sf[1] == "z" else Vector3(at + 0.03, 1.6, mid)
+		r.plate(BR + "starducks/window.png", cdec, n, 2.3, 1.35)
 	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "cafe", "name": "Starducks", "chain": "starducks",
 		"staff_look": [{"body": "npc_09", "skin": "res://assets/people/uniforms/starducks/npc_09_basecolor.jpg"},
 			{"body": "npc_10", "skin": "res://assets/people/uniforms/starducks/npc_10_basecolor.jpg"}]})

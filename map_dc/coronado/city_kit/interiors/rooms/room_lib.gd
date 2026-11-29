@@ -765,6 +765,7 @@ func _plate_meshes() -> Array:
 	tex.create_from_image(atlas, PortableCompressedTexture2D.COMPRESSION_MODE_BASIS_UNIVERSAL)
 	var m := StandardMaterial3D.new(); m.albedo_texture = tex; m.roughness = 0.65
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.5
+	m.emission_enabled = true; m.emission_texture = tex; m.emission_energy_multiplier = 0.25      # (signs and menus are lit)
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	var out: Array = []
 	for far: bool in [true, false]:
