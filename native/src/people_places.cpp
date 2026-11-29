@@ -314,7 +314,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 		}
 	}
 	// cafe tables within 18 m of a place that serves: two seats each, facing each other
-	int yard_sets = 0, yard_bbq = 0, yard_refused = 0;
+	int yard_sets = 0, yard_bbq = 0, yard_refused = 0, bbq_by_wall = 0;
 	auto in_building = [&](const Vector3 &p) -> bool {   // (a spot within 0.35 m of a building's box, at body height)
 		for (const auto &b : boxes) {
 			const Vector3 q = b.first.affine_inverse().xform(p + Vector3(0, 0.9f, 0));
@@ -353,6 +353,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 		const Vector3 bx_ = Vector3(w.basis.get_column(0).x, 0.0f, w.basis.get_column(0).z).normalized(), bz_ = Vector3(w.basis.get_column(2).x, 0.0f, w.basis.get_column(2).z).normalized();
 		const Vector3 side[4] = { bz_, bx_, -bx_, -bz_ };
 		int made = 0;
+		{ bool nb = false; for (const auto &b : boxes) if (b.second.grow(2.0f).has_point(b.first.affine_inverse().xform(o + Vector3(0, 0.9f, 0)))) { nb = true; break; } if (nb) bbq_by_wall++; }
 		for (int k = 0; k < 4 && made < 2; k++) {
 			const Vector3 s = o + side[k] * 1.1f;
 			if (in_building(s)) { yard_refused++; continue; }
@@ -381,7 +382,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 	rep.push_back(line);
 	line = vformat("PLACES nobody walks to (29 Nov: people are only ever already there; no pavement near, or a house's patio set; within %.0f m of one for its zone):", THERE_REACH);
 	for (int k = 0; k < pc::PL_KINDS; k++) if (n_there[k]) line += vformat(" %d %s,", n_there[k], KN[k]);
-	rep.push_back(line + vformat(" (in yards: %d patio sets, %d grills; %d spots refused for a building within 0.35 m)", yard_sets, yard_bbq, yard_refused));
+	rep.push_back(line + vformat(" (in yards: %d patio sets, %d grills (%d of them within 2 m of a building); %d spots refused for a building within 0.35 m)", yard_sets, yard_bbq, bbq_by_wall, yard_refused));
 	int bus_no_lane = 0;
 	for (const pc::Place &p : data.places) if (p.kind == pc::PL_BUS && p.lane < 0) bus_no_lane++;
 	rep.push_back(vformat("PLACES bus stops with no lane within 14 m: %d", bus_no_lane));

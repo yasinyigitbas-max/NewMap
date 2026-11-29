@@ -406,6 +406,7 @@ void Crowd::population(double clock) {
 		}
 		for (int p : there_places) {   // (29 Nov) the places nobody walks to: by their own distance, not a pavement's
 			const Place &P = places[p];
+			if (P.kind != PL_PARK && P.kind != PL_BEACH && P.kind != PL_BENCH) continue;   // (a far beach's spot in the sea is one too: nobody is set down in the sea)
 			if (!cell_ok.empty() && (segs[P.seg].cell < 0 || !cell_ok[segs[P.seg].cell])) continue;
 			if (!cfg.whole) { const float dx = P.x - cam_x, dz = P.z - cam_z; if (dx * dx + dz * dz > reach * reach) continue; }
 			settle_cand.push_back(p);
