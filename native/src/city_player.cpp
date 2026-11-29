@@ -357,7 +357,7 @@ void CityPlayer::_physics_process(double p_delta) {
 		// the game's fight (locked on somebody: `combat`): his fists come up if his hands are empty, and the game's punch
 		// (the HUD's tap, punch()) is the fire key for a tick. Whether the blow lands is the crowd's own count, as before.
 		const int item_eff = (combat && trav_item == 0) ? 9 : trav_item;
-		trav_s["item"] = item_eff; trav_s["aim"] = (hk->is_key_pressed(KEY_F) || tb_aim) && !frozen; trav_s["fire"] = (hk->is_key_pressed(KEY_X) || tb_down(3) || punch_req) && !frozen;
+		trav_s["item"] = item_eff; trav_s["aim"] = ((hk->is_key_pressed(KEY_F) || tb_aim) && !frozen) || (get_trav_car() && (bool)get_trav_car()->get("aim_wanted"));      // (a hijack at gunpoint: TravCar asks for the aim) trav_s["fire"] = (hk->is_key_pressed(KEY_X) || tb_down(3) || punch_req) && !frozen;
 		trav_s["reload"] = (hk->is_key_pressed(KEY_B) || tb_down(4)) && !frozen; trav_s["drop"] = (hk->is_key_pressed(KEY_Q) || tb_down(5)) && !frozen;
 		if (tb_layer) {      // the buttons show what is held and what is on
 			static const char *const THINGS[10] = { "HANDS", "CASE", "BAG", "BOX", "PISTOL", "RIFLE", "SHOTGUN", "SMG", "SAWN-OFF", "FISTS" };
@@ -1016,8 +1016,8 @@ void CityPlayer::set_traversal(bool p_on) {
 	trav->set_collision_layer(2);
 	trav->set_collision_mask(1 | 16 | 32);          // the capsule: the world, cars and people, as the old player
 	trav->set_meta("probe_mask", 1 | 16);         // his probes (steps, walls, ledges, feet, hands) do not take a person for a wall: trav_probe.h
-	const char *parts[4][2] = { { "TravCharacter", "Character" }, { "TravInteract", "Interact" }, { "TravTraverse", "Traverse" }, { "TravHold", "Hold" } };
-	for (int k = 0; k < 4; k++) {
+	const char *parts[5][2] = { { "TravCharacter", "Character" }, { "TravInteract", "Interact" }, { "TravTraverse", "Traverse" }, { "TravHold", "Hold" }, { "TravCar", "Car" } };
+	for (int k = 0; k < 5; k++) {
 		if (!db->class_exists(parts[k][0])) continue;
 		Node *n = Object::cast_to<Node>((Object *)db->instantiate(parts[k][0]));
 		n->set_name(parts[k][1]);
@@ -1082,6 +1082,20 @@ void CityPlayer::set_riding(bool p_on) {
 	set_collision_layer(p_on ? 0 : 2);
 	set_collision_mask(p_on ? 0 : (1 | 16 | 32));
 	set_velocity(Vector3());
+}
+
+void CityPlayer::set_car_riding(bool p_on) {
+	if (!trav) { set_riding(p_on); return; }
+	touch_reset();
+	frozen = p_on;
+	set_visible(!p_on);
+	if (CanvasLayer *cl = Object::cast_to<CanvasLayer>(tb_layer)) cl->set_visible(!p_on);
+	trav->set_visible(true);
+	trav->set_process_mode(Node::PROCESS_MODE_INHERIT);
+	trav->set_collision_layer(p_on ? 0 : 2);
+	trav->set_collision_mask(p_on ? 1 : (1 | 16 | 32));      // (the world still under him; cars and people not, in and out of the seat)
+	set_velocity(Vector3());
+	if (!p_on) { set_global_position(trav->get_global_position()); yaw = trav->get_rotation().y; reset_physics_interpolation(); }
 }
 
 void CityPlayer::stand_at(const Vector3 &p_at, double p_yaw) {
@@ -1223,6 +1237,8 @@ void CityPlayer::act(const StringName &p_clip, double p_seconds, double p_yaw) {
 
 void CityPlayer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_traversal", "on"), &CityPlayer::set_traversal);
+	ClassDB::bind_method(D_METHOD("get_trav_car"), &CityPlayer::get_trav_car);
+	ClassDB::bind_method(D_METHOD("set_car_riding", "on"), &CityPlayer::set_car_riding);
 	ClassDB::bind_method(D_METHOD("set_use", "on"), &CityPlayer::set_use);
 	ClassDB::bind_method(D_METHOD("get_traversal"), &CityPlayer::get_traversal);
 	ClassDB::bind_method(D_METHOD("get_traversal_body"), &CityPlayer::get_traversal_body);

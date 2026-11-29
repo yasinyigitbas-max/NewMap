@@ -297,7 +297,7 @@ bool TravCar::enter(Node3D *p_car, int p_side, const String &p_how) {
 bool TravCar::_plan_entry(Node3D *p_car, int p_side, const String &p_how) {
 	car = p_car; side = p_side; _how = p_how;
 	_marks = car->get_meta("car_marks");
-	engine_on = p_how != "hotwire";
+	engine_on = !p_how.contains("hotwire");
 	_plan = Dictionary();
 	const String act = side == 0 ? "car_in" : "cl_in_p";
 	// where the take must start so that it ends with his hips on the seat, facing the car's front
@@ -316,7 +316,7 @@ bool TravCar::_plan_entry(Node3D *p_car, int p_side, const String &p_how) {
 	_plan["h0"] = (double)_hips(act, 0.0).y;
 	_plan["hL"] = (double)_hips(act, L).y;
 	_walked = 0.0;
-	if (p_how == "break" && !window_broken) {
+	if (p_how.contains("break") && !window_broken) {
 		// side-on to the window, his right side to it (the elbow take strikes out to his right)
 		const Transform3D cx = _car_xf();
 		const Vector3 out_dir = cx.basis.xform(Vector3(side == 0 ? 1.0f : -1.0f, 0, 0)).normalized();
@@ -540,7 +540,7 @@ Dictionary TravCar::_step(double t) {
 			phase = "seated"; _plan["t0"] = t; in_car = true;
 			_seat_act = side == 0 ? "cl_seat" : "cl_seat_idle";
 			_door(0.0);
-			if (_how == "hotwire" && !engine_on) hotwire();
+			if (_how.contains("hotwire") && !engine_on) hotwire();
 		}
 		return o;
 	}

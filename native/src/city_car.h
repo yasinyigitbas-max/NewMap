@@ -25,6 +25,7 @@
 #include <godot_cpp/classes/physics_direct_body_state3d.hpp>
 #include <godot_cpp/classes/physics_ray_query_parameters3d.hpp>
 #include <godot_cpp/classes/rigid_body3d.hpp>
+#include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/variant/color.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/vector3.hpp>
@@ -82,7 +83,8 @@ class CityCar : public RigidBody3D {
 	void door_pose();
 	void fit_doors(const Ref<Mesh> &p_body, const String &p_base);
 	// GETTING IN AND OUT (city_car_door.cpp): the driver figure and where it is in the sequence
-	enum { DR_NONE, DR_WALK, DR_FACE, DR_OPEN_IN, DR_SIT_IN, DR_TURN_IN, DR_CLOSE_IN, DR_SEATED, DR_OPEN_OUT, DR_TURN_OUT, DR_STAND_OUT, DR_CLOSE_OUT, DR_MX_IN, DR_MX_OUT };
+	enum { DR_NONE, DR_WALK, DR_FACE, DR_OPEN_IN, DR_SIT_IN, DR_TURN_IN, DR_CLOSE_IN, DR_SEATED, DR_OPEN_OUT, DR_TURN_OUT, DR_STAND_OUT, DR_CLOSE_OUT, DR_MX_IN, DR_MX_OUT,
+		DR_TRAV_IN, DR_TRAV_SEATED, DR_TRAV_OUT };     // (the traversal character in a car: TravCar, native/traversal/src/trav_car.*)
 	// (Yasin, 21 Nov: "make player get in out animations too") Mixamo's Entering_Car and Exiting_Car, each one clip: the root
 	// yaw (car frame) that ends the way in seated facing forward / starts the way out so; false when the figure lacks them
 	bool mx_car_root(bool p_in, float &r_yaw) const;
@@ -98,6 +100,20 @@ class CityCar : public RigidBody3D {
 	CityPlayer *door_player() const;
 	Transform3D door_root(const StringName &p_clip, double p_t, const Vector3 &p_hips, float p_yaw) const;
 	void door_update(double p_delta);
+	// THE TRAVERSAL CHARACTER IN A CAR (29 Nov, the car-life job): with the new character (CityPlayer::get_trav_car) he
+	// gets in, sits, steers, looks back, braces, is hit, gets out (calm, in a hurry, diving out) and hijacks as the
+	// traversal system's TravCar plays it on his own body; the old figure (`driver`) is not used. The car's marks
+	// (vehicles/car_marks.json, by model id) are its meta "car_marks". The people in a car he hijacks are new NPC bodies
+	// with a TravCar of their own (occ[0] the driver, occ[1] a passenger), made for it and put away when they have run.
+	void trav_update(double p_delta);
+	Node *trav_car() const;
+	CharacterBody3D *occ[2] = { nullptr, nullptr };
+	double occ_gone[2] = { 0.0, 0.0 };
+	CharacterBody3D *make_occupant(int p_side, int p_pick);
+	bool window_out[2] = { false, false };
+	bool dr_riding = false;
+	Vector3 t_seat_world(int p_side) const;
+	bool locked = false;
 	Camera3D *cam = nullptr;
 	Vector3 cam_pos, cam_look;
 	float cam_yaw = 0;
@@ -173,10 +189,19 @@ public:
 	bool enter(CityPlayer *p_player);   // he walks to the door, opens it, sits in, closes it: then the wheel is his
 	bool leave();                       // stopped: the door opens, he gets out, stands by it as the player
 	bool enter_node(Node3D *p_player);
+	// the traversal character's hijack of this car: its driver (and a passenger, if any) are seated in it, and he takes
+	// it by hand ("pull") or at gunpoint ("gun"); fight: the driver fights back once he is up
+	bool hijack(CityPlayer *p_player, const String &p_how, bool p_fight, bool p_passenger);
+	bool hijack_node(Node3D *p_player, const String &p_how, bool p_fight, bool p_passenger);
+	void set_locked(bool p_on) { locked = p_on; }
+	bool get_locked() const { return locked; }
+	void break_window(int p_side);
+	int get_windows_broken() const { return (window_out[0] ? 1 : 0) + (window_out[1] ? 1 : 0); }
+	Object *get_occupant(int p_side) const { return occ[p_side & 1]; }
 	int get_entry_state() const { return dr_state; }
 	Vector3 get_driver_hips() const;   // (the tests) the driver figure's hips as drawn, world
-	bool is_seated() const { return dr_state == DR_SEATED; }
-	bool view_in_car() const { return (dr_state >= DR_OPEN_IN && dr_state <= DR_STAND_OUT) || dr_state == DR_MX_IN || dr_state == DR_MX_OUT; }   // (the player's camera: opening the door .. getting up out)
+	bool is_seated() const { return dr_state == DR_SEATED || dr_state == DR_TRAV_SEATED; }
+	bool view_in_car() const { return (dr_state >= DR_OPEN_IN && dr_state <= DR_STAND_OUT) || dr_state == DR_MX_IN || dr_state == DR_MX_OUT || dr_state == DR_TRAV_IN || dr_state == DR_TRAV_OUT; }   // (the player's camera: opening the door .. getting up out)
 	float get_door() const { return door; }
 	Vector3 door_spot() const;     // node frame: where a person stands to get in (beside the door, on the ground)
 	Vector3 seat_hips() const;     // node frame: the driver's hips on his seat

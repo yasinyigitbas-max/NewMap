@@ -946,6 +946,11 @@ void CityTraffic::_process(double p_delta) {
 			if (at >= 0) nearest[at] = Near{ p[5], i };
 		}
 	}
+	{   // the drivers of the nearest cars (city_traffic_drivers.cpp)
+		int32_t rows[16]; int nr = 0;
+		for (int q = 0; q < n_near && nr < 16; q++) if (now.rows[nearest[q].i].kind != tc::K_BIKE) rows[nr++] = nearest[q].i;
+		wheel_men_update(rows, pose, nr);
+	}
 	if ((++bus_frame & 3) == 0) bus_stop_sounds(cp);
 	{   // recorded engine loops on the nearest moving cars (player + loose CityCars have their own EngineSound)
 		EngineSound::TrafCar buf[48];
@@ -1248,6 +1253,8 @@ Object *CityTraffic::take_car(int32_t p_id, bool p_fight) {
 		LooseCar &P = loose[ps];
 		P.taken = true; P.by_player = false; P.hit_by = -1; P.alarm_rang = true;      // (his now: no alarm as he drives off)
 		P.car->set_meta("takeable", true);
+		P.car->set_meta("parked_take", true);       // (a parked car: no key in it; the traversal character hotwires it)
+		if (CityCar *pc = Object::cast_to<CityCar>(P.car)) pc->set_locked((k % 3) == 0);      // (one in three locked, by its stall: the window first; mine)
 		if (!P.car->is_in_group("vehicles")) P.car->add_to_group("vehicles");
 		cars_taken++;
 		return P.car;
@@ -1267,8 +1274,10 @@ Object *CityTraffic::take_car(int32_t p_id, bool p_fight) {
 	L.taken = true; L.by_player = false; L.hit_by = -1;
 	L.car->set_controls(0.0, 1.0, 0.0, 1.0, false);   // (it stands: the driver has his foot down as he is pulled out)
 	L.car->set_meta("takeable", true);
+	if (L.car->has_meta("parked_take")) L.car->remove_meta("parked_take");      // (a pooled car: it may have been a parked one before)
+	if (CityCar *lc = Object::cast_to<CityCar>(L.car)) lc->set_locked(false);
 	if (!L.car->is_in_group("vehicles")) L.car->add_to_group("vehicles");
-	driver_out(slot, p_fight ? -1 : -5, 0);
+	if (!take_quiet) driver_out(slot, p_fight ? -1 : -5, 0);      // (taken by the traversal character: his own NPC driver, CityCar::hijack)
 	L.driver_out = true;
 	cars_taken++;
 	return L.car;

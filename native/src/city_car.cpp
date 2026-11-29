@@ -3,6 +3,8 @@
 #include "city_hud.h"
 #include "city_game.h"
 #include "city_car.h"
+#include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/json.hpp>
 #include "city_damage.h"
 #include <godot_cpp/classes/box_mesh.hpp>
 #include <godot_cpp/classes/geometry_instance3d.hpp>
@@ -208,6 +210,19 @@ void CityCar::fit() {
 		set_door(0.0f);
 	}
 	fit_doors(body_mesh, base);
+	{   // the car's marks for the traversal character (seat, wheel, doors, handle, window: vehicles/car_marks.json, by model id;
+		// tools/vehicles_doors/car_marks.gd derives them from the model's mesh). Read once.
+		static Dictionary all_marks; static bool read = false;
+		if (!read) {
+			read = true;
+			const String txt = FileAccess::get_file_as_string("res://vehicles/car_marks.json");
+			const Variant v = JSON::parse_string(txt);
+			if (v.get_type() == Variant::DICTIONARY) all_marks = v;
+		}
+		const String id = cm::MODELS[std::min(std::max(model, 0), cm::N_MODELS - 1)].id;
+		const Dictionary mk = all_marks.get(id, Dictionary());
+		if (mk.has("seat_hips")) set_meta("car_marks", mk); else if (has_meta("car_marks")) remove_meta("car_marks");
+	}
 	// the hull the dents are placed on: the drawn body
 	if (body_mesh.is_valid()) { const AABB a = body_mesh->get_aabb(); if (a.size.length() > 1.0f) hull = a; }
 	base_torque = car.s.torque;
@@ -265,6 +280,7 @@ void CityCar::hit(const Vector3 &p_dv) {
 	if (!made) return;
 	const float sev = p_dv.length();
 	if (sev < 0.01f) return;
+	if (dr_state == DR_TRAV_SEATED && sev > 4.0f) if (Node *tc = trav_car()) tc->call("crash", (double)sev);   // (the man at the wheel is thrown by it: TravCar)
 	const Vector3 ld = (get_global_transform().basis.inverse().xform(p_dv)).normalized();   // the body's frame; the obstacle is on the -ld side
 	const Vector3 c = hull.get_center(), h = hull.size * 0.5f, d = -ld;
 	float t = 1e9f;
@@ -487,6 +503,7 @@ void CityCar::take_wheel(bool p_on) {
 }
 
 bool CityCar::enter_node(Node3D *p_player) { return enter(Object::cast_to<CityPlayer>(p_player)); }
+bool CityCar::hijack_node(Node3D *p_player, const String &p_how, bool p_fight, bool p_passenger) { return hijack(Object::cast_to<CityPlayer>(p_player), p_how, p_fight, p_passenger); }
 
 void CityCar::set_door(float p_open) {
 	door = std::min(std::max(p_open, 0.0f), 1.0f);
@@ -886,6 +903,12 @@ void CityCar::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_door_right"), &CityCar::get_door_right);
 	ClassDB::bind_method(D_METHOD("has_real_doors"), &CityCar::has_real_doors);
 	ClassDB::bind_method(D_METHOD("enter", "player"), &CityCar::enter_node);
+	ClassDB::bind_method(D_METHOD("hijack_node", "player", "how", "fight", "passenger"), &CityCar::hijack_node);
+	ClassDB::bind_method(D_METHOD("break_window", "side"), &CityCar::break_window);
+	ClassDB::bind_method(D_METHOD("set_locked", "on"), &CityCar::set_locked);
+	ClassDB::bind_method(D_METHOD("get_locked"), &CityCar::get_locked);
+	ClassDB::bind_method(D_METHOD("get_windows_broken"), &CityCar::get_windows_broken);
+	ClassDB::bind_method(D_METHOD("get_occupant", "side"), &CityCar::get_occupant);
 	ClassDB::bind_method(D_METHOD("leave"), &CityCar::leave);
 	ClassDB::bind_method(D_METHOD("get_entry_state"), &CityCar::get_entry_state);
 	ClassDB::bind_method(D_METHOD("is_seated"), &CityCar::is_seated);

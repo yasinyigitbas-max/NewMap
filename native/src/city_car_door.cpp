@@ -14,6 +14,11 @@
 #include "city_player.h"
 
 #include <godot_cpp/classes/object.hpp>
+#include <godot_cpp/classes/character_body3d.hpp>
+#include <godot_cpp/classes/class_db_singleton.hpp>
+#include <godot_cpp/classes/resource_loader.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
+#include "el_sfx.h"
 
 #include <algorithm>
 #include <cmath>
@@ -42,6 +47,16 @@ CityPlayer *CityCar::door_player() const {
 
 bool CityCar::enter(CityPlayer *p_pl) {
 	if (!made || !p_pl || dr_state != DR_NONE) return false;
+	if (Node *tc = p_pl->get_trav_car()) {      // the new character: his own body plays it (TravCar)
+		if (!has_meta("car_marks")) return false;
+		String how;
+		if (has_meta("parked_take")) how = locked && !window_out[0] ? "break+hotwire" : "hotwire";      // (a parked car: no key)
+		else if (locked && !window_out[0]) how = "break";
+		if (!(bool)tc->call("enter", this, 0, how)) return false;
+		dr_player = p_pl->get_instance_id();
+		dr_state = DR_TRAV_IN; dr_t = 0.0f;
+		return true;
+	}
 	if (!driver) {
 		driver = memnew(CityPed);
 		// (Yasin, 21 Nov: "old ones look terrible ... just use mixamos": the driver plays the takes too)
@@ -84,6 +99,17 @@ bool CityCar::enter(CityPlayer *p_pl) {
 }
 
 bool CityCar::leave() {
+	if (dr_state == DR_TRAV_SEATED) {      // the new character: calmly, in a hurry (still rolling), or diving out (moving)
+		Node *tc = trav_car();
+		if (!tc) return false;
+		const float v = get_linear_velocity().length();
+		const String how = v > 2.5f ? "dive" : (v > 0.8f ? "hurry" : "calm");      // (the speeds are mine)
+		if (!(bool)tc->call("exit", how)) return false;
+		take_wheel(false);
+		if (how == "dive") set_controls(0.0, 0.0, 0.0, 0.0, false);      // (nobody at the wheel: it rolls on)
+		dr_state = DR_TRAV_OUT; dr_t = 0.0f;
+		return true;
+	}
 	if (dr_state != DR_SEATED || get_linear_velocity().length() > 2.5f) return false;
 	take_wheel(false);
 	float ry = 0.0f;
@@ -129,8 +155,128 @@ void CityCar::door_reach(float p_w) {
 	dr_reach->lean = 0.0f; dr_reach->hand_turn = 0.0f;
 }
 
+Node *CityCar::trav_car() const {
+	CityPlayer *pl = door_player();
+	return pl ? pl->get_trav_car() : nullptr;
+}
+
+// An NPC in this car for a hijack: a new body on the traversal system, as the crowd makes one (city_crowd_trav.cpp:
+// TravBody, its NPC character, lite, no layer), with a TravCar of its own; seated at once. Its body is one of the
+// new people (res://traversal/npc), picked by p_pick.
+CharacterBody3D *CityCar::make_occupant(int p_side, int p_pick) {
+	ClassDBSingleton *db = ClassDBSingleton::get_singleton();
+	if (!db->class_exists("TravBody") || !db->class_exists("TravNpcCharacter") || !db->class_exists("TravCar") || !get_parent()) return nullptr;
+	static std::vector<String> ids;
+	if (ids.empty()) {
+		ResourceLoader *rl = ResourceLoader::get_singleton();
+		for (int n = 1; n <= 60; n++) {
+			const String id = String("npc_") + String::num_int64(n).pad_zeros(2);
+			if (rl->exists(String("res://traversal/npc/") + id + String(".scn"))) ids.push_back(id);
+		}
+	}
+	if (ids.empty()) return nullptr;
+	CharacterBody3D *b = Object::cast_to<CharacterBody3D>((Object *)db->instantiate("TravBody"));
+	if (!b) return nullptr;
+	b->set_name(String("CarPerson") + String::num_int64(p_side));
+	b->set_collision_layer(0);
+	b->set_collision_mask(1);
+	get_parent()->add_child(b);
+	b->set_global_position(t_seat_world(p_side));
+	const char *parts[3][2] = { { "TravNpcCharacter", "Character" }, { "TravCar", "Car" }, { "TravHold", "Hold" } };
+	for (int j = 0; j < 3; j++) {
+		Node *n = Object::cast_to<Node>((Object *)db->instantiate(parts[j][0]));
+		if (!n) continue;
+		n->set_name(parts[j][1]);
+		n->set("body", b);
+		if (j == 0) n->set("model_path", String("res://traversal/npc/") + ids[(size_t)(p_pick % (int)ids.size())] + String(".scn"));
+		b->add_child(n);
+	}
+	if (b->has_method("show_capsule")) b->call("show_capsule", false);
+	b->set("lite", true);
+	if (Node *tc = b->get_node_or_null(NodePath("Car"))) tc->call("sit_in", this, p_side);
+	return b;
+}
+
+Vector3 CityCar::t_seat_world(int p_side) const {
+	Vector3 h = seat_hips();
+	if (has_meta("car_marks")) {
+		const Array a = Dictionary(get_meta("car_marks")).get(p_side == 0 ? "seat_hips" : "seat_hips_p", Array());
+		if (a.size() == 3) h = Vector3((real_t)(double)a[0], (real_t)(double)a[1], (real_t)(double)a[2]);
+	}
+	return get_global_transform().xform(h);
+}
+
+bool CityCar::hijack(CityPlayer *p_pl, const String &p_how, bool p_fight, bool p_passenger) {
+	Node *tc = p_pl ? p_pl->get_trav_car() : nullptr;
+	if (!made || !tc || dr_state != DR_NONE || !has_meta("car_marks")) return false;
+	const int pick = (int)(get_instance_id() % 97u);
+	for (int s = 0; s < 2; s++) {
+		if (occ[s]) { occ[s]->queue_free(); occ[s] = nullptr; }
+		if (s == 1 && !p_passenger) continue;
+		occ[s] = make_occupant(s, pick + s * 13);
+		occ_gone[s] = 0.0;
+	}
+	Node *v = occ[0] ? occ[0]->get_node_or_null(NodePath("Car")) : nullptr;
+	Node *p = occ[1] ? occ[1]->get_node_or_null(NodePath("Car")) : nullptr;
+	if (v) v->call("fight_back", p_fight);
+	if (!(bool)tc->call("hijack", this, p_how, v, p)) return false;
+	dr_player = p_pl->get_instance_id();
+	dr_state = DR_TRAV_IN; dr_t = 0.0f;
+	return true;
+}
+
+void CityCar::break_window(int p_side) {
+	if (p_side < 0 || p_side > 1 || window_out[p_side]) return;
+	window_out[p_side] = true;
+	locked = false;
+	// the glass goes: its sound (the crash sounds' own glass); the glass is not drawn broken (NOT done: the door's glass
+	// has no broken look of its own)
+	elsfx::play(this, "res://audio/sfx/car/glass_shatter_", -2.0f, 0.03f, Vector3(p_side == 0 ? 0.9f : -0.9f, 1.0f, 0.2f), 30.0f);
+}
+
+// the new character in or at the car (DR_TRAV_*): every physics step
+void CityCar::trav_update(double p_delta) {
+	for (int s = 0; s < 2; s++) {      // the people of a hijack: put away a while after they have run off
+		if (!occ[s]) continue;
+		Node *oc = occ[s]->get_node_or_null(NodePath("Car"));
+		const bool idle = !oc || ((String)oc->get("phase") == String() && !(bool)occ[s]->call("in_move"));
+		occ_gone[s] = idle ? occ_gone[s] + p_delta : 0.0;
+		if (occ_gone[s] > 8.0) { occ[s]->queue_free(); occ[s] = nullptr; }      // (8 s: mine)
+	}
+	if (dr_state < DR_TRAV_IN) return;
+	CityPlayer *pl = door_player();
+	Node *tc = trav_car();
+	if (!pl || !tc) { dr_state = DR_NONE; dr_player = 0; return; }
+	Object *bd = pl->get_traversal_body();
+	const String ph = tc->get("phase");
+	const bool moving = bd && (bool)bd->call("in_move");
+	switch (dr_state) {
+		case DR_TRAV_IN:
+			// on foot to the door (or at the window with a gun) he is the player; from the take's start he rides
+			if (!dr_riding && (ph == "align" || ph == "in" || ph == "elbow" || ph == "pull")) { pl->set_car_riding(true); pl->view_vehicle(this); dr_riding = true; }
+			if ((bool)tc->get("in_car") && (bool)tc->get("engine_on")) { dr_state = DR_TRAV_SEATED; take_wheel(true); }
+			else if (ph == String() && !moving) {      // he walked away from it (the stick) or it could not be done
+				if (dr_riding) { pl->set_car_riding(false); pl->take_view(); }
+				dr_riding = false; dr_state = DR_NONE; dr_player = 0;
+			}
+			break;
+		case DR_TRAV_SEATED:
+			tc->set("steer", (double)-c_steer);      // (the car: + = left; TravCar: + = right)
+			tc->set("reversing", dir == -1 && car.speed < -0.3f);
+			break;
+		case DR_TRAV_OUT:
+			if (ph == String() && !moving) {
+				pl->set_car_riding(false); pl->take_view();
+				dr_riding = false; dr_state = DR_NONE; dr_t = 0.0f; dr_player = 0; lock_sound();
+			}
+			break;
+		default: break;
+	}
+}
+
 void CityCar::door_update(double p_delta) {
-	if (dr_state == DR_NONE || !driver) return;
+	trav_update(p_delta);
+	if (dr_state == DR_NONE || !driver || dr_state >= DR_TRAV_IN) return;
 	const float dt = (float)p_delta;
 	dr_t += dt;
 	const Transform3D t = get_global_transform();
