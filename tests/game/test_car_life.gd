@@ -225,6 +225,26 @@ func _run() -> void:
 	ok(player.visible and l.x > 0.8, "5 standing by the driver's door (car frame x %.2f)" % l.x)
 	end_flow()
 
+	# 5b. in by the passenger's door (he stands on the car's right): the door, in, across to the wheel, the wheel his
+	begin("05b_passenger_door_shuffle", null)
+	player.call(&"stand_at", car.global_transform * Vector3(-2.2, 0.05, -0.6), 0.0)
+	await tick(20)
+	ok(bool(car.call(&"enter", player)), "5b GET IN asked from the car's right")
+	ok(int(tcar().get(&"side")) == 1, "5b by the passenger's door")
+	var seen := {"shuffle": false, "rdoor": 0.0}
+	var sat := await until(func() -> bool:
+		if String(tcar().get(&"phase")) == "shuffle":
+			seen["shuffle"] = true
+		seen["rdoor"] = maxf(float(seen["rdoor"]), float(car.call(&"get_door_right")))
+		return bool(car.call(&"is_seated")) and bool(car.call(&"get_player")), 25.0)
+	ok(sat and bool(seen["shuffle"]) and float(seen["rdoor"]) > 0.4, "5b in, across to the wheel (the passenger's door opened to %.2f), the wheel his" % float(seen["rdoor"]))
+	await tick(30)
+	ok(int(tcar().get(&"side")) == 0 and hips_off_seat(car, 0) < 0.10, "5b his hips %.3f m from the driver's seat mark" % hips_off_seat(car, 0))
+	ok(float(car.call(&"get_door_right")) < 0.02, "5b the passenger's door shut")
+	end_flow()
+	car.call(&"leave")
+	await get_out()
+
 	# 6. out in a hurry (still rolling) and 7. diving out of a moving car
 	for k in 2:
 		player.call(&"stand_at", car.global_transform * Vector3(2.2, 0.05, -0.8), 0.0)

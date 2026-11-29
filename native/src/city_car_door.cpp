@@ -52,7 +52,20 @@ bool CityCar::enter(CityPlayer *p_pl) {
 		String how;
 		if (has_meta("parked_take")) how = locked && !window_out[0] ? "break+hotwire" : "hotwire";      // (a parked car: no key)
 		else if (locked && !window_out[0]) how = "break";
-		if (!(bool)tc->call("enter", this, 0, how)) return false;
+		// the nearer front door (29 Nov, Yasin's list: "no way to get in on the passenger side"): on the car's right half he
+		// gets in by the passenger's door and shuffles across to the wheel (TravCar "shuffle")
+		int side = 0;
+		{
+			const Dictionary mk = get_meta("car_marks");
+			const Vector3 l = get_global_transform().affine_inverse().xform(p_pl->get_global_position());
+			if ((double)l.x < -0.25 * (double)mk.get("half_w", 0.9)) side = 1;
+		}
+		if (side == 1) {
+			if (has_meta("parked_take")) how = locked && !window_out[1] ? "break+hotwire" : "hotwire";
+			else how = locked && !window_out[1] ? "break" : "";
+			how += "+shuffle";
+		}
+		if (!(bool)tc->call("enter", this, side, how)) return false;
 		dr_player = p_pl->get_instance_id();
 		dr_state = DR_TRAV_IN; dr_t = 0.0f;
 		return true;

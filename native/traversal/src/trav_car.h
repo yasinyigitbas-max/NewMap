@@ -96,6 +96,8 @@ public:
 	static constexpr double HANDS_UP_TIME = 1.5;    // the victim at gunpoint: hands up in the seat this long before he gets out (s)
 	static constexpr double ELBOW_HIT = 1.40;       // the elbow take: the elbow meets the glass here (read off CL_Elbow_Window, seed 2)
 	static constexpr double ELBOW_OUT = 0.45;       // standing side-on this far out from the window (m)
+	static constexpr double SHUFFLE_TIME = 1.3;     // in by the passenger's door: across to the driver's seat over this (s)
+	static constexpr double SHUFFLE_LIFT = 0.05;    // ... his hips lifted this much at the middle, over the console (m)
 	static constexpr double FLEE_TIME = 3.0;        // a victim runs off for this long, then is handed back (s)
 
 	CharacterBody3D *body = nullptr;
@@ -103,7 +105,7 @@ public:
 	bool enabled = true;
 
 	// what the owner reads (the game, the tests)
-	String phase;                   // "" on foot; walk, align, in, seated, out, dive, elbow, pull, aim, pulled, getup, flee, fight, hands_up, exit_hands_up, back_away, hotwire
+	String phase;                   // "" on foot; walk, align, in, shuffle, seated, out, dive, elbow, pull, aim, pulled, getup, flee, fight, hands_up, exit_hands_up, back_away, hotwire
 	String last;                    // the last thing begun (tests)
 	int plays = 0;
 	bool in_car = false;            // seated in it (from the end of getting in to the start of getting out)
@@ -187,7 +189,7 @@ public:
 	Dictionary _step(double t);
 
 	// the player and NPCs
-	bool enter(Node3D *p_car, int p_side, const String &p_how);     // walk to the door and get in ("" / hotwire / break)
+	bool enter(Node3D *p_car, int p_side, const String &p_how);     // walk to the door and get in ("" / hotwire / break; + "shuffle": by the passenger's door, then across to the wheel)
 	bool exit(const String &p_how);                                 // calm / hurry / dive
 	bool sit_in(Node3D *p_car, int p_side);                         // put straight into the seat (NPC drivers, passengers, victims)
 	void brace();

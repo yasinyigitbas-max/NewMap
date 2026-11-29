@@ -760,9 +760,29 @@ Dictionary TravCar::_step(double t) {
 		Dictionary o = _out(pos, yaw0 + _turn(act, ct), act, ct, true);
 		if (tau >= L) {
 			// seated: from the take's last pose into the seated hold (both have his hips on the seat)
+			_door(0.0);
+			if (side == 1 && _how.contains("shuffle")) {      // in by the passenger's door: across to the wheel first
+				phase = "shuffle"; _plan["t0"] = t; _seat_act = "cl_seat"; _seat_t = 0.0;
+				return o;
+			}
 			phase = "seated"; _plan["t0"] = t; in_car = true;
 			_seat_act = side == 0 ? "cl_seat" : "cl_seat_idle";
-			_door(0.0);
+			if (_how.contains("hotwire") && !engine_on) hotwire();
+		}
+		return o;
+	}
+
+	if (phase == "shuffle") {
+		// across the cabin from the passenger's seat to the driver's, seated (his hips lifted a little over the middle);
+		// no take of it exists: the seated hold, moved (NOT in the study: the time and the lift are mine)
+		_seat_fit(dt, car != nullptr);
+		const double u = ss(0.0, SHUFFLE_TIME, tau);
+		Vector3 hips = _mark_side("seat_hips", 1).lerp(_mark_side("seat_hips", 0), (real_t)u);
+		hips += _car_xf().basis.get_column(1).normalized() * (real_t)(SHUFFLE_LIFT * std::sin(Math_PI * u));
+		Dictionary o = _out(hips - _at_yaw(_hips("cl_seat", 0.0), cy), cy, "cl_seat", 0.0, true);
+		if (tau >= SHUFFLE_TIME) {
+			side = 0; phase = "seated"; _plan["t0"] = t; in_car = true; _seat_act = "cl_seat"; _seat_t = 0.0;
+			last = "shuffled";
 			if (_how.contains("hotwire") && !engine_on) hotwire();
 		}
 		return o;
