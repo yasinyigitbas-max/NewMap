@@ -202,7 +202,7 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- 1. get in by the driver's door, sit
 	await new_flow("01_get_in_by_the_driver_s_door_sit")
-	await reset_player(base + Vector3(3.0, 0.0, -1.0))
+	await reset_player(base + Vector3(2.4, 0.0, -1.0))
 	ok(bool(tc.call(&"enter", car, 0, "")), "1 get in: asked")
 	var got := await until(func() -> bool: return bool(tc.get(&"in_car")), 14.0)
 	ok(got, "1 get in: seated in the end (phases seen: %s)" % str(seen.keys().filter(func(k: String) -> bool: return not k.begins_with("act:"))))
@@ -294,7 +294,7 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- 7. the passenger's door, in and out
 	await new_flow("07_the_passenger_s_door_in_and_out")
-	await reset_player(base + Vector3(-3.0, 0.0, -1.0))
+	await reset_player(base + Vector3(-2.4, 0.0, -1.0))
 	car.set(&"door_most", [0.0, 0.0])
 	ok(bool(tc.call(&"enter", car, 1, "")), "7 passenger: asked")
 	got = await until(func() -> bool: return bool(tc.get(&"in_car")), 14.0)
@@ -310,7 +310,7 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- 8. out in a hurry
 	await new_flow("08_out_in_a_hurry")
-	await reset_player(base + Vector3(3.0, 0.0, -1.0))
+	await reset_player(base + Vector3(2.4, 0.0, -1.0))
 	tc.call(&"enter", car, 0, "")
 	await until(func() -> bool: return bool(tc.get(&"in_car")), 14.0)
 	await ticks(10)
@@ -325,7 +325,7 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- 9. dive out of a moving car
 	await new_flow("09_dive_out_of_a_moving_car")
-	await reset_player(base + Vector3(3.0, 0.0, -1.0))
+	await reset_player(base + Vector3(2.4, 0.0, -1.0))
 	tc.call(&"enter", car, 0, "")
 	await until(func() -> bool: return bool(tc.get(&"in_car")), 14.0)
 	await ticks(10)
@@ -348,7 +348,7 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- 10. hotwire a parked car
 	await new_flow("10_hotwire_a_parked_car")
-	await reset_player(base + Vector3(3.0, 0.0, -1.0))
+	await reset_player(base + Vector3(2.4, 0.0, -1.0))
 	tc.call(&"enter", car, 0, "hotwire")
 	await until(func() -> bool: return bool(tc.get(&"in_car")), 14.0)
 	ok(not bool(tc.get(&"engine_on")), "10 hotwire: seated, the engine not running")
@@ -361,7 +361,7 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- 11. a locked car: the elbow through the window
 	await new_flow("11_a_locked_car_the_elbow_through_the_windo")
-	await reset_player(base + Vector3(3.0, 0.0, 0.5))
+	await reset_player(base + Vector3(2.4, 0.0, 0.5))
 	tc.set(&"window_broken", false)
 	tc.call(&"enter", car, 0, "break")
 	got = await until(func() -> bool: return bool(tc.get(&"in_car")), 20.0)
@@ -382,7 +382,7 @@ func _run() -> void:
 	vsk.skeleton_updated.connect(_after.bind(vsk))
 	var v_seat := seat_err(v[2], car2, vsk, 0)
 	ok(v_seat < 0.12, "12 the NPC driver sits at the wheel (hips %.3f m from the seat mark; his own body's fit)" % v_seat)
-	await reset_player(base + Vector3(3.0, 0.0, 11.0))
+	await reset_player(base + Vector3(2.4, 0.0, 11.0))
 	ok(bool(tc.call(&"hijack", car2, "pull", v[2], p[2])), "12 hijack by hand: asked")
 	var vseen := {}
 	var pseen := {}
@@ -408,7 +408,7 @@ func _run() -> void:
 	v2[2].call(&"sit_in", car3, 0)
 	p2[2].call(&"sit_in", car3, 1)
 	await ticks(20)
-	await reset_player(base + Vector3(3.0, 0.0, 23.0))
+	await reset_player(base + Vector3(2.4, 0.0, 23.0))
 	keys["item"] = 4      # the pistol (TravHold's own hold)
 	await ticks(30)
 	ok(bool(tc.call(&"hijack", car3, "gun", v2[2], p2[2])), "13 hijack at gunpoint: asked (the pistol in his hand)")
@@ -441,7 +441,7 @@ func _run() -> void:
 	v3[2].call(&"sit_in", car4, 0)
 	v3[2].call(&"fight_back", true)
 	await ticks(20)
-	await reset_player(base + Vector3(3.0, 0.0, 35.0))
+	await reset_player(base + Vector3(2.4, 0.0, 35.0))
 	tc.call(&"hijack", car4, "pull", v3[2], null)
 	vseen = {}
 	var fwatch := func() -> void:
