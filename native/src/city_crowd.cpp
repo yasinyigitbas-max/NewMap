@@ -1347,6 +1347,7 @@ void CityCrowd::_process(double p_delta) {
 	pm::Scope _pm(pm::CROWD);   // (the slow-frame marks, perf_marks.h)
 #ifdef TRAV_IN_GAME
 	trav_due = true;
+	trav_frames_t += p_delta;      // (the drawn frames' time since the new bodies were last seen to: city_crowd_trav.cpp)
 #endif
 	if (!ready) return;
 	const int64_t t0 = usec_now();

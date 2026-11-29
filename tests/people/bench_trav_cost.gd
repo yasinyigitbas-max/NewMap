@@ -28,6 +28,7 @@ var t_hash := 0.0
 var walk_dir := Vector3(1, 0, 0)
 var usec0 := 0
 var fitted_frames := 0
+var copy_frames := 0
 var dist_sum := 0.0
 var fp_of := {}
 var pose_h := 0
@@ -36,6 +37,11 @@ var crowd_full_pose := false      # (--full-pose: every body's pose every tick, 
 var exp_nomods := false      # (--exp-nomods: an experiment only, the skeleton modifiers stopped, the AnimationTree running)
 var exp_nopose := false      # (--exp-nopose: an experiment only, what the pose costs: every body's AnimationTree and skeleton modifiers stopped)
 var stopped := {}
+var exp_noped := false      # (--exp-noped: an experiment only, the old figures' animation players under the new bodies stopped)
+var do_acts := false      # (--acts: every 2 s the nearest walker without an act within 15 m waves for 4 s: the pose copy at work)
+var acts_t := 0.0
+var acts_n := 0
+var old_full := false      # (--old-full: the old figures' animation players never paused: crowd meta trav_old_full)
 var do_feet := false      # (--feet: the lower foot's height over his ground at each finished pose, by distance band)
 var feet_st := {}
 var feet_hooked := {}
@@ -49,6 +55,9 @@ func _initialize() -> void:
 		elif a == "--exp-nomods": exp_nomods = true
 		elif a == "--full-pose": crowd_full_pose = true
 		elif a == "--feet": do_feet = true
+		elif a == "--exp-noped": exp_noped = true
+		elif a == "--acts": do_acts = true
+		elif a == "--old-full": old_full = true
 		elif a.begins_with("--back="): back = float(a.substr(7))
 	if not ClassDB.class_exists(&"CityCrowd") or not ClassDB.class_exists(&"TravBody"):
 		print("BENCH ERROR the native module is not built with the traversal classes"); quit(1); return
@@ -57,6 +66,7 @@ func _initialize() -> void:
 	crowd.set(&"max_people", 400); crowd.set(&"hour", 12.5); crowd.set(&"near_max", near_n)
 	crowd.set_meta(&"trav_fixed_clock", true)
 	if crowd_full_pose: crowd.set_meta(&"trav_full_pose", true)
+	if old_full: crowd.set_meta(&"trav_old_full", true)
 	root.add_child(crowd)
 	cam = Camera3D.new(); cam.position = Vector3(0, 40, -620); cam.rotation_degrees = Vector3(-90, 0, 0); root.add_child(cam); cam.current = true
 
@@ -131,6 +141,15 @@ func _physics_process(delta: float) -> bool:
 			print("BENCH_START")
 			step = 2
 		2:
+			if do_acts:
+				acts_t += delta
+				if acts_t >= 2.0:
+					acts_t = 0.0
+					var best := -1; var bd := 15.0
+					for p: Dictionary in crowd.call(&"people_near", player.global_position, 15.0):
+						var dd: float = (p.at as Vector3).distance_to(player.global_position)
+						if int(p.act) == 0 and int(p.mode) == 0 and dd < bd: best = int(p.id); bd = dd
+					if best >= 0 and bool(crowd.call(&"set_act", best, 9, 4.0)): acts_n += 1
 			_cam_follow()
 			if exp_nopose or exp_nomods:
 				for b: Node3D in _bodies():
@@ -139,6 +158,9 @@ func _physics_process(delta: float) -> bool:
 					if exp_nopose:
 						for n in b.find_children("*", "AnimationMixer", true, false): (n as AnimationMixer).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 					for n in b.find_children("*", "Skeleton3D", true, false): (n as Skeleton3D).modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
+			if exp_noped and frames == 0:
+				for n in crowd.find_children("*", "AnimationPlayer", true, false):
+					if not String(n.get_path()).contains("TravNpc"): (n as AnimationMixer).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 			if exp_nomods:
 				for b: Node3D in _bodies():
 					if not hooked.has(b): hooked[b] = b.find_children("*", "SkeletonModifier3D", true, false)
@@ -148,6 +170,7 @@ func _physics_process(delta: float) -> bool:
 			frames += 1
 			for b: Node3D in _bodies():
 				body_frames += 1
+				if b.process_mode == Node.PROCESS_MODE_DISABLED: copy_frames += 1      # (the pose copy: trav_mirror)
 				dist_sum += b.global_position.distance_to(root.get_viewport().get_camera_3d().global_position)
 				if not fp_of.has(b): fp_of[b] = b.find_child("FootPlace", true, false)
 				var fp: Node = fp_of[b]
@@ -183,7 +206,8 @@ func _report() -> void:
 	var wall := (Time.get_ticks_usec() - usec0) / 1000.0
 	var per_frame_bodies := float(body_frames) / maxf(frames, 1)
 	print("BENCH frames=%d bodies_avg=%.2f near_max=%d wall_ms_per_frame=%.3f" % [frames, per_frame_bodies, near_n, wall / maxf(frames, 1)])
-	print("BENCH bodies with the feet and hands fitted (FootPlace active): %.2f a frame; mean distance from the camera %.1f m" % [float(fitted_frames) / maxf(frames, 1), dist_sum / maxf(body_frames, 1)])
+	if do_acts: print("BENCH acts given: %d" % acts_n)
+	print("BENCH bodies with the feet and hands fitted (FootPlace active): %.2f a frame; mean distance from the camera %.1f m; in the pose copy (an act of the old figure's) %.2f a frame" % [float(fitted_frames) / maxf(frames, 1), dist_sum / maxf(body_frames, 1), float(copy_frames) / maxf(frames, 1)])
 	for band in ["0-10", "10-12", "12-22", "22+"]:
 		if feet_st.has(band):
 			var st: Array = feet_st[band]

@@ -12,6 +12,7 @@
 #include "trav_mirror.h"
 #include "trav_probe.h"
 #include "ped_crowd.h"
+#include <godot_cpp/classes/animation_player.hpp>
 #include <godot_cpp/classes/camera3d.hpp>
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/viewport.hpp>
@@ -128,6 +129,39 @@ void CityCrowd::trav_benches() {
 	}
 }
 
+// (29 Nov, reports/NPC BODY COST.md) while a new body walks, stands or sits on his own, his old figure is driven by the
+// crowd's brain (where it stands, which clip) but nobody draws it or reads its pose: its animation player is paused
+// (on the PC bench 0.6 ms of 3.8 a frame for 14 people). When the pose copy needs it again it is first advanced by the
+// time it missed, in one step, then runs as before. Off with the bodies' full-pose switch (trav_pose_rate).
+void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_frames_t) {
+	static const StringName OLD_FULL("trav_old_full");      // (the bench's A/B of this alone: tests/people/bench_trav_cost.gd --old-full)
+	const bool p_allowed = trav_pose_rate && !has_meta(OLD_FULL);
+	if (!ped) return;
+	if (t.old_anim_of != ped) {
+		if (t.old_paused && t.old_anim) { t.old_anim->advance(t.old_paused_t); t.old_anim->set_callback_mode_process((AnimationMixer::AnimationCallbackModeProcess)t.old_anim_mode); }
+		t.old_paused = false; t.old_paused_t = 0.0;
+		const TypedArray<Node> l = ped->find_children("*", "AnimationPlayer", true, false);
+		t.old_anim = l.is_empty() ? nullptr : Object::cast_to<AnimationPlayer>((Object *)l[0]);
+		t.old_anim_of = ped;
+	}
+	if (!t.old_anim) return;
+	const bool want = p_pause && p_allowed;
+	if (want && !t.old_paused) {
+		t.old_anim_mode = (int)t.old_anim->get_callback_mode_process();
+		if (t.old_anim_mode == (int)AnimationMixer::ANIMATION_CALLBACK_MODE_PROCESS_MANUAL) return;      // (someone else drives it by hand)
+		t.old_anim->set_callback_mode_process(AnimationMixer::ANIMATION_CALLBACK_MODE_PROCESS_MANUAL);
+		t.old_paused = true; t.old_paused_t = 0.0;
+	} else if (want) {
+		// (the time it misses: the drawn frames' since the last call, as its own processing would have taken them; its
+		// speed scale applies in advance as in its processing)
+		t.old_paused_t += p_frames_t;
+	} else if (t.old_paused) {
+		if (t.old_paused_t > 0.0) t.old_anim->advance(t.old_paused_t);
+		t.old_anim->set_callback_mode_process((AnimationMixer::AnimationCallbackModeProcess)t.old_anim_mode);
+		t.old_paused = false; t.old_paused_t = 0.0;
+	}
+}
+
 // every physics step (CityCrowd::_physics_process): each new body is led to where its old figure stands, sits where it sits (its own
 // take), or is given its pose (the pose copy)
 void CityCrowd::trav_people_update() {
@@ -141,6 +175,8 @@ void CityCrowd::trav_people_update() {
 	static const StringName FULL_POSE("trav_full_pose");
 	static const bool full_pose_arg = OS::get_singleton()->get_cmdline_user_args().has("--trav-full-pose");
 	trav_pose_rate = !full_pose_arg && !has_meta(FULL_POSE);
+	const double frames_t = trav_frames_t;
+	trav_frames_t = 0.0;
 	Camera3D *cam3 = get_viewport() ? get_viewport()->get_camera_3d() : nullptr;
 	const Vector3 cam = cam3 ? cam3->get_global_position() : Vector3(0, -1e9f, 0);
 	const int n = (int)near_pool.size();
@@ -155,6 +191,7 @@ void CityCrowd::trav_people_update() {
 		if (!t || !t->body) { nb.ped->set_drawn(false); continue; }
 		if (cam3) trav_lod(*t, cam);
 		if (!shown) {
+			trav_old_pause(*t, nb.ped, false, frames_t);
 			if (t->mir.on) t->mir.set(t->body, nb.ped, nb.ped->skeleton(), false), t->on = false;
 			if (t->sit && trav_seat_busy == k) trav_seat_busy = -1;
 			t->sit = 0;
@@ -210,6 +247,7 @@ void CityCrowd::trav_people_update() {
 		if (copy) {
 			if (t->sit) { if (trav_seat_busy == k) { trav_seat_busy = -1; if (t->seat) t->seat->remove_from_group("tl_seat"); } t->sit = 0; }
 			if (!t->body->is_visible()) t->body->set_visible(true);
+			trav_old_pause(*t, nb.ped, false, frames_t);      // (his pose is read now: up to date first)
 			t->mir.set(t->body, nb.ped, nb.ped->skeleton(), true);
 			if (t->mir.on && seat_act && t->seat_dy != 0.0f) t->body->set_global_position(t->body->get_global_position() + Vector3(0, t->seat_dy, 0));
 			if (t->mir.on) { nb.ped->set_drawn(false); if (nb.phone) nb.phone->set_visible(false); if (nb.phone2) nb.phone2->set_visible(false); }
@@ -235,12 +273,14 @@ void CityCrowd::trav_people_update() {
 			}
 		}
 		if (!show) {
+			trav_old_pause(*t, nb.ped, false, frames_t);
 			if (t->on || t->body->is_visible()) { t->body->set_visible(false); t->body->set_process_mode(Node::PROCESS_MODE_DISABLED); t->on = false; t->walker = -1; }
 			nb.ped->set_drawn(false);
 			continue;
 		}
 		t->body->set_visible(true);
 		nb.ped->set_drawn(false);
+		trav_old_pause(*t, nb.ped, true, frames_t);
 		if (nb.phone) nb.phone->set_visible(false);
 		if (nb.phone2) nb.phone2->set_visible(false);
 		const Vector3 b = t->body->get_global_position();

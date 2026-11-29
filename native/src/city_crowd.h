@@ -144,16 +144,21 @@ private:
 		class SkeletonModifier3D *lod_mods[8] = {}; int lod_n = -1; bool lod_far = false;
 		// (29 Nov, reports/NPC BODY COST.md) how often his drawn pose is advanced: every tick near, every 2nd / 3rd far
 		class Node *lod_chr = nullptr; int lod_every = 1;
+		// (29 Nov, reports/NPC BODY COST.md) his old figure's animation player, paused while he walks on his own (nothing
+		// reads or draws it then) and advanced by the time it missed when the pose copy needs it again
+		class AnimationPlayer *old_anim = nullptr; class Node *old_anim_of = nullptr; bool old_paused = false; double old_paused_t = 0.0; int old_anim_mode = 0;
 		// a seat for the pose copy's sitting (28 Nov, Yasin: sitting people "either disabled looking or sinking in the
 		// furniture"): looked at once per walker: is there a seat where the old figure sits, and how far off its height is
 		int seat_chk = -1; bool seat_ok = true; float seat_dy = 0.0f; };
-	void trav_lod(TravNb &t, const Vector3 &cam);      // the pose copy (an act the new bodies have no take for): trav_mirror.h
+	void trav_lod(TravNb &t, const Vector3 &cam);
+	void trav_old_pause(TravNb &t, class CityPed *ped, bool p_pause, double p_frames_t);      // (city_crowd_trav.cpp)      // the pose copy (an act the new bodies have no take for): trav_mirror.h
 	std::vector<TravNb> trav_pool;
 	std::vector<String> trav_ids;
 	bool trav_people = false;
 	// (29 Nov, reports/NPC BODY COST.md) the far people's pose at a lower rate (trav_lod); off with the user arg
 	// --trav-full-pose (or the crowd meta trav_full_pose, the bench's A/B), to see or time it as it was
 	bool trav_pose_rate = true;
+	double trav_frames_t = 0.0;
 	bool trav_due = false;      // a frame was drawn since the last trav_people_update (set in _process)
 	void trav_make(int k);
 	int trav_seat_busy = -1;
