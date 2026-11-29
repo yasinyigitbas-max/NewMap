@@ -243,8 +243,10 @@ void CityCrowd::trav_people_update() {
 			Ref<PhysicsRayQueryParameters3D> sq = PhysicsRayQueryParameters3D::create(at.origin + Vector3(0, 1.1f, 0), at.origin - Vector3(0, 0.3f, 0), 1);
 			const Dictionary sh = TRAV_RAY(this, sq);
 			const float h = sh.is_empty() ? -1.0f : ((Vector3)sh["position"]).y - at.origin.y;
+			// (a bench's collider is its convex hull: straight down at the seat the ray meets the hull's slope up to the
+			// backrest, 0.8-0.9 m: still a seat, at its own height; only a hit at seat height moves him)
 			if (h >= 0.25f && h <= 0.7f) t->seat_dy = std::min(std::max(h - 0.45f, -0.2f), 0.2f);
-			else t->seat_ok = false;
+			else if (!(h > 0.7f && h <= 1.0f)) t->seat_ok = false;
 		}
 		bool street_bench = false;
 		{ const int g = crowd->goal[i]; if (g >= 0 && g < (int)crowd->places.size()) street_bench = crowd->places[g].kind == pc::PL_BENCH && crowd->places[g].sub != 2; }
@@ -287,7 +289,12 @@ void CityCrowd::trav_people_update() {
 		if (!t->on || t->walker != nb.walker) {
 			// set down where the old figure stands, if the ground is there (the streamer's collision reaches less far than
 			// the figures do: without ground under him he would fall out of the world)
-			Ref<PhysicsRayQueryParameters3D> q = PhysicsRayQueryParameters3D::create(at.origin + Vector3(0, 1.0f, 0), at.origin - Vector3(0, 2.0f, 0), 1);
+			// (29 Nov) one who already sits (people found on a bench when the player comes) is set down on the ground in front
+			// of his seat, not where he sits: the ray there met the bench's top (its hull, 0.9 m) and he began on top of it,
+			// then sat in the air beside it (Yasin's picture). His own take sits him down from there.
+			Vector3 o = at.origin;
+			if (seat_act && t->seat_ok) o += Vector3(at.basis.get_column(2).x, 0, at.basis.get_column(2).z).normalized() * 0.55f;
+			Ref<PhysicsRayQueryParameters3D> q = PhysicsRayQueryParameters3D::create(o + Vector3(0, 1.0f, 0), o - Vector3(0, 2.0f, 0), 1);
 			const Dictionary hit = TRAV_RAY(this, q);
 			if (hit.is_empty()) show = false;
 			else {

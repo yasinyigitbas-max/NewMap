@@ -237,7 +237,7 @@ void Crowd::arrive(int i) {
 	float s = 30.0f;
 	switch (P.kind) {
 		case PL_BENCH: act[i] = A_SIT; s = 30.0f + rnd_of(i) * 90.0f; st.sat++; if (wet) s = 0.0f; break;
-		case PL_PARK: act[i] = P.pose == POSE_SIT ? A_SIT : A_NONE;   // (29 Nov: a park's seat is a picnic table's bench, not the ground: Yasin, "half their body buried") s = 25.0f + rnd_of(i) * 65.0f; if (P.pose == POSE_SIT) st.sat++; if (wet) s = 0.0f; break;
+		case PL_PARK: act[i] = P.pose == POSE_SIT ? A_SIT : A_NONE; /* (29 Nov: a park's seat is a picnic table's bench, not the ground: Yasin, "half their body buried") */ s = 25.0f + rnd_of(i) * 65.0f; if (P.pose == POSE_SIT) st.sat++; if (wet) s = 0.0f; break;
 		case PL_BEACH: act[i] = (look[i] >> 9) & 1u ? A_LIE_FRONT : ((look[i] >> 10) & 1u ? A_GSIT : A_LIE_BACK); s = 25.0f + rnd_of(i) * 65.0f; st.lay++; if (wet) s = 0.0f; break;
 		case PL_CAFE: act[i] = A_DRINK; s = 60.0f + rnd_of(i) * 140.0f; st.drank++; if (wet) s = 0.0f; break;
 		case PL_BUS: act[i] = A_WAIT; s = 240.0f; st.bus_waits++; break;

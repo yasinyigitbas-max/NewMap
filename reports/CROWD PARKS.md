@@ -82,3 +82,54 @@ npc_02 does not exist.
 - The far-figure counters (`far_within_10/24`) and the uncapped frame rate: not touched or measured here (phone).
 - Adirondack chairs (about 150 in house pieces) are not made seats: their seat is low and reclined, a bench-sitting
   body would hover over it. Clotheslines and arbors: no place.
+
+## Second round (29 Nov, Yasin's phone pictures): floating, sinking, who is where
+
+Yasin: "Most npcs either float or sink into objects, also they are neither location or time dependent in spawning.
+Hookers should appear only at specific times, npcs should belong to some zones"; "In the table they are sinking to
+benches, half their body buried in"; "worn people are on the beach instead of people in bikini or tourists".
+
+**Measured first** (new `tools/city/traffic/check_places.gd`, headless: every piece's colliders at its place, rays at
+every place of places.bin; report `map_dc/coronado/city_kit/traffic/places_check.txt`). Before the fix:
+- bench seats: all 884 on a bench and facing its front (the bench data is right). A bench's collider is its convex
+  hull: straight down at the seat a ray meets the hull's slope at 0.8-0.9 m, not the 0.45 m seat. The 28 Nov seat check
+  (0.25-0.7 m) therefore called real benches "no seat".
+- picnic seats: 96 of 480 were 0.1-0.5 m off their bench; 2 bench seats have no seat within 1.5 m.
+- standing and lying places: 1533 on the ground, 286 sunk 0.1 m or more (269 home doors: the door point at the
+  pavement's height, its stoop higher), 31 floating.
+
+**Changed**
+- The picnic table: a park seat gave the GROUND sit (A_GSIT), so the body sat at ground level inside the bench. Now the
+  seat sit (A_SIT), with the pose copy set onto the measured seat height (the body's own sit move, "stand in front, sit
+  back", is for street benches only: at a table it walks onto the table).
+- Every sitter is first checked for a seat under him (0.25-1.0 m up: the hull counts); none: he stands.
+- Somebody already sitting when the player comes (settled) was set down by a ray at his seat, which met the bench's top
+  (0.9 m): he began on top of the bench, and sat in the air beside it (the first picture, most likely; not seen in a
+  frame here). Now he is set down on the ground in front of his seat and sits down from there.
+- `check_places.gd -- --fix` set 306 standing and lying places onto the ground (doors up to 1 m, onto their stoop; any
+  other up to 0.3 m: a bigger rise is more likely a prop's top and is left, listed) and moved the 96 picnic seats onto
+  their seats. places.bin is committed with that. After: 1370 of 1372 seats on a seat, 1839 of 1850 places on the
+  ground (8 sunk, 3 floating more than 0.3 m: listed in places_check.txt).
+  **Pipeline on the PC: make_streets.gd, make_places.gd, then check_places.gd -- --fix, then the crowd test.**
+- The cast (`city_crowd_cast.cpp`, roles `characters/meshy_far/npc_roles.json` from
+  `tools/city/traffic/make_npc_roles.py`): every walker is one of the 47 bodies, of his sex, whose role fits where he
+  is and the hour; decided once he has chosen where he goes; his far figure and his near body are the same person (far
+  figures were mapped round-robin by sex, near slots had a fixed body each whoever took them). Going to or at the
+  beach: beach goers, tourist, lifeguard (9-18), jogger, bodybuilder only. Street sex worker: only at a night corner
+  (21-5, as before). Beggar and hobo: only at a beggar's spot. Police, paramedic: only those actors. Firefighter: never.
+  Busy streets by day: clerks, business people, couriers, cooks; quiet streets: the elderly, students, joggers; the
+  dealer only 18-5; and so on (the table in the tool). A near slot whose body is not the new walker's cast changes
+  body (spares kept, at most one change a frame).
+- Found on the way, in the crowd brain: a group's follower whose leader left was put back on the pavement in its books
+  even when it stood 48 m past that pavement's end (two followers ended in one spot). It now takes the pavement it
+  stands on (6 m at most).
+- Found on the way, my own fault, fixed before committing: a comment swallowed the park seat's `break`.
+
+**Tests**: crowd test RESULT PASS (seeds 20261119, 7, 99). test_crowd_game RESULT PASS with a new check: "the cast: 49
+walkers as 22 different people at 12.5; wrong sex 0, not a beach role at the beach 0, a place's or a uniform's role
+elsewhere 0".
+
+**What these cannot see**: the new bodies are not in this checkout, so no new body has been seen sitting, being set
+down or changing body in a frame. check_places measures places against colliders: it cannot see a sitting pose that
+looks wrong on a correct seat, or a walker's height on a pavement (streets.bin was not checked against the ground).
+A far figure (beyond 24 m) still sits at its place's height with no seat check (the places are now right).

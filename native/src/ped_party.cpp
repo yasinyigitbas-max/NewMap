@@ -61,11 +61,25 @@ void Crowd::leave_party(int i) {
 		}
 	}
 	auto to_line = [&](int j) {   // from a place beside the leader's trail back onto the pavement's own line
-		const Seg &S = segs[seg[j]];
 		int hh = hint[j]; float ax, ay, az, tx_, tz_;
-		at(S, u[j], 0.0f, hh, ax, ay, az, tx_, tz_);
-		u[j] = clampf(u[j] + (x[j] - ax) * tx_ + (z[j] - az) * tz_, 0.0f, S.len);   // (its books said its leader's place: now its own)
-		at(S, u[j], 0.0f, hh, ax, ay, az, tx_, tz_);
+		{
+			const Seg &S0 = segs[seg[j]];
+			at(S0, u[j], 0.0f, hh, ax, ay, az, tx_, tz_);
+			u[j] = clampf(u[j] + (x[j] - ax) * tx_ + (z[j] - az) * tz_, 0.0f, S0.len);   // (its books said its leader's place: now its own)
+			at(S0, u[j], 0.0f, hh, ax, ay, az, tx_, tz_);
+			// (29 Nov) its books' pavement can be one the leader has left behind: two followers 48 m past its end were both
+			// put at its end point, one inside the other. Then the pavement it really stands on (6 m at most), its way kept.
+			if ((x[j] - ax) * (x[j] - ax) + (z[j] - az) * (z[j] - az) > 2.0f * 2.0f) {
+				float nu = 0, nd = 0, npx = 0, npz = 0, npy = 0;
+				const int ns = nearest_walk(x[j], z[j], 6.0f, nu, nd, npx, npz, npy);
+				if (ns >= 0) {
+					seg[j] = ns; u[j] = nu; hh = 0;
+					at(segs[ns], u[j], 0.0f, hh, ax, ay, az, tx_, tz_);
+					dir[j] = (int8_t)(hx[j] * tx_ + hz[j] * tz_ >= 0.0f ? 1 : -1);
+				}
+			}
+		}
+		const Seg &S = segs[seg[j]];
 		ls[j] = clampf((x[j] - ax) * tz_ - (z[j] - az) * tx_, -edge_off(S), edge_off(S));
 		hint[j] = hh; mode[j] = M_LINE; looked[j] = S.kind == 1 ? 1 : 0; state[j] = ST_WALK; act[j] = A_NONE; nxt[j] = -1; boarding[j] = 0;
 		bx[j] = x[j]; bz[j] = z[j];
