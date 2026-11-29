@@ -70,3 +70,9 @@ with scons in /opt/native_tools); Yasin's PC keeps using `native/build.sh`.
 - `install_car.py` puts the windows of the CityCar meshes (`_q_body_cut`, `_q_door_l/r`) last, `mesh_pack.gd --glass_from`
   makes them surface 1 (meta `glass_surface`); CityCar draws it with `vehicles/car_glass.gdshader` (the car material's code,
   `car_paint.gdshaderinc`, alpha-blended). The traffic's meshes keep one opaque surface.
+- (29 Nov) The front doors are crash parts too (`city_car_parts.cpp`, `door` >= 0): a side blow loosens one (it hangs
+  open and swings: out in a turn, trailing as the car speeds up, shut on braking; swung right out above 20 m/s it tears off),
+  a harder one tears it off. While the driver gets in or out the door is in his hand. A blow is known by its direction only,
+  so along its face it counts at any place (a side blow reaches a van's door well ahead of the hull's middle).
+- (29 Nov) The colour maps' alpha is the paint mask: their imports keep `process/fix_alpha_border=false` (as the trim sheet's
+  did). Godot's default filled every alpha-0 texel - the black trim beside the paint - with the paint's grey: white patches.

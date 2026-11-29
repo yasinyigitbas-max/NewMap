@@ -85,7 +85,10 @@ class CityCar : public RigidBody3D {
 		String name; MeshInstance3D *vis = nullptr; Ref<ShaderMaterial> mat;
 		Vector3 pivot, axis, lo, hi; float sgn = 1.0f;   // (sgn: the turn about axis that opens it)
 		float hp = 1.0f, ang = 0.0f, vel = 0.0f; int state = 0;   // 0 on, 1 loose, 2 off
+		int door = -1;      // (a front door: 0 the driver's, 1 the passenger's - its node is the car's own, door_pose draws it)
+		float top = 1.2f;   // how far it swings
 	};
+	int door_part(int p_door) const;   // its index in parts, or -1
 	std::vector<Part> parts;
 	float parts_vy = 0.0f;
 	void fit_parts(const Ref<Mesh> &p_body, const String &p_base);

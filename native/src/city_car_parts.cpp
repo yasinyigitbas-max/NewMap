@@ -28,17 +28,38 @@ const float REACH = 0.7f;       // a blow wears the parts within this of where i
 const float WEAR = 0.075f;      // health a blow of 1 m/s takes off a part it lands on
 const float TEAR = 17.0f;       // a blow this hard (m/s) tears a part it lands on straight off
 const double PART_LIFE = 40.0;  // seconds a part that came off lies about
-float box_dist(const Vector3 &p, const Vector3 &lo, const Vector3 &hi) {
+float box_dist(const Vector3 &p, const Vector3 &lo, const Vector3 &hi, const Vector3 &ldir) {
 	Vector3 d;
 	for (int k = 0; k < 3; k++) d[k] = std::max(std::max(lo[k] - p[k], 0.0f), p[k] - hi[k]);
 	d.y *= 0.4f;   // (the blow's point sits at the hull's middle height; a bumper takes a front or back blow at any height)
+	// (the blow is known by its direction only: its point is the middle of that face of the hull. Along the face it may have
+	// come in anywhere: a side blow along the length - a van's door is well ahead of its middle - a front blow across)
+	if (std::fabs(ldir.x) > std::fabs(ldir.z)) d.z *= 0.35f; else d.x *= 0.35f;
 	return d.length();
 }
 }
 
+int CityCar::door_part(int p_door) const {
+	for (int i = 0; i < (int)parts.size(); i++) if (parts[i].door == p_door) return i;
+	return -1;
+}
+
 void CityCar::fit_parts(const Ref<Mesh> &p_body, const String &p_base) {
-	for (Part &p : parts) if (p.vis) { p.vis->queue_free(); p.vis = nullptr; }
+	for (Part &p : parts) if (p.vis && p.door < 0) { p.vis->queue_free(); p.vis = nullptr; }   // (a door's node is the car's)
 	parts.clear();
+	// (29 Nov) the two front doors are crash parts too: loose they swing out (more in a turn and with speed), off they fall
+	for (int i = 0; i < 2 && real_doors; i++) {
+		if (!door_vis[i] || door_vis[i]->get_mesh().is_null()) continue;
+		Part p;
+		p.name = i == 0 ? "door_l" : "door_r"; p.door = i;
+		p.vis = door_vis[i]; p.mat = mat_door[i];
+		p.pivot = door_pivot[i]; p.axis = Vector3(0, 1, 0);
+		p.sgn = i == 0 ? -1.0f : 1.0f;   // (as door_pose: the driver's door opens by a turn of minus about +y)
+		p.top = door_max_a[i];
+		const AABB ab = door_vis[i]->get_mesh()->get_aabb();
+		p.lo = door_pivot[i] + ab.position; p.hi = door_pivot[i] + ab.position + ab.size;
+		parts.push_back(p);
+	}
 	if (p_body.is_null() || !p_body->has_meta("parts")) return;
 	ResourceLoader *rl = ResourceLoader::get_singleton();
 	const Dictionary pd = p_body->get_meta("parts");
@@ -70,15 +91,17 @@ void CityCar::fit_parts(const Ref<Mesh> &p_body, const String &p_base) {
 
 void CityCar::part_pose(Part &p) {
 	if (!p.vis) return;
+	if (p.door >= 0) { door_pose(); return; }   // (a door: its opening and its looseness, together)
 	p.vis->set_transform(Transform3D(Basis(p.axis.normalized(), p.sgn * p.ang), p.pivot));
 	p.vis->set_visible(p.state < 2);
 }
 
 void CityCar::parts_hit(const Vector3 &p_at, const Vector3 &p_dir, float p_sev) {
+	const Vector3 ldir = get_global_transform().basis.inverse().xform(p_dir);
 	for (int i = 0; i < (int)parts.size(); i++) {
 		Part &p = parts[i];
 		if (p.state >= 2) continue;
-		const float d = box_dist(p_at, p.lo, p.hi);
+		const float d = box_dist(p_at, p.lo, p.hi, ldir);
 		if (d > REACH) continue;
 		const float near = 1.0f - 0.5f * d / REACH;   // (the blow's point is the hull's middle: half the wear at the reach's edge)
 		p.hp -= p_sev * WEAR * near;
@@ -99,6 +122,22 @@ void CityCar::parts_step(double p_delta) {
 	const float sp = std::fabs(car.speed);
 	for (Part &p : parts) {
 		if (p.state != 1) continue;
+		if (p.door >= 0) {
+			// a loose door hangs a little open and swings: out in a turn away from its side, out as the car speeds up
+			// (it trails), shut as it brakes; at speed swung right out it tears off
+			if (dr_state != DR_NONE && dr_state != DR_SEATED) continue;   // (getting in or out: the door is in his hand)
+			const float side = p.door == 0 ? 1.0f : -1.0f;   // (the driver's door is on +x)
+			const float drive = (car.lat_g * side) * 12.0f + car.long_g * 6.0f - ay * 0.05f;
+			p.vel += (-14.0f * (p.ang - 0.22f) - 2.2f * p.vel + drive) * dt;
+			p.ang += p.vel * dt;
+			if (p.ang < 0.0f) { p.ang = 0.0f; p.vel = -p.vel * 0.3f; }
+			if (p.ang > p.top) {
+				if (sp > 20.0f && p.vel > 2.0f) { part_off((int)(&p - parts.data()), get_global_transform().basis.get_column(0) * side * 2.0f); continue; }
+				p.ang = p.top; p.vel = -p.vel * 0.25f;
+			}
+			door_pose();
+			continue;
+		}
 		const bool lid = p.name == String("hood") || p.name == String("trunk");
 		float rest, top;
 		if (p.name == String("hood")) { rest = 0.10f + std::min(sp * 0.035f, 0.95f); top = 1.25f; }   // (the wind under it)

@@ -521,7 +521,12 @@ void CityCar::door_pose() {
 	for (int i = 0; i < 2; i++) {
 		if (!door_vis[i]) continue;
 		const float e = v[i] * v[i] * (3.0f - 2.0f * v[i]);
-		const float a = (i == 0 ? -1.0f : 1.0f) * e * door_max_a[i];
+		float open = e * door_max_a[i];
+		const int dp = door_part(i);   // (29 Nov: a loose door swings by itself, a door that came off is gone)
+		if (dp >= 0 && parts[dp].state == 2) { door_vis[i]->set_visible(false); continue; }
+		if (dp >= 0 && parts[dp].state == 1) open = std::max(open, parts[dp].ang);
+		door_vis[i]->set_visible(true);
+		const float a = (i == 0 ? -1.0f : 1.0f) * open;
 		const Transform3D t(Basis(Vector3(0.0f, 1.0f, 0.0f), a), door_pivot[i]);
 		door_vis[i]->set_transform(t);
 		if (mat_door[i].is_valid()) mat_door[i]->set_shader_parameter("cabin_xf", t);
