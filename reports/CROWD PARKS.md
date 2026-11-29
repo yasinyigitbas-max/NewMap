@@ -133,3 +133,36 @@ elsewhere 0".
 down or changing body in a frame. check_places measures places against colliders: it cannot see a sitting pose that
 looks wrong on a correct seat, or a walker's height on a pavement (streets.bin was not checked against the ground).
 A far figure (beyond 24 m) still sits at its place's height with no seat check (the places are now right).
+
+## Third round (29 Nov, Yasin: "Fix them")
+
+- **places.bin rebuilt here, headless**: `make_places` read every prop at its piece's origin without a renderer because
+  `MultiMesh::get_instance_transform` asks the renderer; the multimesh's own buffer (the file's data) is there
+  headless. PeoplePlaces now reads the buffer. Checked against the PC-built file where nothing changed: 154 bus stops,
+  6 cafe seats, 442 benches of which 213 turn their back to their pavement (443 / 213 before: the new layout),
+  1403 home doors, swim spots 80 (34: the far beaches now count). `make_places.gd` runs headless (no renderer, no
+  memory problem).
+- **All 1,144 dropped park, bench and beach places are kept now** (reach 800 m; their pavement gives only the zone
+  and the streamed cell): 296 beach, 1589 park, 1270 bench places nobody walks to, with 338 yard patio sets and 664
+  yard grills (163 grills within 2 m of a building; 14 spots refused for one).
+- **check_places --fix on it**: 2856 of 2856 seats on a seat; 1478 bench seats all facing their front; 3520 of 3520
+  standing and lying places on the ground (12 moved off a prop's top or a stair's foot, up to 1.5 m; 3 set down onto
+  the ground). Run order on the PC is now: make_streets.gd (if the streets changed), make_places.gd (headless is fine),
+  check_places.gd -- --fix, the crowd test.
+- **Pavements**: 8008 of 8020 pavement points (one every 2 m) are on the ground. The other 12 are not the ground:
+  props standing ON the walking line (a bench 1.9 x 0.6 m at (-608.7, -961.5) in s_grt; one 0.6 x 1.0 m at
+  (-678.0, -991.5) in s_grt; a bin or bollard 0.6 x 0.6 x 1.1 m at (-764.0, -1407.7) in i_ne; a bench 1.8 x 0.6 m at
+  (-128.0, -611.0) in v_ne), 0.15 m kerb steps at (+-12.6, -593.5), and two points 1.1 m under the later
+  "coastline_paving" in i_sw (-867.5 / -831.8, -1392.3). The props are in LOCKED pieces: moving them needs Yasin's
+  word. A near body walks into them (physics), a far figure walks through.
+- **The crowd brain, found on the way**: a walker held up by the player chose the side away from the player measured
+  from itself, so one already at the edge with the player a hand to his left stood there 7 minutes (crowd test H);
+  now the side of the pavement with more room past the player, and one held by the player 3 s counts as blocked (then
+  the free place beside, sideways, round, as for anybody).
+- **Settling** stops while the people at places are 35 % of the crowd's target (it was 35 % of every newcomer, which
+  with thousands of yard and far places would empty the streets).
+- **Test H's count changed**: it counted only walkers in walking mode, so a couple passing the player counted as one;
+  it now counts every person (the bar, more than 3 in 8 minutes, is unchanged). The traffic was checked first: on
+  every promenade together 58-60 walking with the new places against 56-62 with the old, about 45 at places either way.
+- **Not fixed**: seed 1 of the crowd test (not one of the three run as the gate) fails H "inside the player": the test
+  sets the player down on a walker who stands there; it failed the same way before this round (11, now 42 samples).

@@ -1,35 +1,28 @@
-CHECKPLACES seats: { "on a seat": 1370, "seat 0.1-0.5 m off": 0, "seat 0.5-1.5 m off": 0, "no seat within 1.5 m": 2 }
-CHECKPLACES bench seats on a seat, which way the sitter faces: { "faces its front": 884, "faces its BACK": 0, "cannot tell": 0 }
-CHECKPLACES standing and lying: { "ground within 0.1 m": 1839, "sunk 0.1-0.3 m": 0, "sunk over 0.3 m": 8, "floating 0.1-0.3 m": 0, "floating over 0.3 m": 3, "no ground": 0 }
-CHECKPLACES   beach: ground within 0.1 m: 149
-CHECKPLACES   beach: sunk over 0.3 m: 1
+CHECKPLACES pavement points (every 2 m): { "ground within 0.1 m": 8008, "sunk 0.1-0.3 m": 4, "sunk over 0.3 m": 8, "floating 0.1-0.3 m": 0, "floating over 0.3 m": 0, "no ground": 0 }
+CHECKPLACES seats: { "on a seat": 2856, "seat 0.1-0.5 m off": 0, "seat 0.5-1.5 m off": 0, "no seat within 1.5 m": 0 }
+CHECKPLACES bench seats on a seat, which way the sitter faces: { "faces its front": 1478, "faces its BACK": 0, "cannot tell": 0 }
+CHECKPLACES standing and lying: { "ground within 0.1 m": 3520, "sunk 0.1-0.3 m": 0, "sunk over 0.3 m": 0, "floating 0.1-0.3 m": 0, "floating over 0.3 m": 0, "no ground": 0 }
+CHECKPLACES   beach: ground within 0.1 m: 446
 CHECKPLACES   beggar: ground within 0.1 m: 5
-CHECKPLACES   bench seat: no seat within 1.5 m: 2
-CHECKPLACES   bench seat: on a seat: 884
+CHECKPLACES   bench seat: on a seat: 2154
 CHECKPLACES   bus stop: ground within 0.1 m: 154
 CHECKPLACES   cafe seat: on a seat: 6
 CHECKPLACES   gate: ground within 0.1 m: 8
-CHECKPLACES   home door: floating over 0.3 m: 1
-CHECKPLACES   home door: ground within 0.1 m: 1397
-CHECKPLACES   home door: sunk over 0.3 m: 4
+CHECKPLACES   home door: ground within 0.1 m: 1403
 CHECKPLACES   night corner: ground within 0.1 m: 34
-CHECKPLACES   park: floating over 0.3 m: 2
-CHECKPLACES   park: ground within 0.1 m: 62
-CHECKPLACES   park: on a seat: 480
-CHECKPLACES   park: sunk over 0.3 m: 2
-CHECKPLACES   shop door: ground within 0.1 m: 30
-CHECKPLACES   shop door: sunk over 0.3 m: 1
+CHECKPLACES   park: ground within 0.1 m: 1439
+CHECKPLACES   park: on a seat: 696
+CHECKPLACES   shop door: ground within 0.1 m: 31
 
-home door at (136.0, 9.8, 13.5): sunk over 0.3 m (1.59 m)
-park at (-92.2, 6.8, -839.5): floating over 0.3 m (-0.32 m)
-park at (-89.8, 6.8, -839.5): floating over 0.3 m (-0.32 m)
-park at (573.8, 4.6, -95.5): sunk over 0.3 m (0.54 m)
-park at (576.2, 4.6, -95.5): sunk over 0.3 m (0.54 m)
-home door at (182.5, 10.1, -13.4): sunk over 0.3 m (1.14 m)
-beach at (-757.7, 2.3, 162.9): sunk over 0.3 m (0.83 m)
-home door at (-666.9, 3.7, 186.8): sunk over 0.3 m (1.01 m)
-home door at (355.4, 10.7, -186.8): sunk over 0.3 m (1.00 m)
-bench seat  at (581.6, 4.1, -1027.4): no seat within 1.5 m (under the seat point: 0.00 m)
-bench seat  at (582.4, 4.1, -1027.4): no seat within 1.5 m (under the seat point: 0.00 m)
-home door at (425.0, 5.2, 13.2): floating over 0.3 m (-1.17 m)
-shop door at (554.0, 4.2, -1216.8): sunk over 0.3 m (1.04 m)
+pavement point at (-608.7, 6.15, -962.0): sunk over 0.3 m (0.95 m)
+pavement point at (-12.5, 6.00, -593.5): sunk 0.1-0.3 m (0.15 m)
+pavement point at (12.6, 6.00, -593.5): sunk 0.1-0.3 m (0.15 m)
+pavement point at (-867.5, 2.15, -1392.3): sunk over 0.3 m (1.10 m)
+pavement point at (-831.8, 2.15, -1392.3): sunk over 0.3 m (1.01 m)
+pavement point at (-764.0, 2.08, -1407.7): sunk over 0.3 m (1.16 m)
+pavement point at (-732.0, 2.15, -1407.7): sunk over 0.3 m (1.10 m)
+pavement point at (-678.0, 6.15, -991.8): sunk over 0.3 m (0.99 m)
+pavement point at (-128.0, 6.15, -610.7): sunk over 0.3 m (0.88 m)
+pavement point at (-112.0, 6.15, -610.7): sunk over 0.3 m (0.88 m)
+pavement point at (12.6, 6.00, -593.5): sunk 0.1-0.3 m (0.15 m)
+pavement point at (12.6, 6.00, -606.8): sunk 0.1-0.3 m (0.15 m)

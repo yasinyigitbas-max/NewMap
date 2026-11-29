@@ -122,7 +122,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 	// (pc::Place::only_there: people are only ever already there), tied to the nearest pavement within this far for its
 	// zone and its streamed cell. Yasin, 29 Nov: "the world looks empty because the npcs are programmed to populate
 	// only the side walks ... can we populate those spaces too?"
-	const float THERE_REACH = 250.0f;
+	const float THERE_REACH = 800.0f;   // (only its zone and streamed cell come from that pavement: far beaches lie 250-800 m from one)
 	// one place, tied to the pavement nearest to (wx, wz) within max_d; (tx, tz) = where the person ends up;
 	// there: -1 never a place nobody walks to, 0 one only when no pavement is within max_d, 1 always one
 	auto add = [&](int kind, float wx, float wz, float max_d, float tx, float ty, float tz, float yaw, int pose, int sub, int name, int there = -1) -> int {
@@ -181,7 +181,18 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 							if (mmi && mmi->get_multimesh().is_valid()) {
 								Ref<MultiMesh> mm = mmi->get_multimesh();
 								if (ty == R_BENCH || ty == R_PICNIC) shape_of(mm->get_mesh(), r.front, r.along, r.half);
-								for (int k = 0; k < mm->get_instance_count(); k++) { r.xf = base * mm->get_instance_transform(k); recs.push_back(r); }
+								// (29 Nov) the transforms from the multimesh's own buffer: get_instance_transform asks the renderer, and
+								// without one (headless) every instance came back at the piece's origin. The buffer is the file's.
+								const PackedFloat32Array mb = mm->get_buffer();
+								const int stride = 12 + (mm->is_using_colors() ? 4 : 0) + (mm->is_using_custom_data() ? 4 : 0);
+								for (int k = 0; k < mm->get_instance_count(); k++) {
+									Transform3D ik = mm->get_instance_transform(k);
+									if (mm->get_transform_format() == MultiMesh::TRANSFORM_3D && mb.size() >= (int64_t)(k + 1) * stride) {
+										const float *q = mb.ptr() + (size_t)k * stride;
+										ik = Transform3D(Basis(q[0], q[1], q[2], q[4], q[5], q[6], q[8], q[9], q[10]), Vector3(q[3], q[7], q[11]));
+									}
+									r.xf = base * ik; recs.push_back(r);
+								}
 							} else if (mi) {
 								if (ty == R_BENCH || ty == R_PICNIC) shape_of(mi->get_mesh(), r.front, r.along, r.half);
 								r.xf = base; recs.push_back(r);
@@ -394,6 +405,30 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 // The sea: for every place on the beach, the nearest spot where the water is 1.6 m deep or more, within 90 m of it and
 // with water all the second half of the way: there the people of that place swim. The sea's surface is at 0 m; the
 // depth map is the test app's own (8 m a texel: red = depth / deep, green = there is water).
+PackedVector3Array PeoplePlaces::walk_points(const String &p_streets, float p_step) const {
+	PackedVector3Array out;
+	const PackedByteArray bytes = FileAccess::get_file_as_bytes(p_streets);
+	sg::StreetData d;
+	if (bytes.size() < 16 || !d.load(bytes.ptr(), (size_t)bytes.size())) return out;
+	pc::Crowd *cw = new pc::Crowd();
+	if (cw->build(d)) {
+		const float step = std::max(p_step, 0.5f);
+		for (const pc::Seg &S : cw->segs) {
+			if (S.np < 2 || S.kind != 0) continue;
+			float next = 0.0f;
+			for (int q = 0; q < S.np; q++) {
+				const float s = cw->pts_s[(size_t)(S.p0 + q)];
+				if (s < next && q != S.np - 1) continue;
+				const float *P = &cw->pts[(size_t)(S.p0 + q) * 3];
+				out.push_back(Vector3(P[0], P[1], P[2]));
+				next = s + step;
+			}
+		}
+	}
+	delete cw;
+	return out;
+}
+
 PackedStringArray PeoplePlaces::add_swim(const String &p_places, const String &p_sea_png, const String &p_sea_json) {
 	PackedStringArray rep;
 	if (!p_places.is_empty()) {
@@ -470,6 +505,7 @@ void PeoplePlaces::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("save", "path"), &PeoplePlaces::save);
 	ClassDB::bind_method(D_METHOD("add_swim", "places", "sea_png", "sea_json"), &PeoplePlaces::add_swim);
 	ClassDB::bind_method(D_METHOD("count"), &PeoplePlaces::count);
+	ClassDB::bind_method(D_METHOD("walk_points", "streets_bin", "step"), &PeoplePlaces::walk_points);
 }
 
 } // namespace godot
