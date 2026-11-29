@@ -97,5 +97,17 @@ for lid in [ID] + ALSO:
         shutil.copy(os.path.join(P, 'o', f), os.path.join(LOD, f.replace(ID + '_', lid + '_', 1)))
 for k in ('albedo', 'normal', 'orm'):
     shutil.copy(os.path.join(G, 'tex', '%s_veh_%s.png' % (ID, k)), os.path.join(CTX, '%s_veh_%s.png' % (ID, k)))
+# (29 Nov, Yasin: "white patches on the red cars") the colour map's alpha is the paint mask, not transparency: Godot's
+# default import (process/fix_alpha_border) painted every alpha-0 texel - the black trim beside the paint - with the
+# paint's grey. Its import keeps the texels as they are
+imp = os.path.join(CTX, '%s_veh_albedo.png.import' % ID)
+if os.path.exists(imp):
+    t = open(imp).read().replace('process/fix_alpha_border=true', 'process/fix_alpha_border=false')
+    if 'process/fix_alpha_border=false' not in t:
+        t = t.rstrip('\n') + '\nprocess/fix_alpha_border=false\n'
+else:   # (the trim sheet's own import, which has it already: VRAM-compressed, mipmaps)
+    tp = open(os.path.join(CTX, 'trim_albedo.png.import')).read()
+    t = '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nmetadata={\n"vram_texture": true\n}\n\n' + tp[tp.index('[params]'):]
+open(imp, 'w').write(t)
 shutil.rmtree(P)
 print('INSTALLED', ID, ALSO)

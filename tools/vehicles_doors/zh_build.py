@@ -69,6 +69,10 @@ for o in list(bpy.data.objects):          # flatten the hierarchy into world tra
         o.matrix_world = mw
 for o in [o for o in bpy.data.objects if o.type != 'MESH']:
     bpy.data.objects.remove(o)
+# (29 Nov) every one of these files carries the artist's leftover default cube ("Cube", 2 m, at the car's middle, glTF's
+# default material): not part of the car, out of the bake
+for o in [o for o in bpy.data.objects if o.type == 'MESH' and re.fullmatch(r'Cube(\.\d+)?', o.name)]:
+    bpy.data.objects.remove(o)
 hi = [o for o in bpy.data.objects if o.type == 'MESH']
 for o in hi:
     if o.data.users > 1:
