@@ -363,6 +363,13 @@ float Crowd::hour_factor(int zone) const {
 
 void Crowd::population(double clock) {
 	(void)clock;
+	{   // a jump of the camera (a teleport, a new game): the streets round it fill at once, as at the start
+		const float jx = cam_x - last_cx, jz = cam_z - last_cz;
+		if (jx * jx + jz * jz > 60.0f * 60.0f && !cfg.old_spawn) refill = 6;
+		last_cx = cam_x; last_cz = cam_z;
+	}
+	const bool filling = tick < 6 || refill > 0;
+	if (refill > 0) refill--;
 	// the pavements people may appear on and the doors they may come out of, once a second
 	if (tick - cand_tick >= 20) {
 		cand_tick = tick;
@@ -402,11 +409,12 @@ void Crowd::population(double clock) {
 		if (unseen && mode[i] == M_LINE && !party[i] && d2 > extra_d) { extra_d = d2; extra = i; }
 	}
 	if (walkers > target + 8 && extra >= 0) { kill(extra, 4); st.taken_extra++; walkers--; }
+	walkers_last = walkers;
 	while (hi > 0 && !alive[hi - 1]) hi--;
 	// who is missing appears: about half out of a door, the rest on a pavement at the far edge or out of sight
-	const int tries = tick < 6 ? 6000 : 60;
+	const int tries = filling ? 6000 : 60;
 	for (int t = 0; t < tries && walkers < target && !cand.empty(); t++) {
-		if (cfg.goals && tick >= 6 && !door_cand.empty() && rnd() < cfg.door_share) {
+		if (cfg.goals && !filling && !door_cand.empty() && rnd() < cfg.door_share) {
 			const int p = door_cand[std::min((int)(rnd() * (float)door_cand.size()), (int)door_cand.size() - 1)];
 			if (places[p].kind == PL_SHOP && (inside[p] <= 0 || !shop_open(p))) continue;
 			if (places[p].kind == PL_HOME && rnd() > 0.25f + 0.75f * hour_factor(0)) continue;   // (homes empty in the morning)
@@ -426,10 +434,10 @@ void Crowd::population(double clock) {
 		at(S, su, sl, h, sx, sy, sz, tx_, tz_);
 		if (!cfg.whole) {
 			const float dx = sx - cam_x, dz = sz - cam_z, dd = std::sqrt(dx * dx + dz * dz);
-			if (dd < cfg.ring_in || dd > cfg.ring_out) continue;
+			if (dd < (filling ? 12.0f : cfg.ring_in) || dd > cfg.ring_out) continue;
 			const bool in_front = (cam_fx != 0.0f || cam_fz != 0.0f) && (dx * cam_fx + dz * cam_fz) > 0.5f * dd;
-			if (dd < cfg.view_r && in_front) continue;                                   // never close in front of the camera
-			if (tick >= 6 && in_front && dd < cfg.ring_out * 0.75f) continue;            // in view only at the far edge
+			if (!filling && dd < cfg.view_r && in_front) continue;                       // never close in front of the camera (once the streets are full)
+			if (!filling && in_front && dd < cfg.ring_out * 0.75f) continue;             // in view only at the far edge
 		}
 		if (!free_at(-1, sx, sz)) continue;
 		const int i = new_row(k, su, d, sl, 0);

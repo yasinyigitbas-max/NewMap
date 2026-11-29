@@ -23,6 +23,7 @@
 #include <godot_cpp/classes/image.hpp>
 #include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/rendering_server.hpp>
+#include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/shader.hpp>
 #include <godot_cpp/classes/texture2d.hpp>
@@ -338,6 +339,11 @@ void CityCrowd::step_brain(double p_delta) {
 	hour += clock_rate * p_delta;
 	while (hour >= 24.0) { hour -= 24.0; weekday = (weekday + 1) % 7; }
 	crowd->cfg.max_peds = max_people; crowd->cfg.density = (float)density;
+	{   // (measuring runs only) --oldspawn: the ring and the doors as before 29 Nov
+		static const bool OLD = OS::get_singleton()->get_cmdline_user_args().has(String("--oldspawn"));
+		crowd->cfg.old_spawn = OLD;
+		if (OLD) { crowd->cfg.ring_in = 40.0f; crowd->cfg.ring_out = 130.0f; crowd->cfg.despawn_r = 156.0f; crowd->cfg.view_r = 80.0f; }
+	}
 	crowd->set_time((float)hour, weekday, 6.5f, 19.0f);
 	crowd->set_rain((float)rain);
 	if (cells_dirty) { crowd->set_cells(cells_all ? std::vector<uint8_t>() : cells); cells_dirty = false; }
@@ -1873,6 +1879,11 @@ Dictionary CityCrowd::stats() const {
 	int r[7];
 	crowd->audit(own_clock, r);
 	d["people"] = crowd->n_alive; d["places"] = (int)crowd->places.size(); d["hour"] = hour; d["weekday"] = weekday;
+	{   // (29 Nov) how many the player has round him: the crowd's target, and the people within 50 and 150 m of the camera
+		int n50 = 0, n150 = 0;
+		for (int i = 0; i < crowd->hi; i++) { if (!crowd->alive[i]) continue; const float dx = crowd->x[i] - crowd->cam_x, dz = crowd->z[i] - crowd->cam_z, d2 = dx * dx + dz * dz; n50 += d2 < 2500.0f; n150 += d2 < 22500.0f; }
+		d["target"] = crowd->get_target(); d["within_50"] = n50; d["within_150"] = n150;
+	}
 	d["riders"] = riders_drawn; d["riders_near"] = riders_near; d["riders_miss"] = riders_miss; d["riders_miss_hand"] = riders_miss_hand; d["riders_limbs"] = riders_limbs; d["riders_thrown"] = riders_thrown; d["riders_given_a_body"] = riders_bodied;
 	d["inside_each_other"] = r[0]; d["beside_pavement"] = r[1]; d["standing_a_minute"] = r[3]; d["bad_numbers"] = r[4];
 	d["spawned"] = s.spawned; d["left"] = s.despawned; d["arrivals"] = s.arrivals; d["went_in"] = s.went_in; d["came_out"] = s.came_out; d["sat"] = s.sat; d["crossings"] = s.crossings;

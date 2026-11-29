@@ -186,10 +186,14 @@ func _ready() -> void:
 		# (Yasin, 20 Nov: "game just runs laps instead of showing the menu or releasing us into the world": a phone keeps the
 		# last measuring run's user://rig_args.txt; started by the game, none of a measuring run's choices may apply)
 		opt.plan = "default"; opt.shots = ""; opt.car = ""; own_drives.clear(); opt.census = "both"
-		opt.walk = "1"; opt.people = 400; opt.pdensity = 3.5; opt.maxfps = 30; opt.traffic = 100; opt.density = 1.5; opt.parked = 1; opt.quit = false
+		opt.walk = "1"; opt.people = 200; opt.pdensity = 3.0; opt.maxfps = 30; opt.traffic = 60; opt.density = 1.5; opt.parked = 1; opt.quit = false
 		# (28 Nov night, the measuring runs only) --olddefaults: the game as before the look uplift (200 people at density 1, 40
 		# moving cars, no frame cap), so a change is measured against the same city as the baseline
 		if "--olddefaults" in all_args: opt.people = 200; opt.pdensity = 1.0; opt.maxfps = 0; opt.traffic = 40; opt.density = 1.0      # (look uplift, 28 Nov; Yasin: "add more traffic too": moving cars 40 -> 100 at 1.5 x the streets' load; the parked stay as they are)
+		# (29 Nov, the measuring runs only) --lookdefaults: the game's numbers before the crowd and traffic rework (400 people at
+		# density 3.5, 100 cars); --nocap: no frame cap (the Redmi underclocks when it is not fully busy)
+		if "--lookdefaults" in all_args: opt.people = 400; opt.pdensity = 3.5; opt.traffic = 100; opt.density = 1.5
+		if "--nocap" in all_args: opt.maxfps = 0
 		var ws: Vector3 = game.call(&"world_start")
 		opt.at = "%f,%f" % [ws.x, ws.z]
 	else: game = null

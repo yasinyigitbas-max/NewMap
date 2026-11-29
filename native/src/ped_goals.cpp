@@ -265,7 +265,7 @@ void Crowd::stay_step(int i, float h) {
 	stay_t[i] -= h;
 	if (enter_goal[i]) {
 		if (stay_t[i] > 0.0f) return;
-		if (P.kind == PL_SHOP) inside[g] = (int16_t)std::min((int)inside[g] + (int)psize[i], 30000);
+		if (P.kind == PL_SHOP) inside[g] = (int16_t)std::min((int)inside[g] + (int)psize[i], cfg.old_spawn ? 30000 : 6);
 		st.went_in++;
 		if (leader[i] == i) for (int j = 0; j < hi; j++) if (alive[j] && j != i && leader[j] == i) { leader[j] = -1; party[j] = 0; st.went_in++; kill(j, 3); }   // its people go in with it
 		party[i] = 0; leader[i] = -1;
@@ -329,12 +329,14 @@ void Crowd::come_out(int place, bool from_bus, float dx_, float dz_) {
 void Crowd::doors_step(float h) {
 	(void)h;
 	if (tick % 20 != 7) return;
+	int room = target - walkers_last;
 	for (int p : door_cand) {
+		if (room <= 0 && shop_open(p) && !cfg.old_spawn) continue;   // (at closing time they all come out)
 		if (places[p].kind != PL_SHOP || inside[p] <= 0) continue;
 		if (shop_open(p) && rnd() > (float)inside[p] / 90.0f) continue;
 		const int before = n_alive;
 		come_out(p, false, 0.0f, 0.0f);
-		if (n_alive > before) inside[p]--;
+		if (n_alive > before) { inside[p]--; room--; }
 	}
 	for (Bus &b : buses) {
 		if (!b.on || b.off <= 0) continue;

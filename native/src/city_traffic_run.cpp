@@ -4,6 +4,7 @@
 #include "city_traffic.h"
 #include "el_sfx.h"
 #include "city_sfx.h"
+#include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/audio_stream_player3d.hpp>
 #include "bike_look.h"
 
@@ -118,7 +119,13 @@ void CityTraffic::step_once(double p_clock) {
 	// the ring cars appear in runs ahead of the camera: 2 s of travel, 200 m at most (what the streamer leads by), and
 	// in view no car appears nearer than 4 s of travel (160 m at least)
 	const float speed = std::sqrt(in.vx * in.vx + in.vz * in.vz);
-	sim->cfg.view_safe_r = std::min(std::max(160.0f, speed * 4.0f), 300.0f);
+	if (!in.pc && speed < 4.0f && !in.old_spawn) {   // on foot (29 Nov, Yasin: "i didnt feel any meaningful increase in the number of the cars"): the cars are in a
+		// smaller ring round him and may appear nearer, so the ones there are the ones he sees; the same cars per street
+		sim->cfg.spawn_r_in = 50.0f; sim->cfg.spawn_r_out = 200.0f; sim->cfg.view_safe_r = 100.0f; sim->cfg.behind_despawn_r = 150.0f; sim->cfg.despawn_r = 260.0f;
+	} else {
+		sim->cfg.spawn_r_in = 70.0f; sim->cfg.spawn_r_out = 340.0f; sim->cfg.behind_despawn_r = 220.0f; sim->cfg.despawn_r = 430.0f;
+		sim->cfg.view_safe_r = std::min(std::max(160.0f, speed * 4.0f), 300.0f);
+	}
 	sim->set_view(in.cx, in.cy, in.cz, in.fx, in.fz, in.fov);
 	if (speed > 1.0f) {
 		const float lead = std::min(speed * 2.0f, 200.0f);
@@ -822,6 +829,7 @@ void CityTraffic::_process(double p_delta) {
 		input.cx = cp.x; input.cy = cp.y; input.cz = cp.z; input.fx = cf.x; input.fz = cf.z; input.fov = (float)cam->get_fov() * 1.6f;   // (the screen is wide: the cone is the horizontal view)
 		input.vx = vel_x; input.vz = vel_z;
 		input.max_cars = max_cars; input.density = (float)density; input.parked = parked_on; input.bikes = cyclists;
+		{ static const bool OLD = OS::get_singleton()->get_cmdline_user_args().has(String("--oldspawn")); input.old_spawn = OLD; }
 		for (int k = 0; k < LOOSE; k++) {
 			Input::LooseBox &q = input.lb[k];
 			q.on = loose[k].on ? 1 : 0; q.serial = loose[k].serial;

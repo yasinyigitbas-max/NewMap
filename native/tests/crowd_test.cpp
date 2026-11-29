@@ -204,12 +204,12 @@ int main(int argc, char **argv) {
 			}
 			if (t % 20 == 19) watch(*c, clock, s);
 		}
-		std::printf("CROWD C. as in the game (a camera driving at 43 km/h, a ring of 130 m, 10 minutes): %.0f people on average, most %d; %d appeared (%d of them out of a door), %d left; taken away: %d held unseen, %d too many\n",
+		std::printf("CROWD C. as in the game (a camera driving at 43 km/h, a ring of 90 m, 10 minutes): %.0f people on average, most %d; %d appeared (%d of them out of a door), %d left; taken away: %d held unseen, %d too many\n",
 				s.rows / std::max(s.checks, 1LL), s.most, c->st.spawned, c->st.came_out, c->st.despawned, c->st.taken_stuck, c->st.taken_extra);
 		zeros(s, "");
 		std::snprintf(line, sizeof(line), "nobody appears within 35 m in front of the camera (%lld)", close_in_view); check(close_in_view == 0, line);
 		std::snprintf(line, sizeof(line), "three levels of care by distance: %d walker-looks near, %d middle, %d far", tier_n[0], tier_n[1], tier_n[2]); check(tier_n[0] > 0 && tier_n[1] > 0 && tier_n[2] > 0, line);
-		check(s.most > 20 && c->st.came_out > 10, "there are people round the camera, and some came out of doors");
+		check(s.most > 10 && c->st.came_out > 10, "there are people round the camera, and some came out of doors");   // (29 Nov: the ring is 90 m, was 130 m: half the area, the same people a street; 20 -> 10)
 	}
 
 	// ---- D: cars over every crossing without signals

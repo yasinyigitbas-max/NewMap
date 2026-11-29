@@ -38,6 +38,7 @@ var old_most := 0
 var old_where := ""
 var new_most := 0
 var far_most := 0
+var ph_near := [0.0, 0.0, 0.0, 0.0, 0.0, 0]   # (29 Nov) summed over the phase's samples: people within 50 m, 150 m, the crowd's target, cars within 50 m, 150 m; samples
 var next_sample := 0.0
 # driving
 var drive_worst := 0.0
@@ -80,10 +81,20 @@ func _phase(name: String) -> void:
 		var parts: PackedStringArray = []
 		for k in top.slice(0, 14): parts.append("%s %.2f" % [k, float(ph_sys[k]) / f])
 		_say("cost %s (ms a frame): process %.1f, physics %.1f, gpu %.1f, draw calls %.0f, triangles %.0fk | systems: %s" % [ph, ph_proc / f, ph_phys / f, ph_gpu / f, ph_draws / f, ph_tris / f / 1000.0, ", ".join(parts)])
+	if ph != "" and int(ph_near[5]) > 0:
+		var ns := float(ph_near[5])
+		_say("round him %s: people within 50 m %.1f, within 150 m %.1f (the crowd wants %.0f) | cars within 50 m %.1f, within 150 m %.1f" % [ph, ph_near[0] / ns, ph_near[1] / ns, ph_near[2] / ns, ph_near[3] / ns, ph_near[4] / ns])
+	ph_near = [0.0, 0.0, 0.0, 0.0, 0.0, 0]
 	ph = name; ph_frames = 0; ph_over33 = 0; ph_over50 = 0; ph_worst = 0.0; ph_sum = 0.0
 	ph_sys = {}; ph_proc = 0.0; ph_phys = 0.0; ph_gpu = 0.0; ph_draws = 0.0; ph_tris = 0.0; ph_ft = []
 
 func _people() -> void:
+	if crowd and pl:
+		var cs: Dictionary = crowd.call(&"stats")
+		ph_near[0] += float(cs.get("within_50", 0)); ph_near[1] += float(cs.get("within_150", 0)); ph_near[2] += float(cs.get("target", 0))
+		if trf:
+			ph_near[3] += float((trf.call(&"cars_near", pl.global_position, 50.0) as Array).size()); ph_near[4] += float((trf.call(&"cars_near", pl.global_position, 150.0) as Array).size())
+		ph_near[5] = int(ph_near[5]) + 1
 	far_most = maxi(far_most, int((crowd.call(&"stats") as Dictionary).get("drawn", 0))) if crowd else far_most
 	var old := 0
 	var scene := get_tree().current_scene
@@ -198,6 +209,7 @@ func _process(delta: float) -> void:
 			_phase("drive"); _key(KEY_W, true); step = 6; t0 = t
 		6:
 			if st: focus_worst = maxf(focus_worst, (st.call(&"get_focus") as Vector3).distance_to(car.global_position))
+			if t >= next_sample: _people(); next_sample = t + 0.5
 			if t - t0 > 10.0: _shot("drive")
 			if t - t0 < 20.0: return
 			_key(KEY_W, false); _key(KEY_S, true)

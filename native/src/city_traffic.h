@@ -80,6 +80,7 @@ private:
 		std::vector<uint8_t> cells;
 		bool cells_dirty = false;
 		bool parked = true;
+		bool old_spawn = false;     // (measuring runs, --oldspawn) the ring as before 29 Nov, on foot too
 		float hour = 12.0f;         // the game's hour: how often the buses run
 		float bus_tph = 0.0f;       // > 0: so many buses an hour on every line whatever the hour (tests)
 		bool pc = false;            // the player's car (set_player_car): a box the drivers see, brake for and go round

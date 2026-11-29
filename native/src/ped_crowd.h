@@ -100,7 +100,7 @@ struct Config {
 	float hurt_s = 0.0f;          // how long the loser of a fight walks slowly afterwards, hurt (the game sets 45)
 	float density = 1.0f;
 	bool whole = false;         // tests: people anywhere on the map, no ring
-	float ring_in = 40.0f, ring_out = 130.0f, despawn_r = 156.0f, view_r = 80.0f;
+	float ring_in = 20.0f, ring_out = 90.0f, despawn_r = 110.0f, view_r = 50.0f;   // (29 Nov: 40-130 m left the player's own street empty)
 	bool pauses = true;         // phone calls and shop windows
 	float bold_after = 12.0f;   // s at a kerb without signals after which a walker steps out into a shorter gap (the traffic's cars brake for him)
 	bool goals = true;          // everybody is going somewhere (off: they turn at random at every corner)
@@ -109,6 +109,7 @@ struct Config {
 	bool tiers = true;          // people far from the player are stepped less often
 	float tier_full = 40.0f, tier_mid = 90.0f;
 	float door_share = 0.5f;    // of the people who appear, this share comes out of a door
+	bool old_spawn = false;     // (measuring runs, --oldspawn) the spawning before 29 Nov: shops unbounded and letting people out above the target, no refill
 	float stuck_s = 45.0f;      // held this long and out of view: taken away
 	float pace = 1.0f;          // everybody's pace (rain: people hurry)
 };
@@ -226,6 +227,7 @@ public:
 	bool build(const sg::StreetData &d);
 	void set_places(const PlaceData &p);
 	void reset(uint64_t seed);
+	int get_target() const { return target; }
 	void set_view(float p_x, float p_z, float p_fx, float p_fz) { cam_x = p_x; cam_z = p_z; cam_fx = p_fx; cam_fz = p_fz; }
 	void set_cells(const std::vector<uint8_t> &p_cells) { cell_ok = p_cells; cand_tick = -1000; }
 	void set_cars(int n, const float *p_cars) { cars.assign(p_cars, p_cars + (size_t)n * 7); }
@@ -278,6 +280,9 @@ private:
 	int cand_tick = -1000;
 	float cand_sum = 0.0f;
 	int target = 0;
+	int walkers_last = 0;                       // walkers counted by the last population pass (doors let people out only below the target)
+	int refill = 0;                             // population passes left in which people may appear close (the start, a teleport)
+	float last_cx = 1e9f, last_cz = 1e9f;
 	// planning: scratch, kept between calls
 	std::vector<float> pl_cost;
 	std::vector<int32_t> pl_from, pl_heap;
