@@ -824,6 +824,252 @@
    "source": "chains 29 Nov",
    "built": "th_b1_be",
    "chain": "tacohell"
+  },
+  {
+   "id": "sd_cc_b5w",
+   "piece": "n_cc_b5_w",
+   "label": "amber6ne_corner",
+   "model": "urban/urb_brick_corner",
+   "pos": [
+    25.5,
+    6.228,
+    -818.923
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 6.8,
+   "door_w": 1.8,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "kind": "cafe",
+   "name": "Starducks",
+   "style": "navy",
+   "signs": [],
+   "source": "branches 29 Nov",
+   "built": "sd_cc_b5w",
+   "chain": "starducks",
+   "why": "a branch of Starducks (the flagship's design: sd_b_nw), the old Coastal Credit Union"
+  },
+  {
+   "id": "sd_g4nw",
+   "piece": "g_v2_g4nw",
+   "label": "corner_block",
+   "model": "urban/urb_brick_corner",
+   "pos": [
+    -619.200000762939,
+    4.14874076843262,
+    -1224.79999923706
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 6.8,
+   "door_w": 1.8,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "kind": "cafe",
+   "name": "Starducks",
+   "style": "cream",
+   "font": "Nunito",
+   "built": "sd_g4nw",
+   "why": "a branch of Starducks (the flagship's design: sd_b_nw), the old Rosie's Diner",
+   "signs": [],
+   "chain": "starducks",
+   "source": "branches 29 Nov"
+  },
+  {
+   "id": "ss_cc_b1n",
+   "piece": "n_cc_b1_n",
+   "label": "alleyc_bike_repair",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    -68.5,
+    6.15,
+    -753.8
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "corner_shop",
+   "name": "6 Seven",
+   "style": "sea",
+   "signs": [],
+   "source": "branches 29 Nov",
+   "built": "ss_cc_b1n",
+   "chain": "6seven",
+   "why": "a branch of 6 Seven (the flagship's design: ss_g4sw), the old Spokes Bike Repair"
+  },
+  {
+   "id": "ss_ind_nw",
+   "piece": "i_vb_w600_n1400_nw",
+   "label": "truck_parts",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    -617.003112792969,
+    2.15000009536743,
+    -1434.5
+   ],
+   "yaw": 90.0000025044782,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "corner_shop",
+   "name": "6 Seven",
+   "style": "orange",
+   "why": "a branch of 6 Seven (the flagship's design: ss_g4sw), the old Bayline Truck Parts",
+   "source": "branches 29 Nov",
+   "built": "ss_ind_nw",
+   "signs": [],
+   "chain": "6seven"
+  },
+  {
+   "id": "wg_fw_crest",
+   "piece": "n_fw_crest",
+   "label": "salon",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    -240.0,
+    9.9925,
+    -1174.0
+   ],
+   "yaw": 180.0,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "pharmacy",
+   "name": "Wallgreed's",
+   "style": "navy",
+   "font": "Overpass",
+   "built": "wg_fw_crest",
+   "why": "a branch of Wallgreed's (the flagship's design: wg_hp_west), the old Crest Cuts",
+   "signs": [],
+   "chain": "wallgreeds",
+   "source": "branches 29 Nov"
+  },
+  {
+   "id": "wc_c_sw",
+   "piece": "c_sw",
+   "label": "com_bank",
+   "model": "commercial/com_bank",
+   "cell": "cell_-1_-3",
+   "pos": [
+    -23.0,
+    6.15000009536743,
+    -517.299987792969
+   ],
+   "yaw": 90.0000025044782,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -6.7,
+    6.7
+   ],
+   "kind": "bank",
+   "name": "Wells Cargo",
+   "style": "navy",
+   "why": "a branch of Wells Cargo (the flagship's design: wc_hs_b2), the old Shore Bank",
+   "source": "branches 29 Nov",
+   "built": "wc_c_sw",
+   "signs": [],
+   "chain": "wellscargo"
+  },
+  {
+   "id": "gc_cc_b3m",
+   "piece": "n_cc_b3_main",
+   "label": "eighth_optician",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    159.94,
+    7.695,
+    -418.3
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -1.1,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "kind": "barber",
+   "name": "Grate Clips",
+   "style": "teal",
+   "signs": [],
+   "source": "branches 29 Nov",
+   "built": "gc_cc_b3m",
+   "chain": "grateclips",
+   "why": "a branch of Grate Clips (the flagship's design: gc_apt_b1), the old Uphill Dental"
+  },
+  {
+   "id": "ph_wf_b2w",
+   "piece": "n_wf_b2w",
+   "label": "cove_deli_and_wine",
+   "model": "commercial/com_orange_corner",
+   "pos": [
+    325.5,
+    5.19999980926514,
+    179.0
+   ],
+   "yaw": 0.0,
+   "door_index": 1,
+   "door_along": 1.08,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "restaurant",
+   "name": "Pizza Hurt",
+   "style": "red",
+   "signs": [],
+   "source": "branches 29 Nov",
+   "built": "ph_wf_b2w",
+   "chain": "pizzahurt",
+   "why": "a branch of Pizza Hurt (the flagship's design: ph_ad5nw), the old Cove Wine & Cheese"
+  },
+  {
+   "id": "bb_ind_se",
+   "piece": "i_vb_w800_n1600_se",
+   "label": "workwear_store",
+   "model": "ck/ck_svc_pawn_fast",
+   "pos": [
+    -751.0,
+    2.15000009536743,
+    -1577.48754882812
+   ],
+   "yaw": -179.999991348578,
+   "door_index": 1,
+   "door_along": 1.2,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "gun_shop",
+   "name": "Big Bang Firearms",
+   "style": "orange",
+   "why": "a branch of Big Bang Firearms (the flagship's design: bb_j4se), the old Harbor Workwear",
+   "source": "branches 29 Nov",
+   "built": "bb_ind_se",
+   "signs": [],
+   "chain": "bigbang"
   }
  ]
 }

@@ -51,6 +51,16 @@ func _run() -> void:
 	if only.is_empty() or only.has("sh_m_ne"): await _shoal()
 	if only.is_empty() or only.has("dd_b1_7th"): await _drunkin()
 	if only.is_empty() or only.has("th_b1_be"): await _tacohell()
+	# the branches (29 Nov, Yasin: "go for them"): the chain's design in another building of the same model
+	if only.is_empty() or only.has("sd_cc_b5w"): await _starducks_corner("sd_cc_b5w")
+	if only.is_empty() or only.has("sd_g4nw"): await _starducks_corner("sd_g4nw")
+	if only.is_empty() or only.has("ss_cc_b1n"): await _six_seven("ss_cc_b1n")
+	if only.is_empty() or only.has("ss_ind_nw"): await _six_seven("ss_ind_nw")
+	if only.is_empty() or only.has("wg_fw_crest"): await _wallgreeds("wg_fw_crest")
+	if only.is_empty() or only.has("wc_c_sw"): await _wells_cargo("wc_c_sw")
+	if only.is_empty() or only.has("gc_cc_b3m"): await _grate_clips("gc_cc_b3m")
+	if only.is_empty() or only.has("ph_wf_b2w"): await _pizza_hurt("ph_wf_b2w")
+	if only.is_empty() or only.has("bb_ind_se"): await _big_bang("bb_ind_se")
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -102,8 +112,8 @@ func _wear(r: R, F: float, spots: Array) -> void:
 ## Back of house behind a partition: the back bar against it (espresso machines, the milk fridge, the back counter)
 ## under the three menu boards; the staff door to the back room (stock, the manager's desk, the roll-up for deliveries);
 ## two customer restrooms on the right.
-func _starducks_corner() -> void:
-	var s := _start("sd_b_nw", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+func _starducks_corner(id := "sd_b_nw") -> void:      # (29 Nov: every branch of the chain is this design in a building of the same model)
+	var s := _start(id, 0.02); var r: R = s[0]; var e: Dictionary = s[1]
 	var model := "urban/urb_brick_corner"
 	var c: Dictionary = rc[model]
 	var X0 := -8.55; var X1 := 8.55; var ZB := -7.6; var ZF := 7.3; var F := 0.02; var H := 2.95
@@ -291,7 +301,7 @@ func _starducks_corner() -> void:
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "cafe", "name": "Starducks", "chain": "starducks",
 		"staff_look": [{"body": "npc_09", "skin": "res://assets/people/uniforms/starducks/npc_09_basecolor.jpg"},
 			{"body": "npc_10", "skin": "res://assets/people/uniforms/starducks/npc_10_basecolor.jpg"}]})
-	r.save("sd_b_nw")
+	r.save(id)
 	root.free()
 
 ## the storefronts of a room: the picture of the room through each one (storefront_pics.gd, made after a first build) and
@@ -314,8 +324,8 @@ func _storefronts(r: R, room: String, fronts: Array, decal: String, dw: float, d
 ## the whole length of the back wall (you walk past everything to reach them), shelves down both side walls, ice cream
 ## and donuts on the right, ice by the door; the ATM and the lottery at the front, baskets by the door; the stock room
 ## behind a partition at the back right, its door by the roll-up.
-func _six_seven() -> void:
-	var s := _start("ss_g4sw", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+func _six_seven(id := "ss_g4sw") -> void:      # (29 Nov: every branch of the chain is this design in a building of the same model)
+	var s := _start(id, 0.02); var r: R = s[0]; var e: Dictionary = s[1]
 	var c: Dictionary = rc["ck/ck_svc_trade_1d"]
 	var X0 := -5.5; var X1 := 5.5; var ZB := -5.6; var ZF := 5.35; var F := 0.02; var H := 3.4
 	var PZ := -3.6      # the stock room's partition (x 0 .. X1)
@@ -400,11 +410,11 @@ func _six_seven() -> void:
 	r.box("sign_box", Vector3(0.0, 3.8, 6.06), Vector3(11.3, 0.84, 0.12))
 	r.plate(BR + "6seven/band_front.png", Vector3(0.0, 3.8, 6.125), Vector3(0, 0, 1), 11.2, 0.8, true)
 	var fronts := [["w1", "z", 5.9, ZF, -5.65, -4.15, 1.35, 2.75, 1], ["w2", "z", 5.9, ZF, -1.85, -0.35, 1.35, 2.75, 1]]
-	_storefronts(r, "ss_g4sw", fronts, BR + "6seven/window.png", 1.3, 0.81, 2.05)
+	_storefronts(r, id, fronts, BR + "6seven/window.png", 1.3, 0.81, 2.05)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "corner_shop", "name": "6 Seven", "chain": "6seven"})
-	r.save("ss_g4sw")
+	r.save(id)
 	root.free()
 
 ## ================================================================================= CROWNADO ENGLISH SCHOOL (learning)
@@ -617,8 +627,8 @@ func _burger_kong() -> void:
 ## behind the staff, the till at the left end; the background-check desk and the number machine on the left (you wait
 ## your turn on the bench in the window); holsters, merch, boots and ammo down the walls; behind the back wall, seen
 ## through its window, the indoor range: two lanes, the targets at the far end. The rules on the walls in A1 English.
-func _big_bang() -> void:
-	var s := _start("bb_j4se", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+func _big_bang(id := "bb_j4se") -> void:      # (29 Nov: every branch of the chain is this design in a building of the same model)
+	var s := _start(id, 0.02); var r: R = s[0]; var e: Dictionary = s[1]
 	var model := "ck/ck_svc_pawn_fast"
 	var c := _shut_doors(model, [1.2])
 	var X0 := -5.68; var X1 := 5.68; var ZB := -5.62; var ZF := 5.35; var F := 0.02; var H := 3.4
@@ -729,11 +739,11 @@ func _big_bang() -> void:
 	r.box("sign_box", Vector3(0.0, 3.45, 6.06), Vector3(11.3, 0.84, 0.12))
 	r.plate(BR + "bigbang/band_front.png", Vector3(0.0, 3.45, 6.125), Vector3(0, 0, 1), 11.2, 0.8, true)
 	var fronts := [["w1", "z", 5.88, ZF, -5.75, -2.65, 0.55, 2.75, 2], ["w2", "z", 5.9, ZF, 3.0, 5.75, 1.35, 2.15, 2]]
-	_storefronts(r, "bb_j4se", fronts, BR + "bigbang/window.png", 1.7, 1.0, 1.65)
+	_storefronts(r, id, fronts, BR + "bigbang/window.png", 1.7, 1.0, 1.65)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "gun_shop", "name": "Big Bang Firearms", "chain": "bigbang"})
-	r.save("bb_j4se")
+	r.save(id)
 	root.free()
 
 ## ============================================================================================ CROWNADO POLICE (front desk)
@@ -1032,8 +1042,8 @@ func _kfp() -> void:
 ## (VILLAGE THEATRE, CROWN CAFE) covered by the band. Inside 11.2 x 12.87 m, ceiling 3.5.
 ## From the doors: the counter straight ahead with the pizza oven glowing behind it, the menus over it; booths on both
 ## side walls, two family tables, two-tops in both windows, the jukebox; the kitchen behind.
-func _pizza_hurt() -> void:
-	var s := _start("ph_ad5nw", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+func _pizza_hurt(id := "ph_ad5nw") -> void:      # (29 Nov: every branch of the chain is this design in a building of the same model)
+	var s := _start(id, 0.02); var r: R = s[0]; var e: Dictionary = s[1]
 	var c: Dictionary = rc["commercial/com_orange_corner"]
 	var X0 := -5.6; var X1 := 5.6; var ZB := -6.62; var ZF := 6.25; var F := 0.02; var H := 3.5; var KZ := -3.0
 	_shell(r, c, X0, X1, ZB, ZF, F, H, KZ, "WoodFloor034", "Tiles143", Color(0.98, 0.93, 0.84))
@@ -1092,11 +1102,11 @@ func _pizza_hurt() -> void:
 	r.board_art(c, "right", 2.4, BR + "pizzahurt/board_side.png")
 	r.board_art(c, "right", 7.55, BR + "pizzahurt/logo.png"); r.board_art(c, "left", 7.55, BR + "pizzahurt/logo.png")
 	var fronts := [["w1", "z", 6.88, ZF, -5.565, -2.335, 0.55, 2.75, 2], ["w2", "z", 6.88, ZF, 2.325, 5.555, 0.55, 2.75, 2]]
-	_storefronts(r, "ph_ad5nw", fronts, BR + "pizzahurt/window.png", 1.7, 1.0, 1.7)
+	_storefronts(r, id, fronts, BR + "pizzahurt/window.png", 1.7, 1.0, 1.7)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "restaurant", "name": "Pizza Hurt", "chain": "pizzahurt"})
-	r.save("ph_ad5nw")
+	r.save(id)
 	root.free()
 
 ## ======================================================================================================== WALLGREED'S
@@ -1105,8 +1115,8 @@ func _pizza_hurt() -> void:
 ## medicine and health under their signs straight ahead; the pharmacy counter at the back right (DROP OFF, PICK UP, the
 ## pharmacist's shelves behind), its waiting bench and the blood pressure machine; beauty down the left wall, cold
 ## drinks and snacks on the right; the words you need on a board (I HAVE A headache, cold, cough ...).
-func _wallgreeds() -> void:
-	var s := _start("wg_hp_west", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+func _wallgreeds(id := "wg_hp_west") -> void:      # (29 Nov: every branch of the chain is this design in a building of the same model)
+	var s := _start(id, 0.02); var r: R = s[0]; var e: Dictionary = s[1]
 	var c: Dictionary = rc["ck/ck_svc_trade_1d"]
 	var X0 := -5.5; var X1 := 5.5; var ZB := -5.6; var ZF := 5.35; var F := 0.02; var H := 3.4
 	_shell(r, c, X0, X1, ZB, ZF, F, H, -4.0, "Tiles141", "Tiles143", Color(0.98, 0.98, 0.97))
@@ -1156,11 +1166,11 @@ func _wallgreeds() -> void:
 	r.box("sign_box", Vector3(0.0, 3.8, 6.06), Vector3(11.3, 0.84, 0.12))
 	r.plate(BR + "wallgreeds/band_front.png", Vector3(0.0, 3.8, 6.125), Vector3(0, 0, 1), 11.2, 0.8, true)
 	var fronts := [["w1", "z", 5.9, ZF, -5.65, -4.15, 1.35, 2.75, 1], ["w2", "z", 5.9, ZF, -1.85, -0.35, 1.35, 2.75, 1]]
-	_storefronts(r, "wg_hp_west", fronts, BR + "wallgreeds/window.png", 1.3, 0.76, 2.05)
+	_storefronts(r, id, fronts, BR + "wallgreeds/window.png", 1.3, 0.76, 2.05)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "pharmacy", "name": "Wallgreed's", "chain": "wallgreeds"})
-	r.save("wg_hp_west")
+	r.save(id)
 	root.free()
 
 ## ======================================================================================================== WELLS CARGO
@@ -1168,8 +1178,8 @@ func _wallgreeds() -> void:
 ## ceiling, the civic door in the middle, tall windows. From the door: the queue between posts straight to the four
 ## teller windows across the hall, the vault door behind them, TODAY'S RATES; the loan officers' desks on the left, the
 ## writing table, the waiting bench and the ATM on the right.
-func _wells_cargo() -> void:
-	var s := _start("wc_hs_b2", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+func _wells_cargo(id := "wc_hs_b2") -> void:      # (29 Nov: every branch of the chain is this design in a building of the same model)
+	var s := _start(id, 0.02); var r: R = s[0]; var e: Dictionary = s[1]
 	var c: Dictionary = rc["commercial/com_bank"]
 	var X0 := -6.55; var X1 := 6.55; var ZB := -6.62; var ZF := 6.4; var F := 0.02; var H := 5.0; var TZ := -2.6; var VZ := -4.6
 	_shell(r, c, X0, X1, ZB, ZF, F, H, VZ, "Marble006", "Tiles143", Color(0.96, 0.93, 0.86))
@@ -1230,7 +1240,7 @@ func _wells_cargo() -> void:
 	r.plate(BR + "wellscargo/band_front.png", Vector3(0.0, 4.7, 7.33), Vector3(0, 0, 1), 12.5, 0.62, true)
 	var root := r.build()
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "bank", "name": "Wells Cargo", "chain": "wellscargo"})
-	r.save("wc_hs_b2")
+	r.save(id)
 	root.free()
 
 ## a wall along z (constant x) as boxes, with gaps: segs = [[z0, z1, y0, y1], ...] the solid parts
@@ -1426,8 +1436,8 @@ func _motel5() -> void:
 ## From the door: the till on the right (PAY HERE, the prices behind it), the waiting chairs in the window, three
 ## stations down the left wall (mirror, chair, the barber's light over each), the products and the hairstyles chart on
 ## the right wall with HOW WOULD YOU LIKE IT?, the wash basins against the back partition; the staff room behind it.
-func _grate_clips() -> void:
-	var s := _start("gc_apt_b1", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+func _grate_clips(id := "gc_apt_b1") -> void:      # (29 Nov: every branch of the chain is this design in a building of the same model)
+	var s := _start(id, 0.02); var r: R = s[0]; var e: Dictionary = s[1]
 	var c: Dictionary = rc["ck/ck_brk3_row2"]
 	var X0 := -5.55; var X1 := 2.14; var ZB := -6.62; var ZF := 6.35; var F := 0.02; var H := 2.95; var PZ := -3.2
 	_shell(r, c, X0, X1, ZB, ZF, F, H, PZ, "WoodFloor034", "Tiles143", Color(0.97, 0.97, 0.96), {"front": true, "back": true, "left": true, "right": false})
@@ -1485,11 +1495,11 @@ func _grate_clips() -> void:
 	r.goods("barber_pole", Transform3D(Basis(), Vector3(0.2, 1.55, 7.1)))
 	r.blade(BR + "grateclips/logo.png", "front", 7.0, 0.2, 2.75, 0.55, 0.6)
 	var fronts := [["front", "z", 6.88, ZF, -5.4, -2.2, 0.55, 2.75, 2]]
-	_storefronts(r, "gc_apt_b1", fronts, BR + "grateclips/window.png", 1.7, 1.0, 1.7)
+	_storefronts(r, id, fronts, BR + "grateclips/window.png", 1.7, 1.0, 1.7)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "barber", "name": "Grate Clips", "chain": "grateclips"})
-	r.save("gc_apt_b1")
+	r.save(id)
 	root.free()
 
 ## ===================================================================================================== TRADER JOSE'S

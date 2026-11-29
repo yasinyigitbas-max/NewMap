@@ -83,6 +83,13 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
    table in both bars (Yasin: "don't forget to use the pool table in bars"); each with its clerk in its own uniform.
    Then Shoal (m_ne, the gas station: every board of it, the canopy, the pumps, the price pylon), Drunkin' Donuts
    (n_apt_b1_7th) and Taco Hell (n_apt_b1_be), 29 Nov, drafts. Every kind on the list now has its first place.
+   Then 9 branches (Yasin: "go for them"), each the flagship's design in another building of the same kit model:
+   Starducks n_cc_b5_w, g_v2_g4nw; 6 Seven n_cc_b1_n, i_vb_w600_n1400_nw; Wallgreed's n_fw_crest; Wells Cargo c_sw;
+   Grate Clips n_cc_b3_main; Pizza Hurt n_wf_b2w; Big Bang i_vb_w800_n1600_se. 39 places.
+   No branch possible this way (no other building of the model has a shop): Burger Kong, KFP (mod_fastfood: the
+   only other one is the pawn shop), Old Gravy (the only department store); the third 6 Seven (every
+   ck_svc_trade_1d with a shop is taken). These need a design fitted to another model, or a building that has no
+   shop today - Yasin's call.
 3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
 
