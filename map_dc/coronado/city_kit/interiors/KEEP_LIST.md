@@ -76,6 +76,8 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
    Clips (n_apt_b1_bw), 29 Nov, drafts.
    Then Trader José's (n_cc_b6, the whole ground floor of the flats), Old Gravy (n_cc_b2_7th, the department store's
    ground floor) and Planet Fitless (n_un_se, the campus Rec Center: the Iron Tide Gym lost its room on 22 Nov), 29 Nov, drafts.
+   Then the learning places: the Crownado Public Library (v_ne), the English Club (n_apt_b2_bw, the Glorietta Hill
+   community room on club night) and the Crownado Driving School (m_gr_ad5ne, the old Strand Auto Parts), 29 Nov, drafts.
 3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
 

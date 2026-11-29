@@ -1635,10 +1635,181 @@ def planetfitless():
     g_window(os.path.join(o, "window.png"), L, "JOIN FOR $10", "OPEN 24 HOURS  •  7 DAYS", PF_YEL, PF_WHITE, PF_PURPLE)
 
 
+# ================================================================================================ CROWNADO PUBLIC LIBRARY
+LB_GREEN = hexc("#1E5B3A"); LB_GOLD = hexc("#D4A72C"); LB_CREAM = hexc("#FAF4E4"); LB_DARK = hexc("#22302A"); LB_RED = hexc("#A33B2B")
+
+
+def lb_logo(size=1024, path=None):
+    """an open book under a small gold crown, on green"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([0, 0, W - 1, W - 1], fill=LB_GREEN)
+    cx = W / 2
+    for sx in (-1, 1):
+        d.polygon([(cx, W * 0.42), (cx + sx * W * 0.3, W * 0.36), (cx + sx * W * 0.3, W * 0.68), (cx, W * 0.74)], fill=LB_CREAM)
+        for k in range(4):
+            y = W * (0.45 + k * 0.06)
+            d.line([cx + sx * W * 0.05, y + W * 0.01, cx + sx * W * 0.25, y - W * 0.02], fill=LB_GREEN, width=int(W * 0.01))
+    d.polygon([(cx - W * 0.14, W * 0.3), (cx - W * 0.14, W * 0.16), (cx - W * 0.07, W * 0.23), (cx, W * 0.13), (cx + W * 0.07, W * 0.23), (cx + W * 0.14, W * 0.16), (cx + W * 0.14, W * 0.3)], fill=LB_GOLD)
+    text_c(d, (cx, W * 0.86), "LIBRARY", text_fit(d, "LIBRARY", "Black", W * 0.5, int(W * 0.09)), LB_GOLD)
+    done(im, path or os.path.join(OUT, "library/logo.png"), size, size)
+
+
+def library():
+    o = os.path.join(OUT, "library"); L = os.path.join(o, "logo.png")
+    lb_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 1300, 100, LB_GREEN, LB_GOLD, L, "CROWNADO PUBLIC LIBRARY", LB_CREAM, "FREE FOR EVERYONE  •  OPEN 9 - 8", LB_GOLD)
+    for nm, t in (("sec_fiction", "FICTION"), ("sec_nonfiction", "NON-FICTION"), ("sec_history", "LOCAL HISTORY"), ("sec_children", "CHILDREN"),
+                  ("sec_news", "NEWSPAPERS"), ("sec_computers", "COMPUTERS"), ("sec_reading", "READING ROOM"), ("sec_ask", "ASK HERE"), ("sec_learn", "LEARN ENGLISH")):
+        g_hanging(os.path.join(o, nm + ".png"), t, LB_GREEN if nm != "sec_ask" else LB_GOLD, LB_GOLD if nm != "sec_ask" else LB_GREEN, LB_CREAM if nm != "sec_ask" else LB_GREEN)
+    g_menu(os.path.join(o, "ask.png"), "ASK A LIBRARIAN", [("\"I'd like a library card.\"", ""), ("\"Can I borrow this book?\"", ""),
+           ("\"When is it due back?\"", ""), ("\"Where can I find books about ...?\"", ""), ("\"Can I use a computer?\"", "")], LB_CREAM, LB_GREEN, LB_DARK, LB_RED)
+    g_menu(os.path.join(o, "hours.png"), "OPENING HOURS", [("Monday - Friday", "9 AM - 8 PM"), ("Saturday", "10 AM - 5 PM"), ("Sunday", "closed"),
+           ("Story time", "Sat 10 AM"), ("Library card", "FREE")], LB_GREEN, LB_GOLD, LB_CREAM, LB_GOLD)
+    # the word of the day: a big word, what it means, how you say it in a sentence
+    im, d = canvas(1200, 700, LB_CREAM)
+    W, H = 1200 * SS, 700 * SS
+    d.rectangle([0, 0, W, H * 0.18], fill=LB_GREEN)
+    text_c(d, (W / 2, H * 0.09), "WORD OF THE DAY", text_fit(d, "WORD OF THE DAY", "Black", W * 0.9, int(H * 0.11)), LB_GOLD)
+    text_c(d, (W / 2, H * 0.38), "borrow", font(int(H * 0.22), "Black"), LB_GREEN)
+    text_c(d, (W / 2, H * 0.58), "(verb) to take something and give it back later", text_fit(d, "(verb) to take something and give it back later", "Bold", W * 0.9, int(H * 0.06)), LB_DARK)
+    text_c(d, (W / 2, H * 0.76), "\"Can I borrow this book for two weeks?\"", text_fit(d, "\"Can I borrow this book for two weeks?\"", "SemiBold", W * 0.9, int(H * 0.065)), LB_RED)
+    text_c(d, (W / 2, H * 0.9), "lend  •  return  •  due  •  late", text_fit(d, "lend  •  return  •  due  •  late", "Bold", W * 0.9, int(H * 0.05)), LB_GREEN)
+    done(im, os.path.join(o, "word_of_day.png"), 1200, 700, rgb=True)
+    ww = ["author", "title", "page", "chapter", "story", "poem", "map", "dictionary"]
+    g_cards(os.path.join(o, "word_wall.png"), "WORD WALL", ww, 4, LB_CREAM, LB_GREEN, LB_GOLD, LB_DARK, w=1600, h=700,
+            draw=lambda d, cx, cy, sz, i: text_c(d, (cx, cy), ww[i][0].upper() + ww[i][0], font(int(sz * 1.3), "Black"), (LB_GREEN, LB_RED, LB_GOLD)[i % 3]))
+    g_notice(os.path.join(o, "notice_quiet.png"), "QUIET PLEASE", "People are reading", LB_CREAM, LB_GREEN, LB_GREEN, LB_DARK)
+    g_notice(os.path.join(o, "notice_lessons.png"), "THE LESSON PAGES", "Read with us here. Ask for a copy.", LB_CREAM, LB_GOLD, LB_GREEN, LB_RED)
+    g_notice(os.path.join(o, "notice_story.png"), "STORY TIME", "Saturday 10 AM. Children and parents welcome!", hexc("#FFF2CC"), LB_RED, LB_RED, LB_DARK)
+    counter_panel(os.path.join(o, "counter_front.png"), LB_GREEN, LB_GOLD, L)
+
+
+# ================================================================================================ ENGLISH CLUB
+EC_ORANGE = hexc("#F28C28"); EC_BLUE = hexc("#1F6FB2"); EC_CREAM = hexc("#FFF8EC"); EC_DARK = hexc("#23303B"); EC_GREEN = hexc("#2E9E5B")
+
+
+def ec_logo(size=1024, path=None):
+    """two speech bubbles, Hi! and Hello!"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rounded_rectangle([0, 0, W - 1, W - 1], radius=W * 0.12, fill=EC_CREAM)
+    for (x0, y0, x1, y1, col, tail, t) in ((0.06, 0.1, 0.62, 0.46, EC_ORANGE, -1, "Hi!"), (0.36, 0.44, 0.94, 0.8, EC_BLUE, 1, "Hello!")):
+        d.rounded_rectangle([W * x0, W * y0, W * x1, W * y1], radius=W * 0.1, fill=col)
+        tx = W * (x0 + 0.12) if tail < 0 else W * (x1 - 0.12)
+        d.polygon([(tx - W * 0.05, W * y1 - 2), (tx + W * 0.05, W * y1 - 2), (tx + tail * W * 0.08, W * (y1 + 0.1))], fill=col)
+        text_c(d, (W * (x0 + x1) / 2, W * (y0 + y1) / 2), t, text_fit(d, t, "Black", W * (x1 - x0) * 0.8, int(W * 0.16)), EC_CREAM)
+    text_c(d, (W / 2, W * 0.92), "ENGLISH CLUB", text_fit(d, "ENGLISH CLUB", "Black", W * 0.8, int(W * 0.08)), EC_DARK)
+    done(im, path or os.path.join(OUT, "englishclub/logo.png"), size, size)
+
+
+def englishclub():
+    o = os.path.join(OUT, "englishclub"); L = os.path.join(o, "logo.png")
+    ec_logo(1024)
+    g_band(os.path.join(o, "banner.png"), 2000, 300, EC_BLUE, EC_ORANGE, L, "ENGLISH CLUB", EC_CREAM, "Tuesday & Thursday 6 PM  •  everyone welcome  •  free", EC_CREAM)
+    g_window(os.path.join(o, "poster_tonight.png"), L, "ENGLISH CLUB TONIGHT", "6 PM  •  FREE  •  ALL LEVELS", EC_BLUE, EC_ORANGE, EC_CREAM)
+    for i, t in enumerate(("your weekend", "food you love", "your family", "your job", "travel", "films and music")):
+        im, d = canvas(600, 300, EC_CREAM)
+        W, H = 600 * SS, 300 * SS
+        d.rectangle([0, 0, W, H * 0.32], fill=(EC_ORANGE, EC_BLUE, EC_GREEN)[i % 3])
+        text_c(d, (W / 2, H * 0.16), "TALK ABOUT", text_fit(d, "TALK ABOUT", "Black", W * 0.8, int(H * 0.2)), EC_CREAM)
+        text_c(d, (W / 2, H * 0.64), t, text_fit(d, t, "Black", W * 0.86, int(H * 0.24)), EC_DARK)
+        done(im, os.path.join(o, "topic_%d.png" % i), 600, 300, rgb=True)
+    g_menu(os.path.join(o, "starters.png"), "CONVERSATION STARTERS", [("\"How was your weekend?\"", ""), ("\"Where are you from?\"", ""),
+           ("\"What do you do?\"", ""), ("\"What do you like to do?\"", ""), ("\"Have you ever been to ...?\"", ""), ("\"Sorry, can you say that again?\"", "")],
+           EC_CREAM, EC_BLUE, EC_DARK, EC_ORANGE)
+    g_menu(os.path.join(o, "schedule.png"), "THIS WEEK", [("Tuesday 6 PM", "Beginners"), ("Thursday 6 PM", "Conversation"), ("Saturday 11 AM", "Grammar café"),
+           ("Sunday 3 PM", "Film club")], EC_BLUE, EC_ORANGE, EC_CREAM, EC_ORANGE, "Crownado Community Center")
+    # today's topic on the whiteboard
+    im, d = canvas(1200, 600, (255, 255, 255))
+    W, H = 1200 * SS, 600 * SS
+    text_c(d, (W / 2, H * 0.14), "TODAY: AT THE DOCTOR", text_fit(d, "TODAY: AT THE DOCTOR", "Black", W * 0.9, int(H * 0.12)), EC_BLUE)
+    for k, t in enumerate(("I have a headache.", "My back hurts.", "How long have you felt like this?", "Take this twice a day.")):
+        d.text((W * 0.08, H * (0.34 + k * 0.16)), "• " + t, font=text_fit(d, "• " + t, "Bold", W * 0.85, int(H * 0.08)), fill=EC_DARK if k % 2 == 0 else hexc("#C0392B"), anchor="lm")
+    done(im, os.path.join(o, "today.png"), 1200, 600, rgb=True)
+    g_notice(os.path.join(o, "notice_hello.png"), "HELLO my name is", "take a sticker, write your name", hexc("#FFFFFF"), hexc("#C0392B"), hexc("#C0392B"), EC_DARK)
+    g_notice(os.path.join(o, "notice_tea.png"), "TEA & COFFEE", "help yourself, 50¢ in the jar", EC_CREAM, EC_ORANGE, EC_ORANGE, EC_DARK)
+    g_notice(os.path.join(o, "notice_books.png"), "BOOK SWAP", "Take a book, leave a book", EC_CREAM, EC_GREEN, EC_GREEN, EC_DARK)
+    g_notice(os.path.join(o, "notice_kitchen.png"), "KITCHEN", "volunteers only", EC_CREAM, EC_DARK, EC_DARK, EC_DARK)
+
+
+# ================================================================================================ CROWNADO DRIVING SCHOOL
+DS_RED = hexc("#C62828"); DS_WHITE = hexc("#FFFFFF"); DS_DARK = hexc("#1E1E24"); DS_YEL = hexc("#FFC107"); DS_GREY = hexc("#ECEFF1")
+
+
+def ds_logo(size=1024, path=None):
+    """a steering wheel round a big L (the learner's plate), STUDENT DRIVER under it"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rounded_rectangle([0, 0, W - 1, W - 1], radius=W * 0.1, fill=DS_WHITE)
+    cx, cy, r = W / 2, W * 0.44, W * 0.34
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=DS_DARK, width=int(W * 0.06))
+    d.rectangle([cx - W * 0.16, cy - W * 0.16, cx + W * 0.16, cy + W * 0.16], fill=DS_RED)
+    text_c(d, (cx, cy), "L", font(int(W * 0.3), "Black"), DS_WHITE)
+    for a in (90, 210, 330):
+        x, y = cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))
+        d.line([cx + W * 0.16 * math.cos(math.radians(a)), cy + W * 0.16 * math.sin(math.radians(a)), x, y], fill=DS_DARK, width=int(W * 0.05))
+    text_c(d, (cx, W * 0.9), "STUDENT DRIVER", text_fit(d, "STUDENT DRIVER", "Black", W * 0.86, int(W * 0.1)), DS_RED)
+    done(im, path or os.path.join(OUT, "drivingschool/logo.png"), size, size)
+
+
+def ds_signs(d, cx, cy, s, i):
+    """road signs: STOP, YIELD, NO ENTRY, ONE WAY, SPEED LIMIT 25, NO PARKING, SCHOOL, PEDESTRIAN CROSSING"""
+    w = int(s * 0.08)
+    if i == 0:
+        pts = [(cx + s * math.cos(math.radians(22.5 + k * 45)), cy + s * math.sin(math.radians(22.5 + k * 45))) for k in range(8)]
+        d.polygon(pts, fill=DS_RED, outline=DS_WHITE); text_c(d, (cx, cy), "STOP", font(int(s * 0.5), "Black"), DS_WHITE)
+    elif i == 1:
+        d.polygon([(cx - s, cy - s * 0.8), (cx + s, cy - s * 0.8), (cx, cy + s)], fill=DS_RED)
+        d.polygon([(cx - s * 0.62, cy - s * 0.58), (cx + s * 0.62, cy - s * 0.58), (cx, cy + s * 0.55)], fill=DS_WHITE)
+    elif i == 2:
+        d.ellipse([cx - s, cy - s, cx + s, cy + s], fill=DS_RED); d.rectangle([cx - s * 0.7, cy - s * 0.18, cx + s * 0.7, cy + s * 0.18], fill=DS_WHITE)
+    elif i == 3:
+        d.rectangle([cx - s * 1.2, cy - s * 0.4, cx + s * 1.2, cy + s * 0.4], fill=DS_DARK)
+        d.polygon([(cx - s, cy - s * 0.12), (cx + s * 0.5, cy - s * 0.12), (cx + s * 0.5, cy - s * 0.3), (cx + s, cy), (cx + s * 0.5, cy + s * 0.3), (cx + s * 0.5, cy + s * 0.12), (cx - s, cy + s * 0.12)], fill=DS_WHITE)
+    elif i == 4:
+        d.rectangle([cx - s * 0.7, cy - s, cx + s * 0.7, cy + s], fill=DS_WHITE, outline=DS_DARK, width=w)
+        text_c(d, (cx, cy - s * 0.5), "SPEED", font(int(s * 0.3), "Black"), DS_DARK); text_c(d, (cx, cy - s * 0.15), "LIMIT", font(int(s * 0.3), "Black"), DS_DARK)
+        text_c(d, (cx, cy + s * 0.45), "25", font(int(s * 0.7), "Black"), DS_DARK)
+    elif i == 5:
+        d.ellipse([cx - s, cy - s, cx + s, cy + s], fill=hexc("#1F5FA8"), outline=DS_RED, width=int(s * 0.18))
+        d.line([cx - s * 0.65, cy - s * 0.65, cx + s * 0.65, cy + s * 0.65], fill=DS_RED, width=int(s * 0.18))
+    elif i == 6:
+        d.polygon([(cx, cy - s), (cx + s * 0.8, cy - s * 0.2), (cx + s * 0.8, cy + s), (cx - s * 0.8, cy + s), (cx - s * 0.8, cy - s * 0.2)], fill=hexc("#C6E03A"), outline=DS_DARK)
+        text_c(d, (cx, cy + s * 0.35), "SCHOOL", font(int(s * 0.32), "Black"), DS_DARK)
+    else:
+        d.polygon([(cx, cy - s), (cx + s, cy), (cx, cy + s), (cx - s, cy)], fill=DS_YEL, outline=DS_DARK)
+        d.ellipse([cx - s * 0.1, cy - s * 0.6, cx + s * 0.1, cy - s * 0.4], fill=DS_DARK)
+        d.line([cx, cy - s * 0.4, cx, cy + s * 0.1], fill=DS_DARK, width=w); d.line([cx, cy + s * 0.1, cx - s * 0.25, cy + s * 0.5], fill=DS_DARK, width=w)
+        d.line([cx, cy + s * 0.1, cx + s * 0.25, cy + s * 0.5], fill=DS_DARK, width=w); d.line([cx - s * 0.25, cy - s * 0.2, cx + s * 0.25, cy - s * 0.2], fill=DS_DARK, width=w)
+
+
+def drivingschool():
+    o = os.path.join(OUT, "drivingschool"); L = os.path.join(o, "logo.png")
+    ds_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 1800, 200, DS_RED, DS_YEL, L, "CROWNADO DRIVING SCHOOL", DS_WHITE, "LESSONS  •  THEORY TEST  •  ROAD TEST", DS_WHITE)
+    g_band(os.path.join(o, "band_side.png"), 1800, 200, DS_DARK, DS_RED, L, "LEARN TO DRIVE", DS_YEL, "FIRST LESSON $25  •  BOOK TODAY", DS_WHITE)
+    g_cards(os.path.join(o, "road_signs.png"), "ROAD SIGNS", ["stop", "yield", "no entry", "one way", "speed limit", "no parking", "school zone", "crossing"], 4,
+            DS_GREY, DS_DARK, DS_WHITE, DS_DARK, draw=ds_signs)
+    g_menu(os.path.join(o, "rules.png"), "ROAD RULES", [("Stop at a red light.", ""), ("Look in your mirrors.", ""), ("Signal before you turn.", ""),
+           ("Slow down near schools.", ""), ("Wear your seat belt.", ""), ("Don't use your phone.", "")], DS_WHITE, DS_RED, DS_DARK, DS_RED)
+    g_menu(os.path.join(o, "prices.png"), "LESSONS", [("First lesson", "$25"), ("One hour", "$45"), ("Ten hours", "$399"), ("Theory test", "$30"),
+           ("Car for the road test", "$60")], DS_DARK, DS_RED, DS_WHITE, DS_YEL, "\"I'd like to book a lesson.\"")
+    g_hanging(os.path.join(o, "theory.png"), "THEORY TEST", DS_RED, DS_YEL, DS_WHITE)
+    g_hanging(os.path.join(o, "reception.png"), "RECEPTION", DS_DARK, DS_RED, DS_WHITE)
+    g_hanging(os.path.join(o, "classroom.png"), "CLASSROOM", DS_RED, DS_YEL, DS_WHITE)
+    g_notice(os.path.join(o, "notice_pass.png"), "PASS RATE 98%*", "*of the people who passed", DS_YEL, DS_DARK, DS_DARK, DS_DARK)
+    g_notice(os.path.join(o, "notice_book.png"), "BOOK YOUR TEST", "Bring your ID and your learner's permit", DS_WHITE, DS_RED, DS_RED, DS_DARK)
+    g_notice(os.path.join(o, "notice_quiet.png"), "TEST IN PROGRESS", "Please be quiet", DS_WHITE, DS_RED, DS_RED, DS_DARK)
+    counter_panel(os.path.join(o, "counter_front.png"), DS_RED, DS_YEL, L)
+    g_window(os.path.join(o, "window.png"), L, "LEARN TO DRIVE", "FIRST LESSON $25  •  THEORY TEST INSIDE", DS_WHITE, DS_YEL, DS_RED)
+
+
 CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang,
           "police": police, "hospital": hospital, "kfp": kfp, "pizzahurt": pizzahurt, "wallgreeds": wallgreeds, "wellscargo": wellscargo,
           "iffylube": iffylube, "motel5": motel5, "grateclips": grateclips,
-          "traderjoses": traderjoses, "oldgravy": oldgravy, "planetfitless": planetfitless}
+          "traderjoses": traderjoses, "oldgravy": oldgravy, "planetfitless": planetfitless,
+          "library": library, "englishclub": englishclub, "drivingschool": drivingschool}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

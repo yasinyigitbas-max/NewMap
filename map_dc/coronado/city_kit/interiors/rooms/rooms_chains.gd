@@ -40,6 +40,9 @@ func _run() -> void:
 	if only.is_empty() or only.has("tj_cc_b6"): await _trader_joses()
 	if only.is_empty() or only.has("og_cc_b2"): await _old_gravy()
 	if only.is_empty() or only.has("pf_un_se"): await _planet_fitless()
+	if only.is_empty() or only.has("lb_v_ne"): await _library()
+	if only.is_empty() or only.has("ec_apt_b2"): await _english_club()
+	if only.is_empty() or only.has("ds_ad5ne"): await _driving_school()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -1737,4 +1740,247 @@ func _planet_fitless() -> void:
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "gym", "name": "Planet Fitless", "chain": "planetfitless"})
 	r.save("pf_un_se")
+	root.free()
+
+## ================================================================================================= CROWNADO PUBLIC LIBRARY
+## The civic square, v_ne: civic/civ_library, one tall room 23.4 x 15.25 m, 4.9 m high (the floor 0.3 up). Front: the
+## civic door in the middle, three windows each side; windows down both sides and on the back; a back door.
+## A learning place (KEEP_LIST A2). From the door: the desk on the right under ASK HERE (ASK A LIBRARIAN: "I'd like a
+## library card"), new books and the local-history case on the left; the stacks (FICTION) in three rows behind them;
+## the children's tables in the front-left windows (STORY TIME); the reading room and the study desks on the right, LEARN
+## ENGLISH with the lesson pages on the right wall; the computers on the back wall under the WORD OF THE DAY and the
+## WORD WALL; the newspaper corner in the front-right windows. (After the 17 Nov plan, rooms_civic_apt.gd _library.)
+func _library() -> void:
+	var s := _start("lb_v_ne", 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["civic/civ_library"]
+	var X0 := -11.7; var X1 := 11.7; var ZB := -7.62; var ZF := 7.45; var F := 0.32; var H := 4.9
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "Carpet012", "Carpet012", Color(0.97, 0.94, 0.86))
+	r.mat("floor", "Carpet012", 2.0, Color(0.5, 0.6, 0.52))
+	r.mat("wains", "Wood058", 1.0, Color(0.58, 0.44, 0.3))
+	r.plain("pendant_shade", Color(0.12, 0.3, 0.2), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.88, 0.65), 0.3, 6.0)
+	r.box("wains", Vector3(0, F + 0.45, ZB + 0.015), Vector3(X1 - X0, 0.9, 0.03))
+	# ---- the desk: two counters in green, the staff, the reserve shelf and the files behind; ASK HERE
+	r.prop("shop_counter", 2.9, 3.6); r.prop("shop_counter", 4.72, 3.6)
+	for dx: float in [2.9, 4.72]: r.plate(BR + "library/counter_front.png", Vector3(dx, F + 0.5, 3.945), Vector3(0, 0, 1), 1.82, 0.95)
+	r.prop("cash_register", 2.6, 3.55, 180.0, 0.964)
+	r.prop("office_chair", 2.6, 2.75, 0.0); r.prop("office_chair", 4.5, 2.75, 0.0)
+	r.prop("bookcase", 3.8, 1.75, 0.0); r.prop("filing_cabinet", X1 - 0.34, 4.4, -90.0)      # (on the right wall, by the desk)
+	_hang(r, BR + "library/sec_ask.png", 3.8, 4.3, 3.7, 1.2, 0.3, H)
+	_hang(r, BR + "library/ask.png", 3.8, 4.45, 2.55, 1.2, 0.8, H)
+	r.prop("indoor_bin", 6.0, 3.6)
+	# ---- by the door: leaflets, new books, the local-history case, staff picks
+	r.prop("brochure_rack", -1.7, 7.0, 180.0); r.prop("brochure_rack", 1.7, 7.0, 180.0)
+	r.prop("card_spinner", 1.7, 5.0)
+	r.prop("display_table", -2.6, 4.6, 90.0)
+	r.prop("glass_display_case", -2.6, 2.4, 90.0)
+	r.prop("display_table", -2.6, 0.4, 90.0)
+	_hang(r, BR + "library/sec_history.png", -2.6, 2.4, 3.2, 1.2, 0.3, H, false)
+	r.plate(BR + "library/hours.png", Vector3(-1.8, F + 2.2, ZF - 0.02), Vector3(0, 0, -1), 1.2, 0.8)
+	# ---- the stacks: three double-sided rows front to back
+	for rx: float in [-9.6, -7.0, -4.4]:
+		for i in 7:
+			var z := -5.5 + i * 1.02
+			r.prop("bookcase", rx - 0.18, z, -90.0); r.prop("bookcase", rx + 0.18, z, 90.0)
+	_hang(r, BR + "library/sec_fiction.png", -8.3, -2.4, 3.2, 1.2, 0.3, H, false)
+	_hang(r, BR + "library/sec_nonfiction.png", -5.7, -2.4, 3.2, 1.2, 0.3, H, false)
+	# wall cases between the windows
+	for z2: float in [-4.0, -2.95, -1.9, 1.25, 2.3, 3.35, -6.9]: r.prop("bookcase", X0 + 0.18, z2, 90.0)
+	for x2: float in [-7.8, -6.8, -5.8, -4.8]: r.prop("bookcase", x2, ZB + 0.18, 0.0)
+	for z3: float in [1.6, 2.6, 3.6, -2.0, -3.0]: r.prop("bookcase", X1 - 0.18, z3, -90.0)
+	r.plate(BR + "library/notice_quiet.png", Vector3(-6.3, F + 2.7, ZB + 0.02), Vector3(0, 0, 1), 0.8, 0.4)
+	# ---- LEARN ENGLISH: the cases on the right wall, the lesson pages over them
+	_hang(r, BR + "library/sec_learn.png", X1 - 0.7, 2.6, 3.2, 1.2, 0.3, H, false)
+	r.plate(BR + "library/notice_lessons.png", Vector3(X1 - 0.02, F + 2.75, 2.6), Vector3(-1, 0, 0), 1.0, 0.5)
+	# ---- the children's tables in the front-left windows, STORY TIME
+	for tx: float in [-9.0, -6.0]:
+		r.prop("restaurant_table", tx, 5.2)
+		for cx: float in [-0.32, 0.32]:
+			r.prop("side_chair", tx + cx, 4.55, 0.0); r.prop("side_chair", tx + cx, 5.85, 180.0)
+	_hang(r, BR + "library/sec_children.png", -7.5, 5.2, 3.2, 1.2, 0.3, H)
+	r.plate(BR + "library/notice_story.png", Vector3(-4.8, F + 2.0, ZF - 0.02), Vector3(0, 0, -1), 0.8, 0.4)
+	# ---- the reading room: two long tables; study desks under the right windows
+	for tz: float in [-1.6, -4.6]:
+		for tx2: float in [6.0, 7.2]: r.prop("restaurant_table", tx2, tz)
+		for cx2: float in [5.7, 6.6, 7.5]:
+			r.prop("side_chair", cx2, tz - 0.65, 0.0); r.prop("side_chair", cx2, tz + 0.65, 180.0)
+	_hang(r, BR + "library/sec_reading.png", 6.6, -3.1, 3.2, 1.2, 0.3, H)
+	for wz: float in [0.0, -5.4]:
+		r.prop("office_desk", X1 - 0.42, wz, -90.0); r.prop("office_chair", X1 - 1.05, wz, 90.0)
+	# ---- the computers on the back wall; the word of the day and the word wall between the back windows
+	for dx2: float in [4.6, 6.2, 10.6]:
+		r.prop("office_desk", dx2, ZB + 0.42, 0.0); r.prop("office_chair", dx2, ZB + 1.05, 180.0)
+	_hang(r, BR + "library/sec_computers.png", 6.2, -6.2, 3.2, 1.2, 0.3, H)
+	r.plate(BR + "library/word_of_day.png", Vector3(0.0, F + 1.85, ZB + 0.02), Vector3(0, 0, 1), 1.6, 0.93)
+	r.plate(BR + "library/word_wall.png", Vector3(0.0, F + 3.4, ZB + 0.02), Vector3(0, 0, 1), 3.6, 1.58)
+	# ---- the newspaper corner
+	r.prop("waiting_bench", 7.6, 7.12, 180.0); r.prop("display_table", 7.6, 6.0, 0.0)
+	r.prop("side_chair", 6.5, 6.0, 90.0); r.prop("side_chair", 8.7, 6.0, -90.0)
+	_hang(r, BR + "library/sec_news.png", 7.6, 5.2, 3.2, 1.2, 0.3, H)
+	r.prop("magazine_rack", 10.3, ZF - 0.22, 180.0)
+	# ---- art, plants, bins
+	r.prop("gallery_frame", 4.8, ZF - 0.04, 180.0, 1.6)
+	r.plate(BR + "library/logo.png", Vector3(-1.8, F + 3.6, ZF - 0.02), Vector3(0, 0, -1), 0.8, 0.8)
+	r.prop("potted_plant", -11.3, 7.05); r.prop("potted_plant", 11.25, 7.0); r.prop("potted_plant", -1.6, 5.4)
+	r.prop("potted_plant", 7.5, -7.25); r.prop("potted_plant", -3.4, -7.15)
+	r.prop("indoor_bin", 2.25, ZF - 0.25); r.prop("indoor_bin", 9.4, -6.9); r.prop("indoor_bin", -5.0, 6.9)
+	# ---- light: warm pendants over the tables, panels over the stacks and the desk
+	for lp: Vector2 in [Vector2(-7.5, 5.2), Vector2(6.6, -1.6), Vector2(6.6, -4.6), Vector2(7.6, 6.0)]:
+		r.pendant(lp.x, lp.y, H, 1.4, Color(1.0, 0.85, 0.62), 1.2, 6.0)
+	for pp: Vector2 in [Vector2(-7.0, -3.5), Vector2(-7.0, 1.0), Vector2(0.0, -4.0), Vector2(3.8, 2.6), Vector2(0.0, 2.0)]:
+		r.pendant(pp.x, pp.y, H, 0.0, Color(1.0, 0.96, 0.88), 1.2, 7.0, true)
+	_daylight(r, -5.0, F + 1.9, 6.6, 0.5, 6.0); _daylight(r, 6.0, F + 1.9, 6.6, 0.5, 6.0)
+	_wear(r, F, [[0, 5.5, 1.6, 3.0], [0, 2.0, 1.4, 3.0], [3.8, 4.5, 3.0, 1.0], [-8.3, -1.6, 1.2, 6.0], [-5.7, -1.6, 1.2, 6.0], [6.6, -3.1, 3.0, 1.0], [7.6, 6.6, 1.6, 0.8]])
+	# ---- outside: the library's name over the door under the porch; the room's pictures in the front windows
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.1, 0.3, 0.18))
+	r.box("sign_box", Vector3(0.0, 3.47, 8.06), Vector3(5.2, 0.44, 0.12))
+	r.plate(BR + "library/band_front.png", Vector3(0.0, 3.47, 8.125), Vector3(0, 0, 1), 5.1, 0.4, true)
+	var fronts := []
+	for wx: float in [-9.0, -6.2, -3.4, 3.4, 6.2, 9.0]: fronts.append(["w%d" % fronts.size(), "z", 7.9, ZF, wx - 0.7, wx + 0.7, 1.2, 3.2, 1])
+	_storefronts(r, "lb_v_ne", fronts, "", 0.0, 0.0)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "library", "name": "Crownado Public Library"})
+	r.save("lb_v_ne")
+	root.free()
+
+## ===================================================================================================== ENGLISH CLUB
+## Glorietta hill, n_apt_b2_bw: civic/civ_community_center (the Glorietta Hill community room), a hall 23.4 x 13.25 m,
+## 4.4 m high (the floor 0.3 up). Front: the door under the porch, three windows each side; windows round the hall.
+## A learning place (KEEP_LIST A3), on club night. From the door: HELLO my name is and the stickers on the right, the
+## club's week and the conversation starters on the front wall; eight tables with a TALK ABOUT card on each; tea and
+## coffee on the left wall, the book swap on the right; the stage at the back right with TODAY: AT THE DOCTOR on the
+## board and the club's banner over it; the pool table; the kitchen behind its hatch at the back left.
+func _english_club() -> void:
+	var s := _start("ec_apt_b2", 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["civic/civ_community_center"]
+	var X0 := -11.7; var X1 := 11.7; var ZB := -6.7; var ZF := 6.55; var F := 0.32; var H := 4.4; var KX := -6.5; var KZ := -3.0
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "WoodFloor034", "Tiles143", Color(0.98, 0.95, 0.88))
+	r.mat("floor", "WoodFloor034", 2.0, Color(0.9, 0.78, 0.6))
+	r.mat("kfloor", "Tiles143", 1.0, Color(0.9, 0.9, 0.9))
+	r.mat("wall_blue", "PaintedPlaster017", 2.0, Color(0.2, 0.45, 0.72))
+	r.mat("wains", "Wood058", 1.0, Color(0.55, 0.4, 0.26))
+	r.plain("board_frame", Color(0.55, 0.57, 0.6), 0.4)
+	r.plain("pendant_shade", Color(0.95, 0.55, 0.16), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.88, 0.65), 0.3, 6.0)
+	r.flat("kfloor", X0, ZB, KX, KZ, F + 0.002)
+	for wz: Array in [[X0, 1.0, KZ, ZF], [X1, -1.0, ZB, ZF]]:
+		r.box("wains", Vector3(float(wz[0]) + float(wz[1]) * 0.015, F + 0.5, (float(wz[2]) + float(wz[3])) * 0.5), Vector3(0.03, 1.0, float(wz[3]) - float(wz[2])))
+	# ---- the kitchen: blue walls, a serving hatch with its shelf, the door at the partition's end
+	_wall_z(r, "wall_blue", KZ, [[X0, -9.5, F, H], [-8.3, KX, F, H], [-9.5, -8.3, F, 1.0], [-9.5, -8.3, 2.1, H]])
+	r.box("wains", Vector3(-8.9, F + 1.02, KZ), Vector3(1.3, 0.05, 0.45))
+	_wall_x(r, "wall_blue", KX, [[ZB, -4.9, F, H], [-4.0, KZ, F, H], [-4.9, -4.0, 2.2, H]])
+	r.plate(BR + "englishclub/notice_kitchen.png", Vector3(KX + 0.07, F + 2.45, -4.45), Vector3(1, 0, 0), 0.5, 0.25)
+	r.prop("drinks_fridge", X0 + 0.4, -5.6, 90.0)
+	r.prop("storage_cabinet", -10.6, ZB + 0.26, 0.0); r.prop("storage_cabinet", -7.6, ZB + 0.26, 0.0)
+	r.prop("display_table", -9.0, -4.4, 0.0)
+	r.plate(BR + "englishclub/notice_tea.png", Vector3(-8.9, F + 2.3, KZ + 0.07), Vector3(0, 0, 1), 0.6, 0.3)
+	# ---- the conversation tables, a TALK ABOUT card standing on each
+	var k := 0
+	for tz: float in [3.4, 0.3]:
+		for tx: float in [-6.5, -2.6, 2.6, 6.5]:
+			r.prop("folding_table_chairs", tx, tz, 0.0)
+			r.plate(BR + "englishclub/topic_%d.png" % (k % 6), Vector3(tx + 0.3, F + 0.86, tz), Vector3(0, 0, 1), 0.3, 0.15, false, true)
+			k += 1
+	# ---- the welcome table, HELLO my name is, the week, the conversation starters, the notice board
+	r.prop("display_table", 2.3, 5.75, 0.0)
+	r.plate(BR + "englishclub/notice_hello.png", Vector3(1.85, F + 1.9, ZF - 0.02), Vector3(0, 0, -1), 0.8, 0.4)
+	r.plate(BR + "englishclub/schedule.png", Vector3(-4.8, F + 2.0, ZF - 0.02), Vector3(0, 0, -1), 1.2, 0.8)
+	r.plate(BR + "englishclub/starters.png", Vector3(4.8, F + 2.0, ZF - 0.02), Vector3(0, 0, -1), 1.2, 0.8)
+	r.prop("noticeboard_wall", -1.85, ZF - 0.06, 180.0, 1.0)
+	# ---- tea and coffee on the left wall, spare chairs; the book swap on the right wall
+	r.prop("display_table", X0 + 0.4, 2.2, 90.0)
+	r.plate(BR + "englishclub/notice_tea.png", Vector3(X0 + 0.02, F + 1.9, 2.2), Vector3(1, 0, 0), 0.6, 0.3)
+	r.prop("water_cooler", X0 + 0.25, 3.2, 90.0)
+	for cz: float in [-1.0, -1.6, -2.2]: r.prop("side_chair", X0 + 0.3, cz, 90.0)
+	r.prop("bookcase", X1 - 0.18, 1.5, -90.0); r.prop("bookcase", X1 - 0.18, 2.5, -90.0)
+	r.plate(BR + "englishclub/notice_books.png", Vector3(X1 - 0.02, F + 2.55, 2.0), Vector3(-1, 0, 0), 0.8, 0.4)
+	# ---- the stage at the back right: today's topic on a board behind it, the banner over it; the pool table
+	r.prop("stage_platform", 6.0, ZB + 1.6, 0.0)
+	r.box("board_frame", Vector3(5.75, F + 2.4, ZB + 0.02), Vector3(2.5, 1.3, 0.03))
+	r.plate(BR + "englishclub/today.png", Vector3(5.75, F + 2.4, ZB + 0.045), Vector3(0, 0, 1), 2.4, 1.2)
+	r.plate(BR + "englishclub/banner.png", Vector3(5.75, F + 3.55, ZB + 0.02), Vector3(0, 0, 1), 4.0, 0.6)
+	r.prop("pool_table", -2.0, -4.6, 90.0)
+	r.prop("waiting_bench", 0.6, ZB + 0.3, 0.0); r.prop("side_chair", -4.4, -5.9, 0.0)
+	for sc: float in [3.4, 4.6, 5.8, 7.0, 8.2]: r.prop("side_chair", sc, -2.7, 180.0)      # (the audience for the stage)
+	r.prop("lectern", 9.6, -2.9, 180.0)
+	r.prop("magazine_rack", X1 - 0.2, -1.6, -90.0); r.prop("lounge_chair", X1 - 0.8, -2.8, -90.0)
+	r.prop("potted_plant", -5.6, ZF - 0.3); r.prop("potted_plant", 5.6, ZF - 0.3)
+	r.prop("clock_wall_sunburst", -0.2, ZB + 0.08, 0.0, 3.0)
+	r.prop("potted_plant", X1 - 0.3, ZF - 0.3); r.prop("potted_plant", X0 + 0.3, ZF - 0.3)
+	r.prop("indoor_bin", 1.9, ZB + 0.25); r.prop("indoor_bin", X0 + 0.25, 4.7)
+	# ---- light: warm pendants over the tables, panels over the stage and in the kitchen
+	for lp: Vector2 in [Vector2(-6.5, 1.85), Vector2(-2.6, 1.85), Vector2(2.6, 1.85), Vector2(6.5, 1.85)]:
+		r.pendant(lp.x, lp.y, H, 1.2, Color(1.0, 0.84, 0.6), 1.2, 6.0)
+	r.pendant(6.0, -4.0, H, 0.0, Color(1.0, 0.97, 0.9), 1.0, 6.0, true)
+	r.pendant(-2.0, -4.6, H, 0.9, Color(1.0, 0.9, 0.7), 0.9, 5.0)
+	r.pendant(-9.0, -4.8, H, 0.0, Color(1.0, 0.98, 0.95), 0.7, 4.5, true)
+	_daylight(r, 0.0, F + 1.9, ZF - 0.8, 0.5, 6.0)
+	_wear(r, F, [[0.0, 3.5, 1.6, 6.0], [-4.6, 1.85, 6.0, 1.2], [4.6, 1.85, 6.0, 1.2], [X0 + 1.0, 2.2, 1.0, 1.6]])
+	# ---- outside: TONIGHT posters either side of the porch
+	for px: float in [-4.8, 4.8]: r.plate(BR + "englishclub/poster_tonight.png", Vector3(px, 2.2, 7.02), Vector3(0, 0, 1), 1.4, 0.82, true)
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "community", "name": "Crownado English Club"})
+	r.save("ec_apt_b2")
+	root.free()
+
+## ================================================================================================ CROWNADO DRIVING SCHOOL
+## Strand / Adela, m_gr_ad5ne: commercial/com_orange_row, its left bay (the old Strand Auto Parts), next to Iffy Lube:
+## inside 11.6 x 13.25 m, 3.5 m high. Front: the door (x -4.08; the second door at x -1.92 stays shut), a storefront
+## either side; two windows on the left; back: two doors (shut) and two small windows.
+## A learning place (KEEP_LIST A4). From the door: RECEPTION on the right (LESSONS and the prices behind it), waiting
+## chairs in the left window, PASS RATE 98%*; through the partition the classroom: sixteen chairs facing the whiteboard
+## on the left wall, ROAD SIGNS and ROAD RULES beside it, the teacher's desk; the theory test computers on the right wall.
+func _driving_school() -> void:
+	var s := _start("ds_ad5ne", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = _shut_doors("commercial/com_orange_row", [-1.92])
+	var X0 := -8.7; var X1 := 2.94; var ZB := -6.7; var ZF := 6.35; var F := 0.02; var H := 3.5; var PZ := 1.2      # (ZF: the door's plane is 6.55)
+	_shell(r, c, X0, X1, ZB, ZF, F, H, PZ, "Tiles141", "Carpet012", Color(0.97, 0.97, 0.96), {"front": true, "back": true, "left": true, "right": false})
+	r.mat("bfloor", "Carpet012", 1.5, Color(0.42, 0.45, 0.5))
+	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.75, 0.16, 0.16))
+	r.plain("stripe", Color(1.0, 0.76, 0.03), 0.6)
+	# the partition (red), the classroom's doorway in line with the entrance
+	_wall_z(r, "wall_red", PZ, [[X0, -4.5, F, H], [-3.6, X1, F, H], [-4.5, -3.6, 2.2, H]])
+	_hang(r, BR + "drivingschool/classroom.png", -4.05, PZ + 0.6, 2.55, 1.0, 0.25, H)
+	# ---- reception: the counter faces the shop, the clerk between it and the party wall; LESSONS behind
+	r.prop("shop_counter", 1.6, 3.2, -90.0)
+	r.plate(BR + "drivingschool/counter_front.png", Vector3(1.255, F + 0.5, 3.2), Vector3(-1, 0, 0), 1.82, 0.95)
+	r.prop("cash_register", 1.65, 2.75, 90.0, 0.964)
+	r.prop("office_chair", 2.35, 3.4, -90.0)
+	r.plate(BR + "drivingschool/prices.png", Vector3(X1 - 0.02, F + 1.85, 3.2), Vector3(-1, 0, 0), 1.2, 0.8)
+	_hang(r, BR + "drivingschool/reception.png", 0.9, 3.2, 2.45, 1.0, 0.25, H, false)
+	# ---- waiting: chairs in the left window, leaflets, the notices on the partition
+	for wx: float in [-8.0, -7.4, -6.8, -6.2]: r.prop("side_chair", wx, ZF - 0.4, 180.0)
+	r.prop("brochure_rack", X0 + 0.22, 3.5, 90.0)
+	r.plate(BR + "drivingschool/notice_pass.png", Vector3(-6.6, F + 1.75, PZ + 0.07), Vector3(0, 0, 1), 0.8, 0.4)
+	r.plate(BR + "drivingschool/notice_book.png", Vector3(-1.6, F + 1.75, PZ + 0.07), Vector3(0, 0, 1), 0.8, 0.4)
+	r.prop("potted_plant", -2.4, ZF - 0.3); r.prop("indoor_bin", -0.3, PZ + 0.3)
+	# ---- the classroom: the whiteboard on the left wall, the signs and the rules beside it, sixteen chairs facing it,
+	# the teacher's desk (she faces the class)
+	r.prop("whiteboard_wall", X0 + 0.07, -2.2, 90.0, 0.85)
+	r.plate(BR + "drivingschool/road_signs.png", Vector3(X0 + 0.02, F + 1.6, 0.2), Vector3(1, 0, 0), 1.6, 0.8)
+	r.plate(BR + "drivingschool/rules.png", Vector3(X0 + 0.02, F + 1.6, -5.9), Vector3(1, 0, 0), 1.0, 0.67)
+	for cx: float in [-6.6, -5.5, -3.9, -2.8]:      # (an aisle up the middle)
+		for cz: float in [-0.4, -1.6, -2.8, -4.0]: r.prop("tablet_arm_chair", cx, cz, -90.0)
+	r.prop("office_desk", -7.6, -4.4, -90.0); r.prop("office_chair", -8.25, -4.4, 90.0)
+	# ---- the theory test: computers on the party wall, THEORY TEST, quiet please
+	for dz: float in [-1.0, -2.8, -4.6]:
+		r.prop("office_desk", X1 - 0.4, dz, -90.0); r.prop("office_chair", 1.85, dz, 90.0)
+	_hang(r, BR + "drivingschool/theory.png", 1.3, -2.8, 2.55, 1.0, 0.25, H, false)
+	r.plate(BR + "drivingschool/notice_quiet.png", Vector3(X1 - 0.02, F + 1.9, -3.7), Vector3(-1, 0, 0), 0.6, 0.3)
+	r.prop("storage_cabinet", -4.2, ZB + 0.26, 0.0)
+	r.prop("indoor_bin", 0.3, ZB + 0.25)
+	r.goods("cone_18in", Transform3D(Basis(), Vector3(-7.9, F, 0.6))); r.goods("cone_18in", Transform3D(Basis(), Vector3(-0.4, F, 5.9)))
+	# ---- light
+	for lp: Vector2 in [Vector2(-5.0, -1.9), Vector2(-5.0, -4.6), Vector2(1.3, -2.8), Vector2(-6.5, 4.6), Vector2(0.6, 3.6)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.95), 0.9, 5.5, true)
+	_daylight(r, -6.95, F + 1.7, ZF - 0.8, 0.5, 5.0); _daylight(r, 1.0, F + 1.7, ZF - 0.8, 0.4, 5.0)
+	_wear(r, F, [[-4.1, 3.9, 1.2, 5.0], [-4.85, -1.9, 5.0, 4.0], [1.0, 3.2, 1.0, 2.0]])
+	# ---- outside: the school's name on both of the bay's boards, the window decals and pictures
+	r.board_art(c, "front", -6.0, BR + "drivingschool/band_front.png")
+	r.board_art(c, "front", 0.0, BR + "drivingschool/band_side.png")
+	var fronts := [["w1", "z", 6.88, ZF, -8.565, -5.335, 0.55, 2.75, 2], ["w2", "z", 6.88, ZF, -0.675, 2.715, 0.55, 2.75, 2]]
+	_storefronts(r, "ds_ad5ne", fronts, BR + "drivingschool/window.png", 1.7, 1.0, 1.7)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "driving_school", "name": "Crownado Driving School"})
+	r.save("ds_ad5ne")
 	root.free()

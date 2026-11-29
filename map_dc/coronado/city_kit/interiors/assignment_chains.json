@@ -522,6 +522,88 @@
    "built": "pf_un_se",
    "chain": "planetfitless",
    "why": "Planet Fitless (keep list chains): the campus Rec Center, the one gym building with a real entrance (Iron Tide Gym lost its room on 22 Nov)"
+  },
+  {
+   "id": "lb_v_ne",
+   "piece": "v_ne",
+   "label": "library",
+   "model": "civic/civ_library",
+   "cell": "cell_-1_-4",
+   "pos": [
+    -176.800003051758,
+    6.15000009536743,
+    -680.0
+   ],
+   "yaw": -90.0000025044782,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "kind": "library",
+   "name": "Crownado Public Library",
+   "style": "green",
+   "why": "the library (keep list A2, a learning place) on the civic square",
+   "source": "chains 29 Nov",
+   "built": "lb_v_ne",
+   "signs": [],
+   "chain": "library"
+  },
+  {
+   "id": "ec_apt_b2",
+   "piece": "n_apt_b2_bw",
+   "label": "community_room",
+   "model": "civic/civ_community_center",
+   "pos": [
+    275.0,
+    8.14999961853027,
+    -420.200012207031
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "kind": "community",
+   "name": "Crownado English Club",
+   "style": "green",
+   "signs": [],
+   "why": "the English Club (keep list A3, a learning place): the Glorietta Hill community room on club night",
+   "source": "chains 29 Nov",
+   "built": "ec_apt_b2",
+   "chain": "englishclub"
+  },
+  {
+   "id": "ds_ad5ne",
+   "piece": "m_gr_ad5ne",
+   "label": "crown_car_care_row",
+   "model": "commercial/com_orange_row",
+   "pos": [
+    556.0,
+    4.147,
+    -1092.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -4.08,
+   "door_w": 1.6,
+   "bay": [
+    -8.7,
+    3.0
+   ],
+   "kind": "driving_school",
+   "name": "Crownado Driving School",
+   "style": "red",
+   "signs": [],
+   "source": "chains 29 Nov",
+   "built": "ds_ad5ne",
+   "chain": "drivingschool",
+   "why": "the driving school (keep list A4, a learning place): the old Strand Auto Parts, next to Iffy Lube"
   }
  ]
 }
