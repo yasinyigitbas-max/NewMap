@@ -1,0 +1,211 @@
+// THE MIDDLE TIER OF THE CROWD (29 Nov 2026; Yasin: "triangle people are still there. fix it for good. i just saw them
+// snap into near people. maybe not only far but also mid tier npcs are suffering from that bug").
+// Before: the nearest near_max people were full bodies (TravBody + the Meshy body, 1-1.5 ms of CPU each on the phone) and
+// EVERYBODY else, a metre from the camera or 200 m off, was a far figure: ~700 triangles of vertex colour, in one of 8 walk
+// poses. In the busy centre 67-82 people are within 50 m, so people a few metres away were triangle figures and snapped
+// into a full body when one came free.
+// Now, with the new people on:
+//   FULL    the nearest near_max (the rig: 8), as before
+//   MIDDLE  everybody else within mid_out m: the same Meshy body as his full body (the far table's body: one name in all
+//           three tiers), cut to ~3,000 triangles, its own picture, skinned on the GPU from a baked table (24 walk frames,
+//           16 jog, a 16-frame standing loop, still poses), its walk phase moving with his own steps. ONE draw for all.
+//   FAR     beyond mid_in m only; between mid_in and mid_out the far and the middle figure dissolve into each other (the
+//           same screen-door number in both shaders: every pixel is one or the other).
+// The hand-offs: a full body taking over is set down where its walker is; for mid_hand_s s the middle figure dissolves
+// out over it, drawn at the full body's own place, in the full body's own walk phase (read off its feet). Handing back,
+// the full body stays seen for mid_hand_s s (city_crowd_trav.cpp) while the middle figure dissolves in over it the same
+// way; after that the middle figure eases from where the body stood to where its walker is (a second).
+// Every number here is mine; none is the study's.
+#include "city_crowd.h"
+#include "ped_crowd.h"
+
+#include <godot_cpp/classes/array_mesh.hpp>
+#include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/image.hpp>
+#include <godot_cpp/classes/rendering_server.hpp>
+#include <godot_cpp/classes/resource_loader.hpp>
+#include <godot_cpp/classes/shader.hpp>
+#include <godot_cpp/classes/skeleton3d.hpp>
+#include <godot_cpp/classes/texture_layered.hpp>
+#include <godot_cpp/classes/world3d.hpp>
+#include <godot_cpp/classes/character_body3d.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
+
+#include <cmath>
+
+using namespace godot;
+
+bool CityCrowd::load_mid() {
+	if (mid_on) return true;
+	if (!gfx || !mid_want) return false;
+	Ref<FileAccess> f = FileAccess::open_compressed(mid_dir + String("mid_people.bin"), FileAccess::READ, FileAccess::COMPRESSION_ZSTD);
+	if (f.is_null() || f->get_32() != 0x3144494Du) { UtilityFunctions::push_warning("CityCrowd: no middle tier (", mid_dir, "mid_people.bin): run tools/city/traffic/make_people_mid.gd"); return false; }
+	const int tw = (int)f->get_32(), th = (int)f->get_32(), n = (int)f->get_32(), frames = (int)f->get_32(), most = (int)f->get_32();
+	if (tw <= 0 || th <= 0 || n <= 0 || n > 48 || frames <= 0 || frames > 127 || most <= 0) { UtilityFunctions::push_error("CityCrowd: ", mid_dir, "mid_people.bin is of another make"); return false; }
+	for (int c = 0; c < 7; c++) { mid_clip[c][0] = (int)f->get_32(); mid_clip[c][1] = (int)f->get_32(); }
+	mid_walk_m = f->get_float(); mid_walk_s = f->get_float(); mid_jog_m = f->get_float(); mid_jog_s = f->get_float(); mid_idle_s = f->get_float();
+	if (!(mid_walk_m > 0.3f)) mid_walk_m = 1.45f;
+	if (!(mid_jog_m > 0.5f)) mid_jog_m = 2.4f;
+	if (!(mid_idle_s > 0.5f)) mid_idle_s = 8.0f;
+	PackedFloat32Array heads; heads.resize(192); heads.fill(0.0f);
+	mid_bodies.clear();
+	int bones = 0;
+	for (int k = 0; k < n; k++) {
+		MidBody b;
+		b.id = f->get_pascal_string(); b.female = (int)f->get_32(); b.height = f->get_float();
+		b.nv = (int)f->get_32(); b.nc = (int)f->get_32(); b.nb = (int)f->get_32();
+		const int rv = (int)f->get_32(), rc = (int)f->get_32(), rm = (int)f->get_32();
+		const int nf = (int)f->get_32();
+		for (int q = 0; q + 2 < nf; q += 3) { const float x = f->get_float(), y = f->get_float(), z = f->get_float(); b.feet.push_back(Vector3(x, y, z)); }
+		if (nf % 3) for (int q = 0; q < nf % 3; q++) f->get_float();
+		if (k < 48) { heads[4 * k] = (float)b.nc; heads[4 * k + 1] = (float)rv; heads[4 * k + 2] = (float)rc; heads[4 * k + 3] = (float)rm; }
+		if (bones && b.nb != bones) { UtilityFunctions::push_error("CityCrowd: the middle tier's bodies have different bone counts"); return false; }
+		bones = b.nb;
+		mid_bodies.push_back(b);
+	}
+	const PackedByteArray px = f->get_buffer((int64_t)tw * th * 8);
+	if (px.size() != (int64_t)tw * th * 8) { UtilityFunctions::push_error("CityCrowd: ", mid_dir, "mid_people.bin is cut short"); return false; }
+	ResourceLoader *rl = ResourceLoader::get_singleton();
+	Ref<Shader> sh = rl->load(mid_dir + String("mid_person.gdshader"));
+	Ref<Resource> alb = rl->load(mid_dir + String("tex/mid_albedo.jpg"));
+	if (sh.is_null() || alb.is_null() || !Object::cast_to<TextureLayered>(alb.ptr())) { UtilityFunctions::push_error("CityCrowd: the middle tier's shader or pictures are missing or not imported (", mid_dir, ")"); return false; }
+	// far body -> middle body, by name (the far table's order is the middle table's, but a name is the proof)
+	mid_of_far.assign(far_ids.size(), -1);
+	for (size_t a = 0; a < far_ids.size(); a++)
+		for (size_t b = 0; b < mid_bodies.size(); b++) if (mid_bodies[b].id == far_ids[a]) mid_of_far[a] = (int)b;
+	int missing = 0;
+	for (int m : mid_of_far) missing += m < 0;
+	if (far_ids.empty() || missing) UtilityFunctions::push_warning("CityCrowd: ", missing, " of ", (int)far_ids.size(), " far bodies have no middle-tier body: those walkers stay far figures until a full body is theirs");
+	mid_tex = ImageTexture::create_from_image(Image::create_from_data(tw, th, false, Image::FORMAT_RGBAH, px));
+	mat_mid.instantiate(); mat_mid->set_shader(sh);
+	mat_mid->set_shader_parameter("mid_tex", mid_tex); mat_mid->set_shader_parameter("albedo_arr", alb);
+	mat_mid->set_shader_parameter("heads", heads); mat_mid->set_shader_parameter("bones", bones);
+	mat_mid->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out));
+	{   // the one mesh: as many corners as the largest body has (its own positions come from the table)
+		PackedVector3Array v, nn; PackedVector2Array uv;
+		v.resize(most); nn.resize(most); uv.resize(most);
+		for (int k = 0; k < most; k++) { v[k] = Vector3(); nn[k] = Vector3(0, 1, 0); uv[k] = Vector2(); }
+		Array arr; arr.resize(Mesh::ARRAY_MAX);
+		arr[Mesh::ARRAY_VERTEX] = v; arr[Mesh::ARRAY_NORMAL] = nn; arr[Mesh::ARRAY_TEX_UV] = uv;
+		Ref<ArrayMesh> am; am.instantiate();
+		am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
+		am->set_custom_aabb(AABB(Vector3(-1.4f, -0.3f, -1.4f), Vector3(2.8f, 2.6f, 2.8f)));
+		mid_mesh = am;
+	}
+	RenderingServer *rs = RenderingServer::get_singleton();
+	mid_mm = rs->multimesh_create();
+	rs->multimesh_allocate_data(mid_mm, MID_MAX, RenderingServer::MULTIMESH_TRANSFORM_3D, false, true);
+	rs->multimesh_set_mesh(mid_mm, mid_mesh->get_rid());
+	rs->multimesh_set_visible_instances(mid_mm, 0);
+	mid_inst = rs->instance_create2(mid_mm, get_world_3d()->get_scenario());
+	rs->instance_set_custom_aabb(mid_inst, AABB(Vector3(-4000, -200, -4000), Vector3(8000, 600, 8000)));
+	rs->instance_geometry_set_material_override(mid_inst, mat_mid->get_rid());
+	rs->instance_geometry_set_cast_shadows_setting(mid_inst, RenderingServer::SHADOW_CASTING_SETTING_OFF);
+	rs->instance_set_visible(mid_inst, false);
+	mid_buf.resize((int64_t)MID_MAX * ROW); mid_buf.fill(0.0f);
+	mid_rows.assign(pc::MAX_PEDS, MidRow());
+	mid_shown = 0;
+	// the far figures dissolve into the middle tier over the same band (rb_person.gdshader: drawn where dn < f)
+	if (mat_far.is_valid()) mat_far->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out));
+	mid_on = true;
+	UtilityFunctions::print("CityCrowd: the middle tier on (", n, " bodies, ", frames, " frames, up to ", most / 3, " triangles a body; within ", mid_out, " m)");
+	return true;
+}
+
+int CityCrowd::far_body_of(int i) const {
+	float pr[4]; int body; float sc;
+	person_of(i, pr, body, sc);
+	if (!far_new || body < 0 || body >= (int)far_map.size()) return -1;
+	return far_map[(size_t)body];
+}
+
+void CityCrowd::mid_put(float *r, const Transform3D &p_xf, int p_body, float p_frame, int p_start, int p_len, float p_op) const {
+	const Basis &b = p_xf.basis;
+	r[0] = b.rows[0].x; r[1] = b.rows[0].y; r[2] = b.rows[0].z; r[3] = p_xf.origin.x;
+	r[4] = b.rows[1].x; r[5] = b.rows[1].y; r[6] = b.rows[1].z; r[7] = p_xf.origin.y;
+	r[8] = b.rows[2].x; r[9] = b.rows[2].y; r[10] = b.rows[2].z; r[11] = p_xf.origin.z;
+	r[12] = (float)p_body; r[13] = p_frame; r[14] = (float)(p_start + 128 * std::max(p_len, 1)); r[15] = p_op;
+}
+
+float CityCrowd::mid_phase_of(int p_body, Skeleton3D *p_sk, int p_lf, int p_rf, bool p_jog) const {
+	if (!p_sk || p_lf < 0 || p_rf < 0 || p_body < 0 || p_body >= (int)mid_bodies.size()) return -1.0f;
+	const MidBody &B = mid_bodies[(size_t)p_body];
+	const int c = p_jog ? 1 : 0, n = mid_clip[c][1];
+	const int f0 = p_jog ? mid_clip[0][1] : 0;      // (the feet are stored walk frames first, then jog frames)
+	if (n <= 1 || f0 + n > (int)B.feet.size()) return -1.0f;
+	const Vector3 d = p_sk->get_bone_global_pose(p_lf).origin - p_sk->get_bone_global_pose(p_rf).origin;
+	int best = 0; float bd = 1e9f;
+	for (int q = 0; q < n; q++) { const float e = (B.feet[(size_t)(f0 + q)] - d).length_squared(); if (e < bd) { bd = e; best = q; } }
+	return ((float)best + 0.5f) / (float)n;
+}
+
+void CityCrowd::mid_walker(int i, const Vector3 &p_at, float p_yaw, int p_pose, int p_slot, bool p_leaving, float p_d2, int &n_mid) {
+	if (i < 0 || i >= (int)mid_rows.size()) return;
+	MidRow &R = mid_rows[(size_t)i];
+	const int id = crowd->id[i];
+	const float dt = (float)std::min(std::max(draw_dt, 0.0), 0.1);
+	const bool moving = p_pose < 8;
+	const bool jog = moving && crowd->v[i] > 1.9f;
+	if (R.id != id) { R = MidRow(); R.id = id; R.ph = std::fmod(crowd->odo[i], jog ? mid_jog_m : mid_walk_m) / (jog ? mid_jog_m : mid_walk_m); R.op = 1.0f; }
+	// his walk phase moves with his own steps as drawn (the brain's odometer moves 20 times a second: a stutter)
+	if (R.has_last && moving) {
+		const float dx = p_at.x - R.last.x, dz = p_at.z - R.last.z, d = std::min(std::sqrt(dx * dx + dz * dz), 1.0f);
+		R.ph = R.ph + d / (jog ? mid_jog_m : mid_walk_m);
+		R.ph -= std::floor(R.ph);
+	}
+	R.last = p_at; R.has_last = true;
+	const int mb = [&]() { const int fb = far_body_of(i); return fb >= 0 && fb < (int)mid_of_far.size() ? mid_of_far[(size_t)fb] : -1; }();
+	// what he shows: a loop and where in it, or a still pose
+	int clip = 2;
+	switch (p_pose) {
+		case 9: clip = 3; break;
+		case 12: clip = 4; break;
+		case 10: clip = 5; break;
+		case 11: clip = 6; break;
+		default: clip = moving ? (jog ? 1 : 0) : 2; break;
+	}
+	const int start = mid_clip[clip][0], len = std::max(mid_clip[clip][1], 1);
+	float frame = (float)start;
+	if (clip <= 1) frame = (float)start + R.ph * (float)len;
+	else if (clip == 2) { const float u = (float)(own_clock / (double)mid_idle_s) + (float)((crowd->look[i] >> 9) % 97u) / 97.0f; frame = (float)start + (u - std::floor(u)) * (float)len; }
+	auto put = [&](const Transform3D &xf, float op) {
+		if (mb < 0 || n_mid >= MID_MAX || op <= 0.001f) return;
+		mid_put(mid_buf.ptrw() + (size_t)n_mid * ROW, xf, mb, std::min(frame, (float)(start + len) - 0.001f), start, len, std::min(op, 1.0f));
+		n_mid++; mid_drawn++;
+		mid_within_10 += p_d2 < 100.0f; mid_within_24 += p_d2 < 576.0f;
+	};
+	const Transform3D own(Basis(Vector3(0, 1, 0), p_yaw), p_at);
+#ifdef TRAV_IN_GAME
+	if (p_slot >= 0 && p_slot < (int)trav_pool.size()) {
+		TravNb &t = trav_pool[(size_t)p_slot];
+		trav_frame(t);
+		const Transform3D bx = t.mroot ? t.mroot->get_global_transform() : own;
+		if (moving && t.msk) { const float ph = mid_phase_of(mb, t.msk, t.lf, t.rf, jog); if (ph >= 0.0f) { R.ph = ph; frame = (float)start + R.ph * (float)len; } }
+		if (!p_leaving) {
+			// FULL: his body is seen; the middle figure he was dissolves out over it
+			if (!R.full) { R.full = true; hand_in++; R.op = R.drawn ? 1.0f : 0.0f; }
+			if (R.op > 0.0f) { put(bx, R.op); R.op -= dt / (float)mid_hand_s; }
+			R.off = Vector3(); R.off_yaw = 0.0f; R.drawn = false;
+			full_drawn++;
+			return;
+		}
+		// HANDING BACK: the body is still seen, the middle figure dissolves in over it, where it is
+		if (R.full) { R.full = false; hand_out++; R.op = 0.0f; }
+		R.op = std::min(1.0f, R.op + dt / (float)mid_hand_s);
+		put(bx, R.op);
+		R.off = bx.origin - p_at; R.off.y = 0.0f;
+		{ const Vector3 fz = bx.basis.get_column(2); R.off_yaw = std::remainder(std::atan2(fz.x, fz.z) - p_yaw, 6.2831853f); }
+		R.drawn = true;
+		return;
+	}
+#endif
+	if (R.full) { R.full = false; hand_out_cut++; }      // (its body went at once: no dissolve was possible)
+	// the middle figure of his own: where he is (eased from where his full body stood, after a hand-back)
+	const float k = std::exp(-3.0f * dt);
+	R.off *= k; R.off_yaw *= k;
+	if (R.off.length_squared() > 4.0f) { R.off = Vector3(); R.off_yaw = 0.0f; }
+	R.op = 1.0f;
+	R.drawn = p_d2 < (float)(mid_out * mid_out);
+	if (!R.drawn) return;
+	put(Transform3D(Basis(Vector3(0, 1, 0), p_yaw + R.off_yaw), p_at + R.off), 1.0f);
+}
