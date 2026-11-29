@@ -43,6 +43,11 @@ func _run() -> void:
 	if only.is_empty() or only.has("lb_v_ne"): await _library()
 	if only.is_empty() or only.has("ec_apt_b2"): await _english_club()
 	if only.is_empty() or only.has("ds_ad5ne"): await _driving_school()
+	if only.is_empty() or only.has("pw_j5sw"): await _pawn()
+	if only.is_empty() or only.has("tt_j5ne"): await _tattoo()
+	if only.is_empty() or only.has("pb_hs_b4"): await _pub()
+	if only.is_empty() or only.has("ac_cc_b2"): await _divebar()
+	if only.is_empty() or only.has("ci_wf_b1"): await _hotel()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -1983,4 +1988,302 @@ func _driving_school() -> void:
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "driving_school", "name": "Crownado Driving School", "chain": "drivingschool"})
 	r.save("ds_ad5ne")
+	root.free()
+
+## ================================================================================================= TEXTBOOK PAWN & LOAN
+## Gritty edge, g_v3_j5sw: ck/mod_fastfood, the whole box (the old Textbook Pawn & Loan and its neighbour), the Burger
+## Kong box: inside 11.36 x 10.97 m, 3.4 m high. Front: the door at x 1.2 (the one at x -4.8 stays shut), two storefronts.
+## A one-off place (KEEP_LIST B7): selling things. From the door: the counter across the back behind its grilles (WE BUY,
+## WE SELL, LOANS; TODAY'S DEALS and AT THE PAWN SHOP on the wall over it), guitars on the left wall, the TVs and the tools
+## on the right, the jewellery cases in the middle, records, a bike and the phones; the stock room behind the counter.
+func _pawn() -> void:
+	var s := _start("pw_j5sw", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = _shut_doors("ck/mod_fastfood", [-4.8])
+	var X0 := -5.68; var X1 := 5.68; var ZB := -5.62; var ZF := 5.35; var F := 0.02; var H := 3.4; var KZ := -2.2
+	_shell(r, c, X0, X1, ZB, ZF, F, H, KZ, "Tiles141", "Concrete034", Color(0.93, 0.91, 0.85))
+	r.mat("floor", "Tiles141", 1.0, Color(0.82, 0.8, 0.72))
+	r.mat("wall_green", "PaintedPlaster017", 2.0, Color(0.15, 0.3, 0.22))
+	# the counter line: walls either side, the staff door at the right end, the wall over the grilles
+	_wall_z(r, "wall_green", KZ, [[X0, -3.0, F, H], [3.0, 3.4, F, H], [4.3, X1, F, H], [3.4, 4.3, 2.2, H], [-3.0, 3.0, 2.4, H]])
+	for gx: float in [-2.25, -0.75, 0.75, 2.25]: r.prop("security_grille_counter", gx, KZ + 0.37, 0.0)
+	r.plate(BR + "pawn/notice_staff.png", Vector3(3.85, F + 2.45, KZ + 0.07), Vector3(0, 0, 1), 0.5, 0.25)
+	r.plate(BR + "pawn/deals.png", Vector3(-1.5, F + 2.9, KZ + 0.07), Vector3(0, 0, 1), 1.4, 0.93)
+	r.plate(BR + "pawn/phrases.png", Vector3(1.5, F + 2.9, KZ + 0.07), Vector3(0, 0, 1), 1.4, 0.93)
+	_hang(r, BR + "pawn/we_buy.png", -1.5, KZ + 1.2, 2.3, 1.0, 0.25, H)
+	_hang(r, BR + "pawn/loans.png", 1.5, KZ + 1.2, 2.3, 1.0, 0.25, H)
+	r.plate(BR + "pawn/notice_id.png", Vector3(-4.3, F + 1.7, KZ + 0.07), Vector3(0, 0, 1), 0.8, 0.4)
+	r.plate(BR + "pawn/notice_loan.png", Vector3(4.9, F + 1.7, KZ + 0.07), Vector3(0, 0, 1), 0.8, 0.4)
+	# ---- the stock room behind: cabinets, TVs waiting, the safe, the desk
+	for sx: float in [-4.9, -3.95, 1.0, 2.0]: r.prop("storage_cabinet", sx, ZB + 0.26, 0.0)
+	r.prop("tv_electronics_stack", -2.6, ZB + 0.34, 0.0)
+	r.prop("office_desk", 3.0, -3.6, 0.0); r.prop("office_chair", 3.0, -2.9, 180.0)
+	r.prop("wall_safe", -0.4, ZB + 0.08, 0.0, 1.0)      # (clear of the back doors)
+	# ---- the shop: guitars on the left wall, TVs and tools on the right, jewellery in the middle, the rest about
+	r.prop("guitar_wall", X0 + 0.09, 1.0, 90.0, 0.45); r.prop("guitar_wall", X0 + 0.09, 2.9, 90.0, 0.45)
+	r.prop("tv_electronics_stack", X1 - 0.32, 0.2, -90.0); r.prop("tv_electronics_stack", X1 - 0.32, 1.7, -90.0)
+	r.prop("tool_chest", X1 - 0.26, 3.2, -90.0)
+	r.prop("glass_display_case", -1.3, 1.3, 0.0); r.prop("glass_display_case", -1.3, 0.7, 180.0)
+	r.prop("glass_display_case", 0.0, 1.3, 0.0); r.prop("glass_display_case", 0.0, 0.7, 180.0)
+	_hang(r, BR + "pawn/we_sell.png", -0.65, 1.0, 2.5, 1.0, 0.25, H)
+	r.prop("phone_display_table", 2.6, 1.0, 0.0)
+	r.prop("record_crate_bins", -3.6, 3.9, 0.0)
+	r.prop("bike_stand", 4.0, 4.2, 0.0)
+	r.prop("security_mirror", X0 + 0.25, KZ + 0.95, 45.0, 2.45)
+	r.prop("indoor_bin", -0.6, ZF - 0.25)
+	for lp: Vector2 in [Vector2(-0.6, 1.0), Vector2(-3.3, 2.6), Vector2(3.3, 2.0), Vector2(0.0, -1.0)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.94), 0.9, 5.5, true)
+	r.pendant(0.0, -4.0, H, 0.0, Color(1.0, 0.97, 0.9), 0.7, 5.0, true)
+	_daylight(r, 1.2, F + 1.7, ZF - 0.8, 0.5, 5.0)
+	_wear(r, F, [[1.2, 3.0, 1.2, 4.0], [0.0, -1.0, 6.0, 0.8], [-0.6, 1.0, 3.6, 1.6]])
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.12, 0.24, 0.17))
+	r.box("sign_box", Vector3(0.0, 3.5, 6.06), Vector3(11.3, 0.98, 0.12))
+	r.plate(BR + "pawn/band_front.png", Vector3(0.0, 3.5, 6.125), Vector3(0, 0, 1), 11.2, 0.94, true)
+	var fronts := [["w1", "z", 5.9, ZF, -3.0, -0.2, 1.35, 2.15, 2], ["w2", "z", 5.9, ZF, 3.0, 5.75, 1.35, 2.15, 2]]
+	_storefronts(r, "pw_j5sw", fronts, BR + "pawn/window.png", 1.3, 0.76, 1.75)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "pawn", "name": "Textbook Pawn & Loan", "chain": "pawn"})
+	r.save("pw_j5sw")
+	root.free()
+
+## ==================================================================================================== BLACK ANCHOR TATTOO
+## Gritty edge, g_v2_j5ne: ck/ck_svc_trade_1d (the old Black Anchor Tattoo), the 6 Seven box: inside 11 x 10.95 m, 3.4 m
+## high. Front: the door at x -3, a small storefront either side; back: a roll-up (shut).
+## A one-off place (KEEP_LIST B8): the look. From the door: the bench and the flash sheets on the left, the counter on the
+## right (PRICES, 18+); the two stations at the back (the bed, the artist's stool, the tray), the flash on the back wall,
+## WHERE DO YOU WANT IT? (arm, shoulder, back ...) and AFTERCARE on the right wall, a mirror to see it.
+func _tattoo() -> void:
+	var s := _start("tt_j5ne", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["ck/ck_svc_trade_1d"]
+	var X0 := -5.5; var X1 := 5.5; var ZB := -5.6; var ZF := 5.35; var F := 0.02; var H := 3.4
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "Concrete034", "Concrete034", Color(0.86, 0.84, 0.8))
+	r.mat("floor", "Concrete034", 3.0, Color(0.42, 0.42, 0.44))
+	r.mat("wall_black", "PaintedPlaster017", 2.0, Color(0.1, 0.1, 0.11))
+	r.plain("pendant_shade", Color(0.08, 0.08, 0.08), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.82, 0.55), 0.3, 6.0)
+	r.box("wall_black", Vector3(X0 + 0.012, F + 0.7, 0.0), Vector3(0.02, 1.4, ZF - ZB))
+	r.box("wall_black", Vector3(X1 - 0.012, F + 0.7, 0.0), Vector3(0.02, 1.4, ZF - ZB))
+	# ---- the counter on the right of the door: the artist's book, the till, the prices
+	r.prop("shop_counter", 0.9, 3.4, -90.0)
+	r.plate(BR + "tattoo/counter_front.png", Vector3(0.555, F + 0.5, 3.4), Vector3(-1, 0, 0), 1.82, 0.95)
+	r.prop("cash_register", 0.95, 3.0, 90.0, 0.964)
+	r.prop("office_chair", 2.1, 3.6, -90.0)
+	r.plate(BR + "tattoo/prices.png", Vector3(2.6, F + 1.9, ZF - 0.02), Vector3(0, 0, -1), 1.2, 0.8)
+	r.plate(BR + "tattoo/notice_18.png", Vector3(0.3, F + 2.0, ZF - 0.02), Vector3(0, 0, -1), 0.6, 0.3)
+	r.plate(BR + "tattoo/notice_drunk.png", Vector3(4.2, F + 1.9, ZF - 0.02), Vector3(0, 0, -1), 0.6, 0.3)
+	# ---- waiting: the bench and the flash on the left wall, the portfolio on a table
+	r.prop("waiting_bench", X0 + 0.28, 3.2, 90.0)
+	r.prop("flash_art_wall", X0 + 0.1, 0.6, 90.0, 0.9); r.prop("flash_art_wall", X0 + 0.1, -1.1, 90.0, 0.9)
+	r.prop("magazine_rack", -4.6, ZF - 0.22, 180.0)
+	r.prop("potted_plant", -1.6, ZF - 0.3)
+	# ---- the studio: two stations (the bed, the artist's stool, the tray), the flash on the back wall
+	for st: Vector2 in [Vector2(-3.0, -3.3), Vector2(1.6, -3.3)]:
+		r.prop("tattoo_bed_chair", st.x, st.y, 0.0)
+		r.prop("office_chair", st.x + 0.2, st.y + 1.45, 180.0)      # (the artist, room to sit)
+		r.prop("cafe_table", st.x - 1.2, st.y + 0.9)
+		r.pendant(st.x, st.y, H, 0.0, Color(1.0, 1.0, 0.98), 1.0, 4.5, true)
+	r.prop("flash_art_wall", -4.3, ZB + 0.1, 0.0, 0.9); r.prop("flash_art_wall", -2.0, ZB + 0.1, 0.0, 0.9)
+	r.plate(BR + "tattoo/body_words.png", Vector3(X1 - 0.02, F + 1.7, -2.4), Vector3(-1, 0, 0), 1.6, 0.8)
+	r.plate(BR + "tattoo/aftercare.png", Vector3(X1 - 0.02, F + 1.7, 0.2), Vector3(-1, 0, 0), 1.1, 0.73)
+	r.prop("mirror_rect", X1 - 0.04, -4.5, -90.0, 1.0)
+	r.prop("storage_cabinet", X1 - 0.26, 1.6, -90.0)
+	r.prop("indoor_bin", 4.9, -4.2)
+	r.plate(BR + "tattoo/logo.png", Vector3(X0 + 0.02, F + 2.4, 3.2), Vector3(1, 0, 0), 0.8, 0.8)
+	r.pendant(-3.6, 2.6, H, 0.6, Color(1.0, 0.82, 0.6), 0.9, 4.5)
+	r.pendant(1.5, 3.4, H, 0.6, Color(1.0, 0.82, 0.6), 0.9, 4.5)
+	r.pendant(-0.7, -0.6, H, 0.0, Color(1.0, 0.98, 0.95), 0.7, 5.0, true)
+	_daylight(r, -3.0, F + 1.8, ZF - 0.7, 0.5, 5.0)
+	_wear(r, F, [[-3.0, 3.8, 1.4, 2.6], [-0.7, -0.6, 6.0, 1.2], [0.0, 3.4, 1.0, 1.8]])
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.08, 0.08, 0.08))
+	r.box("sign_box", Vector3(0.0, 3.8, 6.06), Vector3(11.3, 0.88, 0.12))
+	r.plate(BR + "tattoo/band_front.png", Vector3(0.0, 3.8, 6.125), Vector3(0, 0, 1), 11.2, 0.84, true)
+	var fronts := [["w1", "z", 5.9, ZF, -5.65, -4.15, 1.35, 2.75, 1], ["w2", "z", 5.9, ZF, -1.85, -0.35, 1.35, 2.75, 1]]
+	_storefronts(r, "tt_j5ne", fronts, BR + "tattoo/window.png", 1.3, 0.76, 2.05)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "tattoo", "name": "Black Anchor Tattoo", "chain": "tattoo"})
+	r.save("tt_j5ne")
+	root.free()
+
+## ================================================================================================== THE CROWN & ANCHOR
+## High Street south, n_hs_b4_amber: commercial/com_bar_crown (the old Crown & Anchor), a long narrow pub 8.4 x 13 m,
+## 3.5 m high. Front: the door (x -3.26) and a wide storefront; a window each side; back: a door, a small window.
+## A one-off place (KEEP_LIST B9): drinks, karaoke, people. From the door: the pool table in the window (POOL $1 A GAME),
+## the dartboard on the left wall; the bar down the right wall (ON TAP over the back bar, the stools, the kegs at its
+## end); booths down the left wall (AT THE BAR between them), two tables in the middle; QUIZ NIGHT and KARAOKE on the back
+## wall by the jukebox.
+func _pub() -> void:
+	var s := _start("pb_hs_b4", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["commercial/com_bar_crown"]
+	var X0 := -4.2; var X1 := 4.2; var ZB := -6.62; var ZF := 6.25; var F := 0.02; var H := 3.5
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "WoodFloor034", "WoodFloor034", Color(0.9, 0.84, 0.7))
+	r.mat("floor", "WoodFloor034", 2.0, Color(0.62, 0.45, 0.3))
+	r.mat("wains", "Wood058", 1.0, Color(0.3, 0.17, 0.1))
+	r.mat("wall_green", "PaintedPlaster017", 2.0, Color(0.13, 0.27, 0.2))
+	r.plain("pendant_shade", Color(0.12, 0.3, 0.2), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.82, 0.55), 0.3, 6.0)
+	for wz: Array in [[X0, 1.0], [X1, -1.0]]:
+		r.box("wains", Vector3(float(wz[0]) + float(wz[1]) * 0.015, F + 0.6, (ZB + ZF) * 0.5), Vector3(0.03, 1.2, ZF - ZB))
+	r.box("wall_green", Vector3(0.0, (F + H) * 0.5 + 0.6, ZB + 0.012), Vector3(X1 - X0, H - F - 1.2, 0.02))
+	# ---- the bar down the right wall: three counters, the till, stools; the back bar (shelves, fridge, kegs), ON TAP
+	for bz: float in [1.4, -0.8, -3.0]: r.prop("bar_counter", 2.4, bz, -90.0)
+	r.prop("cash_register", 2.35, 0.3, 90.0, 1.0)
+	for k in 9: r.prop("bar_stool", 1.5, 2.2 - k * 0.75, 90.0)
+	for sz: float in [1.6, 0.5, -0.6]: r.prop("wall_shelf", X1 - 0.17, sz, -90.0)
+	r.prop("drinks_fridge", X1 - 0.38, -2.2, -90.0)
+	r.prop("keg_stack", X1 - 0.3, -4.4, -90.0)
+	r.plate(BR + "pub/on_tap.png", Vector3(X1 - 0.02, F + 2.6, 0.5), Vector3(-1, 0, 0), 1.0, 0.67)
+	r.plate(BR + "pub/logo.png", Vector3(X1 - 0.02, F + 2.65, -2.2), Vector3(-1, 0, 0), 0.7, 0.7)
+	# ---- booths down the left wall, two tables in the middle, AT THE BAR between the booths
+	for bz2: float in [1.0, -1.8, -4.6]:
+		r.prop("restaurant_table", X0 + 0.66, bz2, 0.0)
+		r.prop("booth_bench", X0 + 0.66, bz2 - 0.74, 0.0); r.prop("booth_bench", X0 + 0.66, bz2 + 0.74, 180.0)
+	r.plate(BR + "pub/phrases.png", Vector3(X0 + 0.02, F + 2.15, -0.4), Vector3(1, 0, 0), 1.2, 0.8)
+	for tz: float in [-0.4, -3.2]:
+		r.prop("cafe_table", -1.2, tz)
+		r.prop("cafe_chair", -1.75, tz, 90.0); r.prop("cafe_chair", -0.65, tz, -90.0)
+	# ---- the pool table in the window, the dartboard on the left wall, POOL $1 A GAME
+	r.prop("pool_table", 0.6, 4.3, 0.0)
+	r.prop("dartboard", X0 + 0.09, 2.8, 90.0, 1.4)
+	r.plate(BR + "pub/notice_pool.png", Vector3(X1 - 0.02, F + 1.8, 3.0), Vector3(-1, 0, 0), 0.6, 0.3)
+	# ---- the back wall: the jukebox, QUIZ NIGHT, KARAOKE
+	r.prop("jukebox", -3.0, ZB + 0.32, 0.0)
+	r.plate(BR + "pub/notice_quiz.png", Vector3(0.6, F + 1.8, ZB + 0.03), Vector3(0, 0, 1), 0.8, 0.4)
+	r.plate(BR + "pub/notice_karaoke.png", Vector3(1.9, F + 1.8, ZB + 0.03), Vector3(0, 0, 1), 0.8, 0.4)
+	r.prop("indoor_bin", -1.0, ZB + 0.25)
+	# ---- light: low warm pendants over the booths and the bar, the pool table's lamp
+	for lp: Vector2 in [Vector2(X0 + 0.66, 1.0), Vector2(X0 + 0.66, -1.8), Vector2(X0 + 0.66, -4.6), Vector2(2.4, 1.0), Vector2(2.4, -2.2), Vector2(-1.2, -1.8)]:
+		r.pendant(lp.x, lp.y, H, 1.1, Color(1.0, 0.78, 0.5), 0.8, 4.5)
+	r.pendant(0.6, 4.3, H, 1.6, Color(1.0, 0.9, 0.7), 1.1, 4.0)
+	_daylight(r, 1.0, F + 1.7, ZF - 0.8, 0.4, 5.0)
+	_wear(r, F, [[-3.3, 4.5, 1.4, 3.0], [1.5, -0.8, 0.9, 6.5], [0.6, 4.3, 3.6, 2.4], [-1.2, -1.8, 1.4, 4.0]])
+	# ---- outside: the pub's name on its boards
+	r.board_art(c, "front", 0.0, BR + "pub/band_front.png")
+	r.board_art(c, "right", 7.55, BR + "pub/logo.png"); r.board_art(c, "left", 7.55, BR + "pub/logo.png")
+	r.board_art(c, "left", 0.0, BR + "pub/board_side.png")
+	var fronts := [["w1", "z", 6.88, ZF, -2.0, 4.04, 0.55, 2.75, 3]]
+	_storefronts(r, "pb_hs_b4", fronts, BR + "pub/window.png", 1.7, 1.0, 1.7)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "bar", "name": "The Crown & Anchor", "chain": "pub"})
+	r.save("pb_hs_b4")
+	root.free()
+
+## ======================================================================================================= THE ALLEY CAT
+## City centre, n_cc_b2_n: ck/ck_brk3_corner2, its corner bay under the flats (the old Alley Cat): inside 7.4 x 13 m,
+## 2.95 m high. Front: the door on the corner (x 4.9) and a storefront (x 2.1); right wall: two windows; back: a door, a
+## small window.
+## A one-off place (KEEP_LIST B10): the rough side. Dark walls, neon. From the door: two-tops in the window; the bar down
+## the left wall (the neon over the back bar, CHEAP, the kegs at its end), the stools; the pool table in the middle under
+## its lamp, the dartboard and BAR TALK on the right wall; the jukebox at the back, NO FIGHTING by the door, the posters.
+func _divebar() -> void:
+	var s := _start("ac_cc_b2", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["ck/ck_brk3_corner2"]
+	var X0 := -1.74; var X1 := 5.7; var ZB := -6.62; var ZF := 6.35; var F := 0.02; var H := 2.95
+	r.mat("floor", "WoodFloor034", 2.0, Color(0.35, 0.25, 0.2)); r.mat("bfloor", "WoodFloor034", 2.0, Color(0.35, 0.25, 0.2))
+	r.mat("wall", "PaintedPlaster017", 2.0, Color(0.24, 0.2, 0.23))
+	r.mat("ceil", "OfficeCeiling002", 1.2, Color(0.35, 0.33, 0.35))
+	r.mat("door", "Wood058", 1.0, Color(0.3, 0.2, 0.15))
+	r.mat("brick", "Bricks066", 2.5, Color(0.62, 0.42, 0.38))
+	r.plain("skirt", Color(0.08, 0.07, 0.07), 0.5)
+	r.plain("rod", Color(0.1, 0.1, 0.1), 0.4)
+	r.plain("pendant_shade", Color(0.1, 0.1, 0.1), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.75, 0.45), 0.3, 6.0)
+	r.plain("light_panel", Color(1.0, 0.95, 0.85), 0.3, 1.2)
+	r.flat("floor", X0, ZB, X1, ZF, F); r.flat("ceil", X0, ZB, X1, ZF, H, false)
+	r.walls4(c, X0, X1, ZB, ZF, F, H, {"front": true, "back": true, "left": false, "right": true})
+	r.box("brick", Vector3(X0 + 0.012, (F + H) * 0.5, (ZB + 3.0) * 0.5), Vector3(0.02, H - F, 3.0 - ZB))
+	# ---- the bar down the left wall: three counters, the till, the stools; neon over the back bar, CHEAP, the kegs
+	for bz: float in [1.5, -0.7, -2.9]: r.prop("bar_counter", -0.6, bz, 90.0)
+	r.prop("cash_register", -0.55, 0.4, -90.0, 1.0)
+	for k in 9: r.prop("bar_stool", 0.55, 2.4 - k * 0.75, -90.0)
+	r.prop("neon_wall_sign", X0 + 0.03, 1.5, 90.0, 1.7); r.prop("neon_wall_sign", X0 + 0.03, -1.6, 90.0, 1.7)
+	r.plate(BR + "divebar/drinks.png", Vector3(X0 + 0.03, F + 2.2, 0.0), Vector3(1, 0, 0), 0.9, 0.6)
+	r.prop("keg_stack", -1.25, -4.6, 90.0)
+	# ---- the pool table under its lamp, the dartboard, BAR TALK, the posters
+	r.prop("pool_table", 3.1, -1.5, 90.0)
+	r.prop("dartboard", X1 - 0.09, 1.6, -90.0, 1.4)
+	r.plate(BR + "divebar/slang.png", Vector3(X1 - 0.02, F + 1.8, -0.2), Vector3(-1, 0, 0), 1.1, 0.73)
+	r.plate(BR + "divebar/poster_band.png", Vector3(X1 - 0.02, F + 1.6, -2.6), Vector3(-1, 0, 0), 0.5, 0.7)
+	r.plate(BR + "divebar/poster_pool.png", Vector3(X1 - 0.02, F + 1.6, -5.4), Vector3(-1, 0, 0), 0.5, 0.7)
+	r.plate(BR + "divebar/notice_rules.png", Vector3(X1 - 0.02, F + 1.9, 5.4), Vector3(-1, 0, 0), 0.8, 0.4)
+	# ---- two-tops in the window, a table at the back, the jukebox
+	for wx: float in [1.0, 2.9]:
+		r.prop("cafe_table", wx, 5.2)
+		r.prop("cafe_chair", wx - 0.55, 5.2, 90.0); r.prop("cafe_chair", wx + 0.55, 5.2, -90.0)
+	r.prop("cafe_table", 2.0, -5.4); r.prop("cafe_chair", 1.45, -5.4, 90.0); r.prop("cafe_chair", 2.55, -5.4, -90.0)
+	r.prop("jukebox", X1 - 0.33, -4.2, -90.0)
+	r.prop("indoor_bin", 0.0, ZB + 0.25)
+	r.plate(BR + "divebar/logo.png", Vector3(1.4, F + 1.5, ZB + 0.02), Vector3(0, 0, 1), 0.7, 0.7)
+	# ---- light: dim, warm, the pool lamp, neon pink and cyan
+	r.pendant(3.1, -1.5, H, 0.9, Color(1.0, 0.9, 0.7), 1.0, 3.5)
+	for lp: Vector2 in [Vector2(-0.6, 1.5), Vector2(-0.6, -2.9), Vector2(1.9, 5.2), Vector2(2.0, -5.0)]:
+		r.pendant(lp.x, lp.y, H, 0.6, Color(1.0, 0.72, 0.45), 0.7, 4.0)
+	for nl: Array in [[1.5, Color(1.0, 0.25, 0.65)], [-1.6, Color(0.2, 0.9, 0.95)]]:
+		var o := OmniLight3D.new(); o.position = Vector3(X0 + 0.4, F + 1.9, float(nl[0])); o.light_color = nl[1]; o.light_energy = 0.6; o.omni_range = 3.0
+		r.lights.add_child(o)
+	_daylight(r, 2.1, F + 1.7, ZF - 0.8, 0.35, 4.5)
+	_wear(r, F, [[4.6, 4.0, 1.2, 4.0], [0.6, -0.7, 0.9, 6.6], [3.1, -1.5, 3.4, 4.0]])
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.07, 0.06, 0.08))
+	r.box("sign_box", Vector3(2.7, 3.56, 7.06), Vector3(5.8, 0.62, 0.12))
+	r.plate(BR + "divebar/band_front.png", Vector3(2.7, 3.56, 7.125), Vector3(0, 0, 1), 5.7, 0.59, true)
+	var fronts := [["w1", "z", 6.88, ZF, 0.5, 3.7, 0.55, 2.75, 2]]
+	_storefronts(r, "ac_cc_b2", fronts, BR + "divebar/window.png", 1.5, 0.88, 1.7)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "bar", "name": "The Alley Cat", "chain": "divebar"})
+	r.save("ac_cc_b2")
+	root.free()
+
+## ===================================================================================================== CASA DEL MAR INN
+## The waterfront, n_wf_b1w: apartments/apt_spanish_revival (the old Casa del Mar Inn), its ground floor's middle: the
+## lobby 11.2 x 9.25 m, 2.4 m clear (the floor 0.3 up). Front: the double door in the middle, a window each side; back:
+## the luggage room's and the office's doors (shut), a small window.
+## A one-off place (KEEP_LIST B11): a room for the night. From the door: the reception desk at the back right (the keys
+## behind it, CHECK-OUT), the luggage cart; the lounge on the left (a sofa, two armchairs, HOTEL WORDS); AT THE HOTEL and
+## CROWNADO: THINGS TO DO on the front wall either side of the door; BREAKFAST, brochures, plants.
+func _hotel() -> void:
+	var s := _start("ci_wf_b1", 0.32); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["apartments/apt_spanish_revival"]
+	var X0 := -5.6; var X1 := 5.6; var ZB := -4.7; var ZF := 4.55; var F := 0.32; var H := 2.7
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "Tiles143", "Tiles143", Color(0.97, 0.93, 0.84), {"front": true, "back": true, "left": false, "right": false})
+	r.mat("floor", "Tiles143", 1.0, Color(0.88, 0.58, 0.42))
+	r.mat("wains", "Wood058", 1.0, Color(0.42, 0.26, 0.16))
+	r.plain("pendant_shade", Color(0.75, 0.35, 0.22), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.85, 0.6), 0.3, 6.0)
+	for wz: Array in [[X0, 1.0], [X1, -1.0]]:
+		r.box("wains", Vector3(float(wz[0]) + float(wz[1]) * 0.015, F + 0.45, (ZB + ZF) * 0.5), Vector3(0.03, 0.9, ZF - ZB))
+	# ---- the reception desk, the clerk, the keys, the bell cart, CHECK-OUT
+	r.prop("reception_desk", 2.8, -1.9, 0.0)
+	r.prop("office_chair", 2.8, -3.55, 0.0)
+	r.prop("key_rack_wall", 1.6, ZB + 0.09, 0.0, 1.3)
+	r.plate(BR + "hotel/logo.png", Vector3(2.4, F + 1.55, ZB + 0.02), Vector3(0, 0, 1), 0.6, 0.6)
+	_hang(r, BR + "hotel/reception.png", 2.8, -0.9, 2.15, 1.0, 0.25, H)
+	r.plate(BR + "hotel/notice_checkout.png", Vector3(4.9, F + 1.6, ZB + 0.02), Vector3(0, 0, 1), 0.6, 0.3)
+	r.prop("luggage_cart", 4.9, 0.4, 90.0)
+	# ---- the lounge on the left: a sofa, two armchairs facing it, a low table, a rug, HOTEL WORDS over the sofa
+	r.prop("rug_living_jute", -4.1, 0.0, 90.0)
+	r.prop("sofa_3seat", X0 + 0.45, 0.0, 90.0)
+	r.prop("coffee_table", -4.3, 0.0, 90.0)
+	r.prop("lounge_chair", -3.1, -0.8, -90.0); r.prop("lounge_chair", -3.1, 0.8, -90.0)
+	r.plate(BR + "hotel/words.png", Vector3(X0 + 0.02, F + 1.75, 0.0), Vector3(1, 0, 0), 1.6, 0.8)
+	_hang(r, BR + "hotel/lounge.png", -4.1, 0.0, 2.15, 1.0, 0.25, H, false)
+	# ---- the front wall either side of the door: AT THE HOTEL, THINGS TO DO; brochures; BREAKFAST on the back wall
+	r.plate(BR + "hotel/phrases.png", Vector3(2.35, F + 1.5, ZF - 0.02), Vector3(0, 0, -1), 1.2, 0.8)
+	r.plate(BR + "hotel/things_to_do.png", Vector3(-2.35, F + 1.5, ZF - 0.02), Vector3(0, 0, -1), 1.2, 0.8)
+	r.prop("brochure_rack", -1.4, 3.6, 0.0)
+	r.plate(BR + "hotel/notice_breakfast.png", Vector3(-1.6, F + 1.6, ZB + 0.02), Vector3(0, 0, 1), 0.8, 0.4)
+	r.prop("water_cooler", -0.8, ZB + 0.22, 0.0)
+	r.prop("potted_plant", X0 + 0.3, ZF - 0.3); r.prop("potted_plant", X1 - 0.3, ZF - 0.3); r.prop("potted_plant", X0 + 0.3, ZB + 0.3)
+	r.prop("indoor_bin", 0.6, ZB + 0.25)
+	r.prop("clock_wall_sunburst", -2.6, ZB + 0.08, 0.0, 1.8)
+	# ---- light: low pendants
+	for lp: Vector2 in [Vector2(-4.1, 0.0), Vector2(2.8, -1.8), Vector2(0.0, 2.0), Vector2(-1.8, -3.0)]:
+		r.pendant(lp.x, lp.y, H, 0.35, Color(1.0, 0.84, 0.62), 0.8, 4.5)
+	_daylight(r, 0.0, F + 1.6, ZF - 0.7, 0.45, 5.0)
+	_wear(r, F, [[0.0, 2.5, 1.4, 4.0], [2.0, -0.8, 3.0, 1.0], [-3.6, 0.0, 1.0, 2.0]])
+	# ---- outside: the inn's name either side of the door
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.12, 0.21, 0.34))
+	for sx: float in [-2.35, 2.35]:
+		r.box("sign_box", Vector3(sx, 2.2, 5.06), Vector3(2.5, 0.56, 0.12))
+		r.plate(BR + "hotel/band_front.png", Vector3(sx, 2.2, 5.125), Vector3(0, 0, 1), 2.4, 0.51, true)
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "hotel", "name": "Casa del Mar Inn", "chain": "hotel"})
+	r.save("ci_wf_b1")
 	root.free()

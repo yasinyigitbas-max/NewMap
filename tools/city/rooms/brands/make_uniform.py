@@ -57,6 +57,13 @@ CHAINS.update({
     "library": _c((30, 91, 58), (34, 48, 42), (250, 244, 228), (30, 91, 58), "NORA", "ELI"),
     "englishclub": _c((242, 140, 40), (35, 48, 59), (255, 248, 236), (31, 111, 178), "SAM", "OMAR"),
     "drivingschool": _c((198, 40, 40), (30, 30, 36), (255, 255, 255), (198, 40, 40), "PAT", "VIC"),
+    # the one-off places (29 Nov): the pawnbroker in a green vest, the tattooist in black, the pub's barman in white with
+    # a green apron, the dive bar's in black, the inn's receptionist in a navy waistcoat
+    "pawn": _c((246, 240, 220), (30, 58, 42), (224, 176, 48), (30, 58, 42), "DOLLY", "STAN"),
+    "tattoo": _c((22, 22, 22), (45, 45, 45), (242, 232, 213), (194, 31, 43), "INK", "DEX"),
+    "pub": _c((240, 240, 236), (27, 67, 50), (244, 236, 214), (27, 67, 50), "MAEVE", "CONOR"),
+    "divebar": _c((22, 20, 24), (70, 22, 50), (255, 63, 164), (18, 16, 20), "ROXY", "BUCK"),
+    "hotel": _c((250, 241, 224), (30, 53, 87), (250, 241, 224), (192, 87, 58), "LUCIA", "PABLO"),
 })
 
 

@@ -1805,11 +1805,235 @@ def drivingschool():
     g_window(os.path.join(o, "window.png"), L, "LEARN TO DRIVE", "FIRST LESSON $25  •  THEORY TEST INSIDE", DS_WHITE, DS_YEL, DS_RED)
 
 
+# ================================================================================================ ONE-OFF PLACES (29 Nov)
+PW_GREEN = hexc("#1E3A2A"); PW_GOLD = hexc("#E0B030"); PW_CREAM = hexc("#F6F0DC"); PW_RED = hexc("#A8322A")
+TT_BLACK = hexc("#141414"); TT_RED = hexc("#C21F2B"); TT_CREAM = hexc("#F2E8D5"); TT_TEAL = hexc("#1F7A74")
+CA_GREEN = hexc("#1B4332"); CA_GOLD = hexc("#D4A72C"); CA_CREAM = hexc("#F4ECD6"); CA_RED = hexc("#8E2C22"); CA_SLATE = hexc("#23282B")
+AC_BLACK = hexc("#121014"); AC_PINK = hexc("#FF3FA4"); AC_CYAN = hexc("#2FE0E8"); AC_WHITE = hexc("#F4F4F4"); AC_YEL = hexc("#FFD23F")
+HI_TERRA = hexc("#C0573A"); HI_NAVY = hexc("#1E3557"); HI_CREAM = hexc("#FAF1E0"); HI_SAND = hexc("#E8C987"); HI_SEA = hexc("#2F8FA6")
+
+
+def pawn_logo(size=1024, path=None):
+    """the pawnbroker's three gold balls hanging from a bar, an open book over them (TEXTBOOK)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rounded_rectangle([0, 0, W - 1, W - 1], radius=W * 0.1, fill=PW_GREEN)
+    d.rectangle([W * 0.18, W * 0.3, W * 0.82, W * 0.34], fill=PW_GOLD)
+    for cx, cy in ((0.3, 0.6), (0.7, 0.6), (0.5, 0.78)):
+        d.line([W * cx, W * 0.34, W * cx, W * cy], fill=PW_GOLD, width=int(W * 0.012))
+        r = W * 0.1; d.ellipse([W * cx - r, W * cy - r, W * cx + r, W * cy + r], fill=PW_GOLD)
+        d.ellipse([W * cx - r * 0.5, W * cy - r * 0.6, W * cx - r * 0.1, W * cy - r * 0.2], fill=hexc("#F6DA8A"))
+    for sx in (-1, 1): d.polygon([(W * 0.5, W * 0.2), (W * 0.5 + sx * W * 0.2, W * 0.14), (W * 0.5 + sx * W * 0.2, W * 0.27), (W * 0.5, W * 0.29)], fill=PW_CREAM)
+    done(im, path or os.path.join(OUT, "pawn/logo.png"), size, size)
+
+
+def pawn():
+    o = os.path.join(OUT, "pawn"); L = os.path.join(o, "logo.png")
+    pawn_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2000, 168, PW_GREEN, PW_GOLD, L, "TEXTBOOK PAWN & LOAN", PW_GOLD, "WE BUY  •  WE SELL  •  WE LEND  •  GOLD  •  GUITARS  •  TOOLS  •  TVs", PW_CREAM)
+    for nm, t in (("we_buy", "WE BUY"), ("we_sell", "WE SELL"), ("loans", "LOANS")):
+        g_hanging(os.path.join(o, nm + ".png"), t, PW_GOLD if nm != "loans" else PW_RED, PW_GREEN, PW_GREEN if nm != "loans" else PW_CREAM)
+    g_menu(os.path.join(o, "phrases.png"), "AT THE PAWN SHOP", [("\"How much will you give me for this?\"", ""), ("\"I'd like to sell my watch.\"", ""),
+           ("\"Can I see that guitar?\"", ""), ("\"That's too expensive.\"", ""), ("\"Can you do fifty dollars?\"", "")], PW_CREAM, PW_GOLD, PW_GREEN, PW_RED)
+    g_menu(os.path.join(o, "deals.png"), "TODAY'S DEALS", [("Guitar", "$120"), ("TV, 40 inch", "$90"), ("Drill", "$35"), ("Gold ring", "$210"),
+           ("Bicycle", "$75"), ("Watch", "$60")], PW_GREEN, PW_GOLD, PW_CREAM, PW_GOLD, "Everything has a price.")
+    g_notice(os.path.join(o, "notice_id.png"), "NO ID, NO DEAL", "We check every ID. Every time.", PW_CREAM, PW_RED, PW_RED, PW_GREEN)
+    g_notice(os.path.join(o, "notice_loan.png"), "CASH LOANS", "30 days. Bring it back, take it home.", PW_CREAM, PW_GOLD, PW_GREEN, PW_RED)
+    g_notice(os.path.join(o, "notice_staff.png"), "STAFF ONLY", "", PW_CREAM, PW_GREEN, PW_GREEN, PW_GREEN)
+    counter_panel(os.path.join(o, "counter_front.png"), PW_GREEN, PW_GOLD, L)
+    g_window(os.path.join(o, "window.png"), L, "WE BUY GOLD", "GUITARS  •  TOOLS  •  TVs  •  LOANS", PW_GOLD, PW_CREAM, PW_GREEN)
+
+
+def tattoo_logo(size=1024, path=None):
+    """a black anchor with a red banner across it"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([0, 0, W - 1, W - 1], fill=TT_CREAM)
+    d.ellipse([W * 0.03, W * 0.03, W * 0.97, W * 0.97], outline=TT_BLACK, width=int(W * 0.02))
+    cx = W / 2; k = TT_BLACK; w = int(W * 0.06)
+    d.ellipse([cx - W * 0.06, W * 0.12, cx + W * 0.06, W * 0.24], outline=k, width=int(W * 0.03))
+    d.line([cx, W * 0.24, cx, W * 0.8], fill=k, width=w)
+    d.line([cx - W * 0.16, W * 0.32, cx + W * 0.16, W * 0.32], fill=k, width=int(W * 0.045))
+    d.arc([cx - W * 0.3, W * 0.42, cx + W * 0.3, W * 0.86], 20, 160, fill=k, width=w)
+    for sx in (-1, 1): d.polygon([(cx + sx * W * 0.3, W * 0.6), (cx + sx * W * 0.36, W * 0.72), (cx + sx * W * 0.22, W * 0.7)], fill=k)
+    d.polygon([(W * 0.08, W * 0.48), (W * 0.92, W * 0.48), (W * 0.86, W * 0.56), (W * 0.92, W * 0.64), (W * 0.08, W * 0.64), (W * 0.14, W * 0.56)], fill=TT_RED)
+    text_c(d, (cx, W * 0.56), "BLACK ANCHOR", text_fit(d, "BLACK ANCHOR", "Black", W * 0.66, int(W * 0.08)), TT_CREAM)
+    done(im, path or os.path.join(OUT, "tattoo/logo.png"), size, size)
+
+
+def tt_body(d, cx, cy, s, i):
+    """a body's outline, the part named in red: arm, shoulder, back, ankle, wrist, neck, chest, leg"""
+    k = hexc("#B9B2A6"); red = TT_RED
+    head = [cx - s * 0.18, cy - s, cx + s * 0.18, cy - s * 0.64]
+    torso = [cx - s * 0.3, cy - s * 0.58, cx + s * 0.3, cy + s * 0.1]
+    parts = {"neck": [cx - s * 0.08, cy - s * 0.66, cx + s * 0.08, cy - s * 0.56], "chest": [cx - s * 0.28, cy - s * 0.52, cx + s * 0.28, cy - s * 0.26],
+             "back": [cx - s * 0.28, cy - s * 0.4, cx + s * 0.28, cy + s * 0.05]}
+    d.ellipse(head, fill=k); d.rounded_rectangle(torso, radius=s * 0.08, fill=k)
+    for sx in (-1, 1):
+        d.line([cx + sx * s * 0.3, cy - s * 0.52, cx + sx * s * 0.48, cy + s * 0.05], fill=k, width=int(s * 0.12))
+        d.line([cx + sx * s * 0.14, cy + s * 0.1, cx + sx * s * 0.18, cy + s * 0.95], fill=k, width=int(s * 0.15))
+    nm = ["arm", "shoulder", "back", "ankle", "wrist", "neck", "chest", "leg"][i]
+    if nm == "arm": d.line([cx + s * 0.32, cy - s * 0.45, cx + s * 0.44, cy - s * 0.1], fill=red, width=int(s * 0.12))
+    elif nm == "shoulder": d.ellipse([cx + s * 0.18, cy - s * 0.62, cx + s * 0.4, cy - s * 0.42], fill=red)
+    elif nm == "ankle": d.ellipse([cx + s * 0.1, cy + s * 0.78, cx + s * 0.26, cy + s * 0.92], fill=red)
+    elif nm == "wrist": d.ellipse([cx + s * 0.4, cy - s * 0.04, cx + s * 0.54, cy + s * 0.08], fill=red)
+    elif nm == "leg": d.line([cx + s * 0.15, cy + s * 0.15, cx + s * 0.17, cy + s * 0.7], fill=red, width=int(s * 0.15))
+    else: d.rounded_rectangle(parts[nm], radius=s * 0.04, fill=red)
+
+
+def tattoo():
+    o = os.path.join(OUT, "tattoo"); L = os.path.join(o, "logo.png")
+    tattoo_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2000, 150, TT_BLACK, TT_RED, L, "BLACK ANCHOR TATTOO", TT_CREAM, "CUSTOM WORK  •  WALK-INS WELCOME  •  PIERCING", TT_CREAM)
+    g_cards(os.path.join(o, "body_words.png"), "WHERE DO YOU WANT IT?", ["arm", "shoulder", "back", "ankle", "wrist", "neck", "chest", "leg"], 4,
+            TT_CREAM, TT_BLACK, TT_CREAM, TT_BLACK, draw=tt_body)
+    g_menu(os.path.join(o, "aftercare.png"), "AFTERCARE", [("Keep it clean.", ""), ("Don't scratch it.", ""), ("Use the cream twice a day.", ""),
+           ("No swimming for a week.", ""), ("Stay out of the sun.", "")], TT_CREAM, TT_RED, TT_BLACK, TT_RED)
+    g_menu(os.path.join(o, "prices.png"), "PRICES", [("Small (5 cm)", "$60"), ("Medium (10 cm)", "$150"), ("Large, per hour", "$120"),
+           ("Piercing", "$40"), ("Cover-up", "Ask us")], TT_BLACK, TT_RED, TT_CREAM, TT_RED, "\"Does it hurt?\"  \"A little.\"")
+    g_notice(os.path.join(o, "notice_18.png"), "18+ ONLY", "ID required. No exceptions.", TT_CREAM, TT_RED, TT_RED, TT_BLACK)
+    g_notice(os.path.join(o, "notice_drunk.png"), "NO DRUNK CUSTOMERS", "Come back tomorrow.", TT_CREAM, TT_BLACK, TT_BLACK, TT_RED)
+    g_notice(os.path.join(o, "notice_staff.png"), "STAFF ONLY", "", TT_CREAM, TT_BLACK, TT_BLACK, TT_BLACK)
+    counter_panel(os.path.join(o, "counter_front.png"), TT_BLACK, TT_RED, L)
+    g_window(os.path.join(o, "window.png"), L, "WALK-INS WELCOME", "TATTOO  •  PIERCING  •  18+", TT_CREAM, TT_CREAM, TT_BLACK)
+
+
+def pub_logo(size=1024, path=None):
+    """a gold crown over a gold anchor on green"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([0, 0, W - 1, W - 1], fill=CA_GREEN)
+    d.ellipse([W * 0.04, W * 0.04, W * 0.96, W * 0.96], outline=CA_GOLD, width=int(W * 0.02))
+    cx = W / 2; g = CA_GOLD; w = int(W * 0.05)
+    d.polygon([(cx - W * 0.2, W * 0.36), (cx - W * 0.2, W * 0.16), (cx - W * 0.1, W * 0.26), (cx, W * 0.12), (cx + W * 0.1, W * 0.26), (cx + W * 0.2, W * 0.16), (cx + W * 0.2, W * 0.36)], fill=g)
+    d.line([cx, W * 0.42, cx, W * 0.82], fill=g, width=w)
+    d.line([cx - W * 0.14, W * 0.5, cx + W * 0.14, W * 0.5], fill=g, width=int(W * 0.04))
+    d.arc([cx - W * 0.26, W * 0.5, cx + W * 0.26, W * 0.86], 20, 160, fill=g, width=w)
+    done(im, path or os.path.join(OUT, "pub/logo.png"), size, size)
+
+
+def pub():
+    o = os.path.join(OUT, "pub"); L = os.path.join(o, "logo.png")
+    pub_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2000, 142, CA_GREEN, CA_GOLD, L, "THE CROWN & ANCHOR", CA_GOLD, "FREE HOUSE  •  REAL ALE  •  POOL  •  QUIZ TUESDAY  •  KARAOKE FRIDAY", CA_CREAM)
+    g_band(os.path.join(o, "board_side.png"), 1600, 380, CA_GREEN, CA_GOLD, L, "THE CROWN & ANCHOR", CA_GOLD, "PUB  \u2022  POOL  \u2022  QUIZ", CA_CREAM)
+    g_menu(os.path.join(o, "on_tap.png"), "ON TAP", [("Crown Lager", "$6"), ("Anchor Ale", "$7"), ("Black Stout", "$7"), ("Cider", "$6"),
+           ("Wine, a glass", "$8"), ("Soft drinks", "$3")], CA_SLATE, CA_GREEN, CA_CREAM, CA_GOLD, "Fish & chips $14  •  Pie of the day $12")
+    g_menu(os.path.join(o, "phrases.png"), "AT THE BAR", [("\"What can I get you?\"", ""), ("\"A pint of lager, please.\"", ""), ("\"Same again!\"", ""),
+           ("\"It's my round.\"", ""), ("\"Cheers!\"", "")], CA_CREAM, CA_GOLD, CA_SLATE, CA_RED)
+    g_notice(os.path.join(o, "notice_quiz.png"), "QUIZ NIGHT", "Tuesday 8 PM. Teams of four. Prize: a round!", CA_CREAM, CA_GREEN, CA_GREEN, CA_RED)
+    g_notice(os.path.join(o, "notice_karaoke.png"), "KARAOKE FRIDAY", "Sing badly. Everybody does.", CA_CREAM, CA_RED, CA_RED, CA_SLATE)
+    g_notice(os.path.join(o, "notice_pool.png"), "POOL $1 A GAME", "Winner stays on. Put your coin on the table.", CA_CREAM, CA_GREEN, CA_GREEN, CA_SLATE)
+    g_notice(os.path.join(o, "notice_staff.png"), "STAFF ONLY", "", CA_CREAM, CA_SLATE, CA_SLATE, CA_SLATE)
+    counter_panel(os.path.join(o, "counter_front.png"), CA_GREEN, CA_GOLD, L)
+    g_window(os.path.join(o, "window.png"), L, "REAL ALE  •  POOL", "QUIZ TUESDAY  •  KARAOKE FRIDAY", CA_GOLD, CA_CREAM, CA_GREEN)
+
+
+def divebar_logo(size=1024, path=None):
+    """a pink neon cat's head with a cocked ear"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rounded_rectangle([0, 0, W - 1, W - 1], radius=W * 0.12, fill=AC_BLACK)
+    cx, cy = W / 2, W * 0.5
+    for g, a in ((int(W * 0.05), 70), (int(W * 0.025), 150), (int(W * 0.012), 255)):
+        col = AC_PINK[:3] + (a,)
+        d.ellipse([cx - W * 0.28, cy - W * 0.24, cx + W * 0.28, cy + W * 0.28], outline=col, width=g)
+        d.line([cx - W * 0.24, cy - W * 0.14, cx - W * 0.28, cy - W * 0.42, cx - W * 0.08, cy - W * 0.24], fill=col, width=g)
+        d.line([cx + W * 0.08, cy - W * 0.24, cx + W * 0.36, cy - W * 0.36, cx + W * 0.24, cy - W * 0.14], fill=col, width=g)
+    for sx in (-1, 1): d.ellipse([cx + sx * W * 0.11 - W * 0.04, cy - W * 0.04, cx + sx * W * 0.11 + W * 0.04, cy + W * 0.04], fill=AC_CYAN)
+    text_c(d, (cx, W * 0.9), "THE ALLEY CAT", text_fit(d, "THE ALLEY CAT", "Black", W * 0.8, int(W * 0.09)), AC_CYAN)
+    done(im, path or os.path.join(OUT, "divebar/logo.png"), size, size)
+
+
+def divebar():
+    o = os.path.join(OUT, "divebar"); L = os.path.join(o, "logo.png")
+    divebar_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2000, 208, AC_BLACK, AC_PINK, L, "THE ALLEY CAT", AC_PINK, "BEER  •  POOL  •  LIVE MUSIC  •  OPEN TILL 2", AC_CYAN)
+    g_menu(os.path.join(o, "drinks.png"), "CHEAP", [("Beer, a can", "$3"), ("Beer, a pitcher", "$10"), ("Shots", "$4"), ("Whiskey", "$5"),
+           ("Happy hour 5-7", "2 for 1")], AC_BLACK, AC_PINK, AC_WHITE, AC_YEL, "CASH ONLY")
+    g_menu(os.path.join(o, "slang.png"), "BAR TALK", [("\"What's up?\"  -  \"Not much.\"", ""), ("\"I'm broke.\"  (no money)", ""), ("\"It's on me.\"  (I'll pay)", ""),
+           ("\"Last call!\"  (the last drinks)", ""), ("\"Let's call it a night.\"  (go home)", "")], AC_BLACK, AC_CYAN, AC_WHITE, AC_PINK)
+    g_notice(os.path.join(o, "notice_rules.png"), "NO FIGHTING", "Cash only  •  No tabs  •  No dancing on the pool table", AC_YEL, AC_BLACK, AC_BLACK, AC_BLACK)
+    g_notice(os.path.join(o, "notice_staff.png"), "STAFF ONLY", "", AC_BLACK, AC_PINK, AC_PINK, AC_WHITE)
+    for nm, a, b, bg in (("poster_band", "LIVE TONIGHT", "THE SCRATCHES  •  10 PM  •  $5", hexc("#2B1B3D")), ("poster_pool", "POOL TOURNAMENT", "SUNDAY 4 PM  •  WINNER TAKES ALL", hexc("#173A2B"))):
+        im, d = canvas(600, 840, bg)
+        W, H = 600 * SS, 840 * SS
+        text_c(d, (W / 2, H * 0.3), a, text_fit(d, a, "Black", W * 0.88, int(H * 0.1)), AC_YEL)
+        text_c(d, (W / 2, H * 0.5), b, text_fit(d, b, "Bold", W * 0.88, int(H * 0.05)), AC_WHITE)
+        lg = Image.open(L).resize((int(W * 0.34), int(W * 0.34)), Image.LANCZOS); im.alpha_composite(lg, (int(W * 0.33), int(H * 0.64)))
+        done(im, os.path.join(o, nm + ".png"), 600, 840, rgb=True)
+    counter_panel(os.path.join(o, "counter_front.png"), AC_BLACK, AC_PINK, L)
+    g_window(os.path.join(o, "window.png"), L, "OPEN", "BEER  •  POOL  •  LIVE MUSIC", AC_PINK, AC_CYAN, AC_BLACK)
+
+
+def hotel_logo(size=1024, path=None):
+    """a sun setting over waves, the inn's name round it"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([0, 0, W - 1, W - 1], fill=HI_CREAM)
+    d.ellipse([W * 0.04, W * 0.04, W * 0.96, W * 0.96], outline=HI_TERRA, width=int(W * 0.03))
+    d.pieslice([W * 0.25, W * 0.25, W * 0.75, W * 0.75], 180, 360, fill=HI_SAND)
+    for k, y in enumerate((0.52, 0.6, 0.68)):
+        d.arc([W * 0.18, W * (y - 0.04), W * 0.5, W * (y + 0.04)], 0, 180, fill=HI_SEA, width=int(W * 0.03))
+        d.arc([W * 0.5, W * (y - 0.04), W * 0.82, W * (y + 0.04)], 0, 180, fill=HI_SEA, width=int(W * 0.03))
+    text_c(d, (W / 2, W * 0.2), "CASA DEL MAR", text_fit(d, "CASA DEL MAR", "Black", W * 0.62, int(W * 0.09)), HI_NAVY)
+    text_c(d, (W / 2, W * 0.84), "INN", font(int(W * 0.1), "Black"), HI_TERRA)
+    done(im, path or os.path.join(OUT, "hotel/logo.png"), size, size)
+
+
+def hi_things(d, cx, cy, s, i):
+    """key card, lift, stairs, towel, pillow, breakfast, luggage, receipt"""
+    k = HI_NAVY; w = int(s * 0.07)
+    if i == 0:
+        d.rounded_rectangle([cx - s * 0.8, cy - s * 0.5, cx + s * 0.8, cy + s * 0.5], radius=s * 0.1, fill=HI_TERRA); d.rectangle([cx - s * 0.6, cy - s * 0.1, cx + s * 0.6, cy + s * 0.05], fill=k)
+    elif i == 1:
+        d.rectangle([cx - s * 0.6, cy - s, cx + s * 0.6, cy + s], outline=k, width=w); d.line([cx, cy - s, cx, cy + s], fill=k, width=w)
+        d.polygon([(cx - s * 0.3, cy - s * 0.2), (cx - s * 0.15, cy - s * 0.5), (cx, cy - s * 0.2)], fill=HI_TERRA); d.polygon([(cx, cy + s * 0.2), (cx + s * 0.15, cy + s * 0.5), (cx + s * 0.3, cy + s * 0.2)], fill=HI_TERRA)
+    elif i == 2:
+        pts = [(cx - s, cy + s)]
+        for j in range(4): pts += [(cx - s + j * s * 0.5, cy + s - (j + 1) * s * 0.5), (cx - s + (j + 1) * s * 0.5, cy + s - (j + 1) * s * 0.5)]
+        d.line(pts, fill=k, width=w)
+    elif i == 3:
+        d.rounded_rectangle([cx - s * 0.7, cy - s * 0.6, cx + s * 0.7, cy + s * 0.6], radius=s * 0.1, fill=HI_SEA)
+        for y in (-0.3, 0.3): d.line([cx - s * 0.7, cy + y * s, cx + s * 0.7, cy + y * s], fill=HI_CREAM, width=w)
+    elif i == 4:
+        d.rounded_rectangle([cx - s * 0.9, cy - s * 0.45, cx + s * 0.9, cy + s * 0.45], radius=s * 0.35, fill=hexc("#FFFFFF"), outline=k, width=w)
+    elif i == 5:
+        d.ellipse([cx - s * 0.8, cy - s * 0.5, cx + s * 0.8, cy + s * 0.7], fill=hexc("#FFFFFF"), outline=k, width=w)
+        d.ellipse([cx - s * 0.3, cy - s * 0.1, cx + s * 0.3, cy + s * 0.4], fill=HI_SAND); d.ellipse([cx - s * 0.12, cy + s * 0.05, cx + s * 0.12, cy + s * 0.25], fill=hexc("#F2B33D"))
+    elif i == 6:
+        d.rounded_rectangle([cx - s * 0.7, cy - s * 0.5, cx + s * 0.7, cy + s * 0.8], radius=s * 0.1, fill=HI_TERRA)
+        d.rectangle([cx - s * 0.25, cy - s * 0.9, cx + s * 0.25, cy - s * 0.5], outline=k, width=w)
+    else:
+        d.rectangle([cx - s * 0.5, cy - s, cx + s * 0.5, cy + s], fill=hexc("#FFFFFF"), outline=k, width=w // 2)
+        for y in (-0.6, -0.3, 0.0, 0.3): d.line([cx - s * 0.35, cy + y * s, cx + s * 0.35, cy + y * s], fill=k, width=w // 2)
+        d.line([cx + s * 0.05, cy + s * 0.65, cx + s * 0.35, cy + s * 0.65], fill=HI_TERRA, width=w)
+
+
+def hotel():
+    o = os.path.join(OUT, "hotel"); L = os.path.join(o, "logo.png")
+    hotel_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 1800, 380, HI_NAVY, HI_TERRA, L, "CASA DEL MAR INN", HI_CREAM, "HOTEL  •  RECEPTION OPEN 24 HOURS", HI_SAND)
+    g_hanging(os.path.join(o, "reception.png"), "RECEPTION", HI_TERRA, HI_NAVY, HI_CREAM)
+    g_hanging(os.path.join(o, "lounge.png"), "LOUNGE", HI_NAVY, HI_TERRA, HI_CREAM)
+    g_cards(os.path.join(o, "words.png"), "HOTEL WORDS", ["key card", "lift", "stairs", "towel", "pillow", "breakfast", "luggage", "receipt"], 4,
+            HI_CREAM, HI_NAVY, HI_CREAM, HI_NAVY, draw=hi_things)
+    g_menu(os.path.join(o, "phrases.png"), "AT THE HOTEL", [("\"I have a reservation.\"", ""), ("\"Could I have a room with a view?\"", ""),
+           ("\"What's the Wi-Fi password?\"", ""), ("\"Can I leave my bags here?\"", ""), ("\"Could you call me a taxi?\"", "")], HI_CREAM, HI_TERRA, HI_NAVY, HI_SEA)
+    g_menu(os.path.join(o, "things_to_do.png"), "CROWNADO: THINGS TO DO", [("The beach", "5 min walk"), ("Harbour tours", "from $20"), ("The pier", "10 min walk"),
+           ("Old Town", "by bus"), ("Bike hire", "ask here")], HI_NAVY, HI_SEA, HI_CREAM, HI_SAND)
+    g_notice(os.path.join(o, "notice_breakfast.png"), "BREAKFAST 7 - 10 AM", "on the patio, weather permitting", HI_CREAM, HI_TERRA, HI_TERRA, HI_NAVY)
+    g_notice(os.path.join(o, "notice_checkout.png"), "CHECK-OUT 12 NOON", "Late check-out? Ask at reception.", HI_CREAM, HI_NAVY, HI_NAVY, HI_TERRA)
+    g_notice(os.path.join(o, "notice_staff.png"), "STAFF ONLY", "", HI_CREAM, HI_NAVY, HI_NAVY, HI_NAVY)
+    counter_panel(os.path.join(o, "counter_front.png"), HI_NAVY, HI_TERRA, L)
+
+
 CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang,
           "police": police, "hospital": hospital, "kfp": kfp, "pizzahurt": pizzahurt, "wallgreeds": wallgreeds, "wellscargo": wellscargo,
           "iffylube": iffylube, "motel5": motel5, "grateclips": grateclips,
           "traderjoses": traderjoses, "oldgravy": oldgravy, "planetfitless": planetfitless,
-          "library": library, "englishclub": englishclub, "drivingschool": drivingschool}
+          "library": library, "englishclub": englishclub, "drivingschool": drivingschool,
+          "pawn": pawn, "tattoo": tattoo, "pub": pub, "divebar": divebar, "hotel": hotel}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

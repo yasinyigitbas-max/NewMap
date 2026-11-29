@@ -16,7 +16,7 @@ extends SceneTree
 const ROOMS := "res://map_dc/coronado/city_kit/interiors/rooms/"
 const OUT := "res://map_dc/coronado/city_kit/traffic/room_people.json"      # (beside the crowd's other data: the phone export packs it)
 const SERVICE := [["cash_register", 1], ["checkout_counter", 1], ["shop_counter", -1], ["bar_counter", -1], ["laundry_counter", 1], ["pastry_case", -1],
-	["reception_desk", -1], ["bulletproof_teller_window", -1]]      # (29 Nov: the motel's front desk, the bank's tellers)
+	["reception_desk", -1], ["bulletproof_teller_window", -1], ["security_grille_counter", -1]]      # (29 Nov: the motel's front desk, the bank's tellers)
 const SEATS := ["cafe_chair", "side_chair", "waiting_bench", "booth_bench", "shoe_bench", "theatre_seat"]   # (seat height ~0.45 m: no bar stools, no barber chairs)
 const BROWSE := ["shelf", "fridge", "freezer", "rack", "spinner", "produce_stand", "display", "case", "cabinet", "ice_chest", "bookcase"]
 

@@ -604,6 +604,144 @@
    "built": "ds_ad5ne",
    "chain": "drivingschool",
    "why": "the driving school (keep list A4, a learning place): the old Strand Auto Parts, next to Iffy Lube"
+  },
+  {
+   "id": "pw_j5sw",
+   "piece": "g_v3_j5sw",
+   "label": "corner_shop",
+   "model": "ck/mod_fastfood",
+   "pos": [
+    -816.200000762939,
+    4.15091450512409,
+    -982.299999237061
+   ],
+   "yaw": 180.000005008956,
+   "door_index": 1,
+   "door_along": 1.2,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "pawn",
+   "name": "Textbook Pawn & Loan",
+   "style": "sun",
+   "font": "Overpass",
+   "built": "pw_j5sw",
+   "why": "the pawn shop (keep list B7), the whole fast-food box on the gritty edge",
+   "signs": [],
+   "chain": "pawn",
+   "source": "one-off 29 Nov"
+  },
+  {
+   "id": "tt_j5ne",
+   "piece": "g_v2_j5ne",
+   "label": "corner_next",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    -771.200000762939,
+    4.22098413109779,
+    -1017.70000076294
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "tattoo",
+   "name": "Black Anchor Tattoo",
+   "style": "black",
+   "font": "Overpass",
+   "built": "tt_j5ne",
+   "why": "the tattoo parlour (keep list B8)",
+   "signs": [],
+   "chain": "tattoo",
+   "source": "one-off 29 Nov"
+  },
+  {
+   "id": "pb_hs_b4",
+   "piece": "n_hs_b4_amber",
+   "label": "pub",
+   "model": "commercial/com_bar_crown",
+   "pos": [
+    23.6,
+    3.3716,
+    261.34
+   ],
+   "yaw": -90.0,
+   "door_index": 0,
+   "door_along": -3.26,
+   "door_w": 1.6,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "kind": "bar",
+   "name": "The Crown & Anchor",
+   "style": "red",
+   "font": "Overpass",
+   "built": "pb_hs_b4",
+   "why": "the pub (keep list B9): drinks, quiz, karaoke, pool",
+   "signs": [],
+   "chain": "pub",
+   "source": "one-off 29 Nov"
+  },
+  {
+   "id": "ac_cc_b2",
+   "piece": "n_cc_b2_n",
+   "label": "sixth_e_corner_bar",
+   "model": "ck/ck_brk3_corner2",
+   "pos": [
+    177.22,
+    6.15,
+    -781.7
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": 4.9,
+   "door_w": 1.6,
+   "bay": [
+    -1.8,
+    5.7
+   ],
+   "kind": "bar",
+   "name": "The Alley Cat",
+   "style": "black",
+   "signs": [],
+   "source": "one-off 29 Nov",
+   "built": "ac_cc_b2",
+   "chain": "divebar",
+   "why": "the dive bar (keep list B10): the rough side, pool"
+  },
+  {
+   "id": "ci_wf_b1",
+   "piece": "n_wf_b1w",
+   "label": "casa_del_mar_inn",
+   "model": "apartments/apt_spanish_revival",
+   "pos": [
+    272.0,
+    6.15000009536743,
+    219.0
+   ],
+   "yaw": -179.999991348578,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.6,
+    5.6
+   ],
+   "kind": "hotel",
+   "name": "Casa del Mar Inn",
+   "style": "sea",
+   "signs": [],
+   "source": "one-off 29 Nov",
+   "built": "ci_wf_b1",
+   "chain": "hotel",
+   "why": "the hotel lobby (keep list B11): a room for the night, on the waterfront"
   }
  ]
 }
