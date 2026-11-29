@@ -30,6 +30,10 @@ func _run() -> void:
 	if only.is_empty() or only.has("bb_j4se"): await _big_bang()
 	if only.is_empty() or only.has("pd_v_se"): await _police()
 	if only.is_empty() or only.has("er_hp"): await _emergency()
+	if only.is_empty() or only.has("kfp_ad5ne"): await _kfp()
+	if only.is_empty() or only.has("ph_ad5nw"): await _pizza_hurt()
+	if only.is_empty() or only.has("wg_hp_west"): await _wallgreeds()
+	if only.is_empty() or only.has("wc_hs_b2"): await _wells_cargo()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -904,3 +908,310 @@ func _contract_any(model: String) -> Dictionary:
 			var v: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://map_dc/coronado/city_kit/interiors/" + f))
 			if v is Dictionary and ((v as Dictionary).get("models", {}) as Dictionary).has(model): return (v as Dictionary).models[model]
 	push_error("rooms_chains: no contract for " + model); return {}
+
+## the common shell of a chain room: materials by key, the floor (front part / back part), the ceiling, the outer walls
+func _shell(r: R, c: Dictionary, X0: float, X1: float, ZB: float, ZF: float, F: float, H: float, split: float, fl: String, bfl: String, wall: Color, outer: Dictionary = {}) -> void:
+	r.mat("floor", fl, 2.0, Color(1, 1, 1)); r.mat("bfloor", bfl, 1.0, Color(0.88, 0.88, 0.88))
+	r.mat("wall", "PaintedPlaster017", 2.0, wall)
+	r.mat("ceil", "OfficeCeiling002", 1.2)
+	r.mat("door", "Wood058", 1.0, Color(0.45, 0.33, 0.22))
+	r.plain("skirt", Color(0.15, 0.12, 0.1), 0.5)
+	r.plain("light_panel", Color(1.0, 0.98, 0.95), 0.3, 1.4)
+	r.plain("rod", Color(0.1, 0.1, 0.1), 0.4)
+	r.flat("floor", X0, split, X1, ZF, F); r.flat("bfloor", X0, ZB, X1, split, F)
+	r.flat("ceil", X0, ZB, X1, ZF, H, false)
+	r.walls4(c, X0, X1, ZB, ZF, F, H, outer)
+
+## a hanging sign on two rods from the ceiling, both faces
+func _hang(r: R, png: String, x: float, z: float, y: float, w: float, h: float, H: float, along_x := true) -> void:
+	r.plate(png, Vector3(x, y, z), Vector3(0, 0, 1) if along_x else Vector3(1, 0, 0), w, h, false, true)
+	for k: float in [-0.4, 0.4]:
+		var o := k * w
+		r.box("rod", Vector3(x + (o if along_x else 0.0), (H + y + h * 0.5) * 0.5, z + (0.0 if along_x else o)), Vector3(0.012, H - y - h * 0.5, 0.012))
+
+## ======================================================================================================= KFP (first branch)
+## Strand / Adela, m_gr_ad5ne: ck/mod_fastfood (the old Coop & Go Chicken), the same box as Burger Kong, laid out the
+## other way round: the counter on the right half (x 0.4 .. 4.2) with the drive-thru window in the kitchen behind it,
+## high tables and booths on the left, a family table and a booth by the right storefront, a window counter on the left.
+func _kfp() -> void:
+	var s := _start("kfp_ad5ne", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["ck/mod_fastfood"]
+	var X0 := -5.68; var X1 := 5.68; var ZB := -5.62; var ZF := 5.35; var F := 0.02; var H := 3.4; var KZ := -2.6
+	_shell(r, c, X0, X1, ZB, ZF, F, H, KZ, "Tiles101", "Tiles143", Color(0.98, 0.95, 0.9))
+	r.mat("floor", "Tiles141", 1.0, Color(0.95, 0.93, 0.9))
+	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.68, 0.1, 0.12))
+	r.mat("bulkhead", "Wood058", 1.0, Color(0.25, 0.12, 0.1))
+	r.mat("oak", "Wood058", 1.0, Color(0.7, 0.5, 0.3))
+	r.plain("pendant_shade", Color(0.7, 0.08, 0.1), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.88, 0.65), 0.3, 6.0)
+	r.window_inside("z", ZF, 3.0, X1 - 0.05, 0.8, 2.4, "storefront", 1.0)
+	r.box("wall_red", Vector3((X0 - 2.6) * 0.5, (F + H) * 0.5, KZ), Vector3(-2.6 - X0, H - F, 0.12))
+	r.box("wall_red", Vector3((-1.7 + 0.4) * 0.5, (F + H) * 0.5, KZ), Vector3(2.1, H - F, 0.12))
+	r.box("wall_red", Vector3(-2.15, (2.2 + H) * 0.5, KZ), Vector3(0.9, H - 2.2, 0.12))      # the staff doorway's header
+	r.box("wall_red", Vector3((4.2 + X1) * 0.5, (F + H) * 0.5, KZ), Vector3(X1 - 4.2, H - F, 0.12))
+	r.box("wall_red", Vector3(2.3, (2.3 + H) * 0.5, KZ), Vector3(3.8, H - 2.3, 0.12))
+	for mb: Array in [["menu_buckets", 1.05], ["menu_meals", 2.3], ["menu_sides", 3.55]]:
+		r.plate(BR + "kfp/%s.png" % mb[0], Vector3(float(mb[1]), 2.85, KZ + 0.07), Vector3(0, 0, 1), 1.22, 0.81)
+	# the counter in the opening, clad red; the tills; ORDER HERE, PICK UP
+	r.prop("shop_counter", 1.4, KZ + 0.42, 0.0); r.prop("shop_counter", 3.22, KZ + 0.42, 0.0)
+	r.prop("cash_register", 1.15, KZ + 0.38, 180.0, 0.964); r.prop("cash_register", 2.97, KZ + 0.38, 180.0, 0.964)
+	r.plate(BR + "kfp/counter_front.png", Vector3(1.4, F + 0.5, KZ + 0.765), Vector3(0, 0, 1), 1.82, 0.95)
+	r.plate(BR + "kfp/counter_plain.png", Vector3(3.22, F + 0.5, KZ + 0.765), Vector3(0, 0, 1), 1.82, 0.95)
+	_hang(r, BR + "kfp/order_here.png", 1.4, KZ + 1.0, 2.4, 1.0, 0.25, H)
+	_hang(r, BR + "kfp/pick_up.png", 3.22, KZ + 1.0, 2.4, 1.0, 0.25, H)
+	# the kitchen: the fryers' line, the warming table, the drive-thru window on the right wall (its till to the staff)
+	r.prop("kitchen_line", -2.6, ZB + 0.45, 0.0); r.prop("kitchen_line", -0.3, ZB + 0.45, 0.0)
+	r.prop("steam_table", 2.3, -3.6, 0.0)
+	r.prop("drive_thru_window", X1 - 0.22, -3.35, -90.0)      # (clear of the shut side door, z -5.1 .. -4.1)
+	r.plate(BR + "kfp/drive_thru.png", Vector3(X1 - 0.02, 2.6, -3.35), Vector3(-1, 0, 0), 1.0, 0.25)
+	r.prop("drinks_fridge", -4.6, ZB + 0.42, 0.0)
+	r.prop("storage_cabinet", X0 + 0.27, -4.0, 90.0)
+	r.plate(BR + "starducks/door_staff.png", Vector3(-2.15, F + 2.42, KZ + 0.07), Vector3(0, 0, 1), 0.42, 0.28)
+	# left of the counter: drinks, condiments; the tray return by the right door
+	r.prop("soda_fountain", -0.5, KZ + 0.4, 0.0)
+	r.prop("condiment_station", -3.6, KZ + 0.32, 0.0)
+	r.prop("tray_return_condiment_station", 4.95, KZ + 0.38, 0.0)
+	r.plate(BR + "kfp/notice_tray.png", Vector3(4.95, F + 2.0, KZ + 0.07), Vector3(0, 0, 1), 0.6, 0.3)
+	r.plate(BR + "kfp/notice_hot.png", Vector3(-4.7, F + 1.8, KZ + 0.07), Vector3(0, 0, 1), 0.6, 0.3)
+	# the left half: booths on the wall, high tables with stools
+	for bz: float in [-1.2, 1.3]:
+		r.prop("restaurant_table", X0 + 0.66, bz, 0.0)
+		r.prop("booth_bench", X0 + 0.66, bz - 0.74, 0.0); r.prop("booth_bench", X0 + 0.66, bz + 0.74, 180.0)
+	for ht: Vector2 in [Vector2(-2.9, -1.0), Vector2(-2.9, 1.2), Vector2(-1.2, 1.2)]:
+		r.prop("cafe_table", ht.x, ht.y)
+		r.prop("bar_stool", ht.x - 0.55, ht.y, 90.0); r.prop("bar_stool", ht.x + 0.55, ht.y, -90.0)
+	# the window counter under the left storefront
+	r.box("oak", Vector3(-1.6, F + 1.04, ZF - 0.2), Vector3(2.7, 0.05, 0.4))
+	for bx: float in [-2.6, -0.6]: r.box("rod", Vector3(bx, F + 0.52, ZF - 0.08), Vector3(0.04, 1.0, 0.04))
+	for sx: float in [-2.5, -1.6, -0.7]: r.prop("bar_stool", sx, ZF - 0.7, 0.0)
+	# the right half: a family table, a booth on the right wall
+	r.prop("restaurant_table", 3.6, 2.4, 0.0)
+	for cx: float in [3.25, 3.95]:
+		r.prop("dining_chair", cx, 1.75, 0.0); r.prop("dining_chair", cx, 3.05, 180.0)
+	r.prop("high_chair", 4.6, 2.4, -90.0)
+	r.prop("restaurant_table", X1 - 0.66, -0.6, 0.0)
+	r.prop("booth_bench", X1 - 0.66, -1.34, 0.0); r.prop("booth_bench", X1 - 0.66, 0.14, 180.0)
+	r.prop("indoor_bin", -3.6, ZF - 0.25)
+	r.prop("potted_plant", X0 + 0.3, 3.4)
+	for pp: Vector2 in [Vector2(-2.9, 0.1), Vector2(X0 + 0.66, 0.05), Vector2(3.6, 2.4), Vector2(X1 - 0.66, -0.6)]:
+		r.pendant(pp.x, pp.y, H, 0.55, Color(1.0, 0.82, 0.6), 1.0, 4.5)
+	r.pendant(2.3, -1.4, H, 0.0, Color(1.0, 0.98, 0.94), 1.0, 5.5, true)
+	r.pendant(-0.5, -4.2, H, 0.0, Color(1.0, 0.98, 0.94), 0.9, 5.0, true)
+	_daylight(r, -1.6, F + 1.7, ZF - 0.8, 0.5, 5.5)
+	_wear(r, F, [[1.2, 2.0, 1.4, 5.0], [2.3, -1.5, 3.6, 1.0], [-4.8, 3.6, 1.4, 2.0], [-0.6, -3.6, 4.0, 1.2]])
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.5, 0.06, 0.08))
+	r.box("sign_box", Vector3(0.0, 3.5, 6.06), Vector3(11.3, 0.84, 0.12))
+	r.plate(BR + "kfp/band_front.png", Vector3(0.0, 3.5, 6.125), Vector3(0, 0, 1), 11.2, 0.8, true)
+	var fronts := [["w1", "z", 5.9, ZF, -3.0, -0.2, 1.35, 2.15, 2], ["w2", "z", 5.9, ZF, 3.0, 5.75, 1.35, 2.15, 2]]
+	_storefronts(r, "kfp_ad5ne", fronts, BR + "kfp/window.png", 1.3, 0.76, 1.75)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "fast_food", "name": "KFP", "chain": "kfp"})
+	r.save("kfp_ad5ne")
+	root.free()
+
+## ========================================================================================================= PIZZA HURT
+## Strand / Adela, m_gr_ad5nw: commercial/com_orange_corner, the whole corner (the old Slice of the Strand and its
+## neighbour): two doors side by side in the middle, a storefront either side down to the ground, its painted boards
+## (VILLAGE THEATRE, CROWN CAFE) covered by the band. Inside 11.2 x 12.87 m, ceiling 3.5.
+## From the doors: the counter straight ahead with the pizza oven glowing behind it, the menus over it; booths on both
+## side walls, two family tables, two-tops in both windows, the jukebox; the kitchen behind.
+func _pizza_hurt() -> void:
+	var s := _start("ph_ad5nw", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["commercial/com_orange_corner"]
+	var X0 := -5.6; var X1 := 5.6; var ZB := -6.62; var ZF := 6.25; var F := 0.02; var H := 3.5; var KZ := -3.0
+	_shell(r, c, X0, X1, ZB, ZF, F, H, KZ, "WoodFloor034", "Tiles143", Color(0.98, 0.93, 0.84))
+	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.66, 0.12, 0.12))
+	r.mat("bulkhead", "Wood058", 1.0, Color(0.3, 0.18, 0.12))
+	r.mat("brick", "Bricks066", 2.5, Color(1.0, 0.68, 0.56))
+	r.plain("pendant_shade", Color(0.15, 0.4, 0.18), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.85, 0.6), 0.3, 6.0)
+	r.box("brick", Vector3(X0 + 0.012, (F + H) * 0.5, (KZ + ZF) * 0.5), Vector3(0.02, H - F, ZF - KZ))
+	r.box("brick", Vector3(X1 - 0.012, (F + H) * 0.5, (KZ + ZF) * 0.5), Vector3(0.02, H - F, ZF - KZ))
+	r.box("wall_red", Vector3((X0 - 2.0) * 0.5, (F + H) * 0.5, KZ), Vector3(-2.0 - X0, H - F, 0.12))
+	r.box("wall_red", Vector3((2.0 + 2.6) * 0.5, (F + H) * 0.5, KZ), Vector3(0.6, H - F, 0.12))
+	r.box("wall_red", Vector3((3.5 + X1) * 0.5, (F + H) * 0.5, KZ), Vector3(X1 - 3.5, H - F, 0.12))
+	r.box("wall_red", Vector3(3.05, (2.2 + H) * 0.5, KZ), Vector3(0.9, H - 2.2, 0.12))      # the staff doorway (x 2.6 .. 3.5)
+	r.plate(BR + "starducks/door_staff.png", Vector3(3.05, F + 2.45, KZ + 0.07), Vector3(0, 0, 1), 0.42, 0.28)
+	r.box("wall_red", Vector3(0.0, (2.35 + H) * 0.5, KZ), Vector3(4.0, H - 2.35, 0.12))
+	for mb: Array in [["menu_pizza", -1.33], ["menu_more", 0.0], ["menu_drinks", 1.33]]:
+		r.plate(BR + "pizzahurt/%s.png" % mb[0], Vector3(float(mb[1]), 2.93, KZ + 0.07), Vector3(0, 0, 1), 1.3, 0.87)
+	# the counter, the oven behind it facing the room, the kitchen
+	r.prop("shop_counter", -0.92, KZ + 0.42, 0.0); r.prop("shop_counter", 0.92, KZ + 0.42, 0.0)
+	r.prop("cash_register", -1.2, KZ + 0.38, 180.0, 0.964)
+	r.plate(BR + "pizzahurt/counter_front.png", Vector3(-0.92, F + 0.5, KZ + 0.765), Vector3(0, 0, 1), 1.82, 0.95)
+	r.plate(BR + "pizzahurt/counter_plain.png", Vector3(0.92, F + 0.5, KZ + 0.765), Vector3(0, 0, 1), 1.82, 0.95)
+	_hang(r, BR + "pizzahurt/order_here.png", -0.92, KZ + 1.0, 2.2, 1.0, 0.25, H)      # (under the menus)
+	r.prop("pizza_oven", 0.0, -4.9, 0.0)
+	r.prop("kitchen_line", -3.6, ZB + 0.45, 0.0)
+	r.prop("steam_table", 3.6, -4.6, 0.0)
+	r.prop("drinks_fridge", X1 - 0.4, -3.9, -90.0)
+	r.prop("storage_cabinet", X0 + 0.27, -3.9, 90.0)
+	r.plate(BR + "pizzahurt/notice_wait.png", Vector3(4.6, F + 1.9, KZ + 0.07), Vector3(0, 0, 1), 0.6, 0.3)
+	r.plate(BR + "pizzahurt/notice_tuesday.png", Vector3(-3.6, F + 1.9, KZ + 0.07), Vector3(0, 0, 1), 0.6, 0.3)
+	# booths on both brick walls, two family tables, two-tops in both windows, the jukebox
+	for bz: float in [-1.6, 1.0]:
+		for side: float in [-1.0, 1.0]:
+			var bx := (X0 + 0.66) if side < 0 else (X1 - 0.66)
+			r.prop("restaurant_table", bx, bz, 0.0)
+			r.prop("booth_bench", bx, bz - 0.74, 0.0); r.prop("booth_bench", bx, bz + 0.74, 180.0)
+	for tx: float in [-2.55, 2.55]:
+		r.prop("restaurant_table", tx, 2.6, 0.0)
+		for cx: float in [tx - 0.35, tx + 0.35]:
+			r.prop("dining_chair", cx, 1.95, 0.0); r.prop("dining_chair", cx, 3.25, 180.0)
+	for wx: float in [-4.4, -3.0, 3.0, 4.4]:
+		r.prop("cafe_table", wx, ZF - 1.1)
+		r.prop("cafe_chair", wx, ZF - 1.65, 0.0); r.prop("cafe_chair", wx, ZF - 0.55, 180.0)
+	r.prop("jukebox", X1 - 0.33, 3.4, -90.0)
+	r.prop("indoor_bin", X0 + 0.25, 2.6)
+	for pp: Vector2 in [Vector2(-2.55, 2.6), Vector2(2.55, 2.6), Vector2(X0 + 0.66, -0.3), Vector2(X1 - 0.66, -0.3), Vector2(0.0, -2.1)]:
+		r.pendant(pp.x, pp.y, H, 0.6, Color(1.0, 0.8, 0.56), 1.0, 4.5)
+	r.pendant(0.0, -5.0, H, 0.0, Color(1.0, 0.95, 0.88), 0.9, 5.0, true)
+	var glow := OmniLight3D.new(); glow.position = Vector3(0.0, F + 1.1, -4.0); glow.light_color = Color(1.0, 0.55, 0.25); glow.light_energy = 0.8; glow.omni_range = 3.0
+	r.lights.add_child(glow)      # the oven's mouth
+	_daylight(r, 0.0, F + 1.7, ZF - 0.8, 0.5, 5.5)
+	_wear(r, F, [[0.0, 2.0, 2.4, 5.0], [0.0, -2.0, 3.6, 0.9], [0.0, -4.0, 6.0, 1.0]])
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.5, 0.06, 0.08))
+	r.box("sign_box", Vector3(0.0, 3.41, 7.06), Vector3(11.3, 0.66, 0.12))
+	r.plate(BR + "pizzahurt/band_front.png", Vector3(0.0, 3.41, 7.125), Vector3(0, 0, 1), 11.2, 0.62, true)
+	r.board_art(c, "right", 2.4, BR + "pizzahurt/board_side.png")
+	r.board_art(c, "right", 7.55, BR + "pizzahurt/logo.png"); r.board_art(c, "left", 7.55, BR + "pizzahurt/logo.png")
+	var fronts := [["w1", "z", 6.88, ZF, -5.565, -2.335, 0.55, 2.75, 2], ["w2", "z", 6.88, ZF, 2.325, 5.555, 0.55, 2.75, 2]]
+	_storefronts(r, "ph_ad5nw", fronts, BR + "pizzahurt/window.png", 1.7, 1.0, 1.7)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "restaurant", "name": "Pizza Hurt", "chain": "pizzahurt"})
+	r.save("ph_ad5nw")
+	root.free()
+
+## ======================================================================================================== WALLGREED'S
+## Hospital zone, n_hp_west: ck/ck_svc_trade_1d (the old Island Pharmacy), across from the hospital. The 6 Seven box: door
+## x -3, two small storefronts, a 3.4 m ceiling. From the door: the checkout on the right by the front wall; aisles of
+## medicine and health under their signs straight ahead; the pharmacy counter at the back right (DROP OFF, PICK UP, the
+## pharmacist's shelves behind), its waiting bench and the blood pressure machine; beauty down the left wall, cold
+## drinks and snacks on the right; the words you need on a board (I HAVE A headache, cold, cough ...).
+func _wallgreeds() -> void:
+	var s := _start("wg_hp_west", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["ck/ck_svc_trade_1d"]
+	var X0 := -5.5; var X1 := 5.5; var ZB := -5.6; var ZF := 5.35; var F := 0.02; var H := 3.4
+	_shell(r, c, X0, X1, ZB, ZF, F, H, -4.0, "Tiles141", "Tiles143", Color(0.98, 0.98, 0.97))
+	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.78, 0.14, 0.16))
+	r.mat("wall_low", "Wood058", 1.0, Color(0.85, 0.85, 0.85))
+	r.mat("bulkhead", "Wood058", 1.0, Color(0.8, 0.8, 0.8))
+	# the pharmacy: a red back wall strip, the low wall closing its left side, two counters, the shelves behind
+	r.box("wall_red", Vector3(3.2, 2.5, ZB + 0.012), Vector3(4.6, 1.6, 0.02))
+	r.box("wall_low", Vector3(0.9, F + 0.55, (ZB - 4.5) * 0.5), Vector3(0.12, 1.1, -4.5 - ZB))      # (the pharmacist walks in at its end)
+	r.prop("dispensary_counter_partition", 2.4, -3.4, 0.0); r.prop("dispensary_counter_partition", 4.15, -3.4, 0.0)
+	for sx: float in [1.5, 2.65, 3.8, 4.92]: r.prop("pharmacy_shelf", sx, ZB + 0.22, 0.0)
+	r.prop("office_chair", 2.4, -4.75, 0.0)
+	_hang(r, BR + "wallgreeds/pharmacy.png", 3.3, -3.0, 2.85, 1.6, 0.4, H)
+	_hang(r, BR + "wallgreeds/drop_off.png", 2.4, -2.9, 2.3, 0.9, 0.22, H)
+	_hang(r, BR + "wallgreeds/pick_up.png", 4.15, -2.9, 2.3, 0.9, 0.22, H)
+	r.prop("waiting_bench", 0.2, -2.2, 90.0)
+	r.prop("blood_pressure_kiosk", X1 - 0.45, -1.6, 90.0)
+	r.plate(BR + "wallgreeds/notice_ask.png", Vector3(X1 - 0.02, F + 1.9, -2.6), Vector3(-1, 0, 0), 0.6, 0.3)
+	r.plate(BR + "wallgreeds/notice_flu.png", Vector3(X1 - 0.02, F + 1.9, -0.7), Vector3(-1, 0, 0), 0.6, 0.3)
+	# the checkout by the front wall (staff side to the wall), the card rack and baskets by the door
+	r.prop("checkout_counter", 2.2, 3.6, 0.0)
+	r.prop("cash_register", 2.55, 3.65, 0.0, 0.95)
+	r.prop("wall_shelf", 2.2, ZF - 0.17, 180.0)
+	r.prop("card_spinner", 0.2, 3.9)
+	r.prop("shopping_basket_stack", -1.2, ZF - 0.3)
+	r.prop("indoor_bin", -4.45, ZF - 0.25)
+	# aisles: two runs of back-to-back pharmacy shelves, their signs over them
+	for ar: Array in [[-3.2, "aisle_cold", "aisle_pain"], [-0.9, "aisle_vitamins", "aisle_baby"]]:
+		var ax := float(ar[0])
+		for az: float in [-1.6, -0.47]:
+			r.prop("pharmacy_shelf", ax - 0.2, az, -90.0); r.prop("pharmacy_shelf", ax + 0.2, az, 90.0)
+		_hang(r, BR + "wallgreeds/%s.png" % ar[1], ax - 0.75, -1.0, 2.85, 1.0, 0.25, H, false)
+		_hang(r, BR + "wallgreeds/%s.png" % ar[2], ax + 0.75, -1.0, 2.85, 1.0, 0.25, H, false)
+	# the walls: beauty on the left, cold drinks and snacks on the right front, the words board
+	for lz: float in [-3.6, -2.47, -1.34, -0.21, 0.92]: r.prop("pharmacy_shelf", X0 + 0.22, lz, 90.0)
+	r.plate(BR + "wallgreeds/aisle_beauty.png", Vector3(X0 + 0.02, 2.6, -1.3), Vector3(1, 0, 0), 1.0, 0.25)
+	r.prop("drinks_fridge", X1 - 0.4, 0.4, -90.0); r.prop("drinks_fridge", X1 - 0.4, 1.2, -90.0)
+	r.prop("grocery_shelf", X1 - 0.24, 2.3, -90.0)
+	r.plate(BR + "wallgreeds/aisle_snacks.png", Vector3(X1 - 0.02, 2.65, 1.2), Vector3(-1, 0, 0), 1.2, 0.3)
+	r.plate(BR + "wallgreeds/notice_words.png", Vector3(-2.05, 2.2, ZB + 0.02), Vector3(0, 0, 1), 1.5, 0.5)
+	r.prop("security_mirror", X0 + 0.25, ZB + 0.25, 45.0, 2.45)
+	for lp: Vector2 in [Vector2(-3.2, -1.0), Vector2(-0.9, -1.0), Vector2(3.3, -4.4), Vector2(2.2, 3.4), Vector2(-2.5, 2.6), Vector2(3.4, 0.8)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 1.0, 0.97), 0.85, 5.5, true)
+	_daylight(r, -3.0, F + 1.8, ZF - 0.7, 0.5, 5.0)
+	_wear(r, F, [[-3.0, 4.0, 1.6, 2.4], [-0.6, 2.6, 4.4, 1.2], [-2.05, -1.0, 0.9, 2.6], [3.2, -2.4, 3.0, 1.0]])
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.6, 0.1, 0.12))
+	r.box("sign_box", Vector3(0.0, 3.8, 6.06), Vector3(11.3, 0.84, 0.12))
+	r.plate(BR + "wallgreeds/band_front.png", Vector3(0.0, 3.8, 6.125), Vector3(0, 0, 1), 11.2, 0.8, true)
+	var fronts := [["w1", "z", 5.9, ZF, -5.65, -4.15, 1.35, 2.75, 1], ["w2", "z", 5.9, ZF, -1.85, -0.35, 1.35, 2.75, 1]]
+	_storefronts(r, "wg_hp_west", fronts, BR + "wallgreeds/window.png", 1.3, 0.76, 2.05)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "pharmacy", "name": "Wallgreed's", "chain": "wallgreeds"})
+	r.save("wg_hp_west")
+	root.free()
+
+## ======================================================================================================== WELLS CARGO
+## High Street, n_hs_b2_amber: commercial/com_bank (the old Crownado Savings): a banking hall 13.1 x 13 m with a 5 m
+## ceiling, the civic door in the middle, tall windows. From the door: the queue between posts straight to the four
+## teller windows across the hall, the vault door behind them, TODAY'S RATES; the loan officers' desks on the left, the
+## writing table, the waiting bench and the ATM on the right.
+func _wells_cargo() -> void:
+	var s := _start("wc_hs_b2", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["commercial/com_bank"]
+	var X0 := -6.55; var X1 := 6.55; var ZB := -6.62; var ZF := 6.4; var F := 0.02; var H := 5.0; var TZ := -2.6; var VZ := -4.6
+	_shell(r, c, X0, X1, ZB, ZF, F, H, VZ, "Marble006", "Tiles143", Color(0.96, 0.93, 0.86))
+	r.mat("wains", "Wood058", 1.0, Color(0.38, 0.25, 0.15))
+	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.55, 0.13, 0.12))
+	r.mat("wall_low", "Wood058", 1.0, Color(0.38, 0.25, 0.15))
+	r.plain("pendant_shade", Color(0.85, 0.7, 0.35), 0.3); r.plain("pendant_cord", Color(0.2, 0.18, 0.12), 0.4); r.plain("bulb", Color(1, 0.9, 0.7), 0.3, 6.0)
+	# wainscot round the hall; the tellers' line: four windows across, low wood walls from them to the side walls; the
+	# back wall of the tellers' space (red) with the vault door in it
+	for wz: Array in [["x", X0, 1.0], ["x", X1, -1.0]]:
+		r.box("wains", Vector3(float(wz[1]) + float(wz[2]) * 0.015, F + 0.55, (VZ + ZF) * 0.5), Vector3(0.03, 1.1, ZF - VZ))
+	for tx: float in [-1.83, -0.61, 0.61, 1.83]: r.prop("bulletproof_teller_window", tx, TZ, 0.0)
+	for tx3: float in [-1.83, -0.61, 0.61, 1.83]:      # (the kit's windows have blue fronts: the bank's wood with its badge)
+		r.plate(BR + "wellscargo/counter_front.png", Vector3(tx3, F + 0.5, TZ + 0.32), Vector3(0, 0, 1), 1.2, 0.95)
+	r.box("wall_low", Vector3((X0 - 3.3) * 0.5, F + 0.55, TZ), Vector3(-3.3 - X0, 1.1, 0.6))      # (the tellers' gate: x -3.3 .. -2.44)
+	r.box("wall_low", Vector3((2.44 + X1) * 0.5, F + 0.55, TZ), Vector3(X1 - 2.44, 1.1, 0.6))
+	for tx2: float in [-1.83, -0.61, 0.61, 1.83]: r.prop("office_chair", tx2, TZ - 1.4, 0.0)      # (a walkway behind the windows)
+	r.box("wall_red", Vector3((X0 + 4.8) * 0.5, (F + H) * 0.5, VZ), Vector3(4.8 - X0, H - F, 0.15))
+	r.box("wall_red", Vector3((5.7 + X1) * 0.5, (F + H) * 0.5, VZ), Vector3(X1 - 5.7, H - F, 0.15))
+	r.box("wall_red", Vector3(5.25, (2.2 + H) * 0.5, VZ), Vector3(0.9, H - 2.2, 0.15))      # the strong room's door (x 4.8 .. 5.7)
+	r.plate(BR + "starducks/door_staff.png", Vector3(5.25, F + 2.45, VZ + 0.085), Vector3(0, 0, 1), 0.42, 0.28)
+	r.prop("vault_door", -4.3, VZ + 0.33, 0.0)
+	_hang(r, BR + "wellscargo/tellers.png", 0.0, TZ + 0.2, 3.3, 1.6, 0.4, H)
+	r.plate(BR + "wellscargo/rates.png", Vector3(3.0, F + 2.9, VZ + 0.085), Vector3(0, 0, 1), 1.8, 1.2)
+	r.plate(BR + "wellscargo/notice_words.png", Vector3(-1.6, F + 2.9, VZ + 0.085), Vector3(0, 0, 1), 1.8, 0.6)
+	r.plate(BR + "wellscargo/logo.png", Vector3(0.0, F + 3.6, VZ + 0.085), Vector3(0, 0, 1), 1.1, 1.1)
+	# the queue: two lines of posts from the hall's middle to the windows, PLEASE WAIT HERE
+	for qz: float in [-1.6, -0.6, 0.4, 1.4]:
+		r.prop("stanchion", -0.75, qz, 0.0); r.prop("stanchion", 0.75, qz, 0.0)
+	_hang(r, BR + "wellscargo/wait_here.png", 0.0, 1.9, 2.6, 1.2, 0.3, H)
+	# the loan officers on the left (desk, chair, a customer's chair facing them)
+	for dz: float in [-0.6, 2.4]:
+		r.prop("office_desk", -4.6, dz, -90.0); r.prop("office_chair", -5.3, dz, 90.0)      # (the officer by the wall faces the hall)
+		r.prop("side_chair", -3.85, dz, -90.0)
+	r.plate(BR + "wellscargo/notice_account.png", Vector3(X0 + 0.02, F + 2.0, 0.9), Vector3(1, 0, 0), 0.8, 0.4)
+	# the right: the writing table with the leaflets, the waiting bench, the ATM in the front wall
+	r.prop("display_table", 3.6, 0.4, 0.0)
+	r.prop("brochure_rack", 4.9, -1.6, 0.0)
+	r.prop("waiting_bench", X1 - 0.28, 2.4, -90.0)
+	r.prop("atm_wall", 1.95, ZF - 0.17, 180.0)
+	r.plate(BR + "wellscargo/notice_atm.png", Vector3(1.95, F + 2.35, ZF - 0.02), Vector3(0, 0, -1), 0.6, 0.3)
+	r.prop("potted_plant", -1.5, ZF - 0.35); r.prop("potted_plant", X1 - 0.35, ZF - 0.35); r.prop("potted_plant", X0 + 0.35, ZF - 0.35)
+	r.prop("indoor_bin", 2.9, 1.6)
+	r.prop("clock_wall_sunburst", 0.0, VZ + 0.08, 0.0, 4.2)
+	# behind the vault wall: the strong room (cabinets, a safe)
+	for sx: float in [-4.0, -3.1, 3.1, 4.0]: r.prop("storage_cabinet", sx, ZB + 0.28, 0.0)
+	r.prop("wall_safe", 0.0, ZB + 0.08, 0.0, 1.0)
+	# light: brass pendants hung low in the tall hall, panels over the tellers and the strong room
+	for pp: Vector2 in [Vector2(-3.5, 1.0), Vector2(0.0, 1.0), Vector2(3.5, 1.0), Vector2(-3.5, 3.8), Vector2(3.5, 3.8)]:
+		r.pendant(pp.x, pp.y, H, 1.6, Color(1.0, 0.85, 0.62), 1.4, 6.5)
+	r.pendant(0.0, -3.6, H, 0.0, Color(1.0, 0.98, 0.95), 1.0, 5.5, true)
+	r.pendant(0.0, -5.6, H, 0.0, Color(1.0, 0.98, 0.95), 0.8, 5.0, true)
+	_wear(r, F, [[0.0, 3.0, 1.6, 6.0], [0.0, -1.6, 4.6, 1.0], [-3.9, 0.9, 1.0, 4.0], [1.95, 5.6, 1.0, 0.8]])
+	# outside: the brand on the bank's board, and a long sign above the tall windows standing clear of the pilasters
+	r.board_art(c, "front", 0.0, BR + "wellscargo/band_front.png")
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.45, 0.1, 0.1))
+	r.box("sign_box", Vector3(0.0, 4.7, 7.16), Vector3(12.6, 0.66, 0.32))
+	r.plate(BR + "wellscargo/band_front.png", Vector3(0.0, 4.7, 7.33), Vector3(0, 0, 1), 12.5, 0.62, true)
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "bank", "name": "Wells Cargo", "chain": "wellscargo"})
+	r.save("wc_hs_b2")
+	root.free()

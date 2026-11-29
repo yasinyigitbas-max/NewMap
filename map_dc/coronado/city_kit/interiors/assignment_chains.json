@@ -227,6 +227,139 @@
    "why": "the hospital emergency department (keep list B), hand-made 29 Nov",
    "signs": [],
    "source": "chains 29 Nov"
+  },
+  {
+   "id": "kfp_ad5ne",
+   "piece": "m_gr_ad5ne",
+   "label": "chicken_drive",
+   "model": "ck/mod_fastfood",
+   "pos": [
+    526.0,
+    4.148,
+    -1030.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 1.2,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "fast_food",
+   "name": "KFP",
+   "style": "red",
+   "signs": [
+    {
+     "facade": "front",
+     "along": -3.0,
+     "w": 4.0
+    },
+    {
+     "facade": "front",
+     "along": 3.0,
+     "w": 4.0
+    }
+   ],
+   "source": "chains 29 Nov",
+   "built": "kfp_ad5ne",
+   "chain": "kfp",
+   "why": "KFP (keep list chains), the old Coop & Go Chicken"
+  },
+  {
+   "id": "ph_ad5nw",
+   "piece": "m_gr_ad5nw",
+   "label": "adela_plaza_corner",
+   "model": "commercial/com_orange_corner",
+   "pos": [
+    454.0,
+    4.158,
+    -1092.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -1.08,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "restaurant",
+   "name": "Pizza Hurt",
+   "style": "red",
+   "signs": [
+    {
+     "facade": "front",
+     "along": -3.0,
+     "w": 5.18
+    }
+   ],
+   "source": "chains 29 Nov",
+   "built": "ph_ad5nw",
+   "chain": "pizzahurt",
+   "why": "Pizza Hurt (keep list chains), the whole corner of the old Slice of the Strand"
+  },
+  {
+   "id": "wg_hp_west",
+   "piece": "n_hp_west",
+   "label": "pharmacy",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    427.0,
+    2.1506,
+    -1425.5
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "pharmacy",
+   "name": "Wallgreed's",
+   "style": "green",
+   "font": "Overpass",
+   "built": "wg_hp_west",
+   "why": "Wallgreed's (keep list chains), the old Island Pharmacy across from the hospital",
+   "signs": [
+    {
+     "facade": "front",
+     "along": -3.0,
+     "w": 5.2
+    }
+   ],
+   "chain": "wallgreeds",
+   "source": "chains 29 Nov"
+  },
+  {
+   "id": "wc_hs_b2",
+   "piece": "n_hs_b2_amber",
+   "label": "bank",
+   "model": "commercial/com_bank",
+   "pos": [
+    -23.6,
+    4.6124,
+    -125.69
+   ],
+   "yaw": 90.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -6.7,
+    6.7
+   ],
+   "kind": "bank",
+   "name": "Wells Cargo",
+   "style": "green",
+   "font": "Overpass",
+   "built": "wc_hs_b2",
+   "why": "Wells Cargo (keep list chains), the old Crownado Savings on High Street",
+   "signs": [],
+   "chain": "wellscargo",
+   "source": "chains 29 Nov"
   }
  ]
 }

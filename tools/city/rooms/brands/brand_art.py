@@ -1028,8 +1028,209 @@ def hospital():
     ho_pain(os.path.join(o, "pain.png"))
 
 
+# ============================================================================================ shared pieces (29 Nov, later)
+# The same sign shapes in each chain's colours: a long band, a menu board, a hanging sign, a notice, a window decal.
+def g_band(path, w, h, bg, line, logo, title, tcol, sub, scol):
+    im, d = canvas(w, h, bg)
+    W, H = w * SS, h * SS
+    d.rectangle([0, H * 0.86, W, H], fill=line)
+    lg = Image.open(logo).resize((int(H * 0.84), int(H * 0.84)), Image.LANCZOS)
+    for x in (int(H * 0.1), int(W - H * 0.1 - lg.width)):
+        im.alpha_composite(lg, (x, int(H * 0.01)))
+    text_c(d, (W / 2, H * 0.38), title, text_fit(d, title, "Black", W - H * 2.4, int(H * 0.5)), tcol)
+    text_c(d, (W / 2, H * 0.72), sub, text_fit(d, sub, "Bold", W - H * 2.4, int(H * 0.16)), scol)
+    done(im, path, w, h, rgb=True)
+
+
+def g_menu(path, title, items, bg, head, tcol, pcol, note=None, w=900, h=600):
+    im, d = canvas(w, h, bg)
+    W, H = w * SS, h * SS
+    d.rectangle([0, 0, W, H * 0.2], fill=head)
+    text_c(d, (W / 2, H * 0.1), title, text_fit(d, title, "Black", W * 0.9, int(H * 0.12)), tcol)
+    n = len(items); top, bot = H * 0.27, H * (0.86 if note else 0.95); step = (bot - top) / n
+    fi = font(int(min(step * 0.55, H * 0.07)), "Bold")
+    for i, (nm, pr) in enumerate(items):
+        y = top + step * (i + 0.5)
+        d.text((W * 0.06, y), nm, font=fi, fill=tcol, anchor="lm")
+        d.text((W * 0.94, y), pr, font=fi, fill=pcol, anchor="rm")
+    if note: text_c(d, (W / 2, H * 0.92), note, text_fit(d, note, "SemiBold", W * 0.9, int(H * 0.05)), pcol)
+    done(im, path, w, h, rgb=True)
+
+
+def g_hanging(path, text, bg, line, tcol, w=720, h=180):
+    im, d = canvas(w, h, bg)
+    W, H = w * SS, h * SS
+    d.rectangle([0, H * 0.84, W, H], fill=line)
+    text_c(d, (W / 2, H * 0.42), text, text_fit(d, text, "Black", W * 0.86, int(H * 0.5)), tcol)
+    done(im, path, w, h, rgb=True)
+
+
+def g_notice(path, top, bottom, bg, edge, tcol, bcol, w=600, h=300):
+    im, d = canvas(w, h, bg)
+    W, H = w * SS, h * SS
+    d.rectangle([H * 0.04, H * 0.04, W - H * 0.04, H - H * 0.04], outline=edge, width=int(H * 0.04))
+    text_c(d, (W / 2, H * 0.4), top, text_fit(d, top, "Black", W * 0.86, int(H * 0.28)), tcol)
+    text_c(d, (W / 2, H * 0.72), bottom, text_fit(d, bottom, "Bold", W * 0.86, int(H * 0.14)), bcol)
+    done(im, path, w, h, rgb=True)
+
+
+def g_window(path, logo, l1, l2, c1, c2, edge, w=1024, h=600):
+    im, d = canvas(w, h)
+    W, H = w * SS, h * SS
+    lg = Image.open(logo).resize((int(H * 0.56), int(H * 0.56)), Image.LANCZOS)
+    im.alpha_composite(lg, (int((W - lg.width) / 2), int(H * 0.02)))
+    text_c(d, (W / 2, H * 0.7), l1, text_fit(d, l1, "Black", W * 0.95, int(H * 0.1)), c1, stroke=int(H * 0.01), stroke_fill=edge)
+    text_c(d, (W / 2, H * 0.86), l2, text_fit(d, l2, "Black", W * 0.95, int(H * 0.065)), c2, stroke=int(H * 0.008), stroke_fill=edge)
+    done(im, path, w, h)
+
+
+# ================================================================================================= KFP (Kentucky Fried Pigeon)
+KF_RED = hexc("#B5121B"); KF_WHITE = hexc("#FFFFFF"); KF_BLACK = hexc("#1A1A1A"); KF_CREAM = hexc("#F6EBD9")
+
+
+def kf_logo(size=1024, path=None):
+    """a red bucket with white stripes, KFP on it, a pigeon looking over the rim"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([0, 0, W - 1, W - 1], fill=KF_WHITE)
+    d.ellipse([W * 0.03, W * 0.03, W * 0.97, W * 0.97], outline=KF_RED, width=int(W * 0.03))
+    # the pigeon's head and body over the rim
+    d.ellipse([W * 0.36, W * 0.14, W * 0.6, W * 0.38], fill=hexc("#8A94A6"))
+    d.ellipse([W * 0.3, W * 0.28, W * 0.72, W * 0.5], fill=hexc("#9AA4B4"))
+    d.ellipse([W * 0.47, W * 0.21, W * 0.53, W * 0.27], fill=KF_WHITE); d.ellipse([W * 0.49, W * 0.225, W * 0.52, W * 0.255], fill=KF_BLACK)
+    d.polygon([(W * 0.59, W * 0.25), (W * 0.67, W * 0.27), (W * 0.59, W * 0.29)], fill=hexc("#E8A23A"))
+    # the bucket
+    d.polygon([(W * 0.22, W * 0.4), (W * 0.78, W * 0.4), (W * 0.7, W * 0.86), (W * 0.3, W * 0.86)], fill=KF_RED)
+    for k in range(4):
+        x0 = 0.28 + k * 0.13
+        d.polygon([(W * x0, W * 0.4), (W * (x0 + 0.05), W * 0.4), (W * (x0 + 0.04 - (x0 - 0.5) * 0.12), W * 0.86), (W * (x0 - 0.01 - (x0 - 0.5) * 0.12), W * 0.86)], fill=KF_WHITE)
+    d.rectangle([W * 0.2, W * 0.38, W * 0.8, W * 0.43], fill=KF_RED)
+    d.rounded_rectangle([W * 0.3, W * 0.52, W * 0.7, W * 0.7], radius=W * 0.03, fill=KF_WHITE)
+    text_c(d, (W * 0.5, W * 0.61), "KFP", text_fit(d, "KFP", "Black", W * 0.36, int(W * 0.15)), KF_RED)
+    done(im, path or os.path.join(OUT, "kfp/logo.png"), size, size)
+
+
+def kfp():
+    o = os.path.join(OUT, "kfp"); L = os.path.join(o, "logo.png")
+    kf_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2240, 160, KF_RED, KF_WHITE, L, "KFP  KENTUCKY FRIED PIGEON", KF_WHITE, "IT'S FINGER-PECKIN' GOOD", KF_CREAM)
+    counter_panel(os.path.join(o, "counter_front.png"), KF_RED, KF_WHITE, L)
+    counter_panel(os.path.join(o, "counter_plain.png"), KF_RED, KF_WHITE, None)
+    g_menu(os.path.join(o, "menu_buckets.png"), "BUCKETS", [("8 pieces", "$14.99"), ("12 pieces", "$19.99"), ("16 pieces", "$24.99"),
+           ("Family Meal (8 + 2 sides)", "$22.99")], KF_BLACK, KF_RED, KF_WHITE, KF_CREAM, "Original or Spicy?")
+    g_menu(os.path.join(o, "menu_meals.png"), "MEALS", [("2-piece Meal", "$7.49"), ("3-piece Meal", "$8.99"), ("Chicken Sandwich", "$5.49"),
+           ("Popcorn Pigeon", "$4.99"), ("Wings (6)", "$6.49")], KF_BLACK, KF_RED, KF_WHITE, KF_CREAM, "Every meal: a side and a drink")
+    g_menu(os.path.join(o, "menu_sides.png"), "SIDES & DRINKS", [("Mashed Potatoes", "$2.49"), ("Coleslaw", "$2.49"), ("Corn", "$2.29"),
+           ("Biscuit", "$1.29"), ("Soda", "$1.99"), ("Lemonade", "$2.29")], KF_BLACK, KF_RED, KF_WHITE, KF_CREAM)
+    g_hanging(os.path.join(o, "order_here.png"), "ORDER HERE", KF_RED, KF_WHITE, KF_WHITE)
+    g_hanging(os.path.join(o, "pick_up.png"), "PICK UP", KF_RED, KF_WHITE, KF_WHITE)
+    g_hanging(os.path.join(o, "drive_thru.png"), "DRIVE-THRU", KF_BLACK, KF_RED, KF_WHITE)
+    g_notice(os.path.join(o, "notice_hot.png"), "CAREFUL! IT'S HOT", "Fresh from the fryer.", KF_CREAM, KF_RED, KF_RED, KF_BLACK)
+    g_notice(os.path.join(o, "notice_tray.png"), "THANK YOU!", "Please put your tray here.", KF_CREAM, KF_RED, KF_RED, KF_BLACK)
+    g_window(os.path.join(o, "window.png"), L, "OPEN 10 AM - 11 PM", "BUCKET FOR THE FAMILY $22.99", KF_WHITE, KF_CREAM, KF_RED)
+
+
+# ================================================================================================================ PIZZA HURT
+PZ_RED = hexc("#C8102E"); PZ_GREEN = hexc("#2E7D32"); PZ_CREAM = hexc("#FFF6E5"); PZ_BLACK = hexc("#211A17"); PZ_YEL = hexc("#F2B33D")
+
+
+def pz_logo(size=1024, path=None):
+    """a red roof (the hut) over a pizza slice with a bandage on it"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rounded_rectangle([W * 0.02, W * 0.02, W * 0.98, W * 0.98], radius=W * 0.12, fill=PZ_CREAM)
+    d.polygon([(W * 0.1, W * 0.42), (W * 0.5, W * 0.1), (W * 0.9, W * 0.42), (W * 0.8, W * 0.42), (W * 0.5, W * 0.2), (W * 0.2, W * 0.42)], fill=PZ_RED)
+    # the slice
+    d.polygon([(W * 0.32, W * 0.4), (W * 0.68, W * 0.4), (W * 0.5, W * 0.72)], fill=PZ_YEL)
+    d.rectangle([W * 0.31, W * 0.37, W * 0.69, W * 0.42], fill=hexc("#C98A3C"))
+    for cx, cy in ((0.44, 0.47), (0.56, 0.49), (0.5, 0.58)): d.ellipse([W * (cx - 0.03), W * (cy - 0.03), W * (cx + 0.03), W * (cy + 0.03)], fill=PZ_RED)
+    d.rounded_rectangle([W * 0.42, W * 0.52, W * 0.6, W * 0.56], radius=W * 0.01, fill=hexc("#F1D3B0"))
+    text_c(d, (W * 0.5, W * 0.84), "PIZZA HURT", text_fit(d, "PIZZA HURT", "Black", W * 0.84, int(W * 0.14)), PZ_RED)
+    done(im, path or os.path.join(OUT, "pizzahurt/logo.png"), size, size)
+
+
+def pizzahurt():
+    o = os.path.join(OUT, "pizzahurt"); L = os.path.join(o, "logo.png")
+    pz_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2240, 160, PZ_RED, PZ_GREEN, L, "PIZZA HURT", PZ_CREAM, "SO GOOD IT HURTS  \u2022  EAT IN OR TAKE AWAY", PZ_YEL)
+    counter_panel(os.path.join(o, "counter_front.png"), PZ_RED, PZ_GREEN, L)
+    counter_panel(os.path.join(o, "counter_plain.png"), PZ_RED, PZ_GREEN, None)
+    g_menu(os.path.join(o, "menu_pizza.png"), "PIZZA", [("Cheese", "$9.99"), ("Pepperoni", "$11.99"), ("Veggie", "$11.49"),
+           ("Hawaiian", "$12.49"), ("Meat Lover's", "$13.99")], PZ_BLACK, PZ_RED, PZ_CREAM, PZ_YEL, "Small / Medium / Large: + $2 a size")
+    g_menu(os.path.join(o, "menu_more.png"), "SLICES & SIDES", [("A slice of cheese", "$2.99"), ("A slice of pepperoni", "$3.49"),
+           ("Garlic Bread", "$3.99"), ("Salad", "$4.99"), ("Wings (8)", "$7.99")], PZ_BLACK, PZ_GREEN, PZ_CREAM, PZ_YEL)
+    g_menu(os.path.join(o, "menu_drinks.png"), "DRINKS & DESSERT", [("Soda", "$1.99"), ("Water", "$1.00"), ("Lemonade", "$2.29"),
+           ("Ice Cream", "$2.49"), ("Brownie", "$2.49")], PZ_BLACK, PZ_RED, PZ_CREAM, PZ_YEL, "\"Can I have a large pepperoni, please?\"")
+    g_hanging(os.path.join(o, "order_here.png"), "ORDER HERE", PZ_RED, PZ_GREEN, PZ_CREAM)
+    g_notice(os.path.join(o, "notice_tuesday.png"), "TUESDAY", "Two large pizzas for $20!", PZ_CREAM, PZ_RED, PZ_RED, PZ_BLACK)
+    g_notice(os.path.join(o, "notice_wait.png"), "PLEASE WAIT", "We will call your name.", PZ_CREAM, PZ_GREEN, PZ_GREEN, PZ_BLACK)
+    g_window(os.path.join(o, "window.png"), L, "OPEN 11 AM - 11 PM", "EAT IN  \u2022  TAKE AWAY  \u2022  DELIVERY", PZ_CREAM, PZ_YEL, PZ_RED)
+    g_band(os.path.join(o, "board_side.png"), 1280, 280, PZ_RED, PZ_GREEN, L, "PIZZA HURT", PZ_CREAM, "EAT IN  \u2022  TAKE AWAY", PZ_YEL)
+
+
+# ================================================================================================================ WALLGREED'S
+WG_RED = hexc("#D2232A"); WG_WHITE = hexc("#FFFFFF"); WG_NAVY = hexc("#22313F"); WG_GREY = hexc("#EEF0F2")
+
+
+def wg_logo(size=1024, path=None):
+    """a red W in a white circle, a dollar sign worked into it (the parody: greed)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([0, 0, W - 1, W - 1], fill=WG_RED)
+    d.ellipse([W * 0.06, W * 0.06, W * 0.94, W * 0.94], fill=WG_WHITE)
+    text_c(d, (W * 0.5, W * 0.5), "W", font(int(W * 0.62), "Black"), WG_RED)
+    text_c(d, (W * 0.5, W * 0.14), "$", font(int(W * 0.14), "Black"), WG_RED)
+    done(im, path or os.path.join(OUT, "wallgreeds/logo.png"), size, size)
+
+
+def wallgreeds():
+    o = os.path.join(OUT, "wallgreeds"); L = os.path.join(o, "logo.png")
+    wg_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2240, 160, WG_RED, WG_WHITE, L, "Wallgreed's", WG_WHITE, "PHARMACY  \u2022  HEALTH  \u2022  BEAUTY  \u2022  OPEN 24 HOURS", WG_WHITE)
+    for nm, t in (("aisle_cold", "COLD & FLU"), ("aisle_pain", "PAIN RELIEF"), ("aisle_vitamins", "VITAMINS"), ("aisle_baby", "BABY"),
+                  ("aisle_beauty", "BEAUTY"), ("aisle_snacks", "SNACKS & DRINKS"), ("pharmacy", "PHARMACY"), ("drop_off", "DROP OFF"), ("pick_up", "PICK UP")):
+        g_hanging(os.path.join(o, nm + ".png"), t, WG_RED if nm in ("pharmacy", "drop_off", "pick_up") else WG_WHITE, WG_NAVY, WG_WHITE if nm in ("pharmacy", "drop_off", "pick_up") else WG_RED)
+    g_notice(os.path.join(o, "notice_ask.png"), "ASK THE PHARMACIST", "\"How many do I take?\"  \"Twice a day.\"", WG_GREY, WG_RED, WG_RED, WG_NAVY)
+    g_notice(os.path.join(o, "notice_flu.png"), "FLU SHOTS TODAY", "No appointment. Ask at the counter.", WG_GREY, WG_RED, WG_RED, WG_NAVY)
+    g_notice(os.path.join(o, "notice_words.png"), "I HAVE A ...", "headache  \u2022  cold  \u2022  cough  \u2022  fever  \u2022  sore throat", WG_WHITE, WG_NAVY, WG_NAVY, WG_RED, w=900, h=300)
+    g_window(os.path.join(o, "window.png"), L, "PHARMACY OPEN 24 HOURS", "PHOTOS  \u2022  SNACKS  \u2022  FLU SHOTS", WG_WHITE, WG_WHITE, WG_RED)
+
+
+# ================================================================================================================ WELLS CARGO
+WC_RED = hexc("#B31B1B"); WC_GOLD = hexc("#F2C230"); WC_BROWN = hexc("#3A2717"); WC_CREAM = hexc("#F7F0DE")
+
+
+def wc_logo(size=1024, path=None):
+    """a gold stagecoach wheel and a cargo crate on a red square (the parody: cargo, not fargo)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rectangle([0, 0, W - 1, W - 1], fill=WC_RED)
+    cx, cy, r = W * 0.5, W * 0.42, W * 0.26
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=WC_GOLD, width=int(W * 0.04))
+    for k in range(12):
+        a = math.radians(k * 30); d.line([cx, cy, cx + r * math.sin(a), cy - r * math.cos(a)], fill=WC_GOLD, width=int(W * 0.02))
+    d.ellipse([cx - W * 0.05, cy - W * 0.05, cx + W * 0.05, cy + W * 0.05], fill=WC_GOLD)
+    text_c(d, (W * 0.5, W * 0.76), "WELLS", text_fit(d, "WELLS", "Black", W * 0.8, int(W * 0.14)), WC_GOLD)
+    text_c(d, (W * 0.5, W * 0.9), "CARGO", text_fit(d, "CARGO", "Black", W * 0.8, int(W * 0.12)), WC_GOLD)
+    done(im, path or os.path.join(OUT, "wellscargo/logo.png"), size, size)
+
+
+def wellscargo():
+    o = os.path.join(OUT, "wellscargo"); L = os.path.join(o, "logo.png")
+    wc_logo(1024)
+    counter_panel(os.path.join(o, "counter_front.png"), WC_BROWN, WC_GOLD, L)
+    g_band(os.path.join(o, "band_front.png"), 2000, 160, WC_RED, WC_GOLD, L, "WELLS CARGO", WC_GOLD, "YOUR MONEY. OUR WAGON. SINCE 1852.", WC_CREAM)
+    g_hanging(os.path.join(o, "tellers.png"), "TELLERS", WC_RED, WC_GOLD, WC_GOLD)
+    g_hanging(os.path.join(o, "wait_here.png"), "PLEASE WAIT HERE", WC_BROWN, WC_GOLD, WC_CREAM)
+    g_menu(os.path.join(o, "rates.png"), "TODAY'S RATES", [("Savings account", "2.5%"), ("1-year deposit", "4.0%"), ("Car loan", "6.9%"),
+           ("Home loan", "6.5%"), ("US dollar / euro", "0.92")], WC_BROWN, WC_RED, WC_CREAM, WC_GOLD, "Ask us: \"Can I open an account?\"")
+    g_notice(os.path.join(o, "notice_account.png"), "OPEN AN ACCOUNT", "Bring your ID and $25.", WC_CREAM, WC_RED, WC_RED, WC_BROWN)
+    g_notice(os.path.join(o, "notice_atm.png"), "ATM", "Withdraw  \u2022  Deposit  \u2022  Check your balance", WC_CREAM, WC_RED, WC_RED, WC_BROWN)
+    g_notice(os.path.join(o, "notice_words.png"), "MONEY WORDS", "cash  \u2022  card  \u2022  check  \u2022  balance  \u2022  receipt", WC_CREAM, WC_GOLD, WC_BROWN, WC_RED, w=900, h=300)
+    g_window(os.path.join(o, "window.png"), L, "OPEN MON - FRI  9 - 5", "ATM INSIDE  \u2022  24 HOURS", WC_GOLD, WC_CREAM, WC_BROWN)
+
 CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang,
-          "police": police, "hospital": hospital}
+          "police": police, "hospital": hospital, "kfp": kfp, "pizzahurt": pizzahurt, "wallgreeds": wallgreeds, "wellscargo": wellscargo}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

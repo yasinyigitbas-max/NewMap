@@ -70,6 +70,8 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
    Shack), 29 Nov, drafts. Pictures: room_shots.gd --alone --quick (the shop's building only).
    Then the police front desk (pd_v_se, v_se) and the Island Hospital emergency department (er_hp, n_hp_main er_wing),
    29 Nov, drafts; the buildings keep their painted POLICE / ISLAND HOSPITAL / EMERGENCY signs.
+   Then KFP (m_gr_ad5ne), Pizza Hurt (m_gr_ad5nw, the whole corner), Wallgreed's (n_hp_west) and Wells Cargo
+   (n_hs_b2_amber), 29 Nov, drafts.
 3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
 
