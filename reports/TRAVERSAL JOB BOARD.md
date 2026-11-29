@@ -270,6 +270,40 @@ else, don't merge anything else that is involving play or npc movement".
       - the NPC parity run (`EXTRA="--npc=..."`) now FAILS by design: the C++ NPC has its own pace, the frozen
         script NPC has not. The player's parity run still passes.
 
+## CAR LIFE: in-car, phone and hijack animations (28-29 Nov, a cloud session, branch claude/charming-cannon-p04l82)
+
+The task: "Add a full set of in-car, phone and car-hijack animations to Coronado: find them, check them, bake them and
+wire them into the game." Full report: `reports/CAR LIFE REPORT.md`; every clip's source and licence:
+`reports/CAR CLIP CREDITS.md`.
+- [x] Car marks per car id from each model's mesh (seat, wheel, doors, handle, window, stand, the roof lining):
+      `tools/vehicles_doors/car_marks.gd` -> `vehicles/car_marks.json` (17 cars with cut doors; the buses have none).
+- [x] 20 new animations in the library (trav101): Mixamo takes of his own from the Drive, Kimodo takes ordered on his
+      skeleton, the passenger side mirrored; checked on his body against the study's joint limits
+      (`tests/test_car_clips.gd`, 20 of 20); the 148 old animations the same key for key.
+- [x] TravCar (C++, `native/traversal/src/trav_car.*`): in and out by either door, calm / hurry / dive, seated,
+      steering with both hands on the rim, look back reversing, brace and crash, the phone at the wheel, hotwire,
+      elbow through a locked car's window, both hijacks with the victim's and the passenger's side, fight back.
+      TravSeatFit fits the seated pose to each car (Yasin, 29 Nov: "his head poked out of the roof and feet were
+      visible under"): hips sink up to 6 cm, the back leans within the study's limits, the legs swing up, the arms
+      are solved back onto the wheel. Lab: `tests/test_car_life.gd` RESULT PASS.
+- [x] In the game: CityCar's DR_TRAV_* path (GET IN / GET OUT / TAKE CAR with the new character), the hijack's NPC
+      driver and passenger, NPC drivers at the wheel of the nearest traffic cars (some on the phone).
+      `tests/game/test_car_life.gd` RESULT PASS (headless and in a window).
+- Proof the player is untouched: parity PASS and the four runs' files the same byte for byte as before this work;
+  every stage test (C++ and scripts) PASS; the audit the same 26 lines.
+- [ ] WAITING ON YASIN'S EYES: every new take (small frames only were looked at); the pictures in
+      `traversal_lab/review/car_life/`; the hands over the dash in the Stern E, Taxi and Police E (their wheel mark
+      is probably the instrument hood); the Sakura, where he must lean back 31 + 13 degrees and his palms are 8 cm
+      off the rim (its cabin is too low for him at that seat).
+- [x] Yasin's five follow-ups (29 Nov, "fix all of these too"): GET IN by the passenger's door (he shuffles across to
+      the wheel); brace before a crash (the car sees the impact coming); a broken window drawn as a hole with shards;
+      the hijack's people handed to the crowd; the traffic's drivers run on the baked streets (a lag found and fixed).
+      Each with its own game test; see the report's section "29 Nov follow-ups".
+- [ ] WAITING ON YASIN'S DECISION: the traffic's drivers cannot be seen through the opaque glass (his 27 Nov rule,
+      "keep opaque glass everywhere"): see-through glass on the near traffic cars, or turn the drivers off
+      (`CityTraffic.set_wheel_men(false)`) to save four bodies.
+- [ ] NOT DONE: the phone run; Android and Windows builds.
+
 ## CARRYING AND THINGS IN THE HAND (27 Nov evening, his words; after the C++ port)
 
 His words: "we didnt add any of the carry moves yet, nor any combat moves... we are supposed to have a one hand

@@ -25,6 +25,7 @@
 #include <godot_cpp/classes/physics_direct_body_state3d.hpp>
 #include <godot_cpp/classes/physics_ray_query_parameters3d.hpp>
 #include <godot_cpp/classes/rigid_body3d.hpp>
+#include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/variant/color.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/vector3.hpp>
@@ -77,12 +78,39 @@ class CityCar : public RigidBody3D {
 	Vector3 door_pivot[2];
 	float door_max_a[2] = { 1.19f, 1.19f };
 	float door_rv = 0.0f;                                  // the passenger's door, 0 shut .. 1 open
+	// CRASH PARTS (28 Nov, Yasin: GTA IV's cars "hang and come off"; city_car_parts.cpp): a model cut by tools/vehicles_doors
+	// with its bonnet, boot lid and bumpers apart (the cut body's meta "parts": pivot, axis, bounds; <id>_q_part_<name>.res)
+	// has each on its pivot. A blow near one wears it down: loose (it swings: a bonnet flaps up with speed, a bumper hangs
+	// from one end), then off (a body of its own that falls and is gone after a while). repair() puts them back.
+	struct Part {
+		String name; MeshInstance3D *vis = nullptr; Ref<ShaderMaterial> mat;
+		Vector3 pivot, axis, lo, hi; float sgn = 1.0f;   // (sgn: the turn about axis that opens it)
+		float hp = 1.0f, ang = 0.0f, vel = 0.0f; int state = 0;   // 0 on, 1 loose, 2 off
+		int door = -1;      // (a front door: 0 the driver's, 1 the passenger's - its node is the car's own, door_pose draws it)
+		float top = 1.2f;   // how far it swings
+	};
+	int door_part(int p_door) const;   // its index in parts, or -1
+	std::vector<Part> parts;
+	float parts_vy = 0.0f;
+	void fit_parts(const Ref<Mesh> &p_body, const String &p_base);
+	void parts_hit(const Vector3 &p_at, const Vector3 &p_dir, float p_sev);
+	void parts_step(double p_delta);
+	void part_pose(Part &p);
+	void part_off(int p_i, const Vector3 &p_push);
 	MeshInstance3D *cabin_vis = nullptr;
 	Ref<ShaderMaterial> mat_cabin;
 	void door_pose();
 	void fit_doors(const Ref<Mesh> &p_body, const String &p_base);
+	// SEE-THROUGH WINDOWS (29 Nov, Yasin: "go with your suggestion": the car the player drives and the cars next to it - the
+	// CityCars; the traffic's batches keep their opaque glass): the cut body's and the doors' meshes carry their windows as
+	// surface 1 (meta glass_surface), drawn by vehicles/car_glass.gdshader (the car material's own code, alpha-blended) with
+	// a copy of the surface's material kept in step (sync_glass: paint, maps, dents)
+	Ref<ShaderMaterial> mat_glass[3];   // the body's, the left door's, the right door's
+	void glass_on(MeshInstance3D *p_mi, const Ref<ShaderMaterial> &p_opaque, Ref<ShaderMaterial> &r_glass);
+	void sync_glass();
 	// GETTING IN AND OUT (city_car_door.cpp): the driver figure and where it is in the sequence
-	enum { DR_NONE, DR_WALK, DR_FACE, DR_OPEN_IN, DR_SIT_IN, DR_TURN_IN, DR_CLOSE_IN, DR_SEATED, DR_OPEN_OUT, DR_TURN_OUT, DR_STAND_OUT, DR_CLOSE_OUT, DR_MX_IN, DR_MX_OUT };
+	enum { DR_NONE, DR_WALK, DR_FACE, DR_OPEN_IN, DR_SIT_IN, DR_TURN_IN, DR_CLOSE_IN, DR_SEATED, DR_OPEN_OUT, DR_TURN_OUT, DR_STAND_OUT, DR_CLOSE_OUT, DR_MX_IN, DR_MX_OUT,
+		DR_TRAV_IN, DR_TRAV_SEATED, DR_TRAV_OUT };     // (the traversal character in a car: TravCar, native/traversal/src/trav_car.*)
 	// (Yasin, 21 Nov: "make player get in out animations too") Mixamo's Entering_Car and Exiting_Car, each one clip: the root
 	// yaw (car frame) that ends the way in seated facing forward / starts the way out so; false when the figure lacks them
 	bool mx_car_root(bool p_in, float &r_yaw) const;
@@ -98,6 +126,23 @@ class CityCar : public RigidBody3D {
 	CityPlayer *door_player() const;
 	Transform3D door_root(const StringName &p_clip, double p_t, const Vector3 &p_hips, float p_yaw) const;
 	void door_update(double p_delta);
+	// THE TRAVERSAL CHARACTER IN A CAR (29 Nov, the car-life job): with the new character (CityPlayer::get_trav_car) he
+	// gets in, sits, steers, looks back, braces, is hit, gets out (calm, in a hurry, diving out) and hijacks as the
+	// traversal system's TravCar plays it on his own body; the old figure (`driver`) is not used. The car's marks
+	// (vehicles/car_marks.json, by model id) are its meta "car_marks". The people in a car he hijacks are new NPC bodies
+	// with a TravCar of their own (occ[0] the driver, occ[1] a passenger), made for it and put away when they have run.
+	void trav_update(double p_delta);
+	Node *trav_car() const;
+	CharacterBody3D *occ[2] = { nullptr, nullptr };
+	double occ_gone[2] = { 0.0, 0.0 };
+	int occ_joined = 0;      // hijack people handed to the crowd (tests)
+	int get_occ_joined() const { return occ_joined; }
+	bool door_gone(int p_side) const { const int dp = door_part(p_side & 1); return dp >= 0 && parts[dp].state == 2; }      // (torn off in a crash)
+	CharacterBody3D *make_occupant(int p_side, int p_pick);
+	bool window_out[2] = { false, false };
+	bool dr_riding = false;
+	Vector3 t_seat_world(int p_side) const;
+	bool locked = false;
 	Camera3D *cam = nullptr;
 	Vector3 cam_pos, cam_look;
 	float cam_yaw = 0;
@@ -118,6 +163,12 @@ class CityCar : public RigidBody3D {
 	float health = 1.0f, base_torque = -1.0f;
 	Vector3 jolt_acc;
 	std::vector<Vector3> hits_due;   // (found in _integrate_forces, applied in _physics_process)
+	Ref<PhysicsRayQueryParameters3D> brace_rq;   // the new character at the wheel: something solid ahead, soon (brace_ahead)
+	int brace_k = 0;
+	bool brace_due = false;
+	int braces = 0;
+	void brace_ahead(PhysicsDirectSpaceState3D *p_ss, const Transform3D &p_t, const Vector3 &p_v);
+	int get_braces() const { return braces; }
 	int hits = 0;
 	double snd_t = -9.0, clock_t = 0.0;
 	// the recorded car sounds (el_sfx.h): the door's open / shut, the horn key, the tyres, a crash's after-sounds
@@ -173,10 +224,19 @@ public:
 	bool enter(CityPlayer *p_player);   // he walks to the door, opens it, sits in, closes it: then the wheel is his
 	bool leave();                       // stopped: the door opens, he gets out, stands by it as the player
 	bool enter_node(Node3D *p_player);
+	// the traversal character's hijack of this car: its driver (and a passenger, if any) are seated in it, and he takes
+	// it by hand ("pull") or at gunpoint ("gun"); fight: the driver fights back once he is up
+	bool hijack(CityPlayer *p_player, const String &p_how, bool p_fight, bool p_passenger);
+	bool hijack_node(Node3D *p_player, const String &p_how, bool p_fight, bool p_passenger);
+	void set_locked(bool p_on) { locked = p_on; }
+	bool get_locked() const { return locked; }
+	void break_window(int p_side);
+	int get_windows_broken() const { return (window_out[0] ? 1 : 0) + (window_out[1] ? 1 : 0); }
+	Object *get_occupant(int p_side) const { return occ[p_side & 1]; }
 	int get_entry_state() const { return dr_state; }
 	Vector3 get_driver_hips() const;   // (the tests) the driver figure's hips as drawn, world
-	bool is_seated() const { return dr_state == DR_SEATED; }
-	bool view_in_car() const { return (dr_state >= DR_OPEN_IN && dr_state <= DR_STAND_OUT) || dr_state == DR_MX_IN || dr_state == DR_MX_OUT; }   // (the player's camera: opening the door .. getting up out)
+	bool is_seated() const { return dr_state == DR_SEATED || dr_state == DR_TRAV_SEATED; }
+	bool view_in_car() const { return (dr_state >= DR_OPEN_IN && dr_state <= DR_STAND_OUT) || dr_state == DR_MX_IN || dr_state == DR_MX_OUT || dr_state == DR_TRAV_IN || dr_state == DR_TRAV_OUT; }   // (the player's camera: opening the door .. getting up out)
 	float get_door() const { return door; }
 	Vector3 door_spot() const;     // node frame: where a person stands to get in (beside the door, on the ground)
 	Vector3 seat_hips() const;     // node frame: the driver's hips on his seat
@@ -198,6 +258,7 @@ public:
 	void hit(const Vector3 &p_dv);
 	void repair();
 	Dictionary get_damage() const;
+	Dictionary get_parts() const;   // name -> 0 on, 1 loose, 2 off
 	bool is_damaged() const { return !dents.empty() || health < 0.999f; }
 	// speed m/s, km/h, revs, gear, side and forward g, each wheel's load / slip / on the ground, metres driven, hardest knock (g)
 	Dictionary get_state() const;

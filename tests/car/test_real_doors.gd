@@ -38,7 +38,10 @@ func _initialize() -> void:
 	cam = Camera3D.new(); cam.fov = 50; root.add_child(cam)
 
 func _door(i: int) -> MeshInstance3D:
-	# the door nodes are the car's MeshInstance3D children placed off the origin (the body and wheels: body at 0, wheels at hubs)
+	# the door nodes are named DoorL / DoorR (28 Nov: the crash parts, a bonnet or boot lid, are about a door's size)
+	var named := car.get_node_or_null(["DoorL", "DoorR"][i])
+	if named is MeshInstance3D: return named
+	# (an older build: the car's MeshInstance3D children placed off the origin, about a door's size)
 	var ds := []
 	for c in car.get_children():
 		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null and (c as MeshInstance3D).mesh.get_class() == "ArrayMesh":

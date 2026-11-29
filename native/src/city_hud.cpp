@@ -542,12 +542,19 @@ void CityHud::use_do() {
 	if (use_kind == 5 && pl) {   // the car is taken from its driver: he gets out (to fight, two in five, or to run), the player gets in
 		CityTraffic *trf = traffic_id ? Object::cast_to<CityTraffic>(ObjectDB::get_instance(ObjectID(traffic_id))) : nullptr;
 		if (!trf && g) trf = Object::cast_to<CityTraffic>(ObjectDB::get_instance(ObjectID(g->get_traffic_id())));
-		CityCar *c = trf ? Object::cast_to<CityCar>(trf->take_car(use_row, UtilityFunctions::randf() < 0.4)) : nullptr;
+		const bool fight = UtilityFunctions::randf() < 0.4;
+		const bool newman = pl->get_trav_car() != nullptr && use_row != -1 && use_row > -2;      // (the new character takes a moving or standing car from its driver himself)
+		if (trf && newman) trf->set_take_quiet(true);
+		CityCar *c = trf ? Object::cast_to<CityCar>(trf->take_car(use_row, fight)) : nullptr;
+		if (trf) trf->set_take_quiet(false);
 		if (!c) return;
 		use_kind = 0; use_row = -1;      // (taken: nothing more to take until the next scan)
 		feedback(); uses++; cars_taken++;
 		const cm::CarModel &m = cm::MODELS[std::min(std::max(c->get_model(), 0), cm::N_MODELS - 1)];
-		if (c->enter(pl)) trf->set_player_car(c, m.half_len, m.half_w);
+		// (29 Nov, the car-life job) the new character: a gun in his hand = at gunpoint through the window, else pulled out by
+		// hand; a passenger now and then (one car in three: mine). A parked car: no driver; in by the door, hotwired.
+		if (newman) { if (c->hijack(pl, pl->holds_gun() ? "gun" : "pull", fight, UtilityFunctions::randf() < 0.33)) trf->set_player_car(c, m.half_len, m.half_w); }
+		else if (c->enter(pl)) trf->set_player_car(c, m.half_len, m.half_w);
 		use_scan = 0.0f;
 		return;
 	}

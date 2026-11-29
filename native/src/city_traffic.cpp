@@ -589,6 +589,9 @@ void CityTraffic::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("panic", "at", "radius", "seconds"), &CityTraffic::panic);
 	ClassDB::bind_method(D_METHOD("car_to_take", "at", "radius", "max_speed"), &CityTraffic::car_to_take);
 	ClassDB::bind_method(D_METHOD("take_car", "id", "fight"), &CityTraffic::take_car);
+	ClassDB::bind_method(D_METHOD("set_take_quiet", "on"), &CityTraffic::set_take_quiet);
+	ClassDB::bind_method(D_METHOD("set_wheel_men", "on"), &CityTraffic::set_wheel_men);
+	ClassDB::bind_method(D_METHOD("get_wheel_men"), &CityTraffic::get_wheel_men);
 	ClassDB::bind_method(D_METHOD("let_car_go", "car"), &CityTraffic::let_car_go);
 	ClassDB::bind_method(D_METHOD("order_result", "ticket"), &CityTraffic::order_result);
 	ClassDB::bind_method(D_METHOD("bike_stats"), &CityTraffic::bike_stats);

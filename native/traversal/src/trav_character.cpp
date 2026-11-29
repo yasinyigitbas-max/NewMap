@@ -181,6 +181,28 @@ TravCharacter::TravCharacter() {
 	ACTS["turn_180_step_m"] = "KM_Turn_180_M";
 	ACTS["crouch_down"] = "KM_Crouch_Down";
 	ACTS["crouch_up"] = "KM_Crouch_Up";
+	// the car-life job (28 Nov; trav_car.cpp begins these; NOT in the script version). Appended last, so that every
+	// input the tree had keeps its place: the player's parity runs never ask for one of these
+	ACTS["cl_in_p"] = "Entering_Car_M";
+	ACTS["cl_out_p"] = "Exiting_Car_M";
+	ACTS["cl_seat"] = "CL_Seat";
+	ACTS["cl_seat_idle"] = "CL_Seat_Idle";
+	ACTS["cl_seat_look"] = "CL_Seat_Look_Back";
+	ACTS["cl_seat_hotwire"] = "CL_Seat_Hotwire";
+	ACTS["cl_seat_brace"] = "CL_Seat_Brace";
+	ACTS["cl_seat_crash"] = "CL_Seat_Crash";
+	ACTS["cl_seat_hands_up"] = "CL_Seat_Hands_Up";
+	ACTS["cl_seat_cower"] = "CL_Seat_Cower";
+	ACTS["cl_seat_disbelief"] = "CL_Seat_Disbelief";
+	ACTS["cl_exit_hands_up"] = "CL_Exit_Hands_Up";
+	ACTS["cl_exit_hands_up_p"] = "CL_Exit_Hands_Up_M";
+	ACTS["cl_pull"] = "CL_Pull_Out";
+	ACTS["cl_pulled"] = "CL_Pulled_Out";
+	ACTS["cl_elbow"] = "CL_Elbow_Window";
+	ACTS["cl_dive"] = "CL_Dive_Out";
+	ACTS["cl_hands_up_back"] = "CL_Hands_Up_Back";
+	ACTS["cl_get_up"] = "CL_Getting_Up";
+	ACTS["cl_flee"] = "CL_Run_Look_Back";
 }
 
 void TravCharacter::_bind_methods() {
@@ -1134,7 +1156,7 @@ void TravCharacter::_physics_process(double dt) {
 	_steep_w = move_toward(_steep_w, _steep_on ? 1.0 : 0.0, dt / FADE);
 	_beam_arms = move_toward(_beam_arms, (_mode != "move" && (_tb ? (int)_tb->squeeze : (int)(int64_t)body->get("squeeze")) < 2) ? _narrow_w * (1.0 - _moving) : 0.0, dt / FADE);
 	int ph = (_tb ? (int)_tb->phone : (int)(int64_t)body->get("phone"));
-	bool seated = _mode == "move" && (_act == "sit_idle" || _act == "sit_down" || _act == "sit_up");
+	bool seated = _mode == "move" && (_act == "sit_idle" || _act == "sit_down" || _act == "sit_up" || _act.begins_with("cl_seat"));      // (cl_seat: in a car, trav_car.cpp; never asked for by the parity runs)
 	bool phone_ok = ph > 0 && (seated || (_mode == "ground" && !(_tb ? (bool)_tb->crouched : (bool)body->get("crouched")) && (_tb ? (int)_tb->narrow : (int)(int64_t)body->get("narrow")) == 0 && (_tb ? (int)_tb->squeeze : (int)(int64_t)body->get("squeeze")) < 2));
 	phone_ok = phone_ok && hold_w[0] <= 0.0 && hold_w[1] <= 0.0;       // (not with something else in his hands)
 	_phone_w = move_toward(_phone_w, phone_ok ? 1.0 : 0.0, dt / PHONE_FADE);

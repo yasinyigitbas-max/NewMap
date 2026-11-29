@@ -60,3 +60,19 @@ with scons in /opt/native_tools); Yasin's PC keeps using `native/build.sh`.
 - `install_car.py`: the light model's wheels carry UV2.x = 10 + k; `traffic_car.gdshader` turns them about their hubs
   (`wheel_hub[4]`, from the body mesh's wheels meta) by the row's custom x (roll) and y (steer), set by
   `CityTraffic::mid_wheels`. No wheel batch at 22-85 m, no extra draw.
+
+## 29 Nov: crash parts, cabin light, see-through windows
+- `zh_build.py` tags the bonnet, boot lid and bumpers by their source objects (face attribute `dmg`) and dumps each alone
+  (`<id>_part_<name>`); `cut_doors.py` lifts them out of the CityCar body and writes each about its pivot (bonnet / boot lid:
+  the edge by the windows, axis x; bumper: its left end, axis z); `city_car_parts.cpp` makes them loose, then off.
+- The AO bake: the high model's glass and the game mesh itself cast no rays (the cabin had baked black); the colour map keeps
+  only part of the AO (`0.6 + 0.4 AO`), the ORM map has it for the shader.
+- `install_car.py` puts the windows of the CityCar meshes (`_q_body_cut`, `_q_door_l/r`) last, `mesh_pack.gd --glass_from`
+  makes them surface 1 (meta `glass_surface`); CityCar draws it with `vehicles/car_glass.gdshader` (the car material's code,
+  `car_paint.gdshaderinc`, alpha-blended). The traffic's meshes keep one opaque surface.
+- (29 Nov) The front doors are crash parts too (`city_car_parts.cpp`, `door` >= 0): a side blow loosens one (it hangs
+  open and swings: out in a turn, trailing as the car speeds up, shut on braking; swung right out above 20 m/s it tears off),
+  a harder one tears it off. While the driver gets in or out the door is in his hand. A blow is known by its direction only,
+  so along its face it counts at any place (a side blow reaches a van's door well ahead of the hull's middle).
+- (29 Nov) The colour maps' alpha is the paint mask: their imports keep `process/fix_alpha_border=false` (as the trim sheet's
+  did). Godot's default filled every alpha-0 texel - the black trim beside the paint - with the paint's grey: white patches.

@@ -3,7 +3,11 @@
 #include "city_hud.h"
 #include "city_game.h"
 #include "city_car.h"
+#include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/json.hpp>
 #include "city_damage.h"
+#include <godot_cpp/classes/shader.hpp>
+#include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/classes/box_mesh.hpp>
 #include <godot_cpp/classes/geometry_instance3d.hpp>
 #include "city_crowd.h"
@@ -208,6 +212,21 @@ void CityCar::fit() {
 		set_door(0.0f);
 	}
 	fit_doors(body_mesh, base);
+	{   // the car's marks for the traversal character (seat, wheel, doors, handle, window: vehicles/car_marks.json, by model id;
+		// tools/vehicles_doors/car_marks.gd derives them from the model's mesh). Read once.
+		// (a heap object never destroyed: a static Dictionary would be destroyed after the engine has shut down, and the
+		// game aborted on quitting)
+		static Dictionary *marks_cache = nullptr;
+		if (!marks_cache) {
+			marks_cache = new Dictionary();
+			const Variant v = JSON::parse_string(FileAccess::get_file_as_string("res://vehicles/car_marks.json"));
+			if (v.get_type() == Variant::DICTIONARY) *marks_cache = v;
+		}
+		const Dictionary &all_marks = *marks_cache;
+		const String id = cm::MODELS[std::min(std::max(model, 0), cm::N_MODELS - 1)].id;
+		const Dictionary mk = all_marks.get(id, Dictionary());
+		if (mk.has("seat_hips")) set_meta("car_marks", mk); else if (has_meta("car_marks")) remove_meta("car_marks");
+	}
 	// the hull the dents are placed on: the drawn body
 	if (body_mesh.is_valid()) { const AABB a = body_mesh->get_aabb(); if (a.size.length() > 1.0f) hull = a; }
 	base_torque = car.s.torque;
@@ -265,6 +284,7 @@ void CityCar::hit(const Vector3 &p_dv) {
 	if (!made) return;
 	const float sev = p_dv.length();
 	if (sev < 0.01f) return;
+	if (dr_state == DR_TRAV_SEATED && sev > 4.0f) if (Node *tc = trav_car()) tc->call("crash", (double)sev);   // (the man at the wheel is thrown by it: TravCar)
 	const Vector3 ld = (get_global_transform().basis.inverse().xform(p_dv)).normalized();   // the body's frame; the obstacle is on the -ld side
 	const Vector3 c = hull.get_center(), h = hull.size * 0.5f, d = -ld;
 	float t = 1e9f;
@@ -274,6 +294,7 @@ void CityCar::hit(const Vector3 &p_dv) {
 	const float depth = std::min(std::max((sev - 2.0f) * 0.022f, 0.02f), 0.22f);
 	const float rad = std::min(std::max(0.35f + sev * 0.035f, 0.4f), 0.9f);
 	add_dent(pt, ld * depth, rad);
+	parts_hit(pt, p_dv.normalized(), sev);   // (the bonnet, boot lid and bumpers near the blow: city_car_parts.cpp)
 	// what it hit takes the mark (a scrape on a wall, a scar on a tree, sparks): the contract's hit(..., CAR, car), at the
 	// dent's place on the hull, pointing at the obstacle
 	if (CityDamage::the) { const Transform3D gx = get_global_transform(); const Vector3 wn = gx.basis.xform(ld).normalized(); CityDamage::the->hit(gx.xform(pt), wn, -wn, sev, CityDamage::CAR, this); }
@@ -308,6 +329,18 @@ void CityCar::upload_dents() {
 	while (P.size() < 8) { P.push_back(Vector4()); D.push_back(Vector4()); }
 	mat->set_shader_parameter("dent_p", P); mat->set_shader_parameter("dent_d", D);
 	mat->set_shader_parameter("dent_n", (int)dents.size());
+	// (28 Nov) the doors and the crash parts have their own materials and their meshes about their hinges / pivots: the
+	// same dents, moved into each one's frame
+	auto shifted = [&](const Ref<ShaderMaterial> &m, const Vector3 &o) {
+		if (m.is_null()) return;
+		PackedVector4Array Q = P;
+		for (int i = 0; i < (int)dents.size() && i < 8; i++) Q.set(i, Vector4(dents[i].at.x - o.x, dents[i].at.y - o.y, dents[i].at.z - o.z, dents[i].r));
+		m->set_shader_parameter("dent_p", Q); m->set_shader_parameter("dent_d", D);
+		m->set_shader_parameter("dent_n", (int)dents.size());
+	};
+	for (int i = 0; i < 2; i++) if (real_doors) shifted(mat_door[i], door_pivot[i]);
+	for (const Part &p : parts) shifted(p.mat, p.pivot);
+	sync_glass();
 }
 
 void CityCar::apply_health() {
@@ -434,6 +467,7 @@ void CityCar::drive_sounds(double p_delta) {
 
 void CityCar::repair() {
 	dents.clear(); health = 1.0f; jolt_acc = Vector3(); hits_due.clear();
+	for (Part &p : parts) { p.hp = 1.0f; p.ang = 0.0f; p.vel = 0.0f; p.state = 0; part_pose(p); }
 	if (base_torque > 0.0f) car.s.torque = base_torque;
 	upload_dents();
 	if (smoke) smoke->set_emitting(false);
@@ -445,6 +479,7 @@ Dictionary CityCar::get_damage() const {
 	d["torque"] = car.s.torque; d["base_torque"] = base_torque; d["smoke"] = smoke && smoke->is_emitting();
 	float deepest = 0.0f; for (const Dent &e : dents) deepest = std::max(deepest, e.push.length());
 	d["deepest"] = deepest;
+	d["parts"] = get_parts();
 	d["map_mode"] = mat.is_valid() ? mat->get_shader_parameter("map_mode") : Variant(0);
 	return d;
 }
@@ -487,6 +522,7 @@ void CityCar::take_wheel(bool p_on) {
 }
 
 bool CityCar::enter_node(Node3D *p_player) { return enter(Object::cast_to<CityPlayer>(p_player)); }
+bool CityCar::hijack_node(Node3D *p_player, const String &p_how, bool p_fight, bool p_passenger) { return hijack(Object::cast_to<CityPlayer>(p_player), p_how, p_fight, p_passenger); }
 
 void CityCar::set_door(float p_open) {
 	door = std::min(std::max(p_open, 0.0f), 1.0f);
@@ -508,7 +544,12 @@ void CityCar::door_pose() {
 	for (int i = 0; i < 2; i++) {
 		if (!door_vis[i]) continue;
 		const float e = v[i] * v[i] * (3.0f - 2.0f * v[i]);
-		const float a = (i == 0 ? -1.0f : 1.0f) * e * door_max_a[i];
+		float open = e * door_max_a[i];
+		const int dp = door_part(i);   // (29 Nov: a loose door swings by itself, a door that came off is gone)
+		if (dp >= 0 && parts[dp].state == 2) { door_vis[i]->set_visible(false); continue; }
+		if (dp >= 0 && parts[dp].state == 1) open = std::max(open, parts[dp].ang);
+		door_vis[i]->set_visible(true);
+		const float a = (i == 0 ? -1.0f : 1.0f) * open;
 		const Transform3D t(Basis(Vector3(0.0f, 1.0f, 0.0f), a), door_pivot[i]);
 		door_vis[i]->set_transform(t);
 		if (mat_door[i].is_valid()) mat_door[i]->set_shader_parameter("cabin_xf", t);
@@ -522,6 +563,7 @@ void CityCar::fit_doors(const Ref<Mesh> &p_body, const String &p_base) {
 	ResourceLoader *rl = ResourceLoader::get_singleton();
 	const String dl = p_base + String("_q_door_l.res"), dr = p_base + String("_q_door_r.res"), cb = p_base + String("_q_body_cut.res");
 	real_doors = false;
+	window_out[0] = window_out[1] = false;      // (a new body: its door materials are made afresh below, whole glass)
 	Dictionary dd;
 	// the body with the door openings cut is its own file (<id>_q_body_cut.res): the traffic keeps drawing the whole body
 	Ref<Mesh> body_cut = (split && rl->exists(cb) && rl->exists(dl) && rl->exists(dr)) ? Ref<Mesh>(rl->load(cb)) : Ref<Mesh>();
@@ -539,7 +581,7 @@ void CityCar::fit_doors(const Ref<Mesh> &p_body, const String &p_base) {
 		const Dictionary d = dd[key[i]];
 		door_pivot[i] = d.get("hinge", Vector3());
 		door_max_a[i] = (float)(double)d.get("max_angle_deg", 68.0) * 0.017453293f;
-		if (!door_vis[i]) { door_vis[i] = memnew(MeshInstance3D); add_child(door_vis[i]); }
+		if (!door_vis[i]) { door_vis[i] = memnew(MeshInstance3D); door_vis[i]->set_name(i == 0 ? "DoorL" : "DoorR"); add_child(door_vis[i]); }
 		if (mat.is_valid()) { mat_door[i] = mat->duplicate(); door_vis[i]->set_material_override(mat_door[i]); }
 		door_vis[i]->set_mesh(dm[i]);
 		door_vis[i]->set_visible(true);
@@ -593,6 +635,44 @@ void CityCar::fit_doors(const Ref<Mesh> &p_body, const String &p_base) {
 		mat_cabin->set_shader_parameter("cabin_cube", tex);
 	} else if (cabin_vis) { cabin_vis->set_visible(false); cabin_vis->set_mesh(Ref<Mesh>()); }   // (nothing for door_pose to show)
 	if (real_doors) door_pose();
+	fit_parts(real_doors ? body_cut : Ref<Mesh>(), p_base);
+	glass_on(mi_body, mat, mat_glass[0]);
+	for (int i = 0; i < 2; i++) { if (real_doors && door_vis[i]) glass_on(door_vis[i], mat_door[i], mat_glass[1 + i]); else mat_glass[1 + i].unref(); }
+}
+
+// a mesh with its windows apart (surface 1): the opaque material on surface 0, the see-through copy on 1; else as before
+void CityCar::glass_on(MeshInstance3D *p_mi, const Ref<ShaderMaterial> &p_opaque, Ref<ShaderMaterial> &r_glass) {
+	if (!p_mi || p_opaque.is_null()) return;
+	const Ref<Mesh> m = p_mi->get_mesh();
+	const bool two = m.is_valid() && m->get_surface_count() == 2 && m->has_meta("glass_surface");
+	if (!two) {
+		r_glass.unref();
+		for (int s2 = 0; s2 < (m.is_valid() ? m->get_surface_count() : 0); s2++) p_mi->set_surface_override_material(s2, Ref<Material>());
+		p_mi->set_material_override(p_opaque);
+		return;
+	}
+	static Ref<Shader> sh_glass;
+	if (sh_glass.is_null()) sh_glass = ResourceLoader::get_singleton()->load("res://vehicles/car_glass.gdshader");
+	if (sh_glass.is_null()) { p_mi->set_material_override(p_opaque); return; }
+	r_glass.instantiate();
+	r_glass->set_shader(sh_glass);
+	p_mi->set_material_override(Ref<Material>());
+	p_mi->set_surface_override_material(0, p_opaque);
+	p_mi->set_surface_override_material(1, r_glass);
+	sync_glass();
+}
+
+// the see-through copies take every setting of the material they copy (paint, maps, dents)
+void CityCar::sync_glass() {
+	const Ref<ShaderMaterial> src[3] = { mat, mat_door[0], mat_door[1] };
+	for (int i = 0; i < 3; i++) {
+		if (mat_glass[i].is_null() || src[i].is_null() || src[i]->get_shader().is_null()) continue;
+		const TypedArray<Dictionary> ul = src[i]->get_shader()->get_shader_uniform_list(true);
+		for (int k = 0; k < ul.size(); k++) {
+			const StringName nm = Dictionary(ul[k]).get("name", "");
+			mat_glass[i]->set_shader_parameter(nm, src[i]->get_shader_parameter(nm));
+		}
+	}
 }
 
 Vector3 CityCar::door_spot() const {
@@ -651,7 +731,12 @@ void CityCar::_ready() {
 // asks the world with a ray what was hit, and on the phone (Jolt on its own thread) the world answers only in the physics
 // step. From _process every car impact fell back to plain concrete: no scrape on the real wall or tree, wrong sparks and sound.
 void CityCar::_physics_process(double p_delta) {
-	if (!made || hits_due.empty()) return;
+	if (!made) return;
+	if (brace_due) {      // (found in _integrate_forces: the man at the wheel braces; TravCar holds it while it is asked again)
+		brace_due = false;
+		if (dr_state == DR_TRAV_SEATED) if (Node *tc = trav_car()) { tc->call("brace"); braces++; }
+	}
+	if (hits_due.empty()) return;
 	const std::vector<Vector3> hd = hits_due; hits_due.clear();
 	for (const Vector3 &dv : hd) hit(dv);
 }
@@ -782,6 +867,7 @@ void CityCar::_integrate_forces(PhysicsDirectBodyState3D *p_state) {
 		}
 		if (!hit) car.set_ground(i, false, vd::V3{}, vd::V3{ 0, 1, 0 }, 1.0f);
 	}
+	if (dr_state == DR_TRAV_SEATED && ss && ++brace_k >= 3) { brace_k = 0; brace_ahead(ss, t, lv); }
 	if (player) {   // a wall or a car against its side (not the ground under it): the scrape loop
 		read_player();
 		bool side = false;
@@ -798,11 +884,45 @@ void CityCar::_integrate_forces(PhysicsDirectBodyState3D *p_state) {
 	odo += std::fabs(car.speed) * dt;
 }
 
+// (29 Nov, Yasin's list: "Bracing before a crash is never triggered in the game, because nothing predicts an impact")
+// The new character at the wheel braces when the car is about to hit something: moving faster than BRACE_V, three rays
+// from its front (its middle and either side, at bumper and bonnet height) along its path, as far as it goes in
+// BRACE_AHEAD; a hit on something that faces the car (not the road: its normal under 0.6 up, and against the path)
+// braces him. TravCar holds the brace while it is asked again; the crash itself is CityCar::hit. Every number is mine.
+void CityCar::brace_ahead(PhysicsDirectSpaceState3D *p_ss, const Transform3D &p_t, const Vector3 &p_v) {
+	static constexpr float BRACE_V = 6.0f;        // m/s (about 22 km/h)
+	static constexpr float BRACE_AHEAD = 0.7f;    // s of travel looked ahead
+	Vector3 v(p_v.x, 0.0f, p_v.z);
+	const float sp = v.length();
+	if (sp < BRACE_V) return;
+	const Vector3 d = v / sp;
+	if (brace_rq.is_null()) {
+		brace_rq.instantiate();
+		brace_rq->set_collision_mask(0xFFFFFFFFu);
+		TypedArray<RID> ex; ex.push_back(get_rid());
+		brace_rq->set_exclude(ex);
+	}
+	const cm::CarModel &m = cm::MODELS[std::min(std::max(model, 0), cm::N_MODELS - 1)];
+	const Vector3 fw = p_t.basis.get_column(2).normalized(), lt = p_t.basis.get_column(0).normalized(), up = p_t.basis.get_column(1).normalized();
+	const float len = sp * BRACE_AHEAD;
+	for (int k = 0; k < 3; k++) {
+		const float sx = (float)(k - 1) * m.half_w * 0.75f;
+		const Vector3 from = p_t.origin + fw * (m.half_len - 0.05f) + lt * sx + up * (k == 1 ? 0.75f : 0.5f);
+		brace_rq->set_from(from);
+		brace_rq->set_to(from + d * len);
+		const Dictionary h = p_ss->intersect_ray(brace_rq);
+		if (h.is_empty()) continue;
+		const Vector3 n = h["normal"];
+		if (std::fabs(n.y) < 0.6f && n.dot(d) < -0.3f) { brace_due = true; return; }
+	}
+}
+
 void CityCar::_process(double p_delta) {
 	pm::Scope _pm(pm::CAR);   // (the slow-frame marks, perf_marks.h)
 	if (!made) return;
 	clock_t += p_delta;
 	door_update(p_delta);
+	parts_step(p_delta);
 	drive_sounds(p_delta);
 	if (!has_node("Engine")) { EngineSound *es = memnew(EngineSound); es->set_name("Engine"); add_child(es); es->set_car(this); }   // running engine (recorded loops, or the old synth if they are missing)
 	if (player) {   // the old pedals and the speed plate, while the player drives
@@ -886,6 +1006,14 @@ void CityCar::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_door_right"), &CityCar::get_door_right);
 	ClassDB::bind_method(D_METHOD("has_real_doors"), &CityCar::has_real_doors);
 	ClassDB::bind_method(D_METHOD("enter", "player"), &CityCar::enter_node);
+	ClassDB::bind_method(D_METHOD("hijack_node", "player", "how", "fight", "passenger"), &CityCar::hijack_node);
+	ClassDB::bind_method(D_METHOD("break_window", "side"), &CityCar::break_window);
+	ClassDB::bind_method(D_METHOD("get_braces"), &CityCar::get_braces);
+	ClassDB::bind_method(D_METHOD("get_occ_joined"), &CityCar::get_occ_joined);
+	ClassDB::bind_method(D_METHOD("set_locked", "on"), &CityCar::set_locked);
+	ClassDB::bind_method(D_METHOD("get_locked"), &CityCar::get_locked);
+	ClassDB::bind_method(D_METHOD("get_windows_broken"), &CityCar::get_windows_broken);
+	ClassDB::bind_method(D_METHOD("get_occupant", "side"), &CityCar::get_occupant);
 	ClassDB::bind_method(D_METHOD("leave"), &CityCar::leave);
 	ClassDB::bind_method(D_METHOD("get_entry_state"), &CityCar::get_entry_state);
 	ClassDB::bind_method(D_METHOD("is_seated"), &CityCar::is_seated);
@@ -893,6 +1021,7 @@ void CityCar::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_door"), &CityCar::get_door);
 	ClassDB::bind_method(D_METHOD("repair"), &CityCar::repair);
 	ClassDB::bind_method(D_METHOD("get_damage"), &CityCar::get_damage);
+	ClassDB::bind_method(D_METHOD("get_parts"), &CityCar::get_parts);
 	ADD_SIGNAL(MethodInfo("damaged", PropertyInfo(Variant::FLOAT, "severity"), PropertyInfo(Variant::FLOAT, "health")));
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "model"), "set_model", "get_model");
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "feel"), "set_feel", "get_feel");

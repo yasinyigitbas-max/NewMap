@@ -361,6 +361,17 @@ public:
 	// CityCar, in the group "vehicles"), null if it cannot be.
 	int32_t car_to_take(const Vector3 &p_at, double p_r, double p_max_v) const;
 	Object *take_car(int32_t p_id, bool p_fight);
+	// (29 Nov) the traversal character takes the car himself (CityCar::hijack seats its own NPC driver): no crowd driver
+	bool take_quiet = false;
+	// (29 Nov, the car-life job) the drivers of the nearest moving cars (the near-model band, near_r): new people sat at the
+	// wheel, idle or on the phone (city_traffic_drivers.cpp); -- they follow the row's drawn pose; set_wheel_men(false) off
+	struct WheelMan { class CharacterBody3D *body = nullptr; Node3D *seat = nullptr; int32_t id = -1; int model = -1; uint64_t shown_at = 0; };
+	WheelMan wheel_men[4];
+	bool wheel_men_on = true;
+	void wheel_men_update(const int32_t *p_rows, const float (*p_pose)[8], int p_n);
+	void set_wheel_men(bool p_on) { wheel_men_on = p_on; }
+	int get_wheel_men() const { int n = 0; for (const WheelMan &w : wheel_men) if (w.id >= 0) n++; return n; }
+	void set_take_quiet(bool p_on) { take_quiet = p_on; }
 	int cars_taken = 0;
 	int order_result(int p_ticket);
 	int get_max_cars() const { return max_cars; }

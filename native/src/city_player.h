@@ -200,6 +200,13 @@ public:
 	bool get_traversal() const { return trav != nullptr; }
 	Object *get_traversal_body() const { return trav; }
 	Dictionary sample() { return trav_s; }      // (the traversal body asks for the tick's input by this name)
+	// (29 Nov, the car-life job) the traversal body's TravCar ("Car"), or null; set_car_riding: in a car as the new
+	// character (CityCar's DR_TRAV_*): his body plays the car's takes itself, so it stays drawn and running, but it
+	// takes no part in collisions with cars and people, and this node is hidden (the streamer follows the camera)
+	Node *get_trav_car() const { return trav ? trav->get_node_or_null(NodePath("Car")) : nullptr; }
+	void set_car_riding(bool p_on);
+	bool car_riding = false;     // (in a car as the new character: his input still goes to his body, the phone, the aim)
+	bool holds_gun() const { return trav && trav_item >= 4 && trav_item <= 8; }
 	void _ready() override;
 	void _exit_tree() override;
 	void _input(const Ref<InputEvent> &p_event) override;

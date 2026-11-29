@@ -229,6 +229,7 @@ private:
 	void stay_down(int p_walker, bool p_on);
 	void driver_robbed(int p_walker);
 	int drivers_robbed = 0;
+	int hijacked_joined = 0;      // the people of a hijack by the new character, handed to the crowd (adopt_robbed)
 	int uniform_of(int p_walker) const;
 	// the hurt who stay down (a hard knock): the body lies until a medic has been (or two minutes)
 	struct Down { int walker; double t; bool treated = false; int helpers = 0; bool cpr = false; };
@@ -296,6 +297,9 @@ protected:
 public:
 	CityCrowd();
 	~CityCrowd();
+	// a person of a hijack (the new character's TravCar people: CityCar::trav_update), standing at p_at, becomes one of the
+	// crowd: a walker there who runs on away from the player and calls (as a robbed driver), then lives as the crowd does
+	int adopt_robbed(const Vector3 &p_at, double p_yaw);
 	// (the Animator, 20 Nov: "we should drive over them and car should be lifted a bit off the ground") the crowd a car
 	// asks what is under its wheels: the highest downed body's top within 0.25 m of p, or -1e9
 	static CityCrowd *the;
