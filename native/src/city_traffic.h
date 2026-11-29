@@ -364,7 +364,7 @@ public:
 	bool take_quiet = false;
 	// (29 Nov, the car-life job) the drivers of the nearest moving cars (the near-model band, near_r): new people sat at the
 	// wheel, idle or on the phone (city_traffic_drivers.cpp); -- they follow the row's drawn pose; set_wheel_men(false) off
-	struct WheelMan { class CharacterBody3D *body = nullptr; Node3D *seat = nullptr; int32_t id = -1; int model = -1; };
+	struct WheelMan { class CharacterBody3D *body = nullptr; Node3D *seat = nullptr; int32_t id = -1; int model = -1; uint64_t shown_at = 0; };
 	WheelMan wheel_men[4];
 	bool wheel_men_on = true;
 	void wheel_men_update(const int32_t *p_rows, const float (*p_pose)[8], int p_n);

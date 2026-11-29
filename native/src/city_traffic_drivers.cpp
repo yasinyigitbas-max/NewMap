@@ -11,6 +11,7 @@
 
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/class_db_singleton.hpp>
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
@@ -99,10 +100,22 @@ void CityTraffic::wheel_men_update(const int32_t *p_rows, const float (*p_pose)[
 				if (l.length() < 1e-4f) l = Vector3(cy, 0.0f, -sy);
 				l.normalize();
 				const Vector3 u = f.cross(l);
-				w.seat->set_global_transform(Transform3D(Basis(l, u, f), Vector3(p[0], p[1], p[2])));
+				// (29 Nov, run on the baked streets: tests/traffic/test_wheel_men.gd) the body is moved at the physics tick from the
+				// seat as it was then; the car is drawn every frame: between ticks the driver trailed his car by a tick's travel
+				// (0.38 m on average when drawn faster than the ticks). He is carried with his seat here, every drawn frame; the next
+				// tick puts him where his move says, on the same seat.
+				const Transform3D seat_was = w.seat->get_global_transform();
+				const Transform3D seat_now(Basis(l, u, f), Vector3(p[0], p[1], p[2]));
+				w.seat->set_global_transform(seat_now);
+				if (w.id == r.id && w.model == (int)r.model) {
+					w.body->set_global_transform(seat_now * seat_was.affine_inverse() * w.body->get_global_transform());
+					// a new driver is shown once a tick has put him in his seat (before it he stood where the slot's last car was)
+					if (!w.body->is_visible() && Engine::get_singleton()->get_physics_frames() > w.shown_at + 1) w.body->set_visible(true);
+				}
 				if (w.id != r.id || w.model != (int)r.model) {
 					w.seat->set_meta("car_marks", mk);
-					w.body->set_visible(true);
+					w.body->set_visible(false);
+					w.shown_at = Engine::get_singleton()->get_physics_frames();
 					w.body->set_process_mode(Node::PROCESS_MODE_INHERIT);
 					if (Node *tc = w.body->get_node_or_null(NodePath("Car"))) { tc->call("leave_car"); tc->call("sit_in", w.seat, 0); }
 					// one car in four: its driver on the phone, texting or on a call (by its id; mine)
