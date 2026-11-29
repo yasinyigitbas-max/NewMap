@@ -51,6 +51,8 @@ const ROOMS := [["wf_cafe", "f_ne", "seaside_cafe", "O_shopdoor", [Vector3(-0.9,
 var out := "user://room_shots"
 var only: PackedStringArray = []   # --only=room,room
 var nosun := false
+var alone := false
+var quick := false
 
 func _init() -> void: _run.call_deferred()
 
@@ -58,6 +60,8 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="): out = a.trim_prefix("--out=")
 		if a.begins_with("--only="): only = a.trim_prefix("--only=").split(",")
+		if a == "--alone": alone = true
+		if a == "--quick": quick = true      # (29 Nov) 8 frames a view, and only door, back, corner and the room's own views (no swing / edge)      # (29 Nov, Yasin: "I really don't need to see what's around the shops") only the shop's building
 		if a == "--nosun": nosun = true      # (29 Nov) diagnosis: no sunlight, to tell light leaks from the room's own lights
 	DirAccess.make_dir_recursive_absolute(out)
 	var env := Environment.new()
@@ -71,7 +75,7 @@ func _run() -> void:
 	sun.directional_shadow_max_distance = 120.0; root.add_child(sun)
 	if nosun: sun.visible = false
 	var world := Node3D.new(); world.name = "World"; root.add_child(world)
-	var pieces := K.place_layout(world)
+	var pieces: Array = [] if alone else K.place_layout(world)
 	var gp := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(4000, 4000); gp.mesh = pm
 	var gm := StandardMaterial3D.new(); gm.albedo_color = Color(0.36, 0.42, 0.3); gp.material_override = gm; gp.position.y = -0.05
 	world.add_child(gp)
@@ -105,6 +109,7 @@ func _run() -> void:
 			if String(n.get_meta(&"piece")) != String(rr[1]): continue
 			var b := n.get_node_or_null("Buildings/" + String(rr[2])) as Node3D
 			if b: bld = b
+		if bld == null and alone: bld = _alone_building(String(rr[0]), world)
 		if bld == null: print("RS no building ", rr); continue
 		var model := String(bld.get_meta(&"kit")) if bld.has_meta(&"kit") else ""
 		var door: Dictionary = _front_door(rc, model, String(rr[3]), float(rr[6]) if rr.size() > 6 else INF)
@@ -129,6 +134,7 @@ func _run() -> void:
 				var e1 := float(o.along) + float(o.w) * 0.5
 				views.append(["edge", Vector3(e1 + 1.4, float(o.y0) + 1.5, float(o.plane) + 1.8), Vector3(e1 - 0.2, float(o.y0) + 1.3, float(o.plane))])
 				break
+		if quick: views = views.filter(func(v: Array) -> bool: return String(v[0]) in ["door", "back", "corner"])
 		if rr.size() > 7:
 			for ev: Array in rr[7]: views.append(ev)
 		for v: Array in views:
@@ -137,7 +143,7 @@ func _run() -> void:
 			for lf: Node in room.find_children("DoorLeaf_*", "Node3D", false, false):
 				if lf.get_script() != null:
 					lf.set("amount", 0.0); lf.set("force_open", 0.75 if String(v[0]).begins_with("swing") else 0.0)
-			for i in 40: await process_frame
+			for i in (8 if quick else 40): await process_frame
 			await RenderingServer.frame_post_draw
 			var p := out.path_join("%s_%s.png" % [rr[0], v[0]])
 			root.get_viewport().get_texture().get_image().save_png(p); shots.append(p)
@@ -152,6 +158,23 @@ func _run() -> void:
 			tris += (m.get_faces().size() / 3) * cnt
 		print("RS_ROOM %s draws=%d tris=%d lights=%d" % [rr[0], draws, tris, room.get_node("Lights").get_child_count()])
 	quit()
+
+## --alone: the room's kit building by itself at the origin (its model from the room's assignment row)
+func _alone_building(room: String, world: Node3D) -> Node3D:
+	for f in DirAccess.get_files_at(D):
+		if not (f.begins_with("assignment_") and f.ends_with(".json")): continue
+		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(D + f))
+		var rows: Array = (v as Dictionary).get("rooms", []) if v is Dictionary else (v if v is Array else [])
+		for r: Variant in rows:
+			if not (r is Dictionary) or String((r as Dictionary).get("built", "")) != room: continue
+			var model := String(r.model); var base := model.get_file()
+			var p := "res://map_dc/coronado/city_kit/buildings/%s/%s_near.scn" % [base, base]
+			if not ResourceLoader.exists(p): print("RS no building scene ", p); return null
+			var holder := Node3D.new(); holder.name = room + "_building"; holder.set_meta(&"kit", model)
+			var near: Node3D = (load(p) as PackedScene).instantiate(); near.name = "near"; holder.add_child(near)
+			world.add_child(holder)
+			return holder
+	return null
 
 func _front_door(rc: Dictionary, model: String, region: String, along := INF) -> Dictionary:
 	for o: Dictionary in (rc[model] as Dictionary).openings:
