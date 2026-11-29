@@ -67,6 +67,15 @@ the character's act table changed; TravCar and TravSeatFit are not made in any o
 | The hijack's people vanished 8 s after running | `CityCrowd::adopt_robbed`: each becomes a walker of the crowd in the robbed driver's role (runs on 22 m away from the player, calls, the law hears of it; then lives as the crowd does), his TravCar body put away. Done where the change of body cannot be seen: out of the camera's view or past 22 m, 6 s after getting out at the latest | game flow 11b: both handed over, the crowd's `hijacked_joined` 2 | at the 6 s limit the change of body can be seen |
 | The traffic's drivers never run in the city | `tests/traffic/test_wheel_men.gd` on the baked streets (`streets.bin`): it found the driver trailing his car by a tick's travel (0.38 m on average when drawn faster than the ticks) and a new driver shown for a frame where the slot's last car was (430 m off). Fixed: carried with the seat every drawn frame; shown once a tick has seated him | now every driver seated (7840 looks), hips 0.008 m off on average, 0.023 m at worst; 2 to 4 of 10 on the phone | **they cannot be seen**: the traffic's glass is opaque (picture `13_traffic_drivers.png`) |
 
+## The new cars merged (29 Nov)
+
+Yasin: "yes merge it, but dont make the traffic see thru just yet". The branch `ccr-744faae9-jbjc01` (crash parts:
+bonnet, boot lid, bumpers, front doors; see-through windows on the car he drives and the CityCars beside it; the whole
+fleet re-cut) is merged. The broken window now uses its glass surface (no shader variant); the car marks were measured
+again (the same but for the cars' length); a loose door swings while the new character drives; a torn-off door leaves a
+locked car open on that side. Game test_car_life and the branch's car tests PASS; the pictures in
+`traversal_lab/review/car_life/` are made again on the new cars. The traffic's glass is still opaque, as he asked.
+
 ## Not done
 
 - **The traffic's drivers are invisible** behind the opaque glass (Yasin's rule of 27 Nov: "keep opaque glass
