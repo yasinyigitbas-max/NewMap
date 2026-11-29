@@ -86,8 +86,13 @@ func _room(r: Node) -> Dictionary:
 	# tools/city/rooms/brands/make_uniform.py). CityShops dresses the cashier from it (CityCrowd::set_actor_look).
 	if shop.has("chain"): res["chain"] = String(shop.chain)
 	if shop.has("staff_look"): res["staff_look"] = shop.staff_look
+	if shop.has("staff_cast"): res["staff_cast"] = shop.staff_cast      # (29 Nov: the cast's own body in its own clothes - the officer, the nurse; CityShops)
+	# (29 Nov) a room with no till names its staff's and visitor's spots itself (the English school's receptionist, the
+	# English Club's host): taken as they are
+	if shop.has("staff") and shop.has("queue"):
+		res["staff"] = shop.staff; res["queue"] = shop.queue; res["service"] = "host"
 	# the service point: the first kind of till or counter found, the first of them that leaves both spots on the floor
-	for sv in SERVICE:
+	for sv in ([] if res.has("staff") else SERVICE):
 		for inst in _instances(props, String(sv[0])):
 			var t: Transform3D = inst.t
 			var fz := t.basis.z.normalized(); fz.y = 0.0; fz = fz.normalized()

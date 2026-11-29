@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/people/test_shop_staff.gd [-- --rooms=kfp_ad5ne,m5_ad3se]
 ## For each room (a chain's room of traffic/room_people.json) set down by a pavement as test_shops.gd does: 1) a cashier
 ## stands at the staff spot; 2) he is drawn as his own new body (CityCrowd.staff_bodies), the cast's shop clerk the shop
-## chose (npc_09 or npc_10) 3) wearing the chain's uniform (assets/people/uniforms/<chain>/<npc>_basecolor.jpg) on every
+## chose (npc_09 or npc_10; a room's own staff_cast: the police desk's officer, the nurse) 3) wearing the chain's uniform (assets/people/uniforms/<chain>/<npc>_basecolor.jpg) on every
 ## surface; 4) the room closed, his body is gone.
 var crowd: Node3D
 var shops: Node
@@ -94,7 +94,7 @@ func _physics_process(delta: float) -> bool:
 			if sn:
 				var ch: Node = sn.get_node_or_null("Character")
 				if ch: npc = String(ch.get("model_path")).get_file().get_basename()
-				var want := "res://assets/people/uniforms/%s/%s_basecolor.jpg" % [chain, npc]
+				var want := "res://assets/people/uniforms/%s/%s_basecolor.jpg" % [chain, npc] if chain != "" else "-"
 				for mi: MeshInstance3D in sn.find_children("*", "MeshInstance3D", true, false):
 					if mi.mesh == null: continue
 					for k in mi.get_surface_override_material_count():
@@ -104,8 +104,16 @@ func _physics_process(delta: float) -> bool:
 						elif p.get_file().begins_with(npc + "_basecolor"): bare += 1
 						else: other += 1
 			_check(sn != null and sn.visible, "%s: his body is shown (%s)" % [room, npc])
-			_check(npc == "npc_09" or npc == "npc_10", "%s: the body is a shop clerk's (%s)" % [room, npc])
-			_check(dressed > 0 and bare == 0, "%s: in the %s uniform (%d surfaces in it, %d still in his own clothes, %d other things) %s" % [room, chain, dressed, bare, other, tex])
+			# (29 Nov) a room that names its staff (staff_cast: the police desk's officers, the nurse): one of them, in the
+			# body's own clothes; any other room: the cast's shop clerk in the chain's uniform
+			var looks: Array = (people.get(room, {}) as Dictionary).get("staff_cast", [])
+			if not looks.is_empty():
+				var want_npcs := looks.map(func(l): return String(l.npc))
+				_check(want_npcs.has(npc), "%s: the body is the room's own (%s of %s)" % [room, npc, str(want_npcs)])
+				_check(dressed == 0 and bare > 0, "%s: in the body's own uniform (%d surfaces of it)" % [room, bare])
+			else:
+				_check(npc == "npc_09" or npc == "npc_10", "%s: the body is a shop clerk's (%s)" % [room, npc])
+				_check(dressed > 0 and bare == 0, "%s: in the %s uniform (%d surfaces in it, %d still in his own clothes, %d other things) %s" % [room, chain, dressed, bare, other, tex])
 			if shot_dir != "" and inf.size() > 0:
 				var q: Vector3 = inf[0].queue; var st: Vector3 = inf[0].staff
 				var away := (q - st); away.y = 0; away = away.normalized()

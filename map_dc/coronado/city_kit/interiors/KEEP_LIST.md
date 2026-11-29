@@ -117,8 +117,12 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
   its uniform (tools/city/rooms/brands/make_uniform.py all -> assets/people/uniforms/<chain>/), and CityShops puts the
   cast's shop clerk (npc_09 or npc_10, by the room's name) in it behind the counter: a new body of the clerk's own
   (CityCrowd::set_actor_look). Test: tests/people/test_shop_staff.gd (16 rooms, PASS in the cloud's Linux build).
-  NOT done: the Windows / Android build and the phone (Yasin's PC); the police and the hospital (an officer, a nurse:
-  other bodies); the English school, the English Club (no counter: nobody stands there yet).
+  NOT done: the Windows / Android build and the phone (Yasin's PC).
+  29 Nov (Yasin: "go for all other than the bake and build"): the police desk has an officer (the cast's npc_07 or
+  npc_08) and the emergency check-in the nurse (npc_30), in the bodies' own uniforms (room meta / room_people
+  "staff_cast", CityShops); the English School's receptionist stands at her desk and the English Club's host behind
+  the welcome table, in their places' colours (room meta "staff" / "queue": rooms with no till). test_shop_staff PASS
+  on all 42 places. Review: review/chains_29nov/desk_staff.jpg.
 - Kit counters have blue fronts: clad with the brand's oak plate (counter_front.png). The kit's coffee-bag shelf is
   reported "bare" by check_rooms (its goods are in its baked picture, the rule reads only tg_ trims): not changed.
   The same for the oil can shelf in Iffy Lube (its cans are modelled; the kit's manifest lists no goods trims for it).

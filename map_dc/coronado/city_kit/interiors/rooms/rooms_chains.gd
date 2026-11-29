@@ -459,8 +459,7 @@ func _english_school() -> void:
 	# ---- the lobby: the receptionist's desk (she sits on its +X side facing the door path), two visitors' chairs,
 	# the bench in the window, leaflets, the water cooler, a plant; the class times and "welcome" on the partition,
 	# the school's badge on the left wall
-	r.prop("office_desk", 1.05, 4.0, 90.0)
-	r.prop("office_chair", 1.75, 4.0, -90.0)
+	r.prop("office_desk", 1.05, 4.0, 90.0)      # (29 Nov: she stands at it now - CityShops puts her there; the chair went)
 	r.prop("side_chair", 0.05, 3.55, 90.0); r.prop("side_chair", 0.05, 4.45, 90.0)
 	r.prop("waiting_bench", -3.8, ZF - 0.4, 180.0)
 	r.prop("brochure_rack", -2.55, PZ + 0.3, 0.0)
@@ -508,7 +507,9 @@ func _english_school() -> void:
 	_storefronts(r, "es_cc_b2", fronts, BR + "english_school/logo.png", 0.9, 0.9, 1.75)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
-	root.set_meta(&"shop", {"id": String(e.id), "kind": "school", "name": "Crownado English School", "chain": "english_school"})
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "school", "name": "Crownado English School", "chain": "english_school",
+		# (29 Nov) no till: the receptionist stands at her desk facing the way in, the visitor in front of it
+		"staff": [1.75, 4.0, -PI * 0.5], "queue": [0.5, 4.0, PI * 0.5]})
 	r.save("es_cc_b2")
 	root.free()
 
@@ -841,7 +842,9 @@ func _police() -> void:
 		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.95), 0.9, 6.0, true)
 	_wear(r, F, [[0.0, 4.4, 1.6, 4.0], [0.0, 1.9, 4.6, 1.0], [6.1, 0.0, 1.0, 1.8], [4.0, -2.8, 6.0, 1.0]])
 	var root := r.build()
-	root.set_meta(&"shop", {"id": String(e.id), "kind": "police", "name": "Crownado Police Front Desk"})
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "police", "name": "Crownado Police Front Desk",
+		# (29 Nov, Yasin: "go for all": an officer at the desk, the cast's own, in the force's uniform)
+		"staff_cast": [{"npc": "npc_07", "female": false}, {"npc": "npc_08", "female": true}]})
 	r.save("pd_v_se")
 	root.free()
 
@@ -929,7 +932,8 @@ func _emergency() -> void:
 		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 1.0, 0.98), 0.85, 6.0, true)
 	_wear(r, F, [[0.0, 4.8, 1.6, 4.4], [1.6, 3.2, 3.6, 0.8], [5.5, 0.0, 1.6, 1.8], [6.0, -3.8, 12.0, 0.9]])
 	var root := r.build()
-	root.set_meta(&"shop", {"id": String(e.id), "kind": "clinic", "name": "Island Hospital Emergency"})
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "clinic", "name": "Island Hospital Emergency",
+		"staff_cast": [{"npc": "npc_30", "female": true}]})      # (29 Nov: the cast's nurse, in her scrubs, at check-in)
 	r.save("er_hp")
 	root.free()
 
@@ -1941,7 +1945,9 @@ func _english_club() -> void:
 	# ---- outside: TONIGHT posters either side of the porch
 	for px: float in [-4.8, 4.8]: r.plate(BR + "englishclub/poster_tonight.png", Vector3(px, 2.2, 7.02), Vector3(0, 0, 1), 1.4, 0.82, true)
 	var root := r.build()
-	root.set_meta(&"shop", {"id": String(e.id), "kind": "community", "name": "Crownado English Club", "chain": "englishclub"})
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "community", "name": "Crownado English Club", "chain": "englishclub",
+		# (29 Nov) no till: the host behind the welcome table (HELLO my name is), the newcomer in front of it
+		"staff": [2.3, 6.2, PI], "queue": [2.3, 4.95, 0.0]})
 	r.save("ec_apt_b2")
 	root.free()
 

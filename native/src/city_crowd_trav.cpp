@@ -127,6 +127,7 @@ void CityCrowd::trav_dress(StaffBody &s) {
 	if (s.dressed || !s.t.body) return;
 	const TypedArray<Node> ms = s.t.body->find_children("*", "MeshInstance3D", true, false);
 	if (ms.is_empty()) return;
+	if (s.tex.is_empty()) { s.dressed = true; return; }      // (the body in its own clothes: an officer, a nurse)
 	Ref<Texture2D> tex = ResourceLoader::get_singleton()->load(s.tex);
 	if (tex.is_null()) { UtilityFunctions::push_error("CityCrowd: no uniform picture ", s.tex); s.dressed = true; return; }
 	for (int m = 0; m < ms.size(); m++) {
