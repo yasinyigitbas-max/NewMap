@@ -742,6 +742,88 @@
    "built": "ci_wf_b1",
    "chain": "hotel",
    "why": "the hotel lobby (keep list B11): a room for the night, on the waterfront"
+  },
+  {
+   "id": "sh_m_ne",
+   "piece": "m_ne",
+   "label": "crown_fuel",
+   "model": "commercial/com_gas_station",
+   "cell": "cell_2_-7",
+   "pos": [
+    524.0,
+    4.15000009536743,
+    -1236.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 3.76,
+   "door_w": 1.6,
+   "bay": [
+    -4.7,
+    4.7
+   ],
+   "kind": "gas",
+   "name": "Shoal",
+   "style": "red",
+   "why": "the Shoal gas station shop (keep list chains), the old Crown Fuel on the strip",
+   "source": "chains 29 Nov",
+   "built": "sh_m_ne",
+   "signs": [],
+   "chain": "shoal"
+  },
+  {
+   "id": "dd_b1_7th",
+   "piece": "n_apt_b1_7th",
+   "label": "corner_shops_7th",
+   "model": "commercial/com_boutique_row",
+   "pos": [
+    481.799987792969,
+    6.15000009536743,
+    -618.700012207031
+   ],
+   "yaw": 0.0,
+   "door_index": 2,
+   "door_along": 7.76,
+   "door_w": 1.6,
+   "bay": [
+    3.0,
+    8.7
+   ],
+   "kind": "donuts",
+   "name": "Drunkin' Donuts",
+   "style": "red",
+   "signs": [],
+   "why": "Drunkin' Donuts (keep list chains), the old Sunrise Donuts on Seventh",
+   "source": "chains 29 Nov",
+   "built": "dd_b1_7th",
+   "chain": "drunkin"
+  },
+  {
+   "id": "th_b1_be",
+   "piece": "n_apt_b1_be",
+   "label": "taqueria",
+   "model": "commercial/com_bistro",
+   "pos": [
+    484.799987792969,
+    6.15000009536743,
+    -781.299987792969
+   ],
+   "yaw": -179.999991348578,
+   "door_index": 0,
+   "door_along": 4.76,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "fast_food",
+   "name": "Taco Hell",
+   "style": "sun",
+   "signs": [],
+   "why": "Taco Hell (keep list chains), the old Taqueria La Esquina",
+   "source": "chains 29 Nov",
+   "built": "th_b1_be",
+   "chain": "tacohell"
   }
  ]
 }

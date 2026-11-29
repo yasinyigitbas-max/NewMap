@@ -48,6 +48,9 @@ func _run() -> void:
 	if only.is_empty() or only.has("pb_hs_b4"): await _pub()
 	if only.is_empty() or only.has("ac_cc_b2"): await _divebar()
 	if only.is_empty() or only.has("ci_wf_b1"): await _hotel()
+	if only.is_empty() or only.has("sh_m_ne"): await _shoal()
+	if only.is_empty() or only.has("dd_b1_7th"): await _drunkin()
+	if only.is_empty() or only.has("th_b1_be"): await _tacohell()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -2286,4 +2289,188 @@ func _hotel() -> void:
 	var root := r.build()
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "hotel", "name": "Casa del Mar Inn", "chain": "hotel"})
 	r.save("ci_wf_b1")
+	root.free()
+
+## ============================================================================================================= SHOAL
+## The strip, m_ne: commercial/com_gas_station (the old Crown Fuel), the kiosk: inside 9.4 x 8.25 m, 3.4 m high. Front:
+## the door (x 3.76) and a long storefront onto the pumps.
+## From the door: the till on the right at the back (PAY HERE FOR PUMPS), the coffee and hot dogs on the right wall; two
+## aisles ahead (SNACKS, CAR CARE), the cold drinks along the back wall, ice by the window, the lottery, AT THE GAS
+## STATION on the left wall. Outside every board of the station: the shop's, the canopy's, the pumps', the price pylon.
+func _shoal() -> void:
+	var s := _start("sh_m_ne", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["commercial/com_gas_station"]
+	var X0 := -4.7; var X1 := 4.7; var ZB := -4.2; var ZF := 3.85; var F := 0.02; var H := 3.4
+	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "Tiles141", "Tiles141", Color(0.98, 0.97, 0.94))
+	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.85, 0.12, 0.14))
+	r.plain("stripe", Color(1.0, 0.82, 0.0), 0.6)
+	r.box("stripe", Vector3(0.0, F + 2.3, ZB + 0.012), Vector3(X1 - X0, 0.25, 0.02))
+	# ---- the till (the cashier's side to the back wall), PAY HERE, the cigarettes behind
+	r.prop("checkout_counter", 3.3, -1.4, 180.0)
+	r.prop("cash_register", 2.95, -1.45, 180.0, 0.95)
+	r.plate(BR + "shoal/counter_front.png", Vector3(3.3, F + 0.5, -1.01), Vector3(0, 0, 1), 1.9, 0.95)
+	_hang(r, BR + "shoal/pay_here.png", 3.3, -0.7, 2.45, 1.5, 0.25, H)
+	r.prop("cigarette_cabinet", 1.9, ZB + 0.22, 0.0)
+	r.prop("lottery_atm_stand", 1.2, 1.9, 0.0)
+	# ---- coffee and hot dogs on the right wall
+	r.prop("coffee_station_roller_grill", X1 - 0.35, 0.2, -90.0)
+	r.plate(BR + "shoal/logo.png", Vector3(X1 - 0.02, F + 2.3, 0.2), Vector3(-1, 0, 0), 0.6, 0.6)
+	r.plate(BR + "shoal/notice_prepay.png", Vector3(X1 - 0.02, F + 1.9, 3.2), Vector3(-1, 0, 0), 0.6, 0.3)
+	# ---- two aisles, the cold drinks on the back wall, ice in the window, AT THE GAS STATION
+	for ar: Array in [[-2.6, "aisle_snacks"], [-0.4, "aisle_car"]]:
+		var ax := float(ar[0])
+		for az: float in [-1.6, -0.38, 0.84]:
+			r.prop("gondola_aisle", ax - 0.27, az, -90.0); r.prop("gondola_aisle", ax + 0.27, az, 90.0)
+		_hang(r, BR + "shoal/%s.png" % ar[1], ax, -0.4, 2.6, 1.0, 0.25, H, false)
+	for fx: float in [-4.3, -3.5, -1.1, -0.3]: r.prop("drinks_fridge", fx, ZB + 0.4, 0.0)
+	_hang(r, BR + "shoal/aisle_drinks.png", -2.3, -3.2, 2.6, 1.0, 0.25, H)
+	r.prop("ice_merchandiser", -3.9, ZF - 0.45, 180.0)
+	r.plate(BR + "shoal/phrases.png", Vector3(X0 + 0.02, F + 1.7, -0.2), Vector3(1, 0, 0), 1.2, 0.8)
+	r.prop("indoor_bin", 2.3, ZF - 0.25)
+	for lp: Vector2 in [Vector2(-1.5, -0.4), Vector2(-1.5, -3.0), Vector2(3.0, -1.2), Vector2(3.0, 2.0)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 1.0, 0.97), 0.9, 5.5, true)
+	_daylight(r, -1.0, F + 1.7, ZF - 0.7, 0.55, 5.0)
+	_wear(r, F, [[3.76, 1.5, 1.2, 4.0], [3.0, -0.6, 2.4, 0.8], [-1.5, -0.4, 0.9, 3.6]])
+	# ---- outside: every board of the station by its size (two face the front at the same place: the shop's, the canopy's)
+	for sg: Dictionary in c.get("signs", []):
+		var fac := String(sg.facade); var al := float(sg.along); var pl := float(sg.plane)
+		var w := float(sg.w); var h := float(sg.y1) - float(sg.y0)
+		var png := BR + "shoal/pump.png"
+		if w > 8.0: png = BR + "shoal/band_front.png"
+		elif w > 2.5: png = BR + "shoal/canopy.png"
+		elif h > 0.8: png = BR + "shoal/prices.png"
+		var n: Vector3 = r._facade_n(fac)
+		var fr := fac == "front" or fac == "back"
+		var cpos := Vector3(al if fr else pl, (float(sg.y0) + float(sg.y1)) * 0.5, pl if fr else al) + n * 0.025
+		r.plate(png, cpos, n, w + 0.02, h + 0.02, true)
+	var fronts := [["w1", "z", 4.38, ZF, -4.565, 2.505, 0.55, 2.75, 4]]
+	_storefronts(r, "sh_m_ne", fronts, BR + "shoal/window.png", 1.5, 0.88, 1.75)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "gas", "name": "Shoal", "chain": "shoal"})
+	r.save("sh_m_ne")
+	root.free()
+
+## ===================================================================================================== DRUNKIN' DONUTS
+## Seventh, n_apt_b1_7th: commercial/com_boutique_row, its right bay (the old Sunrise Donuts): inside 5.6 x 13 m, 3.5 m
+## high. Front: the door (x 7.76) and a storefront; right wall: two windows; back: a door, a small window.
+## From the door: the counter across the shop (ORDER HERE), the donuts on their racks behind it, the menus over it
+## (DONUTS, COFFEE, COUNTING DONUTS: a couple, a few, half a dozen ...); the window counter and two tables in front,
+## ORDERING on the right wall; the fryer and the coffee at the back.
+func _drunkin() -> void:
+	var s := _start("dd_b1_7th", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["commercial/com_boutique_row"]
+	var X0 := 3.06; var X1 := 8.7; var ZB := -6.7; var ZF := 6.35; var F := 0.02; var H := 3.5; var KZ := -1.6
+	_shell(r, c, X0, X1, ZB, ZF, F, H, KZ, "Tiles141", "Tiles143", Color(1.0, 0.95, 0.92), {"front": true, "back": true, "left": false, "right": true})
+	r.mat("floor", "Tiles141", 1.0, Color(1.0, 0.9, 0.88))
+	r.mat("wall_pink", "PaintedPlaster017", 2.0, Color(0.88, 0.1, 0.5))
+	r.mat("oak", "Wood058", 1.0, Color(0.7, 0.5, 0.3))
+	r.plain("pendant_shade", Color(1.0, 0.4, 0.12), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.88, 0.65), 0.3, 6.0)
+	# ---- the counter (pink), the till, ORDER HERE; the menus on a soffit over the staff
+	r.prop("shop_counter", 4.0, KZ + 0.42, 0.0); r.prop("shop_counter", 5.82, KZ + 0.42, 0.0)
+	r.prop("pastry_case", 7.4, KZ + 0.42, 0.0)
+	r.prop("cash_register", 4.3, KZ + 0.38, 180.0, 0.964)
+	for cx: float in [4.0, 5.82]: r.plate(BR + "drunkin/counter_front.png", Vector3(cx, F + 0.5, KZ + 0.765), Vector3(0, 0, 1), 1.82, 0.95)
+	_hang(r, BR + "drunkin/order_here.png", 4.6, KZ + 1.0, 2.2, 1.0, 0.25, H)
+	r.box("wall_pink", Vector3((X0 + X1) * 0.5, (2.5 + H) * 0.5, KZ - 0.35), Vector3(X1 - X0, H - 2.5, 0.12))
+	for mb: Array in [["menu_donuts", 4.2], ["menu_coffee", 5.75], ["counting", 7.3]]:
+		r.plate(BR + "drunkin/%s.png" % mb[0], Vector3(float(mb[1]), 2.98, KZ - 0.28), Vector3(0, 0, 1), 1.2, 0.8)
+	# ---- behind: the donut racks facing the shop, the coffee, the fryer, a cabinet
+	r.prop("donut_display_rack", 4.2, -2.9, 0.0); r.prop("donut_display_rack", 5.6, -2.9, 0.0)
+	r.prop("coffee_station_roller_grill", 7.6, -2.9, 0.0)
+	r.prop("kitchen_line", 6.6, ZB + 0.45, 0.0)
+	r.prop("storage_cabinet", 3.6, ZB + 0.26, 0.0)
+	r.plate(BR + "drunkin/notice_fresh.png", Vector3(X0 + 0.02, F + 1.9, -4.0), Vector3(1, 0, 0), 0.6, 0.3)
+	# ---- the front: a counter under the window with stools, two tables, condiments, ORDERING, the badge
+	r.box("oak", Vector3(4.85, F + 1.04, ZF - 0.2), Vector3(3.1, 0.05, 0.4))
+	for bx: float in [3.6, 6.1]: r.box("rod", Vector3(bx, F + 0.52, ZF - 0.08), Vector3(0.04, 1.0, 0.04))
+	for sx: float in [3.9, 4.85, 5.8]: r.prop("bar_stool", sx, ZF - 0.7, 0.0)
+	for tz: float in [2.6, 0.7]:
+		r.prop("cafe_table", 4.3, tz)
+		r.prop("cafe_chair", 3.75, tz, 90.0); r.prop("cafe_chair", 4.85, tz, -90.0)
+	r.prop("condiment_station", X1 - 0.32, 1.4, -90.0)
+	r.plate(BR + "drunkin/phrases.png", Vector3(X1 - 0.02, F + 1.75, 2.9), Vector3(-1, 0, 0), 1.2, 0.8)
+	r.plate(BR + "drunkin/logo.png", Vector3(X0 + 0.02, F + 1.8, 2.0), Vector3(1, 0, 0), 0.8, 0.8)
+	r.prop("indoor_bin", X1 - 0.25, 2.3)
+	for lp: Vector2 in [Vector2(4.3, 2.6), Vector2(4.3, 0.7), Vector2(4.85, 5.4)]:
+		r.pendant(lp.x, lp.y, H, 0.6, Color(1.0, 0.85, 0.62), 0.9, 4.5)
+	r.pendant(5.8, -2.6, H, 0.0, Color(1.0, 0.98, 0.94), 0.9, 5.0, true)
+	r.pendant(5.8, -5.2, H, 0.0, Color(1.0, 0.98, 0.94), 0.7, 5.0, true)
+	_daylight(r, 4.9, F + 1.7, ZF - 0.8, 0.5, 5.0)
+	_wear(r, F, [[7.76, 3.0, 1.2, 5.0], [5.6, -0.6, 4.4, 0.9], [5.8, -2.3, 4.0, 0.8]])
+	r.board_art(c, "front", 6.0, BR + "drunkin/band_front.png")
+	var fronts := [["w1", "z", 6.88, ZF, 3.275, 6.505, 0.55, 2.75, 2]]
+	_storefronts(r, "dd_b1_7th", fronts, BR + "drunkin/window.png", 1.5, 0.88, 1.7)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "donuts", "name": "Drunkin' Donuts", "chain": "drunkin"})
+	r.save("dd_b1_7th")
+	root.free()
+
+## ========================================================================================================== TACO HELL
+## Glorietta hill, n_apt_b1_be: commercial/com_bistro (the old Taqueria La Esquina): inside 11.4 x 13 m, 3.5 m high.
+## Front: the door on the right (x 4.76) and a storefront nine metres long; windows down both sides; back: a door.
+## From the door: the counter ahead on the right (ORDER HERE, PICK UP) under TACOS, COMBOS, DRINKS; the kitchen behind it;
+## the drinks machine and the fire sauce; HOW HOT? (mild ... HELL) and YOUR WAY on the partition; booths down the left
+## wall, family tables, two-tops in the long window.
+func _tacohell() -> void:
+	var s := _start("th_b1_be", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["commercial/com_bistro"]
+	var X0 := -5.7; var X1 := 5.7; var ZB := -6.7; var ZF := 6.35; var F := 0.02; var H := 3.5; var KZ := -2.6
+	_shell(r, c, X0, X1, ZB, ZF, F, H, KZ, "Tiles141", "Tiles143", Color(1.0, 0.96, 0.9))
+	r.mat("floor", "Tiles141", 1.0, Color(0.95, 0.92, 0.98))
+	r.mat("wall_purple", "PaintedPlaster017", 2.0, Color(0.42, 0.11, 0.6))
+	r.plain("pendant_shade", Color(0.91, 0.12, 0.39), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.85, 0.6), 0.3, 6.0)
+	# the partition: the staff doorway, the counter's opening under the menus
+	_wall_z(r, "wall_purple", KZ, [[X0, -1.7, F, H], [-0.8, 0.4, F, H], [4.2, X1, F, H], [-1.7, -0.8, 2.2, H], [0.4, 4.2, 2.3, H]])
+	r.plate(BR + "starducks/door_staff.png", Vector3(-1.25, F + 2.45, KZ + 0.07), Vector3(0, 0, 1), 0.42, 0.28)
+	for mb: Array in [["menu_tacos", 1.05], ["menu_combos", 2.3], ["menu_drinks", 3.55]]:
+		r.plate(BR + "tacohell/%s.png" % mb[0], Vector3(float(mb[1]), 2.85, KZ + 0.07), Vector3(0, 0, 1), 1.22, 0.81)
+	r.prop("shop_counter", 1.4, KZ + 0.42, 0.0); r.prop("shop_counter", 3.22, KZ + 0.42, 0.0)
+	r.prop("cash_register", 1.15, KZ + 0.38, 180.0, 0.964)
+	for cx: float in [1.4, 3.22]: r.plate(BR + "tacohell/counter_front.png", Vector3(cx, F + 0.5, KZ + 0.765), Vector3(0, 0, 1), 1.82, 0.95)
+	_hang(r, BR + "tacohell/order_here.png", 1.4, KZ + 1.0, 2.4, 1.0, 0.25, H)
+	_hang(r, BR + "tacohell/pick_up.png", 3.22, KZ + 1.0, 2.4, 1.0, 0.25, H)
+	# ---- the kitchen
+	r.prop("kitchen_line", 0.5, ZB + 0.45, 0.0); r.prop("kitchen_line", 2.8, ZB + 0.45, 0.0)
+	r.prop("steam_table", 2.3, -3.6, 0.0)
+	r.prop("drinks_fridge", -4.6, ZB + 0.42, 0.0)
+	r.prop("storage_cabinet", X0 + 0.27, -3.8, 90.0)
+	# ---- by the counter: the drinks machine, the fire sauce, HOW HOT?, YOUR WAY, the tray return
+	r.prop("soda_fountain", -0.2, KZ + 0.4, 0.0)
+	r.plate(BR + "tacohell/notice_sauce.png", Vector3(-0.2, F + 2.0, KZ + 0.07), Vector3(0, 0, 1), 0.6, 0.3)
+	r.prop("condiment_station", -3.0, KZ + 0.32, 0.0)
+	r.plate(BR + "tacohell/how_hot.png", Vector3(-3.0, F + 2.0, KZ + 0.07), Vector3(0, 0, 1), 1.6, 0.6)
+	r.plate(BR + "tacohell/phrases.png", Vector3(-5.0, F + 1.9, KZ + 0.07), Vector3(0, 0, 1), 1.1, 0.73)
+	r.prop("tray_return_condiment_station", 4.95, KZ + 0.38, 0.0)
+	# ---- dining: booths down the left wall, a booth on the right wall, family tables, two-tops in the window
+	for bz: float in [-1.0, 1.6]:
+		r.prop("restaurant_table", X0 + 0.66, bz, 0.0)
+		r.prop("booth_bench", X0 + 0.66, bz - 0.74, 0.0); r.prop("booth_bench", X0 + 0.66, bz + 0.74, 180.0)
+	r.prop("restaurant_table", X1 - 0.66, 0.4, 0.0)
+	r.prop("booth_bench", X1 - 0.66, -0.34, 0.0); r.prop("booth_bench", X1 - 0.66, 1.14, 180.0)
+	for ft: Vector2 in [Vector2(-1.8, 0.3), Vector2(1.6, 1.0)]:
+		r.prop("restaurant_table", ft.x, ft.y, 0.0)
+		for cx2: float in [ft.x - 0.35, ft.x + 0.35]:
+			r.prop("dining_chair", cx2, ft.y - 0.65, 0.0); r.prop("dining_chair", cx2, ft.y + 0.65, 180.0)
+	r.prop("high_chair", -0.9, 0.3, -90.0)
+	for wx: float in [-4.2, -2.2, -0.2, 1.8]:
+		r.prop("cafe_table", wx, ZF - 1.1)
+		r.prop("cafe_chair", wx, ZF - 1.65, 0.0); r.prop("cafe_chair", wx, ZF - 0.55, 180.0)
+	r.prop("indoor_bin", X1 - 0.25, 2.4)
+	r.prop("potted_plant", X0 + 0.3, 4.6)
+	for pp: Vector2 in [Vector2(X0 + 0.66, -1.0), Vector2(X0 + 0.66, 1.6), Vector2(-1.8, 0.3), Vector2(1.6, 1.0), Vector2(-1.2, 5.2), Vector2(X1 - 0.66, 0.4)]:
+		r.pendant(pp.x, pp.y, H, 0.6, Color(1.0, 0.8, 0.6), 0.9, 4.5)
+	r.pendant(2.3, -1.6, H, 0.0, Color(1.0, 0.98, 0.94), 1.0, 5.5, true)
+	r.pendant(1.6, -4.6, H, 0.0, Color(1.0, 0.98, 0.94), 0.9, 5.0, true)
+	_daylight(r, -1.0, F + 1.7, ZF - 0.8, 0.5, 6.0)
+	_wear(r, F, [[4.76, 2.0, 1.2, 6.0], [2.3, -1.5, 3.6, 1.0], [-1.0, 5.2, 7.0, 1.0]])
+	r.board_art(c, "front", 0.0, BR + "tacohell/band_front.png")
+	r.board_art(c, "right", 2.4, BR + "tacohell/board_side.png")
+	var fronts := [["w1", "z", 6.88, ZF, -5.565, 3.505, 0.55, 2.75, 4]]
+	_storefronts(r, "th_b1_be", fronts, BR + "tacohell/window.png", 1.7, 1.0, 1.7)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "fast_food", "name": "Taco Hell", "chain": "tacohell"})
+	r.save("th_b1_be")
 	root.free()

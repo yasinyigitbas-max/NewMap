@@ -117,7 +117,16 @@ const ROOMS := [["wf_cafe", "f_ne", "seaside_cafe", "O_shopdoor", [Vector3(-0.9,
 		["street_front", Vector3(2.7, 1.8, 16.0), Vector3(2.7, 2.6, 7.0)]]],
 	["ci_wf_b1", "n_wf_b1w", "casa_del_mar_inn", "O_civic_door", [Vector3(-5.0, 1.9, 4.0), Vector3(2.0, 1.2, -3.0)], [Vector3(5.0, 1.9, 4.0), Vector3(-3.0, 1.0, -1.0)], 0.0,
 		[["desk", Vector3(0.5, 1.9, 3.0), Vector3(2.8, 1.4, -3.5)], ["lounge", Vector3(0.0, 1.9, -3.5), Vector3(-5.0, 1.0, 1.0)],
-		["front_wall", Vector3(0.0, 1.9, -3.0), Vector3(0.0, 1.6, 4.5)], ["street_front", Vector3(0.0, 1.8, 16.0), Vector3(0.0, 2.2, 5.0)]]]]
+		["front_wall", Vector3(0.0, 1.9, -3.0), Vector3(0.0, 1.6, 4.5)], ["street_front", Vector3(0.0, 1.8, 16.0), Vector3(0.0, 2.2, 5.0)]]],
+	["sh_m_ne", "m_ne", "crown_fuel", "O_shopdoor", [Vector3(-4.3, 1.75, 3.4), Vector3(2.0, 1.2, -2.0)], [Vector3(4.3, 1.75, 3.4), Vector3(-2.0, 1.0, -2.0)], 3.76,
+		[["till", Vector3(0.0, 1.65, 2.6), Vector3(3.3, 1.3, -1.8)], ["aisles", Vector3(-1.5, 1.7, 3.2), Vector3(-1.5, 1.0, -4.0)],
+		["street_front", Vector3(0.0, 4.0, 30.0), Vector3(0.0, 3.0, 4.0)], ["pumps", Vector3(14.0, 3.0, 18.0), Vector3(0.0, 3.0, 10.0)]]],
+	["dd_b1_7th", "n_apt_b1_7th", "corner_shops_7th", "O_shopdoor", [Vector3(3.4, 1.75, 5.8), Vector3(6.5, 1.3, -2.5)], [Vector3(8.4, 1.75, 5.8), Vector3(4.5, 1.3, -2.5)], 7.76,
+		[["counter", Vector3(6.5, 1.65, 3.0), Vector3(5.5, 1.8, -2.2)], ["front", Vector3(6.0, 1.7, -0.2), Vector3(4.5, 1.0, 6.0)],
+		["street_front", Vector3(5.9, 1.8, 16.0), Vector3(5.9, 2.6, 7.0)]]],
+	["th_b1_be", "n_apt_b1_be", "taqueria", "O_shopdoor", [Vector3(-5.0, 1.75, 5.8), Vector3(1.5, 1.2, -2.6)], [Vector3(5.0, 1.75, 5.8), Vector3(-2.0, 1.0, -1.0)], 4.76,
+		[["counter", Vector3(2.3, 1.65, 2.0), Vector3(2.3, 1.6, -2.6)], ["dining", Vector3(2.0, 1.75, -1.6), Vector3(-4.0, 0.9, 3.0)],
+		["how_hot", Vector3(-3.0, 1.65, 1.0), Vector3(-3.0, 1.9, -2.6)], ["street_front", Vector3(0.0, 1.8, 18.0), Vector3(0.0, 2.6, 7.0)]]]]
 var out := "user://room_shots"
 var only: PackedStringArray = []   # --only=room,room
 var nosun := false

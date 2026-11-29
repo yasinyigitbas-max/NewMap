@@ -81,6 +81,8 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
    Then the one-off places: Textbook Pawn & Loan (g_v3_j5sw), Black Anchor Tattoo (g_v2_j5ne), The Crown & Anchor pub
    (n_hs_b4_amber), The Alley Cat dive bar (n_cc_b2_n) and the Casa del Mar Inn's lobby (n_wf_b1w), 29 Nov, drafts; a pool
    table in both bars (Yasin: "don't forget to use the pool table in bars"); each with its clerk in its own uniform.
+   Then Shoal (m_ne, the gas station: every board of it, the canopy, the pumps, the price pylon), Drunkin' Donuts
+   (n_apt_b1_7th) and Taco Hell (n_apt_b1_be), 29 Nov, drafts. Every kind on the list now has its first place.
 3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
 

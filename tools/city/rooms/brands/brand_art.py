@@ -2028,12 +2028,138 @@ def hotel():
     counter_panel(os.path.join(o, "counter_front.png"), HI_NAVY, HI_TERRA, L)
 
 
+# ================================================================================================ SHOAL (gas), DRUNKIN' DONUTS, TACO HELL
+SH_YEL = hexc("#FFD200"); SH_RED = hexc("#DD1D21"); SH_WHITE = hexc("#FFFFFF"); SH_DARK = hexc("#2B2B2B")
+DD_PINK = hexc("#E0157F"); DD_ORANGE = hexc("#FF671F"); DD_CREAM = hexc("#FFF4E8"); DD_BROWN = hexc("#5A3A22")
+TH_PURPLE = hexc("#6A1B9A"); TH_PINK = hexc("#E91E63"); TH_YEL = hexc("#FFC400"); TH_DARK = hexc("#1E1230"); TH_CREAM = hexc("#FFF6E5")
+
+
+def shoal_logo(size=1024, path=None):
+    """a yellow scallop shell edged in red, waves under it (the parody: a shoal, not a shell)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    cx, cy = W / 2, W * 0.58
+    d.pieslice([cx - W * 0.46, cy - W * 0.46, cx + W * 0.46, cy + W * 0.46], 180, 360, fill=SH_RED)
+    d.pieslice([cx - W * 0.41, cy - W * 0.41, cx + W * 0.41, cy + W * 0.41], 180, 360, fill=SH_YEL)
+    for k in range(7):
+        a = math.radians(195 + k * 25)
+        d.line([cx, cy, cx + W * 0.4 * math.cos(a), cy + W * 0.4 * math.sin(a)], fill=SH_RED, width=int(W * 0.022))
+    d.polygon([(cx - W * 0.12, cy), (cx + W * 0.12, cy), (cx + W * 0.07, cy + W * 0.16), (cx - W * 0.07, cy + W * 0.16)], fill=SH_RED)
+    for y in (0.83, 0.92):
+        for x0 in (0.14, 0.38, 0.62):
+            d.arc([W * x0, W * (y - 0.04), W * (x0 + 0.24), W * (y + 0.04)], 180, 360, fill=hexc("#2F8FC6"), width=int(W * 0.025))
+    done(im, path or os.path.join(OUT, "shoal/logo.png"), size, size)
+
+
+def shoal():
+    o = os.path.join(OUT, "shoal"); L = os.path.join(o, "logo.png")
+    shoal_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2000, 126, SH_YEL, SH_RED, L, "SHOAL", SH_RED, "FUEL  •  SNACKS  •  COFFEE  •  OPEN 24 HOURS", SH_DARK)
+    g_band(os.path.join(o, "canopy.png"), 1200, 220, SH_YEL, SH_RED, L, "SHOAL", SH_RED, "FUEL  •  FOOD", SH_DARK)
+    im, d = canvas(840, 390, SH_YEL)      # the pump's own board: the shell and the name
+    W, H = 840 * SS, 390 * SS
+    d.rectangle([0, H * 0.86, W, H], fill=SH_RED)
+    lg = Image.open(L).resize((int(H * 0.74), int(H * 0.74)), Image.LANCZOS); im.alpha_composite(lg, (int(W * 0.04), int(H * 0.06)))
+    text_c(d, (W * 0.68, H * 0.38), "SHOAL", text_fit(d, "SHOAL", "Black", W * 0.5, int(H * 0.36)), SH_RED)
+    text_c(d, (W * 0.68, H * 0.7), "PAY INSIDE", text_fit(d, "PAY INSIDE", "Bold", W * 0.5, int(H * 0.13)), SH_DARK)
+    done(im, os.path.join(o, "pump.png"), 840, 390, rgb=True)
+    g_menu(os.path.join(o, "prices.png"), "SHOAL", [("Unleaded", "4.59"), ("Premium", "4.99"), ("Diesel", "4.89")], SH_DARK, SH_RED, SH_WHITE, SH_YEL, w=760, h=360)
+    g_menu(os.path.join(o, "phrases.png"), "AT THE GAS STATION", [("\"Fill it up, please.\"", ""), ("\"Pump number three.\"", ""), ("\"Can I pay inside?\"", ""),
+           ("\"Where's the air for the tyres?\"", ""), ("\"A coffee and a donut, please.\"", "")], SH_WHITE, SH_RED, SH_DARK, SH_RED)
+    g_hanging(os.path.join(o, "pay_here.png"), "PAY HERE FOR PUMPS", SH_RED, SH_YEL, SH_WHITE, w=1080, h=180)
+    for nm, t, c in (("aisle_snacks", "SNACKS", SH_RED), ("aisle_drinks", "COLD DRINKS", hexc("#2F8FC6")), ("aisle_car", "CAR CARE", SH_DARK)):
+        g_hanging(os.path.join(o, nm + ".png"), t, c, SH_YEL, SH_WHITE)
+    g_notice(os.path.join(o, "notice_prepay.png"), "PRE-PAY AFTER 10 PM", "Pay first, then pump.", SH_WHITE, SH_RED, SH_RED, SH_DARK)
+    g_notice(os.path.join(o, "notice_ice.png"), "ICE", "$3 a bag", SH_WHITE, hexc("#2F8FC6"), hexc("#2F8FC6"), SH_DARK)
+    counter_panel(os.path.join(o, "counter_front.png"), SH_RED, SH_YEL, L)
+    g_window(os.path.join(o, "window.png"), L, "COFFEE $1  •  HOT DOGS", "OPEN 24 HOURS  •  ATM INSIDE", SH_YEL, SH_WHITE, SH_RED)
+
+
+def dd_logo(size=1024, path=None):
+    """DD in fat pink and orange letters, a coffee cup tipping out of the second D (the parody: drunk-in)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rounded_rectangle([0, 0, W - 1, W - 1], radius=W * 0.18, fill=DD_CREAM)
+    f = font(int(W * 0.5), "Black")
+    d.text((W * 0.3, W * 0.48), "D", font=f, fill=DD_PINK, anchor="mm")
+    d.text((W * 0.66, W * 0.48), "D", font=f, fill=DD_ORANGE, anchor="mm")
+    d.polygon([(W * 0.62, W * 0.82), (W * 0.86, W * 0.74), (W * 0.9, W * 0.86), (W * 0.68, W * 0.94)], fill=DD_BROWN)
+    text_c(d, (W * 0.5, W * 0.9), "DRUNKIN'", text_fit(d, "DRUNKIN'", "Black", W * 0.5, int(W * 0.08)), DD_PINK)
+    done(im, path or os.path.join(OUT, "drunkin/logo.png"), size, size)
+
+
+def drunkin():
+    o = os.path.join(OUT, "drunkin"); L = os.path.join(o, "logo.png")
+    dd_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2000, 224, DD_PINK, DD_ORANGE, L, "DRUNKIN' DONUTS", DD_CREAM, "CROWNADO RUNS ON DRUNKIN'", DD_CREAM)
+    g_menu(os.path.join(o, "menu_donuts.png"), "DONUTS", [("Glazed", "$1.29"), ("Chocolate", "$1.49"), ("Boston cream", "$1.69"), ("Jelly", "$1.49"),
+           ("Half a dozen", "$6.99"), ("A dozen", "$11.99")], DD_CREAM, DD_PINK, DD_BROWN, DD_ORANGE)
+    g_menu(os.path.join(o, "menu_coffee.png"), "COFFEE", [("Small", "$1.99"), ("Medium", "$2.49"), ("Large", "$2.99"), ("Iced coffee", "$2.99"),
+           ("Hot chocolate", "$2.49")], DD_CREAM, DD_ORANGE, DD_BROWN, DD_PINK)
+    g_menu(os.path.join(o, "counting.png"), "COUNTING DONUTS", [("a couple", "2"), ("a few", "3"), ("half a dozen", "6"), ("a dozen", "12"), ("a baker's dozen", "13")],
+           DD_BROWN, DD_PINK, DD_CREAM, DD_ORANGE)
+    g_menu(os.path.join(o, "phrases.png"), "ORDERING", [("\"Can I get a medium iced coffee?\"", ""), ("\"For here or to go?\"", ""), ("\"To go, please.\"", ""),
+           ("\"With milk, no sugar.\"", ""), ("\"Half a dozen glazed, please.\"", "")], DD_CREAM, DD_ORANGE, DD_BROWN, DD_PINK)
+    g_hanging(os.path.join(o, "order_here.png"), "ORDER HERE", DD_PINK, DD_ORANGE, DD_CREAM)
+    g_notice(os.path.join(o, "notice_fresh.png"), "FRESH EVERY MORNING", "Made here from 4 AM", DD_CREAM, DD_PINK, DD_PINK, DD_BROWN)
+    counter_panel(os.path.join(o, "counter_front.png"), DD_PINK, DD_ORANGE, L)
+    g_window(os.path.join(o, "window.png"), L, "COFFEE + DONUT $2.99", "OPEN 5 AM  •  DRIVE-WALK-THRU", DD_PINK, DD_ORANGE, DD_CREAM)
+
+
+def th_logo(size=1024, path=None):
+    """a purple bell with little horns and a flame on top (the parody: hell, not bell)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rounded_rectangle([0, 0, W - 1, W - 1], radius=W * 0.14, fill=TH_PURPLE)
+    cx = W / 2
+    d.polygon([(cx - W * 0.1, W * 0.26), (cx - W * 0.05, W * 0.08), (cx, W * 0.2), (cx + W * 0.06, W * 0.06), (cx + W * 0.1, W * 0.26)], fill=hexc("#FF7A00"))
+    d.chord([cx - W * 0.24, W * 0.24, cx + W * 0.24, W * 0.72], 180, 360, fill=TH_PINK)
+    d.polygon([(cx - W * 0.24, W * 0.48), (cx + W * 0.24, W * 0.48), (cx + W * 0.32, W * 0.68), (cx - W * 0.32, W * 0.68)], fill=TH_PINK)
+    d.ellipse([cx - W * 0.06, W * 0.66, cx + W * 0.06, W * 0.78], fill=TH_PINK)
+    for sx in (-1, 1): d.polygon([(cx + sx * W * 0.16, W * 0.3), (cx + sx * W * 0.26, W * 0.14), (cx + sx * W * 0.22, W * 0.34)], fill=TH_YEL)
+    text_c(d, (cx, W * 0.88), "TACO HELL", text_fit(d, "TACO HELL", "Black", W * 0.8, int(W * 0.11)), TH_CREAM)
+    done(im, path or os.path.join(OUT, "tacohell/logo.png"), size, size)
+
+
+def tacohell():
+    o = os.path.join(OUT, "tacohell"); L = os.path.join(o, "logo.png")
+    th_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2000, 104, TH_PURPLE, TH_PINK, L, "TACO HELL", TH_CREAM, "THINK OUTSIDE THE BUN. IT'S HOT IN HERE.", TH_YEL)
+    g_band(os.path.join(o, "board_side.png"), 1000, 220, TH_PURPLE, TH_PINK, L, "TACO HELL", TH_CREAM, "LIVE MAS", TH_YEL)
+    g_menu(os.path.join(o, "menu_tacos.png"), "TACOS", [("Crunchy taco", "$1.99"), ("Soft taco", "$1.99"), ("Burrito", "$3.49"), ("Quesadilla", "$4.29"),
+           ("Nachos", "$2.99")], TH_DARK, TH_PURPLE, TH_CREAM, TH_YEL)
+    g_menu(os.path.join(o, "menu_combos.png"), "COMBOS", [("2 tacos + drink", "$5.99"), ("Burrito box", "$7.49"), ("Party pack (12)", "$19.99"),
+           ("Fire sauce", "free")], TH_DARK, TH_PINK, TH_CREAM, TH_YEL)
+    g_menu(os.path.join(o, "menu_drinks.png"), "DRINKS", [("Soda", "$1.99"), ("Horchata", "$2.49"), ("Agua fresca", "$2.49"), ("Water", "$1.00")],
+           TH_DARK, TH_PURPLE, TH_CREAM, TH_YEL)
+    # HOW HOT? a heat scale: mild, medium, hot, fire, HELL
+    im, d = canvas(1400, 520, TH_CREAM)
+    W, H = 1400 * SS, 520 * SS
+    d.rectangle([0, 0, W, H * 0.22], fill=TH_PURPLE)
+    text_c(d, (W / 2, H * 0.11), "HOW HOT?", text_fit(d, "HOW HOT?", "Black", W * 0.8, int(H * 0.15)), TH_YEL)
+    cols = [hexc("#7CB342"), hexc("#FBC02D"), hexc("#FB8C00"), hexc("#E53935"), hexc("#4A148C")]
+    for k, t in enumerate(("mild", "medium", "hot", "fire", "HELL")):
+        x0 = W * (0.04 + k * 0.19); d.rounded_rectangle([x0, H * 0.32, x0 + W * 0.17, H * 0.72], radius=H * 0.05, fill=cols[k])
+        for j in range(k + 1): d.ellipse([x0 + W * 0.02 + j * W * 0.028, H * 0.38, x0 + W * 0.04 + j * W * 0.028, H * 0.46], fill=TH_CREAM)
+        text_c(d, (x0 + W * 0.085, H * 0.6), t, text_fit(d, t, "Black", W * 0.15, int(H * 0.12)), TH_CREAM)
+    text_c(d, (W / 2, H * 0.86), "\"Is it spicy?\"  \"Not too spicy, please.\"", text_fit(d, "\"Is it spicy?\"  \"Not too spicy, please.\"", "Bold", W * 0.9, int(H * 0.08)), TH_DARK)
+    done(im, os.path.join(o, "how_hot.png"), 1400, 520, rgb=True)
+    g_menu(os.path.join(o, "phrases.png"), "YOUR WAY", [("\"No onions, please.\"", ""), ("\"Can I have extra cheese?\"", ""), ("\"Is it spicy?\"", ""),
+           ("\"Can I get a bag of fire sauce?\"", ""), ("\"For here, please.\"", "")], TH_CREAM, TH_PURPLE, TH_DARK, TH_PINK)
+    g_hanging(os.path.join(o, "order_here.png"), "ORDER HERE", TH_PINK, TH_PURPLE, TH_CREAM)
+    g_hanging(os.path.join(o, "pick_up.png"), "PICK UP", TH_PURPLE, TH_PINK, TH_CREAM)
+    g_notice(os.path.join(o, "notice_sauce.png"), "FIRE SAUCE", "Take what you need. Then take one more.", TH_CREAM, TH_PINK, TH_PINK, TH_DARK)
+    counter_panel(os.path.join(o, "counter_front.png"), TH_PURPLE, TH_PINK, L)
+    g_window(os.path.join(o, "window.png"), L, "2 TACOS + DRINK $5.99", "OPEN LATE  •  FIRE SAUCE FREE", TH_YEL, TH_CREAM, TH_PURPLE)
+
+
 CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang,
           "police": police, "hospital": hospital, "kfp": kfp, "pizzahurt": pizzahurt, "wallgreeds": wallgreeds, "wellscargo": wellscargo,
           "iffylube": iffylube, "motel5": motel5, "grateclips": grateclips,
           "traderjoses": traderjoses, "oldgravy": oldgravy, "planetfitless": planetfitless,
           "library": library, "englishclub": englishclub, "drivingschool": drivingschool,
-          "pawn": pawn, "tattoo": tattoo, "pub": pub, "divebar": divebar, "hotel": hotel}
+          "pawn": pawn, "tattoo": tattoo, "pub": pub, "divebar": divebar, "hotel": hotel,
+          "shoal": shoal, "drunkin": drunkin, "tacohell": tacohell}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):
