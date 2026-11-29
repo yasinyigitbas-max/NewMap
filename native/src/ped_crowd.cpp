@@ -87,6 +87,7 @@ void Crowd::reset(uint64_t seed) {
 	st = Stats();
 	cand_tick = -1000; cand.clear(); cand_w.clear(); door_cand.clear(); target = 0;
 	for (int k = 0; k < GB; k++) g_head[k] = -1;
+	for (int k = 0; k < MAX_PEDS; k++) g_cell[k] = -1;
 	events.clear(); buses.clear(); scares.clear();
 	occ.assign(places.size(), -1);
 	inside.assign(places.size(), 0);
@@ -159,20 +160,28 @@ int Crowd::find(int p_id) const {
 }
 
 void Crowd::move_row(int i, float nx, float nz) {
-	const int c0 = cell_of(x[i], z[i]), c1 = cell_of(nx, nz);
+	const int c1 = cell_of(nx, nz);
 	x[i] = px[i] = nx; z[i] = pz[i] = nz;
-	if (c0 == c1 || (flags[i] & F_HIDDEN)) return;
+	if (g_cell[i] == c1 || (flags[i] & F_HIDDEN)) return;
+	grid_out(i);   // (out of the list it is really in: walking moves x and z without changing lists until grid())
+	g_next[i] = g_head[c1]; g_head[c1] = (int16_t)i; g_cell[i] = (int16_t)c1;
+}
+
+void Crowd::grid_out(int i) {
+	const int c0 = g_cell[i];
+	if (c0 < 0) return;
 	if (g_head[c0] == i) g_head[c0] = g_next[i];
 	else for (int j = g_head[c0]; j >= 0; j = g_next[j]) if (g_next[j] == i) { g_next[j] = g_next[i]; break; }
-	g_next[i] = g_head[c1]; g_head[c1] = (int16_t)i;
+	g_cell[i] = -1;   // (its g_next is kept: a walk down the list that is at this row goes on)
 }
 
 void Crowd::grid() {
 	for (int k = 0; k < GB; k++) g_head[k] = -1;
+	for (int i = 0; i < MAX_PEDS; i++) g_cell[i] = -1;
 	for (int i = 0; i < hi; i++) {
 		if (!alive[i] || (flags[i] & F_HIDDEN)) continue;
 		const int c = cell_of(x[i], z[i]);
-		g_next[i] = g_head[c]; g_head[c] = (int16_t)i;
+		g_next[i] = g_head[c]; g_head[c] = (int16_t)i; g_cell[i] = (int16_t)c;
 	}
 }
 
@@ -318,7 +327,7 @@ int Crowd::new_row(int k, float su, int d, float sl, uint32_t p_look) {
 	int h = 0; float sx, sy, sz, tx_, tz_;
 	at(S, su, sl, h, sx, sy, sz, tx_, tz_);
 	alive[i] = 1; id[i] = next_id++; seg[i] = k; dir[i] = (int8_t)d; u[i] = su; ls[i] = sl; hint[i] = h; nxt[i] = -1;
-	state[i] = ST_WALK; why[i] = WHY_NONE; pass[i] = 0; looked[i] = 0; thin[i] = 0; thin_t[i] = 0.0f; mode[i] = M_LINE; act[i] = A_NONE; rise_t[i] = 0.0f; rise_from[i] = 0; mate[i] = 0; kept_goal[i] = -1; kept_stay[i] = 0.0f; kept_enter[i] = 0; kept_mate[i] = 0; kept_kind[i] = 0; hurt_t[i] = 0.0f; hurt_v0[i] = 0.0f; door_t[i] = 0.0f; carry[i] = 0; fwin[i] = 0; swam[i] = 0; tier[i] = TIER_FULL; flags[i] = 0;
+	state[i] = ST_WALK; why[i] = WHY_NONE; pass[i] = 0; looked[i] = 0; thin[i] = 0; thin_t[i] = 0.0f; mode[i] = M_LINE; act[i] = A_NONE; rise_t[i] = 0.0f; rise_from[i] = 0; mate[i] = 0; kept_goal[i] = -1; kept_stay[i] = 0.0f; kept_enter[i] = 0; kept_mate[i] = 0; kept_kind[i] = 0; hurt_t[i] = 0.0f; hurt_v0[i] = 0.0f; door_t[i] = 0.0f; carry[i] = 0; fwin[i] = 0; swam[i] = 0; only_there[i] = 0; tier[i] = TIER_FULL; flags[i] = 0;
 	x[i] = px[i] = sx; y[i] = py[i] = sy; z[i] = pz[i] = sz; hx[i] = tx_ * d; hz[i] = tz_ * d; yaw[i] = pyaw[i] = std::atan2(hx[i], hz[i]);
 	tu[i] = tick; span[i] = 1;
 	rs[i] = rng ^ ((uint64_t)id[i] * 0x9E3779B97F4A7C15ull); if (rs[i] == 0) rs[i] = 1;
@@ -335,13 +344,15 @@ int Crowd::new_row(int k, float su, int d, float sl, uint32_t p_look) {
 	if (i >= hi) hi = i + 1;
 	n_alive++; st.spawned++;
 	const int c = cell_of(sx, sz);
-	g_next[i] = g_head[c]; g_head[c] = (int16_t)i;
+	grid_out(i);
+	g_next[i] = g_head[c]; g_head[c] = (int16_t)i; g_cell[i] = (int16_t)c;
 	event(E_SPAWN, id[i], k, 0.0f);
 	return i;
 }
 
 void Crowd::kill(int i, int reason) {
 	if (!alive[i]) return;
+	grid_out(i);
 	free_place(i);
 	if (party[i]) leave_party(i);
 	event(E_DESPAWN, id[i], reason, 0.0f);
@@ -369,11 +380,12 @@ void Crowd::population(double clock) {
 		last_cx = cam_x; last_cz = cam_z;
 	}
 	const bool filling = tick < 6 || refill > 0;
+	filling_now = filling;
 	if (refill > 0) refill--;
 	// the pavements people may appear on and the doors they may come out of, once a second
 	if (tick - cand_tick >= 20) {
 		cand_tick = tick;
-		cand.clear(); cand_w.clear(); door_cand.clear(); cand_sum = 0.0f;
+		cand.clear(); cand_w.clear(); door_cand.clear(); settle_cand.clear(); cand_sum = 0.0f;
 		const float reach = cfg.ring_out;
 		for (int k = 0; k < (int)segs.size(); k++) {
 			const Seg &S = segs[k];
@@ -387,7 +399,17 @@ void Crowd::population(double clock) {
 			}
 			cand_sum += S.len * share * DENS[S.zone] * cfg.density * hour_factor(S.zone) / 100.0f;
 			cand.push_back(k); cand_w.push_back(cand_sum);
-			for (int p : seg_places[k]) if (places[p].kind == PL_HOME || places[p].kind == PL_SHOP) door_cand.push_back(p);
+			for (int p : seg_places[k]) {
+				if (places[p].kind == PL_HOME || places[p].kind == PL_SHOP) door_cand.push_back(p);
+				else if (places[p].kind == PL_PARK || places[p].kind == PL_BEACH || places[p].kind == PL_BENCH) settle_cand.push_back(p);
+			}
+		}
+		for (int p : there_places) {   // (29 Nov) the places nobody walks to: by their own distance, not a pavement's
+			const Place &P = places[p];
+			if (P.kind != PL_PARK && P.kind != PL_BEACH && P.kind != PL_BENCH) continue;   // (a far beach's spot in the sea is one too: nobody is set down in the sea)
+			if (!cell_ok.empty() && (segs[P.seg].cell < 0 || !cell_ok[segs[P.seg].cell])) continue;
+			if (!cfg.whole) { const float dx = P.x - cam_x, dz = P.z - cam_z; if (dx * dx + dz * dz > reach * reach) continue; }
+			settle_cand.push_back(p);
 		}
 		target = std::min(std::min(cfg.max_peds, (int)MAX_PEDS - 24), (int)cand_sum);
 		residents();
@@ -400,7 +422,7 @@ void Crowd::population(double clock) {
 		const Seg &S = segs[seg[i]];
 		const float dx = x[i] - cam_x, dz = z[i] - cam_z, d2 = dx * dx + dz * dz;
 		if (mode[i] == M_BODY || mode[i] == M_HELD || (flags[i] & F_SCRIPT)) { walkers++; continue; }   // (the game has it)
-		const bool gone = (!cfg.whole && d2 > cfg.despawn_r * cfg.despawn_r) || (!cell_ok.empty() && (S.cell < 0 || !cell_ok[S.cell]));
+		const bool gone = (!cfg.whole && d2 > cfg.despawn_r * cfg.despawn_r) || (!only_there[i] && !cell_ok.empty() && (S.cell < 0 || !cell_ok[S.cell]));
 		if (gone) { kill(i, 0); continue; }
 		const bool unseen = cfg.whole || d2 > cfg.view_r * cfg.view_r || ((cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz < 0.0f);
 		if (unseen && mode[i] == M_LINE && state[i] != ST_PAUSE && still_t[i] > cfg.stuck_s) { kill(i, 2); st.taken_stuck++; continue; }
@@ -414,6 +436,11 @@ void Crowd::population(double clock) {
 	// who is missing appears: about half out of a door, the rest on a pavement at the far edge or out of sight
 	const int tries = filling ? 6000 : 60;
 	for (int t = 0; t < tries && walkers < target && !cand.empty(); t++) {
+		if (cfg.goals && !cfg.old_spawn && !settle_cand.empty() && rnd() < cfg.settle_share) {   // already at a place (also while the streets fill)
+			const int p = settle_cand[std::min((int)(rnd() * (float)settle_cand.size()), (int)settle_cand.size() - 1)];
+			if (settle(p)) walkers++;
+			continue;
+		}
 		if (cfg.goals && !filling && !door_cand.empty() && rnd() < cfg.door_share) {
 			const int p = door_cand[std::min((int)(rnd() * (float)door_cand.size()), (int)door_cand.size() - 1)];
 			if (places[p].kind == PL_SHOP && (inside[p] <= 0 || !shop_open(p))) continue;
@@ -435,10 +462,8 @@ void Crowd::population(double clock) {
 		if (!cfg.whole) {
 			const float dx = sx - cam_x, dz = sz - cam_z, dd = std::sqrt(dx * dx + dz * dz);
 			if (dd < (filling ? 12.0f : cfg.ring_in) || dd > cfg.ring_out) continue;
-			const bool in_front = (cam_fx != 0.0f || cam_fz != 0.0f) && (dx * cam_fx + dz * cam_fz) > 0.5f * dd;
-			if (!filling && dd < cfg.view_r && in_front) continue;                       // never close in front of the camera (once the streets are full)
-			if (!filling && in_front && dd < cfg.ring_out * 0.75f) continue;             // in view only at the far edge
 		}
+		if (spawn_seen(sx, sz)) continue;
 		if (!free_at(-1, sx, sz)) continue;
 		const int i = new_row(k, su, d, sl, 0);
 		if (i < 0) break;
@@ -454,6 +479,34 @@ void Crowd::population(double clock) {
 			} else if (pr > 1.0f - (S.zone == 3 ? 0.10f : 0.04f)) make_party(i, PK_JOGGER);
 		}
 	}
+}
+
+// Where nobody may appear now: in front of the camera within view_r (while the streets fill: within 40 m, a group stands
+// round its leader), and once they are full anywhere in view short of the far edge. The leader's spot and each of his
+// party's spots are asked (29 Nov: a family's leader just beside the view had his three followers 25 m in front).
+bool Crowd::spawn_seen(float sx, float sz) const {
+	if (cfg.whole || (cam_fx == 0.0f && cam_fz == 0.0f)) return false;
+	const float dx = sx - cam_x, dz = sz - cam_z, dd = std::sqrt(dx * dx + dz * dz);
+	if (dx * cam_fx + dz * cam_fz <= 0.5f * dd) return false;
+	if (dd < (filling_now ? 40.0f : cfg.view_r)) return true;
+	return !filling_now && dd < cfg.ring_out * 0.75f;
+}
+
+bool Crowd::seen_at(float sx, float sz) const {
+	if (cfg.whole) return false;
+	const float dx = sx - cam_x, dz = sz - cam_z;
+	if (dx * dx + dz * dz > cfg.view_r * cfg.view_r) return false;
+	return !((cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz < 0.0f);
+}
+
+// An only_there row that anything (a fright, a car, the game's hooks, a bench knocked over) would send walking: it has
+// no way to a pavement, so it stands where it is and is taken away once nobody sees it.
+void Crowd::there_step(int i, float h) {
+	v[i] = 0.0f; still_t[i] = 0.0f; door_t[i] = 0.0f; boarding[i] = 0;
+	if (rising(i, h)) return;
+	act[i] = A_NONE;
+	free_place(i);
+	if (!seen_at(x[i], z[i])) kill(i, 2);
 }
 
 // A straight step toward a point off the line (a door, a seat, back to the pavement). true = it is there.
@@ -491,6 +544,7 @@ void Crowd::update(int i, float h, double clock) {
 	if (meet_cd[i] > 0.0f) meet_cd[i] -= h;
 	if (bump_cd[i] > 0.0f) bump_cd[i] -= h;
 	if (lookout_cd[i] > 0.0f) lookout_cd[i] -= h;
+	if (only_there[i] && (mode[i] == M_LINE || mode[i] == M_FOLLOW || mode[i] == M_OFF || mode[i] == M_BACK)) { there_step(i, h); flags[i] &= (uint8_t)~F_MOVING; return; }
 	switch (mode[i]) {
 		case M_LINE: walk_line(i, h, clock); break;
 		case M_OFF:

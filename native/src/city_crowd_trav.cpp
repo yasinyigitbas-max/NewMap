@@ -23,6 +23,8 @@
 #include <godot_cpp/classes/physics_direct_space_state3d.hpp>
 #include <godot_cpp/classes/physics_ray_query_parameters3d.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
+#include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/world3d.hpp>
 #include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/classes/engine.hpp>
@@ -61,6 +63,14 @@ void CityCrowd::trav_make(int k) {
 			const String id = String("npc_") + String::num_int64(n).pad_zeros(2);
 			if (rl->exists(String("res://traversal/npc/") + id + String(".scn"))) trav_ids.push_back(id);
 		}
+		// (Yasin, 29 Nov: "match npc sounds with genders") the pool place is a man's or a woman's (near_pool[k].female: only
+		// walkers of that sex get it, and their voice is of that sex): its new body must be too. A body the list does not
+		// know is not used. The list: python -I tools/city/traffic/make_npc_gender.py
+		const Variant gv = JSON::parse_string(FileAccess::get_file_as_string("res://characters/meshy_far/npc_female.json"));
+		if (gv.get_type() == Variant::DICTIONARY) {
+			const Dictionary gd = gv;
+			for (const String &id : trav_ids) if (gd.has(id)) trav_ids_sex[(bool)gd[id] ? 1 : 0].push_back(id);
+		} else UtilityFunctions::push_warning("CityCrowd: characters/meshy_far/npc_female.json missing: the new bodies are given out whatever their sex");
 	}
 	if (trav_ids.empty()) { t.failed = true; return; }
 	ClassDBSingleton *db = ClassDBSingleton::get_singleton();
@@ -81,7 +91,11 @@ void CityCrowd::trav_make(int k) {
 		Node *n = Object::cast_to<Node>((Object *)db->instantiate(parts[j][0]));
 		n->set_name(parts[j][1]);
 		n->set("body", t.body);
-		if (j == 0) n->set("model_path", String("res://traversal/npc/") + trav_ids[(size_t)((k * 7 + 3) % (int)trav_ids.size())] + String(".scn"));
+		if (j == 0) {
+			const int sx = k < (int)near_pool.size() && near_pool[(size_t)k].female ? 1 : 0;
+			const std::vector<String> &ids = trav_ids_sex[sx].empty() ? trav_ids : trav_ids_sex[sx];
+			n->set("model_path", String("res://traversal/npc/") + ids[(size_t)((k * 7 + 3) % (int)ids.size())] + String(".scn"));
+		}
 		// (28 Nov night, Yasin: people "climb over the door", "climb onto tables") no climbing, vaulting or stepping up onto
 		// things for a person: they walk where their walker walks. Kerbs still pass under the body's float (0.32 m).
 		if (j == 2) n->set("enabled", false);
@@ -122,7 +136,7 @@ void CityCrowd::trav_benches() {
 		float y = P.y;
 		Ref<PhysicsRayQueryParameters3D> rq = PhysicsRayQueryParameters3D::create(Vector3(P.ax, P.y + 1.5f, P.az), Vector3(P.ax, P.y - 2.0f, P.az), 1);
 		const Dictionary hit = TRAV_RAY(this, rq);
-		if (!hit.is_empty()) y = ((Vector3)hit["position"]).y;
+		if (!hit.is_empty() && !P.only_there) y = ((Vector3)hit["position"]).y;   // (29 Nov: a seat nobody walks to has its pavement far off: its own ground, the prop's foot)
 		const Vector3 f(std::sin(P.yaw), 0, std::cos(P.yaw));
 		trav_bench[q]->set_global_transform(Transform3D(Basis::looking_at(-f, Vector3(0, 1, 0)), Vector3(P.x, y, P.z)));
 		if (!trav_bench[q]->is_in_group("tl_seat")) trav_bench[q]->add_to_group("tl_seat");

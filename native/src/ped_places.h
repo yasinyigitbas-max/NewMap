@@ -33,6 +33,9 @@ struct Place {
 	int32_t name = -1;     // a shop's name (PlaceData::names)
 	int32_t lane = -1;     // a bus stop: the lane the bus stands in
 	float lane_s = 0;      // ... and where along it
+	uint8_t only_there = 0;   // (29 Nov) no pavement within reach of it (a far park, bench, beach) or a back yard: nobody walks
+	                          // there; people are only ever already there when the player comes (Crowd::settle), and are
+	                          // taken away once nobody sees them. seg / u / ax / az are then just the nearest pavement.
 };
 
 struct PlaceData {
@@ -41,11 +44,11 @@ struct PlaceData {
 
 	void save(std::vector<uint8_t> &o) const {
 		auto put = [&](const void *p, size_t n) { const uint8_t *b = (const uint8_t *)p; o.insert(o.end(), b, b + n); };
-		const uint32_t magic = 0x31434C50u, np = (uint32_t)places.size(), nn = (uint32_t)names.size();   // "PLC1"
+		const uint32_t magic = 0x32434C50u, np = (uint32_t)places.size(), nn = (uint32_t)names.size();   // "PLC2" (29 Nov: + only_there; PLC1 still loads)
 		put(&magic, 4); put(&np, 4); put(&nn, 4);
 		for (const Place &p : places) {
 			put(&p.kind, 1); put(&p.sub, 1); put(&p.zone, 1); put(&p.pose, 1);
-			put(&p.x, 4); put(&p.y, 4); put(&p.z, 4); put(&p.yaw, 4); put(&p.seg, 4); put(&p.u, 4); put(&p.ax, 4); put(&p.az, 4); put(&p.name, 4); put(&p.lane, 4); put(&p.lane_s, 4);
+			put(&p.x, 4); put(&p.y, 4); put(&p.z, 4); put(&p.yaw, 4); put(&p.seg, 4); put(&p.u, 4); put(&p.ax, 4); put(&p.az, 4); put(&p.name, 4); put(&p.lane, 4); put(&p.lane_s, 4); put(&p.only_there, 1);
 		}
 		for (const std::string &s : names) { const uint32_t l = (uint32_t)s.size(); put(&l, 4); put(s.data(), l); }
 	}
@@ -53,11 +56,12 @@ struct PlaceData {
 		size_t at = 0;
 		auto get = [&](void *p, size_t n) { if (at + n > size) return false; std::memcpy(p, d + at, n); at += n; return true; };
 		uint32_t magic = 0, np = 0, nn = 0;
-		if (!get(&magic, 4) || magic != 0x31434C50u || !get(&np, 4) || !get(&nn, 4) || np > 200000u || nn > 200000u) return false;
+		if (!get(&magic, 4) || (magic != 0x31434C50u && magic != 0x32434C50u) || !get(&np, 4) || !get(&nn, 4) || np > 200000u || nn > 200000u) return false;
 		places.assign(np, Place());
 		for (Place &p : places) {
 			if (!(get(&p.kind, 1) && get(&p.sub, 1) && get(&p.zone, 1) && get(&p.pose, 1) && get(&p.x, 4) && get(&p.y, 4) && get(&p.z, 4) && get(&p.yaw, 4) && get(&p.seg, 4) && get(&p.u, 4) &&
 						get(&p.ax, 4) && get(&p.az, 4) && get(&p.name, 4) && get(&p.lane, 4) && get(&p.lane_s, 4))) return false;
+			if (magic == 0x32434C50u && !get(&p.only_there, 1)) return false;
 		}
 		names.assign(nn, std::string());
 		for (std::string &s : names) { uint32_t l = 0; if (!get(&l, 4) || at + l > size) return false; s.assign((const char *)d + at, l); at += l; }

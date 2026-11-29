@@ -49,7 +49,7 @@ namespace godot {
 void HudArrow::_draw() {
 	const Vector2 s = get_size(), c = s * 0.5f;
 	const float r = std::min(s.x, s.y) * 0.34f;
-	const Color base = objective ? Color(0.20f, 0.80f, 0.40f) : Color(0.97f, 0.76f, 0.16f);
+	const Color base = objective ? Color(0.20f, 0.80f, 0.40f) : (target ? Color(0.90f, 0.90f, 0.87f) : Color(0.97f, 0.76f, 0.16f));
 	const Color lit = base.lightened(0.38f), shade = base.darkened(0.30f), edge = base.darkened(0.62f);
 	const float cs = std::cos(angle), sn = std::sin(angle);
 	// (Yasin: "put the arrow into the dead center of the box": the wedge's own middle, between its tip and its back, on the
@@ -70,7 +70,7 @@ void HudArrow::_draw() {
 	PackedVector2Array o = shape(Vector2()); o.push_back(o[0]);
 	draw_polyline(o, edge, std::max(1.0f, r * 0.05f), true);
 	draw_line(P(0, tip, Vector2()), P(0, notch, Vector2()), lit.lightened(0.3f), std::max(1.0f, r * 0.03f), true);   // the spine's highlight
-	if (!objective) {   // north: an N under it
+	if (!objective && !target) {   // north: an N under it
 		Ref<Font> f = plate::font(800);
 		const int fs = (int)std::max(10.0f, r * 0.42f);
 		const Vector2 np = P(0, -r * 1.32f, Vector2());
@@ -639,11 +639,21 @@ void CityHud::_process(double p_delta) {
 		Vector3 d(0, 0, -1);
 		const bool obj = g && g->get_objective_on();
 		if (obj) { d = g->get_objective_at() - cam->get_global_position(); d.y = 0.0f; }
+		bool tgt = false;
+		if (!obj && g) {   // (Yasin, 29 Nov: "navigational arrow was not caring about the marked locations") the nearest place he marked
+			const Array t = g->get_map_targets();
+			const Vector3 cp = cam->get_global_position(); float best = 1e30f;
+			for (int k = 0; k < t.size(); k++) {
+				const Dictionary td = t[k];
+				const Vector3 dd((float)(double)td.get("x", 0.0) - cp.x, 0.0f, (float)(double)td.get("z", 0.0) - cp.z);
+				if (dd.length_squared() < best) { best = dd.length_squared(); d = dd; tgt = true; }
+			}
+		}
 		if (f.length_squared() > 1e-6f && d.length_squared() > 1e-6f) {
 			f.normalize(); rt.normalize(); d.normalize();
 			arrow->angle = std::atan2(d.dot(rt), d.dot(f));
 		}
-		arrow->objective = obj;
+		arrow->objective = obj; arrow->target = tgt;
 		arrow->queue_redraw();
 	}
 	// the map, while it shows: the player, the view's heading, the objective and its way
@@ -714,6 +724,7 @@ void CityHud::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_taps"), &CityHud::get_taps);
 	ClassDB::bind_method(D_METHOD("get_arrow_angle"), &CityHud::get_arrow_angle);
 	ClassDB::bind_method(D_METHOD("get_arrow_objective"), &CityHud::get_arrow_objective);
+	ClassDB::bind_method(D_METHOD("get_arrow_target"), &CityHud::get_arrow_target);
 	ClassDB::bind_method(D_METHOD("get_money_text"), &CityHud::get_money_text);
 	ClassDB::bind_method(D_METHOD("get_time_text"), &CityHud::get_time_text);
 	ClassDB::bind_method(D_METHOD("box_rect", "what"), &CityHud::box_rect);

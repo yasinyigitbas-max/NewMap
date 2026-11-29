@@ -193,6 +193,11 @@ func _process(delta: float) -> void:
 			_check(old_most == 0, "no old figure seen while walking (most %d at once%s)" % [old_most, (", first: " + old_where) if old_where != "" else ""])
 			_check(far_most > 0, "the far crowd is drawn, from the new bodies (most %d)" % far_most)      # (29 Nov, Yasin: "far people are supposed to be drawn.. just with the new npc bodies")
 			_check(new_most > 0, "new people seen near him (most %d at once)" % new_most)
+			if crowd:      # (29 Nov, Yasin: "triangle people are still there ... i just saw them snap into near people") a far figure
+				# drawn close to the camera is a triangle person: within 10 m there must be none
+				var cs2: Dictionary = crowd.call(&"stats")
+				_say("far figures near the camera while walking: most %d within 10 m, most %d within 24 m" % [int(cs2.get("far_within_10_most", -1)), int(cs2.get("far_within_24_most", -1))])
+				_check(int(cs2.get("far_within_10_most", -1)) == 0, "no far figure within 10 m of the camera (most %d)" % int(cs2.get("far_within_10_most", -1)))
 			_check(pl.global_position.distance_to(walk_from) > 10.0, "he walked (%.0f m in 25 s, %d turns where he was stuck)" % [pl.global_position.distance_to(walk_from), turns])
 			_phase("to_car"); step = 4; t0 = t
 		4:

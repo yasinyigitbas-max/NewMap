@@ -65,6 +65,7 @@ private:
 	int weekday = 2;
 	double near_r = 24.0, near_fade = 6.0;
 	int near_max = 12;
+	int close_far10 = 0, close_far24 = 0, close_far10_most = 0, close_far24_most = 0;   // (29 Nov) far figures drawn near the camera: this frame, the most
 	bool draw_on = true;
 	// the step
 	double acc = 0.0, own_clock = 0.0;
@@ -154,6 +155,7 @@ private:
 	void trav_old_pause(TravNb &t, class CityPed *ped, bool p_pause, double p_frames_t);      // (city_crowd_trav.cpp)      // the pose copy (an act the new bodies have no take for): trav_mirror.h
 	std::vector<TravNb> trav_pool;
 	std::vector<String> trav_ids;
+	std::vector<String> trav_ids_sex[2];   // (29 Nov) the new bodies of each sex, from characters/meshy_far/npc_female.json: [0] men, [1] women
 	bool trav_people = false;
 	// (29 Nov, reports/NPC BODY COST.md) the far people's pose at a lower rate (trav_lod); off with the user arg
 	// --trav-full-pose (or the crowd meta trav_full_pose, the bench's A/B), to see or time it as it was

@@ -29,8 +29,10 @@ void Crowd::set_places(const PlaceData &p) {
 	for (auto &v_ : seg_places) v_.clear();
 	place_grid.assign(64 * 64, std::vector<int32_t>());
 	for (int k = 0; k < PL_KINDS; k++) n_place_kind[k] = 0;
+	there_places.clear();
 	for (int k = 0; k < (int)places.size(); k++) {
 		const Place &q = places[k];
+		if (q.only_there) { there_places.push_back(k); continue; }   // (in no pavement's list and not in the grid goals are picked from)
 		seg_places[q.seg].push_back(k);
 		n_place_kind[q.kind]++;
 		const int cx = std::min(std::max((int)std::floor(q.ax / 100.0f) + 32, 0), 63), cz = std::min(std::max((int)std::floor(q.az / 100.0f) + 32, 0), 63);
@@ -262,6 +264,16 @@ void Crowd::stay_step(int i, float h) {
 		if (!on) kill(i, 5);
 		return;
 	}
+	if (only_there[i]) {   // (29 Nov) somebody found there: he stays while seen; he cannot walk off, he goes once unseen
+		const bool sits = act[i] == A_SIT || act[i] == A_GSIT || act[i] == A_LIE_BACK || act[i] == A_LIE_FRONT || act[i] == A_DRINK;
+		const bool up = place_off[g] || flee_t[i] > 0.0f || (rain > 0.5f && sits);
+		stay_t[i] -= h;
+		if (stay_t[i] > 0.0f && !up) return;
+		if (!seen_at(x[i], z[i])) { kill(i, 2); return; }
+		if (up) { if (!rising(i, h)) act[i] = A_NONE; return; }   // (on his feet where he was)
+		stay_t[i] = 10.0f + 20.0f * rnd_of(i);
+		return;
+	}
 	stay_t[i] -= h;
 	if (enter_goal[i]) {
 		if (stay_t[i] > 0.0f) return;
@@ -299,6 +311,35 @@ void Crowd::stay_step(int i, float h) {
 	ty[i] = ay;
 	free_place(i);
 	goal[i] = -1; route_n[i] = 0;
+}
+
+// Somebody already at a place (a park's, a beach's, a bench's) when the player comes: set down there as if he had walked
+// from the place's pavement point and arrived; he stays as long as an arrival does and walks back to that point. Not in
+// the rain, not at an hour the street is empty, never where the camera looks close by. true = he is there.
+bool Crowd::settle(int p) {
+	if (p < 0 || p >= (int)places.size() || occ[p] != -1 || place_off[p]) return false;
+	const Place &P = places[p];
+	if (P.seg < 0 || P.seg >= (int)segs.size() || rain > 0.5f) return false;
+	if (P.kind == PL_BEACH && (hour < 8.0f || hour >= 19.0f)) return false;
+	if (rnd() > hour_factor(segs[P.seg].zone)) return false;
+	if (!cfg.whole) {
+		const float dx = P.x - cam_x, dz = P.z - cam_z, dd = std::sqrt(dx * dx + dz * dz);
+		if (dd > cfg.ring_out || dd < 8.0f) return false;
+		const bool in_front = (cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz > 0.5f * dd;
+		if (in_front && dd < ((tick < 6 || refill > 0) ? 40.0f : cfg.view_r)) return false;
+	}
+	if (!free_at(-1, P.x, P.z)) return false;
+	const int i = new_row(P.seg, P.u, rnd() < 0.5f ? 1 : -1, 0.0f, 0);
+	if (i < 0) return false;
+	bx[i] = x[i]; bz[i] = z[i];              // (the pavement point he will walk back to)
+	goal[i] = p; occ[p] = id[i]; enter_goal[i] = 0; route_n[i] = 0; only_there[i] = P.only_there ? 1 : 0;
+	tx[i] = P.x; tz[i] = P.z; ty[i] = P.y; tyaw[i] = P.yaw;
+	move_row(i, P.x, P.z); y[i] = py[i] = P.y;
+	yaw[i] = pyaw[i] = P.yaw;
+	arrive(i);
+	stay_t[i] *= 0.3f + 0.7f * rnd();       // (he came some time ago)
+	st.settled++;
+	return true;
 }
 
 // Somebody comes out of a door (or off a bus, at its door) and walks to the pavement.

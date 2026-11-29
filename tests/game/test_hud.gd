@@ -52,8 +52,16 @@ func _process(delta: float) -> bool:
 			_check(String(hud.get_money_text()) == "$50" and String(hud.get_time_text()).length() == 5, "money and the clock: %s  %s" % [hud.get_money_text(), hud.get_time_text()])
 			_check(not bool(hud.get_arrow_objective()), "no objective: the arrow is gold, to the north (%.0f deg from straight ahead)" % rad_to_deg(float(hud.get_arrow_angle())))
 			cam = root.get_viewport().get_camera_3d()
-			game.set_objective(cam.global_position + cam.global_basis.x * 60.0)
+			var lp: Vector3 = cam.global_position - cam.global_basis.x * 60.0      # (29 Nov) a place he marked, to the camera's left
+			game.set_map_targets([{"x": lp.x, "z": lp.z, "name": "marked"}])
 			_check(not bool(game.get_needs_active()), "health and needs: kept, inactive (their bars hidden)")
+			step = 25; t0 = t
+		25:
+			if t - t0 < 0.3: return false
+			var am := float(hud.get_arrow_angle())
+			_check(bool(hud.get_arrow_target()) and not bool(hud.get_arrow_objective()) and absf(am + PI * 0.5) < 0.12, "no objective, a marked place to the camera's left: the arrow is white and points left (%.0f deg)" % rad_to_deg(am))
+			game.set_map_targets([])
+			game.set_objective(cam.global_position + cam.global_basis.x * 60.0)
 			step = 3; t0 = t
 		3:
 			if t - t0 < 0.3: return false

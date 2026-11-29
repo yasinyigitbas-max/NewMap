@@ -109,6 +109,7 @@ struct Config {
 	bool tiers = true;          // people far from the player are stepped less often
 	float tier_full = 40.0f, tier_mid = 90.0f;
 	float door_share = 0.5f;    // of the people who appear, this share comes out of a door
+	float settle_share = 0.35f; // of the people who appear, this share is already at a park's, a beach's or a bench's place (29 Nov)
 	bool old_spawn = false;     // (measuring runs, --oldspawn) the spawning before 29 Nov: shops unbounded and letting people out above the target, no refill
 	float stuck_s = 45.0f;      // held this long and out of view: taken away
 	float pace = 1.0f;          // everybody's pace (rain: people hurry)
@@ -118,7 +119,7 @@ struct Stats {
 	int spawned = 0, despawned = 0, passes = 0, sidesteps = 0, turned = 0, crossings = 0, refused = 0, pauses = 0, spawn_in_view = 0, sidled = 0;
 	int plans = 0, plan_fails = 0, arrivals = 0, went_in = 0, came_out = 0, sat = 0, lay = 0, drank = 0, bus_waits = 0, boarded = 0, alighted = 0;
 	int parties = 0, meetings = 0, fights = 0, coins = 0, lines_said = 0, circles = 0, ducks = 0, fled = 0, stared = 0, dodges = 0, lookouts = 0, bumps = 0, sheltered = 0;
-	int taken_stuck = 0, taken_extra = 0;
+	int taken_stuck = 0, taken_extra = 0, settled = 0;
 	double step_us = 0.0;
 };
 
@@ -177,6 +178,7 @@ public:
 	// and what he carries: 1 a shopping bag, out of a shop, until he is gone
 	float door_t[MAX_PEDS]; uint8_t carry[MAX_PEDS];
 	uint8_t swam[MAX_PEDS];                     // it has had its swim
+	uint8_t only_there[MAX_PEDS];               // (29 Nov) set down at an only_there place (Place::only_there): never walks; taken away once unseen
 	uint8_t fwin[MAX_PEDS];                     // in a fight: 1 = he will win it
 	int32_t kept_goal[MAX_PEDS];                // where it was going when its body was knocked about (-1 = nowhere): it goes on there afterwards
 	uint8_t kept_enter[MAX_PEDS], kept_kind[MAX_PEDS];
@@ -274,14 +276,18 @@ private:
 	enum { GB = 8192 };
 	int16_t g_head[GB];
 	int16_t g_next[MAX_PEDS];
+	int16_t g_cell[MAX_PEDS];                   // (29 Nov) the cell whose list a row is in, -1 = in none: a dead row is taken out at once, so a row used again can never be in a list twice (that made a list run round for ever)
 	std::vector<int32_t> cand;                  // pavements people may appear on now
 	std::vector<float> cand_w;
 	std::vector<int32_t> door_cand;             // doors people may come out of now
+	std::vector<int32_t> settle_cand;           // (29 Nov) places people may already be at: parks, beaches, benches
+	std::vector<int32_t> there_places;          // (29 Nov) the only_there places (in no pavement's list, never a goal)
 	int cand_tick = -1000;
 	float cand_sum = 0.0f;
 	int target = 0;
 	int walkers_last = 0;                       // walkers counted by the last population pass (doors let people out only below the target)
 	int refill = 0;                             // population passes left in which people may appear close (the start, a teleport)
+	bool filling_now = false;                   // (this population pass lets people appear close: the start, a teleport)
 	float last_cx = 1e9f, last_cz = 1e9f;
 	// planning: scratch, kept between calls
 	std::vector<float> pl_cost;
@@ -299,6 +305,7 @@ private:
 
 	// ped_crowd.cpp: the walking
 	void grid();
+	void grid_out(int i);   // (29 Nov) takes row i out of its cell's list
 	bool free_at(int i, float nx, float nz, int self = -1) const;   // (i = -1: is there room for a whole body? `self` is not counted)
 	void move_row(int i, float nx, float nz);                       // a row set somewhere else at once (out of a door, to a spot)
 	bool car_at(float nx, float nz, float r) const;
@@ -316,6 +323,7 @@ private:
 	void pick_goal(int i);
 	void leave_line(int i);
 	void arrive(int i);
+	bool settle(int p);   // (29 Nov) somebody already at place p, as if he had come and arrived
 	void stay_step(int i, float h);
 	bool rising(int i, float h);
 	void fight_begins(int i);
@@ -326,6 +334,9 @@ private:
 	void doors_step(float h);
 	// ped_party.cpp: walking together
 	void make_party(int lead, int kind);
+	bool spawn_seen(float sx, float sz) const;
+	bool seen_at(float sx, float sz) const;       // (29 Nov) could the camera see somebody there (the rule population() takes people away by)
+	void there_step(int i, float h);              // (29 Nov) an only_there row outside its stay: it stands, and goes once unseen   // (29 Nov) a point where nobody may appear now: close in front of the camera
 	void trail_push(int i);
 	void follow(int i, float h);
 	void party_step(float h);

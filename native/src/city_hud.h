@@ -36,6 +36,7 @@ protected:
 public:
 	float angle = 0.0f;            // rad, 0 = up the screen (straight ahead), + = clockwise
 	bool objective = false;
+	bool target = false;           // (29 Nov) no objective, a place he marked on the map: white, as the map draws his marks
 	void _draw() override;
 };
 
@@ -166,6 +167,7 @@ public:
 	Object *get_phone() const;
 	float get_arrow_angle() const { return arrow ? arrow->angle : 0.0f; }
 	bool get_arrow_objective() const { return arrow && arrow->objective; }
+	bool get_arrow_target() const { return arrow && arrow->target; }
 	String get_money_text() const;
 	String get_time_text() const;
 	Rect2 box_rect(int p_what) const;   // 0 arrow, 1 phone, 2 inventory, 3 money
