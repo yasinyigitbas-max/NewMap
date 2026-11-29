@@ -817,7 +817,219 @@ def bigbang():
     sd_door_plate(os.path.join(o, "door_range.png"), "RANGE", "Eyes and ears on!")
 
 
-CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang}
+# ============================================================================================ CROWNADO POLICE DEPARTMENT
+# One of a kind (KEEP_LIST B). Navy and gold: a seven-point star badge. The building keeps its painted POLICE sign.
+PD_NAVY = hexc("#14213D")
+PD_GOLD = hexc("#C9A23F")
+PD_WHITE = hexc("#F4F4F2")
+PD_RED = hexc("#B3261E")
+
+
+def pd_logo(size=1024, path=None):
+    im, d = canvas(size, size)
+    W = size * SS; c = W / 2
+    pts = []
+    for k in range(14):
+        r = W * (0.48 if k % 2 == 0 else 0.3)
+        a = math.radians(k * 360 / 14)
+        pts.append((c + r * math.sin(a), c - r * math.cos(a)))
+    d.polygon(pts, fill=PD_GOLD)
+    for k in range(7):
+        a = math.radians(k * 360 / 7)
+        d.ellipse([c + W * 0.47 * math.sin(a) - W * 0.035, c - W * 0.47 * math.cos(a) - W * 0.035, c + W * 0.47 * math.sin(a) + W * 0.035, c - W * 0.47 * math.cos(a) + W * 0.035], fill=PD_GOLD)
+    d.ellipse([c - W * 0.24, c - W * 0.24, c + W * 0.24, c + W * 0.24], fill=PD_NAVY)
+    text_c(d, (c, c - W * 0.07), "CROWNADO", text_fit(d, "CROWNADO", "Black", W * 0.4, int(W * 0.08)), PD_GOLD)
+    text_c(d, (c, c + W * 0.03), "POLICE", text_fit(d, "POLICE", "Black", W * 0.36, int(W * 0.1)), PD_WHITE)
+    star(d, c, c + W * 0.13, W * 0.04, PD_GOLD)
+    done(im, path or os.path.join(OUT, "police/logo.png"), size, size)
+
+
+def pd_sign(path, top, bottom="", w=900, h=260, bg=None, fg=None):
+    im, d = canvas(w, h, bg or PD_NAVY)
+    W, H = w * SS, h * SS
+    d.rectangle([H * 0.05, H * 0.05, W - H * 0.05, H - H * 0.05], outline=PD_GOLD, width=int(H * 0.03))
+    if bottom:
+        text_c(d, (W / 2, H * 0.4), top, text_fit(d, top, "Black", W * 0.88, int(H * 0.34)), fg or PD_WHITE)
+        text_c(d, (W / 2, H * 0.74), bottom, text_fit(d, bottom, "Bold", W * 0.88, int(H * 0.16)), PD_GOLD)
+    else:
+        text_c(d, (W / 2, H * 0.5), top, text_fit(d, top, "Black", W * 0.88, int(H * 0.42)), fg or PD_WHITE)
+    done(im, path, w, h, rgb=True)
+
+
+def pd_wanted(path, name, crime, reward, seed, w=500, h=700):
+    import random
+    rnd = random.Random(seed)
+    im, d = canvas(w, h, hexc("#EFE6CF"))
+    W, H = w * SS, h * SS
+    text_c(d, (W / 2, H * 0.09), "WANTED", font(int(H * 0.11), "Black"), PD_RED)
+    # a face: a head, hair, eyes, a mouth (simple, different each time)
+    cx, cy = W / 2, H * 0.37
+    skin = [hexc(x) for x in ("#E0B58F", "#B98A63", "#8A5A3C", "#F1CDA8")][seed % 4]
+    d.rectangle([W * 0.16, H * 0.18, W * 0.84, H * 0.58], fill=hexc("#C9C2B0"))
+    d.ellipse([cx - W * 0.17, cy - H * 0.13, cx + W * 0.17, cy + H * 0.15], fill=skin)
+    d.chord([cx - W * 0.18, cy - H * 0.15, cx + W * 0.18, cy + H * 0.02], 180, 360, fill=hexc(["#2A1E14", "#5A3A20", "#111111", "#7A6A50"][rnd.randint(0, 3)]))
+    for ex in (-0.06, 0.06): d.ellipse([cx + W * ex - W * 0.018, cy - H * 0.005, cx + W * ex + W * 0.018, cy + H * 0.02], fill=hexc("#222222"))
+    d.line([cx - W * 0.05, cy + H * 0.08, cx + W * 0.05, cy + H * 0.08], fill=hexc("#5A2A20"), width=SS * 4)
+    if rnd.random() < 0.5: d.rectangle([cx - W * 0.08, cy + H * 0.05, cx + W * 0.08, cy + H * 0.065], fill=hexc("#3A2A1A"))
+    d.rectangle([cx - W * 0.22, cy + H * 0.15, cx + W * 0.22, H * 0.58], fill=hexc("#3D4A5A"))
+    text_c(d, (W / 2, H * 0.66), name, text_fit(d, name, "Black", W * 0.86, int(H * 0.07)), PD_NAVY)
+    text_c(d, (W / 2, H * 0.75), crime, text_fit(d, crime, "Bold", W * 0.86, int(H * 0.045)), PD_NAVY)
+    text_c(d, (W / 2, H * 0.87), "REWARD " + reward, text_fit(d, "REWARD " + reward, "Black", W * 0.86, int(H * 0.07)), PD_RED)
+    done(im, path, w, h, rgb=True)
+
+
+def pd_missing_dog(path, w=500, h=700):
+    im, d = canvas(w, h, PD_WHITE)
+    W, H = w * SS, h * SS
+    text_c(d, (W / 2, H * 0.09), "MISSING DOG", font(int(H * 0.08), "Black"), PD_RED)
+    cx, cy = W / 2, H * 0.4
+    d.ellipse([cx - W * 0.22, cy - H * 0.05, cx + W * 0.22, cy + H * 0.14], fill=hexc("#C68B4E"))
+    d.ellipse([cx - W * 0.14, cy - H * 0.17, cx + W * 0.14, cy + H * 0.02], fill=hexc("#C68B4E"))
+    for ex in (-0.15, 0.15): d.ellipse([cx + W * ex - W * 0.05, cy - H * 0.16, cx + W * ex + W * 0.05, cy - H * 0.04], fill=hexc("#7A4E26"))
+    for ex in (-0.05, 0.05): d.ellipse([cx + W * ex - W * 0.015, cy - H * 0.1, cx + W * ex + W * 0.015, cy - H * 0.085], fill=hexc("#222222"))
+    d.ellipse([cx - W * 0.03, cy - H * 0.06, cx + W * 0.03, cy - H * 0.04], fill=hexc("#222222"))
+    for t, y, sz in (("His name is BISCUIT.", 0.66, 0.055), ("He is small and brown.", 0.74, 0.05), ("He likes children.", 0.81, 0.05), ("Call 555-0142", 0.9, 0.06)):
+        text_c(d, (W / 2, H * y), t, text_fit(d, t, "Bold", W * 0.88, int(H * sz)), PD_NAVY)
+    done(im, path, w, h, rgb=True)
+
+
+def pd_caseboard(path, w=1400, h=700):
+    """the detectives' board: a map, photos, notes, red string"""
+    import random
+    rnd = random.Random(3)
+    im, d = canvas(w, h, hexc("#B48A5A"))
+    W, H = w * SS, h * SS
+    d.rectangle([W * 0.36, H * 0.12, W * 0.64, H * 0.62], fill=hexc("#E8E2C8"))
+    for k in range(8):
+        y = H * (0.15 + k * 0.06); d.line([W * 0.37, y, W * 0.63, y + rnd.uniform(-H * 0.02, H * 0.02)], fill=hexc("#8FB0C8"), width=SS * 3)
+    pins = []
+    for k in range(7):
+        x = rnd.uniform(0.05, 0.9) * W; y = rnd.uniform(0.1, 0.75) * H
+        if W * 0.33 < x < W * 0.66 and y < H * 0.65: x = W * (0.1 if k % 2 else 0.78)
+        col = hexc("#F4F1E6") if k % 2 else hexc("#FFF59A")
+        d.rectangle([x, y, x + W * 0.11, y + H * 0.17], fill=col)
+        if k % 2: d.ellipse([x + W * 0.03, y + H * 0.02, x + W * 0.08, y + H * 0.11], fill=hexc("#9A8270"))
+        else:
+            for l in range(3): d.line([x + W * 0.01, y + H * (0.04 + l * 0.04), x + W * 0.1, y + H * (0.04 + l * 0.04)], fill=hexc("#555555"), width=SS * 2)
+        pins.append((x + W * 0.055, y + H * 0.01))
+    for a, b in zip(pins, pins[1:] + pins[:1]):
+        d.line([a, b], fill=PD_RED, width=SS * 3)
+    for p in pins: d.ellipse([p[0] - SS * 6, p[1] - SS * 6, p[0] + SS * 6, p[1] + SS * 6], fill=PD_RED)
+    text_c(d, (W / 2, H * 0.9), "CASE 1986-14", font(int(H * 0.07), "Black"), hexc("#2A1E14"))
+    done(im, path, w, h, rgb=True)
+
+
+def police():
+    o = os.path.join(OUT, "police")
+    pd_logo(1024)
+    pd_sign(os.path.join(o, "front_desk.png"), "FRONT DESK", "Can we help you?")
+    pd_sign(os.path.join(o, "take_number.png"), "PLEASE TAKE A NUMBER", "An officer will call your number.")
+    pd_sign(os.path.join(o, "emergency.png"), "EMERGENCY? CALL 911", "", bg=PD_RED)
+    pd_sign(os.path.join(o, "lost_found.png"), "LOST & FOUND", "Ask at the front desk.")
+    pd_sign(os.path.join(o, "interview.png"), "INTERVIEW ROOM", "Please knock.", w=600, h=260)
+    pd_sign(os.path.join(o, "staff.png"), "STAFF ONLY", "Officers only past this door", w=600, h=260)
+    pd_sign(os.path.join(o, "report.png"), "REPORT A CRIME", "Tell us: What? Where? When?")
+    pd_wanted(os.path.join(o, "wanted_1.png"), "\"BIG TONY\" RUSSO", "Bank robbery, Amber Ave", "$5,000", 1)
+    pd_wanted(os.path.join(o, "wanted_2.png"), "DEE MARLOWE", "Car theft (12 cars!)", "$1,000", 2)
+    pd_wanted(os.path.join(o, "wanted_3.png"), "THE QUIET MAN", "Stole the town clock", "$500", 3)
+    pd_missing_dog(os.path.join(o, "missing_dog.png"))
+    pd_caseboard(os.path.join(o, "caseboard.png"))
+
+
+# ============================================================================================ ISLAND HOSPITAL EMERGENCY
+# One of a kind (KEEP_LIST B). Hospital red, white, clinic blue. The building keeps its painted ISLAND HOSPITAL and
+# EMERGENCY signs. The walls teach A1 health English: the body, the pain scale, "Where does it hurt?".
+HO_RED = hexc("#C62828")
+HO_BLUE = hexc("#1F5FA8")
+HO_WHITE = hexc("#FAFAF7")
+HO_DARK = hexc("#1E2A36")
+HO_GREEN = hexc("#2E8B57")
+
+
+def ho_sign(path, top, bottom="", w=900, h=240, bg=None, fg=None, cross=True):
+    im, d = canvas(w, h, bg or HO_BLUE)
+    W, H = w * SS, h * SS
+    x0 = H * 0.12
+    if cross:
+        cw = H * 0.62; cx0 = H * 0.18; cy0 = H * 0.19
+        d.rectangle([cx0, cy0, cx0 + cw, cy0 + cw], fill=HO_WHITE)
+        d.rectangle([cx0 + cw * 0.36, cy0 + cw * 0.12, cx0 + cw * 0.64, cy0 + cw * 0.88], fill=HO_RED)
+        d.rectangle([cx0 + cw * 0.12, cy0 + cw * 0.36, cx0 + cw * 0.88, cy0 + cw * 0.64], fill=HO_RED)
+        x0 = cx0 + cw + H * 0.15
+    mx = (x0 + W - H * 0.12) / 2; mw = W - H * 0.12 - x0
+    if bottom:
+        text_c(d, (mx, H * 0.4), top, text_fit(d, top, "Black", mw, int(H * 0.36)), fg or HO_WHITE)
+        text_c(d, (mx, H * 0.75), bottom, text_fit(d, bottom, "Bold", mw, int(H * 0.17)), fg or HO_WHITE)
+    else:
+        text_c(d, (mx, H * 0.5), top, text_fit(d, top, "Black", mw, int(H * 0.44)), fg or HO_WHITE)
+    done(im, path, w, h, rgb=True)
+
+
+def ho_body(path, w=900, h=1200):
+    """WHERE DOES IT HURT? a figure with the body's words"""
+    im, d = canvas(w, h, HO_WHITE)
+    W, H = w * SS, h * SS
+    d.rectangle([0, 0, W, H * 0.1], fill=HO_BLUE)
+    text_c(d, (W / 2, H * 0.05), "WHERE DOES IT HURT?", text_fit(d, "WHERE DOES IT HURT?", "Black", W * 0.9, int(H * 0.06)), HO_WHITE)
+    cx = W / 2; body = hexc("#9CC3E6")
+    d.ellipse([cx - W * 0.08, H * 0.14, cx + W * 0.08, H * 0.27], fill=body)                      # head
+    d.rectangle([cx - W * 0.03, H * 0.265, cx + W * 0.03, H * 0.3], fill=body)                    # neck
+    d.rounded_rectangle([cx - W * 0.14, H * 0.3, cx + W * 0.14, H * 0.58], radius=W * 0.05, fill=body)   # body
+    for sx in (-1, 1):
+        d.polygon([(cx + sx * W * 0.14, H * 0.31), (cx + sx * W * 0.2, H * 0.31), (cx + sx * W * 0.27, H * 0.56), (cx + sx * W * 0.22, H * 0.57)], fill=body)   # arms
+        d.ellipse([cx + sx * W * 0.245 - W * 0.035, H * 0.555, cx + sx * W * 0.245 + W * 0.035, H * 0.61], fill=body)   # hands
+        d.polygon([(cx + sx * W * 0.01, H * 0.57), (cx + sx * W * 0.13, H * 0.57), (cx + sx * W * 0.11, H * 0.9), (cx + sx * W * 0.03, H * 0.9)], fill=body)   # legs
+        d.ellipse([cx + sx * W * 0.07 - W * 0.06, H * 0.89, cx + sx * W * 0.07 + W * 0.06, H * 0.93], fill=body)   # feet
+    f = font(int(H * 0.03), "Bold")
+    labels = [("head", 0.18, cx + W * 0.09), ("eye", 0.2, cx - W * 0.09), ("ear", 0.22, cx + W * 0.09), ("mouth", 0.245, cx - W * 0.09),
+              ("neck", 0.285, cx + W * 0.09), ("chest", 0.36, cx - W * 0.15), ("arm", 0.42, cx + W * 0.24), ("stomach", 0.48, cx - W * 0.15),
+              ("hand", 0.585, cx + W * 0.29), ("leg", 0.72, cx - W * 0.13), ("knee", 0.75, cx + W * 0.13), ("foot", 0.91, cx + W * 0.14)]
+    for t, y, x in labels:
+        right = x > cx
+        tx = W * 0.82 if right else W * 0.18
+        d.line([x, H * y, tx + (-W * 0.06 if right else W * 0.06), H * y], fill=HO_DARK, width=SS * 3)
+        d.text((tx, H * y), t, font=f, fill=HO_RED, anchor="lm" if right else "rm")
+    text_c(d, (W / 2, H * 0.96), "My ... hurts.   I have a pain in my ...", text_fit(d, "My ... hurts.   I have a pain in my ...", "Bold", W * 0.9, int(H * 0.03)), HO_DARK)
+    done(im, path, w, h, rgb=True)
+
+
+def ho_pain(path, w=1400, h=520):
+    im, d = canvas(w, h, HO_WHITE)
+    W, H = w * SS, h * SS
+    d.rectangle([0, 0, W, H * 0.2], fill=HO_BLUE)
+    text_c(d, (W / 2, H * 0.1), "HOW MUCH DOES IT HURT?", text_fit(d, "HOW MUCH DOES IT HURT?", "Black", W * 0.9, int(H * 0.13)), HO_WHITE)
+    words = ["no pain", "a little", "some", "a lot", "very bad", "the worst"]
+    cols = [hexc(x) for x in ("#4CAF50", "#9CCC65", "#FFEB3B", "#FFB300", "#F4511E", "#C62828")]
+    cw = W / 6
+    for i in range(6):
+        cx = cw * (i + 0.5); cy = H * 0.5; r = H * 0.16
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=cols[i])
+        for ex in (-0.35, 0.35): d.ellipse([cx + r * ex - r * 0.08, cy - r * 0.3, cx + r * ex + r * 0.08, cy - r * 0.14], fill=HO_DARK)
+        curve = 1 - i * 0.4
+        if abs(curve) < 0.1: d.line([cx - r * 0.4, cy + r * 0.35, cx + r * 0.4, cy + r * 0.35], fill=HO_DARK, width=SS * 4)
+        elif curve > 0: d.arc([cx - r * 0.45, cy - r * 0.1, cx + r * 0.45, cy + r * 0.55], 20, 160, fill=HO_DARK, width=SS * 4)
+        else: d.arc([cx - r * 0.45, cy + r * 0.3, cx + r * 0.45, cy + r * 0.95], 200, 340, fill=HO_DARK, width=SS * 4)
+        text_c(d, (cx, H * 0.75), str(i * 2), font(int(H * 0.08), "Black"), HO_DARK)
+        text_c(d, (cx, H * 0.88), words[i], text_fit(d, words[i], "Bold", cw * 0.9, int(H * 0.06)), HO_DARK)
+    done(im, path, w, h, rgb=True)
+
+
+def hospital():
+    o = os.path.join(OUT, "hospital")
+    ho_sign(os.path.join(o, "check_in.png"), "EMERGENCY CHECK-IN", "Please tell us your name.", bg=HO_RED)
+    ho_sign(os.path.join(o, "waiting.png"), "WAITING ROOM", "A nurse will call your name.")
+    ho_sign(os.path.join(o, "triage.png"), "TRIAGE", "Nurses only", w=700)
+    ho_sign(os.path.join(o, "take_number.png"), "PLEASE TAKE A NUMBER", "", w=900, cross=False)
+    ho_sign(os.path.join(o, "wash_hands.png"), "WASH YOUR HANDS", "Soap and water, 20 seconds.", bg=HO_GREEN)
+    ho_sign(os.path.join(o, "no_smoking.png"), "NO SMOKING", "", w=700, bg=HO_WHITE, fg=HO_RED, cross=False)
+    for i in range(1, 5): ho_sign(os.path.join(o, "exam_%d.png" % i), "EXAM %d" % i, "", w=500, h=200, cross=False)
+    ho_sign(os.path.join(o, "staff.png"), "STAFF ONLY", "Doctors and nurses", w=600)
+    ho_body(os.path.join(o, "body.png"))
+    ho_pain(os.path.join(o, "pain.png"))
+
+
+CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang,
+          "police": police, "hospital": hospital}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

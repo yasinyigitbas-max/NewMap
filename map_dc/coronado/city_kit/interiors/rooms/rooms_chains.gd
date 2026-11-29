@@ -28,6 +28,8 @@ func _run() -> void:
 	if only.is_empty() or only.has("es_cc_b2"): await _english_school()
 	if only.is_empty() or only.has("bk_m_ne"): await _burger_kong()
 	if only.is_empty() or only.has("bb_j4se"): await _big_bang()
+	if only.is_empty() or only.has("pd_v_se"): await _police()
+	if only.is_empty() or only.has("er_hp"): await _emergency()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -712,3 +714,193 @@ func _big_bang() -> void:
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "gun_shop", "name": "Big Bang Firearms", "chain": "bigbang"})
 	r.save("bb_j4se")
 	root.free()
+
+## ============================================================================================ CROWNADO POLICE (front desk)
+## Civic band, v_se: civic/civ_police. Inside 21.4 x 13.07 m, the floor 0.3 m up (the porch), ceiling 3.95. The civic
+## door in the middle of the front, two windows either side, three on each side wall, three at the back, a back door.
+## (KEEP_LIST B; the 17 Nov cv_police design kept where it worked: the front desk set INTO the partition.)
+## From the door: the lobby - the front desk straight ahead, three officers behind grille windows set into the partition
+## under FRONT DESK; the number machine, benches along the walls and in the middle; the walls of the lobby: WANTED,
+## a missing dog, REPORT A CRIME, LOST & FOUND, EMERGENCY? CALL 911. Behind, through the staff door: the squad room
+## (desks, each with a visitor's chair), the briefing table under the case board, files, lockers, the copier, coffee; the
+## interview room in the back left corner (a table, two chairs, a mirror).
+func _police() -> void:
+	var s := _start("pd_v_se", 0.3); var r: R = s[0]; var e: Dictionary = s[1]
+	var model := "civic/civ_police"
+	var c: Dictionary = rc[model]
+	var X0 := -10.7; var X1 := 10.7; var ZB := -6.62; var ZF := 6.45; var F := 0.3; var H := 3.95; var ZP := 0.8
+	r.mat("floor", "Tiles074", 1.0, Color(0.9, 0.92, 0.93))
+	r.mat("ofloor", "Carpet012", 1.5, Color(0.5, 0.55, 0.62))
+	r.mat("wall", "PaintedPlaster017", 2.0, Color(0.9, 0.91, 0.9))
+	r.mat("wall_navy", "PaintedPlaster017", 2.0, Color(0.16, 0.2, 0.32))
+	r.mat("ceil", "OfficeCeiling002", 1.2)
+	r.mat("door", "Wood058", 1.0, Color(0.45, 0.33, 0.22))
+	r.mat("wains", "Wood058", 1.0, Color(0.4, 0.3, 0.2))
+	r.plain("skirt", Color(0.12, 0.12, 0.14), 0.5)
+	r.plain("light_panel", Color(1.0, 0.99, 0.96), 0.3, 1.4)
+	r.flat("floor", X0, ZP, X1, ZF, F); r.flat("ofloor", X0, ZB, X1, ZP, F)
+	r.flat("ceil", X0, ZB, X1, ZF, H, false)
+	r.walls4(c, X0, X1, ZB, ZF, F, H)
+	# the partition (navy on the lobby side): the counter opening (-2.3 .. 2.3) with the grille windows set in it under a
+	# header, the staff doorway on the right (x 5.6 .. 6.6), its plate
+	var C0 := -2.3; var C1 := 2.3; var D0 := 5.6; var D1 := 6.6
+	r.box("wall_navy", Vector3((X0 + C0) * 0.5, (F + H) * 0.5, ZP), Vector3(C0 - X0, H - F, 0.15))
+	r.box("wall_navy", Vector3((C1 + D0) * 0.5, (F + H) * 0.5, ZP), Vector3(D0 - C1, H - F, 0.15))
+	r.box("wall_navy", Vector3((D1 + X1) * 0.5, (F + H) * 0.5, ZP), Vector3(X1 - D1, H - F, 0.15))
+	r.box("wall_navy", Vector3(0.0, (F + 2.45 + H) * 0.5, ZP), Vector3(C1 - C0, H - F - 2.45, 0.15))
+	r.box("wall_navy", Vector3((D0 + D1) * 0.5, (F + 2.2 + H) * 0.5, ZP), Vector3(D1 - D0, H - F - 2.2, 0.15))
+	for gx: float in [-1.5, 0.0, 1.5]: r.prop("security_grille_counter", gx, ZP + 0.05, 0.0)
+	for ox: float in [-1.5, 0.0, 1.5]: r.prop("office_chair", ox, ZP - 1.15, 0.0)
+	r.plate(BR + "police/front_desk.png", Vector3(0.0, F + 3.05, ZP + 0.085), Vector3(0, 0, 1), 1.8, 0.52)
+	r.plate(BR + "police/staff.png", Vector3(6.1, F + 2.5, ZP + 0.085), Vector3(0, 0, 1), 0.6, 0.26)
+	r.plate(BR + "police/logo.png", Vector3(3.9, F + 2.55, ZP + 0.085), Vector3(0, 0, 1), 0.9, 0.9)
+	r.plate(BR + "police/logo.png", Vector3(-3.9, F + 2.55, ZP + 0.085), Vector3(0, 0, 1), 0.9, 0.9)
+	# ---- the lobby: the number machine at the door's side of the desk, benches along both side walls and two rows in
+	# the middle facing the desk, the leaflets, the water, plants; the posters on the partition and the walls
+	r.prop("queue_ticket_dispenser", -2.9, 2.0)
+	r.plate(BR + "police/take_number.png", Vector3(-3.9, F + 1.75, ZP + 0.085), Vector3(0, 0, 1), 0.9, 0.26)
+	r.prop("waiting_bench", X0 + 0.28, 2.6, 90.0); r.prop("waiting_bench", X1 - 0.28, 2.6, -90.0)
+	for mb: float in [-5.4, 5.4]: r.prop("waiting_bench", mb, 3.6, 180.0)
+	for bx: float in [-7.55, 7.55]: r.prop("waiting_bench", bx, ZF - 0.3, 180.0)
+	r.prop("brochure_rack", -5.6, ZF - 0.25, 180.0)
+	r.prop("water_cooler", X1 - 0.25, 4.9, -90.0)
+	r.prop("potted_plant", -1.6, ZF - 0.35); r.prop("potted_plant", 1.6, ZF - 0.35)
+	r.prop("indoor_bin", 3.2, ZF - 0.25)
+	for wp: Array in [["wanted_1", -9.6], ["wanted_2", -8.85], ["wanted_3", -8.1], ["missing_dog", -7.1]]:
+		r.plate(BR + "police/%s.png" % wp[0], Vector3(float(wp[1]), F + 1.65, ZP + 0.085), Vector3(0, 0, 1), 0.5, 0.7)
+	r.plate(BR + "police/report.png", Vector3(-5.6, F + 1.75, ZP + 0.085), Vector3(0, 0, 1), 1.2, 0.35)
+	r.plate(BR + "police/emergency.png", Vector3(3.8, F + 1.6, ZP + 0.085), Vector3(0, 0, 1), 1.2, 0.35)
+	r.plate(BR + "police/lost_found.png", Vector3(8.6, F + 1.75, ZP + 0.085), Vector3(0, 0, 1), 1.2, 0.35)
+	# ---- the interview room, back left: two walls (x -5.4, z -3.2), its door, a table, two chairs face to face, the
+	# mirror the officers watch through, the plate on the door
+	var IX := -5.4; var IZ := -3.2
+	r.box("wall", Vector3((X0 + IX) * 0.5 - 0.45, (F + H) * 0.5, IZ), Vector3(IX - X0 - 0.9, H - F, 0.12))
+	r.box("wall", Vector3(IX - 0.45, (2.2 + H) * 0.5, IZ), Vector3(0.9, H - 2.2, 0.12))
+	r.box("wall", Vector3(IX, (F + H) * 0.5, (ZB + IZ) * 0.5), Vector3(0.12, H - F, IZ - ZB))
+	r.plate(BR + "police/interview.png", Vector3(IX - 0.45, F + 2.45, IZ + 0.07), Vector3(0, 0, 1), 0.6, 0.26)
+	r.prop("restaurant_table", -8.0, -4.9, 90.0)
+	r.prop("side_chair", -8.0, -4.05, 180.0); r.prop("side_chair", -8.0, -5.75, 0.0)
+	r.prop("mirror_rect", IX - 0.07, -4.9, -90.0, 1.0)
+	# ---- the squad room: desks with a chair and a visitor's chair (right side two rows, left one row in front of the
+	# interview room), the briefing table under the case board, files and lockers on the back wall, copier, coffee
+	for dz: float in [-1.4, -4.3]:
+		for dx: float in [4.4, 7.6]:
+			r.prop("office_desk", dx, dz, 180.0); r.prop("office_chair", dx, dz - 0.6, 0.0)
+			r.prop("side_chair", dx + 0.45, dz + 0.68, 180.0)
+	for dx2: float in [-8.4, -5.6]:
+		r.prop("office_desk", dx2, -1.4, 180.0); r.prop("office_chair", dx2, -2.0, 0.0)
+		r.prop("side_chair", dx2 + 0.45, -0.72, 180.0)
+	r.prop("restaurant_table", 0.0, -3.6); r.prop("restaurant_table", 0.0, -4.4)
+	for bz: float in [-3.6, -4.4]:
+		r.prop("side_chair", -0.88, bz, 90.0); r.prop("side_chair", 0.88, bz, -90.0)
+	r.plate(BR + "police/caseboard.png", Vector3(0.0, F + 1.85, ZB + 0.02), Vector3(0, 0, 1), 2.4, 1.2)
+	for fx: float in [-3.6, -3.1, 3.1, 3.6]: r.prop("filing_cabinet", fx, ZB + 0.36, 0.0)
+	for lx: float in [9.2, 10.15]: r.prop("storage_cabinet", lx, ZB + 0.28, 0.0)
+	r.prop("copier_large_format_printer", 2.6, -1.0, 180.0)
+	r.prop("sideboard", -2.9, -1.0, 180.0)
+	r.prop("kettle", -3.2, -1.05, 30.0, 0.85)
+	r.prop("indoor_bin", -1.9, -0.9)
+	# ---- light: panels over the lobby, the squad room and the interview room
+	for lp: Vector2 in [Vector2(-6.0, 3.6), Vector2(0.0, 3.6), Vector2(6.0, 3.6), Vector2(-7.0, -1.4), Vector2(0.0, -2.2), Vector2(6.0, -2.8), Vector2(-8.0, -4.9)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.95), 0.9, 6.0, true)
+	_wear(r, F, [[0.0, 4.4, 1.6, 4.0], [0.0, 1.9, 4.6, 1.0], [6.1, 0.0, 1.0, 1.8], [4.0, -2.8, 6.0, 1.0]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "police", "name": "Crownado Police Front Desk"})
+	r.save("pd_v_se")
+	root.free()
+
+## =================================================================================== ISLAND HOSPITAL EMERGENCY DEPARTMENT
+## Hospital zone, n_hp_main: extras/ext_hospital, the ER wing; the room takes its right part (x -5.2 .. 14.5, the left
+## end stays the wing's offices), 19.7 x 14.8 m, the floor 0.3 m up, ceiling 3.65. The civic door in the middle of the
+## front under the ambulance canopy, windows along the front, the right side and the back.
+## From the door: EMERGENCY CHECK-IN straight ahead (two nurses at the desk), the waiting room either side (rows of
+## benches, the TV, the number machine, water, snacks, the blood pressure machine) and the walls that teach (WHERE DOES IT
+## HURT?, HOW MUCH DOES IT HURT?, WASH YOUR HANDS); behind the partition, through TRIAGE: the nurses' station facing four
+## exam bays along the back wall (a bed, a cabinet, a chair, a curtain each), the doctors' room in the back left.
+func _emergency() -> void:
+	var s := _start("er_hp", 0.3); var r: R = s[0]; var e: Dictionary = s[1]
+	var model := "extras/ext_hospital"
+	var c: Dictionary = rc[model] if rc.has(model) else _contract_any(model)
+	var X0 := -5.2; var X1 := 14.5; var ZB := -7.5; var ZF := 7.3; var F := 0.3; var H := 3.65; var ZP := 0.2
+	r.mat("floor", "Tiles143", 1.0, Color(0.92, 0.94, 0.95))
+	r.mat("tfloor", "Terrazzo005", 2.0, Color(0.85, 0.9, 0.95))
+	r.mat("wall", "PaintedPlaster017", 2.0, Color(0.95, 0.97, 0.98))
+	r.mat("wall_blue", "PaintedPlaster017", 2.0, Color(0.6, 0.74, 0.86))
+	r.mat("ceil", "OfficeCeiling002", 1.2)
+	r.mat("door", "Wood058", 1.0, Color(0.6, 0.62, 0.64))
+	r.mat("curtain", "Fabric061", 1.0, Color(0.55, 0.75, 0.85))
+	r.plain("skirt", Color(0.3, 0.35, 0.4), 0.5)
+	r.plain("rod", Color(0.7, 0.72, 0.74), 0.3)
+	r.plain("light_panel", Color(1.0, 1.0, 0.98), 0.3, 1.5)
+	r.flat("tfloor", X0, ZP, X1, ZF, F); r.flat("floor", X0, ZB, X1, ZP, F)
+	r.flat("ceil", X0, ZB, X1, ZF, H, false)
+	r.walls4(c, X0, X1, ZB, ZF, F, H, {"front": true, "back": true, "right": true, "left": false})
+	# the partition: blue on the waiting side, the triage opening (x 4.6 .. 6.4) with a header and its sign
+	var T0 := 4.6; var T1 := 6.4
+	r.box("wall_blue", Vector3((X0 + T0) * 0.5, (F + H) * 0.5, ZP), Vector3(T0 - X0, H - F, 0.15))
+	r.box("wall_blue", Vector3((T1 + X1) * 0.5, (F + H) * 0.5, ZP), Vector3(X1 - T1, H - F, 0.15))
+	r.box("wall_blue", Vector3((T0 + T1) * 0.5, (F + 2.3 + H) * 0.5, ZP), Vector3(T1 - T0, H - F - 2.3, 0.15))
+	r.plate(BR + "hospital/triage.png", Vector3((T0 + T1) * 0.5, F + 2.75, ZP + 0.085), Vector3(0, 0, 1), 1.4, 0.48)
+	# ---- check-in: the desk facing the door, two nurses behind it, the sign on the wall over them
+	r.prop("reception_desk", 1.6, 2.5, 0.0)
+	r.prop("office_chair", 1.0, 0.95, 0.0); r.prop("office_chair", 2.2, 0.95, 0.0)
+	r.plate(BR + "hospital/check_in.png", Vector3(1.6, F + 2.6, ZP + 0.085), Vector3(0, 0, 1), 2.4, 0.64)
+	r.prop("queue_ticket_dispenser", -0.9, 4.3)
+	r.plate(BR + "hospital/take_number.png", Vector3(-1.6, F + 2.3, ZF - 0.02), Vector3(0, 0, -1), 0.9, 0.24)
+	# ---- the waiting room, left: three rows of benches facing the TV on the left wall
+	for wz: float in [2.0, 3.6, 5.2]:
+		r.prop("waiting_bench", -3.3, wz, -90.0); r.prop("waiting_bench", -1.8, wz, -90.0)
+	r.prop("tv_console", X0 + 0.25, 3.6, 90.0)
+	r.prop("tv_set", X0 + 0.25, 3.6, 90.0, 0.55)
+	r.plate(BR + "hospital/waiting.png", Vector3(X0 + 0.02, F + 2.65, 3.6), Vector3(1, 0, 0), 1.9, 0.5)
+	r.plate(BR + "hospital/body.png", Vector3(-2.6, F + 1.85, ZP + 0.085), Vector3(0, 0, 1), 0.9, 1.2)
+	# ---- the waiting room, right: two rows of benches facing the partition (the pain scale over them), the vending
+	# machines, water and the blood pressure machine along the right wall, a plant
+	for wx: float in [8.2, 9.8, 11.4]:
+		r.prop("waiting_bench", wx, 3.2, 180.0); r.prop("waiting_bench", wx, 4.8, 180.0)
+	r.plate(BR + "hospital/pain.png", Vector3(9.8, F + 2.05, ZP + 0.085), Vector3(0, 0, 1), 2.4, 0.9)
+	r.prop("vending_soda", X1 - 0.75, 1.4, -90.0); r.prop("vending_snack", X1 - 0.75, 2.5, -90.0)
+	r.prop("water_cooler", X1 - 0.25, 6.4, -90.0)
+	r.prop("blood_pressure_kiosk", 5.6, 2.7, 0.0)
+	r.plate(BR + "hospital/wash_hands.png", Vector3(3.4, F + 1.75, ZP + 0.085), Vector3(0, 0, 1), 1.2, 0.32)
+	r.plate(BR + "hospital/no_smoking.png", Vector3(1.7, F + 2.3, ZF - 0.02), Vector3(0, 0, -1), 0.7, 0.24)
+	r.prop("potted_plant", X1 - 0.3, ZF - 0.35); r.prop("potted_plant", X0 + 0.3, ZF - 0.35)
+	r.prop("indoor_bin", 6.6, ZF - 0.25)
+	# ---- treatment: the nurses' station facing the bays, four exam bays along the back wall (x 0 .. 12): dividers, a
+	# bed against the wall, a cabinet, a chair, a curtain half drawn on a rod across the front, the bay's number
+	r.prop("reception_desk", 6.0, -2.6, 180.0)
+	r.prop("office_chair", 5.4, -1.05, 180.0); r.prop("office_chair", 6.6, -1.05, 180.0)
+	for bi in 4:
+		var bx0 := float(bi) * 3.0
+		r.box("wall", Vector3(bx0, (F + 2.2) * 0.5, (ZB - 4.4) * 0.5), Vector3(0.1, 2.2 - F, -4.4 - ZB))
+		r.prop("exam_bed", bx0 + 1.45, ZB + 0.45, 0.0)
+		r.prop("storage_cabinet", bx0 + 2.6, -5.4, -90.0)
+		r.prop("side_chair", bx0 + 0.45, -5.6, 90.0)
+		r.box("rod", Vector3(bx0 + 1.5, F + 2.18, -4.4), Vector3(3.0, 0.03, 0.03))
+		r.box("curtain", Vector3(bx0 + 0.6 + (0.6 if bi % 2 else 0.0), F + 1.2, -4.4), Vector3(1.0, 1.94, 0.03))
+		r.plate(BR + "hospital/exam_%d.png" % (bi + 1), Vector3(bx0 + 1.5, F + 2.6, ZB + 0.02), Vector3(0, 0, 1), 0.75, 0.3)
+	r.box("wall", Vector3(12.0, (F + 2.2) * 0.5, (ZB - 4.4) * 0.5), Vector3(0.1, 2.2 - F, -4.4 - ZB))
+	# ---- the doctors' room, back left (x -5.2 .. -1.2): a desk, files, a cabinet, the staff plate
+	r.box("wall", Vector3(-1.2, (F + H) * 0.5, (ZB - 3.0) * 0.5 - 0.45), Vector3(0.12, H - F, -3.0 - ZB - 0.9))
+	r.box("wall", Vector3(-1.2, (2.2 + H) * 0.5, -3.45), Vector3(0.12, H - 2.2, 0.9))
+	r.box("wall", Vector3((X0 - 1.2) * 0.5, (F + H) * 0.5, -3.0), Vector3(4.0, H - F, 0.12))
+	r.plate(BR + "hospital/staff.png", Vector3(-1.13, F + 2.4, -3.45), Vector3(1, 0, 0), 0.6, 0.24)
+	r.prop("office_desk", -3.2, ZB + 0.5, 0.0); r.prop("office_chair", -3.2, ZB + 1.15, 180.0)
+	r.prop("filing_cabinet", -4.85, -5.0, 90.0); r.prop("storage_cabinet", -4.95, -3.9, 90.0)
+	r.prop("indoor_bin", -1.6, ZB + 0.3)
+	# ---- light: bright panels everywhere (a hospital)
+	for lp: Vector2 in [Vector2(-2.5, 3.6), Vector2(2.0, 4.2), Vector2(6.5, 4.2), Vector2(10.5, 4.2), Vector2(1.5, -2.0), Vector2(6.0, -4.0), Vector2(10.5, -2.0), Vector2(-3.0, -5.2)]:
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 1.0, 0.98), 0.85, 6.0, true)
+	_wear(r, F, [[0.0, 4.8, 1.6, 4.4], [1.6, 3.2, 3.6, 0.8], [5.5, 0.0, 1.6, 1.8], [6.0, -3.8, 12.0, 0.9]])
+	var root := r.build()
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "clinic", "name": "Island Hospital Emergency"})
+	r.save("er_hp")
+	root.free()
+
+## a model's contract from any contracts file (the zone files carry the models the main file lacks)
+func _contract_any(model: String) -> Dictionary:
+	for f in DirAccess.get_files_at("res://map_dc/coronado/city_kit/interiors/"):
+		if f.begins_with("room_contracts") and f.ends_with(".json"):
+			var v: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://map_dc/coronado/city_kit/interiors/" + f))
+			if v is Dictionary and ((v as Dictionary).get("models", {}) as Dictionary).has(model): return (v as Dictionary).models[model]
+	push_error("rooms_chains: no contract for " + model); return {}

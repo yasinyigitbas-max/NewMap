@@ -162,6 +162,71 @@
    ],
    "chain": "bigbang",
    "source": "chains 29 Nov"
+  },
+  {
+   "id": "pd_v_se",
+   "piece": "v_se",
+   "label": "police",
+   "model": "civic/civ_police",
+   "cell": "cell_-1_-3",
+   "pos": [
+    -168.399993896484,
+    6.15000009536743,
+    -577.799987792969
+   ],
+   "yaw": -179.999991348578,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -10.7,
+    10.7
+   ],
+   "kind": "police",
+   "name": "Crownado Police Front Desk",
+   "style": "green",
+   "why": "the police front desk (keep list B), hand-made 29 Nov",
+   "source": "chains 29 Nov",
+   "built": "pd_v_se",
+   "signs": [
+    {
+     "facade": "front",
+     "along": 0.0,
+     "w": 3.0
+    },
+    {
+     "facade": "front",
+     "along": -2.05,
+     "w": 0.5
+    }
+   ]
+  },
+  {
+   "id": "er_hp",
+   "piece": "n_hp_main",
+   "label": "er_wing",
+   "model": "extras/ext_hospital",
+   "pos": [
+    590.0,
+    2.0187,
+    -1483.57
+   ],
+   "yaw": 0.0,
+   "door_index": 1,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.2,
+    14.5
+   ],
+   "kind": "clinic",
+   "name": "Island Hospital Emergency",
+   "style": "green",
+   "font": "Overpass",
+   "built": "er_hp",
+   "why": "the hospital emergency department (keep list B), hand-made 29 Nov",
+   "signs": [],
+   "source": "chains 29 Nov"
   }
  ]
 }

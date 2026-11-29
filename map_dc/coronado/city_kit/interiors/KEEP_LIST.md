@@ -68,6 +68,8 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
    29 Nov, waiting for Yasin's look (review/chains_29nov). Names say Crownado, never Coronado (Yasin 29 Nov).
    Then Burger Kong (m_ne, the old McDowell's) and Big Bang Firearms with its range (g_v2_j4se row_b, the old Taco
    Shack), 29 Nov, drafts. Pictures: room_shots.gd --alone --quick (the shop's building only).
+   Then the police front desk (pd_v_se, v_se) and the Island Hospital emergency department (er_hp, n_hp_main er_wing),
+   29 Nov, drafts; the buildings keep their painted POLICE / ISLAND HOSPITAL / EMERGENCY signs.
 3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
 

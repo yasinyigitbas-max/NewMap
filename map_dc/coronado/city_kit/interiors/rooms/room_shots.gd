@@ -47,7 +47,16 @@ const ROOMS := [["wf_cafe", "f_ne", "seaside_cafe", "O_shopdoor", [Vector3(-0.9,
 	["bb_j4se", "g_v2_j4se", "row_b", "O_shopdoor", [Vector3(-4.8, 1.75, 4.8), Vector3(1.5, 1.2, -1.5)], [Vector3(5.0, 1.75, 4.6), Vector3(-2.0, 1.2, -1.0)], -1.4,
 		[["cases", Vector3(1.4, 1.6, 1.6), Vector3(1.4, 1.1, -1.8)], ["rack", Vector3(2.0, 1.65, 0.9), Vector3(2.0, 1.4, -2.2)],
 		["range", Vector3(-4.9, 1.7, -3.4), Vector3(5.5, 1.4, -3.4)], ["range_window", Vector3(-2.0, 1.65, 0.6), Vector3(-2.0, 1.4, -5.0)],
-		["street_front", Vector3(0.0, 1.8, 16.0), Vector3(0.0, 2.4, 6.0)], ["street_near", Vector3(-2.5, 1.7, 10.0), Vector3(-2.0, 2.0, 6.0)]]]]
+		["street_front", Vector3(0.0, 1.8, 16.0), Vector3(0.0, 2.4, 6.0)], ["street_near", Vector3(-2.5, 1.7, 10.0), Vector3(-2.0, 2.0, 6.0)]]],
+	["pd_v_se", "v_se", "police", "O_civic_door", [Vector3(-9.8, 2.1, 5.8), Vector3(2.0, 1.5, 0.8)], [Vector3(9.8, 2.1, -6.0), Vector3(-3.0, 1.5, -1.0)], 0.0,
+		[["lobby", Vector3(0.0, 2.0, 5.6), Vector3(0.0, 1.9, 0.8)], ["wanted", Vector3(-6.5, 2.0, 3.6), Vector3(-8.5, 2.1, 0.8)],
+		["squad", Vector3(9.5, 2.1, 0.2), Vector3(-2.0, 1.5, -5.0)], ["interview", Vector3(-6.0, 2.05, -3.6), Vector3(-9.5, 1.3, -6.0)],
+		["briefing", Vector3(0.0, 2.05, -0.4), Vector3(0.0, 1.9, -6.6)], ["street_front", Vector3(0.0, 2.0, 20.0), Vector3(0.0, 3.0, 6.9)]]],
+	["er_hp", "n_hp_main", "er_wing", "O_civic_door", [Vector3(-4.8, 2.1, 6.8), Vector3(4.0, 1.5, 1.0)], [Vector3(14.0, 2.1, 6.8), Vector3(2.0, 1.5, 1.0)], 0.0,
+		[["checkin", Vector3(1.6, 2.0, 6.4), Vector3(1.6, 1.8, 1.0)], ["waiting", Vector3(-0.5, 2.0, 6.5), Vector3(-5.0, 1.5, 2.5)],
+		["waiting_r", Vector3(5.5, 2.0, 6.5), Vector3(12.0, 1.5, 1.5)], ["bays", Vector3(6.0, 2.05, -0.4), Vector3(6.0, 1.3, -7.4)],
+		["bays2", Vector3(13.8, 2.05, -2.0), Vector3(1.0, 1.3, -6.5)], ["doctors", Vector3(-1.6, 2.0, -3.8), Vector3(-4.5, 1.3, -7.0)],
+		["street_front", Vector3(0.0, 2.0, 20.0), Vector3(0.0, 3.0, 7.7)]]]]
 var out := "user://room_shots"
 var only: PackedStringArray = []   # --only=room,room
 var nosun := false
@@ -162,6 +171,7 @@ func _run() -> void:
 			draws += m.get_surface_count()
 			tris += (m.get_faces().size() / 3) * cnt
 		print("RS_ROOM %s draws=%d tris=%d lights=%d" % [rr[0], draws, tris, room.get_node("Lights").get_child_count()])
+		if alone: room.queue_free(); bld.queue_free()      # (alone: every shop stands at the origin, one at a time)
 	quit()
 
 ## --alone: the room's kit building by itself at the origin (its model from the room's assignment row)
@@ -174,6 +184,10 @@ func _alone_building(room: String, world: Node3D) -> Node3D:
 			if not (r is Dictionary) or String((r as Dictionary).get("built", "")) != room: continue
 			var model := String(r.model); var base := model.get_file()
 			var p := "res://map_dc/coronado/city_kit/buildings/%s/%s_near.scn" % [base, base]
+			if not ResourceLoader.exists(p):      # the kit's own model (civic, extras, urban ... are not copied into the city kit)
+				var kd := "res://assets/coronado_kit/buildings/%s/%s/" % [model.get_base_dir(), base]
+				for kf in DirAccess.get_files_at(kd):
+					if kf.ends_with("_near.glb"): p = kd + kf; break
 			if not ResourceLoader.exists(p): print("RS no building scene ", p); return null
 			var holder := Node3D.new(); holder.name = room + "_building"; holder.set_meta(&"kit", model)
 			var near: Node3D = (load(p) as PackedScene).instantiate(); near.name = "near"; holder.add_child(near)
