@@ -194,6 +194,8 @@ func _ready() -> void:
 		# density 3.5, 100 cars); --nocap: no frame cap (the Redmi underclocks when it is not fully busy)
 		if "--lookdefaults" in all_args: opt.people = 400; opt.pdensity = 3.5; opt.traffic = 100; opt.density = 1.5
 		if "--nocap" in all_args: opt.maxfps = 0
+		for a2: String in all_args:      # (29 Nov, the measuring runs only) --gamepdensity=X: the people's density over whatever the defaults said
+			if a2.begins_with("--gamepdensity="): opt.pdensity = float(a2.trim_prefix("--gamepdensity="))
 		var ws: Vector3 = game.call(&"world_start")
 		opt.at = "%f,%f" % [ws.x, ws.z]
 	else: game = null
