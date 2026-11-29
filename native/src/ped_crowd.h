@@ -109,7 +109,7 @@ struct Config {
 	bool tiers = true;          // people far from the player are stepped less often
 	float tier_full = 40.0f, tier_mid = 90.0f;
 	float door_share = 0.5f;    // of the people who appear, this share comes out of a door
-	float settle_share = 0.0f;  // (OFF until its hang in crowd test C is found: 0.35 planned) of the people who appear, this share is already at a park's, a beach's or a bench's place (29 Nov)
+	float settle_share = 0.35f; // of the people who appear, this share is already at a park's, a beach's or a bench's place (29 Nov)
 	bool old_spawn = false;     // (measuring runs, --oldspawn) the spawning before 29 Nov: shops unbounded and letting people out above the target, no refill
 	float stuck_s = 45.0f;      // held this long and out of view: taken away
 	float pace = 1.0f;          // everybody's pace (rain: people hurry)
@@ -275,6 +275,7 @@ private:
 	enum { GB = 8192 };
 	int16_t g_head[GB];
 	int16_t g_next[MAX_PEDS];
+	int16_t g_cell[MAX_PEDS];                   // (29 Nov) the cell whose list a row is in, -1 = in none: a dead row is taken out at once, so a row used again can never be in a list twice (that made a list run round for ever)
 	std::vector<int32_t> cand;                  // pavements people may appear on now
 	std::vector<float> cand_w;
 	std::vector<int32_t> door_cand;             // doors people may come out of now
@@ -302,6 +303,7 @@ private:
 
 	// ped_crowd.cpp: the walking
 	void grid();
+	void grid_out(int i);   // (29 Nov) takes row i out of its cell's list
 	bool free_at(int i, float nx, float nz, int self = -1) const;   // (i = -1: is there room for a whole body? `self` is not counted)
 	void move_row(int i, float nx, float nz);                       // a row set somewhere else at once (out of a door, to a spot)
 	bool car_at(float nx, float nz, float r) const;

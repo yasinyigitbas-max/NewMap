@@ -87,6 +87,7 @@ void Crowd::reset(uint64_t seed) {
 	st = Stats();
 	cand_tick = -1000; cand.clear(); cand_w.clear(); door_cand.clear(); target = 0;
 	for (int k = 0; k < GB; k++) g_head[k] = -1;
+	for (int k = 0; k < MAX_PEDS; k++) g_cell[k] = -1;
 	events.clear(); buses.clear(); scares.clear();
 	occ.assign(places.size(), -1);
 	inside.assign(places.size(), 0);
@@ -159,20 +160,28 @@ int Crowd::find(int p_id) const {
 }
 
 void Crowd::move_row(int i, float nx, float nz) {
-	const int c0 = cell_of(x[i], z[i]), c1 = cell_of(nx, nz);
+	const int c1 = cell_of(nx, nz);
 	x[i] = px[i] = nx; z[i] = pz[i] = nz;
-	if (c0 == c1 || (flags[i] & F_HIDDEN)) return;
+	if (g_cell[i] == c1 || (flags[i] & F_HIDDEN)) return;
+	grid_out(i);   // (out of the list it is really in: walking moves x and z without changing lists until grid())
+	g_next[i] = g_head[c1]; g_head[c1] = (int16_t)i; g_cell[i] = (int16_t)c1;
+}
+
+void Crowd::grid_out(int i) {
+	const int c0 = g_cell[i];
+	if (c0 < 0) return;
 	if (g_head[c0] == i) g_head[c0] = g_next[i];
 	else for (int j = g_head[c0]; j >= 0; j = g_next[j]) if (g_next[j] == i) { g_next[j] = g_next[i]; break; }
-	g_next[i] = g_head[c1]; g_head[c1] = (int16_t)i;
+	g_cell[i] = -1;   // (its g_next is kept: a walk down the list that is at this row goes on)
 }
 
 void Crowd::grid() {
 	for (int k = 0; k < GB; k++) g_head[k] = -1;
+	for (int i = 0; i < MAX_PEDS; i++) g_cell[i] = -1;
 	for (int i = 0; i < hi; i++) {
 		if (!alive[i] || (flags[i] & F_HIDDEN)) continue;
 		const int c = cell_of(x[i], z[i]);
-		g_next[i] = g_head[c]; g_head[c] = (int16_t)i;
+		g_next[i] = g_head[c]; g_head[c] = (int16_t)i; g_cell[i] = (int16_t)c;
 	}
 }
 
@@ -335,13 +344,15 @@ int Crowd::new_row(int k, float su, int d, float sl, uint32_t p_look) {
 	if (i >= hi) hi = i + 1;
 	n_alive++; st.spawned++;
 	const int c = cell_of(sx, sz);
-	g_next[i] = g_head[c]; g_head[c] = (int16_t)i;
+	grid_out(i);
+	g_next[i] = g_head[c]; g_head[c] = (int16_t)i; g_cell[i] = (int16_t)c;
 	event(E_SPAWN, id[i], k, 0.0f);
 	return i;
 }
 
 void Crowd::kill(int i, int reason) {
 	if (!alive[i]) return;
+	grid_out(i);
 	free_place(i);
 	if (party[i]) leave_party(i);
 	event(E_DESPAWN, id[i], reason, 0.0f);

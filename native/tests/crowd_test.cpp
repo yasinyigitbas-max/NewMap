@@ -214,7 +214,8 @@ int main(int argc, char **argv) {
 		zeros(s, "");
 		std::snprintf(line, sizeof(line), "nobody appears within 35 m in front of the camera (%lld)", close_in_view); check(close_in_view == 0, line);
 		std::snprintf(line, sizeof(line), "three levels of care by distance: %d walker-looks near, %d middle, %d far", tier_n[0], tier_n[1], tier_n[2]); check(tier_n[0] > 0 && tier_n[1] > 0 && tier_n[2] > 0, line);
-		check(s.most > 10 && c->st.came_out > 10, "there are people round the camera, and some came out of doors");   // (29 Nov: the ring is 90 m, was 130 m: half the area, the same people a street; 20 -> 10)
+		check(s.most > 10 && c->st.came_out > 10, "there are people round the camera, and some came out of doors");
+		std::snprintf(line, sizeof(line), "some were already at a park, a beach or a bench when the camera came (%d)", c->st.settled); check(c->st.settled > 0, line);   // (29 Nov, settle_share)   // (29 Nov: the ring is 90 m, was 130 m: half the area, the same people a street; 20 -> 10)
 	}
 
 	// ---- D: cars over every crossing without signals
