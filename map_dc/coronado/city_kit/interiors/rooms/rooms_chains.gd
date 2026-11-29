@@ -27,7 +27,7 @@ func _run() -> void:
 	if only.is_empty() or only.has("ss_g4sw"): await _six_seven()
 	if only.is_empty() or only.has("es_cc_b2"): await _english_school()
 	if only.is_empty() or only.has("bk_m_ne"): await _burger_kong()
-	if only.is_empty() or only.has("bb_j5sw"): await _big_bang()
+	if only.is_empty() or only.has("bb_j4se"): await _big_bang()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -587,7 +587,7 @@ func _burger_kong() -> void:
 	root.free()
 
 ## ================================================================================================== BIG BANG FIREARMS
-## Gritty Edge, g_v3_j5sw: ck/ck_svc_pawn_fast, the whole building (the old Textbook Pawn & Loan): one door (x -1.4;
+## Gritty Edge, g_v2_j4se: ck/ck_svc_pawn_fast, the whole building (row_b, the old Taco Shack): one door (x -1.4;
 ## the second shop door, x 1.2, is shut), storefronts left (x -4.2, to the ground) and right (x 4.4). Inside 11.36 x
 ## 10.97 m, a 3.4 m ceiling. Yasin: "We do need a gun shop as there are guns in the game."
 ## From the door: the glass cases straight ahead with handguns on them, the long guns standing in their rack on the wall
@@ -595,7 +595,7 @@ func _burger_kong() -> void:
 ## your turn on the bench in the window); holsters, merch, boots and ammo down the walls; behind the back wall, seen
 ## through its window, the indoor range: two lanes, the targets at the far end. The rules on the walls in A1 English.
 func _big_bang() -> void:
-	var s := _start("bb_j5sw", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var s := _start("bb_j4se", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
 	var model := "ck/ck_svc_pawn_fast"
 	var c := _shut_doors(model, [1.2])
 	var X0 := -5.68; var X1 := 5.68; var ZB := -5.62; var ZF := 5.35; var F := 0.02; var H := 3.4
@@ -637,6 +637,11 @@ func _big_bang() -> void:
 	for gx: float in [-0.38, 0.86, 2.1, 3.34]: r.prop("glass_display_case", gx, -0.4, 0.0)
 	r.prop("shop_counter", -1.95, -0.47, 0.0)
 	r.prop("cash_register", -2.2, -0.5, 180.0, 0.964)
+	# the customers' side clad black (the kit's cases show bottles behind their glass; its counter is blue): the badge on
+	# the till's counter and the middle cases, plain panels on the rest; the handguns lie on top
+	r.plate(BR + "bigbang/counter_front.png", Vector3(-1.95, F + 0.5, -0.47 + 0.345), Vector3(0, 0, 1), 1.82, 0.95)
+	for cf: Array in [[-0.38, "counter_plain"], [0.86, "counter_front"], [2.1, "counter_front"], [3.34, "counter_plain"]]:
+		r.plate(BR + "bigbang/%s.png" % cf[1], Vector3(float(cf[0]), F + 0.5, -0.4 + 0.3), Vector3(0, 0, 1), 1.24, 0.98)
 	# handguns laid on the cases, on their sides, muzzles to the right (weapons: grip at the origin, muzzle +Z, Y up)
 	var lie := Basis(Vector3(0, 1, 0), deg_to_rad(90.0)) * Basis(Vector3(0, 0, 1), deg_to_rad(90.0))
 	var k := 0
@@ -701,9 +706,9 @@ func _big_bang() -> void:
 	r.box("sign_box", Vector3(0.0, 3.45, 6.06), Vector3(11.3, 0.84, 0.12))
 	r.plate(BR + "bigbang/band_front.png", Vector3(0.0, 3.45, 6.125), Vector3(0, 0, 1), 11.2, 0.8, true)
 	var fronts := [["w1", "z", 5.88, ZF, -5.75, -2.65, 0.55, 2.75, 2], ["w2", "z", 5.9, ZF, 3.0, 5.75, 1.35, 2.15, 2]]
-	_storefronts(r, "bb_j5sw", fronts, BR + "bigbang/window.png", 1.7, 1.0, 1.65)
+	_storefronts(r, "bb_j4se", fronts, BR + "bigbang/window.png", 1.7, 1.0, 1.65)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "gun_shop", "name": "Big Bang Firearms", "chain": "bigbang"})
-	r.save("bb_j5sw")
+	r.save("bb_j4se")
 	root.free()

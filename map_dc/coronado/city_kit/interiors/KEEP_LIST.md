@@ -66,6 +66,8 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
    this"): facing is checked per room, for the props each design uses (facing_audit.gd --props=...).
 2. Pilot: Starducks (b_nw), 6 Seven (g_v3_g4sw) and the Crownado English School (n_cc_b2_n): built as drafts on
    29 Nov, waiting for Yasin's look (review/chains_29nov). Names say Crownado, never Coronado (Yasin 29 Nov).
+   Then Burger Kong (m_ne, the old McDowell's) and Big Bang Firearms with its range (g_v2_j4se row_b, the old Taco
+   Shack), 29 Nov, drafts. Pictures: room_shots.gd --alone --quick (the shop's building only).
 3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
 

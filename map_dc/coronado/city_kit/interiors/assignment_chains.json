@@ -130,14 +130,14 @@
    "chain": "burgerkong"
   },
   {
-   "id": "bb_j5sw",
-   "piece": "g_v3_j5sw",
-   "label": "corner_shop",
-   "model": "ck/mod_fastfood",
+   "id": "bb_j4se",
+   "piece": "g_v2_j4se",
+   "label": "row_b",
+   "model": "ck/ck_svc_pawn_fast",
    "pos": [
-    -816.200000762939,
-    4.15091450512409,
-    -982.299999237061
+    -733.0,
+    2.57087367773056,
+    -1177.20000076294
    ],
    "yaw": 180.000005008956,
    "door_index": 1,
@@ -149,10 +149,10 @@
    ],
    "kind": "gun_shop",
    "name": "Big Bang Firearms",
-   "style": "sun",
-   "font": "Overpass",
-   "built": "bb_j5sw",
-   "why": "Big Bang Firearms, the gun shop with an indoor range (Yasin 29 Nov), the whole building of the old Textbook Pawn & Loan",
+   "style": "red",
+   "font": "Nunito",
+   "built": "bb_j4se",
+   "why": "Big Bang Firearms, the gun shop with an indoor range (Yasin 29 Nov), the whole pawn / fast-food row (row_b, the old Taco Shack)",
    "signs": [
     {
      "facade": "front",

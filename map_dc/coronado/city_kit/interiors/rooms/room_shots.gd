@@ -44,7 +44,7 @@ const ROOMS := [["wf_cafe", "f_ne", "seaside_cafe", "O_shopdoor", [Vector3(-0.9,
 		[["counter", Vector3(1.2, 1.65, 2.5), Vector3(-0.5, 1.6, -2.6)], ["kitchen", Vector3(-0.5, 1.65, -1.4), Vector3(-1.5, 1.0, -5.4)],
 		["dining", Vector3(2.0, 1.7, -1.5), Vector3(-4.0, 0.9, 3.5)], ["exit", Vector3(-3.0, 1.7, 1.0), Vector3(4.5, 1.1, -2.2)],
 		["street_front", Vector3(0.0, 1.8, 16.0), Vector3(0.0, 2.4, 6.0)], ["street_near", Vector3(2.0, 1.7, 10.0), Vector3(1.0, 2.0, 6.0)]]],
-	["bb_j5sw", "g_v3_j5sw", "corner_shop", "O_shopdoor", [Vector3(-4.8, 1.75, 4.8), Vector3(1.5, 1.2, -1.5)], [Vector3(5.0, 1.75, 4.6), Vector3(-2.0, 1.2, -1.0)], -1.4,
+	["bb_j4se", "g_v2_j4se", "row_b", "O_shopdoor", [Vector3(-4.8, 1.75, 4.8), Vector3(1.5, 1.2, -1.5)], [Vector3(5.0, 1.75, 4.6), Vector3(-2.0, 1.2, -1.0)], -1.4,
 		[["cases", Vector3(1.4, 1.6, 1.6), Vector3(1.4, 1.1, -1.8)], ["rack", Vector3(2.0, 1.65, 0.9), Vector3(2.0, 1.4, -2.2)],
 		["range", Vector3(-4.9, 1.7, -3.4), Vector3(5.5, 1.4, -3.4)], ["range_window", Vector3(-2.0, 1.65, 0.6), Vector3(-2.0, 1.4, -5.0)],
 		["street_front", Vector3(0.0, 1.8, 16.0), Vector3(0.0, 2.4, 6.0)], ["street_near", Vector3(-2.5, 1.7, 10.0), Vector3(-2.0, 2.0, 6.0)]]]]
@@ -100,6 +100,10 @@ func _run() -> void:
 		gp.mesh = st.commit(); gm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var regs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/coronado_kit/textures/city_layout.json")).regions
 	var rc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "room_contracts.json")).models
+	for cf in DirAccess.get_files_at(D):      # (29 Nov) the other zones' contracts too: a model only they list stopped the script
+		if cf.begins_with("room_contracts_") and cf.ends_with(".json"):
+			var cv: Variant = JSON.parse_string(FileAccess.get_file_as_string(D + cf))
+			if cv is Dictionary: rc.merge((cv as Dictionary).get("models", {}), false)
 	var cam := Camera3D.new(); cam.fov = 62.0; cam.near = 0.05; cam.far = 1500.0; root.add_child(cam)
 	var shots: Array = []
 	for rr: Array in ROOMS:
@@ -113,6 +117,7 @@ func _run() -> void:
 		if bld == null: print("RS no building ", rr); continue
 		var model := String(bld.get_meta(&"kit")) if bld.has_meta(&"kit") else ""
 		var door: Dictionary = _front_door(rc, model, String(rr[3]), float(rr[6]) if rr.size() > 6 else INF)
+		if door.is_empty(): print("RS no door ", model, " ", rr[3], " ", rr[6] if rr.size() > 6 else "", " ", rc.has(model))
 		_open_ground_floor(bld, regs, rc[model], room_meta(String(rr[0])))
 		var room: Node3D = (load(D + "rooms/" + String(rr[0]) + ".scn") as PackedScene).instantiate()
 		room.transform = bld.global_transform

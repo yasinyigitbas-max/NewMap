@@ -804,6 +804,8 @@ def bigbang():
     bb_logo(1024)
     bb_band(os.path.join(o, "band_front.png"), 2240, 160)
     bb_logo(512, os.path.join(o, "blade.png"))
+    counter_panel(os.path.join(o, "counter_front.png"), BB_BLACK, BB_BRASS, os.path.join(o, "logo.png"))
+    counter_panel(os.path.join(o, "counter_plain.png"), BB_BLACK, BB_BRASS, None)
     bb_notice(os.path.join(o, "notice_21.png"), "YOU MUST BE 21", "Show your ID at the counter.")
     bb_notice(os.path.join(o, "notice_loaded.png"), "NO LOADED GUNS", "past this point. Thank you.")
     bb_notice(os.path.join(o, "notice_eyes.png"), "EYES AND EARS ON!", "Glasses and ear protection on the range.")
