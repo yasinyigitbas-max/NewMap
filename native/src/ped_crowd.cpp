@@ -369,6 +369,7 @@ void Crowd::population(double clock) {
 		last_cx = cam_x; last_cz = cam_z;
 	}
 	const bool filling = tick < 6 || refill > 0;
+	filling_now = filling;
 	if (refill > 0) refill--;
 	// the pavements people may appear on and the doors they may come out of, once a second
 	if (tick - cand_tick >= 20) {
@@ -443,10 +444,8 @@ void Crowd::population(double clock) {
 		if (!cfg.whole) {
 			const float dx = sx - cam_x, dz = sz - cam_z, dd = std::sqrt(dx * dx + dz * dz);
 			if (dd < (filling ? 12.0f : cfg.ring_in) || dd > cfg.ring_out) continue;
-			const bool in_front = (cam_fx != 0.0f || cam_fz != 0.0f) && (dx * cam_fx + dz * cam_fz) > 0.5f * dd;
-			if (in_front && dd < (filling ? 40.0f : cfg.view_r)) continue;              // never close in front of the camera (while the streets fill: not within 40 m, a group stands round its leader)
-			if (!filling && in_front && dd < cfg.ring_out * 0.75f) continue;             // in view only at the far edge
 		}
+		if (spawn_seen(sx, sz)) continue;
 		if (!free_at(-1, sx, sz)) continue;
 		const int i = new_row(k, su, d, sl, 0);
 		if (i < 0) break;
@@ -462,6 +461,17 @@ void Crowd::population(double clock) {
 			} else if (pr > 1.0f - (S.zone == 3 ? 0.10f : 0.04f)) make_party(i, PK_JOGGER);
 		}
 	}
+}
+
+// Where nobody may appear now: in front of the camera within view_r (while the streets fill: within 40 m, a group stands
+// round its leader), and once they are full anywhere in view short of the far edge. The leader's spot and each of his
+// party's spots are asked (29 Nov: a family's leader just beside the view had his three followers 25 m in front).
+bool Crowd::spawn_seen(float sx, float sz) const {
+	if (cfg.whole || (cam_fx == 0.0f && cam_fz == 0.0f)) return false;
+	const float dx = sx - cam_x, dz = sz - cam_z, dd = std::sqrt(dx * dx + dz * dz);
+	if (dx * cam_fx + dz * cam_fz <= 0.5f * dd) return false;
+	if (dd < (filling_now ? 40.0f : cfg.view_r)) return true;
+	return !filling_now && dd < cfg.ring_out * 0.75f;
 }
 
 // A straight step toward a point off the line (a door, a seat, back to the pavement). true = it is there.

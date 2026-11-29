@@ -20,7 +20,7 @@ void Crowd::make_party(int lead, int kind) {
 		if (su < 1.0f || su > S.len - 1.0f) break;
 		int h = hint[lead]; float sx, sy, sz, tx_, tz_;
 		at(S, su, ls[lead], h, sx, sy, sz, tx_, tz_);
-		if (!free_at(-1, sx, sz)) break;
+		if (!free_at(-1, sx, sz) || spawn_seen(sx, sz)) break;   // (never close in front of the camera, as its leader)
 		const int j = new_row(seg[lead], su, dir[lead], ls[lead], 0);
 		if (j < 0) break;
 		mode[j] = M_FOLLOW; leader[j] = (int16_t)lead; party[j] = party[lead]; pkind[j] = (uint8_t)kind; slot[j] = psize[lead]; psize[lead]++;

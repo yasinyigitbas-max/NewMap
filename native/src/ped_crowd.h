@@ -284,6 +284,7 @@ private:
 	int target = 0;
 	int walkers_last = 0;                       // walkers counted by the last population pass (doors let people out only below the target)
 	int refill = 0;                             // population passes left in which people may appear close (the start, a teleport)
+	bool filling_now = false;                   // (this population pass lets people appear close: the start, a teleport)
 	float last_cx = 1e9f, last_cz = 1e9f;
 	// planning: scratch, kept between calls
 	std::vector<float> pl_cost;
@@ -329,6 +330,7 @@ private:
 	void doors_step(float h);
 	// ped_party.cpp: walking together
 	void make_party(int lead, int kind);
+	bool spawn_seen(float sx, float sz) const;   // (29 Nov) a point where nobody may appear now: close in front of the camera
 	void trail_push(int i);
 	void follow(int i, float h);
 	void party_step(float h);

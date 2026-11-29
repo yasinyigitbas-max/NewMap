@@ -193,6 +193,7 @@ int main(int argc, char **argv) {
 			const float fx = -std::sin(ang), fz = std::cos(ang);
 			c->set_view(cx, cz, fx, fz);
 			const int before = c->next_id;
+			const pc::Stats st0 = c->st;
 			c->step(DT, clock); clock += DT;
 			c->events.clear();
 			for (int i = 0; i < c->hi; i++) {
@@ -200,7 +201,11 @@ int main(int argc, char **argv) {
 				if (t % 20 == 0) tier_n[c->tier[i] % 3]++;
 				if (c->id[i] < before) continue;   // who appeared in this step: how near, and in front?
 				const float dx = c->x[i] - cx, dz = c->z[i] - cz, dd = std::sqrt(dx * dx + dz * dz);
-				if (dd < 35.0f && dx * fx + dz * fz > 0.5f * dd) close_in_view++;
+				if (dd < 35.0f && dx * fx + dz * fz > 0.5f * dd) {
+					close_in_view++;
+					if (close_in_view <= 10) std::printf("CROWD     appeared close in front: walker %d at tick %d, %.1f m, mode %d, party %d (leader row %d), new this step: spawned %d, out of a door %d, off a bus %d, settled %d\n",
+							c->id[i], t, dd, (int)c->mode[i], (int)c->party[i], (int)c->leader[i], c->st.spawned - st0.spawned, c->st.came_out - st0.came_out, c->st.alighted - st0.alighted, c->st.settled - st0.settled);
+				}
 			}
 			if (t % 20 == 19) watch(*c, clock, s);
 		}
