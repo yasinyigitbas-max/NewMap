@@ -303,7 +303,7 @@ func _six_seven() -> void:
 	r.mat("door", "Wood058", 1.0, Color(0.4, 0.4, 0.42))
 	r.mat("bulkhead", "Wood058", 1.0, Color(0.25, 0.25, 0.27))
 	r.plain("skirt", Color(0.16, 0.16, 0.18), 0.5)
-	r.plain("light_panel", Color(1.0, 1.0, 0.97), 0.3, 3.5)
+	r.plain("light_panel", Color(1.0, 1.0, 0.97), 0.3, 1.4)
 	r.plain("pendant_shade", Color(0.1, 0.12, 0.2), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.95, 0.85), 0.3, 6.0)
 	r.plain("rod", Color(0.1, 0.1, 0.1), 0.4)
 	r.flat("floor", X0, ZB, X1, ZF, F)
@@ -364,7 +364,7 @@ func _six_seven() -> void:
 	r.prop("wall_shelf", X1 - 0.18, -4.6, -90.0)
 	# ---- light: bright panels over the store, one over the counter, the stock room's; daylight at the windows
 	for lp: Vector2 in [Vector2(-3.6, -2.6), Vector2(-1.6, -2.6), Vector2(-3.6, 0.6), Vector2(-1.6, 0.6), Vector2(1.6, 0.3), Vector2(2.2, 3.9)]:
-		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.94), 1.25, 6.0, true)
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.94), 0.85, 6.0, true)
 	r.pendant(-4.2, 3.0, H, 0.0, Color(1.0, 0.98, 0.94), 0.0, 0.1, true)
 	r.pendant(2.6, -4.6, H, 0.0, Color(0.95, 0.97, 1.0), 0.9, 4.5, true)
 	_daylight(r, -3.0, F + 1.8, ZF - 0.7, 0.5, 5.0)
@@ -404,7 +404,7 @@ func _english_school() -> void:
 	r.mat("bulkhead", "Wood058", 1.0, Color(0.45, 0.33, 0.22))
 	r.mat("wains", "Wood058", 1.0, Color(0.55, 0.42, 0.3))
 	r.plain("skirt", Color(0.16, 0.14, 0.12), 0.5)
-	r.plain("light_panel", Color(1.0, 0.99, 0.95), 0.3, 3.2)
+	r.plain("light_panel", Color(1.0, 0.99, 0.95), 0.3, 1.4)
 	r.plain("pendant_shade", Color(0.12, 0.3, 0.55), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.88, 0.65), 0.3, 6.0)
 	r.flat("floor", X0, PZ, X1, ZF, F); r.flat("cfloor", X0, ZB, X1, PZ, F)
 	r.flat("ceil", X0, ZB, X1, ZF, H, false)
@@ -455,7 +455,7 @@ func _english_school() -> void:
 	r.prop("water_cooler", X0 + 0.25, -5.5, 90.0)
 	# ---- light: four panels over the class, two pendants in the lobby; daylight at the storefront
 	for lp: Vector2 in [Vector2(-3.4, -3.4), Vector2(-0.4, -3.4), Vector2(-3.4, -0.6), Vector2(-0.4, -0.6)]:
-		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.94), 1.1, 5.5, true)
+		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.94), 0.8, 5.5, true)
 	r.pendant(-3.0, 4.3, H, 0.55, Color(1.0, 0.82, 0.6), 1.1, 5.0)
 	r.pendant(0.6, 4.0, H, 0.55, Color(1.0, 0.82, 0.6), 1.0, 4.5)
 	_daylight(r, -3.8, F + 1.7, ZF - 0.8, 0.5, 5.0)

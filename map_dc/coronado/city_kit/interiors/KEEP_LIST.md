@@ -64,7 +64,8 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
 ## Order of work
 1. ~~Prop facing for all 165 props~~ dropped (Yasin: "since we will be hand making all the new ones, can't we skip
    this"): facing is checked per room, for the props each design uses (facing_audit.gd --props=...).
-2. Pilot: Starducks (DONE as a draft, 29 Nov, waiting for Yasin's look), then 6 Seven and the classroom.
+2. Pilot: Starducks (b_nw), 6 Seven (g_v3_g4sw) and the Crownado English School (n_cc_b2_n): built as drafts on
+   29 Nov, waiting for Yasin's look (review/chains_29nov). Names say Crownado, never Coronado (Yasin 29 Nov).
 3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
 
