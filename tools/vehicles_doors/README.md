@@ -76,3 +76,35 @@ with scons in /opt/native_tools); Yasin's PC keeps using `native/build.sh`.
   so along its face it counts at any place (a side blow reaches a van's door well ahead of the hull's middle).
 - (29 Nov) The colour maps' alpha is the paint mask: their imports keep `process/fix_alpha_border=false` (as the trim sheet's
   did). Godot's default filled every alpha-0 texel - the black trim beside the paint - with the paint's grey: white patches.
+
+## 29 Nov (evening): cleaner door insides, the windscreen pillar kept, nothing see-through
+Yasin: "can we make the inner side of the doors cleaner? they look like patch work, also the cabin beam in front of the
+driver is lost in some of them"; "a part of the door is also invisible". Found and changed in `cut_doors.py`:
+- The car is taken as the objects it was modelled from (triangles joined by shared corners). The outer skin is cut along
+  the outline as before; an object mostly (80 % of its area, no corner 3 cm out) inside the outline under the side
+  window's bottom goes with the door whole (its trim panel); a mirror (its own object, out past the side glass) goes with
+  the door whole; every other object stays in the body whole. Before, every triangle within 20 cm of the skin inside the
+  outline was clipped into the door: the dash's end, the pillar's trim and seat bolsters swung out with it in pieces.
+- The windscreen pillar: the outlines run along the windscreen's edge and cut the pillar in two. Over the outline's front
+  corner, ahead of the side glass's front edge (read at each height from the side panes), the faces not turned outward
+  stay in the body; so do the skin's faces turned to the cabin more than 6 cm in.
+- The door's inside: under the window, ONE smooth card (a 3 cm height grid of the outer panel, 8 cm in, the mirror and the
+  handle filtered out, clipped exactly to the outline, a clean hole for the window, a reveal along its bottom); the frame
+  over it a copy of its own skin 2 cm in; the corner ahead of the window, under the mirror, 1 cm in (a deeper card stood
+  in front of the pillar from the seat). The old card was the whole outer skin pushed in: every fold, lip and the mirror.
+- Winding: Godot's front faces are clockwise. The new faces, and the edge strip and the jamb (from before: half of them
+  were back faces), now all face their way: the body's frame round an open door had holes, the door's edge too.
+- The body's skin over the side windows' bottom (the pillars, the roof rails, the roof: sides and roof only) gets a lining
+  6 mm in, facing the cabin, in the dark trim texel: from the seat one looked through the pillars' backs.
+- `recut_doors.py <ids> --also=stern_g:volt_x`: the build sources are not in the repository; it puts the cut's input back
+  together from the INSTALLED meshes (the cut's own faces carry one dark texel on every corner: dropped; the doors moved
+  back by their hinges), cuts again, splits the glass out as install_car.py does and writes the three meshes back with
+  their metas. Always from the committed meshes (`git checkout -- vehicles/models/lod/` first): run twice it would cut a
+  cut. `mesh_dump_all.gd` dumps every surface.
+- Checks: `tests/car/door_inner_shots.gd` (per car: the open door's inside, the pillar from the driver's eyes with the door
+  shut, the opening with the door hidden), `door_x_ray.gd <id>` (faces coloured by what they are, both sides drawn: what
+  each piece is), `review/door_inner_before_after.png` (all 17 cars, before | after). test_car_parts, test_real_doors,
+  test_city_car, game test_car_life RESULT PASS; vehicles/car_marks.json measured again: the same within 1-2 cm (the roofs
+  6 mm lower: the lining).
+- Not seen by any check: how it looks in the phone's light; the van's and the trucks' doors only in these pictures; the
+  utility truck keeps a small dark sliver by its pillar (in its model before the cut too).
