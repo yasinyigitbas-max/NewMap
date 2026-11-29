@@ -507,24 +507,58 @@ void CityCrowd::trav_lod(TravNb &t, const Vector3 &cam) {
 		if (k == 0) return;
 		t.lod_n = k;
 	}
-	const float d = t.body->get_global_position().distance_to(cam);
+	const Vector3 bp = t.body->get_global_position();
+	const float d = bp.distance_to(cam);
+	// (29 Nov night, perf-2x: the rig's --perf=N, the crowd meta "perf"; every bit off = as before) PERF_BANDS: his feet
+	// and hands fitted only within 12 m (a person beyond is under ~110 px tall on the phone), the pose every 2nd tick
+	// beyond 6 m, every 3rd beyond 12 m. PERF_VIEW: out of the view (outside 65 deg of where the camera looks, more than
+	// 3 m off) no fitting and the pose every 4th tick (15 a second: what is seen of him is his shadow at most).
+	// PERF_FRAME: with the frame rate held at 35 or less, never more than one pose per drawn frame (60 ticks a second
+	// against 30 frames: a pose a tick is a pose nobody sees). PERF_SHADOW: his sun shadow only within 10 m (off past 12).
+	const bool bands = (trav_perf & PERF_BANDS) != 0;
+	bool unseen = false;
+	if (trav_perf & PERF_VIEW) {
+		const float fx = bp.x - cam.x, fz = bp.z - cam.z, fl = std::sqrt(fx * fx + fz * fz);
+		unseen = fl > 3.0f && (fx * trav_cam_fwd.x + fz * trav_cam_fwd.z) < 0.415f * fl;
+	}
 	// (29 Nov, reports/NPC BODY COST.md; the numbers are mine) his pose (the AnimationTree, the skeleton and its
 	// modifiers: on the PC 38 % of what the bodies cost a frame) advanced every POSE2_ON m on every 2nd physics tick,
 	// beyond POSE3_ON m every 3rd, by the time of those ticks together (TravNpcCharacter::pose_every); his body still
 	// moves every tick. Each band is left 2 m nearer than it is entered.
 	{
-		static const float POSE2_ON = 12.0f, POSE2_OFF = 10.0f, POSE3_ON = 24.0f, POSE3_OFF = 22.0f;
-		int every = t.lod_every;
+		const float POSE2_ON = bands ? 6.0f : 12.0f, POSE2_OFF = bands ? 5.0f : 10.0f, POSE3_ON = bands ? 12.0f : 24.0f, POSE3_OFF = bands ? 10.0f : 22.0f;
+		int every = std::min(t.lod_every, 3);
 		if (every <= 1) every = d > POSE2_ON ? (d > POSE3_ON ? 3 : 2) : 1;
 		else if (every == 2) every = d < POSE2_OFF ? 1 : (d > POSE3_ON ? 3 : 2);
 		else every = d < POSE2_OFF ? 1 : (d < POSE3_OFF ? 2 : 3);
+		if (unseen) every = 4;
+		if ((trav_perf & PERF_FRAME) && trav_capped) every = std::max(every, 2);
 		if (!trav_pose_rate) every = 1;
 		if (every != t.lod_every) {
 			if (!t.lod_chr) t.lod_chr = t.body->get_node_or_null("Character");
 			if (t.lod_chr) { t.lod_chr->set("pose_every", every); t.lod_every = every; }
 		}
 	}
-	const bool far = t.lod_far ? d > LOD_ON : d > LOD_OFF;
+	if (trav_perf & PERF_SHADOW) {
+		if (t.lod_geo_n < 0) {
+			t.lod_geo_n = 0;
+			std::vector<Node *> st; st.push_back(t.body);
+			while (!st.empty() && t.lod_geo_n < 6) {
+				Node *n2 = st.back(); st.pop_back();
+				if (GeometryInstance3D *g = Object::cast_to<GeometryInstance3D>(n2)) {
+					if (g->get_cast_shadows_setting() != GeometryInstance3D::SHADOW_CASTING_SETTING_OFF) t.lod_geo[t.lod_geo_n++] = g;
+				}
+				for (int c = 0; c < n2->get_child_count(); c++) st.push_back(n2->get_child(c));
+			}
+		}
+		const bool sh = t.lod_shadow ? d < 12.0f : d < 10.0f;
+		if (sh != t.lod_shadow) {
+			t.lod_shadow = sh;
+			for (int j = 0; j < t.lod_geo_n; j++) t.lod_geo[j]->set_cast_shadows_setting(sh ? GeometryInstance3D::SHADOW_CASTING_SETTING_ON : GeometryInstance3D::SHADOW_CASTING_SETTING_OFF);
+		}
+	}
+	const float lon = bands ? 10.0f : LOD_ON, loff = bands ? 12.0f : LOD_OFF;
+	const bool far = unseen || (t.lod_far ? d > lon : d > loff);
 	if (far == t.lod_far) return;
 	t.lod_far = far;
 	for (int j = 0; j < t.lod_n; j++) t.lod_mods[j]->set_active(!far);

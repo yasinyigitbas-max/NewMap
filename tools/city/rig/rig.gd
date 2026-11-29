@@ -128,7 +128,7 @@ var game: Node = null           # the game's shell (CityGame) when it started th
 var _shot_cam: Camera3D
 var people: Node             # the C++ crowd (--people=N); null without it
 var all_args: PackedStringArray = []      # the user args and the args file together (_ready)
-var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0}
+var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0, "perf": 0, "fxaa": 1, "midsplit": "", "shadowmap": 0}
 var out_lines: PackedStringArray = []
 var own_drives: Array = []      # from --drive=...: used instead of the plan
 
@@ -173,10 +173,10 @@ func _ready() -> void:
 			var f := a.trim_prefix("--drive=").split("/")
 			if f.size() == 5: own_drives.append([f[0], f[1], float(f[2]) / 3.6, float(f[3]), float(f[4])])
 			else: push_warning("RIG: --drive needs NAME/ROUTE/SPEED_KMH/SECONDS/NIGHT, got: " + a)
-		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near"]:
+		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near", "perf", "fxaa", "midsplit", "shadowmap"]:
 			if a.begins_with("--%s=" % k):
 				var v := a.trim_prefix("--%s=" % k)
-				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views"] else (float(v) if k in ["water", "citylight", "ground", "pdensity", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near"] else int(v))
+				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views", "midsplit"] else (float(v) if k in ["water", "citylight", "ground", "pdensity", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near"] else int(v))
 	if from_file and not ("--loop" in args): opt.quit = true
 	# STARTED BY THE GAME'S SHELL (C++ CityGame, game/boot.tscn: New game / Continue): on foot in the city with the people,
 	# the traffic and the parked cars, where the shell says (the city centre for a new game, the saved place otherwise);
@@ -194,6 +194,9 @@ func _ready() -> void:
 		# density 3.5, 100 cars); --nocap: no frame cap (the Redmi underclocks when it is not fully busy)
 		if "--lookdefaults" in all_args: opt.people = 400; opt.pdensity = 3.5; opt.traffic = 100; opt.density = 1.5
 		if "--nocap" in all_args: opt.maxfps = 0
+		# (29 Nov night, perf-2x) --fps=N: the game held at N frames a second (vsync on, Android's frame pacing); 0 = no cap
+		for a4: String in all_args:
+			if a4.begins_with("--fps="): opt.maxfps = int(a4.trim_prefix("--fps="))
 		for a2: String in all_args:      # (29 Nov, the measuring runs only) --gamepdensity=X: the people's density over whatever the defaults said
 			if a2.begins_with("--gamepdensity="): opt.pdensity = float(a2.trim_prefix("--gamepdensity="))
 		var ws: Vector3 = game.call(&"world_start")
@@ -204,7 +207,7 @@ func _ready() -> void:
 	# the GAME is held at 30 frames a second (above). --physhz=30 tries the physics at 30 steps (0 = the project's 60):
 	# a test only, the traversal moves are tuned at 60 (its study gate)
 	if int(opt.physhz) > 0: Engine.physics_ticks_per_second = int(opt.physhz)
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if int(opt.maxfps) > 0 else DisplayServer.VSYNC_DISABLED)      # (perf-2x: on when held)
 	# (29 Nov) in the game the render scale is the game's own setting (CityGame.apply_settings: 0.67 + SGSR by default, the
 	# settings menu changes it); only a measuring run's --scale= / --upscale= overrides it
 	var game_scale := game != null
@@ -213,7 +216,7 @@ func _ready() -> void:
 	if game_scale: opt.scale = get_viewport().scaling_3d_scale; opt.upscale = 1 if get_viewport().scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR else 0
 	if float(opt.scale) <= 0.0:      # no --scale given: 720p (1640x720 on the Redmi's 2460x1080)
 		var ws := DisplayServer.window_get_size(); opt.scale = clampf(720.0 / maxf(1.0, float(mini(ws.x, ws.y))), 0.25, 1.0)
-	var vp := get_viewport(); vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	var vp := get_viewport(); vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if int(opt.fxaa) != 0 else Viewport.SCREEN_SPACE_AA_DISABLED      # (perf-2x: --fxaa=0, MSAA stays)
 	if not game_scale: vp.scaling_3d_scale = float(opt.scale)
 	# (28 Nov night) the upscaler ON by default on the phone: measured on the Redmi with --autoplay, +0.9 ms GPU walking (the
 	# phone is held by the CPU, not the GPU) and a plainly sharper picture (leaves, roof lines, window frames: pictures
@@ -245,6 +248,8 @@ func _ready() -> void:
 	RenderingServer.frame_post_draw.connect(func() -> void: _t_post = Time.get_ticks_usec())
 	lights = Lights.new(); lights.budget = int(opt.lights); lights.stream = st; add_child(lights)
 	if look: look.attach_stream(st)      # look job 3: the look's lamp glow on every cell that comes in
+	# (29 Nov night, perf-2x) --shadowmap=N: the sun's shadow map N x N (the project: 4096; 0 = as the project says)
+	if int(opt.shadowmap) > 0: RenderingServer.directional_shadow_atlas_set_size(int(opt.shadowmap), true)
 	# (Yasin, 28 Nov: the old people "out of the game entirely") with the new character and people (the default, see below),
 	# no old figure is drawn: the crowd shows only its near new bodies, 18 of them (the pool's most; it was 12), and the
 	# traffic has no cyclists (their riders are old figures). `-- --oldpeople` or `-- --oldplayer` keep the old ones.
@@ -263,6 +268,12 @@ func _ready() -> void:
 		if ClassDB.class_exists(&"CityCrowd"):
 			people = ClassDB.instantiate(&"CityCrowd")
 			people.set(&"max_people", int(opt.people)); people.set(&"hour", float(opt.hour)); people.set(&"density", float(opt.pdensity))
+			# (29 Nov night, perf-2x) --perf=N: the crowd's cheaper ways (CityCrowd::PERF_*, city_crowd.h; 0 = as before);
+			# --midsplit=A,B: the middle tier's simplified level from A m (dissolving A..B), as the set_mid_split property
+			people.set_meta(&"perf", int(opt.perf))
+			if String(opt.midsplit) != "":
+				var ms := String(opt.midsplit).split(",")
+				if ms.size() == 2: people.set(&"mid_split", Vector2(float(ms[0]), float(ms[1])))
 			# (29 Nov, the middle tier: native/src/city_crowd_mid.cpp) 8 full bodies; everybody else within ~27 m is the middle
 			# figure of his own body, farther the card of his body. `-- --nearmax=N` for another count
 			if new_people:
