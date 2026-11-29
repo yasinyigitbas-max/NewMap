@@ -2,6 +2,8 @@
 #include "trav_hold.h"
 #include "trav_probe.h"
 #include "trav_body.h"
+#include "trav_character.h"
+#include "trav_hand_place.h"
 
 #include "trav_math.h"
 
@@ -193,7 +195,7 @@ void TravHold::_physics_process(double dt) {
 	_clock += dt;
 	TravBody *tb = Object::cast_to<TravBody>(body);      // (28 Nov: read directly; a script body by name as before)
 	Dictionary s = tb ? tb->last_sample : (Dictionary)body->get("last_sample");
-	bool in_move = (bool)body->call("in_move");
+	bool in_move = tb ? tb->in_move() : (bool)body->call("in_move");
 	const char *names[4] = { "fire", "reload", "drop", "hit" };
 	bool now[4];
 	for (int k = 0; k < 4; k++) {
@@ -293,13 +295,22 @@ void TravHold::_physics_process(double dt) {
 	if (item != _shown && _w <= 0.0) {
 		_take_up(item);
 	}
-	_layer = move_toward(_layer, (bool)body->call("in_move") ? 0.0 : 1.0, dt / FADE);
+	_layer = move_toward(_layer, (tb ? tb->in_move() : (bool)body->call("in_move")) ? 0.0 : 1.0, dt / FADE);      // (asked again: a move may have begun above)
 	_aim_w = move_toward(_aim_w, aiming ? 1.0 : 0.0, dt / AIM_TIME);
 	// aimed from the shoulder, his trunk turned to his right (only then: with anything else it is left untouched)
-	Object *hp = (Object *)_chr->get("hands");
+	// (29 Nov, reports/NPC BODY COST.md) a C++ character's fields are given directly (the same values and conversions
+	// as its _set by name); a script character by name, as before
+	TravCharacter *tc = Object::cast_to<TravCharacter>(_chr);
+	Object *hp = tc ? (Object *)tc->hands : (Object *)_chr->get("hands");
 	if (hp != nullptr) {
 		bool shouldered = _shown > 0 && ITEMS[_shown - 1].kind == LONG && _has_butt && _reload_t < 0.0;
-		hp->set("twist_deg", shouldered ? -TWIST_DEG * smooth(_aim_w) * _w * _layer : 0.0);
+		TravHandPlace *thp = Object::cast_to<TravHandPlace>(hp);
+		const double twist = shouldered ? -TWIST_DEG * smooth(_aim_w) * _w * _layer : 0.0;
+		if (thp) {
+			thp->twist_deg = (double)Variant(twist);
+		} else {
+			hp->set("twist_deg", twist);
+		}
 	}
 	double w[2] = { 0.0, 0.0 };
 	Array iw;
@@ -315,8 +326,13 @@ void TravHold::_physics_process(double dt) {
 		bool reloading = _reload_t >= 0.0 && sh.reload != nullptr;
 		String take = reloading ? String(sh.reload) : String(sh.take);
 		double at = reloading ? _reload_t : (sh.at < 0.0 ? std::fmod(_clock, _len(take)) : sh.at);
-		_chr->set(layer == 0 ? "hold_r_take" : "hold_b_take", take);
-		_chr->set(layer == 0 ? "hold_r_t" : "hold_b_t", at);
+		if (tc) {
+			tc->put_hold_take(layer, take);
+			tc->put_hold_t(layer, at);
+		} else {
+			_chr->set(layer == 0 ? "hold_r_take" : "hold_b_take", take);
+			_chr->set(layer == 0 ? "hold_r_t" : "hold_b_t", at);
+		}
 		double aim = smooth(_aim_w);
 		// the hands held on the thing itself
 		if (sh.kind == BOX) {
@@ -336,17 +352,25 @@ void TravHold::_physics_process(double dt) {
 			grip_l = grip_r = _w;
 		}
 	}
-	_chr->set("hold_r_w", w[0]);
-	_chr->set("hold_b_w", w[1]);
 	iw.push_back(hold_l);
 	iw.push_back(hold_r);
-	_chr->set("item_hold_w", iw);
 	itn.push_back(turn_l);
 	itn.push_back(turn_r);
-	_chr->set("item_turned", itn);
 	ig.push_back(grip_l);
 	ig.push_back(grip_r);
-	_chr->set("item_grip_w", ig);
+	if (tc) {
+		tc->put_hold_w(0, w[0]);
+		tc->put_hold_w(1, w[1]);
+		tc->put_item_hold_w(iw);
+		tc->put_item_turned(itn);
+		tc->put_item_grip_w(ig);
+	} else {
+		_chr->set("hold_r_w", w[0]);
+		_chr->set("hold_b_w", w[1]);
+		_chr->set("item_hold_w", iw);
+		_chr->set("item_turned", itn);
+		_chr->set("item_grip_w", ig);
+	}
 	_t_set = false;
 	if (_prop != nullptr) {
 		_prop->set_visible(_w > 0.5);

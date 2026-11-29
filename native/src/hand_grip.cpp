@@ -1,5 +1,6 @@
 // HandGrip: see hand_grip.h.
 #include "hand_grip.h"
+#include "perf_marks.h"
 
 #include <godot_cpp/classes/physics_direct_space_state3d.hpp>
 #include <godot_cpp/classes/physics_ray_query_parameters3d.hpp>
@@ -57,6 +58,7 @@ void HandGrip::reach(Skeleton3D *sk, int a, int b, int c, const Vector3 &target,
 }
 
 void HandGrip::_process_modification_with_delta(double p_delta) {
+	pm::Scope _pm(pm::PED_MODS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	(void)p_delta;
 	Skeleton3D *sk = get_skeleton();
 	if (!sk) return;
@@ -122,6 +124,7 @@ void FootPlant::find_bones(Skeleton3D *sk) {
 void FootPlant::_ready() { set_physics_process(true); }
 
 void FootPlant::_physics_process(double p_delta) {
+	pm::Scope _pm(pm::PED_PHYS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	(void)p_delta;
 	if (!found || b_ft[0] < 0 || b_ft[1] < 0) return;
 	if (last_us == 0 || Time::get_singleton()->get_ticks_usec() - last_us > 150000) { probe_ok[0] = probe_ok[1] = false; return; }   // (not drawn now: no rays)
@@ -143,6 +146,7 @@ void FootPlant::_physics_process(double p_delta) {
 }
 
 void FootPlant::_process_modification_with_delta(double p_delta) {
+	pm::Scope _pm(pm::PED_MODS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	Skeleton3D *sk = get_skeleton();
 	if (!sk || !sk->get_world_3d().is_valid()) return;
 	if (!found) find_bones(sk);
@@ -325,6 +329,7 @@ void Posture::_bind_methods() {
 }
 
 void Posture::_process_modification_with_delta(double p_delta) {
+	pm::Scope _pm(pm::PED_MODS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	(void)p_delta;
 	Skeleton3D *sk = get_skeleton();
 	if (!sk) return;

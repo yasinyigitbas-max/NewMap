@@ -8,10 +8,12 @@
 // Every number here is mine, none is the study's.
 #ifdef TRAV_IN_GAME
 #include "city_crowd.h"
+#include "perf_marks.h"
 #include "city_ped.h"
 #include "trav_mirror.h"
 #include "trav_probe.h"
 #include "ped_crowd.h"
+#include <godot_cpp/classes/animation_player.hpp>
 #include <godot_cpp/classes/camera3d.hpp>
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/viewport.hpp>
@@ -27,8 +29,10 @@
 #include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/world3d.hpp>
 #include <godot_cpp/classes/time.hpp>
+#include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #include <cmath>
+#include <algorithm>
 
 using namespace godot;
 
@@ -41,58 +45,45 @@ void CityCrowd::set_trav_people(bool p_on) {
 	ClassDBSingleton *db = ClassDBSingleton::get_singleton();
 	if (p_on && !(db->class_exists("TravBody") && db->class_exists("TravNpcCharacter"))) return;
 	trav_people = p_on;
-	if (p_on) use_new_far();      // (look uplift: the far crowd from the new bodies, if their table is there)
+	if (p_on) { use_new_far(); if (far_new) load_mid(); }      // (look uplift: the far crowd from the new bodies, if their table is there; 29 Nov: the middle tier)
 	if (!p_on) {
 		for (TravNb &t : trav_pool) { if (t.body) t.body->queue_free(); if (t.tape) t.tape->queue_free(); if (t.seat) t.seat->queue_free(); }
 		for (TravNb &t : trav_spare) { if (t.body) t.body->queue_free(); if (t.tape) t.tape->queue_free(); if (t.seat) t.seat->queue_free(); }
-		trav_spare.clear();
 		trav_seat_busy = -1;
-		trav_pool.clear();
+		trav_pool.clear(); trav_spare.clear();
 		for (Near &nb : near_pool) if (nb.ped) nb.ped->set_drawn(true);
 	}
 }
 
-// (29 Nov) slot k's body goes to the spares (hidden, still), and the body `p_want` takes its place: a spare one if there
-// is one, else trav_make makes it. At most one change a frame (making a body is a scene's worth of loading).
-bool CityCrowd::trav_recast(int k, const String &p_want) {
-	const int fr = (int)Engine::get_singleton()->get_process_frames();
-	if (trav_recast_frame == fr) return false;
-	trav_recast_frame = fr;
-	TravNb &t = trav_pool[(size_t)k];
-	if (t.body) {
-		Near &nb = near_pool[(size_t)k];
-		if (t.mir.on && nb.ped) t.mir.set(t.body, nb.ped, nb.ped->skeleton(), false);
-		if (t.sit && trav_seat_busy == k) trav_seat_busy = -1;
-		if (t.seat && t.seat->is_in_group("tl_seat")) t.seat->remove_from_group("tl_seat");
-		t.body->set_visible(false); t.body->set_process_mode(Node::PROCESS_MODE_DISABLED);
-		TravNb s;   // (only what belongs to the body itself is kept)
-		s.body = t.body; s.tape = t.tape; s.seat = t.seat; s.base_pace = t.base_pace; s.id = t.id;
-		for (int m = 0; m < 8; m++) s.lod_mods[m] = t.lod_mods[m];
-		s.lod_n = t.lod_n; s.lod_far = t.lod_far;
-		trav_spare.push_back(s);
-		if (trav_spare.size() > 12) {   // (the oldest spare goes)
-			TravNb &o = trav_spare.front();
-			if (o.body) o.body->queue_free();
-			if (o.tape) o.tape->queue_free();
-			if (o.seat) o.seat->queue_free();
-			trav_spare.erase(trav_spare.begin());
-		}
-	}
-	t = TravNb();
-	for (size_t q = 0; q < trav_spare.size(); q++) {
-		if (trav_spare[q].id != p_want) continue;
-		t = trav_spare[q];
-		trav_spare.erase(trav_spare.begin() + (long)q);
-		break;
-	}
+// (29 Nov, the middle tier) the new body a walker IS: the far table's body of his (the middle tier draws the same one), so
+// that the full body that takes over from his middle figure is the same person. "" when there is no far table.
+String CityCrowd::trav_model_for(int i) const {
+	const int fb = i >= 0 ? far_body_of(i) : -1;
+	return fb >= 0 && fb < (int)far_ids.size() ? far_ids[(size_t)fb] : String();
+}
+
+// the model's root (the scene the middle figure's table was baked in) and its skeleton's feet, once the body is built
+bool CityCrowd::trav_frame(TravNb &t) {
+	if (t.msk) return true;
+	if (!t.body) return false;
+	Node *ch = t.body->get_node_or_null("Character");
+	if (!ch) return false;
+	Skeleton3D *sk = Object::cast_to<Skeleton3D>((Object *)ch->get("skel"));
+	if (!sk) return false;
+	t.msk = sk; t.mroot = Object::cast_to<Node3D>(sk->get_parent());
+	t.lf = sk->find_bone("mixamorig_LeftFoot"); t.rf = sk->find_bone("mixamorig_RightFoot");
 	return true;
 }
 
 // one new body for pool place k, made the first time it is needed (a body is 1 to 2 MB of mesh and picture: not all at once)
-void CityCrowd::trav_make(int k, const String &p_want) {
-	if ((int)trav_pool.size() <= k) trav_pool.resize((size_t)k + 1);
-	TravNb &t = trav_pool[(size_t)k];
+// (29 Nov) p_model: whose body (npc_NN, the walker's own: trav_model_for); "" = by the place, as before
+// (p_into: made into that one instead: a spare made ahead, trav_people_update)
+void CityCrowd::trav_make(int k, const String &p_model, TravNb *p_into) {
+	if (!p_into && (int)trav_pool.size() <= k) trav_pool.resize((size_t)k + 1);
+	TravNb &t = p_into ? *p_into : trav_pool[(size_t)k];
 	if (t.body || t.failed) return;
+	pm::Scope _pm(pm::CT_MAKE);   // (29 Nov drive-cost)
+	const uint64_t t_start = Time::get_singleton()->get_ticks_usec();
 	ResourceLoader *rl = ResourceLoader::get_singleton();
 	if (trav_ids.empty()) {
 		for (int n = 1; n <= 60; n++) {
@@ -115,7 +106,7 @@ void CityCrowd::trav_make(int k, const String &p_want) {
 	t.tape = memnew(CityTravTape);
 	add_child(t.tape);
 	t.body->set("tape", t.tape);
-	t.body->set_name(String("TravNpc") + String::num_int64(k));
+	t.body->set_name(String("TravNpc") + String::num_int64(k >= 0 ? k : 100 + trav_builds));
 	// (no layer: the crowd's own capsules round the player stand for these people; the world only, so that two of them
 	// or a parked car do not jam one that is led along a line)
 	t.body->set_collision_layer(0);
@@ -128,18 +119,16 @@ void CityCrowd::trav_make(int k, const String &p_want) {
 		n->set_name(parts[j][1]);
 		n->set("body", t.body);
 		if (j == 0) {
-			const int sx = k < (int)near_pool.size() && near_pool[(size_t)k].female ? 1 : 0;
+			const int sx = k >= 0 && k < (int)near_pool.size() && near_pool[(size_t)k].female ? 1 : 0;
 			const std::vector<String> &ids = trav_ids_sex[sx].empty() ? trav_ids : trav_ids_sex[sx];
-			// (29 Nov) the cast of the walker it is made for (CityCrowd::cast_of), if that body exists; else as before
-			bool have = false;
-			for (const String &q : ids) if (q == p_want) have = true;
-			t.id = have ? p_want : ids[(size_t)((k * 7 + 3) % (int)ids.size())];
-			n->set("model_path", String("res://traversal/npc/") + t.id + String(".scn"));
+			t.model = ids[(size_t)((std::max(k, 0) * 7 + 3) % (int)ids.size())];
+			if (!p_model.is_empty() && std::find(trav_ids.begin(), trav_ids.end(), p_model) != trav_ids.end()) t.model = p_model;
+			n->set("model_path", String("res://traversal/npc/") + t.model + String(".scn"));
 		}
 		// (28 Nov night, Yasin: people "climb over the door", "climb onto tables") no climbing, vaulting or stepping up onto
 		// things for a person: they walk where their walker walks. Kerbs still pass under the body's float (0.32 m).
 		if (j == 2) n->set("enabled", false);
-		t.body->add_child(n);
+		t.body->add_child(n);      // (29 Nov, cloud PC: the Character's part took 88-190 ms of the 100-200 a body takes; the other parts 5-10)
 	}
 	if (t.body->has_method("show_capsule")) t.body->call("show_capsule", false);   // (the lab draws the body's capsule: not in the game)
 	t.body->set("lite", true);      // (no narrow / squeeze probes for a person of the crowd: trav_body.h)
@@ -148,6 +137,8 @@ void CityCrowd::trav_make(int k, const String &p_want) {
 	if (!(t.base_pace > 0.1f)) t.base_pace = 1.0f;
 	t.body->set_visible(false);
 	t.body->set_process_mode(Node::PROCESS_MODE_DISABLED);
+	const double ms = (double)(Time::get_singleton()->get_ticks_usec() - t_start) / 1000.0;
+	trav_builds++; trav_build_ms_sum += ms; trav_build_ms_worst = std::max(trav_build_ms_worst, ms);
 }
 
 // The player's seats: once a second the four nearest free benches within 30 m of him are given to the lab's seat
@@ -183,36 +174,143 @@ void CityCrowd::trav_benches() {
 	}
 }
 
+// (29 Nov, reports/NPC BODY COST.md) while a new body walks, stands or sits on his own, his old figure is driven by the
+// crowd's brain (where it stands, which clip) but nobody draws it or reads its pose: its animation player is paused
+// (on the PC bench 0.6 ms of 3.8 a frame for 14 people). When the pose copy needs it again it is first advanced by the
+// time it missed, in one step, then runs as before. Off with the bodies' full-pose switch (trav_pose_rate).
+void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_frames_t) {
+	static const StringName OLD_FULL("trav_old_full");      // (the bench's A/B of this alone: tests/people/bench_trav_cost.gd --old-full)
+	const bool p_allowed = trav_pose_rate && !has_meta(OLD_FULL);
+	if (!ped) return;
+	if (t.old_anim_of != ped) {
+		if (t.old_paused && t.old_anim) { t.old_anim->advance(t.old_paused_t); if (CityPed *op = Object::cast_to<CityPed>(t.old_anim_of)) op->set_anim_held(false); }
+		t.old_paused = false; t.old_paused_t = 0.0;
+		const TypedArray<Node> l = ped->find_children("*", "AnimationPlayer", true, false);
+		t.old_anim = l.is_empty() ? nullptr : Object::cast_to<AnimationPlayer>((Object *)l[0]);
+		t.old_anim_of = ped;
+	}
+	if (!t.old_anim) return;
+	const bool want = p_pause && p_allowed;
+	if (want && !t.old_paused) {
+		t.old_anim_mode = (int)t.old_anim->get_callback_mode_process();
+		if (t.old_anim_mode == (int)AnimationMixer::ANIMATION_CALLBACK_MODE_PROCESS_MANUAL) return;      // (someone else drives it by hand)
+		// (29 Nov, reports/GAME COST.md: held by its processing, not by the MANUAL mode, whose switch cleared its caches)
+		ped->set_anim_held(true);
+		t.old_paused = true; t.old_paused_t = 0.0;
+	} else if (want) {
+		// (the time it misses: the drawn frames' since the last call, as its own processing would have taken them; its
+		// speed scale applies in advance as in its processing)
+		t.old_paused_t += p_frames_t;
+	} else if (t.old_paused) {
+		if (t.old_paused_t > 0.0) t.old_anim->advance(t.old_paused_t);
+		ped->set_anim_held(false);
+		t.old_paused = false; t.old_paused_t = 0.0;
+	}
+}
+
 // every physics step (CityCrowd::_physics_process): each new body is led to where its old figure stands, sits where it sits (its own
 // take), or is given its pose (the pose copy)
 void CityCrowd::trav_people_update() {
+	pm::Scope _pm(pm::CROWD_TRAV);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (!trav_people) return;
 	// (Yasin, 28 Nov: "there are still npcs from the old version, i need them to be out of the game entirely"; "some near
 	// people are also old npcs") with the new people on, an old figure is never drawn: a body not made, not set down or
 	// whose pose cannot be copied leaves its walker unseen (set_drawn(false) below), as the far crowd is (CityCrowd::draw)
-	trav_benches();
+	{ pm::Scope _b(pm::CT_BENCHES); trav_benches(); }
+	static const StringName FIXED_CLOCK("trav_fixed_clock");
+	const bool trav_fixed_clock = has_meta(FIXED_CLOCK);
+	static const StringName FULL_POSE("trav_full_pose");
+	static const bool full_pose_arg = OS::get_singleton()->get_cmdline_user_args().has("--trav-full-pose");
+	trav_pose_rate = !full_pose_arg && !has_meta(FULL_POSE);
+	const double frames_t = trav_frames_t;
+	trav_frames_t = 0.0;
+	// (29 Nov) one body of each person of the far table made ahead, one a tick from the start (the walker whose body it
+	// is takes it from the spares): a body made in play is a hitch (TravNpcCharacter's _ready, 90-190 ms on the cloud PC)
+	if (far_new && trav_warm < (int)far_ids.size()) {
+		TravNb sp;
+		trav_make(-1, far_ids[(size_t)trav_warm], &sp);
+		if (sp.body) trav_spare.push_back(std::move(sp));
+		trav_warm++;
+	}
 	Camera3D *cam3 = get_viewport() ? get_viewport()->get_camera_3d() : nullptr;
 	const Vector3 cam = cam3 ? cam3->get_global_position() : Vector3(0, -1e9f, 0);
 	const int n = (int)near_pool.size();
+	pm::Scope _loop(pm::CT_LOOP);   // (29 Nov drive-cost; ct_make inside it is counted in both)
 	for (int k = 0; k < n; k++) {
 		Near &nb = near_pool[(size_t)k];
 		if (!nb.ped) continue;
 		const int i = nb.walker >= 0 ? crowd->find(nb.walker) : -1;
 		const int a = i >= 0 ? (int)crowd->act[i] : 0;
-		const bool shown = i >= 0 && nb.ped->is_visible();
-		if (shown) {   // (29 Nov) his own cast's body: a slot's body is changed when a walker of another cast takes it
-			const int cr = cast_of(i);
-			const String want = cr >= 0 ? cast_roles[(size_t)cr].id : String();
-			const bool fresh = k >= (int)trav_pool.size() || trav_pool[(size_t)k].walker != nb.walker;
-			if (!want.is_empty() && fresh && k < (int)trav_pool.size() && trav_pool[(size_t)k].body && trav_pool[(size_t)k].id != want) {
-				if (!trav_recast(k, want)) { nb.ped->set_drawn(false); continue; }   // (one change a frame: the rest wait unseen a frame)
-			}
-			trav_make(k, want);
+		bool shown = i >= 0 && nb.ped->is_visible();
+		// (29 Nov, the middle tier) a body handing its walker back: it stays seen (walking on as it was told last) for
+		// leave_t s while his middle figure dissolves in over it (CityCrowd::mid_walker); the place takes nobody new
+		// meanwhile. Cut short when its walker has a body again (another place took him).
+		if (k < (int)trav_pool.size() && trav_pool[(size_t)k].leave_t > 0.0f) {
+			TravNb &lt = trav_pool[(size_t)k];
+			lt.leave_t -= (float)get_physics_process_delta_time();
+			bool again = false;
+			for (int q = 0; q < n; q++) if (q != k && near_pool[(size_t)q].walker == lt.leave_walker && near_pool[(size_t)q].walker >= 0) again = true;
+			if (lt.leave_t > 0.0f && !again && crowd->find(lt.leave_walker) >= 0) { nb.ped->set_drawn(false); continue; }
+			lt.leave_t = 0.0f; lt.leave_walker = -1;
+			lt.body->set_visible(false); lt.body->set_process_mode(Node::PROCESS_MODE_DISABLED); lt.on = false; lt.walker = -1;
+			nb.ped->set_drawn(false);
+			continue;
 		}
+		// (the place was given straight to somebody nearer: its body still walks as the one before; that one is handed back
+		// first, the same way)
+		if (shown && mid_on && k < (int)trav_pool.size()) {
+			TravNb &ot = trav_pool[(size_t)k];
+			if (ot.body && ot.on && ot.walker >= 0 && ot.walker != nb.walker && !ot.mir.on && ot.sit == 0 && ot.body->is_visible() && mid_hand_s > 0.0 && crowd->find(ot.walker) >= 0) {
+				trav_old_pause(ot, nb.ped, false, frames_t);      // (the old figure under it runs again first: merge of the middle tier and the cheaper bodies)
+				ot.leave_t = (float)mid_hand_s; ot.leave_walker = ot.walker;
+				nb.ped->set_drawn(false);
+				continue;
+			}
+		}
+		// (29 Nov) his own body: the one his middle and far figures are. A place whose body is another person's puts it
+		// by (a spare, kept made) and takes a spare of his, or makes one; until it is set down he is his middle figure.
+		if (shown && far_new) {
+			const String want = trav_model_for(i);
+			if ((int)trav_pool.size() <= k) trav_pool.resize((size_t)k + 1);
+			TravNb *t0 = &trav_pool[(size_t)k];
+			if (!want.is_empty() && t0->body && t0->model != want && t0->walker != nb.walker) {
+				if (t0->mir.on) t0->mir.set(t0->body, nb.ped, nb.ped->skeleton(), false);
+				if (t0->sit && trav_seat_busy == k) trav_seat_busy = -1;
+				if (t0->seat && t0->seat->is_in_group("tl_seat")) t0->seat->remove_from_group("tl_seat");
+				t0->body->set_visible(false); t0->body->set_process_mode(Node::PROCESS_MODE_DISABLED);
+				t0->on = false; t0->walker = -1; t0->sit = 0; t0->sit_t = 0.0f; t0->seat_chk = -1; t0->mir = TravMirror();
+				trav_spare.push_back(std::move(*t0));
+				*t0 = TravNb();
+				trav_swaps++;
+				// (the spares kept: at most TRAV_SPARE, the oldest put by goes)
+				static const size_t TRAV_SPARE = 32;
+				while (trav_spare.size() > TRAV_SPARE) {
+					TravNb &o = trav_spare.front();
+					if (o.body) o.body->queue_free();
+					if (o.tape) o.tape->queue_free();
+					if (o.seat) o.seat->queue_free();
+					trav_spare.erase(trav_spare.begin());
+				}
+			}
+			if (!t0->body && !want.is_empty()) {
+				for (size_t q = 0; q < trav_spare.size(); q++)
+					if (trav_spare[q].model == want) { *t0 = std::move(trav_spare[q]); trav_spare.erase(trav_spare.begin() + (long)q); break; }
+			}
+			// (a body made in play is a hitch: TravNpcCharacter's _ready took 90-190 ms on the cloud PC, 29 Nov. One of each
+			// is made ahead, below; a second of one body is made at most every 2 s, and meanwhile he is his middle figure)
+			if (!t0->body && trav_warm >= (int)far_ids.size() && own_clock - trav_last_build > 2.0) { trav_make(k, want); trav_last_build = own_clock; trav_builds_play++; }
+		} else if (shown) trav_make(k);
 		TravNb *t = k < (int)trav_pool.size() ? &trav_pool[(size_t)k] : nullptr;
 		if (!t || !t->body) { nb.ped->set_drawn(false); continue; }
 		if (cam3) trav_lod(*t, cam);
 		if (!shown) {
+			trav_old_pause(*t, nb.ped, false, frames_t);
+			// (29 Nov) handed back to the middle tier with a dissolve (see above); only a body that walks as itself
+			if (mid_on && !t->mir.on && t->on && t->walker >= 0 && t->body->is_visible() && t->sit == 0 && mid_hand_s > 0.0) {
+				t->leave_t = (float)mid_hand_s; t->leave_walker = t->walker;
+				nb.ped->set_drawn(false);
+				continue;
+			}
 			if (t->mir.on) t->mir.set(t->body, nb.ped, nb.ped->skeleton(), false), t->on = false;
 			if (t->sit && trav_seat_busy == k) trav_seat_busy = -1;
 			t->sit = 0;
@@ -277,6 +375,7 @@ void CityCrowd::trav_people_update() {
 		if (copy) {
 			if (t->sit) { if (trav_seat_busy == k) { trav_seat_busy = -1; if (t->seat) t->seat->remove_from_group("tl_seat"); } t->sit = 0; }
 			if (!t->body->is_visible()) t->body->set_visible(true);
+			trav_old_pause(*t, nb.ped, false, frames_t);      // (his pose is read now: up to date first)
 			t->mir.set(t->body, nb.ped, nb.ped->skeleton(), true);
 			if (t->mir.on && seat_act && t->seat_dy != 0.0f) t->body->set_global_position(t->body->get_global_position() + Vector3(0, t->seat_dy, 0));
 			if (t->mir.on) { nb.ped->set_drawn(false); if (nb.phone) nb.phone->set_visible(false); if (nb.phone2) nb.phone2->set_visible(false); }
@@ -307,12 +406,14 @@ void CityCrowd::trav_people_update() {
 			}
 		}
 		if (!show) {
+			trav_old_pause(*t, nb.ped, false, frames_t);
 			if (t->on || t->body->is_visible()) { t->body->set_visible(false); t->body->set_process_mode(Node::PROCESS_MODE_DISABLED); t->on = false; t->walker = -1; }
 			nb.ped->set_drawn(false);
 			continue;
 		}
 		t->body->set_visible(true);
 		nb.ped->set_drawn(false);
+		trav_old_pause(*t, nb.ped, true, frames_t);
 		if (nb.phone) nb.phone->set_visible(false);
 		if (nb.phone2) nb.phone2->set_visible(false);
 		const Vector3 b = t->body->get_global_position();
@@ -345,7 +446,10 @@ void CityCrowd::trav_people_update() {
 		// its velocity as drawn (smoothed), plus a pull on the gap; he stops only when the walker stops. Before, he set off at
 		// 0.4 m behind and stopped at 0.12 m at a pace faster than the walker's: catch up, stop, wait, set off.
 		{
-			const double now = (double)Time::get_singleton()->get_ticks_usec() * 1e-6;
+			// (29 Nov, tests only: the crowd meta "trav_fixed_clock" takes the physics step's clock instead of the wall
+			// clock, so that two runs of tests/people/bench_trav_cost.gd lead every body the same way; never set in the game)
+			const double now = trav_fixed_clock ? (double)Engine::get_singleton()->get_physics_frames() / (double)Engine::get_singleton()->get_physics_ticks_per_second()
+					: (double)Time::get_singleton()->get_ticks_usec() * 1e-6;
 			Vector3 wv;
 			if (t->prev_set && now - t->prev_t > 0.001) { wv = (at.origin - t->prev_at) / (float)(now - t->prev_t); wv.y = 0.0f; if (wv.length() > 3.5f) wv = Vector3(); }
 			t->wv = t->prev_set ? t->wv.lerp(wv, 0.25f) : wv;
@@ -397,6 +501,22 @@ void CityCrowd::trav_lod(TravNb &t, const Vector3 &cam) {
 		t.lod_n = k;
 	}
 	const float d = t.body->get_global_position().distance_to(cam);
+	// (29 Nov, reports/NPC BODY COST.md; the numbers are mine) his pose (the AnimationTree, the skeleton and its
+	// modifiers: on the PC 38 % of what the bodies cost a frame) advanced every POSE2_ON m on every 2nd physics tick,
+	// beyond POSE3_ON m every 3rd, by the time of those ticks together (TravNpcCharacter::pose_every); his body still
+	// moves every tick. Each band is left 2 m nearer than it is entered.
+	{
+		static const float POSE2_ON = 12.0f, POSE2_OFF = 10.0f, POSE3_ON = 24.0f, POSE3_OFF = 22.0f;
+		int every = t.lod_every;
+		if (every <= 1) every = d > POSE2_ON ? (d > POSE3_ON ? 3 : 2) : 1;
+		else if (every == 2) every = d < POSE2_OFF ? 1 : (d > POSE3_ON ? 3 : 2);
+		else every = d < POSE2_OFF ? 1 : (d < POSE3_OFF ? 2 : 3);
+		if (!trav_pose_rate) every = 1;
+		if (every != t.lod_every) {
+			if (!t.lod_chr) t.lod_chr = t.body->get_node_or_null("Character");
+			if (t.lod_chr) { t.lod_chr->set("pose_every", every); t.lod_every = every; }
+		}
+	}
 	const bool far = t.lod_far ? d > LOD_ON : d > LOD_OFF;
 	if (far == t.lod_far) return;
 	t.lod_far = far;

@@ -79,6 +79,7 @@ void CityGame::_ready() {
 
 // The start's hold asks the world's collision (the ground under him): only in the physics step (the phones' physics thread)
 void CityGame::_physics_process(double p_delta) {
+	pm::Scope _pm(pm::GAME_PHYS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (start_hold >= 0.0) hold_start(p_delta);
 }
 
@@ -485,7 +486,7 @@ VBoxContainer *CityGame::build_settings_panel(const std::function<void()> &on_ba
 		on_any(b, [this, key]() {
 			const Variant cur = settings.get(key, Variant());
 			Variant nx;
-			if (key == "pscale") { const double v = cur; nx = v < 0.3 ? 0.5 : (v < 0.75 ? 1.0 : 0.25); }
+			if (key == "pscale") { const double v = cur; nx = v < 0.6 ? 0.67 : (v < 0.7 ? 0.75 : (v < 0.9 ? 1.0 : 0.5)); }      // 0.5 > 0.67 > 0.75 > 1x
 			else if (key == "pcolors") { const int v = cur; nx = v == 0 ? 4096 : (v == 4096 ? 32768 : (v == 32768 ? 65536 : 0)); }
 			else { const String v = cur; nx = v == "auto" ? String("on") : (v == "on" ? String("off") : String("auto")); }
 			set_setting(key, nx); refresh_settings();

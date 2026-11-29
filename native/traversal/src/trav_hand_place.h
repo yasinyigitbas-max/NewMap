@@ -12,6 +12,10 @@ namespace godot {
 
 class TravHandPlace : public SkeletonModifier3D {
 	GDCLASS(TravHandPlace, SkeletonModifier3D)
+	friend class TravCharacter;      // (its fields set directly each tick: trav_character.cpp put)
+	friend class TravHold;      // (twist_deg, each tick: trav_hold.cpp)
+	friend class TravHandHold;      // (the hold arrays, read each tick: trav_mods.cpp)
+	friend class TravFootPlace;      // (hips_down, read each tick: trav_foot_place.cpp)
 
 public:
 	static constexpr double PALM = 0.08;

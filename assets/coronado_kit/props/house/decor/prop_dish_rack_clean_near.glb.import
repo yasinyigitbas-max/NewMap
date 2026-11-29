@@ -3,12 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-path=""
+uid="uid://y4gsfdoa5prx"
+path="res://.godot/imported/prop_dish_rack_clean_near.glb-fc268115a2c3b985d3d55527a2b234b5.scn"
 
 [deps]
 
 source_file="res://assets/coronado_kit/props/house/decor/prop_dish_rack_clean_near.glb"
-dest_files=[]
+dest_files=["res://.godot/imported/prop_dish_rack_clean_near.glb-fc268115a2c3b985d3d55527a2b234b5.scn"]
 
 [params]
 
@@ -37,6 +38,8 @@ animation/import_rest_as_RESET=false
 import_script/path=""
 materials/extract=0
 materials/extract_format=0
+materials/extract_path=""
 _subresources={}
 gltf/naming_version=1
 gltf/embedded_image_handling=1
+gltf/texture_map_mode=0

@@ -175,7 +175,7 @@ func _run() -> void:
 	root.add_child(cam)
 	var car := car_at(2, Vector3.ZERO, Color(0.55, 0.12, 0.1))      # stern_g (its wheel found in its mesh)
 	player = ClassDB.instantiate(&"CityPlayer")
-	player.position = Vector3(2.6, 0.05, -1.0)
+	player.position = Vector3(2.4, 0.05, -1.0)
 	root.add_child(player)
 	await tick(20)
 	player.call(&"set_traversal", true)
@@ -404,6 +404,69 @@ func _run() -> void:
 			key(KEY_0, true)
 			await tick(3)
 			key(KEY_0, false)
+
+	# 11c. TAKE CAR from the passenger's side (29 Nov, Yasin: "he should be able to get in and take the car from either door,
+	# which ever is nearer"): by hand with a passenger (the passenger pulled out of his door, the driver out of his own in a
+	# hurry), and by hand with nobody on that seat (the driver out of his own door); then in by that door, across to the wheel
+	for k in 3:
+		var rc := car_at(2, Vector3(30.0, 0.0, 14.0 * (k + 1)), Color(0.6, 0.3, 0.2))
+		await tick(10)
+		player.call(&"stand_at", rc.global_transform * Vector3(-2.6, 0.05, -1.4), 0.0)
+		player.set_meta(&"_car", rc)
+		if k == 2:
+			key(KEY_4, true)
+			await tick(3)
+			key(KEY_4, false)
+		await tick(40)
+		begin(["11c_take_from_passenger_side", "11c_take_from_passenger_side_no_passenger", "11c_take_from_passenger_side_gunpoint"][k], null)
+		ok(bool(rc.call(&"hijack_node", player, "gun" if k == 2 else "pull", false, k != 1)), "11c TAKE CAR from the car's right, %s" % ["by hand, a passenger", "by hand, no passenger", "at gunpoint, a passenger"][k])
+		ok(int(tcar().get(&"side")) == 1, "11c by the passenger's door")
+		var rd: Node = rc.call(&"get_occupant", 0)
+		var rp: Node = rc.call(&"get_occupant", 1)
+		var rdseen := {}
+		var rpseen := {}
+		var rme := {}
+		var rdone := await until(func() -> bool:
+			if rd:
+				rdseen[String(rd.get_node("Car").get(&"phase"))] = true
+			if rp:
+				rpseen[String(rp.get_node("Car").get(&"phase"))] = true
+			rme[String(tcar().get(&"phase"))] = true
+			return bool(rc.call(&"is_seated")), 40.0)
+		ok(rdone and int(tcar().get(&"side")) == 0 and rme.has("shuffle"), "11c he ends at the wheel, across from the passenger's door (%s)" % str(rme.keys()))
+		if k < 2:
+			ok(rdseen.has("out") and not rdseen.has("pulled"), "11c the driver out by his own door in a hurry (%s)" % str(rdseen.keys()))
+		else:
+			ok(rdseen.has("exit_hands_up") and rpseen.has("exit_hands_up"), "11c both out by their own doors, hands up (%s / %s)" % [str(rdseen.keys()), str(rpseen.keys())])
+		if k == 0:
+			ok(rpseen.has("pulled"), "11c the passenger pulled out of his door (%s)" % str(rpseen.keys()))
+		if k == 1:
+			ok(not rme.has("pull"), "11c nobody to pull: no pull played (%s)" % str(rme.keys()))
+		end_flow()
+		rc.call(&"leave")
+		await get_out()
+		if k == 2:
+			key(KEY_0, true)
+			await tick(3)
+			key(KEY_0, false)
+
+	# 11a. GET IN only beside the car (29 Nov, Yasin: "he should only be able to use get in animation when very near ... just
+	# like in the gta games"): from 35 m it is refused, nobody walks; from beside it he gets in
+	var far_car := car_at(2, Vector3(-40.0, 0.0, 60.0), Color(0.4, 0.4, 0.45))
+	await tick(10)
+	player.call(&"stand_at", far_car.global_transform * Vector3(2.0, 0.05, -35.0), 0.0)
+	player.set_meta(&"_car", far_car)
+	await tick(30)
+	begin("11a_get_in_only_beside", null)
+	ok(not bool(far_car.call(&"enter", player)) and String(tcar().get(&"last")) == "too_far" and int(far_car.call(&"get_entry_state")) == 0, "11a GET IN from %.0f m away: refused, nobody walks" % player.global_position.distance_to(far_car.global_position))
+	ok(not bool(far_car.call(&"hijack_node", player, "pull", false, true)) and far_car.call(&"get_occupant", 0) == null, "11a TAKE CAR from there: refused, nobody left in it")
+	player.call(&"stand_at", far_car.global_transform * Vector3(2.2, 0.05, -0.6), 0.0)
+	await tick(30)
+	ok(bool(far_car.call(&"enter", player)), "11a GET IN from beside it (%.1f m from its side)" % (absf((far_car.global_transform.affine_inverse() * player.global_position).x) - float((far_car.get_meta(&"car_marks") as Dictionary)["half_w"])))
+	ok(await until(func() -> bool: return bool(far_car.call(&"is_seated")), 25.0), "11a seated")
+	end_flow()
+	far_car.call(&"leave")
+	await get_out()
 
 	# 11b. the hijack's people join the crowd: with a crowd in the world (CityCrowd), the pulled-out driver and the passenger,
 	# once out and running, are handed to it (a walker each, running on as a robbed driver) and their bodies put away

@@ -731,6 +731,7 @@ void CityCar::_ready() {
 // asks the world with a ray what was hit, and on the phone (Jolt on its own thread) the world answers only in the physics
 // step. From _process every car impact fell back to plain concrete: no scrape on the real wall or tree, wrong sparks and sound.
 void CityCar::_physics_process(double p_delta) {
+	pm::Scope _pm(pm::CAR_PHYS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (!made) return;
 	if (brace_due) {      // (found in _integrate_forces: the man at the wheel braces; TravCar holds it while it is asked again)
 		brace_due = false;
@@ -829,6 +830,7 @@ void CityCar::set_controls(double p_throttle, double p_brake, double p_steer, do
 }
 
 void CityCar::_integrate_forces(PhysicsDirectBodyState3D *p_state) {
+	pm::Scope _pm(pm::CAR_FORCES);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (!made) return;
 	const float dt = (float)p_state->get_step();
 	if (dt <= 0.0f) return;
@@ -890,6 +892,7 @@ void CityCar::_integrate_forces(PhysicsDirectBodyState3D *p_state) {
 // BRACE_AHEAD; a hit on something that faces the car (not the road: its normal under 0.6 up, and against the path)
 // braces him. TravCar holds the brace while it is asked again; the crash itself is CityCar::hit. Every number is mine.
 void CityCar::brace_ahead(PhysicsDirectSpaceState3D *p_ss, const Transform3D &p_t, const Vector3 &p_v) {
+	pm::Scope _pm(pm::CAR_BRACE);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	static constexpr float BRACE_V = 6.0f;        // m/s (about 22 km/h)
 	static constexpr float BRACE_AHEAD = 0.7f;    // s of travel looked ahead
 	Vector3 v(p_v.x, 0.0f, p_v.z);

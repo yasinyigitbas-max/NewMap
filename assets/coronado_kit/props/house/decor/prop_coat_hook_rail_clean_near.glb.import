@@ -3,12 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-path=""
+uid="uid://dwb6uo3oijcm1"
+path="res://.godot/imported/prop_coat_hook_rail_clean_near.glb-76b781e1f17ec8b53abd4a68fe793b4a.scn"
 
 [deps]
 
 source_file="res://assets/coronado_kit/props/house/decor/prop_coat_hook_rail_clean_near.glb"
-dest_files=[]
+dest_files=["res://.godot/imported/prop_coat_hook_rail_clean_near.glb-76b781e1f17ec8b53abd4a68fe793b4a.scn"]
 
 [params]
 
@@ -37,6 +38,8 @@ animation/import_rest_as_RESET=false
 import_script/path=""
 materials/extract=0
 materials/extract_format=0
+materials/extract_path=""
 _subresources={}
 gltf/naming_version=1
 gltf/embedded_image_handling=1
+gltf/texture_map_mode=0

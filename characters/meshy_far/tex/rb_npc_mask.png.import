@@ -2,10 +2,16 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
+uid="uid://bth3e287rsm5s"
+path="res://.godot/imported/rb_npc_mask.png-90f39a27a424901a53eef5bca0a65e4d.ctexarray"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://characters/meshy_far/tex/rb_npc_mask.png"
+dest_files=["res://.godot/imported/rb_npc_mask.png-90f39a27a424901a53eef5bca0a65e4d.ctexarray"]
 
 [params]
 

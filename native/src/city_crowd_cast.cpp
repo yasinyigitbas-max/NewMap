@@ -24,7 +24,7 @@ bool in_hours(float h, float from, float to) {
 }
 } // namespace
 
-void CityCrowd::cast_load() {
+void CityCrowd::cast_load() const {
 	cast_loaded = true;
 	for (int k = 0; k < 1024; k++) { cast_row_id[k] = -1; cast_row[k] = -1; }
 	cast_roles.clear();
@@ -40,7 +40,7 @@ void CityCrowd::cast_load() {
 		c.from = (float)(double)r.get("from", 0.0); c.to = (float)(double)r.get("to", 24.0);
 		const Array w = r.get("where", Array());
 		for (int j = 0; j < w.size(); j++) for (int b = 0; b < C_N; b++) if (String(w[j]) == String(CTX[b])) c.where |= 1u << b;
-		for (size_t f = 0; f < far_new_ids.size(); f++) if (far_new_ids[f] == c.id) c.far = (int)f;
+		for (size_t f = 0; f < far_ids.size(); f++) if (far_ids[f] == c.id) c.far = (int)f;
 		cast_roles.push_back(c);
 	}
 }
@@ -64,7 +64,7 @@ uint32_t CityCrowd::cast_ctx(int i) const {
 	return zone;
 }
 
-int CityCrowd::cast_of(int i) {
+int CityCrowd::cast_of(int i) const {
 	if (!cast_loaded) cast_load();
 	if (cast_roles.empty() || !crowd || i < 0 || i >= 1024) return -1;
 	if (cast_row_id[i] == crowd->id[i]) return cast_row[i];
@@ -78,7 +78,7 @@ int CityCrowd::cast_of(int i) {
 	for (int pass = 0; pass < 3 && pick < 0; pass++) {
 		int n = 0;
 		for (const CastRole &c : cast_roles) {
-			if (c.female != female) continue;
+			if (c.female != female || (far_new && c.far < 0)) continue;   // (merge with the middle tier: only a body the far table has, so he is that body in every tier)
 			const bool fit = pass < 2 ? (c.where & ctx) != 0 : (c.where & STREETS) != 0;
 			if (fit && (pass > 0 || in_hours(hour, c.from, c.to))) n++;
 		}
@@ -86,7 +86,7 @@ int CityCrowd::cast_of(int i) {
 		int want = (int)((h >> 4) % (uint32_t)n);
 		for (int k = 0; k < (int)cast_roles.size(); k++) {
 			const CastRole &c = cast_roles[k];
-			if (c.female != female) continue;
+			if (c.female != female || (far_new && c.far < 0)) continue;
 			const bool fit = pass < 2 ? (c.where & ctx) != 0 : (c.where & STREETS) != 0;
 			if (!(fit && (pass > 0 || in_hours(hour, c.from, c.to)))) continue;
 			if (want-- == 0) { pick = k; break; }

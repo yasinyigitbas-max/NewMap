@@ -28,6 +28,7 @@
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 
 #include <vector>
@@ -75,7 +76,8 @@ public:
 	// timings that are not on any take: ALL NOT in the study (mine), to be tuned by eye
 	static constexpr double ALIGN_TIME = 0.35;      // slide and turn onto a take's first frame (the study's "short fixed time"; the lab's interact uses 0.35 too)
 	static constexpr double WALK_AT = 0.12;         // close enough to a take's start to begin it (m)
-	static constexpr double WALK_MOST = 6.0;        // give up walking to a door after this long (s)
+	static constexpr double WALK_MOST = 3.0;        // give up walking to a door after this long without getting 0.25 m nearer (s): stuck
+	                                                // (29 Nov, the phone's autoplay: a fixed 6 s gave up on a car 30 m away)
 	static constexpr double HURRY = 1.6;            // getting out in a hurry: the calm take this many times as fast
 	static constexpr double WHEEL_TURN_DEG = 90.0;  // the wheel turns this far at full lock
 	static constexpr double WHEEL_TILT_DEG = 20.0;  // the wheel's face leans back this far from upright
@@ -98,6 +100,8 @@ public:
 	static constexpr double ELBOW_OUT = 0.45;       // standing side-on this far out from the window (m)
 	static constexpr double SHUFFLE_TIME = 1.3;     // in by the passenger's door: across to the driver's seat over this (s)
 	static constexpr double SHUFFLE_LIFT = 0.05;    // ... his hips lifted this much at the middle, over the console (m)
+	static constexpr double REACH_IN = 1.6;         // GET IN only this near the car's body (m; the HUD offers it within 1.4). Mine.
+	static constexpr double REACH_TAKE = 3.0;       // TAKE CAR (a hijack) this near (the HUD finds cars within 2.5). Mine.
 	static constexpr double FLEE_TIME = 3.0;        // a victim runs off for this long, then is handed back (s)
 
 	CharacterBody3D *body = nullptr;
@@ -120,7 +124,11 @@ public:
 protected:
 	Dictionary _marks;
 	Dictionary _plan;
-	double _walked = 0.0;
+	double _walked = 0.0;           // seconds since he last got 0.25 m nearer to where he walks
+	double _walk_best = 1e9;        // the nearest he has been to it (m)
+	double _walk_total = 0.0;       // seconds walking to it (the stick cancels it after the first 0.2)
+	bool _walk_stuck(double d, double dt);
+	double _off_car(Node3D *p_car) const;       // how far his body is from the car's body (its box from the marks), flat
 	std::vector<Vector3> _route;    // corners to walk round the car by, before its door
 	String _how;                    // how he gets in / out: "", hotwire, break; calm, hurry, dive
 	String _after;                  // what follows the current phase
@@ -128,6 +136,9 @@ protected:
 	Object *_passenger = nullptr;   // the passenger's TravCar (hijacks)
 	Object *_against = nullptr;     // the hijacker's TravCar (the victim's side)
 	String _hijack;                 // "pull" / "gun" (both sides)
+	int _hside = 0;                 // the hijacker's door: 0 the driver's, 1 the passenger's (the nearer one)
+	Object *_runner = nullptr;      // taken from the passenger's side by hand: the one who gets out by himself, in a hurry
+	uint64_t _runner_id = 0;
 	double _hands_w = 0.0;
 	double _look_w = 0.0;
 	double _brace_t = -1.0;         // seconds since a brace was asked for, or under 0
@@ -170,6 +181,12 @@ protected:
 	Vector3 _dir(const String &act) const;
 	double _turn(const String &act, double t) const;
 	Vector3 _hips(const String &act, double t) const;
+	// (29 Nov, reports/GAME COST.md) a take's ClipData read once: its hips and yaw arrays and fps, by clip name (without
+	// _M). The same numbers as loading it again each call (ResourceLoader's cache gives the same resource), without
+	// the load and the arrays' copies three times a tick (about 1.2 ms a tick getting in or out, cloud PC)
+	struct ClipNums { bool ok = false; PackedVector3Array hips; PackedFloat32Array yaw; double fps = 0.0; };
+	mutable std::vector<std::pair<String, ClipNums>> _clip_nums;
+	const ClipNums &_nums(const String &c) const;
 	Vector3 _line(const String &act, double yaw) const;
 	Vector3 _at_yaw(const Vector3 &v, double yaw) const;
 	double _yaw_of(const Vector3 &fwd) const;

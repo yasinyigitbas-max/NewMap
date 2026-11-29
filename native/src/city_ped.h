@@ -130,12 +130,19 @@ public:
 	void set_next_blend(double p_s) { next_blend = p_s; }   // (the next fresh clip blends in over this long: 0 a cut, where two roots far apart would swing the hips through the blend)
 	double next_blend = -1.0;   // (the next fresh clip starts this far in: a start clip's still lead-in skipped)
 	double pending_seek = -1.0;
+	bool anim_held = false;
+	void anim_rehold();
 	// what this figure looks like (its body's mesh and its clothes): another figure of the same person takes them on
 	String get_body() const { return body_id; }
 	Ref<Mesh> get_body_mesh() const;
 	Ref<ShaderMaterial> get_look() const;
 	Vector3 bone_world(const char *p_bone) const;   // (traces) a bone's place as drawn, world
 	int get_mode() const { return mode; }
+	// (29 Nov, reports/GAME COST.md) his animation player held still while a new body walks for him (city_crowd_trav.cpp
+	// trav_old_pause): its processing off, its mode and its caches as they are; a clip started while held (CityPed's own
+	// play calls, the only ones) is held again at once, before the engine's processing pass could run it
+	void set_anim_held(bool p_on);
+	bool get_anim_held() const { return anim_held; }
 	void set_drawn(bool p_on);   // (28 Nov) his mesh drawn or not, the figure itself going on as it was: a new body is drawn in his place (city_crowd_trav.cpp)
 	// a hard knock: once down it lies until told (a medic has been); false: it gets up as it would
 	void set_stay_down(bool p_on) { stay_down = p_on; }

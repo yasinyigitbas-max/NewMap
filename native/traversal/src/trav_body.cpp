@@ -269,13 +269,24 @@ Dictionary TravBody::probe(const Vector3 &feet, double from_up, double reach) {
 		none["hit"] = false;
 		return none;
 	}
-	Ref<PhysicsShapeQueryParameters3D> q;
-	q.instantiate();
+	// (29 Nov, reports/NPC BODY COST.md) one query object per body, kept, instead of a new one (and a new exclude list)
+	// at every probe, four to six a tick: every field it has is set again here, as a new one would have it (margin 0,
+	// bodies, no areas), so the query is the same
+	if (_probe_q.is_null()) {
+		_probe_q.instantiate();
+	}
+	Ref<PhysicsShapeQueryParameters3D> q = _probe_q;
 	q->set_shape(_probe);
-	TypedArray<RID> ex;
-	ex.push_back(get_rid());
-	q->set_exclude(ex);
+	if (_probe_q_rid != get_rid()) {
+		TypedArray<RID> ex;
+		ex.push_back(get_rid());
+		q->set_exclude(ex);
+		_probe_q_rid = get_rid();
+	}
 	q->set_collision_mask(trav::probe_mask(this));
+	q->set_margin(0.0);
+	q->set_collide_with_bodies(true);
+	q->set_collide_with_areas(false);
 	Vector3 start = feet + mul(UP, from_up);
 	double length = from_up - PROBE_R + reach;
 	q->set_transform(Transform3D(Basis(), start));
@@ -641,6 +652,10 @@ void TravBody::_run_move(double dt) {
 	}
 }
 
+// (29 Nov, reports/NPC BODY COST.md) a key of the input sample, made once (the same text key: the same lookup) instead
+// of a new String and Variant for each of ten keys every tick; never freed (it must outlive the engine)
+#define SK(text) ([]() -> const Variant & { static const Variant *k = new Variant(text); return *k; }())
+
 void TravBody::_physics_process(double dt) {
 	TRAV_PM(TRAV_BODY);
 	if (Engine::get_singleton()->is_editor_hint()) {
@@ -653,11 +668,11 @@ void TravBody::_physics_process(double dt) {
 		s = tape_o->call("sample");
 	}
 	last_sample = s;
-	bool act = (bool)s.get("act", false);
+	bool act = (bool)s.get(SK("act"), false);
 	act_now = act && !act_held;
 	act_held = act;
-	bool text = (bool)s.get("text", false);
-	bool call = (bool)s.get("call", false);
+	bool text = (bool)s.get(SK("text"), false);
+	bool call = (bool)s.get(SK("call"), false);
 	if (text && !_text_was) {
 		phone = phone == 1 ? 0 : 1;
 	}
@@ -666,9 +681,9 @@ void TravBody::_physics_process(double dt) {
 	}
 	_text_was = text;
 	_call_was = call;
-	double mx = (double)s.get("mx", 0.0);
-	double mz = (double)s.get("mz", 0.0);
-	double yaw = (double)s.get("yaw", 0.0);
+	double mx = (double)s.get(SK("mx"), 0.0);
+	double mz = (double)s.get(SK("mz"), 0.0);
+	double yaw = (double)s.get(SK("yaw"), 0.0);
 	stick_dir = V(mx, 0.0, mz).rotated(UP, (real_t)yaw).limit_length(1.0);
 	if (move_path.is_valid()) {
 		stick_held = D(Vector2((real_t)mx, (real_t)mz).length()) > 0.2;
@@ -679,16 +694,16 @@ void TravBody::_physics_process(double dt) {
 	if (D(stick.length()) > 1.0) {
 		stick = stick.normalized();
 	}
-	bool want_low = (bool)s.get("crouch", false);
+	bool want_low = (bool)s.get(SK("crouch"), false);
 	narrow = lite ? 0 : _narrow_now();
 	if (want_low && !crouched && state == GROUND && jump_timer <= 0.0 && narrow == 0) {
 		_set_crouched(true);
 	} else if (crouched && (!want_low || narrow > 0) && can_stand()) {
 		_set_crouched(false);
 	}
-	run_asked = (bool)s.get("run", false);
+	run_asked = (bool)s.get(SK("run"), false);
 	stick_held = D(stick.length()) > 0.2;
-	_wish = mul(stick.rotated(UP, (real_t)yaw), (crouched ? CROUCH_SPEED : ((bool)s.get("run", false) ? RUN : WALK)) * pace);
+	_wish = mul(stick.rotated(UP, (real_t)yaw), (crouched ? CROUCH_SPEED : ((bool)s.get(SK("run"), false) ? RUN : WALK)) * pace);
 	if (narrow > 0 && D(_wish.length()) > (narrow == 1 ? NARROW_SPEED : NARROW_SPEED_LEAST)) {
 		_wish = mul(_wish.normalized(), narrow == 1 ? NARROW_SPEED : NARROW_SPEED_LEAST);
 	}
@@ -752,7 +767,7 @@ void TravBody::_physics_process(double dt) {
 	}
 	face_in = false;
 
-	bool jump_now = (bool)s.get("jump", false);
+	bool jump_now = (bool)s.get(SK("jump"), false);
 	if (state == GROUND && jump_now && !_jump_held && jump_timer <= 0.0 && !crouched) {
 		_jump_still = D(hvel.length()) < 2.0;
 		jump_timer = _jump_still ? (JUMP_DIP_STAND + JUMP_PUSH_STAND) : JUMP_PUSH_RUN;

@@ -1293,6 +1293,7 @@ Object *CityTraffic::take_car(int32_t p_id, bool p_fight) {
 
 // The knocked cars, every physics step: the driver's foot, who may drive on, who is taken away.
 void CityTraffic::loose_update(double p_delta) {
+	pm::Scope _pm(pm::TRF_LOOSE);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	const float dt = (float)p_delta;
 	for (int k = 0; k < LOOSE; k++) {
 		LooseCar &L = loose[k];

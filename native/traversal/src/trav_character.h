@@ -22,6 +22,7 @@ namespace godot {
 
 class TravCharacter : public Node3D {
 	GDCLASS(TravCharacter, Node3D)
+	friend class TravHold;      // (the hands and the hold weights given directly each tick: trav_hold.cpp)
 
 public:
 	struct JumpDef {
@@ -83,9 +84,24 @@ public:
 	AnimationPlayer *player = nullptr;
 	String model_path;
 	String note;
+	String _note_mode;      // (what the readout's line is made of when it is read: see _get "note")
+	String _note_landing;
+	double _note_scale = 0.0;
+	bool _note_set = false;
+	StringName _seek_sn;      // (the seek parameter of _act, made when the act changes: _seek)
+	String _seek_sn_act;
+	bool _seek_sn_ok = false;
 	String landing_kind;
 	double lean = 0.0;
 	double arm_open_deg = 9.0;
+
+	// what _set does with "item_grip_w", "item_turned", "item_hold_w", "hold_r_take" ... (TravHold, each tick)
+	void put_item_grip_w(const Variant &p_value);
+	void put_item_turned(const Variant &p_value);
+	void put_item_hold_w(const Variant &p_value);
+	void put_hold_take(int k, const Variant &p_value);
+	void put_hold_w(int k, const Variant &p_value);
+	void put_hold_t(int k, const Variant &p_value);
 
 protected:
 	Node3D *_pivot = nullptr;

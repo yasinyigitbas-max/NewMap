@@ -146,7 +146,7 @@ void CityGame::settings_defaults() {
 	settings = Dictionary();
 	settings["master"] = 1.0; settings["music"] = 0.8; settings["voice"] = 1.0; settings["sfx"] = 0.9;
 	settings["preset"] = "high"; settings["locale"] = "tr"; settings["cam_sens"] = 1.0; settings["invert_y"] = false;
-	settings["touch_scale"] = 1.0; settings["pscale"] = 0.5; settings["pcolors"] = 0; settings["msaa"] = "auto"; settings["battery_saver"] = false;
+	settings["touch_scale"] = 1.0; settings["pscale"] = 0.67; settings["pcolors"] = 0; settings["msaa"] = "auto"; settings["battery_saver"] = false;
 }
 
 void CityGame::load_device() {
@@ -156,12 +156,14 @@ void CityGame::load_device() {
 	if (v.get_type() != Variant::DICTIONARY) return;
 	const Dictionary d = v;
 	for (const char *k : DEVICE_KEYS) if (d.has(k)) settings[k] = d[k];
-	if ((int)d.get("gfx_rev", 0) < 2) { settings["pscale"] = 0.5; save_device(); }
+	// (29 Nov, Yasin: "resolution scale does nothing ... our default was supposed to be .67 with sgsr on") rev 3: the render
+	// scale is applied (apply_settings) and starts at 0.67; an older device file's value (the old pixel look's 0.25 / 0.5) is reset
+	if ((int)d.get("gfx_rev", 0) < 3) { settings["pscale"] = 0.67; save_device(); }
 }
 
 void CityGame::save_device() {
 	Dictionary d;
-	d["gfx_rev"] = 2;
+	d["gfx_rev"] = 3;
 	for (const char *k : DEVICE_KEYS) d[k] = settings[k];
 	Ref<FileAccess> f = FileAccess::open("user://device_settings.json", FileAccess::WRITE);
 	if (f.is_valid()) f->store_string(JSON::stringify(d, "\t"));
@@ -200,6 +202,14 @@ void CityGame::apply_settings() {
 		const String m = settings.get("msaa", "auto");
 		const String pre = settings.get("preset", "high");
 		const bool want = pre != "low";
+		// the render scale (Yasin, 29 Nov): the 3D picture at this share of the screen, scaled up by SGSR 1 (the engine's FSR 1
+		// mode, which Yasin's engine runs as SGSR in the Mobile renderer; sharpness 0.2 as measured on the Redmi, 28 Nov night)
+		if (vp) {
+			const double ps = std::min(std::max((double)settings.get("pscale", 0.67), 0.25), 1.0);
+			vp->set_scaling_3d_scale((float)ps);
+			vp->set_scaling_3d_mode(ps < 0.99 ? Viewport::SCALING_3D_MODE_FSR : Viewport::SCALING_3D_MODE_BILINEAR);
+			vp->set_fsr_sharpness(0.2f);
+		}
 		if (vp) vp->set_msaa_3d((m == "off" || (m == "auto" && !want) || (m == "on" && !want)) ? Viewport::MSAA_DISABLED : Viewport::MSAA_2X);
 	}
 	emit_signal("settings_applied");

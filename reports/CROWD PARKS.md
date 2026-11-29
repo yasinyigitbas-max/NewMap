@@ -166,3 +166,20 @@ A far figure (beyond 24 m) still sits at its place's height with no seat check (
   every promenade together 58-60 walking with the new places against 56-62 with the old, about 45 at places either way.
 - **Not fixed**: seed 1 of the crowd test (not one of the three run as the gate) fails H "inside the player": the test
   sets the player down on a walker who stands there; it failed the same way before this round (11, now 42 samples).
+
+## Merged with the night branch (29 Nov: the middle tier, drive-cost)
+
+- The cast now goes through the middle tier's one rule: a walker is the same body in the full, middle and card tiers.
+  `far_body_of(i)` asks the cast (`city_crowd_cast.cpp`); my own slot-swapping (trav_recast, a second spare pool,
+  TravNb::id) is gone: the middle tier's trav_model_for / trav_spare / trav_warm do it. drive-cost's set_anim_held,
+  the ClipData read once and trav_old_pause are kept as on night.
+- The far table has 24 of the 47 bodies; the cast chooses only among those (else a walker would be another person
+  in another tier). Not in it: the street sex worker (night corners get the femme fatale, 18-4), police, paramedic,
+  nurse, lifeguard, tourist and others. Police actors fall back to a street body, as on night.
+- Cost (tests/game/bench_drive_cost.gd, cloud PC, one run each): the cast is decided once per walker and cached per
+  crowd row; crowd_draw 0.035 -> 0.034 ms a frame, crowd_mid 0.009 -> 0.008 (the cast is inside these): below what the
+  bench resolves.
+- test_trav_people FAILS on the merge (2): fewer people come within body range of its one spot (2-4 against 6-10), so
+  it averages over 1-4 bodies; with night's places.bin and the same code it passes (11 bodies), with the cast off and
+  my places.bin it fails the same way: it is the rebuilt places.bin changing the random course at that spot, not the
+  cast; each body follows its walker as on night (about 1 m for a walker held up, in both). Not changed.

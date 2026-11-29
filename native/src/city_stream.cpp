@@ -364,6 +364,7 @@ void CityStream::update_focus(const Vector3 &p_in, bool p_now, const Vector3 &p_
 }
 
 void CityStream::_process(double) {
+	pm::Scope _pm(pm::STREAM);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (Engine::get_singleton()->is_editor_hint()) return;
 	const uint64_t t0 = usec();
 	process_stream(t0);

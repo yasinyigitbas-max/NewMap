@@ -13,6 +13,7 @@ namespace godot {
 
 class TravArmOpen : public SkeletonModifier3D {
 	GDCLASS(TravArmOpen, SkeletonModifier3D)
+	friend class TravCharacter;      // (its fields set directly each tick: trav_character.cpp put)
 	double flat = 0.0;
 	double fwd_deg = 0.0;
 	double palm_back = 0.0;
@@ -37,6 +38,7 @@ public:
 
 class TravTrunkTurn : public SkeletonModifier3D {
 	GDCLASS(TravTrunkTurn, SkeletonModifier3D)
+	friend class TravCharacter;      // (its fields set directly each tick: trav_character.cpp put)
 	double head_deg = 0.0;
 	double turn_deg = 0.0;
 	int _low = -1;
@@ -87,6 +89,7 @@ public:
 
 class TravFingerGrip : public SkeletonModifier3D {
 	GDCLASS(TravFingerGrip, SkeletonModifier3D)
+	friend class TravCharacter;      // (its fields set directly each tick: trav_character.cpp put)
 	Array w;
 	Array deg;
 	Array thumb_to;

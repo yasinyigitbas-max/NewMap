@@ -1,5 +1,6 @@
 // CityPhone: see city_phone.h.
 #include "city_phone.h"
+#include "perf_marks.h"
 #include "city_game.h"
 #include "city_hud.h"
 #include "el_sfx.h"
@@ -285,6 +286,7 @@ void CityPhone::take_photo() {
 }
 
 void CityPhone::_process(double p_delta) {
+	pm::Scope _pm(pm::PHONE);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	if (call_state == 2) {
 		call_t += p_delta;
 		if (call_line) call_line->set_text(String("On call  ") + String::num_int64((int64_t)call_t / 60) + String(":") + String::num_int64((int64_t)call_t % 60).pad_zeros(2));

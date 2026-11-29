@@ -1,5 +1,6 @@
 // The walking crowd: see ped_crowd.h. This file: the graph, the walking on the pavement's line, who appears and leaves.
 #include "ped_crowd.h"
+#include "perf_marks.h"
 
 #include "ped_inl.h"
 #include "street_build.h"
@@ -373,6 +374,7 @@ float Crowd::hour_factor(int zone) const {
 }
 
 void Crowd::population(double clock) {
+	pm::Scope _pm(pm::CROWD_POP);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	(void)clock;
 	{   // a jump of the camera (a teleport, a new game): the streets round it fill at once, as at the start
 		const float jx = cam_x - last_cx, jz = cam_z - last_cz;

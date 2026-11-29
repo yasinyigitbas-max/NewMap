@@ -8,6 +8,7 @@
 // Cheap on purpose: at most four (the near band's own count), the lite body, none beyond near_r (the crowd turns its
 // modifiers off past 22 m; nothing is drawn here beyond it either). A slot left empty is hidden and not processed.
 #include "city_traffic.h"
+#include "perf_marks.h"
 
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/class_db_singleton.hpp>
@@ -48,6 +49,7 @@ const std::vector<String> &npc_ids() {
 }
 
 void CityTraffic::wheel_men_update(const int32_t *p_rows, const float (*p_pose)[8], int p_n) {
+	pm::Scope _pm(pm::TRF_DRIVERS);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
 	ClassDBSingleton *db = ClassDBSingleton::get_singleton();
 	const bool can = wheel_men_on && db->class_exists("TravBody") && db->class_exists("TravNpcCharacter") && db->class_exists("TravCar") && !npc_ids().empty();
 	bool used[4] = { false, false, false, false };
