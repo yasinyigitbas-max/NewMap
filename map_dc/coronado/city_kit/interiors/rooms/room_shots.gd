@@ -69,7 +69,16 @@ const ROOMS := [["wf_cafe", "f_ne", "seaside_cafe", "O_shopdoor", [Vector3(-0.9,
 		["checkout", Vector3(-1.0, 1.65, 1.6), Vector3(2.4, 1.2, 4.4)], ["street_front", Vector3(-1.0, 1.8, 16.0), Vector3(-1.0, 2.6, 6.0)]]],
 	["wc_hs_b2", "n_hs_b2_amber", "bank", "O_civic_door", [Vector3(-6.0, 1.75, 6.0), Vector3(2.0, 1.6, -3.0)], [Vector3(6.0, 1.75, 6.0), Vector3(-2.0, 1.6, -3.0)], 0.0,
 		[["tellers", Vector3(0.0, 1.65, 2.6), Vector3(0.0, 1.8, -4.6)], ["officers", Vector3(-1.5, 1.65, 4.5), Vector3(-5.0, 1.0, 0.6)],
-		["vault", Vector3(-1.5, 1.65, -3.4), Vector3(-4.3, 1.2, -4.6)], ["street_front", Vector3(0.0, 2.0, 22.0), Vector3(0.0, 3.6, 7.0)]]]]
+		["vault", Vector3(-1.5, 1.65, -3.4), Vector3(-4.3, 1.2, -4.6)], ["street_front", Vector3(0.0, 2.0, 22.0), Vector3(0.0, 3.6, 7.0)]]],
+	["il_ad5ne", "m_gr_ad5ne", "quick_lube", "O_shopdoor", [Vector3(-7.0, 1.75, 6.0), Vector3(-3.0, 1.2, 0.5)], [Vector3(8.2, 2.4, 7.0), Vector3(0.0, 1.0, -4.0)], -6.5,
+		[["desk", Vector3(-6.5, 1.65, 5.5), Vector3(-4.7, 1.3, -1.0)], ["bays", Vector3(-1.6, 2.6, -6.8), Vector3(4.0, 1.0, 5.0)],
+		["waiting", Vector3(-3.0, 1.65, 0.2), Vector3(-8.0, 1.2, 5.0)], ["street_front", Vector3(0.0, 2.0, 24.0), Vector3(0.0, 3.0, 8.0)]]],
+	["m5_ad3se", "m_gr_ad3se", "harbor_view_motel", "O_shopdoor", [Vector3(12.5, 1.75, 4.2), Vector3(16.0, 1.2, -1.0)], [Vector3(17.4, 1.75, 4.2), Vector3(13.0, 1.2, -1.0)], 13.3,
+		[["desk", Vector3(15.0, 1.65, 3.5), Vector3(15.0, 1.4, -2.0)], ["lobby", Vector3(13.0, 1.65, -1.2), Vector3(16.5, 1.0, 4.5)],
+		["back_office", Vector3(12.7, 1.65, -2.3), Vector3(15.5, 1.0, -4.6)], ["street_front", Vector3(15.0, 1.8, 16.0), Vector3(15.0, 2.6, 5.0)]]],
+	["gc_apt_b1", "n_apt_b1_bw", "barber", "O_shopdoor", [Vector3(-5.2, 1.75, 6.0), Vector3(0.0, 1.0, -3.0)], [Vector3(1.8, 1.75, 6.0), Vector3(-4.0, 1.0, -2.0)], -1.1,
+		[["stations", Vector3(-1.0, 1.65, 3.5), Vector3(-5.0, 1.2, -1.0)], ["till", Vector3(-3.0, 1.65, 1.0), Vector3(1.5, 1.2, 4.5)],
+		["basins", Vector3(-1.5, 1.65, 1.5), Vector3(-1.8, 1.0, -3.2)], ["street_front", Vector3(-1.5, 1.8, 16.0), Vector3(-1.5, 2.6, 7.0)]]]]
 var out := "user://room_shots"
 var only: PackedStringArray = []   # --only=room,room
 var nosun := false

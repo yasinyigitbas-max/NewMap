@@ -34,6 +34,9 @@ func _run() -> void:
 	if only.is_empty() or only.has("ph_ad5nw"): await _pizza_hurt()
 	if only.is_empty() or only.has("wg_hp_west"): await _wallgreeds()
 	if only.is_empty() or only.has("wc_hs_b2"): await _wells_cargo()
+	if only.is_empty() or only.has("il_ad5ne"): await _iffy_lube()
+	if only.is_empty() or only.has("m5_ad3se"): await _motel5()
+	if only.is_empty() or only.has("gc_apt_b1"): await _grate_clips()
 	quit()
 
 func _entry(id: String) -> Dictionary:
@@ -1214,4 +1217,263 @@ func _wells_cargo() -> void:
 	var root := r.build()
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "bank", "name": "Wells Cargo", "chain": "wellscargo"})
 	r.save("wc_hs_b2")
+	root.free()
+
+## a wall along z (constant x) as boxes, with gaps: segs = [[z0, z1, y0, y1], ...] the solid parts
+func _wall_x(r: R, key: String, x: float, segs: Array, t := 0.12) -> void:
+	for sg: Array in segs:
+		r.box(key, Vector3(x, (float(sg[2]) + float(sg[3])) * 0.5, (float(sg[0]) + float(sg[1])) * 0.5), Vector3(t, float(sg[3]) - float(sg[2]), float(sg[1]) - float(sg[0])))
+## the same along x (constant z)
+func _wall_z(r: R, key: String, z: float, segs: Array, t := 0.12) -> void:
+	for sg: Array in segs:
+		r.box(key, Vector3((float(sg[0]) + float(sg[1])) * 0.5, (float(sg[2]) + float(sg[3])) * 0.5, z), Vector3(float(sg[1]) - float(sg[0]), float(sg[3]) - float(sg[2]), t))
+
+## ========================================================================================================= IFFY LUBE
+## Strand / Adela, m_gr_ad5ne: industrial/ind_repair (the old Ten Minute Lube), next door to KFP. Inside 17.4 x 15.25 m,
+## 5.9 m to the roof. Front: the office door (x -6.5) and its window (x -3.8), two roll-ups (x 0.6, 6.0, shut); left
+## wall: a window behind the desk; back: a fire door.
+## Read from the door: the waiting room under its own low ceiling - the service desk ahead (the keys on the board behind
+## it, OUR SERVICES), the sofa and the car words on the left, the TV, chairs along a glass wall where you watch your car
+## in the bays; the vending machine and the water by the door. Through the glass the workshop: two cars nose-in under
+## BAY 1 and BAY 2, tool chests between them, tyres on the right wall, the bench and the oil at the back, the engine hoist
+## and the wheel balancer; the parts room behind the office.
+func _iffy_lube() -> void:
+	var s := _start("il_ad5ne", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["industrial/ind_repair"]
+	var X0 := -8.7; var X1 := 8.7; var ZB := -7.7; var ZF := 7.55; var F := 0.02; var H := 5.6; var OH := 3.2; var PX := -2.0; var OBZ := -1.0
+	r.mat("floor", "Tiles141", 1.0, Color(0.92, 0.92, 0.9))
+	r.mat("floor_bay", "Concrete034", 3.0, Color(0.78, 0.78, 0.76))
+	r.mat("wall", "PaintedPlaster017", 2.0, Color(0.92, 0.92, 0.9))
+	r.mat("wall_blue", "PaintedPlaster017", 2.0, Color(0.16, 0.26, 0.5))
+	r.mat("ceil", "OfficeCeiling002", 1.2)
+	r.mat("door", "Wood058", 1.0, Color(0.45, 0.33, 0.22))
+	r.plain("roof", Color(0.55, 0.56, 0.58), 0.8)
+	r.plain("skirt", Color(0.15, 0.12, 0.1), 0.5)
+	r.plain("light_panel", Color(1.0, 0.98, 0.95), 0.3, 1.4)
+	r.plain("rod", Color(0.1, 0.1, 0.1), 0.4)
+	r.plain("paint_yel", Color(0.95, 0.75, 0.1), 0.7)
+	r.plain("frame_metal", Color(0.16, 0.15, 0.14), 0.35)
+	r.flat("floor", X0, OBZ, PX, ZF, F); r.flat("floor_bay", X0, ZB, PX, OBZ, F); r.flat("floor_bay", PX, ZB, X1, ZF, F)
+	r.flat("ceil", X0, ZB, PX, ZF, OH, false); r.flat("roof", PX, ZB, X1, ZF, H, false)
+	r.walls4(c, X0, X1, ZB, ZF, F, H)
+	# the glass wall between the waiting room and the bays: a low wall, glass, the wall over it; two staff doorways
+	# (behind the desk, from the parts room); a solid strip for the TV
+	_wall_x(r, "wall", PX, [[ZB, -4.6, F, H], [-3.7, -1.0, F, H], [-0.1, 1.0, F, H], [3.4, 5.0, F, H], [6.8, ZF, F, H],
+		[-4.6, -3.7, 2.2, H], [-1.0, -0.1, 2.2, H], [1.0, 3.4, F, 1.0], [1.0, 3.4, 2.6, H], [5.0, 6.8, F, 1.0], [5.0, 6.8, 2.6, H]])
+	r._ensure_glass()
+	for gz: Array in [[1.0, 3.4], [5.0, 6.8]]:
+		r.box("glass_clear", Vector3(PX, 1.8, (float(gz[0]) + float(gz[1])) * 0.5), Vector3(0.02, 1.6, float(gz[1]) - float(gz[0])))
+		var n := maxi(1, roundi((float(gz[1]) - float(gz[0])) / 1.2))
+		for k in n + 1:
+			var mz := float(gz[0]) + (float(gz[1]) - float(gz[0])) * k / n
+			r.box("frame_metal", Vector3(PX, 1.8, mz), Vector3(0.14, 1.6, 0.05))
+		r.box("frame_metal", Vector3(PX, 1.0, (float(gz[0]) + float(gz[1])) * 0.5), Vector3(0.16, 0.05, float(gz[1]) - float(gz[0])))
+	# the office's back wall (the parts room's door in it), blue under the dado
+	_wall_z(r, "wall", OBZ, [[X0, -3.4, F, OH], [-2.5, PX, F, OH], [-3.4, -2.5, 2.2, OH]])
+	for bs: Array in [[X0, -7.3], [-5.7, -5.0], [-2.6, PX]]: r.box("wall_blue", Vector3((float(bs[0]) + float(bs[1])) * 0.5, F + 0.55, ZF - 0.012), Vector3(float(bs[1]) - float(bs[0]), 1.1, 0.02))      # (clear of the door and the window)
+	r.box("wall_blue", Vector3(X0 + 0.012, F + 0.55, (OBZ + ZF) * 0.5), Vector3(0.02, 1.1, ZF - OBZ))
+	# ---- the service desk: two counters clad in the brand's blue, the till, the keys and the services behind
+	r.prop("shop_counter", -5.6, 0.75, 0.0); r.prop("shop_counter", -3.78, 0.75, 0.0)
+	r.prop("cash_register", -5.85, 0.71, 180.0, 0.964)
+	r.plate(BR + "iffylube/counter_front.png", Vector3(-5.6, F + 0.5, 1.095), Vector3(0, 0, 1), 1.82, 0.95)
+	r.plate(BR + "iffylube/counter_front.png", Vector3(-3.78, F + 0.5, 1.095), Vector3(0, 0, 1), 1.82, 0.95)
+	_hang(r, BR + "iffylube/service.png", -4.69, 1.6, 2.5, 1.2, 0.3, OH)
+	r.prop("office_chair", -4.7, 0.0, 0.0)
+	r.prop("key_rack_wall", -6.6, OBZ + 0.09, 0.0, 1.35)
+	r.plate(BR + "iffylube/services.png", Vector3(-4.3, F + 1.9, OBZ + 0.07), Vector3(0, 0, 1), 1.5, 1.0)
+	r.prop("storage_cabinet", -8.0, OBZ + 0.31, 0.0)
+	r.plate(BR + "iffylube/notice_staff.png", Vector3(PX - 0.07, F + 2.45, -0.55), Vector3(-1, 0, 0), 0.5, 0.25)
+	r.plate(BR + "iffylube/notice_staff.png", Vector3(PX + 0.07, F + 2.45, -0.55), Vector3(1, 0, 0), 0.5, 0.25)
+	# ---- the waiting room: the sofa under the car words, the coffee table, the TV on the solid strip, chairs at the
+	# glass, the vending machine and the water by the door, a plant in the window
+	r.prop("sofa_3seat", X0 + 0.45, 4.2, 90.0)
+	r.prop("coffee_table", -7.45, 4.2, 90.0)
+	r.plate(BR + "iffylube/car_words.png", Vector3(X0 + 0.02, F + 1.95, 4.2), Vector3(1, 0, 0), 2.0, 1.0)
+	r.prop("tv_console", PX - 0.29, 4.2, -90.0)
+	r.prop("tv_set", PX - 0.15, 4.2, -90.0, 0.55)
+	r.plate(BR + "iffylube/notice_ready.png", Vector3(PX - 0.07, F + 2.0, 4.2), Vector3(-1, 0, 0), 0.6, 0.3)
+	for cz: float in [1.6, 2.25, 2.9]: r.prop("side_chair", PX - 0.33, cz, -90.0)      # (their backs to the glass)
+	for cz2: float in [5.4, 6.05]: r.prop("side_chair", PX - 0.33, cz2, -90.0)
+	r.prop("vending_snack", -8.1, ZF - 0.74, 180.0)
+	r.prop("water_cooler", -2.38, ZF - 0.3, 180.0)
+	r.plate(BR + "iffylube/notice_coffee.png", Vector3(PX - 0.07, F + 1.75, 7.15), Vector3(-1, 0, 0), 0.6, 0.3)
+	r.prop("potted_plant", -4.1, ZF - 0.3)
+	r.prop("indoor_bin", -7.7, 1.6)
+	# ---- the parts room behind the office: oil on the left wall, tyres and a cabinet on the back wall
+	r.prop("oil_can_shelf", X0 + 0.25, -2.6, 90.0); r.prop("oil_can_shelf", X0 + 0.25, -4.0, 90.0)
+	r.prop("tire_rack", -6.6, ZB + 0.37, 0.0)
+	r.prop("storage_cabinet", -4.6, ZB + 0.26, 0.0)
+	r.prop("pegboard_wall", -3.2, ZB + 0.14, 0.0)
+	# ---- the bays: two cars nose-in, the bays' lines on the floor, tool chests between them, tyres on the right wall,
+	# the balancer, the hoist, the bench and the oil on the back wall
+	r.prop("showroom_car", 0.6, 2.3, 90.0); r.prop("showroom_car", 6.0, 1.6, 90.0)
+	for lx: float in [-1.3, 2.5, 4.1, 7.9]: r.box("paint_yel", Vector3(lx, F + 0.003, 2.6), Vector3(0.1, 0.006, 9.6))
+	for bz: float in [-2.2]: r.box("paint_yel", Vector3(0.6, F + 0.003, bz), Vector3(3.9, 0.006, 0.1)); r.box("paint_yel", Vector3(6.0, F + 0.003, bz), Vector3(3.9, 0.006, 0.1))
+	r.prop("tool_chest", 3.3, 4.6, -90.0); r.prop("tool_chest", 3.3, 0.6, 90.0)
+	r.prop("tire_rack", X1 - 0.37, -3.3, -90.0); r.prop("tire_rack", X1 - 0.37, -5.5, -90.0)
+	r.prop("wheel_balancer", X1 - 0.4, -0.9, -90.0)
+	r.prop("engine_hoist", 3.3, -3.6, 0.0)
+	r.prop("workbench", 2.6, ZB + 0.46, 0.0)
+	r.prop("pegboard_wall", 4.4, ZB + 0.14, 0.0)
+	r.prop("oil_can_shelf", 6.2, ZB + 0.25, 0.0)
+	r.prop("indoor_bin", 7.7, ZB + 0.25)
+	r.box("paint_yel", Vector3((PX + X1) * 0.5, F + 1.2, ZB + 0.012), Vector3(X1 - PX, 0.15, 0.02))
+	r.box("paint_yel", Vector3(X1 - 0.012, F + 1.2, (ZB + ZF) * 0.5), Vector3(0.02, 0.15, ZF - ZB))
+	_hang(r, BR + "iffylube/bay_1.png", 0.6, 6.4, 3.8, 1.4, 0.39, H)
+	_hang(r, BR + "iffylube/bay_2.png", 6.0, 6.4, 3.8, 1.4, 0.39, H)
+	r.plate(BR + "iffylube/logo.png", Vector3(3.3, 3.4, ZB + 0.02), Vector3(0, 0, 1), 1.6, 1.6)
+	# ---- light: panels in the office's low ceiling, high panels over the bays; daylight at the window
+	for op: Vector2 in [Vector2(-6.4, 4.2), Vector2(-3.6, 4.2), Vector2(-4.7, 0.2), Vector2(-5.4, -4.3)]:
+		r.pendant(op.x, op.y, OH, 0.0, Color(1.0, 0.98, 0.94), 0.85, 5.0, true)
+	for bp: Vector2 in [Vector2(0.6, 4.0), Vector2(0.6, -1.8), Vector2(6.0, 4.0), Vector2(6.0, -1.8), Vector2(3.3, -5.6)]:
+		r.pendant(bp.x, bp.y, H, 0.0, Color(1.0, 1.0, 0.97), 1.3, 7.5, true)
+	_daylight(r, -3.8, F + 1.7, ZF - 0.8, 0.5, 5.0)
+	_wear(r, F, [[-6.5, 4.3, 1.4, 6.4], [-4.7, 1.6, 3.6, 0.8], [0.6, 2.4, 2.8, 9.0], [6.0, 2.4, 2.8, 9.0], [3.3, -4.0, 4.0, 3.0]])
+	# ---- outside: the band across the whole front over the roll-ups, the office's own board over its door and window
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.6, 0.12, 0.1))
+	r.box("sign_box", Vector3(0.0, 5.25, 8.06), Vector3(16.2, 1.06, 0.12))
+	r.plate(BR + "iffylube/band_front.png", Vector3(0.0, 5.25, 8.125), Vector3(0, 0, 1), 16.0, 1.0, true)
+	r.board_art(c, "front", -5.0, BR + "iffylube/office.png")
+	var fronts := [["w1", "z", 7.9, ZF, -5.0, -2.6, 0.75, 2.5, 2]]
+	_storefronts(r, "il_ad5ne", fronts, BR + "iffylube/window.png", 1.5, 0.88, 1.65)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "car_repair", "name": "Iffy Lube", "chain": "iffylube"})
+	r.save("il_ad5ne")
+	root.free()
+
+## ======================================================================================================== MOTEL 5 1/2
+## Strand, m_gr_ad3se: extras/motel_inn_court (the old Harbor View Motel), the office: the single-storey end of the
+## motel, inside 5.5 x 9.25 m, a 3 m ceiling. Front: the door (x 13.3) and a storefront (x 15.9); right wall: a window;
+## back: the office's back door and a small window.
+## From the door: the front desk across the room (the clerk faces you, the keys on the board behind, ROOM RATES), the
+## luggage cart at its end; the sofa in the window looking in; breakfast (donuts and water) on the right wall; the
+## brochures and the front-desk phrases on the left; the back office behind the desk (a desk, the linen machines).
+func _motel5() -> void:
+	var s := _start("m5_ad3se", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["extras/motel_inn_court"]
+	var X0 := 12.2; var X1 := 17.7; var ZB := -4.7; var ZF := 4.55; var F := 0.02; var H := 3.0; var PZ := -2.0
+	_shell(r, c, X0, X1, ZB, ZF, F, H, PZ, "Carpet012", "Tiles143", Color(0.97, 0.94, 0.86), {"front": true, "back": true, "left": false, "right": true})
+	r.mat("floor", "Carpet012", 1.5, Color(0.42, 0.5, 0.72))
+	r.mat("wall_blue", "PaintedPlaster017", 2.0, Color(0.2, 0.34, 0.6))
+	r.mat("wains", "Wood058", 1.0, Color(0.45, 0.32, 0.2))
+	r.plain("pendant_shade", Color(0.85, 0.82, 0.7), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.88, 0.65), 0.3, 6.0)
+	# the partition behind the desk (blue, the staff doorway at its left end)
+	_wall_z(r, "wall_blue", PZ, [[13.2, X1, F, H], [X0, 13.2, 2.2, H]])
+	r.plate(BR + "starducks/door_staff.png", Vector3(12.7, F + 2.45, PZ + 0.07), Vector3(0, 0, 1), 0.42, 0.28)
+	for wz: Array in [[X0, 1.0], [X1, -1.0]]:
+		r.box("wains", Vector3(float(wz[0]) + float(wz[1]) * 0.015, F + 0.5, (PZ + ZF) * 0.5), Vector3(0.03, 1.0, ZF - PZ))
+	# ---- the front desk: the clerk's chair, the keys, the rates, the badge
+	r.prop("reception_desk", 15.0, 0.1, 0.0)
+	r.prop("office_chair", 15.0, -1.45, 0.0)
+	r.prop("key_rack_wall", 14.1, PZ + 0.09, 0.0, 1.3)
+	r.plate(BR + "motel5/rates.png", Vector3(15.45, F + 1.85, PZ + 0.07), Vector3(0, 0, 1), 1.1, 0.73)
+	r.plate(BR + "motel5/logo.png", Vector3(16.85, F + 1.85, PZ + 0.07), Vector3(0, 0, 1), 0.7, 0.7)
+	_hang(r, BR + "motel5/front_desk.png", 15.0, 1.05, 2.3, 1.2, 0.3, H)
+	r.prop("luggage_cart", X1 - 0.35, -1.3, 90.0)      # (kept behind the desk)
+	r.plate(BR + "motel5/notice_checkout.png", Vector3(X1 - 0.02, F + 2.0, 0.85), Vector3(-1, 0, 0), 0.6, 0.3)
+	r.plate(BR + "motel5/notice_rules.png", Vector3(X0 + 0.02, F + 1.75, -1.3), Vector3(1, 0, 0), 0.6, 0.3)
+	# ---- the lobby: the sofa in the window, a table, breakfast on the right wall, brochures and phrases on the left
+	r.prop("sofa_3seat", 16.0, ZF - 0.45, 180.0)
+	r.prop("coffee_table", 16.0, 3.0, 0.0)
+	r.prop("donut_display_rack", X1 - 0.33, 1.8, -90.0)
+	r.prop("water_cooler", X1 - 0.22, 2.9, -90.0)
+	r.plate(BR + "motel5/notice_breakfast.png", Vector3(X1 - 0.02, F + 2.15, 1.8), Vector3(-1, 0, 0), 0.6, 0.3)
+	r.prop("brochure_rack", X0 + 0.22, 2.25, 90.0)
+	r.plate(BR + "motel5/phrases.png", Vector3(X0 + 0.02, F + 1.65, 0.1), Vector3(1, 0, 0), 1.2, 0.8)
+	r.prop("potted_plant", X1 - 0.3, ZF - 0.3)
+	r.prop("indoor_bin", X1 - 0.2, 0.9)
+	# ---- the back office: the manager's desk under the small window, the linen machines, a cabinet
+	r.prop("office_desk", 14.6, ZB + 0.4, 0.0)
+	r.prop("office_chair", 14.6, ZB + 1.1, 180.0)
+	r.prop("washer", 12.6, ZB + 0.4, 0.0); r.prop("dryer", 13.35, ZB + 0.4, 0.0)      # (clear of the staff doorway)
+	r.prop("storage_cabinet", X1 - 0.26, -3.3, -90.0)
+	# ---- light: two warm pendants in the lobby, one over the desk, a panel in the back office
+	r.pendant(15.0, 0.3, H, 0.55, Color(1.0, 0.84, 0.62), 1.0, 4.5)
+	r.pendant(13.7, 2.8, H, 0.55, Color(1.0, 0.84, 0.62), 0.9, 4.5)
+	r.pendant(16.3, 2.8, H, 0.55, Color(1.0, 0.84, 0.62), 0.9, 4.5)
+	r.pendant(14.9, -3.4, H, 0.0, Color(1.0, 0.98, 0.94), 0.8, 4.5, true)
+	_daylight(r, 15.9, F + 1.7, ZF - 0.8, 0.5, 5.0)
+	_wear(r, F, [[13.3, 2.4, 1.2, 4.0], [14.6, 0.9, 2.6, 0.8], [12.7, -1.3, 0.8, 1.4]])
+	# ---- outside: the brand over the old motel sign, a blade at the door, VACANCY in the window
+	r.board_art(c, "front", 15.0, BR + "motel5/band_front.png")
+	r.blade(BR + "motel5/logo.png", "front", 5.0, 12.35, 2.65, 0.7, 0.6)
+	var fronts := [["w1", "z", 4.88, ZF, 14.3, 17.5, 0.55, 2.75, 2]]
+	_storefronts(r, "m5_ad3se", fronts, BR + "motel5/window.png", 2.0, 1.17, 1.75)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "motel_office", "name": "Motel 5½", "chain": "motel5"})
+	r.save("m5_ad3se")
+	root.free()
+
+## ======================================================================================================== GRATE CLIPS
+## Glorietta hill, n_apt_b1_bw: ck/ck_brk3_row2 under the flats (the old Eighth Street Barbers), the English school's
+## box: inside 7.7 x 12.97 m, ceiling 2.95. Front: the door (x -1.1), a storefront (x -3.8), a window (x 1.3).
+## From the door: the till on the right (PAY HERE, the prices behind it), the waiting chairs in the window, three
+## stations down the left wall (mirror, chair, the barber's light over each), the products and the hairstyles chart on
+## the right wall with HOW WOULD YOU LIKE IT?, the wash basins against the back partition; the staff room behind it.
+func _grate_clips() -> void:
+	var s := _start("gc_apt_b1", 0.02); var r: R = s[0]; var e: Dictionary = s[1]
+	var c: Dictionary = rc["ck/ck_brk3_row2"]
+	var X0 := -5.55; var X1 := 2.14; var ZB := -6.62; var ZF := 6.35; var F := 0.02; var H := 2.95; var PZ := -3.2
+	_shell(r, c, X0, X1, ZB, ZF, F, H, PZ, "WoodFloor034", "Tiles143", Color(0.97, 0.97, 0.96), {"front": true, "back": true, "left": true, "right": false})
+	r.mat("floor", "Tiles141", 1.0, Color(0.9, 0.9, 0.9))
+	r.mat("wains", "PaintedPlaster017", 2.0, Color(0.06, 0.32, 0.6))
+	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.82, 0.22, 0.24))
+	r.plain("pendant_shade", Color(0.06, 0.32, 0.6), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.9, 0.7), 0.3, 6.0)
+	# blue below the dado round the shop, a red partition with the staff doorway at its right end
+	r.box("wains", Vector3(X0 + 0.012, F + 0.55, (PZ + ZF) * 0.5), Vector3(0.02, 1.1, ZF - PZ))
+	r.box("wains", Vector3(X1 - 0.012, F + 0.55, (PZ + ZF) * 0.5), Vector3(0.02, 1.1, ZF - PZ))
+	_wall_z(r, "wall_red", PZ, [[X0, 0.9, F, H], [1.8, X1, F, H], [0.9, 1.8, 2.2, H]])
+	r.plate(BR + "grateclips/notice_staff.png", Vector3(1.35, F + 2.45, PZ + 0.07), Vector3(0, 0, 1), 0.5, 0.25)
+	# ---- the stations: mirror on the wall, the chair facing it, a light over each
+	for sz: float in [2.0, 0.2, -1.6]:
+		r.prop("mirror_station", X0 + 0.22, sz, 90.0)
+		r.prop("barber_chair", -4.3, sz, -90.0)
+		r.pendant(-4.0, sz, H, 0.0, Color(1.0, 0.98, 0.95), 0.7, 4.0, true)
+	# ---- the wash basins against the partition (the client lies back into the bowl)
+	r.prop("wash_basin", -2.3, PZ + 0.62, 0.0); r.prop("wash_basin", -1.3, PZ + 0.62, 0.0)
+	# ---- the till by the door: the counter faces the shop, the clerk between it and the wall, PAY HERE, the prices
+	r.prop("shop_counter", 0.95, 4.2, -90.0)
+	r.prop("cash_register", 1.0, 4.6, 90.0, 0.964)
+	r.plate(BR + "grateclips/counter_front.png", Vector3(0.6, F + 0.5, 4.2), Vector3(-1, 0, 0), 1.82, 0.95)
+	_hang(r, BR + "grateclips/pay_here.png", 0.3, 4.2, 2.25, 1.0, 0.25, H, false)
+	r.plate(BR + "grateclips/prices.png", Vector3(X1 - 0.02, F + 1.75, 4.2), Vector3(-1, 0, 0), 1.0, 0.67)
+	r.prop("office_chair", 1.75, 4.0, -90.0)
+	# ---- the right wall: products, the hairstyles, the phrases
+	r.prop("salon_product_shelf", X1 - 0.2, 2.2, -90.0); r.prop("salon_product_shelf", X1 - 0.2, 1.1, -90.0)
+	r.plate(BR + "grateclips/styles.png", Vector3(X1 - 0.02, F + 1.6, -0.7), Vector3(-1, 0, 0), 1.6, 0.8)
+	r.plate(BR + "grateclips/phrases.png", Vector3(X1 - 0.02, F + 1.6, -2.35), Vector3(-1, 0, 0), 1.1, 0.73)
+	# ---- the waiting chairs in the window, a plant, the walk-in notice, the badge on the left wall
+	for wx: float in [-4.6, -4.0, -3.4, -2.8]: r.prop("side_chair", wx, ZF - 0.4, 180.0)
+	r.prop("potted_plant", X0 + 0.3, ZF - 0.3)
+	r.prop("indoor_bin", 0.45, ZF - 0.25)
+	r.plate(BR + "grateclips/notice_walkin.png", Vector3(0.2, F + 1.9, ZF - 0.02), Vector3(0, 0, -1), 0.6, 0.3)
+	r.plate(BR + "grateclips/logo.png", Vector3(X0 + 0.02, F + 1.9, 5.4), Vector3(1, 0, 0), 0.8, 0.8)
+	# ---- the staff room: the towels' washer and dryer, a shelf, a table for the break, a cabinet
+	r.prop("washer", -1.3, ZB + 0.4, 0.0); r.prop("dryer", -0.5, ZB + 0.4, 0.0)
+	r.prop("wall_shelf", -4.2, PZ - 0.23, 180.0)
+	r.prop("cafe_table", -4.3, -5.4)
+	r.prop("cafe_chair", -4.85, -5.4, 90.0); r.prop("cafe_chair", -3.75, -5.4, -90.0)
+	r.prop("storage_cabinet", X1 - 0.26, -5.3, -90.0)
+	# ---- light: the stations' panels (above), a pendant over the waiting chairs and the till, panels at the basins and
+	# in the staff room; daylight at the storefront
+	r.pendant(-3.7, 5.2, H, 0.5, Color(1.0, 0.85, 0.62), 1.0, 4.5)
+	r.pendant(0.9, 4.2, H, 0.5, Color(1.0, 0.85, 0.62), 0.9, 4.0)
+	r.pendant(-1.6, -1.8, H, 0.0, Color(1.0, 0.98, 0.95), 0.8, 4.5, true)
+	r.pendant(-1.6, -5.0, H, 0.0, Color(1.0, 0.98, 0.95), 0.7, 4.5, true)
+	_daylight(r, -3.8, F + 1.7, ZF - 0.8, 0.5, 5.0)
+	_wear(r, F, [[-1.1, 4.5, 1.2, 3.6], [-4.3, 0.2, 1.2, 4.6], [-1.8, -2.4, 1.6, 0.8]])
+	# ---- outside: a long box sign over the shop's front, the barber's pole and the badge on a bracket by the door
+	r.mat("sign_box", "PaintedPlaster017", 1.0, Color(0.04, 0.3, 0.58))
+	r.box("sign_box", Vector3(-1.75, 3.48, 7.06), Vector3(7.6, 0.64, 0.12))
+	r.plate(BR + "grateclips/band_front.png", Vector3(-1.75, 3.48, 7.125), Vector3(0, 0, 1), 7.5, 0.63, true)
+	r.goods("barber_pole", Transform3D(Basis(), Vector3(0.2, 1.55, 7.1)))
+	r.blade(BR + "grateclips/logo.png", "front", 7.0, 0.2, 2.75, 0.55, 0.6)
+	var fronts := [["front", "z", 6.88, ZF, -5.4, -2.2, 0.55, 2.75, 2]]
+	_storefronts(r, "gc_apt_b1", fronts, BR + "grateclips/window.png", 1.7, 1.0, 1.7)
+	var root := r.build()
+	root.set_meta(&"storefronts", fronts)
+	root.set_meta(&"shop", {"id": String(e.id), "kind": "barber", "name": "Grate Clips", "chain": "grateclips"})
+	r.save("gc_apt_b1")
 	root.free()

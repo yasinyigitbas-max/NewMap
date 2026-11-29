@@ -1229,8 +1229,204 @@ def wellscargo():
     g_notice(os.path.join(o, "notice_words.png"), "MONEY WORDS", "cash  \u2022  card  \u2022  check  \u2022  balance  \u2022  receipt", WC_CREAM, WC_GOLD, WC_BROWN, WC_RED, w=900, h=300)
     g_window(os.path.join(o, "window.png"), L, "OPEN MON - FRI  9 - 5", "ATM INSIDE  \u2022  24 HOURS", WC_GOLD, WC_CREAM, WC_BROWN)
 
+# ================================================================================================================ IFFY LUBE
+IL_RED = hexc("#D52B1E"); IL_YEL = hexc("#FFC72C"); IL_BLUE = hexc("#1D3C78"); IL_WHITE = hexc("#FFFFFF"); IL_DARK = hexc("#1B1B1B")
+
+
+def il_logo(size=1024, path=None):
+    """a yellow oil drop on a red disc with a blue question mark in it (the parody: iffy, not jiffy)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([0, 0, W - 1, W - 1], fill=IL_RED)
+    d.ellipse([W * 0.05, W * 0.05, W * 0.95, W * 0.95], outline=IL_WHITE, width=int(W * 0.025))
+    cx, cy, r = W * 0.5, W * 0.56, W * 0.25
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=IL_YEL)
+    d.polygon([(cx - r * 0.93, cy - r * 0.36), (cx, W * 0.12), (cx + r * 0.93, cy - r * 0.36)], fill=IL_YEL)
+    text_c(d, (cx, cy + W * 0.01), "?", font(int(W * 0.36), "Black"), IL_BLUE)
+    done(im, path or os.path.join(OUT, "iffylube/logo.png"), size, size)
+
+
+def g_cards(path, title, items, cols, bg, head, tcol, ccol, w=1400, h=700, draw=None):
+    """a teaching chart: a title, then a grid of cards, each a little picture (draw(d, cx, cy, s, i)) over its word"""
+    im, d = canvas(w, h, bg)
+    W, H = w * SS, h * SS
+    d.rectangle([0, 0, W, H * 0.16], fill=head)
+    text_c(d, (W / 2, H * 0.08), title, text_fit(d, title, "Black", W * 0.92, int(H * 0.1)), tcol)
+    rows = (len(items) + cols - 1) // cols
+    cw = W / cols; ch = (H * 0.8) / rows
+    for i, t in enumerate(items):
+        cx = cw * (i % cols + 0.5); cy = H * 0.19 + ch * (i // cols + 0.5)
+        d.rounded_rectangle([cx - cw * 0.45, cy - ch * 0.45, cx + cw * 0.45, cy + ch * 0.45], radius=ch * 0.08, fill=hexc("#FFFFFF"), outline=head, width=int(H * 0.006))
+        if draw: draw(d, cx, cy - ch * 0.1, min(cw, ch) * 0.3, i)
+        text_c(d, (cx, cy + ch * 0.33), t, text_fit(d, t, "Black", cw * 0.84, int(ch * 0.14)), ccol)
+    done(im, path, w, h, rgb=True)
+
+
+def il_parts(d, cx, cy, s, i):
+    """car words as simple pictograms: tyre, brake disc, battery, oil can, wiper, headlight, engine, spark plug"""
+    k = IL_DARK; w = int(s * 0.12)
+    if i == 0:
+        d.ellipse([cx - s, cy - s, cx + s, cy + s], fill=k); d.ellipse([cx - s * 0.5, cy - s * 0.5, cx + s * 0.5, cy + s * 0.5], fill=hexc("#9AA0A6"))
+    elif i == 1:
+        d.ellipse([cx - s, cy - s, cx + s, cy + s], outline=k, width=w); d.ellipse([cx - s * 0.3, cy - s * 0.3, cx + s * 0.3, cy + s * 0.3], fill=k)
+        d.rectangle([cx + s * 0.55, cy - s * 0.5, cx + s * 1.05, cy + s * 0.5], fill=IL_RED)
+    elif i == 2:
+        d.rectangle([cx - s, cy - s * 0.6, cx + s, cy + s * 0.8], fill=k)
+        d.rectangle([cx - s * 0.7, cy - s * 0.85, cx - s * 0.4, cy - s * 0.6], fill=IL_RED); d.rectangle([cx + s * 0.4, cy - s * 0.85, cx + s * 0.7, cy - s * 0.6], fill=k)
+        text_c(d, (cx, cy + s * 0.1), "+  -", font(int(s * 0.6), "Black"), IL_YEL)
+    elif i == 3:
+        d.rectangle([cx - s * 0.7, cy - s * 0.5, cx + s * 0.5, cy + s * 0.8], fill=IL_YEL)
+        d.polygon([(cx + s * 0.5, cy - s * 0.3), (cx + s * 1.1, cy - s * 0.8), (cx + s * 1.15, cy - s * 0.65), (cx + s * 0.5, cy)], fill=IL_YEL)
+        d.ellipse([cx - s * 0.2, cy - s * 0.1, cx + s * 0.1, cy + s * 0.3], fill=k)
+    elif i == 4:
+        d.line([cx - s, cy + s * 0.7, cx + s * 0.8, cy - s * 0.6], fill=k, width=w); d.line([cx - s * 0.1, cy + s * 0.05, cx + s * 0.2, cy + s * 0.6], fill=k, width=w)
+    elif i == 5:
+        d.pieslice([cx - s, cy - s * 0.8, cx + s * 0.3, cy + s * 0.8], 90, 270, fill=IL_YEL, outline=k, width=w)
+        for k2 in (-0.5, 0, 0.5): d.line([cx + s * 0.1, cy + s * k2, cx + s, cy + s * k2 * 1.4], fill=IL_YEL, width=w)
+    elif i == 6:
+        d.rectangle([cx - s * 0.8, cy - s * 0.4, cx + s * 0.8, cy + s * 0.7], fill=k)
+        for k2 in (-0.5, 0, 0.5): d.rectangle([cx + s * k2 - s * 0.15, cy - s * 0.8, cx + s * k2 + s * 0.15, cy - s * 0.4], fill=k)
+    else:
+        d.rectangle([cx - s * 0.15, cy - s, cx + s * 0.15, cy - s * 0.3], fill=k); d.rectangle([cx - s * 0.35, cy - s * 0.3, cx + s * 0.35, cy + s * 0.5], fill=hexc("#E8E8E8"), outline=k, width=w // 2)
+        d.rectangle([cx - s * 0.1, cy + s * 0.5, cx + s * 0.1, cy + s], fill=k)
+
+
+def iffylube():
+    o = os.path.join(OUT, "iffylube"); L = os.path.join(o, "logo.png")
+    il_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2400, 150, IL_RED, IL_YEL, L, "IFFY LUBE", IL_WHITE, "OIL CHANGE  •  TYRES  •  BRAKES  •  RESPRAY  •  PROBABLY 10 MINUTES", IL_YEL)
+    for nm, t in (("bay_1", "BAY 1"), ("bay_2", "BAY 2")):
+        g_hanging(os.path.join(o, nm + ".png"), t, IL_BLUE, IL_YEL, IL_WHITE, w=720, h=200)
+    g_hanging(os.path.join(o, "office.png"), "WAITING ROOM  •  PAY HERE", IL_YEL, IL_RED, IL_BLUE, w=1440, h=200)
+    g_hanging(os.path.join(o, "service.png"), "SERVICE DESK", IL_RED, IL_YEL, IL_WHITE)
+    g_menu(os.path.join(o, "services.png"), "OUR SERVICES", [("Oil change", "$39.99"), ("Tyre rotation", "$24.99"), ("Brake check", "$49.99"),
+           ("New battery", "$129"), ("Wipers", "$19.99"), ("Respray", "$299")], IL_BLUE, IL_RED, IL_WHITE, IL_YEL, "Ask us: \"How long will it take?\"")
+    g_cards(os.path.join(o, "car_words.png"), "CAR WORDS", ["tyre", "brake", "battery", "oil", "wiper", "headlight", "engine", "spark plug"], 4,
+            hexc("#F4F1EA"), IL_BLUE, IL_WHITE, IL_DARK, draw=il_parts)
+    g_notice(os.path.join(o, "notice_staff.png"), "STAFF ONLY", "Customers wait in the waiting room", IL_YEL, IL_DARK, IL_DARK, IL_DARK)
+    g_notice(os.path.join(o, "notice_coffee.png"), "FREE WATER", "while you wait (the coffee machine is broken)", hexc("#FFFFFF"), IL_RED, IL_RED, IL_BLUE)
+    g_notice(os.path.join(o, "notice_ready.png"), "YOUR CAR IS READY", "when we say so", hexc("#FFFFFF"), IL_BLUE, IL_BLUE, IL_RED)
+    counter_panel(os.path.join(o, "counter_front.png"), IL_BLUE, IL_YEL, L)
+    g_window(os.path.join(o, "window.png"), L, "OIL CHANGE $39.99", "NO APPOINTMENT  •  WAIT INSIDE", IL_YEL, IL_WHITE, IL_DARK)
+
+
+# ================================================================================================================ MOTEL 5 1/2
+M5_BLUE = hexc("#1F4E9C"); M5_RED = hexc("#D7261E"); M5_WHITE = hexc("#FFFFFF"); M5_CREAM = hexc("#F5EFE0"); M5_DARK = hexc("#1A2238")
+
+
+def m5_logo(size=1024, path=None):
+    """a big red 5 with a small 1/2 on a blue square, MOTEL across the top (the parody: half a number better)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.rounded_rectangle([0, 0, W - 1, W - 1], radius=W * 0.08, fill=M5_BLUE)
+    text_c(d, (W * 0.5, W * 0.16), "MOTEL", text_fit(d, "MOTEL", "Black", W * 0.8, int(W * 0.18)), M5_WHITE)
+    text_c(d, (W * 0.42, W * 0.6), "5", font(int(W * 0.66), "Black"), M5_RED, stroke=int(W * 0.02), stroke_fill=M5_WHITE)
+    text_c(d, (W * 0.78, W * 0.72), "½", font(int(W * 0.3), "Black"), M5_WHITE)
+    done(im, path or os.path.join(OUT, "motel5/logo.png"), size, size)
+
+
+def motel5():
+    o = os.path.join(OUT, "motel5"); L = os.path.join(o, "logo.png")
+    m5_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 1800, 200, M5_BLUE, M5_RED, L, "MOTEL 5½", M5_WHITE, "WE'LL LEAVE THE LIGHT ON. MOSTLY.", M5_WHITE)
+    g_hanging(os.path.join(o, "office.png"), "OFFICE", M5_RED, M5_WHITE, M5_WHITE)
+    g_hanging(os.path.join(o, "front_desk.png"), "FRONT DESK", M5_BLUE, M5_RED, M5_WHITE)
+    g_menu(os.path.join(o, "rates.png"), "ROOM RATES", [("One night, one person", "$59"), ("One night, two people", "$69"), ("A week", "$299"),
+           ("Extra bed", "$10"), ("Wi-Fi", "$5 a day"), ("Ice", "FREE")], M5_DARK, M5_BLUE, M5_WHITE, M5_RED, "Check-in 3 PM  •  Check-out 11 AM")
+    g_menu(os.path.join(o, "phrases.png"), "AT THE FRONT DESK", [("\"I'd like a room for one night.\"", ""), ("\"Is breakfast included?\"", ""),
+           ("\"What time is check-out?\"", ""), ("\"Can I have a wake-up call?\"", ""), ("\"The ice machine is broken.\"", "")], M5_CREAM, M5_RED, M5_DARK, M5_BLUE)
+    g_notice(os.path.join(o, "notice_checkout.png"), "CHECK-OUT 11 AM", "Leave your key at the desk", M5_WHITE, M5_BLUE, M5_BLUE, M5_RED)
+    g_notice(os.path.join(o, "notice_rules.png"), "NO PETS  •  NO SMOKING", "No parties after 10 PM", M5_WHITE, M5_RED, M5_RED, M5_DARK)
+    g_notice(os.path.join(o, "notice_ice.png"), "ICE", "Free for guests. Please share.", M5_WHITE, M5_BLUE, M5_BLUE, M5_DARK)
+    g_notice(os.path.join(o, "notice_breakfast.png"), "FREE BREAKFAST", "6 - 9 AM  •  Coffee and a donut", M5_CREAM, M5_RED, M5_RED, M5_DARK)
+    # the window: VACANCY in red neon, the rate under it
+    im, d = canvas(1024, 600)
+    W, H = 1024 * SS, 600 * SS
+    for g, a in ((int(H * 0.05), 70), (int(H * 0.025), 140)):
+        text_c(d, (W / 2, H * 0.3), "VACANCY", text_fit(d, "VACANCY", "Black", W * 0.9, int(H * 0.26)), M5_RED[:3] + (a,), stroke=g, stroke_fill=M5_RED[:3] + (a // 2,))
+    text_c(d, (W / 2, H * 0.3), "VACANCY", text_fit(d, "VACANCY", "Black", W * 0.9, int(H * 0.26)), hexc("#FFB0A8"))
+    lg = Image.open(L).resize((int(H * 0.36), int(H * 0.36)), Image.LANCZOS)
+    im.alpha_composite(lg, (int(W * 0.08), int(H * 0.56)))
+    d.text((W * 0.32, H * 0.66), "ROOMS FROM $59", font=text_fit(d, "ROOMS FROM $59", "Black", W * 0.62, int(H * 0.1)), fill=M5_WHITE, anchor="lm", stroke_width=int(H * 0.008), stroke_fill=M5_DARK)
+    d.text((W * 0.32, H * 0.82), "FREE ICE  •  WI-FI  •  TV", font=text_fit(d, "FREE ICE  •  WI-FI  •  TV", "Black", W * 0.62, int(H * 0.07)), fill=M5_WHITE, anchor="lm", stroke_width=int(H * 0.006), stroke_fill=M5_DARK)
+    done(im, os.path.join(o, "window.png"), 1024, 600)
+    counter_panel(os.path.join(o, "counter_front.png"), M5_BLUE, M5_RED, L)
+
+
+# ================================================================================================================ GRATE CLIPS
+GC_BLUE = hexc("#0B5FA5"); GC_RED = hexc("#E03A3E"); GC_WHITE = hexc("#FFFFFF"); GC_GREY = hexc("#E9EEF3"); GC_DARK = hexc("#1D2B3A"); GC_CHEESE = hexc("#F4C542")
+
+
+def gc_scissors(d, cx, cy, s, col, w):
+    """open scissors: two finger rings and two crossed blades"""
+    for sx in (-1, 1):
+        d.ellipse([cx + sx * s * 0.55 - s * 0.28, cy + s * 0.5 - s * 0.28, cx + sx * s * 0.55 + s * 0.28, cy + s * 0.5 + s * 0.28], outline=col, width=w)
+        d.polygon([(cx + sx * s * 0.45, cy + s * 0.28), (cx - sx * s * 0.62, cy - s * 0.95), (cx - sx * s * 0.48, cy - s * 0.98), (cx + sx * s * 0.62, cy + s * 0.3)], fill=col)
+    d.ellipse([cx - s * 0.07, cy - s * 0.07, cx + s * 0.07, cy + s * 0.07], fill=GC_RED)
+
+
+def gc_logo(size=1024, path=None):
+    """white scissors over a yellow cheese grater on a blue disc (the parody: grate, not great)"""
+    im, d = canvas(size, size)
+    W = size * SS
+    d.ellipse([0, 0, W - 1, W - 1], fill=GC_BLUE)
+    d.polygon([(W * 0.3, W * 0.82), (W * 0.38, W * 0.3), (W * 0.62, W * 0.3), (W * 0.7, W * 0.82)], fill=GC_CHEESE)
+    for yy in (0.4, 0.52, 0.64, 0.76):
+        for xx in (0.42, 0.5, 0.58):
+            d.ellipse([W * xx - W * 0.025, W * yy - W * 0.012, W * xx + W * 0.025, W * yy + W * 0.012], fill=hexc("#9C7A1A"))
+    d.rectangle([W * 0.45, W * 0.2, W * 0.55, W * 0.3], fill=GC_CHEESE)
+    gc_scissors(d, W * 0.5, W * 0.46, W * 0.3, GC_WHITE, int(W * 0.035))
+    done(im, path or os.path.join(OUT, "grateclips/logo.png"), size, size)
+
+
+def gc_heads(d, cx, cy, s, i):
+    """a head and the haircut: buzz cut, crew cut, fade, side part, quiff, long layers, bob, bald with a beard"""
+    skin = hexc("#E8B48C"); hair = hexc("#3B2A1E"); k = GC_DARK
+    d.ellipse([cx - s * 0.62, cy - s * 0.75, cx + s * 0.62, cy + s * 0.8], fill=skin)
+    d.rectangle([cx - s * 0.25, cy + s * 0.7, cx + s * 0.25, cy + s * 1.05], fill=skin)
+    if i == 0: d.chord([cx - s * 0.64, cy - s * 0.8, cx + s * 0.64, cy + s * 0.3], 180, 360, fill=hexc("#7A6A5E"))
+    elif i == 1: d.chord([cx - s * 0.66, cy - s * 0.95, cx + s * 0.66, cy + s * 0.25], 180, 360, fill=hair)
+    elif i == 2:
+        d.chord([cx - s * 0.66, cy - s * 0.85, cx + s * 0.66, cy + s * 0.35], 180, 360, fill=hexc("#8F8073"))
+        d.chord([cx - s * 0.5, cy - s * 1.05, cx + s * 0.5, cy + s * 0.1], 180, 360, fill=hair)
+    elif i == 3:
+        d.chord([cx - s * 0.68, cy - s * 0.95, cx + s * 0.68, cy + s * 0.3], 180, 360, fill=hair)
+        d.line([cx - s * 0.2, cy - s * 0.9, cx - s * 0.3, cy - s * 0.4], fill=skin, width=int(s * 0.07))
+    elif i == 4:
+        d.chord([cx - s * 0.66, cy - s * 0.85, cx + s * 0.66, cy + s * 0.3], 180, 360, fill=hair)
+        d.ellipse([cx - s * 0.5, cy - s * 1.25, cx + s * 0.4, cy - s * 0.5], fill=hair)
+    elif i == 5:
+        d.chord([cx - s * 0.72, cy - s * 0.95, cx + s * 0.72, cy + s * 0.4], 180, 360, fill=hexc("#6B3E1F"))
+        for sx in (-1, 1): d.rectangle([cx + sx * s * 0.72 - (s * 0.22 if sx > 0 else 0), cy - s * 0.3, cx + sx * s * 0.72 + (0 if sx > 0 else s * 0.22), cy + s * 1.05], fill=hexc("#6B3E1F"))
+    elif i == 6:
+        d.chord([cx - s * 0.75, cy - s * 0.95, cx + s * 0.75, cy + s * 0.5], 180, 360, fill=hexc("#1E1A18"))
+        for sx in (-1, 1): d.rectangle([cx + sx * s * 0.75 - (s * 0.2 if sx > 0 else 0), cy - s * 0.25, cx + sx * s * 0.75 + (0 if sx > 0 else s * 0.2), cy + s * 0.45], fill=hexc("#1E1A18"))
+    else:
+        d.chord([cx - s * 0.62, cy - s * 0.2, cx + s * 0.62, cy + s * 0.95], 0, 180, fill=hair)
+        d.ellipse([cx - s * 0.22, cy + s * 0.25, cx + s * 0.22, cy + s * 0.45], fill=skin)
+    for sx in (-1, 1): d.ellipse([cx + sx * s * 0.22 - s * 0.06, cy - s * 0.1, cx + sx * s * 0.22 + s * 0.06, cy + s * 0.02], fill=k)
+
+
+def grateclips():
+    o = os.path.join(OUT, "grateclips"); L = os.path.join(o, "logo.png")
+    gc_logo(1024)
+    g_band(os.path.join(o, "band_front.png"), 2000, 168, GC_BLUE, GC_RED, L, "GRATE CLIPS", GC_WHITE, "HAIRCUTS  •  NO APPOINTMENT  •  NO PROMISES", GC_WHITE)
+    g_menu(os.path.join(o, "prices.png"), "PRICES", [("Men's cut", "$18"), ("Women's cut", "$24"), ("Kids (under 12)", "$14"), ("Beard trim", "$10"),
+           ("Wash & cut", "$26"), ("Seniors", "$14")], GC_WHITE, GC_BLUE, GC_DARK, GC_RED, "Cash or card  •  Tips welcome")
+    g_cards(os.path.join(o, "styles.png"), "HAIRSTYLES", ["buzz cut", "crew cut", "fade", "side part", "quiff", "long layers", "bob", "beard"], 4,
+            GC_GREY, GC_BLUE, GC_WHITE, GC_DARK, draw=gc_heads)
+    g_menu(os.path.join(o, "phrases.png"), "HOW WOULD YOU LIKE IT?", [("\"Just a trim, please.\"", ""), ("\"Short on the sides, longer on top.\"", ""),
+           ("\"A number two all over.\"", ""), ("\"Not too short!\"", ""), ("\"Can you trim my beard too?\"", "")], GC_WHITE, GC_RED, GC_DARK, GC_BLUE)
+    g_notice(os.path.join(o, "notice_walkin.png"), "WALK-INS WELCOME", "Take a seat, we'll call your name", GC_WHITE, GC_BLUE, GC_BLUE, GC_RED)
+    g_notice(os.path.join(o, "notice_staff.png"), "STAFF ONLY", "", GC_GREY, GC_DARK, GC_DARK, GC_DARK)
+    g_hanging(os.path.join(o, "pay_here.png"), "PAY HERE", GC_RED, GC_BLUE, GC_WHITE)
+    counter_panel(os.path.join(o, "counter_front.png"), GC_BLUE, GC_RED, L)
+    g_window(os.path.join(o, "window.png"), L, "WALK-INS WELCOME", "MEN  •  WOMEN  •  KIDS  •  FROM $14", GC_WHITE, GC_WHITE, GC_BLUE)
+
+
 CHAINS = {"starducks": starducks, "6seven": sixseven, "english_school": english_school, "burgerkong": burgerkong, "bigbang": bigbang,
-          "police": police, "hospital": hospital, "kfp": kfp, "pizzahurt": pizzahurt, "wallgreeds": wallgreeds, "wellscargo": wellscargo}
+          "police": police, "hospital": hospital, "kfp": kfp, "pizzahurt": pizzahurt, "wallgreeds": wallgreeds, "wellscargo": wellscargo,
+          "iffylube": iffylube, "motel5": motel5, "grateclips": grateclips}
 
 if __name__ == "__main__":
     for k in (sys.argv[1:] or CHAINS):

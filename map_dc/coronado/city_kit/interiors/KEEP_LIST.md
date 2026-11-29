@@ -72,6 +72,8 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
    29 Nov, drafts; the buildings keep their painted POLICE / ISLAND HOSPITAL / EMERGENCY signs.
    Then KFP (m_gr_ad5ne), Pizza Hurt (m_gr_ad5nw, the whole corner), Wallgreed's (n_hp_west) and Wells Cargo
    (n_hs_b2_amber), 29 Nov, drafts.
+   Then Iffy Lube (m_gr_ad5ne quick_lube, with its two bays), Motel 5½ (m_gr_ad3se, the motel's office) and Grate
+   Clips (n_apt_b1_bw), 29 Nov, drafts.
 3. The rest of the list, one design at a time; Yasin approves the buildings for each branch.
 4. The other ~150 rooms closed in the bake (no piece changes).
 
@@ -95,4 +97,5 @@ Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs 
   (npc_09 / npc_10 with the uniform picture), native rebuild, phone check.
 - Kit counters have blue fronts: clad with the brand's oak plate (counter_front.png). The kit's coffee-bag shelf is
   reported "bare" by check_rooms (its goods are in its baked picture, the rule reads only tg_ trims): not changed.
+  The same for the oil can shelf in Iffy Lube (its cans are modelled; the kit's manifest lists no goods trims for it).
 - The light seal (room_lib): rooms built before 29 Nov still show the sun's L on the floor until rebuilt.
