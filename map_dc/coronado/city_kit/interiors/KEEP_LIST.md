@@ -57,7 +57,7 @@ does not open that bay. Option (not decided): a cheap painted "fake room" in clo
 | Gym | Planet Fitless | Planet Fitness | 1 |
 | Car repair / respray | Iffy Lube | Jiffy Lube | 1 |
 | Motel | Motel 5½ | Motel 6 | 1 |
-| Gun shop | name to choose (draft: Lock, Stock & Barrel; Bang Bros. Firearms) | (not Ammu-Nation: that is Rockstar's) | 2 |
+| Gun shop | name to choose (drafts: Lock, Stock & Barrel; Bang & Sons; Big Bang Firearms) | (not Ammu-Nation: that is Rockstar's) | 2 |
 
 Total: 11 one-of-a-kind + about 30 chain branches = about 41 places, 28 designs (plus gas stations).
 
