@@ -191,6 +191,9 @@ func _process(delta: float) -> void:
 			if t - t0 < 25.0: return
 			_key(KEY_W, false)
 			_check(old_most == 0, "no old figure seen while walking (most %d at once%s)" % [old_most, (", first: " + old_where) if old_where != "" else ""])
+			if crowd:
+				var cs3: Dictionary = crowd.call(&"stats")
+				_say("the new tiers while walking: cards most %d, middle figures most %d, full bodies most %d (cards on %s, middle on %s)" % [int(cs3.get("cards_most", -1)), int(cs3.get("mid_most", -1)), int(cs3.get("full_most", -1)), str(cs3.get("cards_on", "?")), str(cs3.get("mid_on", "?"))])
 			_check(far_most > 0, "the far crowd is drawn, from the new bodies (most %d)" % far_most)      # (29 Nov, Yasin: "far people are supposed to be drawn.. just with the new npc bodies")
 			_check(new_most > 0, "new people seen near him (most %d at once)" % new_most)
 			if crowd:      # (29 Nov, Yasin: "triangle people are still there ... i just saw them snap into near people") a far figure
@@ -202,8 +205,21 @@ func _process(delta: float) -> void:
 			_phase("to_car"); step = 4; t0 = t
 		4:
 			if t - t0 < 2.0: return
-			# (the car may be far behind after the walk: he walks back to it, as a player would)
-			_check(bool(car.call(&"enter", pl)), "he goes to get into the start car (%.0f m away)" % car.global_position.distance_to(pl.global_position)); step = 5; t0 = t
+			# (29 Nov, Yasin: "he should only be able to use get in animation when very near": GET IN is refused from afar, so he is
+			# put beside the start car first (TravCar takes the nearer front door), as a player walks back to it; the walk itself is measured above)
+			var far_d := car.global_position.distance_to(pl.global_position)
+			var hw := float((car.get_meta(&"car_marks") as Dictionary).get("half_w", 0.9)) if car.has_meta(&"car_marks") else 0.9
+			var beside: Vector3 = car.global_transform * Vector3(hw + 0.6, 0.1, 0.0)
+			var tb: Node3D = pl.call(&"get_traversal_body") if pl.has_method(&"get_traversal_body") else null
+			for n: Node3D in [tb, pl]:      # (the traversal body is the one that walks; the player follows it)
+				if n == null: continue
+				n.global_position = beside
+				if n is CharacterBody3D: (n as CharacterBody3D).velocity = Vector3.ZERO
+			_say("put beside the start car (it was %.0f m away)" % far_d)
+			step = 41; t0 = t
+		41:
+			if t - t0 < 1.0: return
+			_check(bool(car.call(&"enter", pl)), "he goes to get into the start car (%.1f m away)" % car.global_position.distance_to(pl.global_position)); step = 5; t0 = t
 		5:
 			if t - t0 > 2.0: _shot("to_car_a")
 			if t - t0 > 6.0: _shot("to_car_b")
