@@ -4,7 +4,9 @@ extends SceneTree
 ## Needs res://traversal/ (bash tools/traversal/sync_to_game.sh). The real streets over a flat floor, the player among
 ## the people. Every near figure is drawn as a new body on the traversal system that walks after its walker's place:
 ## how many are shown, that the old figures under them are not drawn, how far each new body is from its walker (the
-## nearest person of the crowd), how far they walked, that none fell through the floor.
+## nearest person of the crowd), how far they walked, that none fell through the floor; and (29 Nov, Yasin: people
+## "land on wrong direction" when they change detail and turn round) that a body set down beside a walking person faces
+## the way that person walks (within 60 degrees) and has not turned more than 90 degrees a second later.
 var crowd: Node3D
 var player: Node3D
 var t := 0.0
@@ -16,6 +18,12 @@ var worst := 0.0
 var sum := 0.0
 var n_sum := 0
 var most := 0
+var seen_prev := {}
+var landed := {}       # body name -> [time set down, its facing then]
+var n_land := 0
+var n_back := 0
+var n_turned := 0
+var n_aged := 0
 
 func _initialize() -> void:
 	if not ClassDB.class_exists(&"CityCrowd") or not ClassDB.class_exists(&"TravBody"):
@@ -57,6 +65,27 @@ func _physics_process(delta: float) -> bool:
 			var people: Array = crowd.call(&"people_near", spot, 120.0)
 			var l := _bodies()
 			most = maxi(most, l.size())
+			var now_seen := {}
+			for b: Node3D in l:
+				now_seen[b.name] = true
+				var fwd := -b.global_transform.basis.z
+				var face := atan2(fwd.x, fwd.z)
+				if not seen_prev.has(b.name):
+					var best := 99.0; var wy := 0.0; var wsp := 0.0
+					for p: Dictionary in people:
+						var dd := Vector2(p.at.x - b.global_position.x, p.at.z - b.global_position.z).length()
+						if dd < best: best = dd; wy = float(p.yaw); wsp = float(p.speed)
+					if best < 0.5 and wsp > 0.7:
+						n_land += 1
+						if absf(wrapf(face - wy, -PI, PI)) > deg_to_rad(60.0): n_back += 1
+						landed[b.name] = [t, face]
+				elif landed.has(b.name) and t - float(landed[b.name][0]) >= 1.0:
+					n_aged += 1
+					if absf(wrapf(face - float(landed[b.name][1]), -PI, PI)) > deg_to_rad(90.0): n_turned += 1
+					landed.erase(b.name)
+			for nm in seen_prev.keys():
+				if not now_seen.has(nm): landed.erase(nm)
+			seen_prev = now_seen
 			for b: Node3D in l:
 				if not first.has(b.name): first[b.name] = b.global_position
 				var near := 99.0
@@ -72,6 +101,8 @@ func _physics_process(delta: float) -> bool:
 			_check(most >= 4, "new bodies shown at once, at most: %d" % most)
 			_check(n_sum > 0 and sum / maxf(n_sum, 1) < 0.8, "a new body is on average %.2f m from the nearest person of the crowd (its walker); the worst moment %.2f m" % [sum / maxf(n_sum, 1), worst])
 			_check(walked >= 2, "of the %d shown at the end, %d walked more than 3 m since they were first seen" % [l.size(), walked])
+			_check(n_land >= 3 and n_back == 0, "set down beside a walking person: %d, facing away from his way (over 60 degrees): %d" % [n_land, n_back])
+			_check(n_turned == 0, "of %d followed for a second after being set down, turned round (over 90 degrees): %d" % [n_aged, n_turned])
 			_check(low > -0.3, "none is under the floor (lowest %.2f m)" % low)
 			print("RESULT %s (%d)" % ["PASS" if fails == 0 else "FAIL", fails]); quit(1 if fails else 0); step = 99
 	return false
