@@ -19,6 +19,33 @@ const Plates := preload("res://tools/city/bake/sign_plates.gd")
 const SPOTS := [["pilot_amber_10th", 0, 4, 0], ["pilot_res_row", 100, 9.5, -40], ["centre", 0, 6, -600], ["centre_midblock", 0, 6, -650], ["industrial", -800, 2, -1400], ["strip", 500, 4, -1200], ["apartments", 250, 6, -600],
 	["civic", -200, 6, -600], ["stadium_gate", -200, 6, -500], ["gritty", -600, 6, -1000], ["waterfront", 570, 1.4, 200], ["res_std", -400, 6, -800], ["bridge_cross", 660, 4, -1200]]
 func _init() -> void: _run.call_deferred()
+
+## (30 Nov, tree crowns) --cloudcut: a cloud session's software Vulkan (llvmpipe) draws Godot's alpha-scissor pipeline
+## black (every leaf card, far tree): pictures only, the cut-out materials get a copy of their shader whose alpha test
+## is a discard (the same test; rt_foliage.gdshaderinc CK_CUT_DISCARD). Includes are written into the copy.
+var _cc_cache := {}
+func _inline(code: String, dir: String) -> String:
+	var out := PackedStringArray()
+	for line in code.split("\n"):
+		var t := line.strip_edges()
+		if t.begins_with("#include \""):
+			var f := t.get_slice("\"", 1); if not f.begins_with("res://"): f = dir.path_join(f)
+			out.append(_inline(FileAccess.get_file_as_string(f), f.get_base_dir()))
+		else: out.append(line)
+	return "\n".join(out)
+func _cloud_cut(node: Node) -> void:
+	for g: GeometryInstance3D in node.find_children("*", "GeometryInstance3D", true, false):
+		var m := g.material_override as ShaderMaterial
+		if m == null or m.shader == null: continue
+		var sp := m.shader.resource_path
+		if not (sp.contains("rt_foliage") and sp.contains("_cut")) and not sp.contains("rt_far_cut"): continue
+		if not _cc_cache.has(sp):
+			var sh := Shader.new()
+			var code := _inline(m.shader.code, sp.get_base_dir())
+			code = code.replace("shader_type spatial;", "shader_type spatial;\n#define CK_CUT_DISCARD")
+			code = code.replace("ALPHA = t.a;\n\tALPHA_SCISSOR_THRESHOLD = scissor;", "if (t.a < scissor) discard;")
+			sh.code = code; _cc_cache[sp] = sh
+		var c := m.duplicate() as ShaderMaterial; c.shader = _cc_cache[sp]; g.material_override = c
 func _v(s: String) -> Vector3:
 	var f := s.split_floats(","); return Vector3(f[0], f[1], f[2])
 func _info() -> Array:
@@ -100,6 +127,9 @@ func _run() -> void:
 			if plate_node: root.add_child(plate_node); print("SHOTS plates=%d on %d buildings" % [int(plate_node.get_meta(&"plates")), blds.size()])
 		if lights: lights.update_lights(c[1], night)
 		for i in hold: await process_frame
+		if "--cloudcut" in OS.get_cmdline_user_args():
+			_cloud_cut(st)
+			for i in 4: await process_frame
 		for fi in frames:
 			await RenderingServer.frame_post_draw
 			root.get_viewport().get_texture().get_image().save_png(out.path_join("%s%s.png" % [c[0], "" if frames == 1 else "_%03d" % fi]))

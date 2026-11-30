@@ -2470,7 +2470,7 @@ func _run() -> void:
 	var man := {"version": VERSION, "keep": keep.keys(), "warm": wi, "layout_sha": FileAccess.get_sha256(LAYOUT), "area": area, "tint": tint_on, "no_trees": no_trees, "wells_filled": well_fill and no_trees, "cells": manifest_cells, "far": fw, "stat": stat, "cell_m": CELL}
 	var f := FileAccess.open(out + "manifest.json", FileAccess.WRITE); f.store_string(JSON.stringify(man, " ")); f.close()
 	print("BAKE small plants: %d colliders left out (NO_COL_PLANTS)" % int(stat.get("plant_cols_out", 0)))
-	print("BAKE crowns: %s, %d trees from their crown models, shadow %s" % ["on" if crowns_on else "off", int(stat.get("crowns", 0)), crown_shadow])
+	print("BAKE crowns: %s, %d tree copies read from crown models (near and mid lists, before --area), shadow %s" % ["on" if crowns_on else "off", int(stat.get("crowns", 0)), crown_shadow])
 	var stk := shadow_tally.keys(); stk.sort_custom(func(x: String, y: String) -> bool: return shadow_tally[x][0] * shadow_tally[x][1] > shadow_tally[y][0] * shadow_tally[y][1])
 	var stt := 0
 	for k2: String in stk: stt += shadow_tally[k2][0] * shadow_tally[k2][1]
