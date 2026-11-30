@@ -1,0 +1,80 @@
+tree_coral_a near: 880 triangles (224 bark), 328 cards, 31737 leaf samples
+  cards inside the solid crown: 15
+  silhouette with the solid crown, all cards, against the kit model: IoU 0.883 (gaps filled)
+  cards over the solid crown's rim (kept): 156
+  start: 313 cards, cut-out layers in front of the solid crown 5.97, silhouette IoU 1.000
+  end: 191 cards (39 % left out), cut-out layers 4.19, silhouette IoU 0.966
+  solid crown: 320 triangles, texture square at (0.815, 0.393), 76 % leaf
+  mid: 142 triangles, 49 cards, 2 inside the solid crown left out, solid crown 80 triangles
+tree_coral_b near: 824 triangles (224 bark), 300 cards, 30047 leaf samples
+  cards inside the solid crown: 12
+  silhouette with the solid crown, all cards, against the kit model: IoU 0.849 (gaps filled)
+  cards over the solid crown's rim (kept): 177
+  start: 288 cards, cut-out layers in front of the solid crown 5.28, silhouette IoU 1.000
+  end: 194 cards (33 % left out), cut-out layers 3.96, silhouette IoU 0.967
+  solid crown: 320 triangles, texture square at (0.815, 0.393), 76 % leaf
+  mid: 136 triangles, 46 cards, 3 inside the solid crown left out, solid crown 80 triangles
+tree_eucalyptus_a near: 876 triangles (200 bark), 338 cards, 57475 leaf samples
+  cards inside the solid crown: 15
+  silhouette with the solid crown, all cards, against the kit model: IoU 0.972 (gaps filled)
+  cards over the solid crown's rim (kept): 58
+  start: 323 cards, cut-out layers in front of the solid crown 4.84, silhouette IoU 1.000
+  end: 161 cards (50 % left out), cut-out layers 3.11, silhouette IoU 0.972
+  solid crown: 320 triangles, texture square at (0.768, 0.724), 91 % leaf
+  mid: 138 triangles, 50 cards, 3 inside the solid crown left out, solid crown 80 triangles
+tree_eucalyptus_b near: 760 triangles (200 bark), 280 cards, 47903 leaf samples
+  cards inside the solid crown: 17
+  silhouette with the solid crown, all cards, against the kit model: IoU 0.950 (gaps filled)
+  cards over the solid crown's rim (kept): 73
+  start: 263 cards, cut-out layers in front of the solid crown 3.92, silhouette IoU 1.000
+  end: 150 cards (43 % left out), cut-out layers 2.80, silhouette IoU 0.972
+  solid crown: 320 triangles, texture square at (0.768, 0.724), 91 % leaf
+  mid: 152 triangles, 48 cards, 1 inside the solid crown left out, solid crown 80 triangles
+tree_ficus_a near: 1252 triangles (200 bark), 526 cards, 50622 leaf samples
+  cards inside the solid crown: 50
+  silhouette with the solid crown, all cards, against the kit model: IoU 0.892 (gaps filled)
+  cards over the solid crown's rim (kept): 154
+  start: 476 cards, cut-out layers in front of the solid crown 5.16, silhouette IoU 1.000
+  end: 234 cards (51 % left out), cut-out layers 3.23, silhouette IoU 0.966
+  solid crown: 320 triangles, texture square at (0.443, 0.703), 83 % leaf
+  mid: 202 triangles, 82 cards, 14 inside the solid crown left out, solid crown 80 triangles
+tree_ficus_b near: 1104 triangles (200 bark), 452 cards, 44221 leaf samples
+  cards inside the solid crown: 31
+  silhouette with the solid crown, all cards, against the kit model: IoU 0.889 (gaps filled)
+  cards over the solid crown's rim (kept): 185
+  start: 421 cards, cut-out layers in front of the solid crown 4.67, silhouette IoU 1.000
+  end: 248 cards (41 % left out), cut-out layers 3.25, silhouette IoU 0.967
+  solid crown: 320 triangles, texture square at (0.443, 0.703), 83 % leaf
+  mid: 180 triangles, 71 cards, 5 inside the solid crown left out, solid crown 80 triangles
+tree_jacaranda_a near: 964 triangles (224 bark), 370 cards, 46614 leaf samples
+  cards inside the solid crown: 9
+  silhouette with the solid crown, all cards, against the kit model: IoU 0.932 (gaps filled)
+  cards over the solid crown's rim (kept): 94
+  start: 361 cards, cut-out layers in front of the solid crown 6.75, silhouette IoU 1.000
+  end: 165 cards (54 % left out), cut-out layers 3.90, silhouette IoU 0.966
+  solid crown: 320 triangles, texture square at (0.458, 0.398), 92 % leaf
+  mid: 160 triangles, 58 cards, 0 inside the solid crown left out, solid crown 80 triangles
+tree_jacaranda_b near: 868 triangles (224 bark), 322 cards, 41993 leaf samples
+  cards inside the solid crown: 4
+  silhouette with the solid crown, all cards, against the kit model: IoU 0.928 (gaps filled)
+  cards over the solid crown's rim (kept): 67
+  start: 318 cards, cut-out layers in front of the solid crown 5.99, silhouette IoU 1.000
+  end: 129 cards (59 % left out), cut-out layers 3.17, silhouette IoU 0.965
+  solid crown: 320 triangles, texture square at (0.458, 0.398), 92 % leaf
+  mid: 138 triangles, 47 cards, 2 inside the solid crown left out, solid crown 80 triangles
+tree_magnolia_a near: 980 triangles (176 bark), 402 cards, 28955 leaf samples
+  cards inside the solid crown: 34
+  silhouette with the solid crown, all cards, against the kit model: IoU 0.946 (gaps filled)
+  cards over the solid crown's rim (kept): 166
+  start: 368 cards, cut-out layers in front of the solid crown 5.40, silhouette IoU 1.000
+  end: 211 cards (43 % left out), cut-out layers 3.65, silhouette IoU 0.967
+  solid crown: 320 triangles, texture square at (0.474, 0.078), 96 % leaf
+  mid: 154 triangles, 61 cards, 8 inside the solid crown left out, solid crown 80 triangles
+tree_magnolia_b near: 868 triangles (176 bark), 346 cards, 24803 leaf samples
+  cards inside the solid crown: 21
+  silhouette with the solid crown, all cards, against the kit model: IoU 0.951 (gaps filled)
+  cards over the solid crown's rim (kept): 178
+  start: 325 cards, cut-out layers in front of the solid crown 4.75, silhouette IoU 1.000
+  end: 204 cards (37 % left out), cut-out layers 3.41, silhouette IoU 0.966
+  solid crown: 320 triangles, texture square at (0.474, 0.078), 96 % leaf
+  mid: 140 triangles, 54 cards, 8 inside the solid crown left out, solid crown 80 triangles
