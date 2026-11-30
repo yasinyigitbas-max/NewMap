@@ -1,6 +1,9 @@
 # The story
 
 ## Current: *Alien Status* (working title): `alien_status/`
+**Approved for production by Yasin on 30 Nov** ("Sounds fine so far. I think we can start the production."). The
+production plan: `alien_status/PRODUCTION.md`.
+
 Yasin, 28 Nov: "check coronado source and its story first, then adapt it to work with the map ... make it much more
 game like. this is an english learning game, but it shouldn't make it that obvious and play like a real and great game
 first", and: "disregard the new map drafts".
