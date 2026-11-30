@@ -110,6 +110,9 @@ as the fix.
 
 ## 26. "this is supposed to be the university, but there is neither university nor anybody in it" (28) - the place
 
+**Yasin, 30 Nov, on the pictures: "they look okay, still mostly empty space tho".** The halls and signs stay as a draft
+(not locked); the quads and the lawns round the campus still read as open grass. Not done: filling them.
+
 - **What was wrong** (top view `p26_campus_top_before.jpg`): the campus is a 381 m square of lawn; both quads are
   108-132 x 115 m of open grass framed on one or two sides; nothing says "university" anywhere; the union and the
   dining commons are the kit's rec-centre model whose board says RECREATION CENTER, the art museum's CROWNADO MUSEUM.
