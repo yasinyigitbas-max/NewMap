@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://assets/story/birds/bird_flock.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/story/birds/bird_atlas.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/story/birds/bird_vat.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/atlas = ExtResource("2")
+shader_parameter/vat = ExtResource("3")
+shader_parameter/vat_min = Vector3(-0.291841, -0.010535, -0.251815)
+shader_parameter/vat_max = Vector3(0.291841, 0.372964, 0.185197)
+shader_parameter/clip_start = Vector4(0.000000, 9.000000, 69.000000, 189.000000)
+shader_parameter/clip_len = Vector4(9.000000, 60.000000, 120.000000, 37.000000)
+shader_parameter/fps = 30.0
+shader_parameter/vat_w = 128.0
+shader_parameter/orbit_radius = 8.0
+shader_parameter/flap_glide_period = 7.0
