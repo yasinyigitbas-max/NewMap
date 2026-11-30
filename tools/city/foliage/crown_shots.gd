@@ -7,6 +7,7 @@ extends SceneTree
 ##   xvfb-run -a godot --path . --resolution 1640x720 --rendering-method mobile --rendering-driver vulkan \
 ##     -s res://tools/city/foliage/crown_shots.gd -- --out=res://map_dc/coronado/city_kit/review/tree_crowns/raw
 ##   --trees=tree_coral_a,...   --times=day,golden,night   --views=near,under,mid,far,row   --sets=before,after
+##   sets: before, after, after_solidshadow (the crown model with only its opaque part casting the sun's shadow)
 ##   --wind=0 (default: no sway, so the two sets are the same frame; --wind=1 the game's wind)
 ##   --cloudcut   on a cloud session (software Vulkan): the cards' alpha test as a discard (it draws them black otherwise)
 ## Views: near = 8 m from the trunk at eye height; under = 2.5 m from it, looking up into the crown; mid = 35 m;
@@ -60,13 +61,14 @@ func _parts(path: String) -> Array:
 func _tree(base: String, set_name: String, at: Vector3, yaw: float) -> Node3D:
 	var n := Node3D.new()
 	for tier in ["near", "mid"]:
-		var path := (FOL + "crowns/%s_crown_%s.glb" % [base, tier]) if set_name == "after" else (FOL + "%s_normal_%s.glb" % [base, tier])
+		var path := (FOL + "crowns/%s_crown_%s.glb" % [base, tier]) if set_name.begins_with("after") else (FOL + "%s_normal_%s.glb" % [base, tier])
 		for p: Array in _parts(path):
 			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = p[0]; mm.instance_count = 1
 			mm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), at))
 			mm.set_instance_custom_data(0, Color(float(p[1]), 1.0, 1.0 if p[3] else 0.0, 1.0))
 			var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm
-			mmi.material_override = _mat("cut" if p[2] else ("crown" if set_name == "after" else "solid"), tier)
+			mmi.material_override = _mat("cut" if p[2] else ("crown" if set_name.begins_with("after") else "solid"), tier)
+			if set_name == "after_solidshadow" and p[2]: mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # (bake --crownshadow=solid)
 			mmi.custom_aabb = AABB(at - Vector3(15, 1, 15), Vector3(30, 30, 30))
 			n.add_child(mmi)
 	return n

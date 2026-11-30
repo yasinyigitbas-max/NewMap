@@ -28,7 +28,7 @@ TREES = ['tree_coral_a', 'tree_coral_b', 'tree_eucalyptus_a', 'tree_eucalyptus_b
 # per species: how far out the solid crown reaches (the share of the tree's leaves inside it, per direction), how many
 # cut-out layers may stand in front of it on average (the thinning stops there), and the worst silhouette change
 # allowed in any view (intersection over union against the kit model).
-DEFAULT = {'core_q': 0.55, 'under_q': 0.3, 'lift': 0.25, 'lumps': 0.12, 'target_layers': 2.0, 'min_iou': 0.965, 'subdiv': 2, 'smooth': 1, 'max_drop': 0.7}
+DEFAULT = {'core_q': 0.6, 'top_q': 0.72, 'under_q': 0.4, 'lift': 0.16, 'lumps': 0.12, 'target_layers': 2.0, 'min_iou': 0.965, 'subdiv': 2, 'smooth': 1, 'max_drop': 0.7}
 SPECIES = {
     'tree_torrey_pine': {'core_q': 0.45, 'target_layers': 1.4, 'subdiv': 2, 'max_drop': 0.45},
     'tree_eucalyptus': {'core_q': 0.5},
@@ -110,8 +110,9 @@ class Core:
         self.dirs, self.F = icosphere(subdiv)
         # the underside sits higher and closer in (from below one sees branches and the under-side leaves, and
         # the solid crown only deep in the shade): the share of leaves inside falls to under_q straight down
-        down = np.clip(-self.dirs[:, 1], 0.0, 1.0)
-        self.R = self._radii(self.dirs, q - (q - cfg['under_q']) * down)
+        down = np.clip(-self.dirs[:, 1], 0.0, 1.0); up = np.clip(self.dirs[:, 1], 0.0, 1.0)
+        # ... and the upper half reaches further out (the top is seen from above only; the side outline stays cards)
+        self.R = self._radii(self.dirs, q - (q - cfg['under_q']) * down + (cfg.get('top_q', q) - q) * up)
         nb = neighbours(self.F, len(self.dirs))
         for _ in range(smooth):
             self.R = 0.5 * self.R + 0.5 * np.array([self.R[n].mean() for n in nb])

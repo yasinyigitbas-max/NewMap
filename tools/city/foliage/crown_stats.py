@@ -1,5 +1,6 @@
 """Per tree: cut-out cards, card area, triangles and the shaded layers (overdraw estimate), before and after.
    python3 -I tools/city/foliage/crown_stats.py [--res=0.05] [--md=reports/tree_crowns_stats.md] [names...]
+   ... --maps=DIR   pictures of the cut-out layers per pixel (side, side 90, from below), before over after
 Names are kit bases (tree_coral_a); default: every tree and palm that has a crown model.
 
 How the layers are counted (crowns_lib.raster, orthographic views: 8 sides, 2 from above at 35 deg, 2 from below):
@@ -83,7 +84,9 @@ def layer_stats(parts, res=0.05, views=L.VIEWS):
         sil = int(cover.sum())
         cut_px = np.zeros(len(cover), bool)
         for px, z in frags: cut_px[px[z < solid_front[px]]] = True
-        rows.append({'sil_px': sil, 'cut_frags': cut_front, 'cut_frags_unsorted': cut_all, 'solid_px': int(solid_px.sum()),
+        layer = np.zeros(len(cover), np.int32)
+        for px, z in frags: np.add.at(layer, px[z < solid_front[px]], 1)
+        rows.append({'layer': layer, 'solid': solid_px, 'sil_px': sil, 'cut_frags': cut_front, 'cut_frags_unsorted': cut_all, 'solid_px': int(solid_px.sum()),
                      'cut_px': int(cut_px.sum()), 'cover': cover, 'shape': shape})
     sil = sum(r['sil_px'] for r in rows)
     return {
@@ -157,16 +160,71 @@ def layer_stats_common(parts, allP, res):
     return layer_stats(parts + [dummy], res)
 
 
+RAMP = [(0, 0, 0), (40, 90, 200), (40, 170, 220), (60, 200, 120), (170, 220, 60), (250, 210, 40), (250, 140, 30), (230, 60, 30), (200, 20, 90), (150, 0, 150), (70, 0, 70)]
+
+
+def layer_map(rows, view_i, title):
+    """a picture of one view: per pixel the cut-out layers shaded (colour ramp 1, 2, .. 10+), the solid crown and
+    bark grey where nothing cut-out is in front of them, the tree's leaves' outline as is"""
+    from PIL import Image, ImageDraw
+    r = rows[view_i]; H, W = r['shape']
+    lay = np.minimum(r['layer'], 10).reshape(H, W)
+    img = np.zeros((H, W, 3), np.uint8) + np.array([235, 235, 228], np.uint8)
+    ramp = np.array(RAMP, np.uint8)
+    m = lay > 0
+    img[m] = ramp[lay[m]]
+    sol = r['solid'].reshape(H, W) & ~m
+    img[sol] = (120, 120, 120)
+    im = Image.fromarray(img[::-1])          # y up
+    d = ImageDraw.Draw(im); d.text((4, 4), title, fill=(0, 0, 0))
+    return im
+
+
+def legend(w):
+    from PIL import Image, ImageDraw
+    im = Image.new('RGB', (w, 22), (255, 255, 255)); d = ImageDraw.Draw(im)
+    x = 4
+    for i in range(1, 11):
+        d.rectangle([x, 4, x + 18, 18], fill=RAMP[i]); d.text((x + 5, 5), str(i) if i < 10 else '10+', fill=(0, 0, 0)); x += 24
+    d.rectangle([x + 6, 4, x + 24, 18], fill=(120, 120, 120)); d.text((x + 28, 5), 'opaque (solid crown, bark): 1 layer', fill=(0, 0, 0))
+    x += 250
+    d.text((x, 5), 'cut-out layers shaded per pixel (all shaded: alpha test or not)', fill=(0, 0, 0))
+    return im
+
+
+def maps(names, outdir, res=0.05):
+    from PIL import Image
+    os.makedirs(outdir, exist_ok=True)
+    for b in names:
+        src = os.path.join(L.FOL, '%s_normal_near.glb' % b); dst = os.path.join(CROWNS, '%s_crown_near.glb' % b)
+        pa = model_parts(src); pb = model_parts(dst)
+        allP = np.concatenate([p['P'] for p in pa + pb])
+        la = layer_stats_common(pa, allP, res); lb = layer_stats_common(pb, allP, res)
+        tiles = []
+        for vi in (0, 2, 10):
+            tiles.append((layer_map(la['rows'], vi, 'before: ' + L.VIEW_NAMES[vi]), layer_map(lb['rows'], vi, 'after: ' + L.VIEW_NAMES[vi])))
+        w = sum(max(a.size[0], c.size[0]) for a, c in tiles) + 10 * len(tiles); h = max(a.size[1] for a, c in tiles) * 2 + 10
+        sheet = Image.new('RGB', (max(w, 900), h + 22), (255, 255, 255)); x = 0
+        for a, c in tiles:
+            sheet.paste(a, (x, 0)); sheet.paste(c, (x, a.size[1] + 10)); x += max(a.size[0], c.size[0]) + 10
+        sheet.paste(legend(sheet.size[0]), (0, h))
+        sheet.save(os.path.join(outdir, '%s_layers.png' % b))
+        print('layers map', b, flush=True)
+
+
 def main():
-    res = 0.05; md = None; names = []
+    res = 0.05; md = None; names = []; mapdir = None
     for a in sys.argv[1:]:
         if a.startswith('--res='): res = float(a[6:])
         elif a.startswith('--md='): md = a[5:]
+        elif a.startswith('--maps='): mapdir = a[7:]
         else: names.append(a)
     if not names:
         names = sorted({f.split('_crown_')[0] for f in os.listdir(CROWNS) if f.endswith('.glb')}) if os.path.isdir(CROWNS) else []
     lines = ['| Tree | tier | triangles before / after (cut-out + solid) | cut-out cards | cut-out card area m2 | outline m2 (avg view) | shaded layers | of them cut-out | outline kept (IoU mean / worst view) | see-through gaps: share of outline before / of them filled after |',
              '|---|---|---|---|---|---|---|---|---|---|']
+    if mapdir:
+        maps(names, mapdir, res); return
     js = {}
     for b in names:
         for tier, ca, cb, la, lb, iou in compare(b, res):
