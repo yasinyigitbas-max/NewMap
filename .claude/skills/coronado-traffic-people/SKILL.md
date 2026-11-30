@@ -209,3 +209,14 @@ Measure with a no-traffic run of the SAME app in the SAME session. Numbers of 19
   side by side. (4) Somebody set down exactly on the screen's edge steps into view on his first step: keep a margin.
   (5) Phone runs read their args from `rig_args.txt` through rig.gd: a switch only the C++ reads from the command
   line never reaches the phone; set a meta from rig.gd.
+
+- Ragdolls and touches (30 Nov, `reports/RAGDOLL STUDY.md`, switch `--activerag` / crowd meta `active_rag`, off by
+  default): `ped_react.h` (grades by one impulse), `city_react.*` (the balancing body on the NEW skeleton, legs solved,
+  the study's joint limits; ReactMod; ReactMove), `city_crowd_react.cpp`; test `tests/people/test_ragdoll.gd` (`--trace`,
+  `--only=`, `--shots=DIR` + `tests/people/ragdoll_sheets.py`). Paid for: (1) `pb::Person` in world coordinates loses
+  float precision hundreds of metres out (8 position steps a frame): it fell from STANDING STILL at z = -670 and stood at
+  the origin; run it in a local frame (the old CityPed still does not). (2) Read a take-over's heading from the pose,
+  not the body's last state. (3) Build it from the skeleton it draws (the mixamo Hips bone is 8.5 cm over the hip joints:
+  the body sank and leaned). (4) Never hand a standing-balance body a walker's walking speed. (5) Measure planted feet
+  on the DRAWN bones. (6) In a picture run the player's camera is current: keep your own and make it current each tick.
+  (7) A replay of one take-over in the console (dump with env REACT_DUMP=1) settles a balance question in seconds.
