@@ -4,10 +4,13 @@ apartments_day_rain mean -0.20  mean|d| 0.60  pixels off >12/255:  0.0 %  p99 |d
 apartments_golden  mean -1.30  mean|d| 1.83  pixels off >12/255:  0.1 %  p99 |d|   8.0
 apartments_night   mean -0.09  mean|d| 0.40  pixels off >12/255:  0.0 %  p99 |d|   3.0
 car7th_day         mean -0.59  mean|d| 2.42  pixels off >12/255:  2.7 %  p99 |d|  20.3
+car7th_day_rain    mean -0.61  mean|d| 1.54  pixels off >12/255:  1.0 %  p99 |d|  12.3
 car7th_golden      mean -0.91  mean|d| 2.56  pixels off >12/255:  2.8 %  p99 |d|  23.7
 car7th_night       mean -0.12  mean|d| 1.08  pixels off >12/255:  0.6 %  p99 |d|   9.3
 car7thb_day        mean -0.70  mean|d| 2.37  pixels off >12/255:  2.6 %  p99 |d|  27.3
+car7thb_day_rain   mean -0.48  mean|d| 1.47  pixels off >12/255:  1.4 %  p99 |d|  15.3
 car7thb_golden     mean -1.00  mean|d| 2.34  pixels off >12/255:  2.5 %  p99 |d|  21.0
+car7thb_night      mean -0.13  mean|d| 1.08  pixels off >12/255:  0.8 %  p99 |d|   9.7
 centre_day         mean -1.04  mean|d| 1.77  pixels off >12/255:  0.8 %  p99 |d|  11.0
 centre_day_rain    mean -0.15  mean|d| 1.04  pixels off >12/255:  1.1 %  p99 |d|  13.7
 centre_golden      mean -1.49  mean|d| 2.34  pixels off >12/255:  1.2 %  p99 |d|  14.0
