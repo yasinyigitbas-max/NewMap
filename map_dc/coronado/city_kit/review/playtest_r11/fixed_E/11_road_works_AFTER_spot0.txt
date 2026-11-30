@@ -1,0 +1,12 @@
+WORKS put at (62.27763, 6.0, -601.65) on lane 403 (half width 1.65, the other lane 3.30 wide), car 6 10.7 m/s coming
+WORKS 10 cars came up to the works (5 of them stopped), 8 judged; standing first in line before going round: 6: 0 s, 18: 0 s, 43: 15 s (15 s from stopping in the queue), 55: 21 s (21 s from stopping in the queue), 60: 6 s (24 s from stopping in the queue), 90: 0 s, 93: 0 s, 103: 5 s (5 s from stopping in the queue)
+WORKS taken away in view by reason (0 far, 1 dead end, 2 stuck, 4 bus, 5 left the map, 6 cell gone): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], the nearest 1000000000 m
+WORKS core: drivers who stopped to let one round 1
+WORKS core: honks 9, passes 9, horns played 9, taken away in view 0, taken away as stuck 1
+WORKS   ok: cars came up to the works in their lane (8 judged, 3 at least; 5 had to stop)
+WORKS   FAIL: every one of them went round through the other lane within 20 s of standing first in line at the works (7 of 8)
+WORKS   ok: a horn sounded when a driver was held up (the longest wait first in line 21 s; 9 horns, the core's honks 9)
+WORKS   ok: every honk of the drivers was heard: the horn set played where the car stands (9 of 9)
+WORKS   ok: no car vanished inside the camera's view (0; 0 parked in a kerb stall in view)
+WORKS   ok: the core took no car away inside the view cone (0)
+RESULT FAIL (1)

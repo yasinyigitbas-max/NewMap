@@ -42,6 +42,7 @@ constexpr int TRK_MAX = 48;
 constexpr float BIG = 1.0e9f;
 constexpr float OUT_M = 11.0f;      // a car leaving a kerb stall is in its lane after this many metres
 constexpr float IN_END_M = 4.0f;    // a car entering one is beside the kerb this many metres before it stops
+constexpr float VIEW_KEEP_R = 300.0f;   // (PLAYTEST_E) no car inside the camera's view cone nearer than this is ever taken away
 constexpr double SIG_CYCLE = 30.0;   // the map's signal cycle, seconds (the bake's signal shader: signal_cycle)
 
 enum { T_STRAIGHT = 0, T_LEFT = 1, T_RIGHT = 2, T_UTURN = 3 };
@@ -125,8 +126,10 @@ struct Stats {
 	int spawned = 0, despawned = 0, stuck_despawned = 0, deadend_despawned = 0;
 	int vetoes = 0, emergencies = 0, honks = 0, crashes = 0, hard_brakes = 0;
 	int lane_changes = 0, passes = 0, reservations = 0, revoked = 0;
-	int asks = 0, let_through = 0;   // times a waiting car asked for a way through; times another car held back for one
+	int asks = 0, let_through = 0, let_round = 0;   // (let_round, PLAYTEST_E: times a driver stopped to let a car round road works in his lane)   // times a waiting car asked for a way through; times another car held back for one
 	int buses_spawned = 0, bus_stops_served = 0, arrivals = 0, reroutes = 0;
+	int despawn_in_view = 0, despawn_in_view_r[10] = { 0 };
+	float despawn_in_view_d = 1.0e9f;   // the nearest of them, m   // (PLAYTEST_E) cars taken away inside the camera's view cone, nearer than VIEW_KEEP_R (must stay 0)
 	int bikes_spawned = 0, bike_squeezes = 0, bikes_down = 0;   // cyclists put on the road; times a car went past one inside its lane
 	// build
 	int n_intrusions = 0, n_blocked_lanes = 0, n_deadend_lanes = 0, n_conflict_pairs = 0, n_pass_lanes = 0;
@@ -255,6 +258,10 @@ public:
 	float calm[MAX_CARS];   // seconds since the driver last moved his line sideways (tests: how well a car HOLDS a line)
 	float roll[MAX_CARS], proll[MAX_CARS], rollv[MAX_CARS];   // the body leans out of a turn (+ = left side up) ...
 	float dpit[MAX_CARS], dpitv[MAX_CARS], rpitch[MAX_CARS];   // ... and dips under the brakes; rpitch = the road's own slope
+	mutable float clear_dbg[MAX_CARS][6];   // (tests) what pass_clear last refused for each car: kind (0 track, 1 parked box), type, id, gap, la, lb
+	int32_t let_for[MAX_CARS], let_for_seen[MAX_CARS];   // (PLAYTEST_E) the car waiting at road works in the oncoming lane this one stops for (-1 none)
+	float lead_dbg[MAX_CARS][6];   // (tests) the leader of the last update: type, its id, gap, la, lb, the line aimed for
+	float pass_dbg[MAX_CARS][5];   // (tests) the last pass looked at: sideways needed, room, gap, the pass's length, why not (1 too far sideways, 2 the junction, 3 not clear, 0 went)
 	float wait_t[MAX_CARS], blocked_t[MAX_CARS], honk_cd[MAX_CARS], crash_t[MAX_CARS], slow_t[MAX_CARS], lc_t[MAX_CARS];
 	float pass_lat[MAX_CARS], pass_rem[MAX_CARS], hard_cd[MAX_CARS];
 	int32_t h_conn[MAX_CARS][MAX_HELD];

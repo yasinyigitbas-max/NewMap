@@ -184,6 +184,18 @@ void CityTraffic::step_once(double p_clock) {
 	}
 	boxes(-1);
 	sim->step(STEP_S, p_clock);
+	std::vector<float> honks;   // (PLAYTEST_E) the horns of this step: where, and which car model
+	for (size_t k = 0; k + 5 < sim->events.size(); k += 6) {
+		if ((int)sim->events[k] == tc::E_DESPAWN) {   // (tests) the last 64 cars taken away: id, why, where
+			std::lock_guard<std::mutex> lock(mx);
+			gone_log.push_back(sim->events[k + 1]); gone_log.push_back(sim->events[k + 5]); gone_log.push_back(sim->events[k + 2]); gone_log.push_back(sim->events[k + 4]);
+			if (gone_log.size() > 256) gone_log.erase(gone_log.begin(), gone_log.begin() + 4);
+		}
+		if ((int)sim->events[k] != tc::E_HONK) continue;
+		const int hi_ = sim->find_car((int)sim->events[k + 1]);
+		const float f[4] = { sim->events[k + 2], sim->events[k + 3], sim->events[k + 4], hi_ >= 0 ? (float)sim->model[hi_] : 0.0f };
+		honks.insert(honks.end(), f, f + 4);
+	}
 	sim->events.clear();
 	static thread_local Snap s;
 	s.n = 0;
@@ -216,6 +228,7 @@ void CityTraffic::step_once(double p_clock) {
 	s.tick = sim->tick; s.t_usec = usec_now(); s.clock = p_clock + STEP_S;
 	s.step_us = (float)sim->st.last_step_us; s.carry = sim->carry;
 	s.spawned = sim->st.spawned; s.despawned = sim->st.despawned; s.buses = sim->st.buses_spawned; s.bus_stops = sim->st.bus_stops_served;
+	s.honks = sim->st.honks; s.passes = sim->st.passes; s.gone_in_view = sim->st.despawn_in_view; s.gone_stuck = sim->st.stuck_despawned; s.let_round = sim->st.let_round; s.gone_in_view_d = sim->st.despawn_in_view_d; for (int q = 0; q < 10; q++) s.gone_in_view_r[q] = sim->st.despawn_in_view_r[q];
 	{
 		std::lock_guard<std::mutex> lock(mx);
 		shared = s;
@@ -223,6 +236,7 @@ void CityTraffic::step_once(double p_clock) {
 		park_events.insert(park_events.end(), parking.events.begin(), parking.events.end());
 		park_out = parking.pulled_out; park_in = parking.parked;
 		downs_shared.insert(downs_shared.end(), downs.begin(), downs.end());
+		if (honks_shared.size() < 64 * 4) honks_shared.insert(honks_shared.end(), honks.begin(), honks.end());
 	}
 	parking.events.clear();
 }
@@ -848,6 +862,7 @@ void CityTraffic::_process(double p_delta) {
 		now = shared;
 		park_now.swap(park_events); park_events.clear();
 		downs_now.swap(downs_shared); downs_shared.clear();
+		honks_now.swap(honks_shared); honks_shared.clear();
 		cnt.park_out = park_out; cnt.park_in = park_in;
 	}
 	// stalls that changed: a car pulled out (its stall is empty now) or one parked (the stall takes its model and colour)
@@ -859,6 +874,20 @@ void CityTraffic::_process(double p_delta) {
 		active_dirty = true;
 	}
 	park_now.clear();
+	// (PLAYTEST_E, 30 Nov; Yasin: "none of them honk too") the drivers' honks: the car's own horn, where it stands, within
+	// 120 m of the camera (the horn sets of the player's car, one class a model as CityCar::sound_class picks)
+	for (size_t k = 0; k + 3 < honks_now.size(); k += 4) {
+		const Vector3 at(honks_now[k], honks_now[k + 1] + 0.6f, honks_now[k + 2]);
+		if (at.distance_squared_to(cp) > 120.0f * 120.0f) continue;
+		const String id = cm::MODELS[std::min(std::max((int)honks_now[k + 3], 0), cm::N_MODELS - 1)].id;
+		const char *hc = "sedan";
+		if (id.begins_with("bus")) hc = "bus";
+		else if (id.begins_with("van") || id == "ambulance" || id == "utility" || id == "tow" || id == "flatbed") hc = "van";
+		else if (id.begins_with("fiamma")) hc = "sport";
+		else if (id == "volt_s") hc = "compact";
+		if (elsfx::play(this, String("res://audio/sfx/car/horn_") + String(hc) + String("_"), -2.0f, 0.05f, to_local(at), 120.0f)) horns_played++;
+	}
+	honks_now.clear();
 	RenderingServer *rs = RenderingServer::get_singleton();
 	const float alpha = std::min(std::max((float)(t0 - now.t_usec) / (STEP_S * 1.0e6f), 0.0f), 1.0f);
 	// the lamps run on the traffic's clock: a car stops at the red the player sees
@@ -868,6 +897,7 @@ void CityTraffic::_process(double p_delta) {
 	for (Batch &b : mid_b) b.n = 0;
 	for (Batch &b : wheel_b) b.n = 0;
 	box_moving.n = 0; lamps_b.n = 0; bike_b.n = 0;
+	probe_car_ok = probe_lamp_ok = false;
 	bike_draw.clear();
 	body_want.clear();
 	// (29 Nov night, perf-2x; the traffic meta "perf_cull", the rig's --carcull=1; off = as before) the batches' bounds are the
@@ -1040,6 +1070,7 @@ void CityTraffic::_process(double p_delta) {
 					wb.n += 4;
 				}
 				lean_row(row, p[6]); b.n++; c_near++;
+				if (r.id == probe_id) { std::memcpy(probe_car, row, sizeof(probe_car)); probe_car_ok = true; }
 				// B6: over its last NEAR_BAND metres the near model fades out into the light model (complementary dither)
 				const float dn = std::sqrt(p[5]);
 				if (dn > (float)near_r - NEAR_BAND) {
@@ -1083,6 +1114,7 @@ void CityTraffic::_process(double p_delta) {
 			const cm::CarModel &m = cm::MODELS[r.model];
 			grow(lamps_b, lamps_b.n + 1);
 			put_row(lamps_b.buf.ptrw() + (size_t)lamps_b.n * ROW, p[0], p[1], p[2], p[3], p[4], m.half_w, m.height, m.half_len, PAINT[0], brake, 0.0f, lamps, 0.0f);
+			if (r.id == probe_id) { std::memcpy(probe_lamp, lamps_b.buf.ptr() + (size_t)lamps_b.n * ROW, sizeof(probe_lamp)); probe_lamp_ok = true; }
 			lamps_b.n++;
 		}
 		if (bodies_on && p[5] < 70.0f * 70.0f) body_want.push_back(BodyWant{ p[5], p[0], p[1], p[2], p[3], p[4], (int)r.model, r.id, -1, r.v, r.steer, r.colour });
