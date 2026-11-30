@@ -7,12 +7,27 @@
 // The plant atlases (and the two prop pages with cut-out panels) are layers of runtime_tex/arr_fol_*.png: one material
 // for every plant of a batch. Per plant: page, wind amount (0 = stiff: fences), normal map or not.
 //   RT_MERGED: CUSTOM0 (half floats) = xyz the foot, w = page * 16 + (wind + 2 * normal map) * 2;   MultiMesh: INSTANCE_CUSTOM = (page, wind, normal map, -)
+// RT_CROWN (30 Nov, bake --crowns; tools/city/foliage/make_crowns.py, reports/TREE CROWNS.md): the OPAQUE part of a
+// crown model: bark (vertex colour alpha 1: drawn as always) and the solid inner crown (colour alpha 0). The solid
+// crown is drawn in the tree's own leaf picture: UV = the corner of a square of the page with dense leaves; the
+// square is mirror-tiled over the crown, projected three ways in the tree's rest space (so it does not swim in the
+// wind), the picture's gaps darker (depth), the vertex colour its occlusion. Its material draws before the cards
+// (render_priority), so the cards' pixels behind it fail the depth test before they are shaded.
 #include "res://map_dc/coronado/city_kit/shaders/rt/rt_tier.gdshaderinc"
 #include "res://map_dc/coronado/city_kit/shaders/rt/rt_city_light.gdshaderinc"
 uniform sampler2DArray albedo_arr : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2DArray normal_arr : hint_normal, filter_linear_mipmap, repeat_disable;
 varying flat float v_page;
 varying flat float v_hasn;
+#ifdef RT_CROWN
+varying float v_core;
+varying vec3 v_rest;
+varying vec3 v_ao;
+uniform float core_tile_m = 0.9;       // metres of crown one square of leaves covers
+uniform float core_square = 0.125;     // the square's size on the page (UV)
+uniform float core_gap = 0.42;         // how dark the picture's gaps are (the crown's depth)
+uniform vec3 core_tint = vec3(0.94, 0.97, 0.92);
+#endif
 #ifdef CK_TIERS
 varying vec2 v_tw;
 #endif
@@ -34,6 +49,9 @@ void vertex() {
 	v_page = INSTANCE_CUSTOM.x; float wind_amount = INSTANCE_CUSTOM.y; v_hasn = INSTANCE_CUSTOM.z;
 #endif
 	float d = distance(MAIN_CAM_INV_VIEW_MATRIX[3].xyz, pivot);
+#ifdef RT_CROWN
+	v_core = 1.0 - step(0.5, COLOR.a); v_rest = VERTEX - pivot; v_ao = COLOR.rgb;
+#endif
 #ifdef CK_TIERS
 	float ck_s = CK_FAR_M * ck_cell_ramp(pivot);      // see rt_tier.gdshaderinc
 	v_tw = ck_weights(d, min(range_begin, ck_s), min(range_end, ck_s));
@@ -61,7 +79,25 @@ void fragment() {
 	CK_DITHER
 #endif
 	vec3 uvw = vec3(UV, floor(v_page + 0.5));
+#ifdef RT_CROWN
+	vec4 t;
+	if (v_core > 0.5) {      // the solid crown: three projections of the mirrored leaf square, blended by the normal
+		vec3 wn = abs(normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
+		vec3 bw = wn * wn; bw *= bw; bw /= (bw.x + bw.y + bw.z);
+		vec3 q = v_rest / core_tile_m;
+		vec2 qa = q.zy; vec2 qb = q.xz; vec2 qc = q.xy;
+		vec2 ma = 1.0 - abs(1.0 - mod(qa, 2.0)); vec2 mb = 1.0 - abs(1.0 - mod(qb, 2.0)); vec2 mc = 1.0 - abs(1.0 - mod(qc, 2.0));
+		float s = core_square; float pg = floor(v_page + 0.5);
+		t = textureGrad(albedo_arr, vec3(UV + ma * s, pg), dFdx(qa) * s, dFdy(qa) * s) * bw.x
+		  + textureGrad(albedo_arr, vec3(UV + mb * s, pg), dFdx(qb) * s, dFdy(qb) * s) * bw.y
+		  + textureGrad(albedo_arr, vec3(UV + mc * s, pg), dFdx(qc) * s, dFdy(qc) * s) * bw.z;
+		t.rgb *= mix(core_gap, 1.0, t.a) * v_ao * core_tint;
+	} else {
+		t = texture(albedo_arr, uvw);
+	}
+#else
 	vec4 t = texture(albedo_arr, uvw);
+#endif
 	ALBEDO = t.rgb;
 	ROUGHNESS = roughness;
 	if (ck_city_light > 0.0) {      // the city's sky and far shadow (rt_city_light)
@@ -71,7 +107,11 @@ void fragment() {
 	}
 #ifndef CK_CHEAP
 	vec3 nm = vec3(0.5, 0.5, 1.0);
+#ifdef RT_CROWN
+	if (v_hasn > 0.5 && v_core < 0.5) nm = texture(normal_arr, uvw).rgb;
+#else
 	if (v_hasn > 0.5) nm = texture(normal_arr, uvw).rgb;
+#endif
 	NORMAL_MAP = nm;
 #endif
 // CK_CHEAP: no normal map; CK_OPAQUE: the cut-out drawn solid (both only for the drawing census, never baked in)
@@ -80,8 +120,13 @@ void fragment() {
 	vec2 ts = vec2(textureSize(albedo_arr, 0).xy);
 	vec2 dx = dFdx(UV * ts); vec2 dy = dFdy(UV * ts);
 	float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
+#ifdef CK_CUT_DISCARD      // cloud pictures only (never baked in): the cloud's software Vulkan (llvmpipe) draws Godot's
+	// alpha-scissor pipeline black; the same alpha test as a discard draws what the phone draws
+	if (clamp(t.a * (1.0 + lod * 0.3), 0.0, 1.0) < scissor) discard;
+#else
 	ALPHA = clamp(t.a * (1.0 + lod * 0.3), 0.0, 1.0);
 	ALPHA_SCISSOR_THRESHOLD = scissor;
+#endif
 #endif
 #endif
 }

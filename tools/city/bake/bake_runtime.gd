@@ -132,6 +132,15 @@ var cur_brk: Array = []      # this piece's breakables, world: [position, claime
 ## the bougainvillea (walls of it), palms and trees keep theirs.
 const NO_COL_PLANTS := ["plant_agave_americana", "plant_bird_of_paradise", "plant_potted_leafy", "plant_potted_succulent"]
 var cur_plants: PackedVector3Array = []      # this piece's small plants, world positions (their colliders are left out by place)
+## SOLID CROWNS (30 Nov, perf; docs/TREE_ARTIST_BRIEF.md, reports/TREE CROWNS.md). --crowns: every tree whose kit model
+## has a crown model (assets/coronado_kit/foliage/crowns/<tree>_crown_<near|mid>.glb, tools/city/foliage/make_crowns.py)
+## is baked from it instead: its cut-out cards (fewer: the ones hidden in the crown or adding least are gone) in the
+## plants' usual batches, and its opaque part (trunk, branches and the solid inner crown) in a batch of its own with the
+## crown material (rt_foliage_*_crown.gdshader, drawn before the cards). The pieces and the kit models are not touched.
+## Off: the bake is exactly as before. --crownshadow=solid: only the opaque part casts the sun's shadow (default: both).
+var crowns_on := false
+var crown_shadow := "all"
+var crown_cache := {}        # piece batch name -> [cards mesh, solid mesh] or []
 var rooms_on := true          # --norooms: buildings stay closed (as before 20 Nov)
 var rooms_idx := {}           # "piece|label" -> Array of room file names (interiors/rooms/<name>.scn)
 var room_meta_cache := {}     # room file name -> {"cut": [...], "centre": Vector3}
@@ -680,12 +689,14 @@ func _mat_prop(src: ShaderMaterial, two: bool, merged: bool, tier: String) -> Ma
 	m.set_shader_parameter(&"range_begin", 0.0 if tier == "near" else NEAR_END); m.set_shader_parameter(&"range_end", NEAR_END if tier == "near" else MID_END)
 	return _save_mat(sig, m)
 
-## ONE runtime plant / cut-out material per (cut or solid, merged / instanced, tier)
-func _mat_fol(src: BaseMaterial3D, merged: bool, tier: String) -> Material:
-	var cut := src.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	var sig := "fol_%s_%s_%s" % ["cut" if cut else "solid", "merged" if merged else "inst", tier]
+## ONE runtime plant / cut-out material per (cut or solid, merged / instanced, tier); crown: the opaque part of a crown
+## model (--crowns), drawn before every other material of the city (render_priority), so the cards behind it fail early
+func _mat_fol(src: BaseMaterial3D, merged: bool, tier: String, crown := false) -> Material:
+	var cut := src.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and not crown
+	var sig := "fol_%s_%s_%s" % ["crown" if crown else ("cut" if cut else "solid"), "merged" if merged else "inst", tier]
 	if mats.has(sig): return mats[sig]
-	var m := ShaderMaterial.new(); m.shader = load(SH + "rt_foliage_%s_%s.gdshader" % ["merged" if merged else "inst", "cut" if cut else "solid"])
+	var m := ShaderMaterial.new(); m.shader = load(SH + "rt_foliage_%s_%s.gdshader" % ["merged" if merged else "inst", "crown" if crown else ("cut" if cut else "solid")])
+	if crown: m.render_priority = 1
 	m.set_shader_parameter(&"albedo_arr", load(TEX + "arr_fol_albedo.png")); m.set_shader_parameter(&"normal_arr", load(TEX + "arr_fol_normal.png"))
 	m.set_shader_parameter(&"roughness", src.roughness); m.set_shader_parameter(&"scissor", src.alpha_scissor_threshold)
 	m.set_shader_parameter(&"range_begin", 0.0 if tier == "near" else NEAR_END); m.set_shader_parameter(&"range_end", NEAR_END if tier == "near" else MID_END)
@@ -1397,18 +1408,25 @@ func _surf_words(body: Node) -> String:
 		n = n.get_parent()
 	return words.to_lower().replace("@", "")
 
-func _props(mmi: MultiMeshInstance3D) -> void:
+func _props(mmi: MultiMeshInstance3D, crown_mesh: Mesh = null, crown_part := "") -> void:
 	var mm := mmi.multimesh
 	if mm == null or mm.mesh == null: return
 	var nm := String(mmi.name); var tier := nm.get_slice("_", nm.get_slice_count("_") - 1)
 	if not (tier in ["near", "mid", "far"]): tier = "near"
 	if cur_strip and (nm.begins_with("tree_") or nm.begins_with("palm_")): return      # --notrees
-	var mt: Material = mmi.material_override if mmi.material_override else mm.mesh.surface_get_material(0)
+	if crowns_on and crown_part == "" and tier != "far":      # (--crowns) the tree's crown model: its cards, then its opaque part
+		var cp := _crown(nm, tier)
+		if not cp.is_empty():
+			_props(mmi, cp[0], "cards"); _props(mmi, cp[1], "solid")
+			stat["crowns"] = int(stat.get("crowns", 0)) + mm.instance_count
+			return
+	var src_mesh: Mesh = crown_mesh if crown_mesh else mm.mesh
+	var mt: Material = src_mesh.surface_get_material(0) if crown_mesh else (mmi.material_override if mmi.material_override else mm.mesh.surface_get_material(0))
 	var kind := "pass"; var two := false; var wear := 0.55; var page := -1; var u2y := 0.0; var custom := Color(0, 0, 0, 1)
-	var use_mesh: Mesh = mm.mesh
+	var use_mesh: Mesh = src_mesh
 	var wind := nm.begins_with("tree_") or nm.begins_with("palm_") or nm.begins_with("plant_") or nm.begins_with("hedge_")
 	var has_n := false
-	if mm.mesh.get_surface_count() == 1 and mt is ShaderMaterial and String((mt as ShaderMaterial).shader.resource_path).get_file() in ["prop_wear_fix.gdshader", "prop_wear_fix_2s.gdshader"]:
+	if src_mesh.get_surface_count() == 1 and mt is ShaderMaterial and String((mt as ShaderMaterial).shader.resource_path).get_file() in ["prop_wear_fix.gdshader", "prop_wear_fix_2s.gdshader"]:
 		var sm := mt as ShaderMaterial
 		page = _layer("prop_albedo", sm.get_shader_parameter(&"albedo_tex"))
 		if page >= 0:
@@ -1416,15 +1434,15 @@ func _props(mmi: MultiMeshInstance3D) -> void:
 			has_n = sm.get_shader_parameter(&"normal_tex") != null
 			u2y = (1.0 if has_n else 0.0) + (2.0 if sm.get_shader_parameter(&"orm_tex") != null else 0.0) + (4.0 if nm.begins_with("prop_signal_") else 0.0)
 			custom = Color(wear, float(page), u2y, 1)
-	elif mm.mesh.get_surface_count() == 1 and mt is BaseMaterial3D:
+	elif src_mesh.get_surface_count() == 1 and mt is BaseMaterial3D:
 		var bm := mt as BaseMaterial3D
 		page = _layer("fol_albedo", bm.albedo_texture)
 		if page >= 0:
 			kind = "fol"; has_n = bm.normal_enabled and bm.normal_texture != null; wear = 0.0
 			u2y = (1.0 if wind else 0.0) + (2.0 if has_n else 0.0)
 			custom = Color(float(page), 1.0 if wind else 0.0, 1.0 if has_n else 0.0, 1)
-	var tris := _tris(mm.mesh)
-	var ab := mm.mesh.get_aabb(); var size := maxf(ab.size.y + ab.position.y, maxf(ab.size.x, ab.size.z))
+	var tris := _tris(src_mesh)
+	var ab := src_mesh.get_aabb(); var size := maxf(ab.size.y + ab.position.y, maxf(ab.size.x, ab.size.z))
 	# lamps: where the light comes from (model space), its reach and colour -> light anchors + night glow
 	var lamp := []
 	if tier == "near":
@@ -1467,16 +1485,16 @@ func _props(mmi: MultiMeshInstance3D) -> void:
 			if not cell.inst.has(keyb): cell.inst[keyb] = {"mesh": use_mesh, "mat": rmb, "kind": kind, "xfs": [], "custom": [], "shadow": mmi.cast_shadow, "name": nm, "brk": true}
 			cell.inst[keyb].xfs.append(xf); cell.inst[keyb].custom.append(custom); stat["brk"] = int(stat.get("brk", 0)) + 1
 		elif tier == "near" and tris > MERGE_TRIS:
-			var rm: Material = _mat_prop(mt, two, false, tier) if kind == "prop" else _mat_fol(mt, false, tier)
+			var rm: Material = _mat_prop(mt, two, false, tier) if kind == "prop" else _mat_fol(mt, false, tier, crown_part == "solid")
 			var key2 := [sub, tier, _mesh_key(use_mesh), rm.resource_path]
-			if not cell.inst.has(key2): cell.inst[key2] = {"mesh": use_mesh, "mat": rm, "kind": kind, "xfs": [], "custom": [], "shadow": mmi.cast_shadow, "name": nm}
+			if not cell.inst.has(key2): cell.inst[key2] = {"mesh": use_mesh, "mat": rm, "kind": kind, "xfs": [], "custom": [], "shadow": GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if (crown_part == "cards" and crown_shadow == "solid") else mmi.cast_shadow, "name": nm}
 			cell.inst[key2].xfs.append(xf); cell.inst[key2].custom.append(custom); stat.instanced += 1
 		else:
-			var rm2: Material = _mat_prop(mt, two, true, tier) if kind == "prop" else _mat_fol(mt, true, tier)
+			var rm2: Material = _mat_prop(mt, two, true, tier) if kind == "prop" else _mat_fol(mt, true, tier, crown_part == "solid")
 			var key3 := [sub, tier, rm2.resource_path]
 			if not cell.merged.has(key3): cell.merged[key3] = {"mat": rm2, "items": [], "shadow": mmi.cast_shadow, "tangents": false}
 			if has_n: cell.merged[key3].tangents = true
-			cell.merged[key3].items.append([use_mesh, xf, wear, float(page), u2y, nm, kind]); stat.merged += 1      # (5, 6: the shadow cut's name and kind)
+			cell.merged[key3].items.append([use_mesh, xf, wear, float(page), u2y, nm, kind if crown_part == "" else "crown_" + crown_part]); stat.merged += 1      # (5, 6: the shadow cut's name and kind)
 			if tier == "near" and mmi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:      # (28 Nov) what casts the near props' shadows
 				if not shadow_tally.has(nm): shadow_tally[nm] = [0, _tris(use_mesh), snappedf(size, 0.1), kind]
 				shadow_tally[nm][0] += 1
@@ -1872,6 +1890,26 @@ var shadow_sub := SHADOW_SUB  # --shadowsub=64: one shadow batch per visible bat
 var shadow_meshes := {}      # mesh instance id -> its shadow version (or null: casts nothing)
 var shadow_stat := {"props_tris": 0, "props_shadow_tris": 0, "props_flat": 0, "bld": 0}
 
+## (--crowns) a tree's crown model for a piece's batch "<tree>_normal_<tier>": [cards, opaque part] as two one-surface
+## meshes with their own materials, or [] when the kit has none for it (palms, shrubs: baked as before)
+func _crown(nm: String, tier: String) -> Array:
+	if crown_cache.has(nm): return crown_cache[nm]
+	var r := []
+	var base := nm.substr(0, nm.rfind("_" + tier)).trim_suffix("_normal")
+	var f := "res://assets/coronado_kit/foliage/crowns/%s_crown_%s.glb" % [base, tier]
+	if (tier == "near" or tier == "mid") and nm.begins_with("tree_") and ResourceLoader.exists(f):
+		var inst: Node = (load(f) as PackedScene).instantiate()
+		var mis := inst.find_children("*", "MeshInstance3D", true, false)
+		if mis.size() == 1 and (mis[0] as MeshInstance3D).mesh.get_surface_count() == 2:
+			var src: Mesh = (mis[0] as MeshInstance3D).mesh
+			for si in 2:
+				var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, src.surface_get_arrays(si))
+				am.surface_set_material(0, src.surface_get_material(si)); r.append(am)
+		else: push_error("BAKE crown model %s: not one mesh of two surfaces" % f)
+		inst.free()
+	crown_cache[nm] = r
+	return r
+
 ## the kit's mid model of a near prop or plant ("x_near" -> "x_mid.glb" anywhere in the kit), or null
 var kit_files := {}
 var kit_mid := {}
@@ -1907,6 +1945,7 @@ func _shadow_mesh(m: Mesh, nm := "", kind := "") -> Mesh:
 	var a := _arrays(m)
 	var mid: Mesh = _kit_mid(nm) if (kind == "prop" or (kind == "fol" and shadow_plants == "mid")) else null
 	if m.get_aabb().size.y < SHADOW_FLAT: r = null
+	elif kind == "crown_cards" and crown_shadow == "solid": r = null      # (--crownshadow=solid)
 	elif mid: r = mid      # (its own mid model: the same outline in a fraction of the triangles, like the buildings)
 	elif a[Mesh.ARRAY_INDEX] != null and (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() > 24:
 		var arr := []; arr.resize(Mesh.ARRAY_MAX)
@@ -2341,6 +2380,8 @@ func _run() -> void:
 		if a == "--norooms": rooms_on = false
 		if a == "--nobreak": brk_on = false
 		if a == "--noocc": occ_on = false
+		if a == "--crowns": crowns_on = true
+		if a.begins_with("--crownshadow="): crown_shadow = a.trim_prefix("--crownshadow=")
 		if a.begins_with("--out="): out = a.trim_prefix("--out=")
 		if a.begins_with("--area="):
 			var f := a.trim_prefix("--area=").split_floats(","); area = [f[0], f[1], f[2]]
@@ -2429,6 +2470,7 @@ func _run() -> void:
 	var man := {"version": VERSION, "keep": keep.keys(), "warm": wi, "layout_sha": FileAccess.get_sha256(LAYOUT), "area": area, "tint": tint_on, "no_trees": no_trees, "wells_filled": well_fill and no_trees, "cells": manifest_cells, "far": fw, "stat": stat, "cell_m": CELL}
 	var f := FileAccess.open(out + "manifest.json", FileAccess.WRITE); f.store_string(JSON.stringify(man, " ")); f.close()
 	print("BAKE small plants: %d colliders left out (NO_COL_PLANTS)" % int(stat.get("plant_cols_out", 0)))
+	print("BAKE crowns: %s, %d trees from their crown models, shadow %s" % ["on" if crowns_on else "off", int(stat.get("crowns", 0)), crown_shadow])
 	var stk := shadow_tally.keys(); stk.sort_custom(func(x: String, y: String) -> bool: return shadow_tally[x][0] * shadow_tally[x][1] > shadow_tally[y][0] * shadow_tally[y][1])
 	var stt := 0
 	for k2: String in stk: stt += shadow_tally[k2][0] * shadow_tally[k2][1]
