@@ -452,8 +452,14 @@ void CityCrowd::trav_people_update() {
 			else if (t->on && (trav_seat_busy < 0 || trav_seat_busy == k)) {
 				if (!t->seat) { t->seat = memnew(Node3D); t->seat->set_meta("desk", false); t->seat->set_meta("side", Vector3()); add_child(t->seat); }
 				const Vector3 b = t->body->get_global_position();
-				const Vector3 f = Vector3(at.basis.get_column(2).x, 0, at.basis.get_column(2).z).normalized();
-				t->seat->set_global_transform(Transform3D(Basis::looking_at(-f, Vector3(0, 1, 0)), Vector3(at.origin.x, b.y, at.origin.z)));
+				// (PLAYTEST_R11 #3, Yasin: "woman sunk in the bench ... looping between sitting on the ground and sitting on
+				// furniture") the seat faces the way the BENCH faces, at the bench's own sitting point. It took the old figure's
+				// facing and place: on arrival he still faces into the bench (he turns round only as he sits), so the spot to
+				// stand on before sitting back lay behind the bench; the body pushed into it, never got there, and after 8 s
+				// the pose copy sat him at the old figure's height, its two sitting takes 6 cm apart, in and out of the seat.
+				const pc::Place &P = crowd->places[crowd->goal[i]];
+				const Vector3 f(std::sin(P.yaw), 0.0f, std::cos(P.yaw));
+				t->seat->set_global_transform(Transform3D(Basis::looking_at(-f, Vector3(0, 1, 0)), Vector3(P.x, b.y, P.z)));
 				const Vector3 stand = inter ? (Vector3)inter->call("_seat_stand", t->seat) : at.origin;
 				if (b.distance_to(stand) < 2.3f) { t->seat->add_to_group("tl_seat"); trav_seat_busy = k; t->sit = 1; t->sit_t = 0.0f; }
 			}
