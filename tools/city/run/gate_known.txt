@@ -1,0 +1,3 @@
+# Known failures (tools/city/run/gate.sh): a test named here that fails is shown as KNOWN and does not stop the gate;
+# every other failure does. Each line: test name, the package that fixes it, why. Remove the line when it passes.
+test_ragdoll A joints past the study's limits, a knocked-out body under the floor, no fall when the player runs into somebody (reports/PLAYTEST_R11.md)

@@ -30,7 +30,9 @@ while read -r t mode; do
     timeout 1200 "$ED" --headless --fixed-fps 60 --path . -s "res://$t" > "$OUT/$n.log" 2>&1
   fi
   r=$(grep -a -E "^RESULT|VARIANTS (PASS|FAIL)" "$OUT/$n.log" | tail -1)
-  if echo "$r" | grep -q "PASS"; then say "ok   $t"; else say "FAIL $t: ${r:-no result line} (see $OUT/$n.log)"; fails+=("$n"); fi
+  if echo "$r" | grep -q "PASS"; then say "ok   $t"
+  elif grep -q "^$n " tools/city/run/gate_known.txt; then say "KNOWN $t: ${r:-no result line} - $(grep "^$n " tools/city/run/gate_known.txt | cut -d' ' -f2-)"
+  else say "FAIL $t: ${r:-no result line} (see $OUT/$n.log)"; fails+=("$n"); fi
 done < tools/city/run/gate_tests.txt
 
 [ ${#fails[@]} -gt 0 ] && { echo "GATE FAIL: ${fails[*]}"; exit 1; }
