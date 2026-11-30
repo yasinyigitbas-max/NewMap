@@ -190,6 +190,11 @@ func _ready() -> void:
 		opt.walk = "1"; opt.people = 200; opt.pdensity = 3.0; opt.maxfps = -1; opt.traffic = 60; opt.density = 1.5; opt.parked = 1; opt.quit = false
 		# (28 Nov night, the measuring runs only) --olddefaults: the game as before the look uplift (200 people at density 1, 40
 		# moving cars, no frame cap), so a change is measured against the same city as the baseline
+		# (30 Nov, memory, the measuring runs only) --gamepeople=N --gametraffic=N --gameparked=0|1: the game with one system less
+		for a6: String in all_args:
+			if a6.begins_with("--gamepeople="): opt.people = int(a6.trim_prefix("--gamepeople="))
+			if a6.begins_with("--gametraffic="): opt.traffic = int(a6.trim_prefix("--gametraffic="))
+			if a6.begins_with("--gameparked="): opt.parked = int(a6.trim_prefix("--gameparked="))
 		if "--olddefaults" in all_args: opt.people = 200; opt.pdensity = 1.0; opt.maxfps = 0; opt.traffic = 40; opt.density = 1.0      # (look uplift, 28 Nov; Yasin: "add more traffic too": moving cars 40 -> 100 at 1.5 x the streets' load; the parked stay as they are)
 		# (29 Nov, the measuring runs only) --lookdefaults: the game's numbers before the crowd and traffic rework (400 people at
 		# density 3.5, 100 cars); --nocap: no frame cap (the Redmi underclocks when it is not fully busy)
@@ -746,6 +751,21 @@ func _drive(seg: Array) -> void:
 ## (30 Nov, memory; Yasin: "Give me a detailed list of where that memory goes") one line: Godot's own counts (static = the
 ## engine's CPU allocations; video / textures / buffers = what it asked the GPU for), the Vulkan allocator's totals (with
 ## its blocks' unused room) and the process as the kernel sees it (/proc/self/status: resident, anonymous, file-backed)
+## (30 Nov, memory) every texture the GPU holds, by folder and the 30 biggest (RenderingServer.texture_debug_usage)
+func tex_list(name: String) -> void:
+	var by_dir := {}; var all: Array = RenderingServer.texture_debug_usage()
+	all.sort_custom(func(a, b) -> bool: return int(a.bytes) > int(b.bytes))
+	var total := 0
+	for t: Dictionary in all:
+		var p := String(t.path); total += int(t.bytes)
+		var d := p.get_base_dir().trim_prefix("res://") if p != "" else "(made at run time)"
+		var parts := d.split("/"); d = "/".join(parts.slice(0, mini(parts.size(), 4)))
+		by_dir[d] = int(by_dir.get(d, 0)) + int(t.bytes)
+	_say("texmem %s: %d textures, %.0f MB" % [name, all.size(), total / 1048576.0])
+	var dirs := by_dir.keys(); dirs.sort_custom(func(a, b) -> bool: return int(by_dir[a]) > int(by_dir[b]))
+	for d2: String in dirs.slice(0, 25): _say("texmem %s dir %.1f MB %s" % [name, by_dir[d2] / 1048576.0, d2])
+	for t2: Dictionary in all.slice(0, 30): _say("texmem %s top %.1f MB %dx%dx%d fmt %d %s" % [name, int(t2.bytes) / 1048576.0, int(t2.width), int(t2.height), int(t2.depth), int(t2.format), String(t2.path) if String(t2.path) != "" else "(run time)"])
+
 func mem_line(name: String) -> String:
 	var R := RenderingServer
 	var rd := R.get_rendering_device()

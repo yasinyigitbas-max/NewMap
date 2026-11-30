@@ -37,6 +37,10 @@ lights_and_shadows/mobile_light_grid=true
 ; 65,536 slots overflowed on the phone's 210 km/h drive and the app froze (20 Nov, review/phone/crash_20nov_0314).
 ; 262,144 slots = 4 MB of graphics memory.
 limits/global_shader_variables/buffer_size=262144
+; (30 Nov, memory; Yasin: "We will need to stay around 1gb of memory used somehow") the upload buffer for textures and
+; meshes on their way to the GPU: at most 32 MB (Godot's default 128). Build R held 1,413 MB of graphics memory on the
+; Redmi while Godot's own count was 1,024: this is one of the parts outside it. To be measured: memory and stream stalls
+rendering_device/staging_buffer/max_size_mb=32
 
 [display]
 window/size/viewport_width=1600

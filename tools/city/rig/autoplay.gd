@@ -88,6 +88,7 @@ func _phase(name: String) -> void:
 		if not rg:
 			for c2 in get_tree().root.find_children("*", "Node3D", true, false): if c2.has_method(&"mem_line"): rg = c2; break
 		if rg: _say(String(rg.call(&"mem_line", ph)))
+		if rg and ph == "walk": rg.call(&"tex_list", ph)
 	if ph != "" and int(ph_near[5]) > 0:
 		var ns := float(ph_near[5])
 		_say("round him %s: people within 50 m %.1f, within 150 m %.1f (the crowd wants %.0f) | cars within 50 m %.1f, within 150 m %.1f" % [ph, ph_near[0] / ns, ph_near[1] / ns, ph_near[2] / ns, ph_near[3] / ns, ph_near[4] / ns])
