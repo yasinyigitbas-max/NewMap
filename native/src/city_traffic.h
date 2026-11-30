@@ -149,7 +149,10 @@ private:
 	struct LineInfo { int stops = 0; float metres = 0.0f; bool loop = false; std::vector<int32_t> places; };
 	std::vector<LineInfo> lines_info;
 	int near_max = 4;            // moving cars drawn with the near model, at most
-	double near_r = 22.0, mid_r = 85.0, far_r = 420.0, parked_mid_r = 35.0;
+	double near_r = 22.0, mid_r = 85.0, far_r = 420.0, parked_mid_r = 70.0;
+	// (30 Nov, Yasin: parked cars "snap extremely bad right now", "push parked car lod twice") a parked car: the near model
+	// within parked_near_r (was near_r, 22), the light model to parked_mid_r (was 35), the box beyond
+	double parked_near_r = 44.0;
 
 	// ---- drawing: batches of rows (transform 12 + colour 4 + custom 4 floats)
 	struct Batch {

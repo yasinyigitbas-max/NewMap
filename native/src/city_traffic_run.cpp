@@ -926,7 +926,7 @@ void CityTraffic::_process(double p_delta) {
 			bool mid_on = true;
 			const bool hide = unseen(f[0], f[1], f[2]);      // (perf-2x --carcull)
 			if (hide) mid_on = false;
-			else if (dn < (float)near_r) {
+			else if (dn < (float)parked_near_r) {
 				Batch &nb = near_b[m];
 				grow(nb, nb.n + 1);
 				float *row = nb.buf.ptrw() + (size_t)nb.n * ROW;
@@ -935,8 +935,8 @@ void CityTraffic::_process(double p_delta) {
 				Batch &wb = wheel_b[m];
 				bool wheels_put = false;
 				if (wheels[m].on) { grow(wb, wb.n + 4); put_wheels(wb.buf.ptrw() + (size_t)wb.n * ROW, row, wheels[m], 0.0f, 0.0f); wb.n += 4; wheels_put = true; }
-				if (dn <= (float)near_r - NEAR_BAND) mid_on = false;   // (the near model alone)
-				const float fa = std::min(std::max(((float)near_r - dn) / NEAR_BAND, 0.0f), 1.0f);
+				if (dn <= (float)parked_near_r - NEAR_BAND) mid_on = false;   // (the near model alone)
+				const float fa = std::min(std::max(((float)parked_near_r - dn) / NEAR_BAND, 0.0f), 1.0f);
 				row[15] = std::max(fa, 0.001f);
 				if (wheels_put) for (int q = 1; q <= 4; q++) wb.buf.ptrw()[(size_t)(wb.n - q) * ROW + 15] = std::max(fa, 0.001f);
 				mid_a = 1.0f + fa; mid_flag = 0.0f;
