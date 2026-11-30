@@ -1,0 +1,23 @@
+{
+ "Swim_Idle": {
+  "id": "01a22a2e-e673-70d4-a517-13cf335d9e36",
+  "action_id": 568,
+  "rig_task_id": "01a213d5-3335-7536-a336-cddc32624642",
+  "credits": 3,
+  "created_at": 1796004046688
+ },
+ "Swim_Forward": {
+  "id": "01a22a2f-35d5-72d2-8ae6-504403a9afbf",
+  "action_id": 569,
+  "rig_task_id": "01a213d5-3335-7536-a336-cddc32624642",
+  "credits": 3,
+  "created_at": 1796004067021
+ },
+ "Swimming_To_Edge": {
+  "id": "01a22a2f-8484-74aa-9716-579fe96428d3",
+  "action_id": 570,
+  "rig_task_id": "01a213d5-3335-7536-a336-cddc32624642",
+  "credits": 3,
+  "created_at": 1796004087241
+ }
+}
