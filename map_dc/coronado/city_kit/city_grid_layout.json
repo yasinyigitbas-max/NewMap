@@ -12515,6 +12515,16 @@
    "from": "hero ferry landing 21 Nov: the landing's hand-placed trees (zoning/trees/ferry_landing.json, sc.py trees)"
   },
   {
+   "piece": "fx_holes_d",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "from": "playtest R11 package D, 30 Nov: the holes fx_holes left"
+  },
+  {
    "piece": "fx_holes",
    "pos": [
     0.0,
