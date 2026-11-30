@@ -67,7 +67,7 @@ truck court and the base fence on Alameda Blvd (industrial docks), at night. **L
 **Gold:** never caught in the light; the bag picked up; under four minutes.
 
 ## P3. MORNING SPORT
-**From:** the camp, days 1–10. **Where:** the camp yard (the old game's set). **Length:** 12 min.
+**From:** the camp, days 1–10. **Where:** the camp yard (the old game's set, a stage set: `PLACES.md` section 4). **Length:** 12 min.
 
 **You do:** a race, a breakfast, four conversations and a fist fight.
 
@@ -113,7 +113,8 @@ truck court and the base fence on Alameda Blvd (industrial docks), at night. **L
 
 ## P4. WHO ARE YOU?
 **From:** sketch p7, the interrogation office, p9, p10. (The old character creator is gone: the hero was picked
-in P1.) **Length:** 4 min.
+in P1.) **Where:** the interrogation room (a stage set ported from the old game, `PLACES.md` section 4).
+**Length:** 4 min.
 
 - **CUT P4-1 "Another One"** (20 s). A small room, a metal desk. An officer, tired, a file. *"Ahh, another one...
   Who... are... you?"* `(old)` You open your mouth. Nothing.
@@ -172,8 +173,9 @@ police in the first five minutes.
 - **CUT P5-4 "Not You"** (20 s). Sal's taxi pulls alongside wherever you ended up, back door open. He looks at
   the paper in your hand. *"No police for you, my friend. Not you. Get in."* He goes down an alley with his
   lights off until the stars blink out.
-- **CUT P5-5 "Next Time You Pay"** (30 s). The brick house on the hill. **Sal:** *"Listen. Hilltop Market, on
-  Amber Avenue. They need a cashier. Go and ask them. Say: I want a job."* `(old)` *"It's on Uncle Sam this time,
+- **CUT P5-5 "Next Time You Pay"** (30 s). The brick house on the hill. **Sal:** *"Listen. 6 Seven, on
+  Ninth Street. They need a cashier. Go and ask them. Say: I want a job."* `(old pattern)` (6 Seven (`ss_hs_b6`),
+  the old Hilltop Market, one street down the hill.) *"It's on Uncle Sam this time,
   but next time you pay."* `(old)` **YOU:** *"Thank you! Have a nice day!"* `(old)` **Sal:** *"You too, buddy! See
   you around!"* `(old)` His card: **S**.
 - **The island is open.** From here you can go anywhere and take anything. The letter **H** is on the front door.
@@ -186,7 +188,9 @@ police in the first five minutes.
 # CHAPTER 1: MAKE YOURSELF AT HOME (days 10 to 12)
 
 ## 1.1 WELCOME HOME
-**From:** the flatmate scene. **Where:** home, 15 Tenth Street, and the alleys behind it. **Giver:** H.
+**From:** the flatmate scene. **Where:** home, 15 Tenth Street (`player_home.json`, `PLACES.md` section 2: the
+hall, the living room, the kitchen-diner, the study, the bathroom, the utility room; the attic up sixteen steps),
+and the alleys behind it. **Giver:** H.
 **Length:** 18 min.
 
 **You do:** learn the house, order dinner, chase the man who steals it, and creep up the stairs.
@@ -198,20 +202,23 @@ police in the first five minutes.
   hall." ...)`. {H} names things without stopping `(old: "There is a ...", "There are some ...")`, then turns
   round: *"Quick question! Is there a TV in the living room?"* `(old)` **YOU:** *"Yes, there is."* `(old)`
   **{H}:** *"Good! You learn fast."* `(old)` {H} writes something on a hand.
-  Upstairs: *"And this is your room."* `(old)` *"That door is my room. It's locked."* `(old)` *"Please don't go
+  Up the sixteen steps to the attic landing, with its railing and two doors: *"And this is your room."* `(old)`
+  (the guest room) *"That door is my room. It's locked."* `(old)` (the bedroom under the ridge) *"Please don't go
   in, OK?"* `(old)` **YOU:** *"OK. No problem."* `(old)` You put down what you own: the book, the pawn.
 - **PLAY: dinner.** *"Oh, it's dinner time. I'm hungry! Are you hungry?"* `(old)` **YOU:** *"Yes! Me too."* `(old)`
   *"Do you like pizza?"* `(old)` → *"Yes, I do. I like pizza."* / *"No, I don't. I don't like pizza."* `(old)`
   **YOU:** *"Do you like tacos?"* `(old)` **{H}:** *"Yes, I do! I love tacos. But I don't like fish."* `(old)`
   *"So, what do you want? Pizza or tacos?"* `(old)` *"Great! Here, call them. You order. Good practice!"*
-  `(old pattern)` On the phone: *"Hello! What can I get you?"* `(old pattern)` **YOU:** *"Can I have a large
+  `(old pattern)` On the phone, the shop you picked (pizza from Pizza Hurt (`ph_wf_b2w`, the waterfront
+  branch, the one with the riders), tacos from Taco Hell (`th_b1_be`)): *"Pizza Hurt, hello! What can I get
+  you?"* / *"Taco Hell, hello! What can I get you?"* `(old pattern)` **YOU:** *"Can I have a large
   pepperoni pizza, please?"* / *"Can I have four tacos and a quesadilla, please?"* `(old)` *"Sure. Anything to
   drink?"* `(old)` **YOU:** *"Yes, a soda, please."* `(old)` **YOU:** *"My address is 15 Tenth Street."*
   `(old pattern)` *"OK! That's 24 dollars. It's on the way."* `(old pattern)` *"Hmm. I only have twenty
   dollars..."* `(old)` **YOU:** *"I can pay!"* `(old)` **{H}:** *"No, no. It's on me tonight! You pay next
   time."* `(old)`
-- **PLAY: the lost courier.** The phone again: *"Hi! I'm on Tenth Street. Which house is it?"* From the gate you
-  tell him what is really there: **YOU:** *"It is a brick house." "There is a red door." "There are two
+- **PLAY: the lost courier** (the shop's own rider, in its uniform). The phone again: *"Hi! I'm on Tenth
+  Street. Which house is it?"* From the gate you tell him what is really there: **YOU:** *"It is a brick house." "There is a red door." "There are two
   trees."* True lines turn his bike light your way. A false one sends him up the neighbour's path.
 - **CUT 1.1-2 "Enjoy Your Meal"** (20 s). The courier at the gate with the box held out. **Courier:** *"Here you
   go! Enjoy your..."* A man on a bike comes out of the dark, takes the box out of his hands and his wallet out of
@@ -221,13 +228,14 @@ police in the first five minutes.
   every corner he has to go round: over a fence, across a lawn, down a garage roof, drop. Or take {H}'s beach
   cruiser from the garage wall. Or the neighbour's car. Shove him off, or shout it: **YOU:** *"Stop!"* (He
   looks back, and hits a bin.) The box slides ten metres on its lid.
-- **CUT 1.1-3 "Delicious"** (25 s). The kitchen table. The box, open. Everything inside is on one side.
+- **CUT 1.1-3 "Delicious"** (25 s). The table in the kitchen-diner. The box, open. Everything inside is on one side.
   *(Ten minutes later...)* `(old)` **YOU:** *"This is delicious!"* `(old)` **{H}:** *"Quick test! What food do I
   like?"* `(old)` **YOU:** *"You like tacos!"* `(old)` **{H}:** *"I'm full! OK, I go to my room now."* `(old)`
-  {H} goes up, to the locked door, not to a bedroom.
-- **PLAY: the noise.** *A strange noise from her room...* `(old)` *"Hmm. Strange..."* `(old)` Go to bed. Or go up:
-  walk slowly and the stairs stay quiet. At the door, a click, the hiss of a tape, and a voice saying *"Can I
-  have a large pepperoni pizza, please?"* It is yours.
+  {H} goes up to the attic and in at the locked door. Click: locked again from inside.
+- **PLAY: the noise.** Your room in the attic; {H}'s is across the landing. *A strange noise from her room...*
+  `(old)` *"Hmm. Strange..."* `(old)` Go to bed. Or cross the landing: walk slowly and the old boards stay quiet.
+  At the door, a click, the hiss of a tape (the tape recorder is in there, with the forms), and a voice saying
+  *"Can I have a large pepperoni pizza, please?"* It is yours.
 
 **Carries:** *there is / there are*, rooms and things, *I like / I don't like*, *Can I have ...?*, your address.
 **Gold:** the courier straight to the door; the thief down in under a minute; you heard the tape.
@@ -238,33 +246,41 @@ police in the first five minutes.
 
 **You do:** write a CV, cross town against a clock any way you like, and get through (or wreck) an interview.
 
-- **PLAY: the Jobs page.** **{H}:** *"There is a computer in the office. Look for a job!"* `(old, shortened)`
-  Four places take people with no papers and no English: **cashier** at Hilltop Market (Sal's tip), **kitchen
-  hand** at Hank's Diner, **room cleaner** at Casa del Mar Inn, **bike courier** at Spokes Bike Repair. Your old
-  job is on the page too. It says *"Not yet."*
+- **PLAY: the Jobs page.** **{H}:** *"There is a computer in the study. Look for a job!"* `(old pattern)`
+  Four places take people with no papers and no English: **cashier** at 6 Seven (`ss_hs_b6`) on Ninth Street
+  (Sal's tip), **kitchen hand** at Burger Kong (`bk_hs_b2`) on High Street, **room cleaner** at Casa del Mar Inn
+  (`ci_wf_b1`) on the waterfront, **delivery rider** for Pizza Hurt (`ph_wf_b2w`) on the waterfront. Mr. Dunn is
+  the manager of whichever one you pick (the script plays it at 6 Seven). Your old job is on the page too. It
+  says *"Not yet."*
 - **PLAY: the CV** (old CV app). Name, age. Four skills: tap and say *"I can ..."* or *"I can't ..."* `(old)`.
   *"Can you drive?"* → *"Yes, I can."* / *"No, I can't."* `(old)` Send. *"Thank you for your CV! Please come to
   an interview."* `(old)` *"What a day! I hope something comes up. Fingers crossed! Time for bed."* `(old)`
 - **CUT 1.2-1 "Rise and Shine"** (35 s). Morning light. **{H}:** *"Good morning! Rise and shine! How are you?"*
-  `(old)` **YOU:** *"I'm fine, thanks."* `(old)` Your phone: *"Job: cashier. Hilltop Market, Amber Avenue. Today
-  at 10 a.m."* `(old pattern)` {H}, with a pen and a form half hidden under a magazine: *"Oh, hi! Sorry, what
+  `(old)` **YOU:** *"I'm fine, thanks."* `(old)` Your phone: *"Job: cashier. 6 Seven, Ninth Street. Today at
+  10 a.m."* `(old pattern)` {H}, with a pen and a form half hidden under a magazine: *"Oh, hi! Sorry, what
   was your name again?"* `(old)` *"And how old are you?"* `(old)` *"What do you do? What is your job?"* `(old)`
   **YOU:** *"I have a job interview today! I am in a hurry."* `(old)` **{H}:** *"Oh, great! Take the bus. It is
   fast."* `(old)` *"Go out of the house. Walk to Amber Avenue. The bus stop is on Amber Avenue. It is at the
   corner of 10th Street."* `(old pattern)` *"Break a leg!"* **YOU:** *"Break a leg? What does that mean?"* `(old)`
   **{H}:** *"It means good luck! Go, go, go!"* `(old)`
 - **PLAY: get there by ten.** No pin unless you ask for one (**YOU:** *"Sorry? Where?"* → *"Look at your map.
-  The bus stop is on it."* `(old)`). The clock is on the screen. The bus, the bike, your feet, or somebody's car.
+  The bus stop is on it."* `(old)`). The clock is on the screen. The bus, the bike, your feet, or somebody's car. (6 Seven is one street down the hill:
+  the bus goes round by Amber, your feet cut through the back gardens. Burger Kong, the inn and Pizza Hurt are
+  across town.)
   - **A stranger.** At the corner a woman stands by a dead car. *"Excuse me! Can you help me? Can you push?"*
     Forty seconds of your clock. She gives you five dollars and a gold line: *"You're a lifesaver!"*
   - Take a car and you are early, and the owner is on the phone to the police.
-- **CUT 1.2-2 "Welcome Aboard"** (set-up, 15 s). A back office, a desk, Mr. Dunn. *"I'm a bit nervous... OK. I
+- **CUT 1.2-2 "Welcome Aboard"** (set-up, 15 s). 6 Seven has no office: through the STAFF door in the navy
+  partition at the back right, the stock room (pallet racking, boxes, the shelf by the roll-up), and Mr. Dunn at a
+  folding table between the racking and the boxes. (At Burger Kong: a side-wall booth before the lunch rush; at
+  the inn: the lobby's lounge, the sofa and the armchairs; at Pizza Hurt: a booth before opening.) *"I'm a bit nervous... OK. I
   can do this!"* `(old)`
 - **PLAY: the interview.** Five questions (old `cv_interview.json`). Each has a true answer, a brave one and a
   silly one. He answers what you said: *"Hmm... that is a strange answer. I'll write that down."* `(old)` *"Ha!
   Very funny. But this is a job interview."* `(old)` *"Oh. OK... I see. Next question."* `(old)`
   - Pass: *"Very good! You are our new cashier. You start tomorrow at nine o'clock. The pay is ... dollars a
-    day."* `(old pattern)` *"Welcome aboard!"* `(old)` **YOU:** *"Thank you very much! See you tomorrow."* `(old)`
+    day."* `(old pattern)` (*kitchen hand*, *room cleaner*, *delivery rider* at the other three.) *"Welcome
+    aboard!"* `(old)` **YOU:** *"Thank you very much! See you tomorrow."* `(old)`
     *"Yes! I have a job!"* `(old)`
   - Three silly answers: *"I'm sorry, I can't give you the job today. Come back tomorrow at ten and try again."*
     `(old)` The story goes on without the job. A second failure gets the phone call: *"Again?! Are you serious?
@@ -279,7 +295,8 @@ Meadow and Bridge Beach. **Giver:** W. **Opens:** after 1.2. **Length:** 12 min.
 
 **You do:** meet the only man on the island who is right, and take five photographs.
 
-- **CUT W1-1 "Don't Look Up"** (40 s). You come out of the interview. At the bus stop a man in a fishing hat has
+- **CUT W1-1 "Don't Look Up"** (40 s). You come out of the interview. At the bus stop outside (on Ninth Street
+  for 6 Seven) a man in a fishing hat has
   binoculars pointed straight up at the wire over your head. Without lowering them: **Finch:** *"Don't look up.
   Don't. Look. Up."* You look up. Three pigeons on the wire, in a row, looking down. *"Three. Three of them.
   Since the gate. Since the gate, they follow you."* He puts a card in your hand: **CORONADO BIRD CLUB. W. Finch,
@@ -306,26 +323,31 @@ horror games).
 **Opens:** the Coronado Bird Club.
 
 ## 1.3 COFFEE'S ON ME
-**From:** the phone call and the café. **Where:** Trident Café; Amber Ave down to the town beach. **Giver:** H
-(phone). **Length:** 18 min.
+**From:** the phone call and the café. **Where:** Starducks (`sd_b_nw`), the flagship, the brick corner café at
+the main junction downtown; Amber Ave down to the town beach. **Giver:** H (phone). **Length:** 18 min.
 
 **You do:** order in a lunch queue, carry a tray through a crowd, make a friend, and race them to the sea.
 
 - **PLAY: the call.** *"{H} is calling..."* `(old)` **{H}:** *"Hi! How was the interview? Tell me!"* `(old)`
-  **YOU:** *"I have a job!"* `(old)` **{H}:** *"Wow, well done! Let's celebrate. Meet me at Trident Café!"*
+  **YOU:** *"I have a job!"* `(old)` **{H}:** *"Wow, well done! Let's celebrate. Meet me at Starducks!"*
   `(old pattern)` **YOU:** *"Great! See you soon. Bye!"* `(old)`
-- **CUT 1.3-1 "Over Here"** (20 s). The café, busy. **{H}**, waving from a table: *"Hey! Over here! Come and sit
-  down."* `(old)` **YOU:** *"Thanks! Let's have a coffee. Coffee's on me!"* `(old)` **{H}:** *"Really? Thank
+- **CUT 1.3-1 "Over Here"** (20 s). In at the corner door. The café, busy: the window bar full of laptops, a
+  group at the long communal table under the pendants, families in the booths along the brick wall. **{H}** has
+  the best seat, the lounge corner in the side window, the sofa with its back to the glass, and is waving from it:
+  *"Hey! Over here! Come and sit down."* `(old)` **YOU:** *"Thanks! Let's have a coffee. Coffee's on me!"* `(old)` **{H}:** *"Really? Thank
   you! I'd like a latte, please."* `(old)`
-- **PLAY: the queue.** Four people ahead. You hear each one order: the lines you are about to need, in three
+- **PLAY: the queue.** Along the counter: the pastry case first (you decide there), ORDER HERE at the till, PICK
+  UP HERE at the far end, milk and sugar at the condiment station. Four people ahead. You hear each one order: the lines you are about to need, in three
   voices. Then it is you, the barista is quick, and the man behind you has no time.
   **Barista:** *"Hi there! What can I get you?"* `(old)` **YOU:** *"Can I have two lattes, please?"* `(old)`
   *"Sure. Small or large?"* `(old)` **YOU:** *"Large, please."* `(old)` *"Anything else?"* `(old)` **YOU:** *"Yes.
   I'd like two cookies, please."* / *"No, thank you. That's all."* `(old)` *"That's 14 dollars, please."*
   `(old pattern)` *"No worries. You can pay by QR code."* `(old)` *"Thank you! Here you go."* `(old)`
-  **The tray:** two full cups through a full room. Bump someone: **YOU:** *"Sorry!"*
-- **CUT 1.3-2 "Nice to Meet You"** (60 s). **{H}:** *"To your new job! Cheers!"* `(old)` **YOU:** *"Cheers!"* `(old)`
-  From the next table: **{F}:** *"Hello!"* `(old)` *"I'm {F}. What's your name?"* `(old)` *"Nice to meet you!"*
+  **The tray:** two full cups from PICK UP HERE across the whole room to the side window: past the end of the
+  communal table, between the two-tops. Bump someone: **YOU:** *"Sorry!"*
+- **CUT 1.3-2 "Nice to Meet You"** (60 s). You take an armchair across the coffee table from {H}. **{H}:** *"To
+  your new job! Cheers!"* `(old)` **YOU:** *"Cheers!"* `(old)` In the other armchair, behind a stack of library
+  books on the coffee table: **{F}:** *"Hello!"* `(old)` *"I'm {F}. What's your name?"* `(old)` *"Nice to meet you!"*
   `(old)` *"Are you new here? Where do you live?"* `(old)` **YOU:** *"Yes, I am. I live in Coronado."* `(old)`
   *"Cool! What do you do?"* `(old)` **YOU:** *"I am a cashier. I start tomorrow!"* `(old pattern)` **{F}:** *"Nice
   one!"* `(old)` *"I work at the library. I read a lot."* `(old)` **YOU:** *"Do you like your job?"* `(old)`
@@ -334,9 +356,9 @@ horror games).
   you!"* `(old)` **YOU:** *"Would you like a coffee?"* `(old)` **{F}:** *"Oh, thanks! But I can pay."* `(old)`
   **YOU:** *"No, no. It's on me."* `(old)` **{F}:** *"That's so nice! Thank you."* `(old)`
   **{H}:** *"A new job AND a new friend! Not bad!"* `(old)`
-- **CUT 1.3-3 "Race You"** (15 s). Outside. {F} unlocks a beach cruiser and nods at the one next to it. **{F}:**
+- **CUT 1.3-3 "Race You"** (15 s). Outside the corner door, at the crossing. {F} unlocks a beach cruiser and nods at the one next to it. **{F}:**
   *"I'm going to the beach. Can you ride a bike?"* Before you answer: *"Race you!"*
-- **PLAY: the first race.** Bikes, down Amber Avenue from 10th Street to the sea: traffic, a bus pulling out,
+- **PLAY: the first race.** Bikes, from the junction outside Starducks down Amber Avenue to the sea: traffic, a bus pulling out,
   people crossing. {F} is ahead and calls the road back to you: *"Left! Go round! Watch out! Stop, stop,
   stop... go!"* Hear it and you keep your speed.
 - **CUT 1.3-4 "The Buoys"** (30 s). The town beach. Bikes dropped in the sand. {F} points out past the swimmers
@@ -351,9 +373,10 @@ horror games).
 **Opens:** F at the beach; bike races.
 
 ## 1.4 FIRST ROUND
-**From:** ch1 drinks. **Where:** home; The Crown & Anchor on High Street south (the pool table in the window, the
-dartboard, karaoke); the back gardens of 10th St. **Giver:**
-H. **Length:** 20 min.
+**From:** ch1 drinks. **Where:** home; The Crown & Anchor (`pb_hs_b4`) on High Street south (a long narrow pub:
+the pool table in the window, the dartboard on the left wall by the door, the bar and its stools down the right
+wall, booths down the left, QUIZ NIGHT and KARAOKE on the back wall by the jukebox, a back door); the back gardens
+of the hill rows up to 10th St. **Giver:** H. **Length:** 20 min.
 
 **You do:** tell your day, play darts, order at a bar, and leave by the back in a hurry.
 
@@ -367,10 +390,10 @@ H. **Length:** 20 min.
   laughs: *"Took! But I understand you."* (This is the alien dream, two nights early, played with a human who is
   listening very carefully.)
 - **CUT 1.4-2 "Not in That"** (20 s). **{H}:** *"We should celebrate! Let's go for a drink!"* `(old)` **YOU:**
-  *"Good idea! Let's go!"* `(old)` *"Great! Let's go tonight at seven. There's a nice bar near here: The Crown & Anchor
-  Tavern."* `(old pattern)` {H} looks at your camp clothes, goes out, comes back, and a shirt hits you in the
+  *"Good idea! Let's go!"* `(old)` *"Great! Let's go tonight at seven. There's a nice bar near here: The Crown &
+  Anchor."* `(old pattern)` {H} looks at your camp clothes, goes out, comes back, and a shirt hits you in the
   face. *"I'll go first and get a table."* `(old)`
-- **PLAY: the bar.** *"Hey! Over here!"* `(old)` *"This is a nice place, right?"* `(old)` **YOU:** *"Yes, it is!
+- **PLAY: the bar.** {H}, from a booth on the left wall: *"Hey! Over here!"* `(old)` *"This is a nice place, right?"* `(old)` **YOU:** *"Yes, it is!
   The first round is on me."* `(old)` **Bartender:** *"Good evening! What can I get you?"* `(old)` **YOU:** *"Two
   lemonades, please."* / *"Two iced teas, please."* / *"Two beers, please."* `(old)` Beers: *"Can I see your ID,
   please?"* `(old)` → *"Sure. Here you are."* `(old)` or *"Oh no... I'm only {AGE}."* `(old)` *"Sorry, you're
@@ -381,18 +404,19 @@ H. **Length:** 20 min.
   **{F}** comes in with wet hair: *"Hey! What a surprise! Hello again!"* `(old)` *"So... when do you start your
   new job?"* `(old)` **YOU:** *"I start tomorrow at nine o'clock."* `(old pattern)` *"Tomorrow! Good luck! I have
   to go. Have fun!"* `(old)`
-- **CUT 1.4-3 "My Uniform"** (25 s). Three sailors at the next table. One steps back to throw a dart and sits on
-  yours. Your drink goes down the front of his whites. He turns round slowly. He is loud and fast and you get one
+- **CUT 1.4-3 "My Uniform"** (25 s). Three sailors at the pool table in the window. One steps back for a long
+  shot and sits on your table. Your drink goes down the front of his whites. He turns round slowly. He is loud and fast and you get one
   word in five. His two friends stand up. The bartender takes the good glasses off the shelf.
 - **PLAY: your call.**
   - **Talk.** **YOU:** *"Sorry!" "My fault."* And the one that ends it at once: *"It's on me."* You buy him a
     drink; he calls you buddy. (A gold line, used.)
-  - **Fight.** Three sailors, then five. Fists first; then the bartender's baseball bat, from under the bar,
+  - **Fight.** Three sailors, then five (two more off the bar stools). Fists first; then the bartender's baseball bat, from under the bar,
     is yours if you vault the bar for it. Chairs. {H} on a table with a tray, hitting
     anything in white. People film. Then blue light through the window: two stars.
-- **CUT 1.4-4 "Back Door"** (15 s, only after a fight). **{H}**, holding the kitchen door open with a foot:
+- **CUT 1.4-4 "Back Door"** (15 s, only after a fight). **{H}**, holding the pub's back door open with a foot (the
+  pub has no kitchen):
   *"Not you! You can't! RUN! I'll see you at home!"*
-- **PLAY: the gardens.** A hundred and fifty metres to your own back gate with torches behind you: fence, lawn,
+- **PLAY: the gardens.** Three hundred metres up the hill to your own back gate with torches behind you: fence, lawn,
   a shed roof, a washing line, a drop into the alley, your garage. Wait in the dark until the stars go out.
 - **CUT 1.4-5 "Good Night"** (15 s). *Two hours later...* `(old)` The hall. **{H}:** *"Wow, it's late! You start
   work tomorrow."* `(old)` **YOU:** *"OK. Good night! See you at home."* `(old)` Through the landing window, on
@@ -405,7 +429,10 @@ H. **Length:** 20 min.
 for it back; if you talked: he leaves it by the back door for you, *"In case. Sailors."*).
 
 ## 1.5 RISE AND SHINE
-**From:** ch2, the first work day. **Where:** home, your workplace and the alleys round it. **Length:** 25 min.
+**From:** ch2, the first work day. **Where:** home; your workplace (the script plays at 6 Seven (`ss_hs_b6`) on
+Ninth Street: the clerk's counter between the right-hand windows, facing the door, the cigarettes behind it; the
+coffee and roller grill on the right wall; four aisles; the cold drinks along the back; the stock room behind the
+navy partition) and the streets and back yards round it. **Length:** 25 min.
 
 **You do:** get to work on time, follow the boss's orders, work a shift, and run down a thief.
 
@@ -424,15 +451,17 @@ for it back; if you talked: he leaves it by the back door for you, *"In case. Sa
   *"This is Sam. Sam works here too."* `(old pattern)` **Sam:** *"Hi! I'm Sam. Nice to meet you!"* `(old pattern)`
   **Mr. Dunn:** *"OK, listen. Wash your hands. Put on your name badge. Smile at the customers. And don't use your
   phone at work!"* `(old)` He walks off.
-- **PLAY: do it.** The sink, the badge on its hook, the first customer. Then your phone rings (Sal: did you get
+- **PLAY: do it.** The staff sink in the stock room, the badge on its hook by the STAFF door, the first customer
+  at the till. Then your phone rings (Sal: did you get
   the job?). Answer it: *"No! Don't use your phone at work."* `(old)` Let it ring: *"Good. Let's start!"* `(old)`
 - **PLAY: the shift.** Two of the old job minigames, on this job's own words (`data/jobs/minigames.json`), voice
-  only, as they were. For the cashier, for example: **conveyor** (things slide along the belt; name the one in
-  the frame: *"a large cup"*) and **spot the problem** (nine things on the counter; tap the wrong one and say
+  only, as they were. For the cashier, at 6 Seven's till: **conveyor** (things slide along the counter; name the one
+  in the frame: *"a large cup"*) and **spot the problem** (nine things on the counter; tap the wrong one and say
   it: *"The cup is dirty."*).
-- **CUT 1.5-3 "Hey!"** (10 s). A man at the door with something under his coat. Sam: *"Hey! HEY!"* He runs.
-- **PLAY: the thief.** Out of the door, across Amber between cars, down an alley, over a wall, through a back
-  yard and up a fire escape. Shove him, or shout: **YOU:** *"Stop!"* He drops it. (Catching him yourself
+- **CUT 1.5-3 "Hey!"** (10 s). A man going for the door with something under his coat (the chest freezer's
+  lid is still up). Sam, from the till: *"Hey! HEY!"* He runs.
+- **PLAY: the thief.** Out of 6 Seven's door, across Ninth between cars, down an alley, over a wall, through a
+  back yard and up the balconies of the flats. Shove him, or shout: **YOU:** *"Stop!"* He drops it. (Catching him yourself
   instead of calling for help is worth a day's pay from Mr. Dunn, and a line from Sam: *"You are fast."*)
 - **CUT 1.5-4 "See You Tomorrow"** (20 s). **Mr. Dunn:** *"Good job today! You earned 152 dollars. See you
   tomorrow at nine!"* `(old pattern)` **YOU:** *"Thank you! See you tomorrow!"* `(old)` **Sam:** *"Bye! See you
@@ -443,15 +472,17 @@ for it back; if you talked: he leaves it by the back door for you, *"In case. Sa
 **Opens:** work shifts (OPEN_WORLD.md).
 
 ## 1.6 ONLY YOU
-**From:** ch3, the abduction, and the alien dream. **Where:** your attic bedroom; the ship, above the island.
+**From:** ch3, the abduction, and the alien dream. **Where:** your room in the attic (the guest room, home:
+`PLACES.md` section 2); the ship, above the island (a stage set, `PLACES.md` section 4).
 **Length:** 30 min.
 
 **You do:** get free, name an island through a glass floor, set an alien clock, take a deal (or try not to), and
 tell them your day.
 
-- **CUT 1.6-1 "Green"** (50 s). **03:00.** A green line under the bedroom door. A low hum that moves the water in
+- **CUT 1.6-1 "Green"** (50 s). **03:00.** A green line under the door of your room. A low hum that moves the water in
   the glass by the bed. *"What's that light? ...Who's there?"* `(old)` You try to sit up. *"I can't move!"* `(old)`
-  On the window sill outside, three pigeons, in a row, watching. The roof opens like an eye. The bed is empty.
+  On the window sill outside, three pigeons, in a row, watching. The roof over your attic room opens like an
+  eye. The bed is empty. Across the landing, behind {H}'s locked door, the tape recorder clicks on by itself.
 - **PLAY: the goo.** A round room. A tall one and a small one. The tall one is talking: *"Mmmf. Mmm mmmf mmm."*
   `(old)` *"I can't hear them. There is goo in my ears!"* `(old)` Hit the side of your phone three times `(old)`.
   *"Ah! Now I can hear."* `(old)`

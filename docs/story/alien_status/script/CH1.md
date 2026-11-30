@@ -27,6 +27,8 @@ Fall behind and {H} comes back, walking backwards, still talking.
 1.1-005  {H}  [fast, walking] This is the hall. `(old)`
 1.1-006  {H}  [fast] This is the living room. There is a sofa, and there is a TV. `(old pattern)`
 1.1-007  {H}  [fast] This is the kitchen. There are some plates, and there are some cups. `(old pattern)`
+(The kitchen-diner: the table is at its far end. The study and the utility room go past too, unnamed: {H} waves at
+the computer and at the washer without stopping.)
 1.1-008  {H}  [fast, wrinkling nose] This is the bathroom. [short pause] The shower is... [sighs] a personality.
 {H} stops dead and turns round.
 1.1-009  {H}  [bright, testing] Quick question! Is there a TV in the living room? `(old)`
@@ -36,8 +38,9 @@ If the player says *"No, there isn't."*:
 1.1-012  {H}  [laughs] There is! It's huge! [pointing] Look! It's right there!
 {H} writes something on the back of a hand with a pen (a small beat; the camera sees it, the hero does not).
 
-Upstairs. The attic.
+Up the sixteen steps to the attic: the landing with its railing, two doors.
 1.1-013  {H}  [proudly] And this is your room. `(old)`
+(The guest room.) {H} nods at the other door, the bedroom under the ridge.
 1.1-014  {H}  [lighter, too light] That door is my room. It's locked. `(old)`
 1.1-015  {H}  [a little serious] Please don't go in, OK? `(old)`
 1.1-016  YOU  OK. No problem. `(old)`
@@ -45,7 +48,7 @@ The player puts down what the hero owns, one by one, on the bedside table: the b
 string if they kept it.
 
 ### 1.1.03  PLAY  Dinner
-The kitchen. {H} opens the fridge: one lemon.
+The kitchen-diner. {H} opens the fridge: one lemon.
 1.1-017  {H}  [dramatic] Oh, it's dinner time. I'm hungry! Are you hungry? `(old)`
 1.1-018  YOU  Yes! Me too. `(old)`
 1.1-019  {H}  [curious] Do you like pizza? `(old)`
@@ -55,8 +58,9 @@ The kitchen. {H} opens the fridge: one lemon.
 1.1-023  {H}  [decisive] So, what do you want? Pizza or tacos? `(old)`
 1.1-024  {H}  [handing over the phone] Great! Here, call them. You order. Good practice!
 
-The phone (ual/Talking_On_A_Cell_Phone on the hero).
-1.1-025  PHONE  [bored, fast] Hello! What can I get you?
+The phone (ual/Talking_On_A_Cell_Phone on the hero). The voice is the shop the hero picked: pizza from Pizza Hurt
+(`ph_wf_b2w`, the waterfront branch, the one with the riders) or tacos from Taco Hell (`th_b1_be`).
+1.1-025  PHONE  [bored, fast] Pizza Hurt, hello! What can I get you? / Taco Hell, hello! What can I get you?
 1.1-026  YOU  Can I have a large pepperoni pizza, please? / Can I have four tacos and a quesadilla, please? `(old)`
 1.1-027  PHONE  [bored] Sure. Anything to drink? `(old)`
 1.1-028  YOU  Yes, a soda, please. `(old)`
@@ -69,7 +73,8 @@ The hero looks in the plastic bag: one twenty.
 1.1-034  {H}  [waving it off] No, no. It's on me tonight! You pay next time. `(old)`
 
 ### 1.1.04  PLAY  The lost courier
-Ten minutes on the clock (game time, fast). The phone again. The player goes to the gate to talk him in.
+Ten minutes on the clock (game time, fast). The phone again: the shop's rider, in its uniform, on a bike. The
+player goes to the gate to talk him in.
 
 1.1-035  COURIER  [out of breath, polite] Hi! I'm on Tenth Street. Which house is it?
 The player says what is really there. Each true line turns his bike light this way down the street. A false one
@@ -113,21 +118,21 @@ and he gives the hero his tip: five dollars.
 1.1-052  COURIER  [amazed] You got it back? [short pause] You're crazy. [warmly] Here. Here, take this.
 
 ### 1.1.07  CUT 1.1-3  Delicious (25 s)
-The kitchen table. The box, open. Everything inside is on one side (mx/Seated_table_Idle, ual/Consume).
+The table in the kitchen-diner. The box, open. Everything inside is on one side (mx/Seated_table_Idle, ual/Consume).
 1.1-053  CAPTION  Ten minutes later... `(old)`
 1.1-054  ALAN / ELLEN  [mouth full, happy] This is delicious! `(old)`
 1.1-055  {H}  [suddenly, pointing a taco] Quick test! What food do I like? `(old)`
 1.1-056  YOU  You like tacos! `(old)`
 1.1-057  {H}  [laughs] Correct! [patting stomach] I'm full! OK, I go to my room now. `(old pattern)`
-{H} goes up the stairs (Sit_To_Stand), to the locked door, not to a bedroom. Click.
+{H} goes up the stairs (Sit_To_Stand) to the attic and in at the locked door. Click: locked again from inside.
 
 ### 1.1.08  PLAY  The noise
-Night. The hero's attic room. A sound through the wall.
+Night. The hero's attic room. A sound from across the landing.
 1.1-058  CAPTION  A strange noise from his room... / A strange noise from her room... `(old pattern)`
 1.1-059  ALAN / ELLEN  [whispers, curious] Hmm. Strange... `(old)`
-Go to bed: the night ends. Or go to the locked door. Walk slowly and the old stairs stay quiet; run and they
-creak, and the sound behind the door stops at once.
-At the door, ear to the wood:
+Go to bed: the night ends. Or cross the landing to the locked door. Walk slowly and the old boards stay quiet;
+run and they creak, and the sound behind the door stops at once.
+At the door, ear to the wood (behind it: the forms and the tape recorder, `../PLACES.md` section 2):
 1.1-060  SFX  A click. The hiss of a tape. A rewind squeal.
 1.1-061  ALAN / ELLEN  [the hero's own voice, tinny, from a tape] Can I have a large pepperoni pizza, please?
 (The hero's own take of 1.1-026, played through a small speaker. If the player spoke it, it is their own
@@ -141,12 +146,14 @@ The floor creaks under the hero. Silence behind the door. Then, sweetly:
 ## 1.2 FINGERS CROSSED
 
 ### 1.2.01  PLAY  The jobs page
-The office on the ground floor, the computer. {H} leans in the doorway eating cereal.
-1.2-001  {H}  [helpful] There is a computer in the office. Look for a job! `(old pattern)`
-Four places take people with no papers and no English: **cashier** at Hilltop Market (Sal's tip), **kitchen
-hand** at Hank's Diner, **room cleaner** at Casa del Mar Inn, **bike courier** at Spokes Bike Repair. The hero's
-home job is on the page too, greyed out: *"Not yet."*
-1.2-002  {H}  [reading over the shoulder] Ooh, Hilltop Market! Good money. [short pause] OK money. [short pause] Money.
+The study on the ground floor, the computer. {H} leans in the doorway eating cereal.
+1.2-001  {H}  [helpful] There is a computer in the study. Look for a job! `(old pattern)`
+Four places take people with no papers and no English: **cashier** at 6 Seven (`ss_hs_b6`) on Ninth Street
+(Sal's tip), **kitchen hand** at Burger Kong (`bk_hs_b2`) on High Street, **room cleaner** at Casa del Mar Inn
+(`ci_wf_b1`) on the waterfront, **delivery rider** for Pizza Hurt (`ph_wf_b2w`) on the waterfront. The hero's
+home job is on the page too, greyed out: *"Not yet."* MR. DUNN is the manager of whichever one the player picks;
+this script plays it at 6 Seven (the lines with *cashier* in them change to the job picked).
+1.2-002  {H}  [reading over the shoulder] Ooh, 6 Seven! Good money. [short pause] OK money. [short pause] Money.
 
 ### 1.2.02  PLAY  The CV
 The old CV app. Name (the release paper's ALIEN; the app autocorrects it to Alan / Ellen and the hero lets it),
@@ -166,7 +173,7 @@ Morning light through the attic window (mx/Situp_To_Idle, Standing_Up). The kitc
 1.2-010  {H}  [cheerfully] Good morning! Rise and shine! How are you? `(old)`
 1.2-011  YOU  I'm fine, thanks. `(old)`
 The phone buzzes.
-1.2-012  CAPTION  Job: cashier. Hilltop Market, Amber Avenue. Today at 10 a.m.
+1.2-012  CAPTION  Job: cashier. 6 Seven, Ninth Street. Today at 10 a.m.
 {H}, with a pen and a form half hidden under a magazine (mx/Talking_3, Counting with the pen, KM_Write_Notebook):
 1.2-013  {H}  [casual, too casual] Oh, hi! Sorry, what was your name again? `(old)`
 1.2-014  {H}  [writing] And how old are you? `(old)`
@@ -182,7 +189,8 @@ The phone buzzes.
 The clock is on screen. No pin unless the player asks.
 1.2-022  YOU  Sorry? Where?
 1.2-023  {H}  [from the door] Look at your map. The bus stop is on it. `(old)`
-The bus, a bike, the hero's feet, or somebody's car.
+The bus, a bike, the hero's feet, or somebody's car. (6 Seven is one street down the hill: the bus goes round by
+Amber, the hero's feet cut through the back gardens. Burger Kong, the inn and Pizza Hurt are across town.)
 
 **The stranger** (optional, costs forty seconds). At the corner, a woman by a dead car with the bonnet up
 (mx/Working_On_Device_crouched).
@@ -199,8 +207,12 @@ The player pushes (ual/Push_Loop). The engine catches.
 1.2-027  OWNER  [shouting into a phone, running] Yes, police? Somebody just took my car! A... a brown-haired... [panting] ...person!
 
 ### 1.2.05  CUT 1.2-2  Welcome Aboard, the set-up (15 s)
-A back office at the chosen workplace. A desk. MR. DUNN behind it (mx/Having_A_Meeting_Male). The hero in the
-doorway, a breath.
+6 Seven (`ss_hs_b6`) has no office. In at the door, past the clerk at the counter between the right-hand windows,
+past the four aisles, to the STAFF door in the navy partition at the back right: the stock room, concrete floor,
+pallet racking, a box stack, a shelf by the roll-up. MR. DUNN at a folding table between the racking and the boxes,
+a second chair across from him (mx/Having_A_Meeting_Male). The hero in the staff doorway, a breath.
+(At the other jobs: Burger Kong, a side-wall booth before the lunch rush; the inn, the lobby's lounge, the sofa and
+the armchairs by HOTEL WORDS; Pizza Hurt, a booth before opening.)
 1.2-028  ALAN / ELLEN  [whispers, nervous] I'm a bit nervous... [deep breath] OK. I can do this! `(old)`
 If the hero is late:
 1.2-029  MR. DUNN  [looking at his watch] Ten past. [writes it down] Sit.
@@ -236,7 +248,8 @@ A second failure: the phone, {H}.
 ## W1. THEY DON'T BLINK
 
 ### W1.01  CUT W1-1  Don't Look Up (40 s)
-The hero comes out of the interview. At the bus stop, a man in a fishing hat (FINCH) has binoculars pointed straight
+The hero comes out of the interview. At the bus stop outside the new job (on Ninth Street, outside 6 Seven's navy
+signs), a man in a fishing hat (FINCH) has binoculars pointed straight
 up at the wire over the hero's head (KM_Binoculars). He does not lower them.
 
 W1-001  FINCH  [low, urgent] Don't look up. [slower] Don't. Look. Up.
@@ -292,19 +305,24 @@ The hero's phone.
 1.3-001  CAPTION  Emma is calling... / Jack is calling... `(old pattern)`
 1.3-002  {H}  [excited] Hi! How was the interview? Tell me! `(old)`
 1.3-003  YOU  I have a job! `(old)`
-1.3-004  {H}  [squeals] Wow, well done! Let's celebrate. Meet me at Trident Café! `(old pattern)`
+1.3-004  {H}  [squeals] Wow, well done! Let's celebrate. Meet me at Starducks! `(old pattern)`
 1.3-005  YOU  Great! See you soon. Bye! `(old)`
-(If the hero failed the interview: *"I don't have a job..."* and {H}: *"Then let's have coffee anyway! Trident
-Café!"* The rest is the same; {F}'s line *"I am a cashier"* becomes *"I am looking for a job."*)
+(If the hero failed the interview: *"I don't have a job..."* and {H}: *"Then let's have coffee anyway!
+Starducks!"* The rest is the same; {F}'s line *"I am a cashier"* becomes *"I am looking for a job."*)
 
 ### 1.3.02  CUT 1.3-1  Over Here (20 s)
-Trident Café, busy, loud. {H} waving from a table (mx/Sitting_Idle, Waving_3 seated).
+Starducks (`sd_b_nw`), the flagship: the brick corner café at the main junction downtown. In at the corner door.
+Busy, loud: the window bar onto the crossing full of laptops, a group of strangers at the long communal table
+under its three green pendants, families in the booths along the brick wall under the mural. {H} has the best
+seat in the house, the lounge corner in the side window: the sofa with its back to the glass, the coffee table, two
+armchairs facing it. {H} waving from the sofa (mx/Sitting_Idle, Waving_3 seated).
 1.3-006  {H}  [calling over the noise] Hey! Over here! Come and sit down. `(old)`
 1.3-007  YOU  Thanks! Let's have a coffee. Coffee's on me! `(old)`
 1.3-008  {H}  [surprised, touched] Really? Thank you! I'd like a latte, please. `(old)`
 
 ### 1.3.03  PLAY  The queue
-Four people ahead. The player hears each one order: the lines the hero is about to need, in three voices.
+The counter faces the door: the pastry case first (the cookies are in it), ORDER HERE at the till, PICK UP HERE at
+its far end, the condiment station after it; the menu boards over the espresso machines behind. Four people ahead. The player hears each one order: the lines the hero is about to need, in three voices.
 1.3-009  WALLA  [man, fast] Can I have a large latte, please? [woman] Small, please. [man] That's all, thanks.
 Then the hero. The BARISTA is quick. The man behind has no time.
 1.3-010  BARISTA  [fast, bright] Hi there! What can I get you? `(old)`
@@ -316,20 +334,25 @@ Then the hero. The BARISTA is quick. The man behind has no time.
 1.3-016  BARISTA  [fast] That's 14 dollars, please. `(old pattern)`
 The hero looks at the cash. Not enough.
 1.3-017  BARISTA  [kindly] No worries. You can pay by QR code. `(old)`
+The two lattes come out at PICK UP HERE.
 1.3-018  BARISTA  [cheerfully] Thank you! Here you go. `(old)`
 The man behind, if the hero was slow:
 1.3-019  MAN IN QUEUE  [loud sigh] Oh, come ON.
 (MAN IN QUEUE: the courier's voice, older.)
 
-**The tray.** Two full cups through a full room. People push back chairs, a child runs, a waiter swings round.
+**The tray.** Two full cups from PICK UP HERE across the whole room to the side window: past the end of the
+communal table, between the two-tops. People push back chairs, a child runs out of a booth, a barista clearing
+tables swings round.
 Bump someone:
 1.3-020  YOU  Sorry!
 1.3-021  WALLA  [annoyed] Watch it! / [friendly] No problem!
 
 ### 1.3.04  CUT 1.3-2  Nice to Meet You (60 s)
+The hero takes an armchair across the coffee table from {H}.
 1.3-022  {H}  [raising the cup] To your new job! Cheers! `(old)`
 1.3-023  YOU  Cheers! `(old)`
-From the next table, {F} leans over (mx/Sitting_talking, Sitting_Thumbs_Up, Sitting_Clap).
+In the other armchair, half hidden behind the stack of books on the coffee table (library stickers on the spines),
+{F} looks up and leans over (mx/Sitting_talking, Sitting_Thumbs_Up, Sitting_Clap).
 1.3-024  {F}  [easy, friendly] Hello! `(old)`
 1.3-025  {F}  I'm Mia. What's your name? / I'm Leo. What's your name? `(old pattern)`
 1.3-026  YOU  I am Alan. / I am Ellen.
@@ -350,16 +373,16 @@ From the next table, {F} leans over (mx/Sitting_talking, Sitting_Thumbs_Up, Sitt
 1.3-041  YOU  No, no. It's on me. `(old)`
 1.3-042  {F}  [warmly] That's so nice! Thank you. `(old)`
 1.3-043  {H}  [teasing] A new job AND a new friend! Not bad! `(old)`
-Through the window, on the café's awning, a crow.
+Through the side window behind the sofa, on the edge of the green sign outside, a crow.
 
 ### 1.3.05  CUT 1.3-3  Race You (15 s)
-Outside. {F} unlocks a beach cruiser and nods at the hired one next to it (mx/Pointing, Turn_To_Running).
+Outside the corner door, at the crossing. {F} unlocks a beach cruiser and nods at the hired one next to it (mx/Pointing, Turn_To_Running).
 1.3-044  {F}  [grinning] I'm going to the beach. Can you ride a bike?
 The hero opens their mouth.
 1.3-045  {F}  [already pedalling, laughing] Race you!
 
 ### 1.3.06  PLAY  The first race
-Bikes, down Amber Avenue from 10th Street to the sea: traffic, a bus pulling out, people crossing. {F} is ahead
+Bikes, from the junction outside Starducks down Amber Avenue to the sea: traffic, a bus pulling out, people crossing. {F} is ahead
 and calls the road back. Hear it and the hero keeps their speed.
 1.3-046  {F}  [shouting back] Left!
 1.3-047  {F}  [shouting] Go round!
@@ -428,7 +451,7 @@ All clean:
 1.4-014  {H}  [heading out] I'll go first and get a table. `(old)`
 
 ### 1.4.04  PLAY  The Crown & Anchor
-The pub on High Street south, a long narrow room: the pool table in the window (POOL $1 A GAME), the dartboard on
+The Crown & Anchor (`pb_hs_b4`), the pub on High Street south, a long narrow room: the pool table in the window (POOL $1 A GAME), the dartboard on
 the left wall, the bar down the right with its stools and kegs, booths down the left, QUIZ NIGHT and KARAOKE on the
 back wall by the jukebox. Sailors in whites at the pool table. Walk there from 10th St, or not.
 1.4-015  {H}  [waving from a booth] Hey! Over here! `(old)`
@@ -446,7 +469,7 @@ He reads the release paper. He reads it again. He looks up.
 1.4-024  {H}  [rushing over] Hey, no! It's my treat tonight. You can pay next time! `(old)`
 1.4-025  {H}  [raising a glass] To your new job! Cheers! `(old)`
 
-**Darts.** The board by the door. {H} throws first. 301 down to zero: the player throws, then says what is left.
+**Darts.** The board on the left wall by the door. {H} throws first. 301 down to zero: the player throws, then says what is left.
 1.4-026  {H}  [throwing, excited] Twenty! [short pause] Ugh, five. [laughs] OK, your turn. What's left?
 1.4-027  YOU  Two hundred and seventy-six. (any number: the player says the real sum)
 1.4-028  {H}  [checking on a napkin] ...Correct! You're a robot.
@@ -501,7 +524,7 @@ The hero holds out the release paper. Hale reads it. Reads it again.
 1.4-043d  HALE  [straight face] "Alien." [short pause] ...Right. [handing it back, the smallest smile] Welcome to Coronado, Alien. Stay out of trouble.
 They take the sailors out. At the door, Hale looks back once.
 
-**Fight.** Three sailors, then two more from the pool table. Fists first. The bartender's baseball bat is under
+**Fight.** Three sailors, then two more off the bar stools. Fists first. The bartender's baseball bat is under
 the bar: vault the bar for it (Vault_1_Hand). Chairs break. {H} gets up on a table with a tray and hits anything
 in white. People film.
 1.4-044  SAILOR 1  [roaring] Get 'em!
@@ -514,11 +537,12 @@ Blue light through the window. Two stars.
 1.4-050  SFX  A siren whoop, outside. Car doors.
 
 ### 1.4.07  CUT 1.4-4  Back Door (15 s, only after a fight)
-{H} holds the kitchen door open with a foot (lab Open_Door_Outwards, mx/Yelling_Out, Pointing).
+{H} holds the pub's back door open with a foot, past the jukebox at the end of the room (the pub has no kitchen)
+(lab Open_Door_Outwards, mx/Yelling_Out, Pointing).
 1.4-051  {H}  [urgent, shouting] Not you! You can't! RUN! [short pause] I'll see you at home!
 
 ### 1.4.08  PLAY  The gardens
-A hundred and fifty metres to the hero's own back gate with torches behind: fence, lawn, a shed roof, a washing
+Three hundred metres up the hill to the hero's own back gate with torches behind: fence, lawn, a shed roof, a washing
 line, a drop into the alley, the garage. Wait in the dark until the stars go out.
 1.4-052  POLICE  [shouting, torch] Police! Stop! [short pause] Stop right there!
 1.4-053  POLICE  [panting, giving up] ...Lost 'em. [into a radio] Suspect on foot, heading... [sighs] ...somewhere.
@@ -577,7 +601,11 @@ down on Amber. The clock runs. Any vehicle will do.
 (Help the cyclist up: thirty seconds, a gold line: *"Take it easy."* Leave them: nothing.)
 
 ### 1.5.04  CUT 1.5-2  The Rules (40 s)
-The workplace (Hilltop Market for the cashier). MR. DUNN at the door with a clipboard (mx/Standing_Greeting,
+The workplace: 6 Seven (`ss_hs_b6`) on Ninth Street for the cashier, the old Hilltop Market under the cream
+flats. From the door: the clerk's counter on the right between the windows, facing in, the till on it and the
+cigarettes behind; the coffee and the roller grill on the right wall, the donuts; four aisles under their signs;
+the cold drinks along the back wall; the ice by the left wall; the STAFF door in the navy partition at the back
+right. MR. DUNN at the door with a clipboard (mx/Standing_Greeting,
 Counting: four rules on four fingers, Pointing).
 1.5-017  MR. DUNN  [brisk] Good morning! Welcome to your first day! `(old)`
 1.5-018  YOU  Good morning! I'm ready. `(old)`
@@ -594,8 +622,8 @@ He walks off.
 1.5-025  SAM  [whispers] He means the phone one. [short pause] He really means the phone one.
 
 ### 1.5.05  PLAY  Do it
-The sink. The badge on its hook (it says ALAN / ELLEN; somebody has crossed out ALIEN). The first customer
-(ual/Counter_Idle_Loop). Then the phone rings: Sal.
+The staff sink in the stock room. The badge on its hook by the STAFF door (it says ALAN / ELLEN; somebody has
+crossed out ALIEN). Behind the counter, the first customer at the till (ual/Counter_Idle_Loop). Then the phone rings: Sal.
 1.5-026  CAPTION  Sal is calling...
 Answer it:
 1.5-027  MR. DUNN  [from across the shop, sharp] No! Don't use your phone at work. `(old)`
@@ -606,7 +634,7 @@ Sal's voicemail, heard later:
 
 ### 1.5.06  PLAY  The shift
 Two of the old job minigames on this job's own words (`data/jobs/minigames.json`), voice only, as they were. For
-the cashier: **conveyor** (things slide along the belt; name the one in the frame: *"a large cup"*) and **spot
+the cashier, at 6 Seven's till: **conveyor** (things slide along the counter; name the one in the frame: *"a large cup"*) and **spot
 the problem** (nine things on the counter; tap the wrong one and say it: *"The cup is dirty."*). Their lines are
 in the old data and are recorded from there.
 Customers, between the games:
@@ -614,27 +642,28 @@ Customers, between the games:
 1.5-031  SAM  [whispers, encouraging, after a good round] You're good at this!
 
 ### 1.5.07  CUT 1.5-3  Hey! (10 s)
-A man at the door with something under his coat (the SHOPLIFTER). SAM sees it (mx/Yelling_Out, Pointing_Forward).
+A man going for the door with something under his coat (the SHOPLIFTER); behind him the chest freezer's lid is
+still up. SAM sees it from the till (mx/Yelling_Out, Pointing_Forward).
 1.5-032  SAM  [shouting] Hey! [louder] HEY!
 1.5-033  SHOPLIFTER  [scared, already running] Oh, no no no...
 He runs (Running_Away_Scared).
 
 ### 1.5.08  PLAY  The thief
-Out of the door, across Amber between cars, down an alley, over a wall, through a back yard and up a fire escape
-(the mx ladder set). Shove him, or shout:
+Out of 6 Seven's door, across Ninth between cars, down an alley, over a wall, through a back yard and up the
+balconies at the back of the flats (the mx ladder set). Shove him, or shout:
 1.5-034  YOU  [shouting] Stop!
 He drops it: two bottles of wine and a frozen pizza.
 1.5-035  SHOPLIFTER  [panting, hands up] OK! OK! [miserable] It's just pizza, man...
 Shoplifter barks during the chase:
 1.5-036  SHOPLIFTER  [panting] Leave me alone!
 1.5-037  SHOPLIFTER  [panting, amazed] Are you... are you serious? It's PIZZA!
-1.5-038  SHOPLIFTER  [on the fire escape, scared] Don't! Don't! I'll fall!
+1.5-038  SHOPLIFTER  [hanging off a balcony, scared] Don't! Don't! I'll fall!
 Call for help instead (the phone): a patrol car comes, and Mr. Dunn is less impressed.
 Back at the shop, if the hero caught him:
 1.5-039  SAM  [amazed] You are fast. [short pause] You are SO fast.
 
 ### 1.5.09  CUT 1.5-4  See You Tomorrow (20 s)
-The counter, closing time. Mr. Dunn hands over an envelope (ual/Counter_Give, mx/Waving_2).
+6 Seven's counter, the end of the shift. Mr. Dunn hands over an envelope (ual/Counter_Give, mx/Waving_2).
 1.5-040  MR. DUNN  [almost smiling] Good job today! You earned 152 dollars. See you tomorrow at nine! `(old pattern)`
 If the hero caught the thief:
 1.5-041  MR. DUNN  [gruff, adding a note to the envelope] And... [clears throat] a little extra. For the pizza.
@@ -648,19 +677,19 @@ Home. The hero falls onto the bed.
 ## 1.6 ONLY YOU
 
 ### 1.6.01  CUT 1.6-1  Green (50 s)
-**03:00.** The attic bedroom. A green line under the door. A low hum that ripples the water in the glass by the
+**03:00.** The hero's room in the attic (the guest room). A green line under the door. A low hum that ripples the water in the glass by the
 bed (mx/Sleeping_Idle).
 1.6-001  SFX  A hum, very low, rising. The glass of water rattling.
 1.6-002  ALAN / ELLEN  [waking, scared] What's that light? [short pause, whispers] ...Who's there? `(old)`
 The hero tries to sit up (KM_Cant_Move_Bed).
 1.6-003  ALAN / ELLEN  [straining, panicking] I can't move! `(old)`
 On the window sill outside, three pigeons in a row, watching. Their eyes, all three, go green.
-The roof opens like an eye. The hero rises off the bed, stiff (KM_Float_Up), into green light.
+The roof over the hero's room opens like an eye. The hero rises off the bed, stiff (KM_Float_Up), into green light.
 1.6-004  SFX  The roof tiles sliding. A great soft whoosh upward. Then silence.
-The bed is empty. In the next room, behind the locked door, the tape recorder clicks on by itself.
+The bed is empty. Across the landing, behind {H}'s locked door, the tape recorder clicks on by itself.
 
 ### 1.6.02  PLAY  The goo
-A round room, white, warm. A tall one (ORLA) and a small one (ZIB). Orla is talking. The sound is under water.
+The ship (a stage set, not on the map: `../PLACES.md`, section 4). A round room, white, warm. A tall one (ORLA) and a small one (ZIB). Orla is talking. The sound is under water.
 1.6-005  ORLA  [muffled, as if through jelly] Mmmf. Mmm mmmf mmm. `(old)`
 1.6-006  ALAN / ELLEN  [shaking head, alarmed] I can't hear them. There is goo in my ears! `(old)`
 The player hits the side of the phone three times (the old move: three taps on the phone's side, or the button).

@@ -13,8 +13,9 @@ two strands are done, and leads into Vince's missions (3.6, 3.7, 3.9, 3.10). 3.8
 ---
 
 ## 3.1 ZIB NEEDS A JACKET
-**From:** Orla's old line *"Cold! Terrible. Zib needs a jacket."* **Where:** Second Hand Rose and Crownado Vintage
-(gritty edge); Amber Ave down to Amber Beach Plaza. **Giver:** the green dot. **Length:** 25 min.
+**From:** Orla's old line *"Cold! Terrible. Zib needs a jacket."* **Where:** Old Gravy (`og_hs_b3`, High St, under the
+beach condos; or `og_cc_b2`, the big one on Seventh); the vacant lot (gritty edge); Amber Ave down to Amber Beach
+Plaza. **Giver:** the green dot. **Length:** 25 min.
 
 **You do:** shop for someone with no feet, walk a silent alien through town on a lead made of words, and hold a
 beach against the Navy for ninety seconds.
@@ -23,9 +24,11 @@ beach against the Navy for ninety seconds.
   so hard the ship moves. *"Zib needs Earth clothes."* She pays you in wet twenties: *"We found it. It was in
   the sea."* Some of the notes are older than the shops. Then, at Orla speed, once: *"A big jacket. Green is
   good. A hat. Dark glasses. No shoes. Zib has no feet."*
-- **PLAY: the shops.** No list unless you ask. **YOU:** *"Can I have a big green jacket, please?"* *"It is too
-  small."* *"It is too big."* *"How much is it?"* A dummy the size of Zib stands in the corner. Nice words get a
-  better price.
+- **PLAY: Old Gravy** (`og_hs_b3`, or `og_cc_b2` if you go to the city centre). No list unless you ask. SALE bins
+  either side of the way in, MEN on the right with the T-shirt walls, the boots by the right wall, the clothes
+  words and the sizes on the wall by the fitting rooms. **YOU:** *"Can I have a big green jacket, please?"* *"It
+  is too small."* *"It is too big."* *"How much is it?"* One of the mannequins in the window, looking out, is the
+  size of Zib: try things on it. Nice words at the tills get a better price.
 - **CUT 3.1-2 "Tourist"** (25 s). Dawn, the vacant lot. A beam, a hum, and Zib is standing in the weeds: one
   metre twenty, grey, six fingers. You hold out the jacket. Zib puts it on backwards. You fix it. Hat. Glasses.
   Zib takes out a notebook and looks at you, ready.
@@ -33,9 +36,10 @@ beach against the Navy for ninety seconds.
   what Zib likes. Your voice is the lead: **YOU:** *"Zib, wait."* *"Zib, come here!"* *"Don't touch!"* *"Stop!"*
   *"No. Not that."* *"OK. Go."*
   - The crossing: the red hand. **YOU:** *"Wait."* ... *"Go."*
-  - Hilltop Market: Zib eats an apple, sticker first. **YOU:** *"Sorry! How much is it?"*
+  - 6 Seven (`ss_hs_b6`, the old Hilltop Market): Zib eats an apple off a shelf, sticker first, then a hot dog
+    off the hot dog bar by the clerk. **YOU:** *"Sorry! How much is it?"*
   - A police officer: *"Good morning."* Zib waves, with all six. **YOU:** *"Look!"* (a new word: a green blink
-    on the church spire; he looks up; you are round the corner).
+    on the spire of Red Spire Church; he looks up; you are round the corner).
   - A stranger: a man selling watches from his coat stops Zib. Zib wants all of them.
   - A child: *"You look funny."* Zib writes it down, delighted.
   - The bus. Zib gets on alone and will not get off. You ride the loop twice. Driver: *"Is that your kid?"*
@@ -59,8 +63,9 @@ beach against the Navy for ninety seconds.
 
 ## 3.2 NEXT TIME YOU PAY
 **From:** Sal's *"...but next time you pay"*; the doctor's *"You should get a licence"*; the old driving
-instructor. **Where:** the Ferry Landing taxi bay; the stadium's Tailgate Lot; the city centre; Amber Ave to
-Hotel Bel. **Giver:** S. **Length:** 25 min.
+instructor. **Where:** the Ferry Landing taxi bay; the stadium's Tailgate Lot; Crownado Driving School
+(`ds_ad5ne`, the Strand / Adela) and the streets round it; Amber Ave to Hotel Bel's drive. **Giver:** S.
+**Length:** 25 min.
 
 **You do:** learn to drive from a man who talks too fast, pass a test given by voice alone, and win your first
 car race.
@@ -71,11 +76,17 @@ car race.
   Slow. Slower! Stop. Back. Left, left, left. Good! Park between the cones."* When he gets excited the words run
   together and you say it again: *"Slowly, please."* (If your CV said you can drive: five cones, and *"OK, OK,
   you are good, I see it."*)
-- **PLAY: the test.** An examiner with a clipboard in the back. No map, no arrow, no pins. What she says, once
-  each: *"Turn left at the next junction." "Take the second street on the right." "Stop behind the white van."
-  "Park in front of the bakery." "Go straight on at the lights."* Round the city centre. A wrong turn is a
-  mark. Six is a fail; come back tomorrow. **Examiner:** *"Stop here, please. ... You passed."* A licence, with
-  your camp photo on it.
+- **PLAY: the theory.** Crownado Driving School (`ds_ad5ne`), next door to Iffy Lube. RECEPTION on the right
+  (LESSONS and the prices behind it; PASS RATE 98%* on the partition, and nobody will tell you what the star
+  means). Through the partition, the classroom: sixteen chairs facing the whiteboard, ROAD SIGNS and ROAD RULES
+  beside it. The theory is orders, not questions: the teacher draws a junction on the whiteboard and says it
+  once, and you move the magnet car: *"Turn left at the next junction." "Stop at the stop sign." "Give way."*
+  Then the theory test computers on the right wall (quiet please): ten signs, ten words.
+- **PLAY: the test.** From the school's door, an examiner with a clipboard in the back of the school's car. No
+  map, no arrow, no pins. What she says, once each: *"Turn left at the next junction." "Take the second street
+  on the right." "Stop behind the white van." "Park in front of KFP." "Go straight on at the lights."* Round the
+  Strand and Adela and back. A wrong turn is a mark. Six is a fail; come back tomorrow. **Examiner**, at the
+  school's door: *"Stop here, please. ... You passed."* A licence, with your camp photo on it.
 - **CUT 3.2-2 "Island Cab"** (35 s). The Ferry Landing bay. A newer, shinier taxi has parked across Sal's place.
   Its driver, young, sunglasses, leaning on the door: fast and unkind, most of it about Sal's age and Sal's car.
   **Goo:** *"He says... old. Slow. Museum."* Sal goes quiet. Then he gives you the keys. *"Hotel Bel. First one
@@ -92,24 +103,27 @@ car race.
 
 **Love:** Dani / Danny is at the finish line of the taxi race, and gives you the Sunday races (*"You drive like Sal. That's not a compliment."*).
 **Carries:** *turn left at, the second on the right, behind, in front of, between, straight on*; calls at speed.
-**Gold:** no marks on the test; first to the hotel without touching the other cab.
+**Gold:** the theory with no mistake; no marks on the test; first to the hotel without touching the other cab.
 **Opens:** Coronado Cab; taxi races; **"Come here!"** (calls your car or bike).
 
 ## 3.3 FIFTY WORDS
-**From:** Ivan, camp day 9. **Where:** Big Al's Tires, the car pound, the vacant lot (gritty edge). **Giver:** I.
+**From:** Ivan, camp day 9. **Where:** Iffy Lube (`il_ad5ne`, the Strand / Adela: the night shift); Textbook
+Pawn & Loan (`pw_j5sw`, if you pay); the car pound and the vacant lot (gritty edge, outdoors). **Giver:** I.
 **Length:** 25 min.
 
 **You do:** take a friend's car back out of a crooked pound, at night, with a partner who knows fifty words.
 
-- **CUT 3.3-1 "Friend?"** (35 s). A message: a photo of two orange camp shoes and one word. **FRIEND?** Big Al's
-  Tires, the night shift. Ivan fills the doorway. *"OK, OK! We are friends!"* He lifts you off the ground. Then
+- **CUT 3.3-1 "Friend?"** (35 s). A message: a photo of two orange camp shoes and one word. **FRIEND?** Iffy Lube
+  (`il_ad5ne`), the night shift: the waiting room's TV on for nobody, two cars nose-in under BAY 1 and BAY 2
+  through the glass. Ivan fills the office doorway. *"OK, OK! We are friends!"* He lifts you off the ground. Then
   he shows you a paper, as if you were a lawyer. He bought a car with his first pay. It was parked outside his
   own door. Now it is behind a fence across the road, and the paper says **$300**, and at the top it says
-  **MARLOW RECOVERY. A Payday Loans 4U company.** He has forty dollars. *"Night. Fence. Car. Go."*
+  **MARLOW RECOVERY. A Textbook Pawn & Loan company.** He has forty dollars. *"Night. Fence. Car. Go."*
 - **PLAY: two ways.**
-  - **Pay.** The pound's window, in the morning, $300 of your own. A man behind glass says *"Sign here, here and
-    here"* without looking up. Read the form for Ivan and fill it in. Clean, dear, and you have met Vince's
-    business.
+  - **Pay.** In the morning, $300 of your own. The pound's window sends you to the shop that owns it: Textbook
+    Pawn & Loan (`pw_j5sw`), WE BUY, WE SELL, LOANS, the counter behind its grilles. Behind the grille, without
+    looking up: *"Sign here, here and here."* Read the form for Ivan and fill it in. Clean, dear, and you have met
+    Vince's business.
   - **Night.** You are the eyes and the reader; Ivan is the strength, and does exactly what you say, at once:
     **YOU:** *"Wait."* *"Go."* *"Down!"* *"Up."* *"Over."* *"Under."* *"Quiet!"* *"Behind the van."*
     One guard with a torch. A camera on a pole. Ivan lifts the bottom of the fence with one hand; you go under;
@@ -130,47 +144,53 @@ car race.
 - **CUT 3.3-3 "Friends"** (25 s). The vacant lot. The car ticks. **Ivan:** *"You. Me. Friends. Yes?"* **YOU:**
   *"We are friends."* `(old)` He opens the boot: a spare wheel, a roll of tape, a board with writing on it. **A RED
   PICKUP. A
-  WHITE VAN. A BLUE TAXI.** He taps the board, then the garage, then rubs his fingers together.
+  WHITE VAN. A BLUE TAXI.** He taps the board, then the Iffy Lube badge on his overalls (BAY 1, BAY 2: cars come in,
+  cars go out a new colour), then rubs his fingers together.
 
-**Love:** the fourth: **Gina / Gino Marlow**, Vince's kid, behind the grilles at Textbook Pawn & Loan (her father's shop, where you go to raise the money for
+**Love:** the fourth: **Gina / Gino Marlow**, Vince's kid, behind the grilles at Textbook Pawn & Loan (`pw_j5sw`; her father's shop, where you go to raise the money for
 Ivan's car), who slides your forms back under the grille with one line circled: *"Don't sign anything he gives you."* Dani's car is in the pound too.
 **Carries:** *wait, go, up, down, over, under, behind, quiet*; colours and vehicles; reading a form.
 **Gold:** never seen before the clamp; nobody's car scratched but theirs.
 **Opens:** the **sawn-off shotgun**; Ivan's list; night races; the vacant lot fights; *Call Ivan*.
 
 ## 3.4 MAYBE WE WILL MEET AGAIN
-**From:** Grace's goodbye; camp days 4 and 7. **Where:** Christ Church Community Center; the docks, Adela Wash &
-Fold, the hospital, Tenth Street Park. **Giver:** G. **Length:** 30 min, in pieces.
+**From:** Grace's goodbye; camp days 4 and 7. **Where:** Crownado English Club (`ec_apt_b2`, Glorietta Hill); KFP
+(`kfp_ind_ne`, industrial); Island Hospital (`hm_hp_main`, the Atrium Cafe); Motel 5½ (`m5_ad3se`, the strip: the
+office and its back office); Casa del Mar Inn (`ci_wf_b1`, the lobby); Tenth Street Park. **Giver:** G.
+**Length:** 30 min, in pieces.
 
-**You do:** find five people across the island, fix what is stopping each of them, win a fight in a laundry, and
-teach a class.
+**You do:** find five people across the island, fix what is stopping each of them, win a fight in a motel's
+laundry, and teach a class.
 
 - **CUT 3.4-1 "Bring a Friend"** (40 s). The book comes back to the library with a note in a hand you know from
-  a board in a yard: *"Thank you. Tuesday at seven. Bring a friend."* The hall. Chairs in a circle. One old man
-  asleep. **Grace:** *"Hello! I am Grace. I am your teacher."* `(old)` She says it the same way. Then she laughs.
+  a board in a yard: *"Thank you. Tuesday at seven. Bring a friend."* Crownado English Club (`ec_apt_b2`), club
+  night: HELLO my name is and the stickers by the door, tea and coffee on the left wall, eight tables with a TALK
+  ABOUT card on each, and three people at them. One old man asleep at TALK ABOUT: FAMILY. **Grace:** *"Hello! I am Grace. I am your teacher."* `(old)` She says it the same way. Then she laughs.
   She looks at your ear. *"What is that?"* **YOU:** *"A teacher."* *"Is it good?"* **YOU:** *"No."* **Goo:**
   *"BLUB!"* A letter from the city on her table: fewer than ten students by Friday and the hall goes to a yoga
-  class. **Grace:** *"They are all here. On the island. They are tired. They work. They are afraid."*
+  class. The club's banner over the stage says it is free. **Grace:** *"They are all here. On the island. They are tired. They work. They are afraid."*
 - **PLAY: five names.**
-  - **Omar**, the Shift Canteen in the docks. His line does not close until seven. Twenty minutes on the serving
-    line beside him: one round of the old job minigame on canteen words (**beat shift**: say each order as it
-    crosses the line).
-  - **Mei**, the Atrium Cafe in the hospital. *"I am very tired."* `(old)` She gets on the bus and falls asleep
+  - **Omar**, KFP (`kfp_ind_ne`, the old Shift Canteen) in the industrial zone. His fryers do not close until
+    seven. Twenty minutes behind the counter beside him, under the bucket menus: one round of the old job minigame
+    on fast-food words (**beat shift**: say each order as it crosses the counter).
+  - **Mei**, the Atrium Cafe in Island Hospital (`hm_hp_main`), mopping round its tables in the window. *"I am
+    very tired."* `(old)` She gets on the bus and falls asleep
     on your shoulder. The stops are called out loud. Hear yours, and wake her.
-  - **Yusuf** is the old man asleep in the hall. In the day he is in Tenth Street Park with a board and a stone
+  - **Yusuf** is the old man asleep at the club. In the day he is in Tenth Street Park with a board and a stone
     for one pawn. If you still have the bottle top from the camp: **YOU:** *"This is your pawn."*
   - **Ivan** comes if 3.3 is done. He takes two chairs.
-  - **Lina**, Adela Wash & Fold.
-- **CUT 3.4-2 "Insurance"** (30 s). The laundromat. Lina behind the counter, not moving. Two men, one sitting on
-  a washing machine eating her lunch, one counting what is in her till. A bat lies across the folding table.
-  The one with the till, friendly, fast: something about *insurance*, *this month*, *Uncle Vince*. He sees you.
-  *"We're closed, pal."*
-- **PLAY: the laundry.** A fist fight between rows of machines. Things to use: an iron, a basket, a machine
-  door, a cloud of soap powder, and their own bat off the folding table. Lina hits the second one with a wet sheet.
-  Then forty ironed shirts still have to reach the Bayview Inn before she can leave: the book bike, a pile
-  higher than your head.
-- **CUT 3.4-3 "Now You Teach"** (50 s). Friday. Eleven people in a circle, most of whom you fed, carried, woke
-  up or fought for. The city's clipboard goes round. **Grace:** *"Good. Now you teach. Tell them how to take the
+  - **Lina**, Motel 5½ (`m5_ad3se`): she does the laundry and the rooms.
+- **CUT 3.4-2 "Insurance"** (30 s). The motel office. Lina behind the front desk under ROOM RATES, not moving. Two
+  men, one on the sofa in the window eating her lunch, one counting what is in her cash box. A bat lies across
+  the desk. The one with the cash box, friendly, fast: something about *insurance*, *this month*, *Uncle Vince*.
+  He sees you. *"We're closed, pal."*
+- **PLAY: the laundry.** A fist fight from the lobby, round the front desk and through the staff door into the
+  back office, where the washer and the dryer are running. Things to use: the luggage cart, an iron, the laundry
+  basket, the dryer's door, a cloud of soap powder, the donut rack, and their own bat off the desk. Lina hits the
+  second one with a wet sheet out of the washer. Then forty ironed shirts still have to reach the Casa del Mar Inn
+  (`ci_wf_b1`, the waterfront: its lobby desk) before she can leave: the book bike, a pile higher than your head.
+- **CUT 3.4-3 "Now You Teach"** (50 s). Friday, the English Club. Eleven people round three TALK ABOUT tables
+  pushed together, most of whom you fed, carried, woke up or fought for. The city's clipboard goes round. **Grace:** *"Good. Now you teach. Tell them how to take the
   bus."* The chairs become a bus; you are the driver. **YOU:** *"Good morning! Where to?"* *"One ticket,
   please."* *"Sit down, please."* *"This is your stop."* They copy you. Ivan gets it wrong, everyone laughs, and
   he laughs. After, stacking chairs: **Grace:** *"The app on your phone. That is my voice. I made it. It is not
@@ -214,35 +234,38 @@ teach a class.
 **Opens:** **bird view** (look at the street ahead from any bird); Finch's last mission in chapter 4.
 
 ## 3.5 THE RENT
-**From:** *"The rent is in two weeks!"* **Where:** home; Little Frenchy. **Giver:** H. **Opens:** day 23.
+**From:** *"The rent is in two weeks!"* **Where:** home (the kitchen-diner); Pizza Hurt (`ph_ad5nw`, the Strand / Adela:
+{H}'s work, the counter, the oven, the kitchen behind). **Giver:** H. **Opens:** day 23.
 **Length:** 25 min.
 
 **You do:** work a Friday dinner rush as someone else's hands, and sign something you cannot read.
 
-- **CUT 3.5-1 "Can You Cook?"** (30 s). Day 23. The kitchen at home. Two envelopes on the table, one thin.
+- **CUT 3.5-1 "Can You Cook?"** (30 s). Day 23. The kitchen-diner at home. Two envelopes on the table, one thin.
   **{H}** holds up the bandage. *"I can't hold a knife. If I don't work tonight, I lose the job."* A look up at
   the ceiling. *"Can you cook?"* **YOU:** *"Yes, I can."* / *"No, I can't."* **{H}:** *"It doesn't matter. I
   talk. You do."*
-- **PLAY: the rush.** Little Frenchy's kitchen. The chef calls each ticket once, loud and fast: *"Two soup, one
-  fish, one steak, no salt on the steak! Go!"* {H} stands at your shoulder and says it again, small and clear:
-  *"Two soups. One fish. One steak. No salt."* For the first time, {H} is working for you. The shift is the old
-  job minigames on kitchen words, and they fit as if they were made for it:
-  - **triage:** three tickets with urgency bars. Tap them in order, then say it: *"First I will plate the fish,
-    then I will cut the bread, and finally I will wash the pan."* `(old pattern)`
-  - **beat shift:** orders fall in three lanes; say each as it crosses the pass.
-  Between rounds: a plate slides off the pass (one button, on time, and you catch it an inch from the floor), and
-  a pan catches fire (**YOU:** *"Fire!"*, and the chef throws a wet towel on it).
-- **CUT 3.5-2 "Uncle Vince"** (60 s). Midnight. Tips on the steel counter: enough for the rent, just. The back
-  door opens without a knock. A big friendly man in a good coat, two others behind him. He hugs {H}, who goes
+- **PLAY: the rush.** Pizza Hurt (`ph_ad5nw`), Friday night: every booth full on both brick walls, the family
+  tables, the two-tops in the windows, the jukebox. Behind the counter and the menus, the pizza oven glowing, the
+  kitchen line, the steam table. The chef calls each ticket once, loud and fast: *"Two pepperoni, one veggie, one
+  meat feast, no olives on the meat feast! Go!"* {H} stands at your shoulder and says it again, small and clear:
+  *"Two pepperoni. One veggie. One meat feast. No olives."* For the first time, {H} is working for you. The
+  shift is the old job minigames on kitchen words, and they fit as if they were made for it:
+  - **triage:** three tickets with urgency bars. Tap them in order, then say it: *"First I will take out the
+    pizza, then I will cut the bread, and finally I will wash the pan."* `(old pattern)`
+  - **beat shift:** orders fall in three lanes; say each as it crosses the counter.
+  Between rounds: a plate slides off the counter (one button, on time, and you catch it an inch from the floor),
+  and a pan on the kitchen line catches fire (**YOU:** *"Fire!"*, and the chef throws a wet towel on it).
+- **CUT 3.5-2 "Uncle Vince"** (60 s). Midnight, the chairs up on the tables, the oven's mouth still red. Tips on
+  the steel of the steam table: enough for the rent, just. The front door opens without a knock. A big friendly man in a good coat, two others behind him. He hugs {H}, who goes
   stiff. **Vince:** *"Emma! Look at you, working hard, I love to see it. And this is the new one? From the
-  camp? Welcome, welcome. Call me Uncle Vince."* He picks the tips up off the counter and counts them without
+  camp? Welcome, welcome. Call me Uncle Vince."* He picks the tips up off the steam table and counts them without
   looking at them. *"That's the interest."* **{H}**, very small: *"Two thousand. I borrowed two hundred."*
   Vince, fast, warm, a hand on your shoulder: something about *opportunity*, *family*, *work it off together*,
   *a little driving*. A paper. A pen, already out. *"Sign here, here and here."*
   **Goo:** *"It is very small. It says... 'the undersigned'... 'in perpetuity'... blub. I think it says
   'forever'."*
 - **PLAY: sign.** You can ask (**YOU:** *"Slowly, please."*). He says it again, faster, smiling. You can refuse:
-  the two men step forward, and it is a fist fight between the cookers, with the pans flying, which you win,
+  the two men step forward, and it is a fist fight between the booths and the oven, with the pans flying, which you win,
   and tomorrow there are six of them at the house. One way or the other the story needs your name on that paper,
   and gets it.
 
@@ -252,23 +275,28 @@ teach a class.
 **Opens:** kitchen shifts (and the chef's **knife**, after your first shift: OPEN_WORLD.md); **$** on the map.
 
 ## 3.6 COLLECTIONS
-**From:** new. **Where:** Payday Loans 4U; the gritty edge, the strip, the apartment band. **Giver:** $.
-**Length:** 20 min.
+**From:** new. **Where:** Textbook Pawn & Loan (`pw_j5sw`, the gritty edge: the stock room); four doors in the
+gritty edge and the strip (Fourth St Liquor and Bubbles Coin Wash are shut: you stay on the pavement; Black
+Anchor Tattoo `tt_j5ne`; Motel 5½ `m5_ad3se`). **Giver:** $. **Length:** 20 min.
 
 **You do:** drive a loan shark's man round four doors, and find out whose doors they are.
 
-- **CUT 3.6-1 "A Little Driving"** (30 s). Payday Loans 4U. Vince, feet on the desk, talking to a wall safe with
-  his back to you as he opens it; he says the numbers under his breath as he turns the dial. He throws you car
+- **CUT 3.6-1 "A Little Driving"** (30 s). Textbook Pawn & Loan (`pw_j5sw`): in past the guitars and the
+  jewellery cases, through the staff door at the end of the grilles (Gina / Gino behind them, if you have met,
+  does not look up) into the stock room: cabinets, TVs waiting, a desk. Vince, feet on the desk, then up and
+  talking to the wall safe on the back wall with his back to you as he opens it; he says the numbers under his breath as he turns the dial. He throws you car
   keys. *"Dale will show you the round."* Dale: a bat, a toothpick, no neck. He reads addresses off a list, once
   each, and does not repeat himself.
 - **PLAY: four doors.** Hear the address, drive there.
-  1. Fourth St Liquor. The owner pays without a word.
-  2. Black Anchor Tattoo. An argument you watch through the window.
-  3. Bubbles Coin Wash. The man sees the car and **runs**: out the back, over a wall, up a fire escape, across
-     two roofs. Dale does not run. You do. (Bring him back, or come back and say you lost him.)
-  4. **Adela Wash & Fold.** Lina.
-- **CUT 3.6-2 "She's Not Here"** (30 s). Dale gets out, swinging the bat loose. Through the glass, Lina sees the
-  car, and sees who is driving it. **YOU**, at the door, to Dale: *"She's not here."* / *"I have her money."*
+  1. Fourth St Liquor (shut; its painted window). The owner comes out to the kerb and pays without a word.
+  2. Black Anchor Tattoo (`tt_j5ne`). Dale goes in. An argument you watch from the open door: the bench and the
+     flash sheets, PRICES over the counter, a man half tattooed on the bed at the back who cannot get up.
+  3. Bubbles Coin Wash (shut). The man on the bench outside it sees the car and **runs**: down the side alley,
+     over a wall, up a fire escape, across two roofs. Dale does not run. You do. (Bring him back, or come back
+     and say you lost him.)
+  4. **Motel 5½** (`m5_ad3se`). Lina.
+- **CUT 3.6-2 "She's Not Here"** (30 s). Dale gets out, swinging the bat loose. From the front desk, through the
+  open door of the office, Lina sees the car, and sees who is driving it. **YOU**, at the door, to Dale: *"She's not here."* / *"I have her money."*
   (your own, out of your pocket) / nothing, and step in front of the door. Dale looks at you for a while. Fast,
   flat: *"Small print, pal. You don't choose the doors."*
 - **PLAY: Dale.** If you stood in the door: Dale and his bat, on the pavement, people filming. He is the hardest
@@ -280,18 +308,21 @@ teach a class.
 **Gold:** every address without asking; the runner caught on the roofs; Lina's door stays shut.
 
 ## 3.7 JUST DRIVE
-**From:** new. **Where:** Wagon Bank (commercial strip); the island ring; Bayside Express Wash; the car pound.
-**Giver:** $. **Length:** 20 min.
+**From:** new. **Where:** the street outside Wells Cargo (`wc_c_sw`, the city centre); the island ring; Iffy Lube
+(`il_ad5ne`, BAY 1); the car pound. **Giver:** $. **Length:** 20 min.
 
 **You do:** wait outside a bank with the engine running, and then drive faster than you ever have.
 
-- **CUT 3.7-1 "A Delivery"** (35 s). A van, parked on Adela opposite Wagon Bank. You at the wheel. Dale and one
+- **CUT 3.7-1 "A Delivery"** (35 s). A van, parked in the city centre across the street from Wells Cargo
+  (`wc_c_sw`). You at the wheel. Dale and one
   more in the back, putting on gloves. **Vince**, on the phone, fast: a *pick-up*, a *withdrawal*, *in and out*,
   *keep the engine running*. **Goo:** *"He says: a delivery. From the bank. I think. He says 'withdrawal' many
   times."* They get out. They pull something down over their faces. **YOU:** *"...Not a delivery."* On the
   bank's sign, a gull.
-- **PLAY: the wait.** Ninety seconds. The engine running. A parking officer taps the window: *"You can't park
-  here."* **YOU:** *"Sorry! One minute. My friend is in the bank."* A patrol car goes by, slowly. An alarm.
+- **PLAY: the wait.** Ninety seconds. The engine running. Each time the bank's door swings you see a slice of the
+  hall: the queue between its posts, PLEASE WAIT HERE, the four teller windows, the vault door behind them, and
+  two men in masks walking past the queue. A parking officer taps the window: *"You can't park here."* **YOU:**
+  *"Sorry! One minute. My friend is in the bank."* A patrol car goes by, slowly. An alarm.
 - **PLAY: the drive.** They are in the back with two bags and you have four stars before the door shuts.
   Patrol cars, then a road block at the bridge junction, then at five stars the helicopter. The whole island
   ring is the track: Glorietta Blvd, 1st St, Alameda along the base fence, Ocean Blvd behind the beach. Dale
@@ -299,14 +330,15 @@ teach a class.
   *"Tyres. Theirs, not ours."* It is the one gun you can fire from the wheel: the patrol car's front tyre, and it
   slides sideways across two lanes. At the bridge junction a driver blocks the gap; lean out with the SMG:
   **YOU:** *"Go!"* and he drives his car out of your way.
-  The car wash, twice, and you are a clean white van.
+  Then Iffy Lube (`il_ad5ne`): BAY 1's roll-up, down behind you, the respray, and when it goes up again you are a
+  blue van with no stars.
 - **CUT 3.7-2 "Your Share"** (30 s). The pound, the gate shut behind you. Vince opens a bag, takes out one note,
   and puts it in your shirt pocket. *"Your share. The rest comes off what you owe. Which is now..."* He looks at
-  the ceiling. *"...more. The van got scratched. Clause seven."* He looks at the SMG on your seat. *"Keep it.
+  the sky. *"...more. The van got scratched. Clause seven."* He looks at the SMG on your seat. *"Keep it.
   It goes on the bill."*
 
 **Carries:** *you can't park here*; excuses; directions at speed (and knowing when they are wrong).
-**Gold:** no road block hit; clean on the first wash; the van without a mark.
+**Gold:** no road block hit; into BAY 1 on the first pass; the van without a mark.
 **Opens:** the **SMG**.
 
 ## 3.8 THE HAT
@@ -346,16 +378,19 @@ through a car park.
 **Opens:** **"Listen."**
 
 ## 3.9 PINK SLIP
-**From:** new (Yasin: car races). **Where:** the island ring, at night, from Big Al's Tires. **Giver:** $.
+**From:** new (Yasin: car races). **Where:** Textbook Pawn & Loan (`pw_j5sw`, the stock room); the island ring,
+at night, from Iffy Lube (`il_ad5ne`: the forecourt, BAY 1 and BAY 2 with their roll-ups up). **Giver:** $.
 **Length:** 20 min.
 
 **You do:** race for everything you owe, win, take a shotgun off a bad loser, and learn about clause nine.
 
-- **CUT 3.9-1 "Double or Nothing"** (40 s). Payday Loans 4U. Vince has heard you won a race in a taxi. He loves
+- **CUT 3.9-1 "Double or Nothing"** (40 s). Textbook Pawn & Loan (`pw_j5sw`), across the counter, through the
+  grilles: Vince on the staff side, Gina / Gino filing pawn tickets behind him. Vince has heard you won a race in a taxi. He loves
   it. Fast, warm: *"One lap of the island. You against Dale. You win, the paper's gone: yours, hers, the
   Russian's. You lose, it doubles. Sporting, no?"* He holds out a hand. **Goo:** *"I understood all of that. I
-  do not like that I understood all of that."* Big Al's, midnight: twenty cars, music, Ivan's crowd, a girl
-  with a flag. Ivan gets into your passenger seat and puts on a seat belt for the first time in his life.
+  do not like that I understood all of that."* Iffy Lube (`il_ad5ne`), midnight, the end of Ivan's night
+  shift: both roll-ups up, the bays lit, twenty cars on the forecourt and down Adela, music, Ivan's crowd, a
+  girl with a flag. Ivan gets into your passenger seat and puts on a seat belt for the first time in his life.
 - **PLAY: the lap.** The island ring: Alameda along the base fence, Ocean Blvd behind the beach, Glorietta past
   the marina, 1st St along the bay, back down J Ave. Six cars. Ivan calls the road in fifty words: *"Left! Left!
   Big left! Go! Stop... GO!"* Dale drives a tow truck and uses it: the hook swings out at every corner. Traffic is
@@ -364,14 +399,15 @@ through a car park.
   car park that Dale's truck cannot take).
 - **PLAY: the bad loser.** You cross the line first. The crowd, the flag, Ivan standing on the roof of your car.
   Then Dale's tow truck comes across the finish sideways, and Dale and two more get out of it with shotguns. The
-  crowd goes under the cars. A fight across Big Al's yard: tyre stacks and ramps for cover, the sawn-off and the
-  SMG, Ivan throwing wheels. Get close to Dale behind the tyre wall: **YOU:** *"Drop it!"* (Or *"Hands up!"*;
+  crowd goes under the cars. A fight across Iffy Lube's forecourt and into the bays: the two cars under BAY 1 and
+  BAY 2, the tool chests between them, the engine hoist and the workbench for cover, the sawn-off and the SMG,
+  Ivan throwing wheels off the tyre racks. Get close to Dale behind the tyre racks on the right wall: **YOU:** *"Drop it!"* (Or *"Hands up!"*;
   he puts them up, and the shotgun with them.) The **shotgun** is yours.
-- **CUT 3.9-2 "Clause Nine"** (45 s). Dale sits against a tyre stack with his hands on his head. Vince, clapping
+- **CUT 3.9-2 "Clause Nine"** (45 s). Dale sits against the wheel balancer with his hands on his head. Vince, clapping
   slowly, comes through the people with the paper already in his hand. He turns it over. The back is solid
   print. *"Beautiful. Really. Unfortunately: clause nine. 'Any wager is void if a passenger in the debtor's
   vehicle holds no valid driving licence.'"* He looks at Ivan. Ivan looks at the sky. He folds it away. *"So it
-  doubles."* He pats your cheek. On the tyre shop's sign, a crow.
+  doubles."* He pats your cheek. On the Iffy Lube band over the roll-ups, a crow.
   **Ivan**, watching him go, the longest sentence he has ever said: *"We go. In his house. We take paper. All
   paper."*
 
@@ -381,8 +417,10 @@ through a car park.
 **Opens:** the **shotgun**; night races on every route.
 
 ## 3.10 SMALL PRINT
-**From:** new. **Where:** Payday Loans 4U and the roofs and fire escapes round it (gritty edge); Island Legal
-Aid. **Giver:** I. **Needs:** 3.3 and 3.9. **Length:** 30 min.
+**From:** new. **Where:** the vacant lot; Textbook Pawn & Loan (`pw_j5sw`, the gritty edge: the roofs and fire
+escapes round it, the stock room, the shop floor); Crownado County Courthouse (`ct_cc_b1`, the civic square: the
+jury room, where the legal aid lawyer works; was Island Legal Aid). **Giver:** I. **Needs:** 3.3 and 3.9.
+**Length:** 30 min.
 
 **You do:** go in through a loan shark's roof, shoot your way to his safe, open it with something you heard, and
 drive the papers to a lawyer.
@@ -391,51 +429,59 @@ drive the papers to a lawyer.
   Sal's taxi idles at the kerb, lights off. **Ivan:** *"I: front. Big noise. You: up. Roof. Down. Paper."*
   **Sal**, for once slowly: *"And then you run to me. Fast."* **YOU:** *"The safe. I don't have the numbers."*
   You do. You heard him say them, in 3.6, with his back to you.
-- **PLAY: the roof.** Ivan walks in the front door with a bat and starts an argument that can be heard from the
-  street. You go up the back: a fire escape, a gap between two roofs, a ledge round a corner over the alley, a
-  skylight. **YOU:** *"Open!"*
-- **PLAY: the office.** Six of Vince's men, with pistols and sawn-offs. Cover behind desks and filing cabinets;
-  the shotgun through a glass partition; a photocopier pushed across a doorway; *"Drop it!"* to empty a hand,
-  *"Get down!"* to put a man under his own desk. Bird view from the pigeon on the window ledge shows who is
-  behind the door.
-- **PLAY: the safe.** A dial. Three numbers. If you remember them from 3.6, turn them. If not: **YOU:**
-  *"Listen."* at the wall, where Vince is on the phone in the next room, and he says them again, to himself,
-  the way he always does. (*"Nineteen. Forty. Seven."*) Inside: paper. Hundreds of sheets. Names you know on the
+- **PLAY: the roof.** Ivan walks in the front door of Textbook Pawn & Loan (`pw_j5sw`) with a bat and starts an
+  argument at the grilles that can be heard from the street. You go up the back: a fire escape on the next
+  building, a gap between two roofs, a ledge round a corner over the alley, the roof hatch over the stock room.
+  **YOU:** *"Open!"*
+- **PLAY: the shop.** You drop into the stock room behind the counter: the cabinets, the TVs waiting, Vince's
+  desk, the wall safe. Six of Vince's men come through the staff door, with pistols and sawn-offs. Cover behind
+  the desk and the TV stacks, then out on the shop floor behind the jewellery cases and the tool chest; the
+  shotgun through the counter's grilles; the bike stand pushed across the staff door; *"Drop it!"* to empty a
+  hand, *"Get down!"* to put a man flat between the jewellery cases. Bird view from the pigeon on the
+  sign over the door shows who is behind the staff door.
+- **PLAY: the safe.** The wall safe in the stock room. A dial. Three numbers. If you remember them from 3.6, turn
+  them. If not: **YOU:** *"Listen."* at the wall, where Vince is on the phone out at the counter, on the other
+  side, and he says them again, to himself, the way he always does. (*"Nineteen. Forty. Seven."*) Inside: paper. Hundreds of sheets. Names you know on the
   top ones: {H}. Ivan. Lina. Omar. Mei. Yusuf.
-- **CUT 3.10-2 "Sign Here"** (20 s). Vince in the doorway with a shotgun, still smiling. *"Now that is breaking
+- **CUT 3.10-2 "Sign Here"** (20 s). Vince in the staff door with a shotgun, still smiling. *"Now that is breaking
   and entering, which is clause..."* Your gun comes up. **YOU:** *"Drop it!"* He drops it. *"...clause
-  eleven."* **YOU:** *"Get down!"* A big man in a good coat lies down on his own carpet behind a waste-paper
-  basket, and goes on listing clauses into it.
+  eleven."* **YOU:** *"Get down!"* A big man in a good coat lies down on his own stock room floor behind the
+  waste-paper bin, and goes on listing clauses into it.
 - **PLAY: the run.** Out the front with a box of paper, past Ivan sitting on Dale, into Sal's back seat. Three
-  stars and two tow trucks to Island Legal Aid by the courthouse.
-- **CUT 3.10-3 "Slowly, Sir"** (60 s). Island Legal Aid. A young lawyer with too many folders reads the top
-  sheet, then the next, then stops reading and starts turning pages fast. *"This isn't legal. None of this is
+  stars and two tow trucks to the Crownado County Courthouse (`ct_cc_b1`) on the civic square.
+- **CUT 3.10-3 "Slowly, Sir"** (60 s). The courthouse at night: the hall's information desk, TODAY IN COURTROOM
+  1, and on the left the jury room, where legal aid works after hours. A young lawyer with too many folders on
+  the jury's long table reads the top sheet, then the next, then stops reading and starts turning pages fast. *"This isn't legal. None of this is
   legal. Where did you..."* She looks at you, and at Ivan in the doorway, and decides not to ask. Cut to the
-  pavement outside Payday Loans 4U: two patrol cars, Vince on his feet again and at full speed, explaining: clauses,
+  pavement outside Textbook Pawn & Loan: two patrol cars, Vince on his feet again and at full speed, explaining: clauses,
   misunderstandings, the mayor's name. The officer holds up a hand. **Officer:** *"Slowly, sir."* Vince opens
   his mouth. Nothing comes. Cut to your kitchen: {H} holding one sheet of paper over the cooker flame, and
   watching it go.
 
-**Love:** with Gina / Gino together, the roof door is unlocked and the code is on a sticky note; she waits the night out in Motel 5½ Room 6. Or betray
-them: one line in Vince's office, and he forgives you a week's rent. They never speak to you again.
+**Love:** with Gina / Gino together, the roof hatch is unlocked and the code is on a sticky note; she waits the night out in Motel 5½ Room 6 (`m5_room`). Or betray
+them: one line in Vince's stock room, and he forgives you a week's rent. They never speak to you again.
 **Carries:** numbers heard and kept; *it means nothing: it isn't legal*.
 **Gold:** the safe from memory; no pistol shot lands on you; the box at the lawyer's inside three minutes.
 **Opens:** every debt on the island gone; Vince's pound gives cars back for nothing; the vacant lot is Ivan's.
 
 ## 3.11 TAKE IT EASY
-**From:** the officer's tests; Rhodes's card. **Where:** City Hall Front Desk; Overlook Cafe, Glorietta Ring Park.
-**Giver:** O. **Length:** 15 min.
+**From:** the officer's tests; Rhodes's card. **Where:** Crownado City Hall (`ch_v_ne`, Reyes's desk behind
+PERMITS); Hotel Bel (`hb_hs_b4`, the beach: the Crown Room, Rhodes's table; was the Overlook Cafe). **Giver:** O.
+**Length:** 15 min.
 
 **You do:** pass the second check-in, then sit across a table from the man who will not slow down.
 
-- **PLAY: Day 30.** The Release Desk. **Reyes** ticks faster now. *"Rent?"* **YOU:** *"Paid."* *"Job?"* **YOU:**
+- **PLAY: Day 30.** Crownado City Hall (`ch_v_ne`): a number from TAKE A NUMBER, the bench, then through the door
+  behind PERMITS to the release desk. **Reyes** ticks faster now. *"Rent?"* **YOU:** *"Paid."* *"Job?"* **YOU:**
   *"I work at the library. And I drive a taxi."* *"Arrests."* He reads the new number. He has stopped taking
   his glasses off. The stamp. **DAY 30.**
 - **CUT 3.11-1 "A Judge"** (30 s). He does not give the paper back yet. **Reyes:** *"Day forty is not here. It
   is at the courthouse. A judge. Not me. Somebody asked for that."* *"You have to tell the judge who you are. In
-  English. You. Nobody can do it for you."* A card: **Island Legal Aid.** You already know the way.
-- **CUT 3.11-2 "The Offer"** (90 s, with your choice in it). The Overlook Cafe, a terrace over the bay, the
-  bridge on one side, the marina below. On the rail, seven gulls. He has ordered for you. *"On Uncle Sam."* He
+  English. You. Nobody can do it for you."* A card: **LEGAL AID. County Courthouse, the jury room, after six.** You already know the way.
+- **CUT 3.11-2 "The Offer"** (90 s, with your choice in it). Hotel Bel (`hb_hs_b4`). In by the main door, past
+  the lounge round its rug and the reception desk with the keys behind it, through the arch into the Crown Room:
+  dark wood, the bar along the west wall, the menu on the wall, the tables. Rhodes has the corner table. Outside
+  the back door to the beach, on the porch rail, seven gulls in a row. He has ordered for you. *"On Uncle Sam."* He
   puts photographs down one at a time, like cards: a green beam on a beach; a pound gate opening with nobody at
   it; a stadium scoreboard flashing green; a tall woman at a stadium; you, in a garage, with a pistol. **Rhodes:**
   *"Now don't get me
@@ -454,7 +500,7 @@ them: one line in Vince's office, and he forgives you a week's rent. They never 
     yes, you begin it alone, and 4.2 is how you put it right.)
   He leaves you the bill.
 
-**Love:** Hale drives Rhodes to the cafe and waits outside in the rain.
+**Love:** Hale drives Rhodes to the Hotel Bel and waits outside in the rain.
 **Carries:** *have to*; saying no; fast speech, most of it understood; small print, again.
 **Gold:** *"No."*
 

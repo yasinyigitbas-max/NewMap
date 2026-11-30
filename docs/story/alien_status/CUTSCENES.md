@@ -157,10 +157,12 @@ The world between scenes is never a still picture. All of this exists already an
 fits:
 - every **stranger** is doing something when you find them: mx/Looking_Around_idle with a map, Yelling_Out,
   Working_On_Device_crouched at a dead car, Kneeling_Pointing by a drain, Texting_While_Standing;
-- every **shop** has the cashier's ual/Counter_Idle_Loop, Counter_Show and Counter_Give, and people browsing;
-- every **club** has its own loop: mx/Dancing set at Dance Night, ual/Fish_Cast and Fish_Reel on the pier,
-  mx/Dice_Idle and Cards at Yusuf's table, Jumping_Rope and Push_Up_To_Idle at Sweat Circuit, Singing and
-  Rapping for the busker;
+- every **open room with a counter** (the 53 of `PLACES.md`) has the clerk's ual/Counter_Idle_Loop, Counter_Show
+  and Counter_Give, and people browsing; the shut shops have nobody inside (a sign and a painted window);
+- every **club** has its own loop: mx/Dancing set at Dance Night (the English Club `ec_apt_b2`, Fridays),
+  ual/Fish_Cast and Fish_Reel at the end of the pier, mx/Dice_Idle and Cards at Yusuf's table in Tenth Street
+  Park, Jumping_Rope and Push_Up_To_Idle at the gym club in Planet Fitless (`pf_un_se`), mx/Bartending at
+  Omar's fryers for the Community Kitchen (KFP `kfp_ind_ne`), Singing and Rapping for the busker;
 - every **race** has a start line: a flag girl (mx/Rallying), a crowd (Cheering, Fist_Pump), drivers leaning on
   doors (Idle_Transition, Smoking);
 - **busted:** mx/Restrain on you, then you wake on a bench (Sitting_Idle to Sit_To_Stand);
@@ -263,7 +265,7 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 3.3-2 Up | Ivan, you | Ivan: mx/Wheelbarrow_Walk held at its lift (the car's corner); you: Kneeling, Working_On_Device_crouched (the crowbar in the clamp) | |
 | 3.3-3 Friends | Ivan | mx/Shaking_Hands_2, Pointing, Counting | |
 | 3.4-1 Bring a Friend | Grace, Yusuf | mx/Talking_At_Watercooler, Hand_Raising, Sitting_Idle (asleep: head forward) | |
-| 3.4-2 Insurance | two of Vince's men, Lina | mx/Sitting_Idle (on a machine), Counting, Threatening, Terrified | KM_Count_Money |
+| 3.4-2 Insurance | two of Vince's men, Lina | mx/Sitting_Idle (on a linen machine in the Motel 5½ back office, `m5_ad3se`), Counting, Threatening, Terrified | KM_Count_Money |
 | 3.4-3 Now You Teach | the class | mx/Sitting_Clap, Cheering_While_Sitting, Sitting_Thumbs_Up, Rallying | |
 | W3-1 Where They Sleep | Finch | mx/Pointing, Telling_A_Secret, Disappointed | |
 | W3-2 They Don't Sleep | a thousand birds | ual/PickUp_Kneeling | bird (the turn) |
@@ -278,7 +280,7 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 3.8-1 A Big Hat | Orla, Zib | mx/Arm_Gesture, Pointing | KM_Write_Notebook |
 | 3.8-2 Look! | the crowd | crowd A_STARE, A_FILM, mx/Looking, Cheering | |
 | 3.8-3 No Papers | Orla, Zib, you | mx/Sitting_Idle, Sitting_talking, Sitting_Disbelief | KM_Write_Notebook |
-| 3.9-1 Double or Nothing | Vince; then the crowd at Big Al's | mx/Hands_Forward_Gesture, Shaking_Hands_1; Rallying, Dancing_2, Shuffling, Smoking | |
+| 3.9-1 Double or Nothing | Vince; then the crowd on Iffy Lube's forecourt (`il_ad5ne`) | mx/Hands_Forward_Gesture, Shaking_Hands_1; Rallying, Dancing_2, Shuffling, Smoking | |
 | 3.9-2 Clause Nine | Vince, Ivan, Dale, the crowd | Dale: Sitting_Idle_2; the crowd: Cheering; Vince: Sitting_Clap (standing, slow), Patting; Ivan: Fighting_Idle, Looking (at the sky) | KM_Hands_On_Head_Kneel (Dale, seated) |
 | 3.10-1 All Paper | Ivan, Sal | mx/Kneeling_Pointing (drawing in the dirt), Sitting_talking | |
 | 3.10-2 Sign Here | Vince, you | Vince: mx/Walk_With_Rifle (the shotgun), then Laying_Idle (talking into the carpet); you: lab Pistol_Idle or Rifle_Standing_Idle, for the gun in your hand | KM_Hands_Up (the drop), KM_Get_Down |

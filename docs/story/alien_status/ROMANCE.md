@@ -11,9 +11,9 @@ detour: it is the same island, seen with somebody.
 **The map used here** is the walk-in places of 30 Nov (`map_dc/coronado/city_kit/interiors/KEEP_LIST.md`, the 53
 hand-made rooms in `assignment_chains.json`, described in `interiors/rooms/rooms_chains.gd`) and the open island
 (beaches, the pier, the lookout, the bridge, the bay). Every room named below is one of those 53, and every prop
-named is in it. Places the rest of the story still names that are not walk-in rooms today (Trident Café, Big Al's
-Tires, Payday Loans 4U, the Overlook Cafe, the Hill Rec Center) are not used here; the story as a whole is fitted
-to the map when the map session says it is ready.
+named is in it. The whole story is now set in the same rooms (`PLACES.md`, 30 Nov): the café is Starducks, Ivan's
+and Dani's garage is Iffy Lube, Vince's shop is the pawn shop, Rhodes's table is Hotel Bel's Crown Room, Grace's
+night class is the English Club, and every other shop is shut.
 
 ## 1. Who
 
@@ -24,8 +24,8 @@ else in the story changes; every line is recorded for both versions.
 
 | | Woman / man | Who | Their places | Where you meet | Their strand | Together, they give you |
 |---|---|---|---|---|---|---|
-| **The friend** | **Mia / Leo** ({F}) | Library assistant, surfs every weekend. Easy, honest, wants nothing from you. Reads everything, including small print. | **Crownado Public Library** (works the desk under the WORD WALL); the **English Club** on club night (volunteers at the welcome table); the town beach; the **University Art Museum** | 1.3 | The library, the surf, the second job (2.2), the class (3.4) | **Reads your papers:** any contract, form or letter in the game gets a line about what it really says (the clause in 3.9 is found a day early). A library card that opens the library after hours. The surfboard. |
-| **The racer** | **Dani / Danny Cruz** | Night mechanic at **Iffy Lube** on the Strand. Wins the darts at the Crown & Anchor every Friday, races on Sundays, owes nobody. Loud, fearless, funny, a little dangerous. | **Iffy Lube** (BAY 1 is theirs); **The Crown & Anchor** (the dartboard); **The Alley Cat** (the pool table); **KFP** next door (the 2 a.m. bucket); **Shoal** (the kiosk, at night); the range at **Big Bang Firearms** | 1.4, the Crown & Anchor's dartboard | The races (from 3.2), the pound (3.3: their car is in it too), the island ring race (3.9: Dale wrecked their last car) | **The garage:** drive into Iffy Lube's BAY 1 and it is resprayed while you wait on the waiting-room sofa: two stars gone, once a day, free. A car from Ivan's list, now and then. A co-driver who calls the road. |
+| **The friend** | **Mia / Leo** ({F}) | Library assistant, surfs every weekend. Easy, honest, wants nothing from you. Reads everything, including small print. | **Crownado Public Library** (works the desk under the WORD WALL); the **English Club** on Grace's night class (volunteers with her at the welcome table, HELLO my name is); the town beach; the **University Art Museum** | 1.3 | The library, the surf, the second job (2.2), the class (3.4) | **Reads your papers:** any contract, form or letter in the game gets a line about what it really says (the clause in 3.9 is found a day early). A library card that opens the library after hours. The surfboard. |
+| **The racer** | **Dani / Danny Cruz** | Night mechanic at **Iffy Lube** on the Strand, on the night shift with Ivan. Wins the darts at the Crown & Anchor every Friday, races on Sundays, owes nobody. Loud, fearless, funny, a little dangerous. | **Iffy Lube** (BAY 1 is theirs); **The Crown & Anchor** (the dartboard); **The Alley Cat** (the pool table); **KFP** next door (the 2 a.m. bucket); **Shoal** (the kiosk, at night); the range at **Big Bang Firearms** | 1.4, the Crown & Anchor's dartboard | The races (from 3.2), the pound (3.3: their car is in it too), the island ring race (3.9: Dale wrecked their last car) | **The garage:** drive into Iffy Lube's BAY 1 and it is resprayed while you wait on the waiting-room sofa: two stars gone, once a day, free. A car from Ivan's list, now and then. A co-driver who calls the road. |
 | **The officer** | **Lt. Kate / Nate Hale** | Navy Shore Patrol, then Commander Rhodes's aide. Clean, dry, by the book, and slowly not. Your status says ALIEN and theirs says Navy: every date is against a rule. | the **Police Front Desk** (signs drunk sailors over); the **Maritime Museum** (NAVAL AIR: their father's squadron on the wall); **Red Spire Church** (the back pew, to think); **Casa del Mar Inn** and **Motel 5½ Room 6** (where nobody from the base looks); the **Ferry Landing** | 1.4, the night of the bar | The Navy: day 20 (2.6, behind Rhodes), the coffee (3.11), the search (4.1), the bay (4.3) | **A call:** once a day, the Navy loses you (four or five stars drop to three). What Rhodes is planning, one day early. |
 | **The loan shark's kid** | **Gina / Gino Marlow** | Vince's only child. Works the counter of **Textbook Pawn & Loan**, her father's shop on the gritty edge (WE BUY, WE SELL, LOANS), and keeps his two sets of books in the stock room. Sharp, sarcastic, sick of his world, too scared to leave it. | **Textbook Pawn & Loan** (behind the grilles); **Black Anchor Tattoo** (draws flash there on Sundays, for cash he does not know about); **Wells Cargo** (pays his money in); **Taco Hell** (late); **Hotel Bel** (on his card) | 3.3, at the pawn shop counter | Vince: the rent (3.5), collections (3.6), the raid (3.10) | **The ledger:** Vince's men marked on your map; a loan at 0% over the pawn counter; anything you pawn sells for double; in 3.10, the code to the safe. |
 
@@ -78,7 +78,7 @@ and who pays (offer, insist, or let them: each one feels differently; Gina alway
 money).
 | Place | What it is | |
 |---|---|---|
-| **Pizza Hurt**, downtown | booths on both walls, the oven glowing behind the counter, the jukebox; the Village Theatre is in the same block, so it is dinner and a film | ♥ {F} |
+| **Pizza Hurt** (`ph_ad5nw` on the Strand, `ph_wf_b2w` on the waterfront) | booths on both walls, the oven glowing behind the counter, the jukebox; then a drive to the Village Theatre downtown for a film ({H} works the oven at `ph_ad5nw`: a date there is watched) | ♥ {F} |
 | **Burger Kong** (three of them) | the counter, booths down both walls; the cheap date | ✗ Hale (*"I eat at a desk all day."*) |
 | **Taco Hell** | ORDER HERE, PICK UP; open late | ♥ Gina |
 | **KFP**, next door to Iffy Lube | the 2 a.m. bucket in the corner booth, in work clothes | ♥ Dani |
@@ -100,7 +100,7 @@ bad film).
 |---|---|---|
 | **The Crown & Anchor**, High Street south | the pool table in the window (**POOL $1 A GAME**), the dartboard on the left wall, booths, the bar with its stools; **QUIZ NIGHT** and **KARAOKE** on the back wall by the jukebox | ♥ Dani (darts), ♥ Hale (quiz night: they never lose) |
 | **The Alley Cat**, city centre | the pool table in the middle under its lamp, the dartboard, **BAR TALK**, the jukebox, **NO FIGHTING** by the door (a fight here is a date ruined, and two stars) | ♥ Dani, ✗ {F} |
-| **The English Club**, Glorietta Hill | the pool table at club night, eight tables with a TALK ABOUT card on each, tea | ♥ {F} (they run it) |
+| **The English Club**, Glorietta Hill | the pool table after Grace's night class, eight tables with a TALK ABOUT card on each, tea | ♥ {F} (they volunteer there with Grace) |
 
 - **Billiards:** eight-ball. Aim, power, shoot; call your pocket out loud (*"Red, corner pocket."*). They talk
   while you aim. Dani hustles you for a dollar a ball. Hale plays by the rules and wins. Gina plays for her
@@ -171,8 +171,8 @@ father's card.
 
 ### L2. GRAVEYARD SHIFT (Dani / Danny Cruz)
 **Where:** Iffy Lube; the Strand; the industrial docks at 2 a.m. **Opens:** together, after 3.2. **Length:** 15 min.
-- **CUT L2-1 "Lights Off"** (25 s). Iffy Lube after hours: the roll-ups shut, the waiting-room TV on with nobody
-  watching. In BAY 2 a car under a cover. Dani pulls it off: no plates. *"Get in. Don't ask."* The roll-up goes up.
+- **CUT L2-1 "Lights Off"** (25 s). Iffy Lube on the night shift: the roll-ups shut, the waiting-room TV on with
+  Ivan asleep on the sofa in front of it. In BAY 2 a car under a cover. Dani pulls it off: no plates. *"Get in. Don't ask."* The roll-up goes up.
 - **PLAY.** A night race nobody announced: from the Strand onto the dock roads, lights off, a police car that
   wakes up halfway. Dani calls the road (*"Left. Hard left. Now!"*); you drive. Lose the police and back into BAY 2
   before the roll-up comes down.
@@ -217,7 +217,7 @@ together, after 3.11. **Length:** 12 min.
 | 3.5 The Rent | Before you sign Vince's contract: {F} (if together) or Gina (if met) tells you what clause nine means. You can still sign. |
 | 3.9 Pink Slip | Dani / Danny rides with you; Dale is the one who took their last car. |
 | 3.10 Small Print | Gina / Gino, together: the roof door is unlocked and the code is on a sticky note; she waits it out in Motel 5½ Room 6. Betray them to Vince instead (a line in his office) and he forgives you a week of rent. |
-| 3.11 Take It Easy | Hale drives Rhodes to the cafe and waits outside in the rain. |
+| 3.11 Take It Easy | Hale drives Rhodes to Hotel Bel's Crown Room and waits outside in the rain. |
 | 4.1 Four Hundred Hours | The Navy search: Hale's van goes past your house twice and does not stop. |
 | 4.3 Lights Out | Whoever you are with is at the fuel dock: {F} with a flare gun from the lifeguard tower, Dani / Danny in Ivan's tow truck, Hale on the Navy's radio sending the helicopters the wrong way, Gina / Gino with Vince's men (bought with Vince's money). |
 | 4.5 Who Are You? | In courtroom 1 of the Crownado County Courthouse, your partner is with the public, and stands up when you do. Hale, together, takes the witness stand against Rhodes (and is out of the Navy for it). |

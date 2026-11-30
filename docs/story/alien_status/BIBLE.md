@@ -21,6 +21,8 @@ Files:
 - `MISSIONS_1_PROLOGUE_CH1.md` ... `MISSIONS_4_CH4_EPILOGUE.md`: every story mission, with its cutscenes.
 - `OPEN_WORLD.md`: work, races, clubs, strangers, the birds, the sea, the nightly dream, things to find.
 - `CUTSCENES.md`: how cutscenes are made, the clips they use, the custom takes they need.
+- `ROMANCE.md`: the four love interests, dates, gifts, their missions.
+- `PLACES.md`: where everything happens: the 53 rooms that open, home, the outdoors, what is still to build.
 
 ---
 
@@ -37,7 +39,7 @@ Coronado a green light fills your bedroom. They do not want to hurt you. They wa
 think you are the expert. Every night you tell them your day. They pay in cash: wet old dollars. *"We found
 it. It was in the sea."*
 
-So you have a city to survive, wet money in your pocket and a gun shop on the strip. A boss who fires you. A
+So you have a city to survive, wet money in your pocket and a gun shop on the gritty edge. A boss who fires you. A
 housemate with a locked room. A
 loan shark who owns half the people you met in the camp. A Navy commander who has seen the green light. A man in a
 van at the lookout who says the birds are watching you.
@@ -137,7 +139,7 @@ Yasin, 29 Nov: "remove the alien weapons and only use the weapons existing in th
 
 **The aliens do not pay in weapons.** Orla pays for your Reports in cash, wet old dollars off the sea floor
 (*"We found it. It was in the sea."*), and sometimes in favours (Zib sends a bird to watch a door for you). You
-buy guns and ammo at **Big Bang Firearms**, on the pawn and fast-food row, from 2.5. The rest you take from people
+buy guns and ammo at **Big Bang Firearms** (`bb_j4se`, on the gritty edge), from 2.5. The rest you take from people
 who came to hurt you: Vince's men carry pistols and sawn-offs, the Navy carries rifles. Taking a car at gunpoint
 is already in the game.
 
@@ -150,11 +152,11 @@ is already in the game.
 | **Polymer pistol** | a prop; **hold still to be built** (it can share the pistol's) | 2.5, Big Bang Firearms |
 | **Sawn-off shotgun** | working | 3.3, taken from Vince's men at the pound |
 | **SMG** | working | 3.7, Dale's, in the bank van |
-| **Shotgun** | working | 3.9, taken from Dale at Big Al's |
-| **Molotov** | a prop; **throw still to be built** | 4.2, made in the Science Building |
+| **Shotgun** | working | 3.9, taken from Dale at Iffy Lube |
+| **Molotov** | a prop; **throw still to be built** | 4.2, made at Shoal (`sh_m_ne`) from soda bottles, pump fuel and rags |
 | **Rifle** | working | 4.3, Finch's own, at the fuel dock |
 | **Golf club** | a prop; **melee hold still to be built** | the golf club (hobby club, OPEN_WORLD.md) |
-| **Knife** | a prop; **melee hold still to be built** | the kitchen job at Little Frenchy (OPEN_WORLD.md) |
+| **Knife** | a prop; **melee hold still to be built** | the kitchen job at Pizza Hurt `ph_ad5nw` (OPEN_WORLD.md) |
 
 **Say it as you aim.** Every gun fires with a button, like any game. But aim at a person and say an order, and
 the order works. The words are the camp guard's:
@@ -188,8 +190,8 @@ The new game already has five stars, police cars, officers on foot and BUSTED. T
 | ★★★★ | the Navy: white vans, men in white with rifles | Also what a full Hum meter brings. |
 | ★★★★★ | helicopters, the bridge shut, road blocks on the island ring | |
 
-- **Lose them:** out of sight; indoors; a change of clothes; **Bayside Express Wash** (drive through, come out
-  clean); under a door as a puddle.
+- **Lose them:** out of sight; indoors (an open room); a change of clothes (Old Gravy) or a haircut (Grate Clips);
+  **a respray at Iffy Lube** (BAY 1, `il_ad5ne`: drive in, come out another colour); under a door as a puddle.
 - **Busted:** you wake on the bench in the Crownado Police Front Desk, lighter by $50 a star and without your
   guns (Big Bang sells them again). **Reyes reads the number out at your next check-in.** That is all.
 - **Wasted:** black. Then Orla's voice: *"We put you back together. It took a long time."* `(old)` You wake in
@@ -200,11 +202,11 @@ The new game already has five stars, police cars, officers on foot and BUSTED. T
 ### 4.7 Cars
 - **Take any car** (the game has it: the driver fights or runs). Park it in the alley garage at home and it is
   yours.
-- **Ivan's list:** a board at Big Al's Tires with what he needs this week, in words: *a red pickup, a white van,
+- **Ivan's list:** a board in Iffy Lube's waiting room with what he needs this week, in words: *a red pickup, a white van,
   a blue taxi*. Bring it in one piece.
 - **Races** (OPEN_WORLD.md): bikes with the friend, taxis with Sal, night races with Ivan's crowd round the
   island ring. Your co-driver calls the road: *"Left! Hard right! Straight on!"*
-- **Fix and clean:** Bridge Tire Pros, Junction Auto Glass, Ten Minute Lube, Bayside Express Wash, Shoal for fuel.
+- **Fix and clean:** Iffy Lube (`il_ad5ne`: repairs, a faster car for a day, the respray); Shoal (`sh_m_ne`) for fuel.
 - **Driving with no licence** gets you a star if a patrol car sees you do something stupid. Sal fixes that in 3.2.
 
 ### 4.8 The birds
@@ -277,29 +279,35 @@ Zib read the file and still say ALIEN (and *"human"* to your face). `{NAME}` in 
 Ellen; `{AGE}` is the hero's own age. The job you had at home is still yours to say, in Sal's taxi (P5). Starts
 silent; other people talk about you in front of you. Ends by standing up in a courtroom and saying who they are.
 
-**THE HOUSEMATE: Emma (if you play Alan) or Jack (if you play Ellen).** Old rule. A cook at Little Frenchy, loves
-tacos and dancing, hates fish. *"Quick question!"* used to be a tic. Now it is a clue: the release office pays
-hosts $90 a week to write a report on you, and the forms and a tape recorder are in the locked attic studio. The
+**THE HOUSEMATE: Emma (if you play Alan) or Jack (if you play Ellen).** Old rule. A cook at Pizza Hurt on the Strand
+(`ph_ad5nw`), loves tacos (Taco Hell) and dancing, hates fish. *"Quick question!"* used to be a tic. Now it is a
+clue: the release office pays hosts $90 a week to write a report on you, and the forms and a tape recorder are in
+{H}'s locked room in the attic. The
 strange noise at night is your own voice played back. {H} does it because {H} owes Vince Marlow.
 
-**THE FRIEND: Mia (with Alan) or Leo (with Ellen).** Old rule. Works at the library, surfs. Wants
-nothing from you. Bikes, the beach, the second job.
+**THE FRIEND: Mia (with Alan) or Leo (with Ellen).** Old rule. Works at the Crownado Public Library (`lb_v_ne`),
+surfs; volunteers at Grace's night class. Wants nothing from you. Bikes, the beach, the second job.
 
 **GRACE.** The camp teacher; her voice is the phone lessons. *"In this world, you can talk to every person."*
-Runs a free night class in the Christ Church Community Center. *"I made the app. The app is not a teacher."*
+Teaches by day at the Crownado English School (`es_cc_b2`) and runs a free night class at the Crownado English
+Club (`ec_apt_b2`) on Glorietta Hill. *"I made the app. The app is not a teacher."*
 
 **IVAN.** Shouts at you in Russian on camp day 9, loses the fight: *"OK, OK! Sorry. We are friends?"* Night shift
-at Big Al's Tires. Fifty words of English. Your muscle, your co-driver, your chop shop.
+at Iffy Lube (`il_ad5ne`) on the Strand, with Dani / Danny. Fifty words of English. Your muscle, your co-driver,
+your chop shop.
 
-**OMAR, LINA, YUSUF, MEI.** The camp four. Omar cooks at the Shift Canteen, Lina irons at Adela Wash & Fold,
-Yusuf plays in Tenth Street Park, Mei cleans at the hospital. All of them pay Vince.
+**OMAR, LINA, YUSUF, MEI.** The camp four. Omar cooks at KFP (`kfp_ind_ne`, the old Shift Canteen), Lina does the
+laundry and the rooms at Motel 5½ (`m5_ad3se`), Yusuf plays in Tenth Street Park, Mei cleans at the Island
+Hospital (`hm_hp_main`). All of them pay Vince.
 
 **SAL.** Fifty. *"I drive this taxi every day. I love it!"* Too fast, kind, knows every street. Your first friend,
 your driving teacher, the reason you learn *"Slowly, please."*
 
-**OFFICER REYES.** *"Good luck. I really hope you make it."* He means it. Runs the Release Desk at City Hall.
+**OFFICER REYES.** *"Good luck. I really hope you make it."* He means it. Runs the Release Desk at City Hall
+(`ch_v_ne`).
 
-**MR. DUNN and SAM.** The first boss (*"Welcome aboard!"* then *"You're fired."*) and the co-worker.
+**MR. DUNN and SAM.** The first boss (*"Welcome aboard!"* then *"You're fired."*) and the co-worker, at 6 Seven
+(`ss_hs_b6`) on Ninth St.
 
 **ORLA and ZIB.** Old designs. Orla talks. Zib is silent, waves, writes everything down. Four-hundred-hour days,
 always tired, one boring continent. *"Hollywood is wrong about us. No lasers."* (No lasers. They have one word,
@@ -313,8 +321,8 @@ Lookout by the bridge with a telescope, a wall of photographs and string. He say
 time slower, because nobody listens the first time. He is the easiest person on the island to understand, and the
 only one telling you the truth. *"They don't blink. Count them. They don't blink."*
 
-**VINCE MARLOW, "Uncle Vince" (new).** Owner of Payday Loans 4U in the gritty edge, and of the car pound next to
-it. Lends to people who cannot read what they sign. Friendly, a hand on your shoulder, a pen already out: *"Sign
+**VINCE MARLOW, "Uncle Vince" (new).** Owner of Textbook Pawn & Loan (`pw_j5sw`: WE BUY, WE SELL, LOANS) in the
+gritty edge, and of the car pound near it. Lends to people who cannot read what they sign. Friendly, a hand on your shoulder, a pen already out: *"Sign
 here, here and here."* His men carry bats, then pistols and sawn-offs. Chapter 3's villain.
 
 **DANI / DANNY CRUZ (new).** Night mechanic at Iffy Lube on the Strand (BAY 1 is theirs). Wins the Crown & Anchor's darts
@@ -337,35 +345,43 @@ receptionist, the doctor, Ms. Bell at the library, the driving examiner.
 
 ## 6. The places (all on the new map)
 
-Names as written in the map data (`docs/INDOORS.md`; some signs say Crownado, some Coronado).
+**The authority is `PLACES.md`** (30 Nov, Yasin: "rewire the story to the new indoor places and map"): the 53
+hand-made rooms that open, who the story puts in each, home, the outdoor places, and what is still to be built.
+Indoors the story uses only those 53 rooms and home; every other shop is shut (its sign and a painted room in its
+window, seen from the street, never entered). Rooms are named by their room id. Some signs say Crownado, some
+Coronado. In short:
 
 | In the story | On the new map |
 |---|---|
 | Where you land | The container depot and Bayline's truck court (industrial docks), at night; the base fence on Alameda Blvd |
 | The camp, the interrogation room, the ship | Stage sets, ported from the old game |
 | The base gate | Alameda Blvd at 4th St. Needs the kit's unused `lmk_navy_gatehouse`. |
-| **Home** | The brick house on the hilltop, north side of 10th St (`player_home.json`). Hall, living room, snug, dining room, kitchen, office, bath; upstairs your attic bedroom, the attic bath and the **attic studio (locked)**. Garage on the alley. In the story: 15 Tenth Street. |
-| First job | Hilltop Market, Hank's Diner, Casa del Mar Inn or Spokes Bike Repair (your pick) |
-| The café, the bar | Trident Café; The Crown & Anchor |
-| Second job | Coronado Public Library |
-| Hospital | Island Hospital: Emergency Department, Island Pharmacy |
-| Check-ins; the hearing | City Hall Front Desk; Coronado County Courthouse, Island Legal Aid |
-| Wake up busted | Crownado Police Front Desk |
-| Guns and ammo | Big Bang Firearms, on the pawn and fast-food row |
+| **Home** | The brick house on 10th St (`player_home.json`, `n_hs_b6_tenth`; in the story 15 Tenth Street), rebuilt 30 Nov: downstairs the hall, the living room, the kitchen-diner, the study (the computer for the CV), the bathroom, the utility room; a 16-step stair to the attic: the landing, **your room** and **{H}'s room, locked** (the forms and the tape recorder). Garage on the alley. |
+| First job (your pick) | Cashier at 6 Seven `ss_hs_b6` (Ninth St); kitchen hand at Burger Kong `bk_hs_b2` (High St); room cleaner at Casa del Mar Inn `ci_wf_b1`; delivery rider for Pizza Hurt `ph_wf_b2w` (the waterfront) |
+| The café, the bar | Starducks `sd_b_nw` (the flagship, downtown); The Crown & Anchor `pb_hs_b4`; the rough bar, The Alley Cat `ac_cc_b2` |
+| Second job | Crownado Public Library `lb_v_ne` |
+| Hospital | Island Hospital: Emergency `er_hp`; INFORMATION, the Atrium Cafe and WARD 3 `hm_hp_main`; the pharmacy, Wallgreed's `wg_hp_west` |
+| Check-ins; the hearing | Officer Reyes's release desk in City Hall `ch_v_ne`; the Crownado County Courthouse `ct_cc_b1` (the jury room, courtroom 1) |
+| Wake up busted | Crownado Police Front Desk `pd_v_se` |
+| The licence | Crownado Driving School `ds_ad5ne` |
+| Guns and ammo | Big Bang Firearms `bb_j4se` (gritty edge), `bb_ind_se` (industrial): the counter, the gun wall, the range |
 | The first shoot-out | The courthouse block's parking garage |
-| Sal | Ferry Landing taxi bay; the stadium's Tailgate Lot |
-| Ivan | Big Al's Tires, the vacant lot (gritty edge) |
-| Vince | Payday Loans 4U and its fire escapes, the car pound, Wagon Bank (commercial strip) |
+| Sal | The taxi bay outside the Ferry Landing `fl_ferry`; the stadium's Tailgate Lot |
+| Ivan | The night shift at Iffy Lube `il_ad5ne` (BAY 1, BAY 2, the waiting room; the respray that clears stars); KFP `kfp_ad5ne` next door; the vacant lot (gritty edge) |
+| Vince | Textbook Pawn & Loan `pw_j5sw` (the counter, the stock room and its safe), the car pound (gritty edge); Wells Cargo `wc_hs_b2` (he pays in) and `wc_c_sw` (the bank of 3.7) |
 | Finch | The Crest Lookout by the bridge; the old lookout tower at Amber Beach Plaza; Harbor Steel's water tower |
-| Grace | Christ Church Community Center |
-| The housemate's work | Little Frenchy |
-| Rhodes's table | Overlook Cafe, Glorietta Ring Park |
+| Grace | Teaches at the Crownado English School `es_cc_b2`; her free night class at the Crownado English Club `ec_apt_b2` |
+| The housemate's work | Pizza Hurt `ph_ad5nw` (the Strand / Adela) |
+| The camp four | Omar at KFP `kfp_ind_ne`; Lina at Motel 5½ `m5_ad3se`, `m5_room`; Yusuf in Tenth Street Park; Mei at the Island Hospital |
+| Rhodes's table | The Crown Room of Hotel Bel `hb_hs_b4` (the beach) |
+| Clothes, a new look | Old Gravy `og_hs_b3`, `og_cc_b2` (Zib's jacket); Grate Clips `gc_apt_b1`, `gc_cc_b3m` |
+| Films | Village Theatre `vt_b_ne` (downtown) |
 | The rooftop chase | 10th St's gardens and garages down to the construction site at the city centre corner |
-| Field trips | Amber Ave to Amber Beach Plaza; the stadium's fan plazas and Stadium Walk |
+| Field trips | Amber Ave to Amber Beach Plaza; the stadium's fan plazas and Stadium Walk; the Maritime Museum `mm_ferry`; the University Art Museum `am_un_nw` |
 | The ship hides | Glorietta Bay, off the marina's fuel dock |
-| They hold Goo | Coronado University: Science Building, the Quad, the campus garage |
+| They hold Goo | Founders Hall `fh_un_ne` (LECTURE HALL A, the study room, the professors' office), the Quad, the campus garage |
 | The last flight | The marina, under the bridge, round the island ring |
-| Races | The island ring (Alameda, Ocean, Glorietta, 1st St), Crown Hill, the Tailgate Lot, J Ave in the docks |
+| Races | The island ring (Alameda, Ocean, Glorietta, 1st St), Crown Hill, the Tailgate Lot, J Ave in the docks; fuel and race meets at Shoal `sh_m_ne` |
 | The edge | Past the buoys, anywhere |
 
 ## 7. The shape
@@ -400,12 +416,12 @@ open world is at least as much again.
   man in white in the corner. He has you followed. You meet his men in a parking garage, with a pistol from a shop
   called Big Bang.
 - **Chapter 3: The Rent.** Everything opens. Zib needs a jacket. Sal thinks you need a licence and a race. Ivan's
-  car is in a pound that belongs to a man called Vince, who also owns your housemate's debt, Lina's laundry and
+  car is in a pound that belongs to a man called Vince, who also owns your housemate's debt, Lina's motel and
   Omar's trolley. The rent is short. You sign. You collect for him, you drive for him, you race for him, and he
   cheats, because it was in the small print. So you go in through his roof. Meanwhile there is something on top
-  of the steel works that Walter wants you to see, and Commander Rhodes buys you a coffee.
+  of the steel works that Walter wants you to see, and Commander Rhodes buys you a coffee in Hotel Bel's Crown Room.
 - **Chapter 4: Make It.** The ship is too tired to stay up. It comes down in Glorietta Bay and two aliens move
-  into the attic. Rhodes takes Goo. You take Goo back, out of a science building, with a night class as your crew.
+  into the attic. Rhodes takes Goo. You take Goo back, out of Founders Hall, with a night class as your crew.
   On the last night the Navy shuts the bay, your friends hold a fuel dock with bats, crowbars and a taxi, and
   somebody has to fly a ship that only obeys English. Under the bridge. Then: *should they stay or should they
   go*, and *who are you?*
@@ -440,11 +456,13 @@ only where the old game did.
 - English with Turkish under it, everywhere.
 
 ## 10. What has to be built
-1. **Places.** The gatehouse at Alameda and 4th. The camp, the interrogation room and the ship (ported sets). The
-   attic studio dressed as the report room. Finch's van at the Crest Lookout. A way up Harbor Steel's water tower.
-   The buoy line. **The sky wall** (a painted horizon, a ladder, a door) and **backstage** (a corridor, a control
-   room): two small sets. **Big Bang Firearms:** the counter, the gun wall, the till and a short range at the
-   back (2.5).
+1. **Places.** The list is `PLACES.md` section 4 (what the story needs that does not exist yet, for Yasin to
+   decide): the camp, the interrogation room and the ship (ported sets); the Navy gatehouse at Alameda and 4th;
+   the sky wall and backstage; Finch's white van and its inside; home's lock, forms and tape recorder in {H}'s
+   room; named people in their rooms (`staff_cast`); a back office in 6 Seven; a safe in the pawn shop's stock
+   room; a lab corner in Founders Hall's professors' office; the bar props; the buoy line, the shark, the birds,
+   Goo, the puddle, the ship. Also a way up Harbor Steel's water tower. Big Bang Firearms needs nothing: its
+   counter, gun wall and range are built (`bb_j4se`, `bb_ind_se`).
 2. **People.** The two premade heroes (Alan and Ellen: both brunette, both tattooed). Orla, Zib, Goo. Rhodes and
    the men in white. Vince and his men. Finch. Grace, Ivan and the camp
    four in street clothes. The four love interests, each as a woman and a man (eight bodies).

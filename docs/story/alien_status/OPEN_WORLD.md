@@ -9,6 +9,10 @@ sea, car races, hobby clubs, strangers in every neighbourhood.
 
 Each thing here is met once inside a story mission before it is left for you to find again.
 
+**Where it happens:** `PLACES.md`. Indoors, only its 53 hand-made rooms (named here with their room id) and home;
+every other shop is shut (its sign and its painted window can be seen from the street, nobody goes in).
+Everything else is outdoors on the real map.
+
 ---
 
 ## 1. A day
@@ -37,16 +41,22 @@ lines about that job.
 
 | Job | Where | From | Old rate |
 |---|---|---|---|
-| Cashier | Hilltop Market | 1.2 | shops 19 |
-| Kitchen hand | Hank's Diner | 1.2 | food 20 |
-| Room cleaner | Casa del Mar Inn | 1.2 | care 21 |
-| Bike courier | Spokes Bike Repair | 1.2 | transport 28 |
-| Library assistant | Coronado Public Library | 2.2 | education 32 |
-| Taxi driver | Ferry Landing taxi bay | 3.2 | transport 28 |
-| Cook | Little Frenchy | 3.5 | food 20 |
-| Your old job | wherever it fits on the new map | after day 40 | its sector's |
+| Cashier | 6 Seven `ss_hs_b6`, Ninth St by home (was Hilltop Market): the counter by the windows | 1.2 | shops 19 |
+| Kitchen hand | Burger Kong `bk_hs_b2`, High St (was Hank's Diner): the kitchen behind the counter | 1.2 | food 20 |
+| Room cleaner | Casa del Mar Inn `ci_wf_b1`, the waterfront: the lobby and ROOM 1 | 1.2 | care 21 |
+| Bike courier | Pizza Hurt `ph_wf_b2w`, the waterfront: the delivery rider (was Spokes Bike Repair) | 1.2 | transport 28 |
+| Library assistant | Crownado Public Library `lb_v_ne`: the desk under ASK HERE | 2.2 | education 32 |
+| Taxi driver | the taxi bay outside the Ferry Landing `fl_ferry` | 3.2 | transport 28 |
+| Cook | Pizza Hurt `ph_ad5nw`, the Strand / Adela (was Little Frenchy): the oven behind the counter, {H}'s kitchen | 3.5 | food 20 |
+| Your old job | in one of the 53 rooms where it fits, or outdoors | after day 40 | its sector's |
 
-- **The knife.** After your first flawless shift at Little Frenchy the chef gives you a knife of your own, in a
+Everyone else's shift is in a real room too, so you can walk in on them: {H} in Pizza Hurt's kitchen on the
+Strand (`ph_ad5nw`, days and evenings); Ivan and Dani / Danny on the night shift at Iffy Lube (`il_ad5ne`, BAY 1
+and BAY 2); Omar at KFP (`kfp_ind_ne`, the fryers); Lina at Motel 5½ (`m5_ad3se`, the office and the linen room);
+Mei on the hospital's cleaning shift (`hm_hp_main`); {F} at the library desk (`lb_v_ne`); Grace at the English
+School by day (`es_cc_b2`); Gina / Gino at the pawn shop counter (`pw_j5sw`); Reyes at City Hall (`ch_v_ne`).
+
+- **The knife.** After your first flawless shift at Pizza Hurt on the Strand the chef gives you a knife of your own, in a
   roll of cloth: *"Yours. Don't lose it. Don't use it on people."* (You can.)
 
 - **Every shift has one thing that is not a minigame:** a thief to chase, a customer who faints, a delivery to
@@ -114,13 +124,15 @@ meter.
 - **Take any car.** Standing, parked or moving. The driver fights or runs (the game has this). A car alarm is a
   star.
 - **The garage** on the alley behind the house holds four. What is in it is yours.
-- **Ivan's list** (from 3.3). A board at Big Al's Tires, new each week, in words: *a red pickup, a white van, a
-  blue taxi, a black sports car, the bus.* Read it, find one, bring it in one piece. Later lists say more: *a
+- **Ivan's list** (from 3.3). A board in the waiting room of Iffy Lube (`il_ad5ne`, was Big Al's Tires), by the
+  keys behind the service desk, new each week, in words: *a red pickup, a white van, a blue taxi, a black sports
+  car, the bus.* Read it, find one, bring it in one piece to BAY 2 on the night shift. Later lists say more: *a
   green saloon with a dent in the left door.*
-- **Fix, clean, fill:** Bridge Tire Pros and Junction Auto Glass mend it. Ten Minute Lube makes it faster for a
-  day. **Bayside Express Wash** takes the stars off it. Shoal sells fuel, as in the old game: *"Twenty dollars
-  on pump two, please."* `(old pattern)`
-- **Sal** will lend you the taxi. **Bridge Motors** will sell you something, after an argument about the price.
+- **Fix, clean, fill:** Iffy Lube does all of it (the tyre and glass shops on the strip are shut): BAY 1 mends
+  it and makes it faster for a day, and **the respray in BAY 1** takes the stars off it (was the car wash).
+  Shoal (`sh_m_ne`) sells fuel, as in the old game: *"Twenty dollars on pump two, please."* `(old pattern)`
+- **Sal** will lend you the taxi. **Bridge Motors** will sell you something off its lot on the strip, after an
+  argument about the price on the forecourt (the showroom is shut).
 - Bikes: the beach cruiser, from any rack.
 
 ## 6. Races
@@ -128,13 +140,13 @@ You meet each kind in the story (1.3 bikes, 3.2 taxis, 3.9 the ring). Then they 
 
 | Race | Route | Start | With |
 |---|---|---|---|
-| **Beach bikes** | Amber Ave, 10th St to the sea; the promenade end to end | Trident Café | {F} |
+| **Beach bikes** | Amber Ave, 10th St to the sea; the promenade end to end | outside Starducks `sd_b_nw` (was Trident Café) | {F} |
 | **Fare race** | Ferry Landing to Hotel Bel; to the hospital; to the stadium | the taxi bay | Sal, against Island Cab |
-| **The Ring** | Alameda, Ocean Blvd, Glorietta Blvd, 1st St: one lap of the island | Big Al's Tires, midnight | Ivan's crowd |
+| **The Ring** | Alameda, Ocean Blvd, Glorietta Blvd, 1st St: one lap of the island | Iffy Lube's forecourt `il_ad5ne`, midnight (was Big Al's Tires) | Ivan's crowd |
 | **The Hill** | 4th St over Crown Hill and back (the postcard drive) | the base gate | Ivan's crowd |
 | **The Lot** | cones and barrels in the Tailgate Lot | the stadium | Sal's stopwatch |
-| **The Docks** | a straight quarter mile on J Ave | Harbor Freight | Ivan's crowd, for slips |
-| **Roofs** | on foot: the Quad to the Science Tower; 10th St to the construction site | Coronado University | the Roof Club |
+| **The Docks** | a straight quarter mile on J Ave | outside Harbor Freight Station | Ivan's crowd, for slips |
+| **Roofs** | on foot: the Quad to the roof of Founders Hall; 10th St to the construction site | Coronado University | the Roof Club |
 
 - **Your co-driver calls the road**, a second ahead: *"Left! Hard right! Straight on! Bus! Go round!"* Sal is
   clear. Ivan has fifty words. {F} shouts over a shoulder. Hear it and you keep your speed.
@@ -142,29 +154,31 @@ You meet each kind in the story (1.3 bikes, 3.2 taxis, 3.9 the ring). Then they 
 - Traffic is real, the police are real, and anything goes unless somebody finds a clause.
 
 ## 7. Hobby clubs
-Eleven clubs. Each has a door, a person, a minigame, three ranks, a thing you get, and one small story.
+Eleven clubs. Each has a door, a person, a minigame, three ranks, a thing you get, and one small story. Each
+meets in one of the 53 rooms or outdoors.
 
 | Club | Where | The minigame | What you get |
 |---|---|---|---|
-| **Coronado Bird Club** | Finch's van, the Crest Lookout | Through the camera: find the ones that do not blink before they find your lens. Then describe it to Finch: *"It is grey. It is on the red car."* | bird view lasts longer |
-| **Crown & Anchor Darts League** | The Crown & Anchor | 301. Throw, then **say what is left**. Say it wrong and the bartender takes the points. | free drinks; the tavern as a hiding place |
-| **Dance Night** | Hill Rec Center, Fridays | The caller calls the steps a beat early: *"Left. Right. Turn. Clap."* {H} is your partner. | {H} teaches you the shove-and-spin; an outfit |
-| **Pier Fishing Club** | Pier Bait & Tackle, the pier | Cast, wait, reel on the pull. Then name it and its size to the club book. | fish sell at Dockside Fish Market |
-| **Wheels** | Ocean Park Skate | Bike tricks on the plaza: the kid on the wall calls the next one, you land it. | a faster cruiser |
-| **Sweat Circuit** | the gym, civic band | The old gym game: the rep on the beat. Then three rounds in the ring. | health; a harder punch |
-| **The Lot** | the vacant lot, nights | Fist fights for small money, Ivan in your corner with his only advice: *"Up! Down! Go!"* | money; a name |
-| **Community Kitchen** | Christ Church Community Center, Thursdays | Omar reads a recipe once. Cook it: *first, then, a little, a lot, don't burn it.* | food that refills health; {H}'s respect |
-| **Book Club** | Coronado Public Library | The old thirty easy books. Read one; at the club, say who did it and why, and vote. | a story to tell the aliens for a big Report |
-| **Yusuf's Table** | Tenth Street Park | A dice board game. **Call your dice** before you move: *"Six and five!"* Yusuf cheats, gently. | gold lines; the pawn's whole story |
-| **The Roof Club** | Coronado University | Students who run the campus roofs. Time trials on every climbing move. | climbing stamina; routes marked on the map |
-| **Golf** | the island's golf course (the place on the new map to be checked) | Your caddie reads the hole once: *"Wind from the left. Long, then short. Hit it soft."* Pick the club and the line from what you heard. Mr. Dunn plays on Saturdays and talks through your swing. | the **golf club** (a melee weapon) at the first rank |
+| **Coronado Bird Club** | Finch's van, the Crest Lookout (outdoors) | Through the camera: find the ones that do not blink before they find your lens. Then describe it to Finch: *"It is grey. It is on the red car."* | bird view lasts longer |
+| **Crown & Anchor Darts League** | The Crown & Anchor `pb_hs_b4`, High St south: the dartboard on the left wall | 301. Throw, then **say what is left**. Say it wrong and the bartender takes the points. | free drinks; the tavern as a hiding place |
+| **Dance Night** | the Crownado English Club `ec_apt_b2`, Fridays (moved from the Hill Rec Center, which is shut): the eight tables pushed to the walls, the caller on the stage at the back | The caller calls the steps a beat early: *"Left. Right. Turn. Clap."* {H} is your partner. | {H} teaches you the shove-and-spin; an outfit |
+| **Pier Fishing Club** | the end of the pier, outdoors (moved: Pier Bait & Tackle is shut; the club's bait box and book are on the railing) | Cast, wait, reel on the pull. Then name it and its size to the club book. | fish sell at the back door of Pizza Hurt `ph_wf_b2w` on the waterfront (was Dockside Fish Market) |
+| **Wheels** | the skate plaza at Ocean Park, outdoors (the skate shop is shut) | Bike tricks on the plaza: the kid on the wall calls the next one, you land it. | a faster cruiser |
+| **The Gym Club** (was Sweat Circuit) | Planet Fitless `pf_un_se`, the campus Rec Center | The old gym game: the rep on the beat, in CARDIO and WEIGHTS. Then three rounds of sparring on the STRETCH mats at the back. | health; a harder punch |
+| **The Lot** | the vacant lot in the gritty edge, nights (outdoors) | Fist fights for small money, Ivan in your corner with his only advice: *"Up! Down! Go!"* | money; a name |
+| **Community Kitchen** | KFP `kfp_ind_ne`, industrial, Thursdays after closing (moved from Christ Church Community Center): Omar's fryers behind the counter, the class in the booths | Omar reads a recipe once. Cook it: *first, then, a little, a lot, don't burn it.* | food that refills health; {H}'s respect |
+| **Book Club** | Crownado Public Library `lb_v_ne`: the reading room | The old thirty easy books. Read one; at the club, say who did it and why, and vote. | a story to tell the aliens for a big Report |
+| **Yusuf's Table** | Tenth Street Park (outdoors) | A dice board game. **Call your dice** before you move: *"Six and five!"* Yusuf cheats, gently. | gold lines; the pawn's whole story |
+| **The Roof Club** | Coronado University: the Quad and the roofs round it (outdoors) | Students who run the campus roofs. Time trials on every climbing move. | climbing stamina; routes marked on the map |
+| **Golf** | the golf course by the island ring road (outdoors) | Your caddie reads the hole once: *"Wind from the left. Long, then short. Hit it soft."* Pick the club and the line from what you heard. Mr. Dunn plays on Saturdays and talks through your swing. | the **golf club** (a melee weapon) at the first rank |
 
 (Twelve, with the Lot. The Lot is not exactly a club.)
 
 ## 8. Strangers
 In every neighbourhood people stop you. A small **?** on the map when one is near. A ten-second cutscene, a
 request in plain fast English, and your answer: *yes*, *no*, *how much?* Some want money, some a small job, some
-a favour. About one in five is lying, and the way to tell is to listen.
+a favour. About one in five is lying, and the way to tell is to listen. Strangers stop you outdoors; when an
+errand goes inside, it goes only into an open room (`PLACES.md`), never into a shut shop.
 
 | Neighbourhood | Who stops you | What they want |
 |---|---|---|
@@ -174,15 +188,15 @@ a favour. About one in five is lying, and the way to tell is to listen.
 | Amber beach | a mother who has lost a child's ball in the water; a man selling watches | swim for it (inside the buoys); forty dollars for nothing |
 | City centre | a man in a suit who dropped his phone down a drain; a woman with leaflets | the crowbar on the drain cover; a signature (read it first) |
 | Construction site | the foreman | a tool left on the top deck: climb for it |
-| Apartment band | two students and a sofa; a man with flat tyres | carry it up; push him to Hill Street Bikes |
-| Civic band | a boy whose kite is in a tree; a couple outside City Hall | climb for it; be the witness at their wedding, and say the line |
-| University | a student with a camera; one with a late essay | *"Can you film my jump?"*; drive it to Founders Hall in four minutes |
+| Apartment band | two students and a sofa; a man with flat tyres | carry it up the flats' outside stairs; push his car down the hill to Iffy Lube `il_ad5ne` |
+| Civic band | a boy whose kite is in a tree; a couple outside City Hall | climb for it; be the witness at their wedding in City Hall's council chamber `ch_v_ne`, and say the line |
+| University | a student with a camera; one with a late essay | *"Can you film my jump?"*; drive it to the information desk of Founders Hall `fh_un_ne` in four minutes |
 | Stadium | a man with tickets; a lost fan | the tickets are for last year; walk him to Gate C |
 | Gritty edge | a beggar; a man whose bike was just taken | change `(old beggars)`; chase the thief over the fences |
-| Docks | a driver with a full truck; a fisherman | help unload, by the label on each box; carry his catch to the market |
-| Commercial strip | a woman with a dead battery; a boy with a shopping trolley | drive her to Strand Auto Parts; race him across the car park |
-| Hospital | a patient in a gown outside the door; a nurse | a taxi to anywhere (he should not be out); hold the lift, find Dr. somebody by name |
-| Ferry Landing | a family with a camera; a man with a suitcase | *"Can you take a photo of us?"*; watch it for one minute (do not) |
+| Docks | a driver with a full truck; a fisherman | help unload, by the label on each box; carry his catch to the back door of Pizza Hurt `ph_wf_b2w` on the waterfront (the fish market is shut) |
+| Commercial strip | a woman with a dead battery; a boy with a shopping trolley | drive her to Iffy Lube `il_ad5ne` (the parts shop is now the Driving School); race him across the car park |
+| Hospital | a patient in a gown outside the door; a nurse | a taxi to anywhere (he should not be out); find Dr. somebody by name in WARD 3 `hm_hp_main` |
+| Ferry Landing | a family with a camera; a man with a suitcase | *"Can you take a photo of us?"*; watch it on a bench under DEPARTURES `fl_ferry` for one minute (do not) |
 | Crown Hill | an old lady with shopping; a gardener | carry it up the steps; lend a hand and a crowbar with an old stump |
 | Glorietta | a jogger who has lost her keys; a man painting the bay | find them by where she says she ran; stand still for his picture |
 | East shore | a swimmer in trouble; a lifeguard | swim out and bring him in; watch the water while she eats |
@@ -249,18 +263,27 @@ control room: hours, words, arrests, stars per mission), and now and then a lett
 door in careful English from somebody very far away who has been watching, and has a question about *usually*.
 
 ## 11. People
-- **{H}.** Dinner most nights: *pizza or tacos?* The sofa talk `(old: "Do you like music?")`. Dance Night. After
-  2.5, the weekly report is something you write together.
-- **{F}.** The beach, the bikes, the board on Sundays, the Book Club.
+- **{H}.** Cooks at Pizza Hurt (`ph_ad5nw`) on the Strand. Dinner most nights: *pizza or tacos?* The sofa talk
+  `(old: "Do you like music?")`. Dance Night at the English Club. After 2.5, the weekly report is something you
+  write together.
+- **{F}.** The library desk (`lb_v_ne`), the beach, the bikes, the board on Sundays, the Book Club; helps Grace
+  at the welcome table of her night class.
 - **Love.** {F}, Dani / Danny Cruz, Lt. Kate / Nate Hale and Gina / Gino Marlow: you ask them out and they ask you; yes and no both ways; dinner (Pizza Hurt, Taco Hell, KFP, Drunkin' Donuts, the Hotel Bel's Crown Room), the Village Theatre, billiards and karaoke at the Crown & Anchor and the Alley Cat, the museums, the ferry, Black Anchor Tattoo, the range, Hotel Bel's room 101; gifts given and received; one mission each. All in `ROMANCE.md`.
 - **Sal.** Fares, races, the radio (the old five stations; he argues with *City Talk*), and a phone call
   whenever anything happens on the island.
-- **Ivan.** The list, the Ring, the Lot. He rings with one word (*"Help."* *"Food?"* *"Car."*).
-- **Grace.** Tuesday class. Often you teach: what you did in a mission last week, shown to ten people.
+- **Ivan.** The night shift at Iffy Lube (`il_ad5ne`), with Dani / Danny. The list, the Ring, the Lot. He rings
+  with one word (*"Help."* *"Food?"* *"Car."*).
+- **Grace.** Teaches by day at the Crownado English School (`es_cc_b2`); her free night class is Tuesdays at the
+  Crownado English Club (`ec_apt_b2`). Often you teach: what you did in a mission last week, shown to ten people
+  at the eight TALK ABOUT tables.
 - **Finch.** The Bird Club. He will also tell you, twice, where the Navy is tonight.
-- **Omar, Lina, Yusuf, Mei.** One small story each, three visits: Omar's own food trolley at the Ferry Landing
-  (a sign, a price list, a permit from Public Works Permits); Lina's dress for someone she will not name;
-  Yusuf's game by post with his brother; Mei's form to be a nurse again.
+- **Omar, Lina, Yusuf, Mei.** Where they work now: Omar cooks at KFP (`kfp_ind_ne`, the old Shift Canteen) in
+  the industrial zone; Lina does the laundry and the rooms at Motel 5½ (`m5_ad3se`, the linen machines in the
+  back office; `m5_room`); Yusuf plays in Tenth Street Park (outdoors); Mei cleans at the Island Hospital
+  (`hm_hp_main`, `er_hp`). One small story each, three visits: Omar's own food trolley outside the Ferry Landing
+  (a sign, a price list, a permit from the PERMITS counter at City Hall, `ch_v_ne`); Lina's dress for someone she
+  will not name (from Old Gravy, `og_hs_b3`); Yusuf's game by post with his brother; Mei's form to be a nurse
+  again (INFORMATION at the hospital).
 - **Reyes** eats lunch alone on the memorial green by City Hall. You can sit down.
 - **Coronado Cab** (old taxi): **YOU:** *"Where to?"* `(old)` The fare says a place once. They talk; answer and
   the tip grows. **YOU:** *"Here we are."* `(old)`
@@ -274,24 +297,28 @@ door in careful English from somebody very far away who has been watching, and h
 - **Feathers:** six kinds.
 - **Zib's notebook:** forty pages, one for each thing Zib got wrong.
 - **Photos:** the aliens' homework album.
-- **The thirty books.** **The ten films** at the beach cinema by Hotel Bel (one is called *Hello Earth!* Take
-  Orla). **The radio.**
-- **Every room:** about 190 places to walk into, each with someone to say one thing to.
+- **The thirty books** at the Crownado Public Library (`lb_v_ne`). **The ten films** at the Village Theatre
+  (`vt_b_ne`, downtown; was the beach cinema): one is called *Hello Earth!* Take Orla. **The radio.**
+- **Every room:** the 53 rooms that open (`PLACES.md`) and home, each with someone to say one thing to, and an A1
+  words board on its wall. The shut shops are only their signs and their windows.
 - **The edge**, three times.
 
 ## 13. Trouble and money
 | | What starts it | What ends it | What it costs |
 |---|---|---|---|
-| **Stars** | fighting, taking cars, a gun out in public, shooting, bad driving in front of a patrol car | out of sight, indoors, new clothes, the car wash, or talk at one star | busted: $50 a star, your guns (Big Bang sells them again), and the number read out by Reyes |
+| **Stars** | fighting, taking cars, a gun out in public, shooting, bad driving in front of a patrol car | out of sight, indoors (an open room), new clothes (Old Gravy), a haircut (Grate Clips), a respray at Iffy Lube, or talk at one star | busted: $50 a star, your guns (Big Bang sells them again), and the number read out by Reyes |
 | **Hum** | Goo's words, where people can see | walking away | four stars of Navy |
 | **Wasted** | fists, bats, falls, cars, pistols, shotguns, rifles, fire, sharks, birds | Orla | a hospital bill, or nothing, and a remark |
 
-- You start with the old game's $20 in your pocket and $200 in the bank.
+- You start with the old game's $20 in your pocket and $200 in the bank: an account at **Wells Cargo**. The
+  ATMs are the Wells Cargo banks': `wc_hs_b2` on High St (the ATM by the waiting bench, where Vince pays in) and
+  `wc_c_sw` in the city centre (the bank of 3.7). Cash in and out at the tellers' windows too.
 - Rent: $400 every ten days from day 24. Miss it and you lose your key until you can pay: the beach, a car, the
   police moving you on. (The old *"You're broke!"* game over is gone.)
 - Money comes from shifts, fares, Ivan's list, races, the Lot, strangers, clubs, other people's tills, and Orla's
   wet dollars for each Report.
-- **Big Bang Firearms** (the pawn and fast-food row, from 2.5) sells the service pistol, the polymer pistol and
+- **Big Bang Firearms** (`bb_j4se` on the gritty edge, `bb_ind_se` in the industrial zone, from 2.5: the
+  counter, the gun wall, the range) sells the service pistol, the polymer pistol and
   ammo for everything; the long guns come in once you have taken one off somebody. Buying is a counter talk:
   *"I'd like ..., please." "This one or that one?" "How much is it?" "Two boxes, please."* The man behind the
   counter is fast and loves his stock; say *"Slowly, please."* and he is delighted to start again.

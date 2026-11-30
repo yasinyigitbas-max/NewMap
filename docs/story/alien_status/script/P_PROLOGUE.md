@@ -153,6 +153,7 @@ line, or only when asked). It skips nothing.
 ## P3. MORNING SPORT
 
 ### P3.01  CUT P3-1  Welcome to the Camp (30 s)
+The camp yard (a stage set ported from the old game, not on the map: `../PLACES.md`, section 4).
 Day 1. A wire yard in the sun. A line of people in orange shoes. The GUARD walks the line with a clipboard
 (mx/Standing_W_Briefcase_Idle, Pointing). A pigeon on the fence post behind him.
 
@@ -303,6 +304,7 @@ P3-065  GUARD  [flat] You. Come with me. They have questions for you. `(old)`
 ## P4. WHO ARE YOU?
 
 ### P4.01  CUT P4-1  Another One (20 s)
+The interrogation room (a stage set ported from the old game, not a room on the map: `../PLACES.md`, section 4).
 A small room, a metal desk, a fan that does not help. The OFFICER, a file, a cold coffee (mx/Seated_table_Idle,
 Having_A_Meeting_Male). Through the barred window, a pigeon on the sill.
 
@@ -458,7 +460,9 @@ P5-050  SAL  [quiet, fast, to himself] Left... left... and nobody saw nothing. [
 The brick house on the hill, 15 Tenth Street. The hero gets out (lab Exiting_Car). Sal leans across to the
 window (mx/Sitting_talking).
 
-P5-051  SAL  [helpful] Listen. Hilltop Market, on Amber Avenue. They need a cashier. Go and ask them. Say: I want a job. `(old)`
+P5-051  SAL  [helpful] Listen. 6 Seven, on Ninth Street. They need a cashier. Go and ask them. Say: I want a job. `(old pattern)`
+(6 Seven `ss_hs_b6`, the old Hilltop Market: one street down the hill from the house, a 24-hour shop on the ground
+floor of cream stucco flats, navy signs either side of its door. It goes on the map as he says it.)
 P5-052  SAL  [grinning] It's on Uncle Sam this time, but next time you pay. `(old)`
 P5-053  ALAN / ELLEN  [warmly] Thank you! Have a nice day! `(old)`
 P5-054  SAL  [cheerfully] You too, buddy! See you around! `(old)`

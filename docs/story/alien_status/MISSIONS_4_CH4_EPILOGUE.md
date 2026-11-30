@@ -2,7 +2,7 @@
 
 Version 2 (GTA rework). Read `MISSIONS_1_PROLOGUE_CH1.md` first for how a mission is written. **CUT** = a
 cutscene (clips in `CUTSCENES.md`). **PLAY** = you have the controls. `(old)` = the old game's line, word for
-word.
+word. Places are those of `PLACES.md`: indoors, only its 53 rooms (named with their room id) and home.
 
 The last chapter runs in a straight line. Every mission gives back something from the first hour: the docks, the
 camp's orders, the house tour, the hospital drive, the doctor's *should*, and the question in the small room.
@@ -67,8 +67,9 @@ already searching.
 **Opens:** Finch on the radio in 4.3; the Bird Club's last rank.
 
 ## 4.2 CLASS TRIP
-**From:** Grace's class (3.4); Goo. **Where:** home; Christ Church Community Center; Coronado University: the
-Quad, the Science Building, the campus garage; 6th St. **Giver:** G. **Length:** 35 min.
+**From:** Grace's class (3.4); Goo. **Where:** home; the Crownado English Club (`ec_apt_b2`), Glorietta Hill;
+Shoal (`sh_m_ne`), the strip; Coronado University: the Quad, Founders Hall (`fh_un_ne`), the campus garage; 6th
+St; Iffy Lube (`il_ad5ne`). **Giver:** G. **Length:** 35 min.
 
 **You do:** lose your translator and Goo's words, plan a break-in with a class of beginners, get into a lab as a
 cleaner with no gun, and fight your way out with bottles of fire and a jelly the size of a dog.
@@ -82,43 +83,56 @@ cleaner with no gun, and fight your way out with bottles of fire and a jelly the
   you understand them. Not all of it. Enough. (The game says nothing about this. The officer's slow phone app
   is still there for anyone who needs it.)
 - **CUT 4.2-2 "The Plan"** (70 s). In the attic Zib turns the dial of the old tape recorder until it hums, points
-  it west, and draws: a tall building, a square, a flag. **YOU:** *"The university."* Tuesday, the hall, the
-  board. Grace gives you the chalk. Eleven people with a few hundred words between them, so the plan is made of
-  small words, and everybody puts in the one thing they have:
-  **Mei:** *"Cleaners go everywhere. Nobody looks."* **Lina:** two grey coats from Shift Linen & Uniforms.
-  **Omar:** the canteen's trolley. *"Guards are hungry. Always."* **Yusuf:** *"I sit. I see. I call."*
-  **{F}:** the library van, parked in the campus garage. **Sal:** *"I drive. Fast. Finally!"* **Ivan:**
-  *"Door."* **Grace** writes it up as a lesson: *First. Then. After that. At ten o'clock.*
+  it west, and draws: a tall building, a square, a flag. **YOU:** *"The university."* Tuesday, the English Club
+  (`ec_apt_b2`) on Grace's night: the eight TALK ABOUT tables pushed into one, the tea on the left wall, and on
+  the stage at the back the board that says TODAY: AT THE DOCTOR. Grace rubs it out and gives you the chalk.
+  Eleven people with a few hundred words between them, so the plan is made of small words, and everybody puts
+  in the one thing they have:
+  **Mei:** *"Cleaners go everywhere. Nobody looks."* **Lina:** two grey housekeeping coats from the linen room
+  behind the Motel 5½ office. **Omar:** KFP's food trolley. *"Guards are hungry. Always."* **Yusuf:** *"I sit. I
+  see. I call."* **{F}:** the library van, parked in the campus garage. **Sal:** *"I drive. Fast. Finally!"*
+  **Ivan:** *"Door."* Then he taps the bottom shelf of Omar's trolley: *"And fire."* **Grace** writes it up as a
+  lesson: *First. Then. After that. At ten o'clock.*
   (If you said *yes* to Rhodes, this scene starts differently. **Ivan:** *"We are friends?"* It is a question
   now. **YOU:** *"I was wrong. I am sorry."* A long look. Then he pulls out two chairs.)
-- **PLAY: in.** Night, the Quad, the Science Building. You and Mei, grey coats, a mop bucket. No gun:
+- **PLAY: fire, first.** Shoal (`sh_m_ne`) on the strip, at nine. Six glass bottles of soda from the cold drinks
+  along the back wall, a pack of rags from CAR CARE, a can, and at the till: *"Ten dollars on pump two,
+  please."* `(old pattern)` Behind the kiosk Ivan pours the soda out and the fuel in, a rag in each neck:
+  **molotovs**. They go under the cloth on the bottom shelf of Omar's trolley, under the chicken. Glass and
+  petrol do not ring a metal detector.
+- **PLAY: in.** Night, the Quad, Founders Hall (`fh_un_ne`). You and Mei, grey coats, a mop bucket. No gun:
   cleaners do not carry them, and there is a metal detector at the door. You get through by listening:
-  - two guards at the lift: *"Coffee at ten. Five minutes."*: your window;
-  - a scientist on a phone: *"...third floor, the cold room, at the end."*: your door;
-  - a guard: *"Hey. You're new."* **YOU:** *"Yes. I am new here."* `(old, from the taxi)` He holds the door for
-    the bucket;
+  - two guards at the information desk in the hall: *"Coffee at ten. Five minutes."*: your window;
+  - a scientist on a phone by the trophy case: *"...the professors' office. East side, at the end."*: your door;
+  - a guard at the doors of LECTURE HALL A: *"Hey. You're new."* **YOU:** *"Yes. I am new here."* `(old, from
+    the taxi)` He holds the door for the bucket;
   - Yusuf, on the phone, very slowly: *"One. Man. Goes. Left."*;
-  - Omar's trolley reaches the guard room at exactly ten.
-- **CUT 4.2-3 "Class Is Not Over"** (40 s). The cold room. A glass tank under a lamp. A Navy language expert sits
-  in front of it holding up cards: a cat, a house, a ball. Goo is not answering. Goo is teaching: **Goo:** *"No!
-  Wrong! 'It is a ball.' Say it again. Class is not over!"* He has been in there six hours. He looks grateful to
-  see a cleaner. Goo has spent a day eating scientists' words. Goo fills the tank. The glass cracks. Cold in
-  your ear: *"Student! You came! You are late!"* And out of the tank, with a wet sound, Goo, the size of a dog.
-- **PLAY: out.** Alarms. The building fills with men in white with rifles, and you have a mop. Floor by floor
-  down the stairs: fists and the mop (their rifles hang on slings, and there is no time to get one off a man
-  on the floor); and the chemistry store on the second floor. **Mei**, reading the labels faster than you: *"This
-  one. Fire."* Bottles
-  of spirit, a roll of rags: **molotovs**. A bottle lobbed down a corridor leaves a wall of fire that nobody in
-  white walks through, and the sprinklers come on behind it. At a locked fire door: **"Puddle."** on yourself,
-  and you and Goo go under it between two pairs of boots.
+  - Omar's trolley reaches the information desk at exactly ten, and every guard in the hall turns to it.
+  Mopping down the rows of seats in the dark lecture hall, under the screen, to the door in the east wall.
+- **CUT 4.2-3 "Class Is Not Over"** (40 s). The professors' office: the two desks pushed against the filing
+  cabinets, Navy screens on the bookcase, and in the middle a glass tank under a lamp. A Navy language expert
+  sits in front of it holding up cards: a cat, a house, a ball. Goo is not answering. Goo is teaching: **Goo:**
+  *"No! Wrong! 'It is a ball.' Say it again. Class is not over!"* He has been in there six hours. He looks
+  grateful to see a cleaner. Goo has spent a day eating scientists' words. Goo fills the tank. The glass
+  cracks. Cold in your ear: *"Student! You came! You are late!"* And out of the tank, with a wet sound, Goo, the
+  size of a dog.
+- **PLAY: out.** Alarms. Men in white come in from the Quad with rifles, and you have a mop. Room by room back
+  to the front: fists and the mop (their rifles hang on slings, and there is no time to get one off a man on
+  the floor) across the professors' office, over the rows of LECTURE HALL A, out through its end doors into the
+  hall. Omar's trolley is still at the information desk. **Mei** pulls the cloth off the bottom shelf, faster
+  than you: *"This one. Fire."* A bottle lobbed down the hall leaves a wall of fire that nobody in white walks
+  through, and the sprinklers come on behind it. The front doors are chained from outside: **"Puddle."** on
+  yourself, and you and Goo go under them between two pairs of boots.
   The campus garage. Ivan is at the door, as promised, holding it shut from the outside with his back.
 - **PLAY: the run.** Sal's taxi, 6th St east, three vans and a helicopter. The class is already on the route:
   a food trolley rolling across Union Plaza; a rope of bed sheets across a windscreen at C Avenue; a book bike
-  in the middle of a junction. Molotovs out of the back window onto the road behind. The car wash.
+  in the middle of a junction. Molotovs out of the back window onto the road behind. Iffy Lube (`il_ad5ne`) on
+  the Strand: BAY 2's roll-up is already up (Ivan left it so at the start of his shift), the taxi goes in, and
+  it comes down behind it.
 - **CUT 4.2-4 "Tomorrow: School"** (20 s). Home. Goo goes back down the sink and is quiet for almost a minute.
   Then: *"Tomorrow: school."*
 
-**Carries:** *first, then, after that*; times; a floor, a room, a time, heard with no help.
+**Carries:** *first, then, after that*; times; a room, a side, a time, heard with no help.
 **Gold:** in inside the five minutes; never stopped twice; the vans lost before Amber Avenue.
 **Opens:** **molotovs**; **"Puddle."**
 
@@ -215,21 +229,24 @@ searchlight.
   ship goes up without a sound. On the chimney, a pigeon watches it go, then looks at you.
 
 ## 4.5 WHO ARE YOU?
-**From:** the interrogation room (P4); the gate officer's *"I really hope you make it."* **Where:** Island Legal
-Aid; Coronado County Courthouse. **Giver:** O. **Length:** 15 min.
+**From:** the interrogation room (P4); the gate officer's *"I really hope you make it."* **Where:** the
+Crownado County Courthouse (`ct_cc_b1`): the hall, the jury room, courtroom 1; the steps outside. **Giver:** O.
+**Length:** 15 min.
 
 **You do:** answer the first question of the game.
 
-- **CUT 4.5-1 "Slowly, Please"** (90 s). **Day 40.** The lawyer from 3.10, more folders: *"I can stand next to
-  you. I can't talk for you."* The courtroom. The judge. Reyes, with a folder. Rhodes, with photographs. The
-  benches behind you are as full as your forty days made them. **Rhodes** goes first, standing, quick and
+- **CUT 4.5-1 "Slowly, Please"** (90 s). **Day 40.** The jury room off the hall, before: the long table, the
+  water cooler, the bookcase. The lawyer from 3.10, more folders on the table: *"I can stand next to you. I
+  can't talk for you."* Then courtroom 1: the judge at the bench, the witness box beside it, the jury box empty.
+  Reyes, with a folder, at one counsel table; Rhodes, with photographs, at the other. The public's benches
+  behind the rail are as full as your forty days made them. **Rhodes** goes first, standing, quick and
   friendly: bay, lights, unidentified, persons of interest, a matter of national...
   **Judge:** *"Commander. Slowly, please."* `(your line, from the first ten minutes of the game)`
   He tries. Said slowly, in plain words, with everybody looking, it is this: **Rhodes:** *"There was... a green
   jelly. In a kitchen sink. It gave my man a lesson."* Somebody laughs. Then the room. His photographs: a scoreboard.
   A car park. A child in a hat on a beach. **Judge:** *"Thank you, Commander."*
 - **CUT 4.5-2 "The Last Report"** (60 s). **Reyes:** *"The host's reports, Your Honour. And one more thing."* He
-  reads your number of arrests. If it is large, the judge writes for some time. {H} stands up at the back.
+  reads your number of arrests. If it is large, the judge writes for some time. {H} stands up on the back bench.
   *"Can I read the last one?"* It is your save file, in {H}'s words: *"Day 10. Likes pizza. Ran after a man for
   it. Day 11. Got a job. Day 13. Lost it. Day 14. Got another one. Drove me to hospital. Had no licence. Got
   one. Day 24. Paid the rent. Day 29. There is no more Vince. Washes the dishes. Now. English: five. This is my

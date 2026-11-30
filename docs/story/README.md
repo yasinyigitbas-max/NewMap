@@ -25,6 +25,9 @@ the hospital drive) kept in its order, set in the new map's real places, and reb
 - **Love (30 Nov, Yasin: "Add at least 3 love interests into the story for both genders"):** four people to fall
   for, each as a woman and a man ({F}, Dani / Danny Cruz, Lt. Kate / Nate Hale, Gina / Gino Marlow); dates both
   ways, yes and no, eating out, the cinema, billiards, gifts both ways. `alien_status/ROMANCE.md`.
+- **The places** (30 Nov, Yasin: "rewire the story to the new indoor places and map"): indoors, only the 53
+  hand-made rooms and home, each named by its room id; everything else outdoors. What is still to build is listed
+  for Yasin: `alien_status/PLACES.md`. (`NEW_LOCATIONS.md` belongs to the set-aside version A and was not rewired.)
 - **The script** (30 Nov): the prologue and chapter 1 beat by beat, every line with its ElevenLabs tags:
   `alien_status/script/`.
 - **New:** chapters 3 and 4, made from what the old story left open (the officer's tests, the rent, Grace, Ivan, the

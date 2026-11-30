@@ -12,8 +12,9 @@ with the pronoun changed, as in the old game's `_f` / `_m` pairs.
 ---
 
 ## 2.1 SCHOOL'S OUT
-**From:** ch4, Goo schooling. **Where:** home; the gardens, garages and roofs of 10th St and the hill rows; the
-construction site at the city centre corner. **Giver:** Goo. **Length:** 30 min.
+**From:** ch4, Goo schooling. **Where:** home (your attic room, the stairs, the hall, the kitchen-diner, the living
+room); the gardens, garages and roofs of 10th St and the hill rows; the construction site at the city centre corner.
+**Giver:** Goo. **Length:** 30 min.
 
 **You do:** get past a jelly, chase five pieces of it across the roofs and up a building site, and come home
 with a crowbar and a voice in your ear.
@@ -29,7 +30,7 @@ with a crowbar and a voice in your ear.
     haven't. You're the first!"* `(old)`
   - The hall: *"Have you ever eaten a taco?"* `(old)` → *"Yes, I have. I love tacos!"* / *"No, I haven't. But I
     want to!"* `(old)`
-  - The kitchen: *"Have you ever been to the beach in Coronado?"* `(old)` → *"Yes, I have. It's beautiful!"* /
+  - The kitchen-diner: *"Have you ever been to the beach in Coronado?"* `(old)` → *"Yes, I have. It's beautiful!"* /
     *"No, I haven't. Not yet!"* `(old)`
   **Goo:** *"Very good! Have you ever...? Yes, I have. No, I haven't. That's the present perfect!"* `(old)`
   **YOU:** *"OK, I really have to go now. Bye!"* `(old)`
@@ -79,8 +80,8 @@ with a crowbar and a voice in your ear.
   **{H}:** *"Hi! I'm home! So, how was work today?"* `(old)` **YOU:** *"I didn't go to work today."* / *"It was a
   very strange day."* `(old)` *"What? Why? What happened?"* `(old)` **YOU:** *"A green jelly from space was my
   English teacher all day!"* `(old)` **{H}:** *"A jelly teacher? Ha ha ha! Very funny. You need some sleep!"*
-  `(old)` *"I'm making dinner. Come to the kitchen later!"* `(old)` {H} goes upstairs first. Through the ceiling,
-  a printer.
+  `(old)` *"I'm making dinner. Come to the kitchen later!"* `(old)` {H} goes up the stair to the attic first. A
+  key in {H}'s door, and through the ceiling, a printer.
 
 **Carries:** *have you ever / yes, I have / no, I haven't*; *bigger, faster, colder, smaller, more expensive than*.
 **Gold:** five pieces, no wrong answer, under seven minutes, never touched the ground between the alley and
@@ -88,34 +89,39 @@ Amber.
 **Opens:** Goo (the translator, the sink, Goo School); the **crowbar**.
 
 ## 2.2 YOU'RE FIRED
-**From:** ch5. **Where:** your workplace, the streets, Coronado Public Library. **Giver:** Mr. Dunn, then F.
-**Length:** 22 min.
+**From:** ch5. **Where:** 6 Seven (`ss_hs_b6`, Ninth St: the stock room, then the street); the civic square,
+where Crownado City Hall (`ch_v_ne`) is the wrong door; Crownado Public Library (`lb_v_ne`); the book bike's three
+stops (the elementary school's gate, Motel 5½ `m5_ad3se`, Crownado English Club `ec_apt_b2`). **Giver:** Mr. Dunn,
+then F. **Length:** 22 min.
 
 **You do:** lose a job, race a lunch break across town, stop a bus with one word, ride the book bike.
 
 - *"Tomorrow I have to see my boss at nine... I'm worried. Time for bed."* `(old)` The Report. Morning: *"OK. I'm
   going to see my boss. I'm going to say sorry."* `(old)`
-- **CUT 2.2-1 "You're Fired"** (50 s). **Mr. Dunn:** *"Come in. Sit down."* `(old)` *"So. Why didn't you come to
+- **CUT 2.2-1 "You're Fired"** (50 s). 6 Seven (`ss_hs_b6`), the stock room behind the partition: boxes, a
+  desk by the roll-up, two chairs. **Mr. Dunn:** *"Come in. Sit down."* `(old)` *"So. Why didn't you come to
   work yesterday?"* `(old)` **YOU:** *"I was sick. I stayed at home."* / *"An alien jelly came to my flat. It
   taught me English all day!"* / *"I'm sorry. I had a very strange day."* `(old)` *"You didn't call me. You
   didn't send a message. Nothing!"* `(old)` (And only if true: *"And you were late on your first day too."*
   `(old)`) *"I'm sorry, but this is not OK. You're fired."* `(old)` **YOU:** *"Please, give me another chance!"*
-  `(old)` *"No. I'm sorry. Goodbye."* `(old)` **YOU:** *"OK... Goodbye."* `(old)` At the door Sam puts an envelope
-  in your hand: yesterday's pay. *"Good luck."*
+  `(old)` *"No. I'm sorry. Goodbye."* `(old)` **YOU:** *"OK... Goodbye."* `(old)` At the till, on your way out, Sam puts an
+  envelope in your hand: yesterday's pay. *"Good luck."*
 - **CUT 2.2-2 "Come Now"** (30 s). The street. *"I lost my job... What am I going to do now?"* `(old)` The
   release paper: under **DAY 20**, a line: **JOB: ______**. The phone. **{F}:** *"Hi! It's me! How's your new
   job?"* `(old)` **YOU:** *"I don't have a job now. I was fired this morning."* `(old)` *"Oh no! But wait... We
   need a new assistant at the library! Are you going to come? Come now!"* `(old)` **YOU:** *"Really? Yes! I'm
   going to come right now!"* `(old)` *"Great! Ask for my boss. See you!"* `(old)` And, fast, as the call ends:
-  *"The library on Amber Avenue! Next to the coffee shop. Not the one at City Hall! She goes to lunch at
-  twelve!"* It is 11:41.
-- **PLAY: nineteen minutes.** There are two public libraries on this island. If you caught the last part, you go
-  to the right one. If not: ring back (**YOU:** *"Sorry? Which library?"*) or lose four minutes at the wrong
-  door. Run, ride, or take a car and deal with the star.
+  *"The library on the civic square! The big door with the books in the windows. Not City Hall, next to it! She
+  goes to lunch at twelve!"* It is 11:41.
+- **PLAY: nineteen minutes.** The civic square has two big doors side by side. If you caught the last part, you go
+  to the right one. If not: ring back (**YOU:** *"Sorry? Which door?"*) or lose four minutes in Crownado City Hall
+  (`ch_v_ne`), at INFORMATION, holding a number from TAKE A NUMBER. Run, ride, or take a car and deal with the
+  star.
   **The bus** is pulling away as you turn the corner. Sprint alongside it and bang on the doors. **Goo:** *"Say
   it! Say it!"* **YOU:** *"Stop!"* The driver stands on the brake and the whole bus rocks. The doors hiss open.
   Everyone on it is looking at you. One girl is filming. On the stop's roof, a pigeon.
-- **CUT 2.2-3 "You're Hired"** (40 s). 11:58. **Ms. Bell**, coat already on: *"Hello! Are you {F}'s friend?"*
+- **CUT 2.2-3 "You're Hired"** (40 s). 11:58. Crownado Public Library (`lb_v_ne`): the desk on the right under ASK
+  HERE, the stacks behind it, LEARN ENGLISH on the wall. **Ms. Bell**, coat already on: *"Hello! Are you {F}'s friend?"*
   `(old)` **YOU:** *"Yes, I am. Hello! Nice to meet you."* `(old)` *"So, you want to be our new assistant. What
   are you going to do here?"* `(old pattern)` **YOU:** *"I'm going to help the people here."* / *"I'm going to
   learn fast and work hard."* / *"I'm going to be on time every day!"* `(old)` *"OK. You can be our new assistant.
@@ -123,21 +129,24 @@ Amber.
   *"Start tomorrow at nine o'clock. See you then!"* `(old pattern)`
 - **PLAY: the book bike.** **{F}:** *"One thing. Can you ride a bike?"* A beach cruiser with a wooden box on the
   front. Three books, three slips, each a name and a place. Read them and ride:
-  - Hilltop Elementary: a book about sharks, for a class. (A child: *"Are there sharks here?"* The teacher:
-    *"Past the buoys, yes."*)
-  - The Seabreeze Motel: a thriller, for the night man.
-  - Christ Church Community Center: *English for Everybody*, for **"G."** The hall is empty. Chairs in a circle.
-    Chalk on a board: A to G. You leave it on a chair.
+  - Ridgeview Elementary (ISLAND ELEMENTARY over the gate; the school stays shut, the class comes out to the
+    gate): a book about sharks, for a class. (A child: *"Are there sharks here?"* The teacher: *"Past the buoys,
+    yes."*)
+  - Motel 5½ (`m5_ad3se`): a thriller, for the night man at the front desk, under ROOM RATES.
+  - Crownado English Club (`ec_apt_b2`): *English for Everybody*, for **"G."** The hall is empty. Eight tables,
+    a TALK ABOUT card on each, the pool table. On the stage's board, under TODAY: AT THE DOCTOR, in chalk: A to G.
+    You leave it on a table.
 - *A few hours later...* `(old)` You ride home with a job.
 
 **Love:** {F}'s call is the second job. If you are dating, {F} drives you there.
 **Carries:** *why didn't you*; *I was, I stayed*; *going to*; reading names and places; catching one detail.
-**Gold:** the right library first; at the desk before twelve; three books in ten minutes.
+**Gold:** the right door first; at the desk before twelve; three books in ten minutes.
 **Opens:** library shifts and the book bike.
 
 ## W2. COUNT THEM
-**From:** new. **Where:** the city centre: Harbor & Main, the courthouse block's garage, a bus, any rooms you
-like. **Giver:** W (phone). **Opens:** after 2.2. **Length:** 10 min.
+**From:** new. **Where:** the city centre: Old Gravy (`og_cc_b2`, the old department store on Seventh), the
+courthouse block's parking garage, a bus, 6 Seven (`ss_cc_b1n`), or any open room you like. **Giver:** W
+(phone). **Opens:** after 2.2. **Length:** 10 min.
 
 **You do:** lose a tail that has wings.
 
@@ -146,9 +155,11 @@ like. **Giver:** W (phone). **Opens:** after 2.2. **Length:** 10 min.
   *"Three."* **Finch:** *"Three. Good. Now lose them. Lose. Them. They can't go inside. They never go inside."*
 - **PLAY: get to zero.** A small counter in the corner: **3**. Birds follow by sight. They do not come through
   doors. They wait at the one you went in by.
-  - In at the front of the department store, out at the back: **2**. (One was quick.)
+  - In at the door of Old Gravy (`og_cc_b2`), past the SALE bins and the mannequins in the windows, through the
+    stock room and out of its back door: **2**. (One was quick.)
   - Down into the parking garage, up the far stairs: **1**.
-  - Onto a bus, off at the next stop, through a café and out of its kitchen: **0**.
+  - Onto a bus, off at the next stop, into 6 Seven (`ss_cc_b1n`), past the till, through the stock room and out
+    under its roll-up: **0**.
   Finch counts it down in your ear, twice each time.
 - **CUT W2-2 "Thirty Seconds"** (25 s). An alley. No wires, no ledges, no sky to speak of. **Finch**, quietly:
   *"Zero. Zero. Right now, nobody knows where you are. Thirty seconds, maybe. How does it feel?"* You stand
@@ -160,13 +171,16 @@ like. **Giver:** W (phone). **Opens:** after 2.2. **Length:** 10 min.
 **Teaches the player:** going indoors breaks sight. It works on the police too.
 
 ## 2.3 WHAT ARE YOU DOING?
-**From:** ch6, the argument. **Where:** home. **Giver:** Goo, then H. **Length:** 15 min.
+**From:** ch6, the argument. **Where:** home ({H}'s locked room in the attic, the bedroom under the ridge; the
+stair; the hall and the kitchen-diner). **Giver:** Goo, then H. **Length:** 15 min.
 
 **You do:** open the locked room, read your own life on a wall, and fight with words until something breaks.
 
 - **PLAY: the door.** Five o'clock, nobody home. Goo in the sink, the size of an orange. *"What is in the room? A
-  good student asks questions! Say: OPEN."* At the attic door: **YOU:** *"Open!"* The lock turns itself.
-- **CUT 2.3-1 "Host Weekly Report"** (40 s, then free to look). A desk under the roof window. A tape recorder. A
+  good student asks questions! Say: OPEN."* Up the stair to the attic landing, past your own door, to {H}'s:
+  **YOU:** *"Open!"* The lock turns itself.
+- **CUT 2.3-1 "Host Weekly Report"** (40 s, then free to look). The bedroom under the ridge. A desk under the
+  roof window. A tape recorder. A
   small printer. The wall: sheets in rows, each headed **HOST WEEKLY REPORT. Release Office.** The camera moves
   along them. They are printed from your own save file:
   *"Day 10. Likes pizza. Can say: there is, there are. A man took the dinner. Ran after him."*
@@ -175,7 +189,7 @@ like. **Giver:** W (phone). **Opens:** after 2.2. **Length:** 10 min.
   *"Day 12. First day at work. Late."* or *"... Early. Caught a thief."*
   *"Day 13. Did not go to work. Says a green jelly taught English all day. Ha ha."*
   Each sheet has a box, **ENGLISH: 1 2 3 4 5**, with a number ringed. It has been going up. On the desk, a slip:
-  **Host payment: $90 a week.** And under it, a red letter: **PAYDAY LOANS 4U. FINAL NOTICE.** Press play on the
+  **Host payment: $90 a week.** And under it, a red letter: **TEXTBOOK PAWN & LOAN. LOANS. FINAL NOTICE.** Press play on the
   recorder: you, ordering dinner on day ten. Outside the roof window, on the tiles, a pigeon.
 - **CUT 2.3-2 "After Two Days?"** (30 s). The front door. You can bring a sheet down with you, or shut the room
   and say nothing. **{H}**, with a glass: *"Oh, you're home. I'm having a drink. A glass of wine. Do you want
@@ -202,11 +216,11 @@ like. **Giver:** W (phone). **Opens:** after 2.2. **Length:** 10 min.
 
 **Carries:** *you're always leaving, I'm trying, what are you doing?*
 **Gold:** every sheet read; the dishes washed without showing Goo; the bar out of the red for a minute.
-**Opens:** **"Open!"** The attic studio.
+**Opens:** **"Open!"** {H}'s attic room.
 
 ## 2.4 SLOW DOWN
-**From:** ch7, the hospital drive. **Where:** the alley garage; across the island to Island Hospital's Emergency
-Department. **Giver:** H. **Length:** 15 min.
+**From:** ch7, the hospital drive. **Where:** home (the hall); {H}'s car in the garage on the alley behind 10th St
+(outdoors); across the island to Island Hospital Emergency (`er_hp`). **Giver:** H. **Length:** 15 min.
 
 **You do:** drive a hurt, drunk friend to hospital at night, perhaps with no licence, with the police awake.
 
@@ -233,39 +247,45 @@ Department. **Giver:** H. **Length:** 15 min.
       light green.
   *"My hand is really hurting. Are we going the right way?"* `(old)` **YOU:** *"Yes, we are. We're nearly
   there."* `(old)` *"Here's the hospital. Stop here and park."* `(old)` *"Turn off the engine. Let's go in."* `(old)`
-- **CUT 2.4-2 "What Happened?"** (45 s, with your choice in it). The Emergency desk. **Receptionist:** *"Good
-  evening. What happened?"* `(old)`
+- **CUT 2.4-2 "What Happened?"** (45 s, with your choice in it). Island Hospital Emergency (`er_hp`): in under the
+  ambulance canopy, EMERGENCY CHECK-IN straight ahead, two nurses at the desk. **Nurse:** *"Good evening. What
+  happened?"* `(old)`
   - **"She drank too much. She hit a glass and cut her hand."** `(old)` The truth. {H} looks at the floor.
   - **"She was cooking. She cut her hand with a knife."** `(old)` A kind lie. {H} looks at you.
-  - *"She is cutting her hand."* `(old)` The receptionist stands up to look over the desk. *"...Now?"*
+  - *"She is cutting her hand."* `(old)` The nurse stands up to look over the desk. *"...Now?"*
   - *"She cuts her hand every day."* `(old)` *"Every day?"* → *"Sorry? What happened tonight?"* `(old)`
   *"OK. What's her name?"* `(old)` **YOU:** *"Her name is {H}."* `(old)` *"Thank you. Please sit down and wait. The
-  doctor is coming."* `(old)` Plastic chairs. **{H}:** *"Thank you for driving me. You're a good friend."* `(old)`
-  *"The doctor can see you now."* `(old)`
+  doctor is coming."* `(old)` The benches of the waiting room, the TV on the wall, HOW MUCH DOES IT HURT? over
+  your heads. **{H}:** *"Thank you for driving me. You're a good friend."* `(old)`
+  *"The doctor can see you now."* `(old)` Through TRIAGE, to exam bay 2.
 
 **Carries:** left, right, stop, slow down; *drank, hit, cut, was cooking*: telling what happened.
 **Gold:** {H}'s bar under half; no crash; no arrest (or the escort).
 
 ## 2.5 DOCTOR'S ORDERS
-**From:** ch8. **Where:** the Emergency Department, Island Pharmacy, the road home, home, the ship. **Giver:** the
-doctor. **Length:** 18 min.
+**From:** ch8. **Where:** Island Hospital Emergency (`er_hp`, exam bay 2); Wallgreed's (`wg_hp_west`, across from
+the hospital); the road home; home (the kitchen-diner, the living room, {H}'s attic room); the ship; Big Bang
+Firearms (`bb_j4se`, the gritty edge). **Giver:** the doctor. **Length:** 18 min.
 
 **You do:** hear six instructions once, buy the right medicine, look after someone from memory, decide what
 happens to the reports, and get a gun.
 
-- **CUT 2.5-1 "She Should"** (40 s). The doctor, writing, not looking up, once: *"She has a deep cut. I closed it
+- **CUT 2.5-1 "She Should"** (40 s). Exam bay 2: {H} on the bed, the curtain half drawn. The doctor, on the
+  bay's chair, writing, not looking up, once: *"She has a deep cut. I closed it
   with five stitches."* `(old)` *"She should rest for two days."* `(old)` *"She shouldn't use her right hand this
   week."* `(old)` *"And she shouldn't drink so much."* `(old)` *"She should drink a lot of water tonight."* `(old)`
   *"She should take this medicine twice a day."* `(old)` *"You should give it with food."* `(old)` No licence:
   *"Did you drive here without a licence? You should get a licence."* `(old)` **YOU:** *"Yes, I should."* `(old)`
   (The old *"Do you understand 'should'? Let's check."* is gone. The check is the rest of the mission.)
-- **PLAY: Island Pharmacy.** Three white boxes with nearly the same name. **Pharmacist:** *"How often?"* **YOU:**
+- **PLAY: Wallgreed's** (`wg_hp_west`). Past the checkout and the aisles under their signs (cold, pain, vitamins) to the pharmacy
+  counter at the back: DROP OFF the paper, then wait on the bench by the blood pressure machine until PICK UP. On
+  the PICK UP counter, three white boxes with nearly the same name. **Pharmacist:** *"How often?"* **YOU:**
   *"Twice a day."* *"With food?"* **YOU:** *"Yes, with food."* **YOU:** *"Can I have the medicine, please?"* `(old)`
   *"Here you are. That's 18 dollars."* `(old pattern)` (Broke: *"It's free tonight."* `(old)`)
 - **PLAY: the drive home.** **{H}:** *"Can you drive me home, please? I'm so tired."* `(old)` Slowly, the island
   asleep. *"You should slow down. The doctor said be careful!"* `(old)` *"You should stop. The light is red."*
   `(old)` *"We're home. You should park here."* `(old)`
-- **PLAY: at home, from memory.** {H} wanders the kitchen doing everything the doctor said not to. Get there
+- **PLAY: at home, from memory.** {H} wanders the kitchen-diner doing everything the doctor said not to. Get there
   first: the wine down the sink (onto Goo, who hiccups until morning), a glass of water into the left hand, the
   jar out of the right, a plate before the pill, a cushion under the arm. **{H}:** *"The doctor said that?"*
   **YOU:** *"Yes."*
@@ -273,7 +293,7 @@ happens to the reports, and get a gun.
   I'm sorry about the argument."* `(old)` *"What should I do now?"* `(old)` **YOU:** *"You should rest."* / *"You
   shouldn't drink so much."* / *"You should drink some water."* `(old)` **{H}:** *"You're right. I should rest."*
   / *"You're right. I shouldn't drink so much. Never again."* / *"OK. I should drink some water."* `(old)`
-  Then the room upstairs. **{H}:** *"They pay hosts. I write what you eat. What you say. I owe a man called
+  Then the locked room in the attic. **{H}:** *"They pay hosts. I write what you eat. What you say. I owe a man called
   Vince. I needed it. I'm sorry."* The old question again: *"What should I do?"*
   - **"You should stop."** {H} stops. The $90 is gone and Vince comes sooner.
   - **"You should write good things."** From now on you tell {H} what to write. You can lie. Lies can be checked.
@@ -286,14 +306,16 @@ happens to the reports, and get a gun.
   *"No lasers?"* **Orla:** *"No lasers. You have shops."* Zib makes a gun of six fingers, says nothing, and bows.
 - **PLAY: the Report**, as every night. Tonight the scramble is the hospital: *"I drove to the hospital."*
   (*drived* is in the tiles.)
-- **PLAY: Big Bang Firearms.** Morning, the phone. **Sal**, fast, then slowly: *"A man in white asked me about
-  you, {NAME}. At the ferry. Listen. Big Bang Firearms. Next to the burger place. Say: Sal sent me."* The pawn
-  and fast-food row; a neon gun over the door. The man behind the counter loves everything on his wall and
-  tells you about all of it, fast. You need four lines: **YOU:** *"Sal sent me."* *"I'd like a pistol,
-  please."* He puts two on the glass: the **service pistol** and the **polymer pistol**. *"This one or that
-  one?"* **YOU:** *"That one, please. How much is it?"* *"Ammo?"* **YOU:** *"Two boxes, please."* He reads
-  ALIEN on your release paper, shrugs, and dries Orla's dollars on the counter with a hair dryer. Then ten shots
-  at a paper man on the range at the back: aim, fire, reload.
+- **PLAY: Big Bang Firearms** (`bb_j4se`). Morning, the phone. **Sal**, fast, then slowly: *"A man in white asked
+  me about you, {NAME}. At the ferry. Listen. Big Bang Firearms. In the gritty edge. Say: Sal sent me."* The old
+  Taco Shack, a black box sign the width of the front. Inside: the glass cases straight ahead with handguns lying
+  on them, the long guns standing in their rack behind the staff, boots and boxed ammo down the right wall. The
+  man behind the counter loves everything on his wall and tells you about all of it, fast. You need four lines:
+  **YOU:** *"Sal sent me."* *"I'd like a pistol, please."* He lifts two off the glass: the **service pistol** and
+  the **polymer pistol**. *"This one or that one?"* **YOU:** *"That one, please. How much is it?"* *"Ammo?"*
+  **YOU:** *"Two boxes, please."* At the background-check desk on the left he reads ALIEN on your release paper,
+  shrugs, and dries Orla's dollars on the till's counter with a hair dryer. Then through the door by the shooting
+  line to the range behind the back wall: two lanes, ten shots at a paper man at the far end: aim, fire, reload.
 
 **Carries:** *should / shouldn't*; *twice a day, with food*; remembering spoken instructions; *I'd like, this one
 or that one, how much*.
@@ -308,27 +330,30 @@ darts league, strangers on every corner, the Bird Club, a parked car with the en
 when you sleep on day 19.
 
 ## 2.6 DAY 20
-**From:** the gate officer's *"We will test you regularly."* **Where:** City Hall Front Desk. **Giver:** O.
+**From:** the gate officer's *"We will test you regularly."* **Where:** Crownado City Hall (`ch_v_ne`, the civic
+square: INFORMATION, TAKE A NUMBER, the benches; Reyes's desk in the offices behind PERMITS). **Giver:** O.
 **Length:** 12 min.
 
 **You do:** answer for ten days, out of your own save file, to a man who has read your housemate's version.
 
-- **CUT 2.6-1 "The Number"** (25 s). A waiting room. Everyone holds the same folded paper. Lina, two chairs
-  away, lifts a hand. A man in a clean white uniform sits in the corner reading nothing. A number is called. It
-  is the one from your camp shirt.
-- **PLAY: three questions.** **Reyes:** *"Sit down, please."* He does not mark your grammar. He ticks a box when
+- **CUT 2.6-1 "The Number"** (25 s). Crownado City Hall (`ch_v_ne`). A ticket from TAKE A NUMBER, the benches by
+  INFORMATION. Everyone holds the same folded paper. Lina, two places along the bench, lifts a hand. A man in a
+  clean white uniform sits on the far bench by PERMITS, reading nothing. A number is called. It is the one from
+  your camp shirt.
+- **PLAY: three questions.** Through the door behind PERMITS to the offices: the filing cabinets, one desk, a
+  chair in front of it. **Reyes:** *"Sit down, please."* He does not mark your grammar. He ticks a box when
   he understands you.
   - **Address.** *"Where do you live?"* **YOU:** *"I live at 15 Tenth Street."*
   - **Job.** *"Do you have a job?"* **YOU:** *"Yes. I work at the library."* *"It says: cashier. Fired. After two
     days. Why?"* **YOU:** *"I didn't go to work."* *"Why didn't you go?"* **YOU:** *"I was sick."* Or you start:
     *"A jelly..."* and **Goo**, very loud in your ear: *"NO. No jelly. BLUB."* If you say it anyway, Reyes does
-    not laugh. *"It says that here too."* In the corner, a chair moves.
+    not laugh. *"It says that here too."* Out past the counter, a bench creaks.
   - **English.** *"Tell me about your week."* Your real week in pictures. Put five in order and build them from
     tiles, as you do for the aliens every night. He listens the way nobody has listened to you yet.
   - **Trouble.** He turns a page. *"Arrests."* He reads your real number aloud. If it is zero he nods. If it is
     eleven he reads it again, takes off his glasses, and looks at you for a while. *"Eleven."*
 - **CUT 2.6-2 "Keep an Eye Out"** (60 s). The stamp. **DAY 20.** **Reyes:** *"See you on day thirty. Take
-  care."* The corridor. The man in white is by the stairs, friendly: **Rhodes:** *"Great stuff in there, really,
+  care."* The hall. The man in white is by the directory board, friendly: **Rhodes:** *"Great stuff in there, really,
   top marks. Listen, off the record, between you, me and the gatepost: that little jelly story of yours? Tickled
   me pink. I'd love to pick your brain some time. No pressure. We'll be keeping an eye out. You take it easy
   now."* **Goo:** *"Blub... too fast. I have: 'jelly'. I have: 'brain'. I have: 'an eye'. He wants your brain
@@ -336,13 +361,14 @@ when you sleep on day 19.
   at exactly the same speed. A card: **CMDR. D. RHODES. SPECIAL PROJECTS.** Reyes, at his door, watching him
   go, slowly: *"Be careful. He is not my office."*
 
-**Love:** Lt. Hale stands behind Rhodes in the corner and does not look at you once. Outside, Hale's car is parked next to your bike, and there is a note under your seat: *"Careful."*
+**Love:** Lt. Hale stands behind Rhodes by the directory board and does not look at you once. Outside, Hale's car is parked next to your bike, and there is a note under your seat: *"Careful."*
 **Carries:** telling your week (the scramble, for a human); *why didn't you*; hearing what you cannot yet follow.
 **Gold:** five true things, three ticks.
 
 ## 2.7 KEEP AN EYE OUT
-**From:** new. **Where:** City Hall to the courthouse block's parking garage; the commercial strip; Bayside
-Express Wash. **Giver:** nobody. It starts as you leave 2.6. **Length:** 18 min.
+**From:** new. **Where:** Crownado City Hall (`ch_v_ne`) to the courthouse block's parking garage (outdoors,
+`extras/ext_parking_garage`); the commercial strip; Iffy Lube (`il_ad5ne`, the Strand / Adela: BAY 2). **Giver:**
+nobody. It starts as you leave 2.6. **Length:** 18 min.
 
 **You do:** find out you are being followed, get boxed in, and use the pistol for the first time.
 
@@ -365,8 +391,11 @@ Express Wash. **Giver:** nobody. It starts as you leave 2.6. **Length:** 18 min.
   - Eight of them in the end. Take their van, or any car on level two, through the barrier and out. (Or aim at a
     driver at the barrier: **YOU:** *"Get out!"*)
 - **PLAY: four stars.** The Navy's first proper chase: two vans and, for the first time, a helicopter's light on
-  the road ahead of you. The game says one thing: **CAR WASH.** Down Adela to the strip, into **Bayside Express
-  Wash**, through the brushes and out the other side wet, shining and nobody.
+  the road ahead of you. The game says one thing: **IFFY LUBE.** Down Adela to the Strand, where the roll-up of
+  **BAY 2** at **Iffy Lube** (`il_ad5ne`) is going up for a late customer. Drive in under BAY 2, between the tool
+  chests and the tyre racks, and the door comes down behind you. The helicopter's light goes over the roof and
+  on. The night man looks at your van, at you, and holds out a spray gun: five minutes later you roll out of BAY
+  2 a different colour, and nobody.
 - **CUT 2.7-2 "No Hard Feelings"** (35 s). The garage, later. Eight men in white sit up among the pillars, rubbing
   arms and heads, blinking, while an ambulance backs down the ramp. One is wearing another's shoes. One has a
   ticket machine receipt stuck to his head. On a sprinkler pipe above them, a pigeon. Cut to your kitchen: the
@@ -376,7 +405,7 @@ Express Wash. **Giver:** nobody. It starts as you leave 2.6. **Length:** 18 min.
   bad."*
 
 **Carries:** nothing new. It is a fight. (*"Drop it!"* and *"Get down!"*, shouted, about forty times.)
-**Gold:** never hit; out of the garage in three minutes; clean at the car wash on the first pass.
-**Opens:** orders at gunpoint (BIBLE.md 4.5).
+**Gold:** never hit; out of the garage in three minutes; into BAY 2 on the first pass.
+**Opens:** orders at gunpoint (BIBLE.md 4.5); Iffy Lube's bays (hide a car, the respray that clears stars).
 
 **End of chapter 2.** This is where the old game stopped. Everything after this is built from what it left open.
