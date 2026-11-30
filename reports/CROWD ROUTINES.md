@@ -165,3 +165,81 @@ Mine (proposed, same rules: a body, clips we have, a place in the map, cheap):
 15. **Joggers' loops** on the promenade mornings and evenings; **beach volleyball** (a ball is needed).
 16. **Police on foot patrol** two by two through the centre (the police bodies; the meeting code for a word with
     shopkeepers).
+
+## Done, 30 Nov night (branch `claude/compassionate-mendel-w61ifa`)
+
+Everything below is on only with the street life (`--localpeds`). Each round can be switched off by name:
+`--rounds-off=ranter,missionary` (or `all`), also the crowd meta `rounds_off`. The sky is on in the game; `--nosky`,
+`--nozeppelins`, `--nojets` and `--noliners` turn it or its parts off.
+
+| round | where | hours | what he does (clips) | body |
+|---|---|---|---|---|
+| hobo | bins, mostly the gritty / industrial streets; at night a bench | 7-22 dry | lid, reach in, kneel, look round; sits at night | hobo / beggar |
+| beggar | by landmarks' and churches' doors | 8-20 dry | sits, hand out, thanks a giver; **a cardboard sign** | hobo / beggar |
+| sweeper | litter bins along his streets | 5-14 Mon-Sat | empties them (lid, lift, reach) | street sweeper |
+| dancer, mime | performers' spots (busy wide pavements, never the gritty streets) | 11-21 / 10-19 dry | dance, back flip, kip-up, celebrate / mime gestures; people stop and watch, some give coins | street dancer / mime |
+| ranter | the same spots | 11-19 | angry gestures, pointing, shaking his head; some argue back or film him, most walk on | a man of the street |
+| missionary, flyer | the same spots (missionaries two by two) | 10-18 Mon-Sat | talk, ask, show / hand out; most shake their head, a few nod | people of the street |
+| courier | home doors, a box in his arms | 8-19 Mon-Sat | hands it over, 3-6 doors, then leaves | courier |
+| postman | mailboxes, a bag | 9-14 Mon-Sat | posts at each | courier |
+| lifeguard | lifeguard towers | 9-18 dry | looks out on the rail, calls | lifeguard |
+| gardener | hose reels | 7-10, 17-20 dry | waters | elderly or street |
+| grounds | the city's lawns | 7-15 Mon-Fri | waters, plants, weeds | construction worker |
+| parent | playgrounds | 9-18 dry | stands by, arms folded, looks round | street |
+| lineman | electric poles (80 by a pavement) | 8-16 Mon-Fri | looks it over, works at its foot, calls up | construction worker |
+| sewer | manholes in the street (276 near a pavement) | 8-16 Mon-Fri | kneels at the open manhole inside **four cones**; the traffic stops at the coned square | construction worker |
+| painter | crossings' kerbs | 8-15 Mon-Fri | kneels and paints, kerb to kerb | construction worker |
+| mechanic | repair shop bays | 7-18 Mon-Fri | kneels at the bay, parts, a smoke | mechanic |
+| worker | warehouse doors and dumpsters | 7-16 Mon-Fri | box from the door to the dumpster and back | construction worker |
+| vendor, attendant, guard | kiosks / gas stations / landmark and warehouse doors | day | sells / serves / stands guard | clerk / mechanic / security |
+| window cleaner | shop fronts | 7-11 Mon-Sat | wipes | sweeper |
+| smoker | outside shops and bars | 9-23 | smokes, then back in | clerk or street |
+| tourist | landmarks, in twos and threes | 9-19 dry | photos (phone up), points | tourist |
+| patrol | busy spots, two officers | all day | walks, looks round | police |
+| medic | hospital doors (2) | 6-22 | walks in; people come out all day | nurse / paramedic |
+| goers | church (Sun 8:30-10:30), school, offices, warehouse shift | their hours | walk in; come out at the service's, school's, office's and shift's end | elderly / student / office / worker |
+
+**Cost:**
+- Nothing in a step. A round chooses only when one stop ends.
+- The crowd bench gives the same step cost with the rounds on as off.
+- Draws: the signs and the cones are one batch each, so one draw each. The sky costs one draw per aircraft and one for the
+  jet's afterburner.
+
+**Checks (Linux cloud build, headless unless said):**
+- Console crowd test: three seeds RESULT PASS. Its old sections print line for line what they printed before.
+  Section M runs seven times of the week, and every round makes its stops.
+- `tests/people/test_rounds.gd`: RESULT PASS. Each of the 26 rounds played its own clips.
+- `tests/game/test_sky.gd`: RESULT PASS. Four zeppelins, one on each side. A low pass pulls up, its roar plays, and 24
+  people looked up. A high pass. The airliner at 576 m.
+- `test_crowd_tiers`, `test_crowd_game`: RESULT PASS, with the switch off and on.
+- `test_trav_people`: switch off, the same 3 lines fail as before this work; with `--localpeds` it passes.
+- The player hash (`bench_drive_cost --nopeople --traffic=0 --hash`): 129 of 129 lines identical.
+
+**Pictures:** `reports/crowd_behaviour/rounds_sheet.png` and `beggar_sign.png`, rendered with lavapipe on a plain floor,
+not the city.
+
+**What was not checked:**
+- **Nothing on a phone, nothing in the city.** The pictures stand on a bare floor.
+- **The drawn bodies don't match the cast in the pictures.** In the bare scene several people wear another body than
+  the one the cast gave them, and that is not explained yet: whether the game swaps them to their own over time was
+  not seen.
+- **The sewer crews' cones with real traffic:** cars should stop at the coned square, but that was never run with
+  traffic. Whether queues form behind it, or cars find a way round, is not known.
+- **The ranter has no voice:** he gestures only, since no lines are recorded yet.
+- **The airliner is silent:** there is no airliner sound yet.
+
+**Phone runs for the PC session:**
+1. Build and export this branch.
+2. Alternate runs on the Redmi, then the S23 (`DEV=<serial>`):
+   - `phone_rig.sh run R_old --autoplay`
+   - `phone_rig.sh run R_local --autoplay --localpeds`
+3. For Yasin: the game with `--localpeds`. The sky is on anyway.
+
+**Still in the queue, from the list above:**
+- golfers (tees and greens are needed, and a swing clip)
+- concerts and marches
+- night racers
+- clothes in more colours
+- the sewer crews in a real traffic test
+- climbing up the electric pole (the traversal body would have to hang on it)
+- dog walkers (no dog yet)
