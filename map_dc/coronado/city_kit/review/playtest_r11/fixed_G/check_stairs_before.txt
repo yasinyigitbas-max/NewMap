@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: The separate rendering thread feature is experimental. Feel free to try it since it will eventually become a stable feature.
+However, bear in mind that at the moment it can lead to project crashes or instability.
+So, unless you want to test the engine, set the "rendering/driver/threads/thread_model" project setting to 'Safe'.
+     at: setup2 (main/main.cpp:3518)
+
+STAIRS  collision: BEFORE package G (B15 hulls only)
+STAIRS  apartments/apt_garden_cream: 17 treads 0.13 to 3.07 m, the way up 4.5 m long; 20 shapes added by the bake
+TRAV fast rays: off (intersect_ray, one ray at a time)
+STAIRS  FAIL: apartments/apt_garden_cream, up: he got to the top tread (highest he stood 0.00 m of 3.07)
+STAIRS  ok: apartments/apt_garden_cream, up: on the flight he stood on the steps (his ground worst 0.000 m off a tread within his radius, under one riser 0.183; at z, ground, tread [])
+STAIRS  FAIL: apartments/apt_garden_cream, up: the body's stair mode took him (stair mode never on; other moves begun 0)
+STAIRS  ok: apartments/apt_garden_cream, down: he got to the ground at the foot (lowest 0.00 m, z -0.75)
+STAIRS  FAIL: apartments/apt_garden_cream, down: on the flight he stood on the steps (his ground worst 2.110 m off a tread within his radius, under one riser 0.183; at z, ground, tread [0.49, 2.61, 0.5])
+STAIRS  FAIL: apartments/apt_garden_cream, down: the body's stair mode took him (stair mode never on; other moves begun 0)
+STAIRS  apartments/apt_court_white: 17 treads 0.13 to 3.07 m, the way up 4.5 m long; 12 shapes added by the bake
+STAIRS  FAIL: apartments/apt_court_white, up: he got to the top tread (highest he stood 0.00 m of 3.07)
+STAIRS  ok: apartments/apt_court_white, up: on the flight he stood on the steps (his ground worst 0.000 m off a tread within his radius, under one riser 0.183; at z, ground, tread [])
+STAIRS  FAIL: apartments/apt_court_white, up: the body's stair mode took him (stair mode never on; other moves begun 0)
+STAIRS  ok: apartments/apt_court_white, down: he got to the ground at the foot (lowest -0.01 m, z -0.66)
+STAIRS  FAIL: apartments/apt_court_white, down: on the flight he stood on the steps (his ground worst 0.461 m off a tread within his radius, under one riser 0.183; at z, ground, tread [1.61, 1.69, 1.23])
+STAIRS  FAIL: apartments/apt_court_white, down: the body's stair mode took him (stair mode never on; other moves begun 1)
+STAIRS  apartments/apt_dingbat_teal: 17 treads 0.13 to 3.07 m, the way up 4.5 m long; 34 shapes added by the bake
+STAIRS  FAIL: apartments/apt_dingbat_teal, up: he got to the top tread (highest he stood 0.46 m of 3.07)
+STAIRS  ok: apartments/apt_dingbat_teal, up: on the flight he stood on the steps (his ground worst 0.000 m off a tread within his radius, under one riser 0.183; at z, ground, tread [])
+STAIRS  FAIL: apartments/apt_dingbat_teal, up: the body's stair mode took him (stair mode never on; other moves begun 0)
+STAIRS  ok: apartments/apt_dingbat_teal, down: he got to the ground at the foot (lowest 0.00 m, z -2.81)
+STAIRS  FAIL: apartments/apt_dingbat_teal, down: on the flight he stood on the steps (his ground worst 2.484 m off a tread within his radius, under one riser 0.183; at z, ground, tread [0.09, 2.8, 0.32])
+STAIRS  FAIL: apartments/apt_dingbat_teal, down: the body's stair mode took him (stair mode never on; other moves begun 0)
+STAIRS  extras/motel_inn_court: 17 treads 0.13 to 3.07 m, the way up 4.5 m long; 25 shapes added by the bake
+STAIRS  FAIL: extras/motel_inn_court, up: he got to the top tread (highest he stood 0.91 m of 3.07)
+STAIRS  ok: extras/motel_inn_court, up: on the flight he stood on the steps (his ground worst 0.000 m off a tread within his radius, under one riser 0.183; at z, ground, tread [])
+STAIRS  FAIL: extras/motel_inn_court, up: the body's stair mode took him (stair mode never on; other moves begun 0)
+STAIRS  ok: extras/motel_inn_court, down: he got to the ground at the foot (lowest 0.00 m, z -2.38)
+STAIRS  FAIL: extras/motel_inn_court, down: on the flight he stood on the steps (his ground worst 2.403 m off a tread within his radius, under one riser 0.183; at z, ground, tread [0.2, 2.72, 0.32])
+STAIRS  FAIL: extras/motel_inn_court, down: the body's stair mode took him (stair mode never on; other moves begun 0)
+RESULT FAIL (16)
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
