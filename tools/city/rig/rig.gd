@@ -321,10 +321,14 @@ func _ready() -> void:
 			# old goals 120-520 m away); reports/CROWD BEHAVIOUR.md
 			# (30 Nov, Yasin: "yes turn on ragdolls and new routines and clothes colors") in the game all three are on; --nolocalpeds,
 			# --noactiverag, --noclothesdye turn each off for a measuring run
-			if "--localpeds" in all_args or (game != null and not ("--nolocalpeds" in all_args)): people.set_meta(&"local_peds", true)
+			# (30 Nov, build R8, Yasin: "business people are begging with signs" - "not just beggars, other roles are false too")
+			# the routines and street life OFF again in the game until their roles match their bodies; --localpeds for a run
+			if "--localpeds" in all_args: people.set_meta(&"local_peds", true)
 			# (30 Nov) --activerag: the graded reactions and the active ragdoll on the new bodies (brush / stagger / fall
 			# and get up; the player feels it too); native/src/city_crowd_react.cpp, reports/RAGDOLL STUDY.md. Off = as before
-			if "--activerag" in all_args or (game != null and not ("--noactiverag" in all_args)): people.set_meta(&"active_rag", true)
+			# (30 Nov, build R8, Yasin: "the game is crawling. its unplayable") the ragdolls OFF again in the game until they are
+			# measured on the phone with people bumped into (the autoplay never touches anybody); --activerag for a run
+			if "--activerag" in all_args: people.set_meta(&"active_rag", true)
 			# (30 Nov) --clothesdye: everybody not in a uniform in his own colours (native/src/city_crowd_dye.cpp; off = the
 			# bodies' clothes as made); reports/CROWD CLOTHES.md
 			if "--clothesdye" in all_args or (game != null and not ("--noclothesdye" in all_args)): people.set_meta(&"clothes_dye", true)

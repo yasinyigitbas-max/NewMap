@@ -29,6 +29,14 @@ varying vec3 lcam;
 void vertex() {
 	lpos = VERTEX;
 	lcam = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+	// (30 Nov, Yasin on build R8: "in an angle room looks totally empty, one degree change and they are full") the quad is
+	// 1.2 cm in front of the building's window, which is part of the building's own opaque surface: at street distances the
+	// phone's depth buffer cannot tell them apart and the two fought pixel by pixel, the winner changing with the angle.
+	// Drawn as if 12 cm nearer the camera (depth only; where it is and what it shows are unchanged): it always wins over
+	// its own window, and nothing real stands 12 cm in front of a window's glass.
+	vec4 vp = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	vec3 toward = -normalize(vp.xyz);
+	POSITION = PROJECTION_MATRIX * vec4(vp.xyz + toward * 0.12, 1.0);
 }
 
 void fragment() {

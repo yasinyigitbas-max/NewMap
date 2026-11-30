@@ -25,11 +25,11 @@ static func material(set_name: String) -> ShaderMaterial:
 	_mats[set_name] = m
 	return m
 
-static func _plate_mat(png: String) -> StandardMaterial3D:
+static func _plate_mat(png: String) -> ShaderMaterial:
 	if _plates.has(png): return _plates[png]
-	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_texture = load(SIGNS + png); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.5
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# (30 Nov: a ShaderMaterial pulled forward in depth - fake_rooms/plate.gdshader - so it does not fight with its door)
+	var m := ShaderMaterial.new(); m.shader = load(FAKE + "plate.gdshader")
+	m.set_shader_parameter("tex", load(SIGNS + png))
 	_plates[png] = m
 	return m
 
