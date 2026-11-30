@@ -23,7 +23,10 @@ OUT = os.path.join(L.FOL, 'crowns')
 # card each against 1,000-1,900 m2 for a broadleaf crown). The Norfolk pines too: their crown is tiers of branches
 # with open gaps between them, which a solid core would fill (and one piece places them).
 TREES = ['tree_coral_a', 'tree_coral_b', 'tree_eucalyptus_a', 'tree_eucalyptus_b', 'tree_ficus_a', 'tree_ficus_b',
-         'tree_jacaranda_a', 'tree_jacaranda_b', 'tree_magnolia_a', 'tree_magnolia_b', 'tree_torrey_pine_a', 'tree_torrey_pine_b']
+         'tree_jacaranda_a', 'tree_jacaranda_b', 'tree_magnolia_a', 'tree_magnolia_b']
+# (30 Nov) the Torrey pines were tried and left out: their crown is a few open clumps on bare branches, and a solid
+# crown filled them into one blob (pictures: review/tree_crowns); they were cheap already (70 cards, 8 layers).
+# `python3 -I tools/city/foliage/make_crowns.py tree_torrey_pine_a` still makes one (SPECIES below), for a look.
 
 # per species: how far out the solid crown reaches (the share of the tree's leaves inside it, per direction), how many
 # cut-out layers may stand in front of it on average (the thinning stops there), and the worst silhouette change
