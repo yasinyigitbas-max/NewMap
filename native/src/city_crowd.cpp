@@ -358,6 +358,12 @@ void CityCrowd::step_brain(double p_delta) {
 		static const StringName LOCAL_META("local_peds");
 		crowd->cfg.local = has_meta(LOCAL_META) ? (bool)get_meta(LOCAL_META) : LOCAL_ARG;
 	}
+	{   // (30 Nov) the graded reactions and the active ragdoll on the new bodies (city_crowd_react.cpp): the crowd meta
+		// active_rag (rig.gd sets it from --activerag) or the user arg --activerag; off: the old shove, as before
+		static const bool RAG_ARG = OS::get_singleton()->get_cmdline_user_args().has(String("--activerag"));
+		static const StringName RAG_META("active_rag");
+		react_on = trav_people && (has_meta(RAG_META) ? (bool)get_meta(RAG_META) : RAG_ARG);
+	}
 	crowd->set_time((float)hour, weekday, 6.5f, 19.0f);
 	crowd->set_rain((float)rain);
 	if (cells_dirty) { crowd->set_cells(cells_all ? std::vector<uint8_t>() : cells); cells_dirty = false; }
@@ -1083,6 +1089,9 @@ void CityCrowd::near_update(double p_delta, double p_alpha) {
 	// still from the moment of the take-over, and a car at 25 km/h moved a man 0.4 m and left him standing: seen 20 Nov
 	// in tests/people/test_car_hits.gd.)
 	auto feed_boxes = [&](Near &nb, int i) {
+		// (30 Nov, active_rag) a person drawn as a new body is hit by cars through his own ragdoll (react_physics): his
+		// old figure is told of no car, so that it never takes over by itself
+		if (react_on && react_trav_of(nb.walker)) { nb.ped->set_box(-1, Vector3(), Vector3(), 0.0, Vector3(), 0); return; }
 		int k = 0;
 		const int nc = (int)cars.size() / 7;
 		for (int c = 0; c < nc && k + 2 <= pb::MAX_BOXES; c++) {
@@ -1380,7 +1389,7 @@ void CityCrowd::near_update(double p_delta, double p_alpha) {
 					const int j = crowd->find(crowd->mate[i]);
 					if (j >= 0) {
 						Vector3 d(crowd->x[i] - crowd->x[j], 0, crowd->z[i] - crowd->z[j]);
-						if (d.length() > 0.05f && d.length() < 2.5f) { nb.ped->push(d.normalized() * 80.0f, Vector3(crowd->x[i], crowd->y[i] + 1.25f, crowd->z[i])); nb.push_cd = 4.0f; nb.why = 2; fight_falls++; const Vector3 fat(crowd->x[i], crowd->y[i], crowd->z[i]); alarm(fat, 16.0f, 8.0f, 4); incident(fat, 4, false, nb.walker, 1); helpers_for(nb.walker, fat); }
+						if (d.length() > 0.05f && d.length() < 2.5f) { if (react_on && react_trav_of(nb.walker)) react_hit(nb.walker, d.normalized() * 80.0f, false); else nb.ped->push(d.normalized() * 80.0f, Vector3(crowd->x[i], crowd->y[i] + 1.25f, crowd->z[i])); nb.push_cd = 4.0f; nb.why = 2; fight_falls++; const Vector3 fat(crowd->x[i], crowd->y[i], crowd->z[i]); alarm(fat, 16.0f, 8.0f, 4); incident(fat, 4, false, nb.walker, 1); helpers_for(nb.walker, fat); }
 					}
 				}
 			}
@@ -1393,7 +1402,8 @@ void CityCrowd::near_update(double p_delta, double p_alpha) {
 				break;
 			}
 			// the player walks into it: a shove as hard as he comes
-			if (pl && nb.push_cd <= 0.0f && sc > 0.9f) {
+			// (30 Nov, active_rag: the touch is graded in react_physics, every physics tick, for the new bodies)
+			if (pl && nb.push_cd <= 0.0f && sc > 0.9f && !(react_on && react_trav_of(nb.walker))) {
 				const Vector3 pp = pl->get_global_position();
 				const float dx = crowd->x[i] - pp.x, dz = crowd->z[i] - pp.z, d2 = dx * dx + dz * dz;
 				const float vx = crowd->pl_vx, vz = crowd->pl_vz, sp = std::sqrt(vx * vx + vz * vz);
@@ -2130,6 +2140,11 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("people_near", "at", "radius"), &CityCrowd::people_near);
 	ClassDB::bind_method(D_METHOD("take_events"), &CityCrowd::take_events);
 	ClassDB::bind_method(D_METHOD("stats"), &CityCrowd::stats);
+	ClassDB::bind_method(D_METHOD("react_poke", "walker", "vel", "from"), &CityCrowd::react_poke);
+	ClassDB::bind_method(D_METHOD("react_hit", "walker", "impulse", "down"), &CityCrowd::react_hit);
+	ClassDB::bind_method(D_METHOD("react_state", "walker"), &CityCrowd::react_state);
+	ClassDB::bind_method(D_METHOD("react_stats"), &CityCrowd::react_stats);
+	ClassDB::bind_method(D_METHOD("trav_body_of", "walker"), &CityCrowd::trav_body_of);
 	ClassDB::bind_method(D_METHOD("get_cast_of", "walker"), &CityCrowd::get_cast_of);
 	ClassDB::bind_method(D_METHOD("report"), &CityCrowd::report);
 	ADD_SIGNAL(MethodInfo("crowd_event", PropertyInfo(Variant::INT, "type"), PropertyInfo(Variant::INT, "id"), PropertyInfo(Variant::INT, "aux"), PropertyInfo(Variant::FLOAT, "f")));

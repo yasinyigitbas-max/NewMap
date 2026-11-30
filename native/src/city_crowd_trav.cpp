@@ -378,6 +378,8 @@ void CityCrowd::trav_people_update() {
 		}
 		if (!t || !t->body) { nb.ped->set_drawn(false); continue; }
 		if (cam3) trav_lod(*t, cam);
+		// (30 Nov, active_rag) his ragdoll or his get-up has him (city_crowd_react.cpp): the crowd leaves his body alone
+		if (react_on && react_has(t->body)) { nb.ped->set_drawn(false); if (nb.phone) nb.phone->set_visible(false); if (nb.phone2) nb.phone2->set_visible(false); continue; }
 		if (!shown) {
 			trav_old_pause(*t, nb.ped, false, frames_t);
 			// (29 Nov) handed back to the middle tier with a dissolve (see above); only a body that walks as itself

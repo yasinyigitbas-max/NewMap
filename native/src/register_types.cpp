@@ -34,6 +34,9 @@
 #include "city_skyline.h"
 #include "city_rooms.h"
 #include "city_damage.h"
+#ifdef TRAV_IN_GAME
+#include "city_react.h"
+#endif
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
@@ -84,6 +87,8 @@ void initialize_coronado_city(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(PeoplePlaces);  // tool time: the places people go (doors, benches, bus stops ...), from the pieces and the shop list
 #ifdef TRAV_IN_GAME
 	GDREGISTER_CLASS(CityTravTape);  // the input of a new body of the crowd (city_crowd_trav.cpp)
+	GDREGISTER_CLASS(ReactMod);      // (30 Nov, active_rag) the brush and the hand-back on a new body's skeleton (city_react.h)
+	GDREGISTER_CLASS(ReactMove);     // ... a take played as a move: the get-up, the player's stagger
 	trav_register_classes();         // the traversal system (native/traversal/src), compiled into this module: one library, every platform
 #endif
 }

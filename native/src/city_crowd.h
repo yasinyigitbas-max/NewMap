@@ -248,6 +248,43 @@ private:
 	class Node3D *trav_bench[4] = { nullptr, nullptr, nullptr, nullptr }; int trav_bench_t = 0;
 	void trav_benches();
 	void trav_people_update();
+	// THE GRADED REACTIONS AND THE ACTIVE RAGDOLL (30 Nov, city_crowd_react.cpp, reports/RAGDOLL STUDY.md): the crowd
+	// meta active_rag (rig --activerag) or the user arg --activerag; off, nothing below runs and the old shove is used.
+	// One record per new body that has been touched (by the body, not the pool's place: bodies change places).
+	struct React {
+		uint64_t body_id = 0; class CharacterBody3D *body = nullptr; int walker = -1;
+		int mode = 0;            // 0 nothing, 1 brushed (the upper body's spring, the look), 2 the ragdoll has him, 3 getting up (his take), 4 handed back (the blend)
+		int grade = 0; float cd = 0.0f, t = 0.0f;   // the last grade; no new touch for cd s; seconds in this mode
+		float lf = 0, lfv = 0, ls = 0, lsv = 0, tw = 0, twv = 0;   // the brush's springs (lean forward, lean to his left, turn to his left)
+		float look_t = 0.0f, look_yaw = 0.0f; Vector3 look_at;
+		int rag = -1;            // which of the ragdoll pool has him
+		class ReactMod *mod = nullptr;
+		class ReactMove *move = nullptr;
+		float blend = 0.0f;      // the hand-back blend left (s)
+		bool hard = false;       // a fall (it was knocked down), not a stagger
+		int why = 0;             // 1 the player, 2 a fight, 3 a car, 4 a test
+		float worst_slide = 0.0f, worst_jump = 0.0f;   // (told) a planted foot's slide, a bone's jump at the take-over
+		int falls = 0, staggers = 0, brushes = 0, getups = 0;
+		std::vector<uint64_t> off_mods, hidden;   // the body's modifiers switched off and things in his hands hidden while the ragdoll has him
+		Vector3 imp; int imp_n = 0; int imp_part = 1;   // the push, given over imp_n more ticks (a shove lasts a fifth of a second: ped_body's own test)
+		bool stay = false;       // (a hard car hit) he lies until his time is up
+	};
+	std::vector<React> reacts;
+	struct ReactBody *rag_pool[3] = { nullptr, nullptr, nullptr };   // the ragdolls (pb::Person on a new skeleton) at once: RAG_MAX
+	bool react_on = false;
+	int react_n[4] = { 0, 0, 0, 0 };   // touches by grade (none, brush, stagger, fall)
+	int react_player_slowed = 0, react_player_staggered = 0, react_no_rag = 0, react_car_falls = 0;
+	double react_us = 0.0; int react_ticks = 0, react_rag_ticks = 0;   // its own cost (wall clock), and ticks with a ragdoll running
+	float react_rag_most = 0;
+	React *react_of(class CharacterBody3D *p_body, bool p_make);
+	void react_physics(double p_dt);                 // every physics tick: touches, springs, ragdolls, the get-up
+	bool react_has(class CharacterBody3D *p_body) const;   // the ragdoll or the get-up has this body: the crowd leaves it alone
+	int react_touch(TravNb &t, int p_i, const Vector3 &p_player_v, const Vector3 &p_from, int p_why, float p_J = -1.0f);
+	void react_start_rag(React &r, TravNb &t, int p_i, const Vector3 &p_imp, const Vector3 &p_at, bool p_down);
+	void react_end(React &r, TravNb *t, bool p_handback);
+	void react_player_hit(const Vector3 &p_n, float p_dv, bool p_stagger);
+	TravNb *react_trav_of(int p_walker);
+	bool react_capsule(int p_walker, Vector3 &r_at, bool &r_keep);
 public:
 	void set_trav_people(bool p_on);
 	bool get_trav_people() const { return trav_people; }
@@ -553,6 +590,14 @@ public:
 	// what happened since the last call: [type, id, aux, f] each (ped_crowd.h E_*); also sent as the signal "crowd_event"
 	Array take_events();
 	Dictionary stats() const;
+	// (30 Nov, tests: tests/people/test_ragdoll.gd) the graded reactions: a touch as if the player came at p_vel from
+	// p_from (the same grading and effects as a real one, the player's too); the reaction of a walker now; the counts and
+	// the cost; the new body a walker is drawn as (or null)
+	int react_poke(int p_walker, const Vector3 &p_vel, const Vector3 &p_from);
+	int react_hit(int p_walker, const Vector3 &p_impulse, bool p_down);
+	Dictionary react_state(int p_walker);
+	Dictionary react_stats() const;
+	Object *trav_body_of(int p_walker);
 	// one line for the test app's log: how many, what it cost, since the last call
 	String report();
 	pc::Crowd *brain() { return crowd; }
