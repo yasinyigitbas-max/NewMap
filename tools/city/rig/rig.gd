@@ -122,13 +122,14 @@ var hud: Label
 var sun: DirectionalLight3D
 var env: Environment
 var look: Node                  # the look pack (--look=1); null with --look=0
+var bldg_lod := 0.0             # the building LOD switch as set now (ck_bldg_lod; the engine cannot read a global back outside the editor)
 var traffic: Node            # the C++ traffic (--traffic=N); null without it
 var _shot_place := -1          # --walkshot: the place the picture is of
 var game: Node = null           # the game's shell (CityGame) when it started this world
 var _shot_cam: Camera3D
 var people: Node             # the C++ crowd (--people=N); null without it
 var all_args: PackedStringArray = []      # the user args and the args file together (_ready)
-var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0, "perf": 0, "fxaa": 1, "midsplit": "", "shadowmap": 0, "carcull": 0, "lodpx": 0.0, "shadowdist": 0.0, "occ": 1}
+var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0, "perf": 0, "fxaa": 1, "midsplit": "", "shadowmap": 0, "carcull": 0, "lodpx": 0.0, "shadowdist": 0.0, "occ": 1, "bldglod": -1, "bldglodm": ""}
 var out_lines: PackedStringArray = []
 var own_drives: Array = []      # from --drive=...: used instead of the plan
 
@@ -173,10 +174,10 @@ func _ready() -> void:
 			var f := a.trim_prefix("--drive=").split("/")
 			if f.size() == 5: own_drives.append([f[0], f[1], float(f[2]) / 3.6, float(f[3]), float(f[4])])
 			else: push_warning("RIG: --drive needs NAME/ROUTE/SPEED_KMH/SECONDS/NIGHT, got: " + a)
-		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near", "perf", "fxaa", "midsplit", "shadowmap", "carcull", "lodpx", "shadowdist", "occ"]:
+		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near", "perf", "fxaa", "midsplit", "shadowmap", "carcull", "lodpx", "shadowdist", "occ", "bldglod", "bldglodm"]:
 			if a.begins_with("--%s=" % k):
 				var v := a.trim_prefix("--%s=" % k)
-				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views", "midsplit"] else (float(v) if k in ["water", "citylight", "ground", "pdensity", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near", "lodpx", "shadowdist"] else int(v))
+				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views", "midsplit", "bldglodm"] else (float(v) if k in ["water", "citylight", "ground", "pdensity", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near", "lodpx", "shadowdist"] else int(v))
 	if from_file and not ("--loop" in args): opt.quit = true
 	# STARTED BY THE GAME'S SHELL (C++ CityGame, game/boot.tscn: New game / Continue): on foot in the city with the people,
 	# the traffic and the parked cars, where the shell says (the city centre for a new game, the saved place otherwise);
@@ -248,6 +249,14 @@ func _ready() -> void:
 		sun = DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-48, -35, 0); sun.light_energy = 1.25
 		sun.shadow_enabled = OS.get_environment("NOSHADOW") != "1"; sun.directional_shadow_max_distance = 50.0; add_child(sun)      # the game's sun shadow distance
 	if int(opt.reflect) == 0: env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	# building LOD (30 Nov, reports/BUILDING SHADER LOD.md; rt_bldg): --bldglod=0|1 the switch (project default otherwise),
+	# --bldglodm=24,32 its band in metres; global shader values, no rebuild
+	var bl: Variant = ProjectSettings.get_setting("shader_globals/ck_bldg_lod", {})
+	bldg_lod = float((bl as Dictionary).get("value", 0.0)) if bl is Dictionary else 0.0
+	if int(opt.bldglod) >= 0: bldg_lod = float(opt.bldglod); RenderingServer.global_shader_parameter_set(&"ck_bldg_lod", bldg_lod)
+	if String(opt.bldglodm) != "":
+		var bm := String(opt.bldglodm).split_floats(",")
+		if bm.size() == 2: RenderingServer.global_shader_parameter_set(&"ck_bldg_lod_m", Vector2(bm[0], bm[1]))
 	# the backstop under everything (C++ CitySea.make_backstop: drawn last, so only what nothing else covers is shaded); under the look's
 	# sea (at 0 m) 2 m down: 5 cm below it would flicker far away
 	add_child(ClassDB.class_call_static(&"CitySea", &"make_backstop", 6000.0, -2.0 if (look and look.sea) else -0.05))
@@ -352,7 +361,7 @@ func _night(v: float) -> void:
 
 func _run() -> void:
 	var R := RenderingServer
-	_say("start engine=%s device=%s gpu=%s screen=%s scale=%.2f look=%s bloom=%d upscale=%d sharp=%.2f reflect=%d plan=%s lead=%.1f maxcells=%d loading=%d bodies=%d lights=%d loader=%d coltris=%d cells_baked=%d tiers=%s band=%.1f arrive=%.2f far_ground=%s tier_materials=%d" % [Engine.get_version_info().string, OS.get_model_name(), R.get_video_adapter_name(), str(DisplayServer.window_get_size()), float(opt.scale), String(opt.look), int(opt.bloom), int(opt.upscale), float(opt.sharp), int(opt.reflect), opt.plan, float(opt.lead), int(opt.maxcells), int(opt.loading), int(opt.bodies), int(opt.lights), int(opt.loader), int(opt.coltris), st.cells.size(), str(opt.tiers), float(opt.band), float(opt.arrive), str(not opt.nofarground), int(st.stats.get("tier_materials", 0))])
+	_say("start engine=%s device=%s gpu=%s screen=%s scale=%.2f look=%s bloom=%d upscale=%d sharp=%.2f reflect=%d plan=%s lead=%.1f maxcells=%d loading=%d bodies=%d lights=%d loader=%d coltris=%d cells_baked=%d tiers=%s band=%.1f arrive=%.2f far_ground=%s tier_materials=%d bldglod=%.0f bldglodm=%s" % [Engine.get_version_info().string, OS.get_model_name(), R.get_video_adapter_name(), str(DisplayServer.window_get_size()), float(opt.scale), String(opt.look), int(opt.bloom), int(opt.upscale), float(opt.sharp), int(opt.reflect), opt.plan, float(opt.lead), int(opt.maxcells), int(opt.loading), int(opt.bodies), int(opt.lights), int(opt.loader), int(opt.coltris), st.cells.size(), str(opt.tiers), float(opt.band), float(opt.arrive), str(not opt.nofarground), int(st.stats.get("tier_materials", 0)), bldg_lod, String(opt.bldglodm) if String(opt.bldglodm) != "" else "default"])
 	# The native module (traffic and people in C++, docs/TRAFFIC_PEOPLE_PORT.md; built by native/build.sh, not in git).
 	# Asked through ClassDB by name: this script must still load in a checkout that has not built it. No script fall-back.
 	if ClassDB.class_exists(&"CityNative"):
@@ -811,10 +820,10 @@ const CENSUS_VIEWS := [["centre", 0.0, -600.0, 1.0, 0.0], ["apartments", 250.0, 
 	["waterfront", 570.0, 200.0, -1.0, 0.0], ["industrial", -800.0, -1400.0, 1.0, 0.0], ["pilot", 0.0, 0.0, 0.0, 1.0], ["civic", -200.0, -600.0, 1.0, 0.0]]
 const CENSUS_DAY := ["baseline", "hide_plants", "hide_props_near", "hide_props_mid", "hide_props_other", "hide_bldg_near", "hide_bldg_mid",
 	"hide_ground", "hide_wear", "hide_far", "hide_far_ground", "hide_misc", "hide_rooms", "shadows_off", "shadow_map_2048", "shadow_map_1024",
-	"fxaa_off", "scale_0.50", "scale_0.67", "scale_0.85", "scale_1.00", "cheap_bldg_mid", "cheap_bldg_all", "cheap_props_mid",
+	"fxaa_off", "scale_0.50", "scale_0.67", "scale_0.85", "scale_1.00", "cheap_bldg_mid", "cheap_bldg_all", "bldg_lod_on", "bldg_lod_off", "cheap_props_mid",
 	"cheap_plants_mid", "plants_opaque", "look_parts_off", "look_contact_off", "look_windows_off", "look_glass_off", "look_detail_off",
 	"look_signs_off", "look_propmaps_off", "look_between_off", "baseline", "sky_reflection_off", "baseline"]      # (the reflection last: switching it back on left the GPU slower until the next teleport, phone 19 Nov)
-const CENSUS_NIGHT := ["baseline", "lights_0", "lights_1", "window_glow_off", "look_windows_off", "look_signs_off", "hide_glow", "baseline"]
+const CENSUS_NIGHT := ["baseline", "lights_0", "lights_1", "window_glow_off", "look_windows_off", "look_signs_off", "hide_glow", "bldg_lod_on", "bldg_lod_off", "baseline"]
 ## the look pack's parts that have a global switch (docs/LOOK_OVERVIEW.md); 1 = on (the default), 0 = off
 const LOOK_PARTS := ["contact", "windows", "glass", "detail", "signs", "propmaps", "between"]
 var _cz_undo: Array = []         # [callable] to undo the current state
@@ -923,6 +932,10 @@ func _census_apply(state: String) -> void:
 		var vp2 := get_viewport(); vp2.scaling_3d_scale = float(state.trim_prefix("scale_")); _cz_undo.append(func() -> void: vp2.scaling_3d_scale = float(opt.scale))
 	elif state == "cheap_bldg_mid": _census_cheap_bldg(["mid"])
 	elif state == "cheap_bldg_all": _census_cheap_bldg(["near", "mid"])
+	elif state == "bldg_lod_on" or state == "bldg_lod_off":      # the building LOD forced on / off (the baseline: as the run set it)
+		var was5 := bldg_lod
+		bldg_lod = 1.0 if state == "bldg_lod_on" else 0.0; R.global_shader_parameter_set(&"ck_bldg_lod", bldg_lod)
+		_cz_undo.append(func() -> void: bldg_lod = was5; RenderingServer.global_shader_parameter_set(&"ck_bldg_lod", was5))
 	elif state == "cheap_props_mid": _census_swap_shader(_census_prop_mats("props_mid"), ["CK_CHEAP"])
 	elif state == "cheap_plants_mid": _census_swap_shader(_census_prop_mats("plants_mid"), ["CK_CHEAP"])
 	elif state == "plants_opaque":
