@@ -2,7 +2,8 @@
 ##  - zeppelins_demo.tscn: three zeppelins (two Starducks, one Burger Kong) drifting round the island at 150-220 m,
 ##    one AnimationPlayer turning three pivots (no script);
 ##  - jet_flyby_demo.tscn: the Navy jet on a low pass (120 m up, ~180 m/s, a bank and a climb), 8 s, looping;
-##    the afterburner at part throttle on the pass and full in the climb.
+##    the afterburner at part throttle on the pass and full in the climb;
+##  - airliner_demo.tscn: the airliner passing over at 440-520 m, ~70 m/s, a slow descent (40 s loop).
 ## Run with a real renderer (xvfb + vulkan).
 extends SceneTree
 
@@ -46,5 +47,17 @@ func _init() -> void:
 	lib = AnimationLibrary.new(); lib.add_animation("flyby", a)
 	r.add_child(ap); ap.owner = r; ap.add_animation_library("", lib); ap.autoplay = "flyby"
 	_save(r, DIR + "jet_flyby_demo.tscn")
+	r = Node3D.new(); r.name = "airliner_demo"
+	var al := (load(DIR + "airliner_near.glb") as PackedScene).instantiate() as Node3D
+	al.name = "airliner"; r.add_child(al); al.owner = r
+	ap = AnimationPlayer.new(); ap.name = "pass"
+	a = Animation.new(); a.length = 40.0; a.loop_mode = Animation.LOOP_LINEAR
+	tp = a.add_track(Animation.TYPE_VALUE); a.track_set_path(tp, NodePath("airliner:position"))
+	a.track_insert_key(tp, 0.0, Vector3(-300, 520, -1400)); a.track_insert_key(tp, 40.0, Vector3(300, 440, 1400))
+	tr = a.add_track(Animation.TYPE_VALUE); a.track_set_path(tr, NodePath("airliner:rotation"))
+	a.track_insert_key(tr, 0.0, Vector3(0.03, atan2(600.0, 2800.0), 0)); a.track_insert_key(tr, 40.0, Vector3(0.03, atan2(600.0, 2800.0), 0))
+	lib = AnimationLibrary.new(); lib.add_animation("pass", a)
+	r.add_child(ap); ap.owner = r; ap.add_animation_library("", lib); ap.autoplay = "pass"
+	_save(r, DIR + "airliner_demo.tscn")
 	print("AIRCRAFT_SCENES done")
 	quit()

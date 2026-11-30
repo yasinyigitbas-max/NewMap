@@ -192,6 +192,67 @@ for tier, args in (('near', (16, 1)), ('mid', (10, 1)), ('far', (6, 0))):
     export_glb(os.path.join(OUT, 'jet_navy_%s.glb' % tier), [ob], False)
     bpy.data.objects.remove(ob)
 
+# ------------------------------------------------------------------ the airliner (an original twin-engine narrow-body)
+FUS_A = [(19.0, 0.0, 0.0), (18.6, 0.75, -0.25), (17.8, 1.35, -0.12), (16.5, 1.80, -0.04), (14.5, 2.00, 0.0), (10.0, 2.02, 0.0),
+         (0.0, 2.02, 0.0), (-8.0, 2.02, 0.0), (-11.5, 1.92, 0.12), (-14.0, 1.55, 0.45), (-16.5, 1.05, 0.85), (-18.4, 0.50, 1.15),
+         (-19.2, 0.0, 1.25)]          # (z, radius, centre y: the tail sweeps up)
+
+
+def airliner(segs, keep, detail):
+    m = M(PX)
+    prof = [p for i, p in enumerate(FUS_A) if keep is None or i in keep]
+    x0, y0, x1, y1 = B('airliner')
+    L = FUS_A[0][0] - FUS_A[-1][0]
+    rows = []
+    for z, r, yc in prof:
+        rows.append([m.vert((r * math.sin(2 * math.pi * j / segs), yc + r * math.cos(2 * math.pi * j / segs), z), {}) for j in range(segs)])
+    st = len(m.f)
+    for k in range(len(prof) - 1):
+        for j in range(segs):
+            j1 = (j + 1) % segs
+            th = 2 * math.pi * (j + 0.5) / segs
+            plus = th < math.pi                                       # the +X side reads nose -> tail, the -X side tail -> nose
+            def UV(zz, jj):
+                t = 2 * math.pi * jj / segs
+                if plus:
+                    u = (FUS_A[0][0] - zz) / L; v = min(t, math.pi) / math.pi
+                else:
+                    u = (zz - FUS_A[-1][0]) / L
+                    v = 0.0 if jj % segs == 0 else (2 * math.pi - t) / math.pi      # 0 at the top, 1 at the belly
+                return (x0 + 2 + u * (x1 - x0 - 4), y0 + 2 + min(max(v, 0.0), 1.0) * (y1 - y0 - 4))
+            za, zb = prof[k][0], prof[k + 1][0]
+            m.quad([rows[k][j], rows[k][j1], rows[k + 1][j1], rows[k + 1][j]], [UV(za, j), UV(za, j1), UV(zb, j1), UV(zb, j)])
+    yc_of = lambda z: min(prof, key=lambda p: abs(p[0] - z))[2]
+    fix_winding(m, st, lambda p: (p[0], p[1] - yc_of(p[2]), p[2] * 0.02))
+    dih = math.tan(math.radians(6))
+    for sx in (-1, 1):
+        slab(m, [(3.0, 0.0), (-7.2, 16.5), (-9.0, 16.5), (-3.6, 0.0)], lambda a, b, t, sx=sx: (sx * (1.9 + b), -1.25 + b * dih + t, a), 0.22, B('white'))
+        slab(m, [(-13.4, 0.0), (-18.3, 6.2), (-19.5, 6.2), (-16.9, 0.0)], lambda a, b, t, sx=sx: (sx * (0.9 + b), 0.95 + t, a), 0.10, B('white'))
+        if detail >= 1:
+            slab(m, [(-7.2, 0.0), (-8.5, 2.1), (-9.3, 2.1), (-9.0, 0.0)], lambda a, b, t, sx=sx: (sx * (18.4 + t), -1.25 + 16.5 * dih + b, a), 0.06, B('tail_logo'))
+        # an engine under each wing, 6.2 m out
+        ex, ey = sx * 8.1, -1.25 + 6.2 * dih - 1.35
+        lathe(m, (ex, ey, 4.6), (0, 0, -1), [(0.92, 0.0), (1.05, 0.5), (1.02, 2.6), (0.62, 4.1)], max(8, segs // 2 + 2), B('white'), cap1=True)
+        st = len(m.f)
+        lathe(m, (ex, ey, 4.55), (0, 0, 1), [(0.0, 0.0), (0.9, 0.0)], max(8, segs // 2 + 2), B('dark'))
+        fix_winding(m, st, lambda p: (0, 0, 1))
+        box(m, (ex, ey + 1.0, 1.6), (0.35, 0.9, 3.2), B('white'))
+        if detail >= 1:
+            box(m, (sx * 18.45, -1.25 + 16.5 * dih, -8.3), (0.18, 0.18, 0.3), B('nav_red' if sx > 0 else 'nav_green'))
+    slab(m, [(-12.2, 0.0), (-17.6, 0.0), (-20.2, 7.4), (-18.2, 7.4)], lambda a, b, t: (t, 1.55 + b, a), 0.18, B('tail_logo'))
+    if detail >= 1:
+        box(m, (0, 0.6, -19.15), (0.2, 0.2, 0.2), B('nav_white'))
+    return m
+
+
+for tier, args in (('near', (20, None, 1)), ('mid', (12, [0, 2, 3, 4, 7, 8, 9, 10, 11, 12], 1)), ('far', (8, [0, 2, 4, 7, 9, 11, 12], 0))):
+    m = airliner(*args)
+    ob = object_from('airliner_' + tier, m, None, 'aircraft', smooth=True)
+    print('TRIS airliner', tier, tri_count(ob))
+    export_glb(os.path.join(OUT, 'airliner_%s.glb' % tier), [ob], False)
+    bpy.data.objects.remove(ob)
+
+
 # ------------------------------------------------------------------ the afterburner (its own glb: additive, toggled by the game)
 # Two nested open cones per nozzle: a long outer flame (UV u 0-0.5) and a short hot core (u 0.5-1); v runs 0 at the
 # nozzle to 1 at the tail of the flame. Put it on the jet at the same transform (its origin is the jet's origin).

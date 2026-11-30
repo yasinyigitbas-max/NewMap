@@ -15,7 +15,7 @@ here is made in Blender 5.3 by script (no hand edits, nothing downloaded), check
 | puddle | 308 (+ a hat 110-176) | 1 (+1) | Goo's + hat 128 | one AnimationPlayer + skeleton |
 | ship | hull 1,668 / 468 / 144; beam 48; water 128; interior 1,544 | hull 1 (+ beam, + water); interior 2 + 3 lights | 1024 ~1.3 MB (can be 512) + placeholder 512 ~0.34 MB | the demo's AnimationPlayer moves one node |
 | props | 14-592 each; sky wall 792 | 1 each | 512 ~0.34 MB for all 29 | none |
-| aircraft | zeppelin 1,244 / 564 / 264; jet 620 / 470 / 294; afterburner 144 | 1 each (+1 the burner) | 1024 ~1.3 MB for all | the demos' AnimationPlayers move nodes |
+| aircraft | zeppelin 1,244 / 564 / 264; jet 620 / 470 / 294; afterburner 144; airliner 840 / 504 / 324 | 1 each (+1 the burner) | 1024 ~1.3 MB for all | the demos' AnimationPlayers move nodes |
 
 All opaque except: the shark's wake and the splash, the ship's beam and water curtain, the tank glass (alpha-blended,
 small) and the net (cut-out). Nothing casts a shadow it should not (alpha materials do not; the flock is off).
@@ -236,7 +236,7 @@ triangles, size, grip points, muzzle; hand props: Y up, business end +Z, origin 
 - Limits: plain shapes with colour swatches (no baked high-poly detail like the kit's weapons); the sky wall is one
   40 m section (the game repeats it round the island or keeps it in haze); the door does not open.
 
-## 6b. Aircraft (`aircraft/`): zeppelins with ads and a Navy jet (Yasin, 30 Nov)
+## 6b. Aircraft (`aircraft/`): zeppelins with ads, a Navy jet and an airliner (Yasin, 30 Nov)
 | | |
 |---|---|
 | files | `zeppelin_starducks_near/mid/far.glb`, `zeppelin_burgerkong_near/mid/far.glb`, `jet_navy_near/mid/far.glb`; demos `zeppelins_demo.tscn` (three drifting round the island at 160-210 m, one AnimationPlayer, no script), `jet_flyby_demo.tscn` (a low pass at ~180 m/s, 8 s loop) |
@@ -251,6 +251,11 @@ triangles, size, grip points, muzzle; hand props: Y up, business end +Z, origin 
   (`paint_aircraft.py`), so the sky matches the street signs.
 - Tiers: the game sets the ranges (seen from far away: near to ~300 m, mid to ~1,200 m, far beyond).
 - Pictures: `aircraft/preview/aircraft.png`.
+- **Airliner** (`airliner_near/mid/far.glb`, demo `airliner_demo.tscn`: a pass at 440-520 m, ~70 m/s, 40 s loop): an
+  original twin-engine narrow-body, 38 m long, 37 m span, **840 / 504 / 324** triangles, 1 draw, same atlas and
+  material. The airline is invented: **PELICAN PACIFIC** (a white pelican on a gold sun on the tail, a blue and gold
+  cheatline); the name reads the right way on both sides. Rename it in `paint_aircraft.py` (`AIRLINE`). For it the
+  zeppelin's envelope texture gave up half its height and the jet's unused "100" decal became the tail logo.
 - **Afterburner** (`jet_afterburner.glb`, `afterburner.gdshader`): two nested open cones per nozzle, **144
   triangles, 1 draw**, no texture, alpha-blended (an additive flame washes out to white against a day sky). A hot
   core, an orange flame going blue at the tail, shock diamonds, a flicker, all in the shader (no CPU). Its length and

@@ -40,6 +40,46 @@ def bk_blimp(path, w, h):
     BA.done(im, path, w, h, rgb=True)
 
 
+AIRLINE = 'PELICAN PACIFIC'     # an invented airline (rename freely)
+
+
+def airliner(img):
+    """The airliner's fuselage strip (u = along the fuselage, nose at u = 0; v = round it, 0 = the top, 1 = the
+    belly) and its tail logo: white top, a row of windows and doors, a blue and gold cheatline, the name, a grey
+    belly, the cockpit windows at the nose."""
+    d = ImageDraw.Draw(img)
+    x0, y0, x1, y1 = BOX['airliner']
+    W, H = x1 - x0, y1 - y0
+    BLUE, GOLD, WHITE, GREY = (22, 62, 120, 255), (232, 176, 52, 255), (244, 245, 246, 255), (176, 180, 186, 255)
+    d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=WHITE)
+    d.rectangle([x0, y0 + int(H * 0.62), x1 - 1, y1 - 1], fill=GREY)
+    d.rectangle([x0, y0 + int(H * 0.47), x1 - 1, y0 + int(H * 0.53)], fill=BLUE)
+    d.rectangle([x0, y0 + int(H * 0.54), x1 - 1, y0 + int(H * 0.565)], fill=GOLD)
+    wy0, wy1 = y0 + int(H * 0.36), y0 + int(H * 0.42)
+    for k in range(int(W * 0.10), int(W * 0.86), 11):             # windows, skipping the wing doors
+        if abs(k - W * 0.47) < 14:
+            continue
+        d.rounded_rectangle([x0 + k, wy0, x0 + k + 5, wy1], radius=2, fill=(40, 48, 60, 255))
+    for k in (W * 0.085, W * 0.47, W * 0.88):                     # doors
+        d.rounded_rectangle([x0 + int(k), y0 + int(H * 0.30), x0 + int(k) + 10, y0 + int(H * 0.56)], radius=3, outline=(150, 156, 164, 255), width=2)
+    d.polygon([(x0 + 4, y0 + int(H * 0.30)), (x0 + 34, y0 + int(H * 0.30)), (x0 + 40, y0 + int(H * 0.38)), (x0 + 4, y0 + int(H * 0.40))], fill=(30, 36, 46, 255))
+    f = ImageFont.truetype(os.path.join(REPO, 'ui/fonts/Overpass.ttf'), 30)
+    try:
+        f.set_variation_by_name('Black')
+    except Exception:
+        pass
+    d.text((x0 + int(W * 0.40), y0 + int(H * 0.22)), AIRLINE, font=f, fill=BLUE, anchor='mm')
+    # tail logo: a gold sun behind a white pelican in flight on blue (both sides of the fin use it)
+    x0, y0, x1, y1 = BOX['tail_logo']
+    W, H = x1 - x0, y1 - y0
+    d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=BLUE)
+    d.ellipse([x0 + W * 0.30, y0 + H * 0.12, x0 + W * 0.70, y0 + H * 0.72], fill=GOLD)
+    cx, cy = x0 + W * 0.5, y0 + H * 0.50
+    d.polygon([(cx - W * 0.36, cy - H * 0.10), (cx - W * 0.05, cy + H * 0.02), (cx + W * 0.04, cy - H * 0.02), (cx + W * 0.36, cy - H * 0.14),
+               (cx + W * 0.10, cy + H * 0.10), (cx - W * 0.10, cy + H * 0.10)], fill=WHITE)
+    d.polygon([(cx + W * 0.04, cy - H * 0.02), (cx + W * 0.16, cy - H * 0.06), (cx + W * 0.30, cy + H * 0.02), (cx + W * 0.12, cy + H * 0.02)], fill=GOLD)
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     A = np.zeros((1024, 1024, 4), np.float32); A[..., 3] = 1
@@ -105,7 +145,7 @@ def main(out):
     d = ImageDraw.Draw(img)
     f1 = ImageFont.truetype(os.path.join(REPO, 'ui/fonts/Overpass.ttf'), 92)
     f2 = ImageFont.truetype(os.path.join(REPO, 'ui/fonts/Overpass.ttf'), 96)
-    for nm, text, fnt in (('decal_navy', 'NAVY', f1), ('decal_100', '100', f2)):
+    for nm, text, fnt in (('decal_navy', 'NAVY', f1),):
         x0, y0, x1, y1 = BOX[nm]
         d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=(128, 138, 148, 255))
         try:
@@ -113,6 +153,7 @@ def main(out):
         except Exception:
             pass
         d.text(((x0 + x1) // 2, (y0 + y1) // 2), text, font=fnt, fill=(62, 66, 72, 255), anchor='mm')
+    airliner(img)
     img.save(os.path.join(out, 'aircraft_atlas.png'), optimize=True)
     print('PAINTED aircraft_atlas.png')
 

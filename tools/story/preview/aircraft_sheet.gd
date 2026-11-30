@@ -64,5 +64,16 @@ func _run() -> void:
 		_put("jet_navy_%s.glb" % t, Vector3(x, 0, 0)); x += 15.0
 	S.orbit(Vector3(0, 0, 0), 62.0, 0.0, 70.0)
 	await S.shoot("jet near / mid (470) / far (294)")
+	await _clear()
+	var al := _put("airliner_near.glb", Vector3.ZERO)
+	for v: Array in [[65.0, 10.0, "airliner (Pelican Pacific, 840 tris), left side"], [-70.0, -14.0, "right side, from below"], [200.0, 30.0, "from behind: the tail"]]:
+		S.orbit(Vector3(0, 0.5, -1.0), 70.0, v[0], v[1])
+		await S.shoot(v[2])
+	await _clear()
+	x = -45.0
+	for t: String in ["near", "mid", "far"]:
+		_put("airliner_%s.glb" % t, Vector3(x, 0, 0)); x += 45.0
+	S.orbit(Vector3(0, 0, 0), 150.0, 25.0, 50.0)
+	await S.shoot("airliner near / mid (504) / far (324)")
 	S.save_sheet(out + "/aircraft.png", 3)
 	quit()

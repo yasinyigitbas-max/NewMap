@@ -48,12 +48,12 @@ _data = {
 &"flyby": SubResource("Animation_d5exh")
 }
 
-[node name="jet_flyby_demo" type="Node3D" unique_id=1510648652]
+[node name="jet_flyby_demo" type="Node3D" unique_id=341958634]
 
-[node name="jet" type="Node3D" parent="." unique_id=251665275 instance=ExtResource("1_304co")]
+[node name="jet" type="Node3D" parent="." unique_id=663913867 instance=ExtResource("1_304co")]
 
-[node name="afterburner" type="Node3D" parent="jet" unique_id=128925343 instance=ExtResource("2_m74mr")]
+[node name="afterburner" type="Node3D" parent="jet" unique_id=76378818 instance=ExtResource("2_m74mr")]
 
-[node name="flyby" type="AnimationPlayer" parent="." unique_id=55985961]
+[node name="flyby" type="AnimationPlayer" parent="." unique_id=1553488992]
 libraries/ = SubResource("AnimationLibrary_rhtr2")
 autoplay = &"flyby"
