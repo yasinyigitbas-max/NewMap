@@ -917,11 +917,15 @@ func _room_box(rn: Node3D, lo: Vector3, hi: Vector3) -> PackedVector3Array:
 		for o: Array in ops:
 			if o.size() >= 7 and String(o[6]) == "door" and String(o[0]) == String(e[0]) and absf(float(o[1]) - float(e[1])) < 0.05 and absf(float(o[2]) - float(e[2])) < 0.05: top = float(o[5])
 		gaps.append([String(e[0]), float(e[1]), float(e[2]), float(e[3]), top])
-	# the four walls: [axis, at, along from, along to]; a wall "z" stands at z = at and runs along x
-	for w: Array in [["z", z0, x0, x1], ["z", z1, x0, x1], ["x", x0, z0, z1], ["x", x1, z0, z1]]:
+	# the walls: [axis, at, along from, along to]; a wall "z" stands at z = at and runs along x.
+	# (30 Nov, package C; Yasin on R11, shot 29: "we cant get into our house") the walls were the four sides of the floors'
+	# bounding box: the home's front bay (a floor 1.2 m out past the front wall) put the box's front wall 1.2 m in front of
+	# the front door, across the whole house, with no gap (a door's gap is cut only in a wall within 0.8 m of it). The
+	# walls now follow the outline of the floors themselves (their union); a rectangular room's outline is its box, as before
+	for w: Array in _floor_outline(fl):
 		var cuts: Array = []
 		for g: Array in gaps:
-			if String(g[0]) == String(w[0]) and absf(float(g[1]) - float(w[1])) < 0.8: cuts.append([maxf(float(g[2]), float(w[2])), minf(float(g[3]), float(w[3])), float(g[4])])
+			if String(g[0]) == String(w[0]) and absf(float(g[1]) - float(w[1])) < 0.8 and minf(float(g[3]), float(w[3])) > maxf(float(g[2]), float(w[2])): cuts.append([maxf(float(g[2]), float(w[2])), minf(float(g[3]), float(w[3])), float(g[4])])
 		cuts.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 		var pt := func(along: float, y: float) -> Vector3: return Vector3(along, y, float(w[1])) if String(w[0]) == "z" else Vector3(float(w[1]), y, along)
 		var s0 := float(w[2])
@@ -930,6 +934,38 @@ func _room_box(rn: Node3D, lo: Vector3, hi: Vector3) -> PackedVector3Array:
 			if float(c[2]) < y1: quad.call(pt.call(float(c[0]), float(c[2])), pt.call(float(c[1]), float(c[2])), pt.call(float(c[1]), y1), pt.call(float(c[0]), y1))      # over the door
 			s0 = maxf(s0, float(c[1]))
 		if float(w[3]) > s0: quad.call(pt.call(s0, y0), pt.call(float(w[3]), y0), pt.call(float(w[3]), y1), pt.call(s0, y1))
+	return out
+
+## the outline of a room's floors (the union of its floor rectangles, [x0, z0, x1, z1]) as straight wall runs
+## [axis, at, along from, along to]: rasterised at 5 cm, the cells' borders between inside and outside, merged in runs
+func _floor_outline(fl: Array) -> Array:
+	const C := 0.05
+	var rs: Array = []
+	var x0 := 1e9; var z0 := 1e9; var x1 := -1e9; var z1 := -1e9
+	for f: Array in fl:
+		if float(f[2]) - float(f[0]) < 0.01 or float(f[3]) - float(f[1]) < 0.01: continue      # (a floor of no area)
+		rs.append(f)
+		x0 = minf(x0, float(f[0])); z0 = minf(z0, float(f[1])); x1 = maxf(x1, float(f[2])); z1 = maxf(z1, float(f[3]))
+	if rs.is_empty(): return []
+	var nx := roundi((x1 - x0) / C); var nz := roundi((z1 - z0) / C)
+	var inside := PackedByteArray(); inside.resize(nx * nz)
+	for f: Array in rs:
+		for i in range(roundi((float(f[0]) - x0) / C), roundi((float(f[2]) - x0) / C)):
+			for j in range(roundi((float(f[1]) - z0) / C), roundi((float(f[3]) - z0) / C)): inside[j * nx + i] = 1
+	var cell := func(i: int, j: int) -> int: return 0 if i < 0 or j < 0 or i >= nx or j >= nz else int(inside[j * nx + i])
+	var out: Array = []
+	for j in range(0, nz + 1):      # walls along x at z = z0 + j * C: between row j - 1 and row j
+		var run := -1
+		for i in range(0, nx + 1):
+			var edge: bool = i < nx and int(cell.call(i, j - 1)) != int(cell.call(i, j))
+			if edge and run < 0: run = i
+			elif not edge and run >= 0: out.append(["z", z0 + j * C, x0 + run * C, x0 + i * C]); run = -1
+	for i in range(0, nx + 1):      # walls along z at x = x0 + i * C
+		var run2 := -1
+		for j in range(0, nz + 1):
+			var edge2: bool = j < nz and int(cell.call(i - 1, j)) != int(cell.call(i, j))
+			if edge2 and run2 < 0: run2 = j
+			elif not edge2 and run2 >= 0: out.append(["x", x0 + i * C, z0 + run2 * C, z0 + j * C]); run2 = -1
 	return out
 
 ## an axis-aligned box's six faces (collision triangles; the room's collision is double-sided)

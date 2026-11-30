@@ -146,8 +146,10 @@ func _place(r: Dictionary) -> void:
 	var rec := {"name": id, "kit": String(bld.get_meta(&"kit")), "piece": piece, "label": label, "xf": bld.global_transform, "tiers": [], "col": []}
 	bake.call(&"_bld_col", bld, rec)
 	bake.call(&"_room_building", rec, piece)
-	for e: Array in rec.col:
+	for ci in rec.col.size():
+		var e: Array = rec.col[ci]
 		var sb := StaticBody3D.new(); sb.collision_layer = int(e[2]); sb.collision_mask = int(e[3])
+		sb.name = "building_%s_%d" % ["shell" if e[0] is ConcavePolygonShape3D else "gaphull", ci]
 		var cs := CollisionShape3D.new(); cs.shape = e[0]; cs.transform = e[1]; sb.add_child(cs); bld.add_child(sb)
 	# the room's collision (the bake's file) and the room itself (its props: the walker's targets)
 	var room_col := "user://room_walk/rooms/%s_col.res" % nm
@@ -155,7 +157,7 @@ func _place(r: Dictionary) -> void:
 	if cd == null: _log(id, "-", "room", false, "the bake wrote no collision for %s" % nm); world.queue_free(); await process_frame; return
 	var rb := StaticBody3D.new(); rb.collision_layer = 1; rb.collision_mask = 0
 	var rcs := CollisionShape3D.new(); var csh := ConcavePolygonShape3D.new(); csh.backface_collision = true; csh.set_faces(cd.get(&"data")); rcs.shape = csh
-	rb.add_child(rcs); bld.add_child(rb)
+	rb.add_child(rcs); rb.name = "room_col"; bld.add_child(rb)
 	var rn: Node3D = (load(ROOMS + nm + ".scn") as PackedScene).instantiate()
 	for _i in 4: await physics_frame
 	var bx := bld.global_transform
@@ -186,6 +188,21 @@ func _place(r: Dictionary) -> void:
 	var grid := _grid(bx, floors, ents, ops)
 	if map_dir != "": _map(id, grid)
 	if grid_only:
+		for a2: String in OS.get_cmdline_user_args():
+			if not a2.begins_with("--window="): continue      # --window=x0,z0,x1,z1: the grid there, building frame (# free, . blocked, - nothing)
+			var wv := a2.trim_prefix("--window=").split(",")
+			for j in range(roundi(float(wv[1]) / CELL), roundi(float(wv[3]) / CELL) + 1):
+				var row := "%6.2f " % (j * CELL)
+				for i in range(roundi(float(wv[0]) / CELL), roundi(float(wv[2]) / CELL) + 1):
+					var kk := Vector2i(i, j)
+					row += ("#" if wide.has(kk) else "+") if grid.has(kk) else ("." if blocked.has(kk) else "-")
+				print("WALK window ", row)
+		for k: Vector2i in blocked:      # (what stops him in front of each entrance)
+			for e2: Array in ents:
+				var ax := String(e2[0]); var at2 := float(e2[1]); var pl2 := float(e2[4]) if e2.size() > 4 else at2
+				var al := k.x * CELL if ax == "z" else k.y * CELL; var ac := k.y * CELL if ax == "z" else k.x * CELL
+				if al > float(e2[2]) - 0.1 and al < float(e2[3]) + 0.1 and (ac - at2) * signf(pl2 - at2) > -0.5 and (ac - at2) * signf(pl2 - at2) < 2.5:
+					print("WALK doorway cell %s (%.2f, %.2f): %s" % [k, k.x * CELL, k.y * CELL, blocked[k]])
 		var nb := 0
 		for k: Vector2i in blocked:
 			if String(blocked[k]) != "-" or nb > 12: continue
@@ -223,12 +240,9 @@ func _place(r: Dictionary) -> void:
 				if path.is_empty(): _log(id, en, "reach " + String(tg[0]), false, "no path: no free way for a 0.25 m body from the door to within %.1f m of %s" % [float(tg[2]), _b(bx, goal)]); continue
 				var rr: Array = await _walk(path, 0.4)
 				_log(id, en, "reach " + String(tg[0]), rr[0], rr[1])
-				if not rr[0]:      # back to the door's inside for the next one, by the grid
-					var back := _path(grid, body.global_position, inside, 0.4)
-					if back.is_empty():
-						pl.call(&"stand_at", inside + Vector3(0, 0.05, 0), 0.0)
-						for _i in 10: await physics_frame
-					else: await _walk(back, 0.4)
+				if not rr[0]:      # set down at the door's inside again: one failed leg must not spoil the next ones
+					pl.call(&"stand_at", inside + Vector3(0, 0.05, 0), 0.0)
+					for _i in 10: await physics_frame
 			var home := _path(grid, body.global_position, inside, 0.3)
 			if not home.is_empty(): await _walk(home, 0.4)
 		var home2 := _path(grid, body.global_position, inside, 0.3)

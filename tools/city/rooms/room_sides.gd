@@ -35,8 +35,13 @@ func _run() -> void:
 		if lv is Dictionary: listed = (lv as Dictionary).get("props", {})
 	# every prop the rooms use: its mesh, whether its room material is two-sided, any mirrored placement
 	var props := {}      # base -> {mesh, two, mirrored, rooms}
+	# --check: the rooms the game opens (interiors/assignment_chains.json); the list is measured over every room
+	var open := {}
+	var ch: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://map_dc/coronado/city_kit/interiors/assignment_chains.json"))
+	for r0: Dictionary in ((ch as Dictionary).get("rooms", []) if ch is Dictionary else []): open[String(r0.get("built", r0.id))] = true
 	for f in DirAccess.get_files_at(ROOMS):
 		if not f.ends_with(".scn"): continue
+		if check and not open.has(f.get_basename()): print("SIDES %s: not a place the game opens, not checked" % f.get_basename()); continue
 		var rn: Node = (load(ROOMS + f) as PackedScene).instantiate()
 		for grp in ["Props", "Goods"]:
 			var pn := rn.get_node_or_null(grp)
