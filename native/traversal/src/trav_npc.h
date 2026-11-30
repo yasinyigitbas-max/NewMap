@@ -34,6 +34,7 @@ class TravNpcCharacter : public TravCharacter {
 	SkeletonModifier3D *fit = nullptr;
 	double leg = 1.0;
 	double _seat = 0.0;
+	class TravSeatHands *_seat_hands = nullptr;   // (30 Nov, PLAYTEST_R11 #3) seated hands on his own thighs: trav_seat_hands.h
 	// (29 Nov, reports/NPC BODY COST.md; the game's, not the study's) the drawn pose of a person of the crowd far from
 	// the camera: his AnimationTree and his skeleton (its modifiers: feet, hands, IK) are advanced once every
 	// pose_every physics ticks, by the time of those ticks together, instead of every tick. His body (where he goes)

@@ -2,7 +2,10 @@ extends SceneTree
 ## PLAYTEST_R11 #3 (Yasin, 30 Nov: "woman sunk in the bench, kept sinking further into the furniture because it was
 ## looping between sitting on the ground and sitting on furniture animations, but even sitting on furniture animation
 ## plays sunk in the bench"). Watches ONE person of the crowd sit on ONE street bench of the baked city, windowed:
-##   godot --path . --rendering-method mobile --resolution 1280x720 -s res://tests/people/sit_watch.gd -- [--out=OUT/sit_watch] [--secs=40] [--bench=N]
+##   godot --path . --rendering-method mobile --resolution 1280x720 -s res://tests/people/sit_watch.gd -- [--out=OUT/sit_watch] [--secs=40] [--bench=N] [--pick=K] [--view=side|front]
+## --pick=K: the K-th nearest walker (another person, so another body of the cast). --view=front: from the front, three quarters.
+## Each line also gives each wrist's distance from its thigh (the line hip joint to knee): a hand resting on the
+## thigh is about the thigh's own thickness from it; a hand in the air, more.
 ## The city's own cells (CityStream, runtime/), the crowd with its new bodies (set_trav_people). The nearest walker is
 ## sent to the bench (set_goal); every 0.25 s one line: his act, whether his body is seated / in a move, the clip, and
 ## his hips' height over the bench's seat top (the seat top: a ray straight down at the bench's sitting point).
@@ -20,7 +23,7 @@ var seat_top := 0.0
 var walker := -1
 var next_log := 0.0
 var next_pic := 0.0
-var opt := {"out": "OUT/sit_watch", "secs": "40", "bench": "-1"}
+var opt := {"out": "OUT/sit_watch", "secs": "40", "bench": "-1", "pick": "0", "view": "side"}
 var lines := PackedStringArray()
 
 func _initialize() -> void:
@@ -47,6 +50,35 @@ func _hips(body: Node) -> float:
 			if b >= 0: return (sk.global_transform * sk.get_bone_global_pose(b)).origin.y
 	return NAN
 
+# (the study: "Code that reads a bone in `_process` or `_physics_process` sees the pose before IK; the final pose is
+# available only when the `skeleton_updated` or `modification_processed` signals fire") the bones read from the
+# finished pose: each body's skeleton hands its last finished pose to `final` when it is updated
+var final := {}
+func _bone(body: Node, nm: String) -> Vector3:
+	for sk: Skeleton3D in body.find_children("*", "Skeleton3D", true, false):
+		var b := sk.find_bone(nm)
+		if b < 0: continue
+		if not sk.has_meta(&"watched"):
+			sk.set_meta(&"watched", true)
+			sk.skeleton_updated.connect(func() -> void:
+				var d := {}
+				for k in sk.get_bone_count(): d[sk.get_bone_name(k)] = (sk.global_transform * sk.get_bone_global_pose(k)).origin
+				final[sk.get_instance_id()] = d)
+		var fd: Dictionary = final.get(sk.get_instance_id(), {})
+		if fd.has(nm): return fd[nm]
+		return (sk.global_transform * sk.get_bone_global_pose(b)).origin
+	return Vector3(NAN, NAN, NAN)
+
+func _wrist_gap(body: Node, side: String) -> float:
+	var h := _bone(body, "mixamorig_%sUpLeg" % side); var k := _bone(body, "mixamorig_%sLeg" % side); var w := _bone(body, "mixamorig_%sHand" % side)
+	var d := k - h; var t := clampf((w - h).dot(d) / d.length_squared(), 0.0, 1.0)
+	return w.distance_to(h + d * t)
+
+func _who(body: Node) -> String:
+	for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		if mi.skin != null: return mi.mesh.resource_path.get_file() if mi.mesh.resource_path != "" else String(mi.get_parent().get_parent().name)
+	return "?"
+
 func _shot(what: String) -> void:
 	var dir := ProjectSettings.globalize_path("res://" + String(opt.out))
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -68,8 +100,12 @@ func _process(delta: float) -> bool:
 			if place < 0: _say("no free street bench"); quit(1); return true
 			# (Yasin: "that angle doesnt show it clearly, show it from side") from the bench's end, at seat height
 			var side := Vector3(bench_f.z, 0, -bench_f.x)
-			cam.position = bench + side * 2.4 + bench_f * 0.3 + Vector3(0, 0.75, 0)
-			cam.look_at(bench + bench_f * 0.3 + Vector3(0, 0.55, 0), Vector3.UP)
+			if String(opt.view) == "front":
+				cam.position = bench + bench_f * 1.9 + side * 0.9 + Vector3(0, 1.1, 0)
+				cam.look_at(bench + bench_f * 0.25 + Vector3(0, 0.6, 0), Vector3.UP)
+			else:
+				cam.position = bench + side * 2.4 + bench_f * 0.3 + Vector3(0, 0.75, 0)
+				cam.look_at(bench + bench_f * 0.3 + Vector3(0, 0.55, 0), Vector3.UP)
 			crowd.call(&"set_trav_people", true)
 			_say("bench place %d at %s, facing %s" % [place, str(bench), str(bench_f)])
 			step = 1; t0 = t
@@ -85,11 +121,13 @@ func _process(delta: float) -> bool:
 			var gh := cam.get_world_3d().direct_space_state.intersect_ray(g)
 			_say("seat top (ray at the place) %.3f m, ground in front %.3f m, the place's own y %.3f" % [seat_top, (gh.position as Vector3).y if not gh.is_empty() else NAN, bench.y])
 			# the walker: the nearest one walking
-			var best := -1; var bd := 1e9
+			var cands := []
 			for p: Dictionary in crowd.call(&"people_near", bench, 60.0):
 				var dd := (p.at as Vector3).distance_to(bench)
-				if int(p.act) == 0 and int(p.mode) == 0 and int(p.party) == 0 and dd > 6.0 and dd < 20.0 and dd < bd: bd = dd; best = int(p.id)
-			if best < 0: return false
+				if int(p.act) == 0 and int(p.mode) == 0 and int(p.party) == 0 and dd > 6.0 and dd < 24.0: cands.append([dd, int(p.id)])
+			cands.sort_custom(func(x, y): return x[0] < y[0])
+			if cands.size() <= int(opt.pick): return false
+			var best: int = cands[int(opt.pick)][1]; var bd: float = cands[int(opt.pick)][0]
 			var ok: bool = crowd.call(&"set_goal", best, place, 600.0, false)
 			if not ok: return false
 			walker = best
@@ -108,6 +146,7 @@ func _process(delta: float) -> bool:
 					var it: Node = body.get_node_or_null("Interact")
 					var off := body.global_position - bench
 					s += "  | body %s  y %.3f  hips over ground %.3f  ahead of the place %+.2f m, along %+.2f m  seated %s in_move %s  last '%s' plays %s auto %s" % ["shown" if body.visible else "hidden", body.global_position.y, _hips(body) - bench.y, off.dot(bench_f), off.dot(Vector3(bench_f.z, 0, -bench_f.x)), str(it.get(&"seated")) if it else "?", str(body.call(&"in_move")), str(it.get(&"last")) if it else "?", str(it.get(&"plays")) if it else "?", str(body.get(&"auto_on"))]
+					s += "  wrist-thigh L %.3f R %.3f  body %s" % [_wrist_gap(body, "Left"), _wrist_gap(body, "Right"), _who(body)]
 					var ro: Dictionary = body.call(&"get_readout")
 					s += "  state %s speed %.2f wish %s squeeze %s spot %s" % [str(ro.get("state")), float(ro.get("speed", 0.0)), str(body.get(&"stick_wish")), str(body.get(&"squeeze")), str(body.get(&"spot_total"))]
 				else: s += "  | no full body"

@@ -1,6 +1,7 @@
 // See trav_npc.h. Translated from traversal_lab/traversal/npc/body_fit.gd and npc_character.gd, line for line.
 #include "trav_npc.h"
 #include "trav_body_clear.h"
+#include "trav_seat_hands.h"
 #include "trav_body.h"
 #include "trav_probe.h"
 
@@ -206,6 +207,16 @@ void TravNpcCharacter::_ready() {
 		}
 		clear->bind(skel);
 	}
+	// (30 Nov, PLAYTEST_R11 #3; Yasin: "make sure hands land on the legs ... check for different cast members") a seated
+	// person's hands on his own thighs (trav_seat_hands.h): right before the hands' IK, which places them
+	if (skel != nullptr && hands != nullptr) {
+		_seat_hands = memnew(TravSeatHands);
+		trav::parallel_safe(_seat_hands);
+		_seat_hands->set_name("SeatHands");
+		skel->add_child(_seat_hands);
+		skel->move_child(_seat_hands, hands->get_index());
+		_seat_hands->bind(skel, hands);
+	}
 	// His own pace (27 Nov; open since trav84: "the pace is still the player's"): by the square root of his leg's
 	// share of the player's. NOT in the study, mine: bodies of different sizes walk alike at the same speed over
 	// the square root of leg length (the usual rule of like gaits), and by his whole leg ratio a short body crawled.
@@ -318,5 +329,12 @@ void TravNpcCharacter::_physics_process(double dt) {
 	}
 	_seat = move_toward(_seat, want, dt / SEAT_EASE);
 	fit->set("seat", _seat);
+	// the hands on the thighs while he sits on a bench or a chair with nothing in them: as far as he is seated (sitting
+	// down and getting up fade it in and out). Not at a desk (typing), not with a phone or a thing in his hands.
+	if (_seat_hands != nullptr) {
+		const bool bench = _mode == "move" && (_act == "sit_idle" || _act == "sit_down" || _act == "sit_up");
+		const bool busy = _phone_w > 0.0 || item_w[0] > 0.0 || item_w[1] > 0.0;
+		_seat_hands->w = bench && !busy ? _seat : 0.0;
+	}
 	_pose_tick(dt);
 }
