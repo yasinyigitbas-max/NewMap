@@ -82,6 +82,12 @@ func _phase(name: String) -> void:
 		var parts: PackedStringArray = []
 		for k in top.slice(0, 14): parts.append("%s %.2f" % [k, float(ph_sys[k]) / f])
 		_say("cost %s (ms a frame): process %.1f, physics %.1f, gpu %.1f, draw calls %.0f, triangles %.0fk | systems: %s" % [ph, ph_proc / f, ph_phys / f, ph_gpu / f, ph_draws / f, ph_tris / f / 1000.0, ", ".join(parts)])
+		# (30 Nov, memory) where the memory stands at the end of each phase (rig.gd mem_line)
+		var rg: Node = null
+		for c in get_tree().root.get_children(): if c.has_method(&"mem_line"): rg = c
+		if not rg:
+			for c2 in get_tree().root.find_children("*", "Node3D", true, false): if c2.has_method(&"mem_line"): rg = c2; break
+		if rg: _say(String(rg.call(&"mem_line", ph)))
 	if ph != "" and int(ph_near[5]) > 0:
 		var ns := float(ph_near[5])
 		_say("round him %s: people within 50 m %.1f, within 150 m %.1f (the crowd wants %.0f) | cars within 50 m %.1f, within 150 m %.1f" % [ph, ph_near[0] / ns, ph_near[1] / ns, ph_near[2] / ns, ph_near[3] / ns, ph_near[4] / ns])
