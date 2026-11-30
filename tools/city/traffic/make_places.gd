@@ -13,7 +13,7 @@ func _init() -> void:
 	if not ClassDB.class_exists(&"PeoplePlaces"):
 		print("PLACES ERROR the native module is not built: run  bash native/build.sh"); quit(1); return
 	var p: Object = ClassDB.instantiate(&"PeoplePlaces")
-	var rep: PackedStringArray = p.build(OUT + "streets.bin", "res://map_dc/coronado/city_kit/city_grid_layout.json", "res://map_dc/coronado/city_kit/pieces/", "res://map_dc/coronado/city_kit/interiors/assignment_all.json")
+	var rep: PackedStringArray = p.build(OUT + "streets.bin", "res://map_dc/coronado/city_kit/city_grid_layout.json", "res://map_dc/coronado/city_kit/pieces/", "res://map_dc/coronado/city_kit/interiors/assignment_chains.json")
 	for l in rep: print(l)
 	if int(p.count()) == 0: quit(1); return
 	var sw: PackedStringArray = p.add_swim("", "res://tools/city/look/sea_map.png", "res://tools/city/look/sea_map.json")      # the spots in the sea

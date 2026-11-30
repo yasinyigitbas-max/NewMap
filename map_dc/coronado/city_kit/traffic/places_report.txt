@@ -1,7 +1,9 @@
-PLACES read 1216 pieces placed (1161 different, 0 not found), 33 shop doors
-PLACES found: 1403 home doors, 31 shop doors, 446 beach places, 2135 park places, 8 gates, 154 bus stops, 2154 bench seats, 6 cafe seats, 5 beggars' spots, 34 night corners, 0 spots to swim at, 6376 in all
+PLACES work spots (spots.bin): 484 at litter bins, carts and dumpsters, 89 street performers' spots, 387 mailboxes, 9 lifeguard towers, 85 hose reels, 236 playgrounds, 80 electric poles, 276 manholes within 7 m of a pavement, 552 kerbs; 1993 left out (no pavement near)
+PLACES work buildings (spots.bin): 5 church doors, 11 school doors, 45 repair shop bays, 48 warehouse doors and bays, 27 kiosks, 9 landmark views, 3 gas stations, 16 beggars' places by landmarks and churches, 2 hospital and clinic doors
+PLACES read 1216 pieces placed (1161 different, 0 not found), 54 shop doors
+PLACES found: 1403 home doors, 52 shop doors, 446 beach places, 2135 park places, 8 gates, 154 bus stops, 2158 bench seats, 0 cafe seats, 11 beggars' spots, 34 night corners, 0 spots to swim at, 0 bins, 0 performers' spots, 0 mailboxes, 0 towers, 0 hose reels, 0 playgrounds, 0 work spots, 0 poles, 0 manholes, 0 kerbs, 6401 in all
 PLACES left out (no pavement near enough): 203 home doors, 2 shop doors, 8 bus stops,
-PLACES nobody walks to (29 Nov: people are only ever already there; no pavement near, or a house's patio set; within 800 m of one for its zone): 296 beach places, 1589 park places, 1270 bench seats, (in yards: 338 patio sets, 664 grills (163 of them within 2 m of a building); 14 spots refused for a building within 0.35 m)
+PLACES nobody walks to (29 Nov: people are only ever already there; no pavement near, or a house's patio set; within 800 m of one for its zone): 296 beach places, 1589 park places, 1274 bench seats, (in yards: 341 patio sets, 664 grills (163 of them within 2 m of a building); 16 spots refused for a building within 0.35 m)
 PLACES bus stops with no lane within 14 m: 72
 PLACES benches: 442, of which 213 turn their back to the pavement they are reached from
 PLACES swim: 446 places on the beach, a spot to swim at for 228 of them (the farthest 90 m out)

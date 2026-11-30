@@ -390,13 +390,18 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 			int ki = 7;   // (unknown: a store)
 			for (int k = 0; k < pc::N_SHOP_KINDS; k++) if (kind == String(pc::SHOP_KINDS[k])) ki = k;
 			float u = 0, dist = 0, ax = 0, az = 0, ay = 0;
-			const int seg = cw->nearest_walk(wx, wz, 35.0f, u, dist, ax, az, ay);
-			if (seg < 0) { no_walk[pc::PL_SHOP]++; continue; }
+			// (30 Nov, the hand-made places; Yasin: "new shops arent on the minimap or extended map") a place's position is its
+			// building's middle: a civic building's (the university, city hall, the hospital) is further than 35 m from any
+			// pavement, and a place left out here is neither walked to nor on the map. Then within 80 m; still none: named
+			float shop_r = 35.0f;
+			int seg = cw->nearest_walk(wx, wz, shop_r, u, dist, ax, az, ay);
+			if (seg < 0) { shop_r = 80.0f; seg = cw->nearest_walk(wx, wz, shop_r, u, dist, ax, az, ay); }
+			if (seg < 0) { no_walk[pc::PL_SHOP]++; UtilityFunctions::print("PLACES shop with no pavement within 80 m: ", r.get("id", ""), " ", r.get("name", "")); continue; }
 			const float dx = wx - ax, dz = wz - az, dl = std::max(std::sqrt(dx * dx + dz * dz), 0.01f);
 			const float in_ = std::min(std::max(dl - 0.5f, 0.6f), 3.5f);
 			data.names.push_back(std::string(String(r.get("name", "")).utf8().get_data()));
 			const int name = (int)data.names.size() - 1;
-			const int pi = add(pc::PL_SHOP, wx, wz, 35.0f, ax + dx / dl * in_, -999.0f, az + dz / dl * in_, std::atan2(dx, dz), pc::POSE_STAND, ki, name);
+			const int pi = add(pc::PL_SHOP, wx, wz, shop_r, ax + dx / dl * in_, -999.0f, az + dz / dl * in_, std::atan2(dx, dz), pc::POSE_STAND, ki, name);
 			if (pi < 0) continue;
 			if (kind == "bar" || kind == "restaurant" || kind == "cafe" || kind == "bakery" || kind == "ice_cream" || kind == "fast_food") food.push_back(pi);
 			// a beggar beside about every fifth door of a busy street, on the building's side of the pavement, facing the people
