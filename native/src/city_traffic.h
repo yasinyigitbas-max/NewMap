@@ -122,6 +122,8 @@ private:
 		double clock = 0.0;      // the traffic's own time (the signals run on it)
 		float step_us = 0.0f, carry = 0.0f;
 		int spawned = 0, despawned = 0, buses = 0, bus_stops = 0;
+		int honks = 0, passes = 0, gone_in_view = 0, gone_stuck = 0, gone_in_view_r[10] = { 0 }, let_round = 0;
+		float gone_in_view_d = 1.0e9f;   // (PLAYTEST_E) the core's counts so far
 		Row rows[MAX_ROWS];
 	};
 	Snap shared, now;           // shared: under mx; now: the main thread's copy
@@ -186,6 +188,16 @@ private:
 	// z, yaw, speed, the car's vx, vz, the bicycle's id, its paint), the bicycle is one of a pool of physical ones
 	std::vector<float> downs_shared;   // (under mx)
 	std::vector<float> downs_now;      // (main thread) this frame's
+	// (PLAYTEST_E, 30 Nov; Yasin: "none of them honk too") the core's honks (x, y, z, model each): the step hands them over,
+	// the main thread sounds the car's horn there (the recorded horn sets of the player's car)
+	std::vector<float> honks_shared;   // (under mx)
+	std::vector<float> honks_now;      // (main thread) this frame's
+	int horns_played = 0;
+	std::vector<float> gone_log;   // (under mx; tests) the last cars taken away: id, why, x, z
+	// (tests) the rows last drawn for one car (drawn_rows): its model's row and its lamps' row, 12 floats each
+	mutable int probe_id = -1;
+	float probe_car[12], probe_lamp[12];
+	bool probe_car_ok = false, probe_lamp_ok = false;
 	enum { FALLEN = 4 };
 	struct Fallen { RigidBody3D *body = nullptr; Ref<ShaderMaterial> mat; bool on = false; float t = 0.0f, slow = 0.0f; Vector3 rest_at; };
 	Fallen fallen[FALLEN];
@@ -335,6 +347,15 @@ public:
 	// (audits) the same with a row of points across each lane and junction path, from -p_half to +p_half (p_across apart)
 	PackedVector3Array lane_points_across(double p_step, double p_half, double p_across) const;
 	void set_walkers(const float *p_dyn, int p_n);
+	// (PLAYTEST_E, 30 Nov) the tests: the same rows the crowd hands over (DYN_STRIDE floats each), from a script
+	void set_walkers_array(const PackedFloat32Array &p_dyn) { set_walkers(p_dyn.ptr(), (int)(p_dyn.size() / 11)); }
+	// (tests) the lane a car is on and the lane's middle `ahead` metres further on (read without the step's lock: a test's look)
+	Dictionary lane_ahead(int p_id, double p_ahead) const;
+	// (tests) honks, horns heard, passes, cars taken away in view
+	Dictionary road_stats() const;
+	// (tests) the rows drawn last frame for one car: its model's row and its lamps' row (the transforms), and where its
+	// tail and head lamps are on the model
+	Dictionary drawn_rows(int p_id) const;
 	double signal_clock() const { return now.clock; }
 	bool has_clock() const { return threaded; }
 	// One line for the test app's log: what was drawn and what it cost since the last call

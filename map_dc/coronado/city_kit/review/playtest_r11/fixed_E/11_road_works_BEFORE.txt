@@ -1,0 +1,10 @@
+WORKS put at (62.27763, 6.0, -601.65) on lane 403 (half width 1.65, the other lane 3.30 wide), car 6 10.7 m/s coming
+WORKS queued 4 cars, 4 judged; waits from stopping to past the works: 6: never (queued at 7 s), 18: never (queued at 19 s), 33: never (queued at 25 s), 40: never (queued at 28 s)
+WORKS taken away in view by reason (0 far, 1 dead end, 2 stuck, 4 bus, 5 left the map, 6 cell gone): [18, 0, 0, 0, 0, 0, 0, 2, 0, 0], the nearest 221 m
+WORKS core: honks 18, passes 0, horns played 0, taken away in view 20, taken away as stuck 0
+WORKS   ok: cars came to the works and stopped behind it (4 judged, 3 at least)
+WORKS   FAIL: every one of them went round through the other lane within 30 s of stopping (0 of 4)
+WORKS   FAIL: a horn sounded while they were held up (0 horns, the core's honks 18)
+WORKS   ok: no car vanished inside the camera's view (0)
+WORKS   FAIL: the core took no car away inside the view cone (20)
+RESULT FAIL (3)

@@ -543,6 +543,7 @@ bool Sim::pass_clear(int i, const Window &w, const Track *tr, int nt, int blk, f
 		const Track &u = tr[k];
 		if (u.lb <= lo || u.la >= hi_) continue;
 		float g = u.sa - hl[i];
+		float *cd = clear_dbg[i]; cd[0] = 0.0f; cd[1] = (float)u.type; cd[2] = u.type == TRK_CAR ? (float)id[u.idx] : (u.type == TRK_DYN ? (float)d_id[u.idx] : -1.0f); cd[3] = g; cd[4] = u.la; cd[5] = u.lb;
 		if (u.v < -0.5f || u.facing) {
 			if (g < dpass + (-std::min(u.v, 0.0f)) * (dpass / 3.5f + 2.0f) + 12.0f) return false;
 		} else if (g < dpass + 5.0f && u.sb > -hl[i] - 2.0f) return false;
@@ -563,6 +564,7 @@ bool Sim::pass_clear(int i, const Window &w, const Track *tr, int nt, int blk, f
 				if (t.sa - hl[i] < dpass + 4.0f && t.sb > -hl[i] - 1.0f) {
 					// the blocker itself (and its row) shows up here too: it is to the right of the pass strip's centre
 					if (t.lb <= lreq - hw[i] - 0.05f) continue;
+					float *cd = clear_dbg[i]; cd[0] = 1.0f; cd[1] = -1.0f; cd[2] = (float)b; cd[3] = t.sa - hl[i]; cd[4] = t.la; cd[5] = t.lb;
 					return false;
 				}
 			}
@@ -688,7 +690,7 @@ void Sim::update_car(int i, float h) {
 	int L = lane[i];
 	const int cp = conn[i] >= 0 ? n_lanes + conn[i] : L;
 	float LA = clampf(v_ * v_ / (2.0f * bc) + v_ * 1.5f + 14.0f, 18.0f, 90.0f);
-	if (long_look[i]) LA = std::max(LA, 110.0f);
+	if (long_look[i]) LA = std::max(LA, 170.0f);   // (PLAYTEST_E: was 110; a pass needs the other lane clear for dpass + v x (dpass / 3.5 + 2) + 12 m, 150-170 m at 50 km/h)
 	Window w;
 	build_window(i, LA, w);
 	Track tr[TRK_MAX];
@@ -742,6 +744,9 @@ void Sim::update_car(int i, float h) {
 		const bool bike = any_bike && conn[i] < 0 && l_stop_s[L] - s[i] - hl_ - std::max(t.sb, 0.0f) > 25.0f;
 		if (any_bike && !bike) continue;   // (standing at the line or not: he is followed, not driven round)
 		if (t.type != TRK_STATIC && std::fabs(t.v) >= 1.5f && !bike) continue;
+		// (PLAYTEST_E) a car out in the other lane round a blocker keeps to its pass line for an oncoming car that stopped
+		// for it: going back into its own lane there means into the blocker (the two stood nose to nose for good)
+		if (man[i] == MAN_PASS && pass_rem[i] > 0.0f && (t.facing || t.v < -0.3f)) continue;
 		bool ped = t.type == TRK_DYN && d_kind[t.idx] == DYN_PED;
 		if (ped && d_vx[t.idx] * d_vx[t.idx] + d_vz[t.idx] * d_vz[t.idx] > 0.09f) continue;   // a walker on the move: wait for them
 		float m = ped ? 0.6f : (bike ? 0.5f : 0.3f);
@@ -779,14 +784,42 @@ void Sim::update_car(int i, float h) {
 		// the margin: with it, a car standing a hand's width off its line took the parked car beside it for one ahead of
 		// it, and stood there for good)
 		const float lb_ = lr + (latm[i] - lat[i]);
-		if ((t.lb <= lr - hw_ - m || t.la >= lr + hw_ + m) && (t.lb <= lb_ - hw_ - 0.05f || t.la >= lb_ + hw_ + 0.05f)) continue;
+		const bool line_clear = t.lb <= lr - hw_ - m || t.la >= lr + hw_ + m;
+		if (line_clear && (t.lb <= lb_ - hw_ - 0.05f || t.la >= lb_ + hw_ + 0.05f)) continue;
+		// (PLAYTEST_E) a STOPPED car coming the other way that the line clears is not one to stop behind because the body
+		// still pokes out towards it (on the way back in after a pass): it waits for this car, this car steers on in (the
+		// veto keeps the bodies apart and turns the wheel round a corner in the way); else the two stood for good
+		if (line_clear && t.type == TRK_CAR && (t.facing || t.v < -0.3f) && std::fabs(t.v) < 0.5f) continue;
+		// (PLAYTEST_E) on its way round a standing box (a pass) the box the pass line clears is not one to stop behind: the
+		// car creeps on round its corner (the veto keeps the bodies apart, and turns the wheel round a corner in the way).
+		// Without this a car whose corner was a few centimetres short of clearing the works stood beside them for good.
+		if (man[i] == MAN_PASS && std::fabs(t.v) < 0.5f && !ped && t.lb <= lat_t - hw_ - 0.05f && (t.type == TRK_STATIC || (t.type == TRK_DYN && d_kind[t.idx] != DYN_PLAYER) || (t.type == TRK_CAR && crash_t[t.idx] > 0.0f))) continue;
 		float vl = t.v, g = gap;
-		if (vl < -0.3f || t.facing) { g = gap + std::min(vl, 0.0f) * 2.0f - 10.0f; vl = 0.0f; }   // head on: keep well back
+		// head on: keep well back (and from a car out in this lane passing something: 18 m, the room it needs to get by and
+		// back into its own lane). A car finishing a pass creeps up to one that stopped for it (0.3 m: it needs only to
+		// get its tail past the blocker and slant back in; the veto keeps the bodies apart): with the 10 m the two stood
+		// nose to nose for good when the oncoming one had come too near before the pass began.
+		bool squeeze = false;
+		if (vl < -0.3f || t.facing) {
+			const bool passer = t.type == TRK_CAR && man[t.idx] == MAN_PASS && pass_rem[t.idx] > 0.0f;
+			squeeze = man[i] == MAN_PASS && std::fabs(vl) < 0.5f && (pass_rem[i] > 0.0f || std::fabs(lat[i]) > lim + 0.05f);
+			g = gap + std::min(vl, 0.0f) * 2.0f - (squeeze ? 0.3f : (passer ? 18.0f : 10.0f));
+			vl = 0.0f;
+		}
 		float s0 = cfg.t_s0[tp];
 		if (t.type == TRK_STATIC) s0 = 6.5f;   // room to pull out around it
 		else if (t.type == TRK_XWALK) s0 = 2.0f;
-		else if (t.type == TRK_DYN) s0 = ped ? 2.5f : (std::fabs(t.v) < 0.5f ? 4.5f : s0);
+		else if (t.type == TRK_DYN) {
+			s0 = ped ? 2.5f : (std::fabs(t.v) < 0.5f ? 4.5f : s0);
+			// (PLAYTEST_E) behind a standing box that is not a person (road works) a driver who must wait for the other lane
+			// stops where he can still pull out round it: as far back as the sideways move needs (the pass is taken at 0.35 m
+			// sideways a metre; he comes to rest up to a fifth short of s0, so s0 is laid out at 0.25 m a metre)
+			// (on his way round it, with his body still beside its edge, he creeps on: the veto keeps the bodies apart)
+			if (!ped && d_kind[t.idx] != DYN_PLAYER && std::fabs(t.v) < 0.5f && l_left[L] < 0 && l_opp[L] >= 0)
+				s0 = man[i] == MAN_PASS ? 1.0f : clampf((t.lb + hw_ + 0.35f - lat[i]) / 0.25f + 1.0f, 6.5f, 15.0f);
+		}
 		else if (crash_t[t.idx] > 0.0f) s0 = 4.5f;
+		if (squeeze) s0 = 0.4f;
 		if (gap < lead_gap) { lead_gap = gap; lead = k; }
 		float ge = std::max(g, 0.1f);
 		float dv = v_ - vl;
@@ -796,6 +829,28 @@ void Sim::update_car(int i, float h) {
 		vsafe = std::min(vsafe, -b * h + std::sqrt(b * b * h * h + vl * vl + 2.0f * b * std::max(g - 0.6f, 0.0f)));
 	}
 
+	if (lead >= 0) { const Track &t = tr[lead]; lead_dbg[i][0] = (float)t.type; lead_dbg[i][1] = t.type == TRK_CAR ? (float)id[t.idx] : (t.type == TRK_DYN ? (float)d_id[t.idx] : -1.0f); lead_dbg[i][2] = lead_gap; lead_dbg[i][3] = t.la; lead_dbg[i][4] = t.lb; lead_dbg[i][5] = lat_t; }
+	else lead_dbg[i][0] = -1.0f;
+	// ---- (PLAYTEST_E) courtesy: a car waiting in the oncoming lane at a box in its lane (road works), its indicator on,
+	// held for longer than 4 s: a driver who can still stop for it stops 35 m short of it and lets it go round
+	float stop_let = BIG;
+	if (conn[i] < 0 && kind[i] == K_AMBIENT) {
+		for (int k = 0; k < nt; k++) {
+			const Track &t = tr[k];
+			if (t.type != TRK_CAR || !t.facing) continue;
+			const int j = t.idx;
+			const float mid = 0.5f * (t.la + t.lb);   // (beside this car's lane on its left: in the lane coming the other way)
+			if (mid < lane_hw + 0.3f || mid > lane_hw + 5.5f) continue;
+			if (conn[j] >= 0 || l_opp[lane[j]] < 0 || man[j] != MAN_NONE || why[j] != W_OBSTACLE || v[j] > 0.5f || blocked_t[j] < 4.0f) continue;
+			// (35 m: what the waiting car needs to see clear before it goes, its pass and 12 m; the stop a firm one, 0.8 of the
+			// hardest normal braking: a driver sees it within his look ahead, 60 m at 45 km/h)
+			const float d = t.sa - hl_ - 35.0f;
+			if (d < 0.0f || v_ * v_ / (2.0f * 0.8f * cfg.b_hard) > d + 1.0f) continue;   // (too close to stop for it now: it drives on)
+			if (d < stop_let) { stop_let = d; let_for[i] = id[j]; }
+		}
+		if (stop_let >= BIG * 0.5f) let_for[i] = -1;
+		else if (let_for_seen[i] != let_for[i]) { let_for_seen[i] = let_for[i]; st.let_round++; }
+	}
 	// ---- junction: stop point until the movement is reserved
 	const float front = s[i] + hl_;
 	float de_line, de_end;
@@ -906,7 +961,7 @@ void Sim::update_car(int i, float h) {
 
 	// ---- manoeuvres around a blocker that cannot be passed inside the lane (take effect from the next update)
 	{
-		bool pass_type = false, is_static = false, ped = false;
+		bool pass_type = false, is_static = false, ped = false, box_stand = false;
 		float bgap = BIG;
 		if (blk >= 0) {
 			const Track &b = tr[blk];
@@ -915,20 +970,37 @@ void Sim::update_car(int i, float h) {
 			else if (b.type == TRK_DYN) {
 				ped = d_kind[b.idx] == DYN_PED;
 				pass_type = d_vx[b.idx] * d_vx[b.idx] + d_vz[b.idx] * d_vz[b.idx] < 0.09f;
+				// (PLAYTEST_E, 30 Nov; Yasin: "cars just wait endlessly at the road work, they dont attempt steering to the other
+				// lane") a box that stands and is not a person (a crew's coned-off manhole, a car left in the lane) is gone round
+				// like a parked car: decided on the way up to it, while the car can still steer out
+				box_stand = pass_type && !ped && d_kind[b.idx] != DYN_PLAYER;
 			} else pass_type = crash_t[b.idx] > 0.0f || why[b.idx] == W_DEADEND || why[b.idx] == W_GOAL;
 		}
-		if (pass_type && !is_static && v_ < 0.5f && bgap < 10.0f) blocked_t[i] += h;
+		// (PLAYTEST_E: and a car out round a blocker, standing for the oncoming cars, is held up too)
+		const bool passing_held = man[i] == MAN_PASS && v_ < 0.5f;
+		if ((pass_type && !is_static && v_ < 0.5f && bgap < (box_stand ? 16.0f : 10.0f)) || passing_held) blocked_t[i] += h;
 		else if (v_ > 1.0f || !pass_type) blocked_t[i] = 0.0f;
 		long_look[i] = (pass_type && bgap < 45.0f) || man[i] == MAN_PASS;
 		float honk_after = cfg.t_honk[tp] * (ped ? 1.5f : 1.0f);
-		if (pass_type && !is_static && blocked_t[i] >= honk_after && honk_cd[i] <= 0.0f) {
-			event(E_HONK, i, (float)tr[blk].type);
+		if ((pass_type || passing_held) && !is_static && blocked_t[i] >= honk_after && honk_cd[i] <= 0.0f) {
+			event(E_HONK, i, blk >= 0 ? (float)tr[blk].type : -1.0f);
 			honk_cd[i] = 6.0f + 4.0f * rnd();
 			st.honks++;
 		}
+		// (PLAYTEST_E; Yasin: "none of them honk too") held up in a queue whose head stands at something that is not a light,
+		// a stop sign or a give-way (a box in the lane, a crash): after twice his patience a driver behind honks too
+		if (!pass_type && honk_cd[i] <= 0.0f && v_ < 0.5f && wait_t[i] > 2.0f * cfg.t_honk[tp] && lead >= 0 && tr[lead].type == TRK_CAR && lead_gap < 12.0f) {
+			int j = tr[lead].idx, hops = 0;
+			while (hops++ < 8 && why[j] == W_LEADER && lead_id[j] >= 0) { const int nj = find_car(lead_id[j]); if (nj < 0 || nj == i) break; j = nj; }
+			if (v[j] < 0.5f && (why[j] == W_OBSTACLE || why[j] == W_CRASH)) {
+				event(E_HONK, i, (float)TRK_CAR);
+				honk_cd[i] = 8.0f + 6.0f * rnd();
+				st.honks++;
+			}
+		}
 		if (man[i] == MAN_NONE && conn[i] < 0 && tier[i] != TIER_FAR && !line_passed[i] && kind[i] != K_BIKE) {
 			bool ready = false;
-			if (pass_type) ready = is_static ? bgap < std::max(22.0f, 3.0f * v_) : blocked_t[i] >= honk_after + 1.5f;
+			if (pass_type) ready = (is_static || box_stand) ? bgap < std::max(22.0f, 3.0f * v_) : blocked_t[i] >= honk_after + 1.5f;
 			// a slow car ahead on a road with more lanes: normal and pushy drivers overtake
 			bool slow = false;
 			if (!ready && tp > 0 && lead >= 0 && tr[lead].type == TRK_CAR && tr[lead].v > 1.0f && lead_gap < 25.0f) {
@@ -954,7 +1026,10 @@ void Sim::update_car(int i, float h) {
 					}
 					float lmax = lane_hw + 2.0f * p_hw[l_opp[L]] - hw_ - 0.2f;
 					bool feas = lreq <= lmax && lreq - lat[i] <= 0.7f * 0.5f * std::max(bgap - 0.3f, 0.0f) && dpass + 8.0f < de_line;
-					if (feas && pass_clear(i, w, tr, nt, blk, lreq, dpass)) {
+					const bool clear_ = feas && pass_clear(i, w, tr, nt, blk, lreq, dpass);
+					pass_dbg[i][0] = lreq; pass_dbg[i][1] = lmax; pass_dbg[i][2] = bgap; pass_dbg[i][3] = dpass;
+					pass_dbg[i][4] = !(lreq <= lmax && lreq - lat[i] <= 0.7f * 0.5f * std::max(bgap - 0.3f, 0.0f)) ? 1.0f : (!(dpass + 8.0f < de_line) ? 2.0f : (!clear_ ? 3.0f : 0.0f));
+					if (clear_) {
 						if (res) { revoke(i); res = false; stop_d = de; }
 						man[i] = MAN_PASS; pass_lat[i] = lreq; pass_rem[i] = dpass;
 						st.passes++;
@@ -968,7 +1043,9 @@ void Sim::update_car(int i, float h) {
 				for (int k = 0; k < nt; k++) {
 					const Track &t = tr[k];
 					float gap = t.sa - hl_;
-					if ((t.type == TRK_STATIC || (t.type == TRK_CAR && crash_t[t.idx] > 0.0f)) && gap < 14.0f && t.sb > -hl_ && !(t.lb <= -hw_ - 0.3f || t.la >= hw_ + 0.3f)) {
+					// (PLAYTEST_E: and a standing box that is not a person, the road works: without it the pass ran out beside them)
+					const bool stand_box = t.type == TRK_DYN && std::fabs(t.v) < 0.5f && d_kind[t.idx] != DYN_PED && d_kind[t.idx] != DYN_PLAYER;
+					if ((t.type == TRK_STATIC || stand_box || (t.type == TRK_CAR && crash_t[t.idx] > 0.0f)) && gap < 14.0f && t.sb > -hl_ && !(t.lb <= -hw_ - 0.3f || t.la >= hw_ + 0.3f)) {
 						pass_rem[i] = std::max(pass_rem[i], t.sb + hl_ + 2.5f);   // the next one in the row
 						pass_lat[i] = std::min(std::max(pass_lat[i], t.lb + hw_ + 0.35f), lmax);
 					}
@@ -1026,6 +1103,7 @@ void Sim::update_car(int i, float h) {
 	float a = std::max(a_free + a_int, -cfg.b_hard);
 	float vn = v_ + a * h;
 	bool emerg = false;
+	stop_d = std::min(stop_d, stop_let);
 	if (stop_d < BIG * 0.5f) {   // smooth stop at the stop point
 		float D = std::max(stop_d - 0.3f, 0.0f), b = 0.8f * bc;
 		float venv = -b * h + std::sqrt(b * b * h * h + 2.0f * b * D);
@@ -1162,6 +1240,7 @@ void Sim::update_car(int i, float h) {
 	lead_id[i] = (lead >= 0 && tr[lead].type == TRK_CAR) ? id[tr[lead].idx] : -1;
 	if (vn > 0.5f) why[i] = W_NONE;
 	else if (at_goal) why[i] = W_GOAL;
+	else if (stop_let < 3.0f) why[i] = W_YIELD;   // (PLAYTEST_E: stopped to let a car round road works)
 	else if (stop_d < 3.0f && wj != W_NONE) why[i] = (uint8_t)wj;
 	else if (stop_d < 3.0f && nconn[i] >= 0 && !res) why[i] = l_ctl[L] == C_SIGNAL ? W_SIGNAL : (l_ctl[L] == C_STOP ? W_STOPSIGN : W_YIELD);
 	else if (lead >= 0) why[i] = tr[lead].type == TRK_CAR ? W_LEADER : ((tr[lead].type == TRK_XWALK || (tr[lead].type == TRK_DYN && d_kind[tr[lead].idx] == DYN_PED)) ? W_WALKER : W_OBSTACLE);
@@ -1192,6 +1271,8 @@ int Sim::place_car(int lane_, float s_, float speed, int model_, int temper_) {
 	tu[i] = tick; span[i] = 1; stop_tick[i] = -1; flags[i] = 0; tier[i] = TIER_FULL;
 	why[i] = 0; man[i] = 0; line_passed[i] = 0; touching[i] = 0; long_look[i] = 0; lc_dir[i] = 0;
 	steer[i] = latacc[i] = wait_t[i] = blocked_t[i] = honk_cd[i] = crash_t[i] = slow_t[i] = lc_t[i] = pass_lat[i] = pass_rem[i] = hard_cd[i] = 0.0f;
+	for (int q = 0; q < 5; q++) pass_dbg[i][q] = -1.0f;
+	let_for[i] = let_for_seen[i] = -1;
 	for (int k = 0; k < MAX_HELD; k++) { h_conn[i][k] = -1; h_rem[i][k] = 0.0f; }
 	rt[i].clear(); rt_i[i] = 0; goal_ri[i] = -1; lead_id[i] = -1; chain_n[i] = 0; hold_[i] = 0; veto_by[i] = -1; route_of[i] = -1; next_stop[i] = -1; trip[i] = -1;
 	goal_s[i] = goal_lat[i] = dwell[i] = lc_stuck[i] = 0.0f; lc_need[i] = 0; arrived[i] = 0; pull[i] = 0; pull_d[i] = 45.0f; vdes[i] = 0.0f;
@@ -1212,6 +1293,12 @@ int Sim::spawn_car(int lane_, float s_, float speed, int model_, int temper_) {
 
 void Sim::despawn(int i, int reason) {
 	event(E_DESPAWN, i, (float)reason);
+	// (the in-view count leaves out hand-overs, which are not a car vanishing: 3 the game took its own car, 7 it parked in
+	// its stall and is drawn there, 8 a physical car now, 9 a cyclist who came off: his bicycle is thrown, he is the crowd's)
+	if (reason != 3 && reason != 7 && reason != 8 && reason != 9 && cam_cos <= 1.0f && in_cone(x[i], z[i]) && (x[i] - cam_x) * (x[i] - cam_x) + (z[i] - cam_z) * (z[i] - cam_z) < VIEW_KEEP_R * VIEW_KEEP_R) {
+		st.despawn_in_view++; st.despawn_in_view_r[std::min(std::max(reason, 0), 9)]++;
+		st.despawn_in_view_d = std::min(st.despawn_in_view_d, std::sqrt((x[i] - cam_x) * (x[i] - cam_x) + (z[i] - cam_z) * (z[i] - cam_z)));
+	}
 	if (kind[i] == K_BIKE) n_bikes--;
 	release_all(i);
 	alive[i] = 0; n_alive--;
@@ -1297,19 +1384,22 @@ void Sim::population() {
 		float dx = x[i] - cam_x, dz = z[i] - cam_z;
 		float d2 = dx * dx + dz * dz;
 		bool vis = in_cone(x[i], z[i]);
+		// (PLAYTEST_E, 30 Nov; Yasin: "after a long wait, the cars just vanish in front of the player") a car the camera can
+		// see is never taken away nearer than VIEW_KEEP_R, whatever rule wants it gone: it waits until it is out of view
+		const bool seen = vis && d2 < VIEW_KEEP_R * VIEW_KEEP_R;
 		bool bus_done = kind[i] == K_BUS && goal_ri[i] < 0 && nconn[i] < 0 && lc_need[i] == 0 && conn[i] < 0 && p_len[lane[i]] - s[i] < 10.0f;
 		if ((kind[i] == K_AMBIENT || kind[i] == K_BIKE) && conn[i] < 0 && (l_flags[lane[i]] & LF_EXIT) && p_len[lane[i]] - s[i] < hl[i] + 2.5f) despawn(i, 5);   // it has left the map
 		else if ((d2 > cfg.despawn_r * cfg.despawn_r && (x[i] - ring_x) * (x[i] - ring_x) + (z[i] - ring_z) * (z[i] - ring_z) > cfg.despawn_r * cfg.despawn_r) ||
-				(!vis && d2 > cfg.behind_despawn_r * cfg.behind_despawn_r)) despawn(i, 0);
-		else if (!loaded_at(x[i], z[i]) && (!vis || d2 > 250.0f * 250.0f)) despawn(i, 6);   // its cell has gone: so has it
-		else if ((kind[i] == K_AMBIENT || kind[i] == K_BIKE) && why[i] == W_DEADEND && wait_t[i] > 4.0f) despawn(i, 1);
-		else if (bus_done && (!vis || d2 > 80.0f * 80.0f)) despawn(i, 4);
+				(!vis && d2 > cfg.behind_despawn_r * cfg.behind_despawn_r)) { if (!seen) despawn(i, 0); }
+		else if (!loaded_at(x[i], z[i]) && !seen) despawn(i, 6);   // its cell has gone: so has it
+		else if ((kind[i] == K_AMBIENT || kind[i] == K_BIKE) && why[i] == W_DEADEND && wait_t[i] > 4.0f && !seen) despawn(i, 1);
+		else if (bus_done && !seen) despawn(i, 4);
 		else if (bus_done && route_of[i] >= 0 && routes[route_of[i]].loop && lane[i] == routes[route_of[i]].lanes.front()) {   // a loop, and somebody watches: round again
 			rt[i] = routes[route_of[i]].lanes; rt_i[i] = 0; next_stop[i] = 0;
 			nconn[i] = pick_routed(i, lane[i]);
 			route_advance(i);
 		}
-		else if (wait_t[i] > cfg.stuck_despawn_s && why[i] != W_SIGNAL && why[i] != W_CRASH && why[i] != W_GOAL && (!vis || tier[i] == TIER_FAR)) despawn(i, 2);
+		else if (wait_t[i] > cfg.stuck_despawn_s && why[i] != W_SIGNAL && why[i] != W_CRASH && why[i] != W_GOAL && !seen) despawn(i, 2);
 	}
 	buses_population();
 	// How many cars: what the streets round the camera CARRY (each lane's cars per metre x its length inside the ring,

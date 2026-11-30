@@ -595,6 +595,10 @@ void CityTraffic::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("let_car_go", "car"), &CityTraffic::let_car_go);
 	ClassDB::bind_method(D_METHOD("order_result", "ticket"), &CityTraffic::order_result);
 	ClassDB::bind_method(D_METHOD("bike_stats"), &CityTraffic::bike_stats);
+	ClassDB::bind_method(D_METHOD("set_walkers_array", "rows"), &CityTraffic::set_walkers_array);
+	ClassDB::bind_method(D_METHOD("lane_ahead", "id", "ahead"), &CityTraffic::lane_ahead);
+	ClassDB::bind_method(D_METHOD("road_stats"), &CityTraffic::road_stats);
+	ClassDB::bind_method(D_METHOD("drawn_rows", "id"), &CityTraffic::drawn_rows);
 	ClassDB::bind_method(D_METHOD("lane_points", "step"), &CityTraffic::lane_points);
 	ClassDB::bind_method(D_METHOD("lane_points_across", "step", "half", "across"), &CityTraffic::lane_points_across);
 	ClassDB::bind_method(D_METHOD("set_cyclists", "n"), &CityTraffic::set_cyclists);
@@ -607,4 +611,57 @@ void CityTraffic::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("run_test", "cars", "minutes", "seed", "cam", "whole_city", "stuck_rule", "density", "parking"), &CityTraffic::run_test, DEFVAL(false));
 }
 
+} // namespace godot
+
+namespace godot {
+// (PLAYTEST_E, tests) the lane car p_id is on, and the lane's middle p_ahead metres on from it
+Dictionary CityTraffic::lane_ahead(int p_id, double p_ahead) const {
+	Dictionary d;
+	d["ok"] = false;
+	if (!ready || !sim) return d;
+	const int i = sim->find_car(p_id);
+	if (i < 0 || sim->conn[i] >= 0) return d;
+	const int L = sim->lane[i];
+	const float sa = sim->s[i] + (float)p_ahead;
+	d["man"] = (int)sim->man[i]; d["why"] = (int)sim->why[i]; d["v"] = sim->v[i]; d["lat"] = sim->lat[i]; d["wait"] = sim->wait_t[i];
+	d["stopped_by"] = sim->veto_by[i]; d["lead"] = sim->lead_id[i]; d["pass_lat"] = sim->pass_lat[i]; d["pass_rem"] = sim->pass_rem[i]; d["blocked_s"] = sim->blocked_t[i];
+	{ Array pd; for (int q = 0; q < 5; q++) pd.push_back(sim->pass_dbg[i][q]); for (int q = 0; q < 6; q++) pd.push_back(sim->clear_dbg[i][q]); d["pass_dbg"] = pd; }
+	{ Array ld; for (int q = 0; q < 6; q++) ld.push_back(sim->lead_dbg[i][q]); d["lead_dbg"] = ld; }
+	d["lane"] = L; d["s"] = sim->s[i]; d["len"] = sim->p_len[L]; d["stop_s"] = sim->l_stop_s[L];
+	d["half_w"] = sim->p_hw[L]; d["opp"] = sim->l_opp[L]; d["left"] = sim->l_left[L]; d["right"] = sim->l_right[L];
+	d["opp_half_w"] = sim->l_opp[L] >= 0 ? sim->p_hw[sim->l_opp[L]] : 0.0f;
+	d["flags"] = (int)sim->l_flags[L];
+	if (sa > sim->p_len[L] - 0.05f) return d;
+	int hint = 0;
+	float o[7];
+	sim->pose_at(L, sa, 0.0f, 0.0f, 0.0f, 1.0f, hint, o);
+	d["at"] = Vector3(o[0], o[1], o[2]); d["dir"] = Vector3(o[3], 0.0f, o[4]); d["yaw"] = o[6];
+	d["ok"] = true;
+	return d;
+}
+
+Dictionary CityTraffic::road_stats() const {
+	Dictionary d;
+	d["honks"] = now.honks; d["horns_played"] = horns_played; d["passes"] = now.passes; d["let_round"] = now.let_round;
+	d["taken_away_in_view"] = now.gone_in_view; d["taken_away_in_view_nearest"] = now.gone_in_view_d;
+	{ Array r; for (int q = 0; q < 10; q++) r.push_back(now.gone_in_view_r[q]); d["taken_away_in_view_why"] = r; } d["taken_away_stuck"] = now.gone_stuck;
+	d["spawned"] = now.spawned; d["despawned"] = now.despawned;
+	{
+		std::lock_guard<std::mutex> lock(const_cast<std::mutex &>(mx));
+		Dictionary g;
+		for (size_t k = 0; k + 3 < gone_log.size(); k += 4) g[(int)gone_log[k]] = Vector3(gone_log[k + 2], gone_log[k + 1], gone_log[k + 3]);   // id -> (x, why, z)
+		d["gone"] = g;
+	}
+	return d;
+}
+
+Dictionary CityTraffic::drawn_rows(int p_id) const {
+	Dictionary d;
+	probe_id = p_id;
+	auto xf = [](const float *r) { return Transform3D(Basis(Vector3(r[0], r[1], r[2]), Vector3(r[4], r[5], r[6]), Vector3(r[8], r[9], r[10])), Vector3(r[3], r[7], r[11])); };
+	d["car_ok"] = probe_car_ok; d["lamp_ok"] = probe_lamp_ok;
+	if (probe_car_ok) d["car"] = xf(probe_car);
+	if (probe_lamp_ok) d["lamp"] = xf(probe_lamp);
+	return d;
+}
 } // namespace godot
