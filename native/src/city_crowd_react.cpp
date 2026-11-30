@@ -173,6 +173,16 @@ int CityCrowd::react_touch(TravNb &t, int p_i, const Vector3 &p_player_v, const 
 	react_n[res.grade]++;
 	if (p_why == 1) react_player_hit(n, res.dv_player, res.player_staggered);   // (a poke of the tests' does not move the player)
 	bool rag = res.grade >= pr::G_STAGGER;
+	// seated (his own take on a bench, or his walker sits, lies, or is in an act the new body shows by the pose copy):
+	// the upper body answers (the brush), no standing ragdoll: his pose is not a standing one (30 Nov, the pictures: a
+	// sitter on the test's bare floor was handed to the balancing body and crouched)
+	{
+		Node *inter = t.body->get_node_or_null("Interact");
+		const int a = (int)crowd->act[p_i];
+		const bool seated = t.sit != 0 || (inter && (bool)inter->get("seated")) || t.mir.on;
+		const bool still_act = a == pc::A_SIT || a == pc::A_DRINK || a == pc::A_LIE_BACK || a == pc::A_LIE_FRONT || a == pc::A_GSIT;
+		if (rag && (seated || still_act)) { react_n[res.grade]--; rag = false; res.grade = pr::G_BRUSH; r.grade = res.grade; react_n[pr::G_BRUSH]++; }
+	}
 	if (rag) {
 		int free_slot = -1;
 		for (int s = 0; s < RAG_MAX && free_slot < 0; s++) {
@@ -212,6 +222,20 @@ int CityCrowd::react_touch(TravNb &t, int p_i, const Vector3 &p_player_v, const 
 	return res.grade;
 }
 
+// the hand-back's blend: a modifier of its own, FIRST of the skeleton's (the body's own foot and hand fitting come after
+// it and put the feet on the ground; run last, a get-up's blend put a foot 5 cm into the floor)
+bool CityCrowd::react_busy(CharacterBody3D *p_body) const {
+	if (!p_body) return false;
+	const uint64_t id = oid(p_body);
+	for (const React &r : reacts) if (r.body_id == id) return r.mode != 0;
+	return false;
+}
+
+ReactMod *CityCrowd::react_blend_mod(React &r, Skeleton3D *sk) {
+	if (!r.bmod && sk) { r.bmod = memnew(ReactMod); r.bmod->set_name("ReactBlend"); sk->add_child(r.bmod); sk->move_child(r.bmod, 0); r.bmod->bind_bones(sk); }
+	return r.bmod;
+}
+
 void CityCrowd::react_start_rag(React &r, TravNb &t, int p_i, const Vector3 &p_imp, const Vector3 &p_at, bool p_down) {
 	int slot = -1;
 	for (int s = 0; s < RAG_MAX && slot < 0; s++) {
@@ -239,10 +263,10 @@ void CityCrowd::react_start_rag(React &r, TravNb &t, int p_i, const Vector3 &p_i
 	const TypedArray<Node> kids = t.msk->get_children();
 	for (int c = 0; c < kids.size(); c++) {
 		Object *o = kids[c];
-		if (SkeletonModifier3D *md = Object::cast_to<SkeletonModifier3D>(o)) { if (md != r.mod && md->is_active()) { md->set_active(false); r.off_mods.push_back(oid(md)); } }
+		if (SkeletonModifier3D *md = Object::cast_to<SkeletonModifier3D>(o)) { if (md != r.mod && md != r.bmod && md->is_active()) { md->set_active(false); r.off_mods.push_back(oid(md)); } }
 		else if (!Object::cast_to<MeshInstance3D>(o)) { if (Node3D *thing = Object::cast_to<Node3D>(o)) if (thing->is_visible()) { thing->set_visible(false); r.hidden.push_back(oid(thing)); } }
 	}
-	r.mod->lean_f = r.mod->lean_s = r.mod->twist = r.mod->look_yaw = r.mod->look_pitch = 0.0f; r.mod->blend_w = 0.0f;
+	r.mod->lean_f = r.mod->lean_s = r.mod->twist = r.mod->look_yaw = r.mod->look_pitch = 0.0f; if (r.bmod) r.bmod->blend_w = 0.0f;
 	r.lf = r.lfv = r.ls = r.lsv = r.tw = r.twv = 0.0f; r.look_t = 0.0f;
 	t.body->set_process_mode(Node::PROCESS_MODE_DISABLED);
 	// a stagger starts from the push alone: his own walk he stops himself (the study: "A walk stops in under two steps,
@@ -250,7 +274,7 @@ void CityCrowd::react_start_rag(React &r, TravNb &t, int p_i, const Vector3 &p_i
 	// his 1.4 m/s as well, stepped forward three times and gave up (traced 30 Nov). A fall keeps his speed: it carries him.
 	if (!p_down) v = Vector3();
 	rb.take_over(v, ground);
-	r.worst_jump = std::max(r.worst_jump, rb.jump_at_start);
+	r.worst_slide = 0.0f; r.worst_jump = rb.jump_at_start;      // (told, for this reaction)
 	// the push: on the part nearest where it struck, over a fifth of a second (ped_test.cpp: "a test shove must last")
 	int part = pb::B_CHEST; float best = 1e9f;
 	for (int k = 0; k < pb::NB; k++) { const float d = (float)rb.part_x(k).distance_squared_to(p_at); if (d < best) { best = d; part = k; } }
@@ -275,7 +299,6 @@ void CityCrowd::react_end(React &r, TravNb *t, bool p_handback) {
 	t->prev_set = false; t->going = false;
 	if (!p_handback) return;
 	ReactBody *rb = r.rag >= 0 ? rag_pool[r.rag] : nullptr;
-	if (rb && t->msk && r.mod) { r.mod->snap(t->msk); r.blend = BLEND_STAND; r.mod->blend_w = 1.0f; }
 	Vector3 at = t->body->get_global_position();
 	float face = t->body->get_rotation().y;
 	if (rb) {
@@ -284,6 +307,9 @@ void CityCrowd::react_end(React &r, TravNb *t, bool p_handback) {
 	}
 	t->body->set_rotation(Vector3(0, face, 0));
 	t->body->call("place", at + Vector3(0, 0.02f, 0));
+	// his last pose, written again under the body's new place and turn, is what the walk blends out of (snapped before the
+	// move, it was replayed turned and shifted)
+	if (rb && t->msk && react_blend_mod(r, t->msk)) { rb->write(); r.bmod->snap(t->msk); r.blend = BLEND_STAND; r.bmod->blend_w = 1.0f; }
 	if (t->tape) t->tape->s["yaw"] = (double)face;
 	if (r.walker >= 0) crowd->to_body(r.walker, false, (float)at.x, (float)at.z);
 	r.rag = -1; r.mode = 4; r.t = 0.0f;
@@ -447,12 +473,51 @@ void CityCrowd::react_physics(double p_dt) {
 				}
 				const Vector3 hd = rb->part_x(pb::B_HEAD) - pel;
 				const float yaw = std::atan2((float)hd.x, (float)hd.z) - clip_dir;
-				// his lying pose is what the take blends out of
-				if (r.mod && t->msk) { r.mod->snap(t->msk); r.blend = BLEND_GETUP; r.mod->blend_w = 1.0f; }
-				react_end(r, t, false);
-				const Vector3 at(pel.x, rb->ground_w(), pel.z);
+				// the take's own ankles over its first half second, from its baked frames (forward kinematics on this
+				// skeleton): Push_Up_To_Idle has an ankle 5 cm under its root at the start. The take is lifted by what its
+				// lowest ankle is short of 5 cm over the ground (NOT in the study: the 5 cm is mine, a little under an ankle's
+				// own height).
+				float lift = 0.0f;
+				if (cd.is_valid() && t->msk) {
+					const PackedStringArray names = cd->get("bones");
+					const PackedFloat32Array rot = cd->get("rot");
+					const PackedVector3Array hp = cd->get("hips");
+					const int nbn = names.size();
+					const char *legs[2][4] = { { "Hips", "LeftUpLeg", "LeftLeg", "LeftFoot" }, { "Hips", "RightUpLeg", "RightLeg", "RightFoot" } };
+					int bi[2][4], ci[2][4]; bool okl = nbn > 0;
+					for (int sd = 0; sd < 2 && okl; sd++) for (int c = 0; c < 4; c++) {
+						bi[sd][c] = t->msk->find_bone(String("mixamorig_") + legs[sd][c]); if (bi[sd][c] < 0) bi[sd][c] = t->msk->find_bone(String("mixamorig:") + legs[sd][c]);
+						ci[sd][c] = -1;
+						if (bi[sd][c] >= 0) for (int m = 0; m < nbn; m++) if (names[m] == t->msk->get_bone_name(bi[sd][c])) { ci[sd][c] = m; break; }
+						if (ci[sd][c] < 0) okl = false;
+					}
+					const int frames = nbn > 0 ? rot.size() / (nbn * 4) : 0;
+					if (okl && frames > 0 && hp.size() >= frames) {
+						const Transform3D sib = t->body->get_global_transform().affine_inverse() * t->msk->get_global_transform();
+						const int par = t->msk->get_bone_parent(bi[0][0]);
+						const Basis root_b = par >= 0 ? t->msk->get_bone_global_rest(par).basis.orthonormalized() : Basis();
+						float low = 1e9f;
+						for (int f = 0; f < std::min(frames, 16); f++) {
+							for (int sd = 0; sd < 2; sd++) {
+								Basis G; Vector3 v = hp[f];
+								for (int c = 0; c < 4; c++) {
+									const int k = (f * nbn + ci[sd][c]) * 4;
+									const Quaternion lq(rot[k], rot[k + 1], rot[k + 2], rot[k + 3]);
+									if (c == 0) G = root_b * Basis(lq);
+									else { v += G.xform(t->msk->get_bone_rest(bi[sd][c]).origin); G = G * Basis(lq); }
+								}
+								low = std::min(low, (float)sib.xform(v).y);
+							}
+						}
+						if (low < 0.05f) lift = std::min(0.05f - low, 0.2f);
+					}
+				}
+				const Vector3 at(pel.x, rb->ground_w() + lift, pel.z);
 				t->body->set_rotation(Vector3(0, yaw, 0));
 				t->body->call("place", at + Vector3(0, 0.02f, 0));
+				// his lying pose, written again under the body's new place and turn, is what the take blends out of
+				if (t->msk && react_blend_mod(r, t->msk)) { rb->write(); r.bmod->snap(t->msk); r.blend = BLEND_GETUP; r.bmod->blend_w = 1.0f; }
+				react_end(r, t, false);
 				r.move->at = at; r.move->yaw = yaw; r.move->slide = Vector3(); r.move->exit = Vector3();
 				t->body->call("begin_move", Callable(r.move, "_path"), String(act));
 				r.rag = -1; r.mode = 3; r.t = 0.0f; r.getups++;
@@ -475,7 +540,7 @@ void CityCrowd::react_physics(double p_dt) {
 		if (r.blend > 0.0f) {
 			const float len = r.mode == 3 ? BLEND_GETUP : BLEND_STAND;
 			r.blend = std::max(r.blend - dt, 0.0f);
-			if (r.mod) r.mod->blend_w = r.blend / len;
+			if (r.bmod) r.bmod->blend_w = r.blend / len;
 		}
 	}
 	react_rag_most = std::max(react_rag_most, (float)n_rag);
@@ -528,6 +593,9 @@ Dictionary CityCrowd::react_state(int p_walker) {
 		const pb::Person &P = rag_pool[r->rag]->P;
 		d["state"] = P.state; d["steps"] = P.steps; d["tilt_deg"] = P.tilt * 57.2958f; d["face_up"] = P.face_up;
 		d["pelvis"] = rag_pool[r->rag]->pelvis();
+		d["dbg_ik"] = rag_pool[r->rag]->dbg_ik; d["dbg_draw"] = rag_pool[r->rag]->dbg_draw;
+		d["slide_now"] = rag_pool[r->rag]->slide_now; d["slide_foot"] = rag_pool[r->rag]->slide_foot;
+		d["swing"] = (P.foot[0].planted ? 0 : 1) + (P.foot[1].planted ? 0 : 2);
 		const vd::V3 c = P.com(), cv = P.com_v(), cop = P.pressing_at();
 		const Vector3 O = rag_pool[r->rag]->O;
 		d["com"] = Vector3(c.x, c.y, c.z) + O; d["com_v"] = Vector3(cv.x, cv.y, cv.z); d["cop"] = Vector3(cop.x, cop.y, cop.z) + O;

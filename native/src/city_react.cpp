@@ -110,7 +110,12 @@ bool ReactBody::map(Node3D *p_body, Skeleton3D *p_sk, float p_skill) {
 	}
 	auto rp = [&](const char *n) { return v3(restp_c[(size_t)mx_bone(sk, n)]); };
 	pb::Rest R;
-	R.pelvis = rp("Hips"); R.waist = rp("Spine1"); R.neck = rp("Neck"); R.head = rp("Head");
+	// the balancing body's pelvis on the hip joints' line: it holds its pelvis 3 cm over the hip joints and calls a person
+	// settled under 8.6 degrees of lean (ped_body.cpp, made on the old skeleton, whose pelvis bone is level with its
+	// hips). The mixamo Hips bone stands 8.5 cm higher and 5 cm behind them: built from it, the body sank 9 cm, leaned 9
+	// degrees standing still and was never settled (scratch replay, 30 Nov). The bones are still written from the real
+	// Hips bone (restp_c), only the body's own part moved.
+	R.pelvis = (rp("LeftUpLeg") + rp("RightUpLeg")) * 0.5f; R.pelvis.x = 0.0f; R.waist = rp("Spine1"); R.neck = rp("Neck"); R.head = rp("Head");
 	{ const int ht = mx_bone(sk, "HeadTop_End"); R.head_top = ht >= 0 ? (float)restp_c[(size_t)ht].y : R.head.y + 0.19f * scale; }
 	for (int s = 0; s < 2; s++) {
 		R.shoulder[s] = v3(restp_c[(size_t)b_arm[s]]); R.elbow[s] = v3(restp_c[(size_t)b_fore[s]]); R.wrist[s] = v3(restp_c[(size_t)b_hand[s]]);
@@ -152,7 +157,7 @@ bool ReactBody::is_leg(int b) const {
 }
 
 void ReactBody::age(float p_dt) {
-	t += p_dt;
+	t += p_dt; last_dt = p_dt;
 	if (off_w > 0.0f) off_w = std::max(0.0f, off_w - p_dt / OFF_LEN);
 }
 
@@ -188,7 +193,7 @@ void ReactBody::take_over(const Vector3 &p_vel, float p_ground) {
 	t = 0.0f; planted_slide = 0.0f; foot_was_on[0] = foot_was_on[1] = false;
 	took_g.resize(writes.size());
 	for (size_t wi = 0; wi < writes.size(); wi++) took_g[wi] = sk->get_bone_global_pose(writes[wi].bone).basis.orthonormalized();
-	want_off = true; off_w = 0.0f;
+	want_off = true; off_w = 0.0f; pel_r = 0.0f; pel_y = 0.0f; pel_p = 0.0f; last_dt = 0.0f; hip_ease0 = 0.0f;
 	write();
 	jump_at_start = 0.0f;
 	const Transform3D W2 = sk->get_global_transform();
@@ -220,6 +225,55 @@ void ReactBody::write() {
 		const Vector3 ea = du.cross(Z).normalized();
 		Q[fa] = Q[ua] * clamp_hinge(Q[ua].inverse() * Q[fa], ea, 0.0f, rl::ELBOW_MAX);
 	}
+	// STANDING, the drawn pelvis turns a little (roll, yaw and tilt, up to PEL_MOST each) where that keeps both hips inside
+	// the study's limits: the balancing body's own pelvis knows no hip limit, and held there a planted foot left its place
+	// (a wide side step crossed one leg past 30 degrees; mid-stride the rear leg stood 20-26 degrees back, the walk
+	// clip's own, against the study's 17). A hill-climb, 7 tries a tick, at most PEL_STEP a tick (no jump). At the take-
+	// over the hips' limits start as wide as the clip's pose already was and close to the study's over HIP_EASE s.
+	const float ease = hip_ease0 > 0.0f ? std::max(0.0f, hip_ease0 * (1.0f - t / HIP_EASE)) : 0.0f;
+	auto over = [&](const Quaternion &qp) -> float {
+		const Vector3 hw = part_x(pb::B_PELVIS) + qp.xform(restp_c[(size_t)hips] - c_rest[pb::B_PELVIS]);
+		const Quaternion pin = qp.inverse();
+		float o = 0.0f;
+		for (int s = 0; s < 2; s++) {
+			const float l1 = leg1[s], l2 = leg2[s];
+			const Vector3 H = hw + qp.xform(restp_c[(size_t)b_upleg[s]] - restp_c[(size_t)hips]);
+			const Vector3 A = foot_w(s) + Vector3(0, (float)restp_c[(size_t)b_foot[s]].y, 0);
+			Vector3 ha = A - H; float dist = (float)ha.length();
+			if (dist < 1e-4f) continue;
+			const Vector3 dir = ha / dist;
+			dist = std::min(dist, (l1 + l2) * 0.9995f);
+			Vector3 pole = Vector3(std::sin(P.heading), 0, std::cos(P.heading)); pole -= dir * (float)pole.dot(dir);
+			if (pole.length() < 1e-3f) continue;
+			pole.normalize();
+			const float ca1 = std::min(std::max((l1 * l1 + dist * dist - l2 * l2) / (2.0f * l1 * dist), -1.0f), 1.0f);
+			const Vector3 d = pin.xform((dir * ca1 + pole * std::sqrt(std::max(1.0f - ca1 * ca1, 0.0f))).normalized());
+			const float be = std::asin(std::min(std::max((float)d.x, -1.0f), 1.0f)) * (s == 0 ? 1.0f : -1.0f), al = std::atan2((float)d.z, (float)-d.y);
+			o += std::max(0.0f, -deg(rl::HIP_CROSS) - be) + std::max(0.0f, be - deg(rl::HIP_SPREAD)) + std::max(0.0f, -deg(rl::HIP_EXT) - al) + std::max(0.0f, al - deg(rl::HIP_FLEX));
+		}
+		return o;
+	};
+	if (P.state == pb::ST_BALANCE) {
+		const Quaternion q0 = Q[pb::B_PELVIS];
+		const Vector3 fw = q0.xform(Z), upv = q0.xform(Y), lf = q0.xform(X);
+		auto turned = [&](float r, float y, float p) { return (Quaternion(upv, y) * Quaternion(fw, r) * Quaternion(lf, p) * q0).normalized(); };
+		if (want_off) hip_ease0 = 0.0f;
+		float a[3] = { pel_r, pel_y, pel_p };
+		float best = over(turned(a[0], a[1], a[2]));
+		if (want_off) { hip_ease0 = best; }   // (the take-over: as wide as the clip's pose already was, rad summed)
+		const float st = deg(PEL_STEP), most = deg(PEL_MOST);
+		int bk = -1; float bv = 0.0f;
+		for (int k = 0; k < 3; k++) for (int sg = -1; sg <= 1; sg += 2) {
+			float b2[3] = { a[0], a[1], a[2] };
+			b2[k] = std::min(std::max(b2[k] + st * (float)sg, -most), most);
+			const float o = over(turned(b2[0], b2[1], b2[2]));
+			// better, or as good and nearer to no turn at all
+			if (o < best - 1e-5f || (o <= best + 1e-5f && std::fabs(b2[k]) < std::fabs(a[k]) - 1e-6f && bk < 0)) { best = o; bk = k; bv = b2[k]; }
+		}
+		if (bk >= 0) a[bk] = bv;
+		pel_r = a[0]; pel_y = a[1]; pel_p = a[2];
+		if (pel_r != 0.0f || pel_y != 0.0f || pel_p != 0.0f) Q[pb::B_PELVIS] = turned(pel_r, pel_y, pel_p);
+	} else { pel_r = 0.0f; pel_y = 0.0f; pel_p = 0.0f; }
 	// the hips' place: as the pelvis has it
 	const Vector3 hipsW = part_x(pb::B_PELVIS) + Q[pb::B_PELVIS].xform(restp_c[(size_t)hips] - c_rest[pb::B_PELVIS]);
 	// the legs, solved: hip to ankle with this skeleton's own bone lengths, the knee a hinge in the plane the balancing
@@ -232,6 +286,14 @@ void ReactBody::write() {
 		if (P.state == pb::ST_BALANCE) A = foot_w(s) + Vector3(0, (float)restp_c[(size_t)b_foot[s]].y, 0);
 		else A = part_x(ca) + part_q(ca).xform(restp_c[(size_t)b_foot[s]] - c_rest[ca]);
 		const Vector3 Kpb = part_x(th) + part_q(th).xform(restp_c[(size_t)b_leg[s]] - c_rest[th]);
+		// standing, a planted foot the leg cannot reach (the balancing body stands its hips at the very end of the reach, and
+		// a foot taken over mid-swing is set down on the ground under it) is drawn straight above its place, lifted by
+		// what is short, never pulled toward the hip: it does not slide (it was dragged 2-10 cm a tick, 30 Nov)
+		if (P.state == pb::ST_BALANCE) {
+			const float reach = (l1 + l2) * 0.999f;
+			const Vector3 v = A - H; const float hz2 = (float)(v.x * v.x + v.z * v.z);
+			if (v.length() > reach && hz2 < reach * reach) A.y = H.y - std::sqrt(reach * reach - hz2);
+		}
 		Vector3 ha = A - H;
 		float dist = (float)ha.length();
 		const Vector3 dir = dist > 1e-5f ? ha / dist : Q[pb::B_PELVIS].xform(Vector3(0, -1, 0));
@@ -263,9 +325,19 @@ void ReactBody::write() {
 			const float x = std::min(std::max((float)d.x, -1.0f), 1.0f);
 			const float be = std::asin(x), al = std::atan2((float)d.z, (float)-d.y);
 			const float out = s == 0 ? 1.0f : -1.0f;   // his own side: +x for the left leg
-			const float b_lo = out > 0 ? -deg(rl::HIP_CROSS) : -deg(rl::HIP_SPREAD), b_hi = out > 0 ? deg(rl::HIP_SPREAD) : deg(rl::HIP_CROSS);
-			const float alc = std::min(std::max(al, -deg(rl::HIP_EXT)), deg(rl::HIP_FLEX)), bec = std::min(std::max(be, b_lo), b_hi);
-			if (alc != al || bec != be) dt = Q[pb::B_PELVIS].xform(Vector3(std::sin(bec), -std::cos(bec) * std::cos(alc), std::cos(bec) * std::sin(alc))).normalized();
+			const float b_lo = (out > 0 ? -deg(rl::HIP_CROSS) : -deg(rl::HIP_SPREAD)) - ease, b_hi = (out > 0 ? deg(rl::HIP_SPREAD) : deg(rl::HIP_CROSS)) + ease;
+			const float alc = std::min(std::max(al, -deg(rl::HIP_EXT) - ease), deg(rl::HIP_FLEX) + ease), bec = std::min(std::max(be, b_lo), b_hi);
+			// (a planted foot wins: standing on it, the hip is not held, the pelvis's turn above brings it back inside; held,
+			// the foot slid 2-11 cm a tick. Nor is a hip held where that puts the foot into the ground. Told in the report.)
+			const bool planted = P.state == pb::ST_BALANCE && P.foot[s].planted;
+			if (!planted && (alc != al || bec != be)) {
+				const Vector3 dtc = Q[pb::B_PELVIS].xform(Vector3(std::sin(bec), -std::cos(bec) * std::cos(alc), std::cos(bec) * std::sin(alc))).normalized();
+				// where the ankle would be with the hip held (the knee's bend kept)
+				Vector3 pf2 = pole - dtc * (float)pole.dot(dtc); if (pf2.length() < 1e-3f) pf2 = Q[pb::B_PELVIS].xform(Z);
+				const Vector3 ax2 = pf2.normalized().cross(dtc).normalized();
+				const Vector3 a2 = H + dtc * l1 + Quaternion(ax2, bend).xform(dtc) * l2;
+				if (a2.y > ground_w() + 0.05f) dt = dtc; else hip_kept_ground++;
+			}
 		}
 		// the hinge axis: across the leg's plane, from the knee's front and the thigh (front x thigh: his left when he
 		// stands); the shin is the thigh turned about it by the bend
@@ -274,6 +346,7 @@ void ReactBody::write() {
 		pf.normalize();
 		const Vector3 ax = pf.cross(dt).normalized();
 		const Vector3 dc = Quaternion(ax, bend).xform(dt);
+		ik_end[s] = H + dt * l1 + dc * l2; ik_want[s] = A;
 		const Vector3 d0 = (restp_c[(size_t)b_leg[s]] - restp_c[(size_t)b_upleg[s]]).normalized();
 		const Vector3 c0 = (restp_c[(size_t)b_foot[s]] - restp_c[(size_t)b_leg[s]]).normalized();
 		const Vector3 a0t = (X - d0 * (float)X.dot(d0)).normalized(), a0c = (X - c0 * (float)X.dot(c0)).normalized();
@@ -343,11 +416,15 @@ void ReactBody::write() {
 		off_w = 1.0f;
 		return write();
 	}
-	// (told) how far a planted foot moved since the last write: must be ~0
+	// (told) how far a planted foot moved since the last write, as DRAWN (the foot bone, not the balancing body's foot):
+	// must be ~0
+	slide_now = 0.0f;
 	if (P.state == pb::ST_BALANCE) {
 		for (int s = 0; s < 2; s++) {
-			const Vector3 fp = gv(P.foot[s].p);
-			if (P.foot[s].planted && foot_was_on[s]) planted_slide = std::max(planted_slide, (float)Vector3(fp.x - foot_was[s].x, 0, fp.z - foot_was[s].z).length());
+			const Vector3 fp = W.xform(sk->get_bone_global_pose(b_foot[s]).origin);
+			dbg_ik = std::max(dbg_ik, P.foot[s].planted ? (float)Vector3(ik_end[s].x - ik_want[s].x, 0, ik_end[s].z - ik_want[s].z).length() : 0.0f);
+			dbg_draw = std::max(dbg_draw, P.foot[s].planted ? (float)Vector3(fp.x - ik_end[s].x, 0, fp.z - ik_end[s].z).length() : 0.0f);
+			if (P.foot[s].planted && foot_was_on[s]) { const float sl = (float)Vector3(fp.x - foot_was[s].x, 0, fp.z - foot_was[s].z).length(); planted_slide = std::max(planted_slide, sl); if (sl > slide_now) { slide_now = sl; slide_foot = s; } }
 			foot_was[s] = fp; foot_was_on[s] = P.foot[s].planted;
 		}
 	} else foot_was_on[0] = foot_was_on[1] = false;

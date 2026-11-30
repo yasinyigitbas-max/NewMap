@@ -64,7 +64,9 @@ struct ReactBody {
 	int drive_bone[pb::NB];
 	// told (tests): the largest jump of a bone at the take-over, and of a planted foot in a tick
 	float jump_at_start = 0.0f;
-	float planted_slide = 0.0f;
+	float planted_slide = 0.0f, slide_now = 0.0f; int slide_foot = -1;
+	Vector3 ik_end[2], ik_want[2]; float dbg_ik = 0.0f, dbg_draw = 0.0f;   // (told: how far the solve and the drawing miss a planted foot)
+	int hip_kept_ground = 0;     // (told) ticks a hip was not held because that put the foot into the ground
 	Vector3 foot_was[2]; bool foot_was_on[2] = { false, false };
 	float t = 0.0f;              // seconds since it took over
 	// the take-over: the clip's own turns of the upper bones between the parts, kept at first and let go over OFF_LEN s
@@ -72,6 +74,10 @@ struct ReactBody {
 	static constexpr float OFF_LEN = 0.5f;
 	std::vector<Quaternion> off; std::vector<Basis> took_g; float off_w = 0.0f; bool want_off = false;
 	bool is_leg(int b) const;
+	// standing, the drawn pelvis's turn that keeps the hips inside their limits: a step a tick and the most (deg), and
+	// how long the take-over's own hips (the clip's pose) take to close to the study's limits (s). NOT in the study: mine
+	static constexpr float PEL_STEP = 3.0f, PEL_MOST = 25.0f, HIP_EASE = 0.4f;
+	float pel_r = 0.0f, pel_y = 0.0f, pel_p = 0.0f, last_dt = 0.0f, hip_ease0 = 0.0f;
 	void age(float p_dt);          // the time since the take-over: the offsets let go
 	int falls = 0;
 

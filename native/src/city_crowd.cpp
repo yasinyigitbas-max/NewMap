@@ -969,7 +969,7 @@ void CityCrowd::near_update(double p_delta, double p_alpha) {
 		const int i = crowd->find(nb.walker);
 		bool busy = nb.ped->get_mode() != CityPed::MODE_ANIM;   // (staggering, down or getting up: it stays this person's)
 #ifdef TRAV_IN_GAME
-		if (!busy && react_on) { TravNb *rt = react_trav_of(nb.walker); busy = rt && react_has(rt->body); }   // (30 Nov: his ragdoll or get-up has him)
+		if (!busy && react_on) { TravNb *rt = react_trav_of(nb.walker); busy = rt && react_busy(rt->body); }   // (30 Nov: his ragdoll or get-up has him)
 #endif
 		bool drop = i < 0;
 		if (!drop && !busy) {

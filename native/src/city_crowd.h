@@ -258,7 +258,7 @@ private:
 		float lf = 0, lfv = 0, ls = 0, lsv = 0, tw = 0, twv = 0;   // the brush's springs (lean forward, lean to his left, turn to his left)
 		float look_t = 0.0f, look_yaw = 0.0f; Vector3 look_at;
 		int rag = -1;            // which of the ragdoll pool has him
-		class ReactMod *mod = nullptr;
+		class ReactMod *mod = nullptr, *bmod = nullptr;   // the brush (last of the skeleton's modifiers), the hand-back's blend (first)
 		class ReactMove *move = nullptr;
 		float blend = 0.0f;      // the hand-back blend left (s)
 		bool hard = false;       // a fall (it was knocked down), not a stagger
@@ -280,9 +280,11 @@ private:
 	React *react_of(class CharacterBody3D *p_body, bool p_make);
 	void react_physics(double p_dt);                 // every physics tick: touches, springs, ragdolls, the get-up
 	bool react_has(class CharacterBody3D *p_body) const;   // the ragdoll or the get-up has this body: the crowd leaves it alone
+	bool react_busy(class CharacterBody3D *p_body) const;  // any reaction under way (brush, ragdoll, get-up, hand-back): he keeps his full body
 	int react_touch(TravNb &t, int p_i, const Vector3 &p_player_v, const Vector3 &p_from, int p_why, float p_J = -1.0f);
 	void react_start_rag(React &r, TravNb &t, int p_i, const Vector3 &p_imp, const Vector3 &p_at, bool p_down);
 	void react_end(React &r, TravNb *t, bool p_handback);
+	class ReactMod *react_blend_mod(React &r, class Skeleton3D *p_sk);
 	void react_player_hit(const Vector3 &p_n, float p_dv, bool p_stagger);
 	TravNb *react_trav_of(int p_walker);
 	bool react_capsule(int p_walker, Vector3 &r_at, bool &r_keep);

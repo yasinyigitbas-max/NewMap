@@ -28,6 +28,8 @@ var cur := {}          # the case under way
 var used := {}         # walkers already used
 var base_worst := {}   # (INFO) the joints' most while plain walking, before any touch
 var worst := {}        # the joints' most in the case under way, while the ragdoll has him (all) or the brush (spine, neck)
+var worst_stand := {}  # (INFO) the hips while he stands on a planted foot (not held there: the foot wins)
+var worst_take := {}   # (INFO) the ragdoll's first 0.4 s (the clip's pose it took over closing to the limits)
 var worst_clip := {}   # (INFO) the same while his own get-up take plays (the clip's pose, not the ragdoll's)
 var bones := {}        # skeleton id -> {name: index}
 
@@ -46,6 +48,7 @@ const LIM := {
 var shots := ""        # (--shots=DIR, in a window) a picture every SHOT_EVERY s of each case, from his side
 const SHOT_EVERY := 0.25
 const SHOT_N := 24
+var my_cam: Camera3D      # the test's own camera (the player makes his own current and moves it every frame)
 var shot_k := 0
 var shot_t := 0.0
 
@@ -62,6 +65,7 @@ func _initialize() -> void:
 	crowd.set_meta(&"trav_fixed_clock", true)
 	root.add_child(crowd)
 	var cam := Camera3D.new(); cam.position = Vector3(0, 40, -620); cam.rotation_degrees = Vector3(-90, 0, 0); root.add_child(cam); cam.current = true
+	my_cam = cam
 	# [name, kind, speed m/s, from (deg: 0 the player in front of him, 90 on his left, 180 behind), the player's way
 	# off the line between them (deg), the grades it may be (1 brush, 2 stagger, 3 fall)]
 	cases = [
@@ -69,6 +73,8 @@ func _initialize() -> void:
 		["brush_walk_graze_right", "poke", 1.4, -90.0, -72.0, [1]],
 		["bump_walk_front", "poke", 1.4, 0.0, 0.0, [2]],
 		["bump_walk_side", "poke", 1.4, 90.0, 0.0, [2]],
+		["bump_slow_side_right", "poke", 1.0, -90.0, 0.0, [2]],
+		["bump_slow_front_left", "poke", 1.1, 45.0, 0.0, [2]],
 		["bump_jog_back", "poke", 2.6, 180.0, 0.0, [2]],
 		["hard_run_front", "poke", 4.5, 0.0, 0.0, [3]],
 		["hard_sprint_side", "poke", 6.5, -90.0, 0.0, [3]],
@@ -170,6 +176,10 @@ func _pick(still := false) -> Array:
 		if int(st.get("mode", 0)) != 0: why_not["reacting"] = why_not.get("reacting", 0) + 1; continue
 		if bool(st.get("in_move", false)): why_not["in a move"] = why_not.get("in a move", 0) + 1; continue
 		if still and float(p.speed) > 0.2: why_not["walking"] = why_not.get("walking", 0) + 1; continue
+		# a walker (not seated, lying, in an act): the cases are about people on their feet
+		if not (int(p.act) in [0, 4, 17, 18, 19, 20]): why_not["in an act"] = why_not.get("in an act", 0) + 1; continue
+		var sat: Node = b.get_node_or_null(^"Interact")
+		if sat and bool(sat.get(&"seated")): why_not["seated"] = why_not.get("seated", 0) + 1; continue
 		var d := (b.global_position - ptb.global_position).length() if ptb else 0.0
 		if d < bd: bd = d; best = [w, b]
 	return best
@@ -179,14 +189,18 @@ func _physics_process(delta: float) -> bool:
 	t += delta
 	# the camera over the player's shoulder: the crowd gives its full bodies to the people nearest the camera
 	if ptb:
-		var cam := root.get_viewport().get_camera_3d()
+		var cam := my_cam
+		if cam and not cam.current: cam.make_current()
 		if cam and shots != "" and step == 4 and cur.has("body") and cur.has("side"):
 			var bb: Node3D = cur.body
-			var mid: Vector3 = bb.global_position if not String(cur.kind).begins_with("player") else (bb.global_position + ptb.global_position) * 0.5
+			var rs: Dictionary = crowd.call(&"react_state", int(cur.walker))
+			var pel: Vector3 = rs.get("pelvis", bb.global_position); pel.y = bb.global_position.y
+			var mid: Vector3 = pel if not String(cur.kind).begins_with("player") else (pel + ptb.global_position) * 0.5
 			if not cur.has("cam_at"): cur.cam_at = mid
 			cur.cam_at = (cur.cam_at as Vector3).lerp(mid, 0.06)
 			var ca: Vector3 = cur.cam_at
-			cam.global_position = ca + (cur.side as Vector3) * 4.2 + Vector3(0, 1.35, 0); cam.look_at(ca + Vector3(0, 0.85, 0))
+			cam.fov = 40.0
+			cam.global_position = ca + (cur.side as Vector3) * 4.6 + Vector3(0, 1.2, 0); cam.look_at(ca + Vector3(0, 0.8, 0))
 		elif cam: cam.global_position = ptb.global_position + Vector3(0, 2.2, 3.0); cam.look_at(ptb.global_position + Vector3(0, 1.0, 0))
 	match step:
 		0:
@@ -258,10 +272,12 @@ func _next_case() -> void:
 	cur = { "name": c[0], "kind": c[1], "walker": w, "body": b, "t": t, "grade": -1, "want": c[5], "rag": false,
 		"back_t": -1.0, "low": 99.0, "steps": 0, "slide": 0.0, "jump": 0.0, "states": {}, "lean": 0.0, "look": 0.0,
 		"pv0": 0.0, "pv1": -1.0, "aimed": false }
-	worst = {}; worst_clip = {}
+	worst = {}; worst_clip = {}; worst_take = {}; worst_stand = {}
 	var fwd := -b.global_transform.basis.z; fwd.y = 0; fwd = fwd.normalized()
 	cur.side = fwd.cross(Vector3.UP).normalized()      # the camera stands at his right
 	shot_k = 0; shot_t = t
+	if shots != "" and not String(c[1]).begins_with("player"):
+		player.call(&"stand_at", b.global_position - cur.side * 25.0, 0.0)   # (out of the picture: he is not part of a poke)
 	if c[1] == "poke":
 		var to_player := fwd.rotated(Vector3.UP, deg_to_rad(float(c[3])))   # where the player comes from
 		var n := -to_player                                                 # from the player to him
@@ -328,13 +344,26 @@ func _follow(delta: float) -> void:
 	var sk := _skel(b)
 	if sk:
 		var j := _joints(sk)
-		if mode == 2: _worse(worst, j)
+		# (the ragdoll's first 0.4 s: the hips' limits close from the walk clip's own pose to the study's, city_react.h
+		# HIP_EASE; judged from then on, the first moments told apart)
+		if mode == 2 and float(st.get("t", 0.0)) >= 0.4 and int(st.get("state", 0)) == 0 and int(st.get("planted", 0)) != 0:
+			# standing on a planted foot the hips are not held (the foot wins: city_react.cpp); they are told apart
+			var jh := {}
+			for k in j:
+				if String(k).begins_with("hip_") or k == "knee_plane": jh[k] = j[k]
+				else: worst[k] = maxf(worst.get(k, -999.0), j[k])
+			_worse(worst_stand, jh)
+		elif mode == 2 and float(st.get("t", 0.0)) >= 0.4: _worse(worst, j)
+		elif mode == 2: _worse(worst_take, j)
 		elif mode == 1: _worse(worst, { "spine": j.spine, "neck": j.neck })
 		elif mode == 3: _worse(worst_clip, j)
 		if trace: print("RAGDOLL  TRACE %s t %.2f mode %d state %s steps %s %s" % [cur.name, t - t0, mode, str(st.get("state", "-")), str(st.get("steps", "-")), _fmt(j)])
+		if trace and mode == 2 and float(st.get("slide_now", 0.0)) > 0.015: print("RAGDOLL  SLIDE %s t %.2f foot %d %.3f steps %d swing %d planted %d ik %.3f draw %.3f" % [cur.name, t - t0, int(st.slide_foot), float(st.slide_now), int(st.steps), int(st.swing), int(st.planted), float(st.dbg_ik), float(st.dbg_draw)])
 		if trace and mode == 2: print("RAGDOLL  PB t %.2f com %s v %s cop %s f0 %s f1 %s planted %d gd %.3f tilt %.1f" % [t - t0, str(st.com), str(st.com_v), str(st.cop), str(st.foot0), str(st.foot1), int(st.planted), float(st.gd), float(st.tilt_deg)])
 		for s in ["Left", "Right"]:
-			cur.low = minf(cur.low, _gp(sk, _b(sk, s + "Foot")).y - floor_y)
+			var fy := _gp(sk, _b(sk, s + "Foot")).y - floor_y
+			if trace and fy < -0.03: print("RAGDOLL  LOW %s t %.2f mode %d state %s foot %s %.3f" % [cur.name, t - t0, mode, str(st.get("state", "-")), s, fy])
+			cur.low = minf(cur.low, fy)
 		cur.low_hips = minf(cur.get("low_hips", 99.0), _gp(sk, _b(sk, "Hips")).y - floor_y)
 	# back to walking: no reaction left and his walker his own again
 	if mode == 0 and int(st.get("walker_mode", 7)) != 7 and not bool(st.get("in_move", false)):
@@ -364,6 +393,8 @@ func _report() -> void:
 	for k in LIM:
 		if worst.has(k) and worst[k] > LIM[k]: bad.append("%s %.1f > %.1f" % [k, worst[k], LIM[k]])
 	_check(bad.is_empty(), "%s: the joints within the study's limits while %s (worst: %s)%s" % [nm, "the ragdoll has him" if cur.rag else "brushed (the spine and the neck: the legs are the walk's own)", _fmt(worst), "" if bad.is_empty() else "  OVER: " + ", ".join(bad)])
+	if not worst_stand.is_empty(): print("RAGDOLL  INFO %s: the hips while he stands on a planted foot (not held: the foot wins; the study's hip limits: flex 130, ext 17, spread 50, cross 30): %s" % [nm, _fmt(worst_stand)])
+	if not worst_take.is_empty(): print("RAGDOLL  INFO %s: the joints in the ragdoll's first 0.4 s (from the walk clip's pose, closing to the limits): %s" % [nm, _fmt(worst_take)])
 	if not worst_clip.is_empty(): print("RAGDOLL  INFO %s: the joints while his get-up take plays (the take's own pose): %s" % [nm, _fmt(worst_clip)])
 	_check(cur.low > -0.05 and cur.get("low_hips", 1.0) > 0.05, "%s: nothing under the floor (feet %.3f m, hips %.3f m over it at the lowest)" % [nm, cur.low, cur.get("low_hips", 1.0)])
 	if String(cur.kind).begins_with("player"):
