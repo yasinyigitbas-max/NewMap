@@ -41,7 +41,13 @@ done < tools/city/run/gate_tests.txt
 # ---- 3. the phone: export, install, the game's own autoplay, its numbers against the limits
 lim() { grep -E "^$1 " tools/city/run/gate_limits.txt | awk '{print $2}'; }
 DEV=${DEV:-FEMFRK8PYDMBKBAQ}
-bash tools/city/rig/phone_rig.sh export > "$OUT/export.log" 2>&1 || { echo "GATE FAIL: export"; exit 1; }
+ADB=/c/Users/yasin/AppData/Local/Android/Sdk/platform-tools/adb.exe
+# (30 Nov: a run on a phone asleep behind its lock screen draws nothing and measures nothing) awake and kept awake on USB
+"$ADB" -s "$DEV" shell "svc power stayon usb; input keyevent KEYCODE_WAKEUP; input keyevent 82" > /dev/null 2>&1
+if [ "${PHONE_ONLY:-0}" != "1" ] || [ ! -f OUT/citykit_rig.apk ]; then
+  bash tools/city/rig/phone_rig.sh export > "$OUT/export.log" 2>&1 || { echo "GATE FAIL: export"; exit 1; }
+fi
+"$ADB" -s "$DEV" shell "dumpsys window | grep -q 'isKeyguardShowing=true'" && { echo "GATE FAIL: the phone is locked (unlock it, then run again)"; exit 1; }
 DEV=$DEV bash tools/city/rig/phone_rig.sh install > "$OUT/install.log" 2>&1 || { echo "GATE FAIL: install"; exit 1; }
 /c/Users/yasin/AppData/Local/Android/Sdk/platform-tools/adb.exe -s "$DEV" logcat -G 16M
 DEV=$DEV PUSH=0 bash tools/city/rig/phone_rig.sh run gate_phone --autoplay > "$OUT/run.log" 2>&1

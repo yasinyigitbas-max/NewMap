@@ -1,4 +1,5 @@
 // The ladder move: see trav_ladder.h for what it is, where its numbers come from and what is a stand-in.
+#include <algorithm>
 #include "trav_ladder.h"
 #include "trav_math.h"
 #include "trav_probe.h"

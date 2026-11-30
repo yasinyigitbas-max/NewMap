@@ -207,7 +207,11 @@ func _process(delta: float) -> void:
 			if crowd:
 				var cs3: Dictionary = crowd.call(&"stats")
 				_say("the new tiers while walking: cards most %d, middle figures most %d, full bodies most %d (cards on %s, middle on %s)" % [int(cs3.get("cards_most", -1)), int(cs3.get("mid_most", -1)), int(cs3.get("full_most", -1)), str(cs3.get("cards_on", "?")), str(cs3.get("mid_on", "?"))])
-			_check(far_most > 0, "the far crowd is drawn, from the new bodies (most %d)" % far_most)      # (29 Nov, Yasin: "far people are supposed to be drawn.. just with the new npc bodies")
+			# (30 Nov, the gate on package G: the far crowd is the far CARDS since 29 Nov - "drawn" counts the old far figures,
+			# 0 whenever the cards are on, so this check failed on every build with the cards and passed only on R11, the
+			# build whose cards were off. Either way of drawing the far crowd counts)
+			var cards_most := int((crowd.call(&"stats") as Dictionary).get("cards_most", 0)) if crowd else 0
+			_check(far_most > 0 or cards_most > 0, "the far crowd is drawn, from the new bodies (most %d far figures, %d cards)" % [far_most, cards_most])      # (29 Nov, Yasin: "far people are supposed to be drawn.. just with the new npc bodies")
 			_check(new_most > 0, "new people seen near him (most %d at once)" % new_most)
 			if crowd:      # (29 Nov, Yasin: "triangle people are still there ... i just saw them snap into near people") a far figure
 				# drawn close to the camera is a triangle person: within 10 m there must be none
