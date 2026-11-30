@@ -46,8 +46,8 @@ built, the checks (each failing before and passing after), the cost, and what wa
 
 ### 2. Who may go where
 
-- **Never behind a counter.** A customer's spots are on the customer's side of the till or counter (more than 0.2 m on
-  his side of the line through the middle of the counter, within 1.6 m of the till across); a shelf behind the counter is
+- **Never behind a counter.** A customer's spots are on the customer's side of the till or counter (more than 0.2 m
+  past the line through the middle of the counter on the clerk's side, within 1.6 m of the till across); a shelf behind the counter is
   the clerk's.
 - **Never into a building that is not his place.** Only doors of shops (open), homes (their people), offices, schools,
   churches, warehouses, hospitals, each by its own people at its hours. A round that stops at a building waits OUTSIDE it.

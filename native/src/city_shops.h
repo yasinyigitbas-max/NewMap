@@ -39,10 +39,10 @@ public:
 
 private:
 	uint64_t crowd_id = 0, player_id = 0, rooms_id = 0;
-	struct Spots { String kind, name, chain; Array staff_cast; Vector3 staff, queue, door_in, door_out; float staff_yaw = 0.0f, queue_yaw = 0.0f; std::vector<Vector3> browse, seats; std::vector<float> browse_yaw, seat_yaw; bool ok = false; };
+	struct Spots { String kind, name, chain; Array staff_cast; Vector3 staff, queue, door_in, door_out; float staff_yaw = 0.0f, queue_yaw = 0.0f; std::vector<Vector3> browse, seats; std::vector<float> browse_yaw, seat_yaw; bool ok = false; int behind = 0; };   // (behind: browse spots left out, on the clerk's side)
 	Dictionary data;            // room_people.json "rooms"
 	bool loaded = false;
-	struct Customer { int walker = -1, st = C_IN; float t = 0.0f, look = 0.0f; int looks = 0, spot = -1; };
+	struct Customer { int walker = -1, st = C_IN; float t = 0.0f, look = 0.0f; int looks = 0, spot = -1, talk = 0; };   // (talk: 1 = the word over the counter is on)
 	enum { S_SIT = 0, S_RISE = 1, S_LEAVE = 2, S_GO = 3, S_DONE = 4 };
 	struct Sitter { int walker = -1, seat = -1, st = S_SIT; float t = 0.0f, stay = 60.0f; };
 	struct Shop {
@@ -53,6 +53,7 @@ private:
 		int pay_who = -2;            // who is paying now: -1 the player, a walker, -2 nobody
 		float pay_t = 0.0f; int pay_step = 0;
 		bool seen = true, manual = false, no_money = false;
+		float greet_t = 0.0f;        // (package B) the clerk's greeting of a newcomer: seconds left
 		std::vector<Sitter> sit;
 		std::vector<uint8_t> seat_taken;
 		float floor_y = 0.0f;
@@ -74,6 +75,7 @@ private:
 	int free_seat(const Shop &s) const;
 	void seat(Shop &s, int p_walker, int p_seat, float p_stay, bool p_placed);
 	bool purchase_screen = false;
+	int greets = 0, talks = 0;   // (package B)
 	int buys = 0, sales = 0, refused = 0, customers_in = 0, customers_out = 0, sat_down = 0, got_up = 0, screens = 0;
 
 protected:

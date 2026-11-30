@@ -1,0 +1,48 @@
+CROWD N-P. Monday 9:12 (the office people go in): the player walks pavement 1031 (218 m, zone 2) at (127, 8) to and fro for 8 minutes, the camera 3.5 m behind him
+CROWD     turns on the spot: walker 65 at 7 s, 0.26 m net in 5 s, his body turned 373 deg; mode 0 state 0 why 0 act 0 job 2 party 0 (leader row -1), held 0.0 s
+CROWD     turns on the spot: walker 65 at 7 s, 0.40 m net in 5 s, his body turned 379 deg; mode 0 state 0 why 0 act 0 job 2 party 0 (leader row -1), held 0.0 s
+CROWD     turns on the spot: walker 65 at 7 s, 0.49 m net in 5 s, his body turned 382 deg; mode 0 state 0 why 0 act 0 job 2 party 0 (leader row -1), held 0.0 s
+CROWD     stands in a doorway (place 4317 kind 1 sub 11): walker 105 mode 2 act 27 job 26 goal 4317 enter 0, 8 s
+CROWD     stands in a doorway (place 4320 kind 1 sub 1): walker 106 mode 2 act 27 job 26 goal 4320 enter 0, 10 s
+CROWD     turns on the spot: walker 33 at 10 s, 0.55 m net in 5 s, his body turned 380 deg; mode 0 state 0 why 4 act 0 job 0 party 6 (leader row 32), held 3.2 s
+CROWD     turns on the spot: walker 33 at 11 s, 0.44 m net in 5 s, his body turned 376 deg; mode 0 state 0 why 4 act 0 job 0 party 6 (leader row 32), held 3.4 s
+CROWD     turns on the spot: walker 33 at 11 s, 0.33 m net in 5 s, his body turned 370 deg; mode 0 state 0 why 4 act 0 job 0 party 6 (leader row 32), held 3.6 s
+CROWD     turns on the spot: walker 33 at 11 s, 0.31 m net in 5 s, his body turned 367 deg; mode 0 state 0 why 6 act 0 job 0 party 6 (leader row 32), held 3.7 s
+CROWD     turns on the spot: walker 33 at 11 s, 0.28 m net in 5 s, his body turned 363 deg; mode 0 state 0 why 4 act 0 job 0 party 6 (leader row 32), held 3.8 s
+CROWD     stands in a doorway (place 4319 kind 1 sub 0): walker 111 mode 2 act 27 job 26 goal 4319 enter 0, 39 s
+CROWD     appeared in view: walker 141 at 69.1 m, mode 0 act 0 job 0, 84 s
+CROWD     appeared in view: walker 142 at 69.9 m, mode 4 act 0 job 0, 84 s
+CROWD     stands in a doorway (place 4319 kind 1 sub 0): walker 145 mode 2 act 27 job 26 goal 4319 enter 0, 103 s
+CROWD     appeared in view: walker 152 at 59.5 m, mode 2 act 0 job 0, 108 s
+CROWD     appeared in view: walker 154 at 69.5 m, mode 0 act 0 job 0, 113 s
+CROWD     stands in a doorway (place 4320 kind 1 sub 1): walker 164 mode 2 act 27 job 26 goal 4320 enter 0, 127 s
+CROWD     appeared in view: walker 167 at 69.7 m, mode 0 act 4 job 0, 129 s
+CROWD     appeared in view: walker 172 at 55.6 m, mode 2 act 1 job 0, 132 s
+CROWD     stands in a doorway (place 4319 kind 1 sub 0): walker 251 mode 3 act 0 job 0 goal -1 enter 0, 174 s
+CROWD     stands in a doorway (place 4319 kind 1 sub 0): walker 260 mode 3 act 0 job 0 goal -1 enter 0, 179 s
+CROWD     stands in a doorway (place 4319 kind 1 sub 0): walker 251 mode 3 act 0 job 0 goal -1 enter 0, 180 s
+CROWD     611 appeared, 118 out of a door, 6 went in, 508 left; turns on the spot so far 2517 (people 146), doorway standers 37, door knots 6; the crowd's step 0.0138 ms on average (1.439 at worst)
+CROWD N-P. Wednesday 12:30: the player walks pavement 1031 (218 m, zone 2) at (127, 8) to and fro for 8 minutes, the camera 3.5 m behind him
+CROWD     767 appeared, 136 out of a door, 13 went in, 634 left; turns on the spot so far 7957 (people 361), doorway standers 69, door knots 18; the crowd's step 0.0231 ms on average (0.598 at worst)
+CROWD     turners by what they were doing: mode 0 state 0 why 4 act 0: 4611 (the first: walker 33 (Mon) at 10 s)
+CROWD     turners by what they were doing: mode 0 state 0 why 0 act 0: 623 (the first: walker 65 (Mon) at 6 s)
+CROWD     turners by what they were doing: mode 0 state 0 why 3 act 0: 586 (the first: walker 10 (Mon) at 11 s)
+CROWD     turners by what they were doing: mode 0 state 0 why 4 act 4: 565 (the first: walker 44 (Mon) at 117 s)
+CROWD     turners by what they were doing: mode 0 state 0 why 6 act 0: 349 (the first: walker 33 (Mon) at 11 s)
+CROWD     turners by what they were doing: mode 4 state 0 why 4 act 0: 307 (the first: walker 181 (Mon) at 164 s)
+CROWD     turners by what they were doing: mode 4 state 0 why 0 act 0: 188 (the first: walker 30 (Mon) at 16 s)
+CROWD     turners by what they were doing: mode 1 state 0 why 0 act 0: 136 (the first: walker 294 (Mon) at 226 s)
+CROWD   FAIL: N. no full body turns round on the spot (its walker moved under 0.6 m in 5 s, the body turned a full circle, 360 deg): 7957 person-moments, 361 people, worst 1068 deg
+CROWD   FAIL: O. nobody stands in a doorway over 3 s without going through (69 people, 1590 s), no knot of 3 at a door for 5 s (18)
+CROWD   FAIL: P. nobody appears (52) or vanishes (15) within 70 m in view, nobody goes in short of a door (0); (52 appeared in view out of a door)
+CROWD   FAIL: Q. a low jet over the busy pavement: 10 of 119 people within 100 m react within 1.5 s (63 of them were walking, 56 standing, sitting, at work or in a group)
+CROWD     in the runner's way a metre before him: walker 65, 0.41 m off his line; mode 4 state 0 why 0 act 0, party 13 (leader row 62), -0.22 beside its line (half width 0.50), speed 0.57, held 0.0 s
+CROWD     in the runner's way a metre before him: walker 64, 0.22 m off his line; mode 4 state 0 why 0 act 0, party 13 (leader row 62), -0.22 beside its line (half width 0.50), speed 1.29, held 0.0 s
+CROWD     in the runner's way a metre before him: walker 36, 0.31 m off his line; mode 4 state 0 why 4 act 0, party 7 (leader row 34), -0.22 beside its line (half width 0.50), speed 0.00, held 0.1 s
+CROWD     in the runner's way a metre before him: walker 168, 0.28 m off his line; mode 0 state 0 why 4 act 4, party 0 (leader row -1), 0.08 beside its line (half width 0.50), speed 0.00, held 3.2 s
+CROWD     in the runner's way a metre before him: walker 143, 0.01 m off his line; mode 0 state 0 why 4 act 0, party 0 (leader row -1), -0.21 beside its line (half width 0.50), speed 0.00, held 1.2 s
+CROWD     in the runner's way a metre before him: walker 177, 0.42 m off his line; mode 0 state 0 why 0 act 0, party 0 (leader row -1), 0.22 beside its line (half width 0.50), speed 0.60, held 0.0 s
+CROWD   FAIL: R. the player runs along it: of 23 people in his way 6 m ahead, 9 were clear of his line (0.45 m, or at the pavement's edge) a metre before him, 3 looked at him, 23 came within 0.6 m
+CROWD     four set down standing round the player: 1 of 4 turned to look at him within 3 s
+CROWD   FAIL: S. a group standing: its people do something (talk) 0 of 107 half-seconds idle; people standing within 3 m of the player 2 s or more: 4, 1 of them turned to look at him
+RESULT FAIL

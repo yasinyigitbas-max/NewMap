@@ -80,6 +80,9 @@ void Crowd::life_roll(int i, float h) {
 	if (rem < 6.0f || S.len - rem < 6.0f || tier[i] == TIER_FAR) return;
 	const float r = rnd_of(i);
 	if (cfg.local) {   // (30 Nov, cfg.local) a local lingers more: a call standing, a call walking, a shop window, a look round
+		// (package B) on a narrow pavement nobody stops in its middle: he stops only from his file by its edge (else the roll
+		// waits a moment); stopped in the middle of a 1 m pavement, everybody behind him shuffled, turned and turned back
+		if (S.kind == 0 && S.hw < 1.3f && std::fabs(ls[i]) < edge_off(S) - 0.12f) { roll_t[i] = 1.5f; return; }
 		if (goal[i] == -3 && !role[i] && job[i] == JOB_NONE) {   // a wanderer gone past his home ground, walking away from it: he looks round and turns back
 			const float hx_ = home_x[i] - x[i], hz_ = home_z[i] - z[i], hd = std::sqrt(hx_ * hx_ + hz_ * hz_);
 			if ((hd > roam_r[i] && hx_ * hx[i] + hz_ * hz[i] < -0.3f * hd) || r > 0.90f) {   // (... and one roll in ten anyway: he forgot something)
