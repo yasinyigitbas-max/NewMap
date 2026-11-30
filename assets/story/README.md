@@ -134,6 +134,34 @@ The usual view is a dorsal fin circling and going under; it is seen whole only i
   reform, the hats).
 - Limits: the person's melt itself is their clip, not this; the puddle is bright Goo-green.
 
+## 5. The ship (`ship/`): Orla and Zib's
+| | |
+|---|---|
+| files | `ship_hull_near/mid/far.glb`, `ship_beam.glb`, `ship_water.glb`, `ship_exterior_demo.tscn`; `ship_interior.glb`, `ship_interior.tscn` |
+| hull triangles | near **1,668** / mid **468** / far **144** (14.2 m across, 4.4 m tall; a landmark-class object in the kit's table is 8,000 / 2,500 / 200) |
+| beam / water | beam cone **48** (additive), water curtain **128** (alpha-blended, Goo-free: the shark's foam shader) |
+| interior | room + console + three seats + door + portholes **1,512**, glass floor **32**; **2 draws**, 3 omni lights without shadows (the city rooms' budget: 26-32 draws, 13-16k triangles, at most 4 lights) |
+| draw calls | hull 1; + beam 1 while it is on; + water 1 while it rises |
+| textures | `ship_atlas.png` **1024** RGBA for hull and interior (alpha = what glows): ~1.3 MB compressed with mipmaps. It can be halved to 512 (~0.33 MB) if that is too much; `ship_below_placeholder.png` 512 (see below) |
+| shaders | `ship.gdshader` (one texture read; glow from the atlas alpha; `lights_on` dims all glows for the tired ship), `ship_beam.gdshader` (additive, edges brighter, bands running down, `power` instance uniform), `ship_glass_floor.gdshader` (the world far below, see below) |
+| demo clips (`ship_exterior_demo.tscn`, AnimationPlayer `anim`) | `hover` (4 s loop, 10 m up), `rise` (6 s: out of Glorietta Bay from 4.6 m down to 10 m up, water running off the hull, fading), `beam_on` (1.2 s), `beam_off` (0.8 s), `tired` (6 s loop: dips and tilts, chapter 4) |
+
+- **The glass floor** shows the world far below as a window, not a picture on the floor: the view ray goes down
+  `depth` (1,500 m) and reads a top-down picture there, so the city stays put far below while you move, with a
+  cloud layer drifting in between. It takes any top-down picture: **at integration, point `below` at the bake's
+  top-down ground picture of the island** (the far world already holds it, so it costs no memory).
+  `ship_below_placeholder.png` is a painted stand-in, not our map.
+- Tiers: like the kit, the game sets the visibility ranges; for this size, near to ~150 m, mid to ~600 m, far beyond.
+- The beam is a big see-through cone: on a phone, full screen it is one extra blended layer per pixel; keep it short
+  or the camera outside it.
+- The seats are sized for who sits in them: Orla x1.3 (2.1 m tall), the guest x1.0, Zib x0.72 (1.2 m).
+- Pictures: `ship/preview/ship_exterior.png` (tiers, from below, hover, the beam at night with a person under it,
+  tired, rising out of the bay on the game's sea shader), `ship_interior.png` (from the door, the seats, down through
+  the glass floor, the console).
+- Limits: the hull is a smooth lathe shape (no greebles beyond painted panels, the rim lights and three pods); no
+  ramp or opening door on the outside; the water curtain is a ring of falling foam (no spray particles); the interior
+  door is a closed panel; the room is a stage set (it is not inside the hull's shape).
+
 ## Traps met while making these (they matter when the art goes into the game)
 - **Godot's glTF import drops a one-frame spike and position keys under ~5 mm** even with the optimizer off (the bird's
   blink vanished): small moves are made with bone scale held for a few frames.

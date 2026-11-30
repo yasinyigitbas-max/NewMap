@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/story/ship/ship_beam.gdshader" id="1"]
+
+[resource]
+render_priority = 2
+shader = ExtResource("1")
+shader_parameter/col = Color(0.35, 1, 0.42, 1)
+shader_parameter/strength = 0.85

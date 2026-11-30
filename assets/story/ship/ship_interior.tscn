@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/story/ship/ship_interior.glb" id="1_c5vrn"]
+
+[node name="ship_interior" type="Node3D" unique_id=1689046496]
+
+[node name="room" type="Node3D" parent="." unique_id=149971477 instance=ExtResource("1_c5vrn")]
+
+[node name="ceiling_light" type="OmniLight3D" parent="." unique_id=1386660101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+light_color = Color(0.92, 1, 0.96, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="console_glow" type="OmniLight3D" parent="." unique_id=707292584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 2.5)
+light_color = Color(0.5, 1, 0.8, 1)
+light_energy = 0.9
+omni_range = 3.2
+
+[node name="glass_glow" type="OmniLight3D" parent="." unique_id=512200270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+light_color = Color(0.6, 0.8, 1, 1)
+light_energy = 0.45
+omni_range = 2.6
