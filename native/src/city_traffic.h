@@ -125,7 +125,7 @@ private:
 		double clock = 0.0;      // the traffic's own time (the signals run on it)
 		float step_us = 0.0f, carry = 0.0f;
 		int spawned = 0, despawned = 0, buses = 0, bus_stops = 0;
-		int honks = 0, passes = 0, gone_in_view = 0, gone_stuck = 0, gone_in_view_r[10] = { 0 }, let_round = 0;
+		int honks = 0, passes = 0, gone_in_view = 0, gone_stuck = 0, gone_in_view_r[10] = { 0 }, let_round = 0, people_hit = 0;
 		float gone_in_view_d = 1.0e9f;   // (PLAYTEST_E) the core's counts so far
 		Row rows[MAX_ROWS];
 	};

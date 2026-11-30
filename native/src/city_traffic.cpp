@@ -629,6 +629,7 @@ Dictionary CityTraffic::lane_ahead(int p_id, double p_ahead) const {
 	d["stopped_by"] = sim->veto_by[i]; d["lead"] = sim->lead_id[i]; d["pass_lat"] = sim->pass_lat[i]; d["pass_rem"] = sim->pass_rem[i]; d["blocked_s"] = sim->blocked_t[i];
 	{ Array pd; for (int q = 0; q < 5; q++) pd.push_back(sim->pass_dbg[i][q]); for (int q = 0; q < 6; q++) pd.push_back(sim->clear_dbg[i][q]); d["pass_dbg"] = pd; }
 	{ Array ld; for (int q = 0; q < 6; q++) ld.push_back(sim->lead_dbg[i][q]); d["lead_dbg"] = ld; }
+	{ Array sn; for (int q = 0; q < 4; q++) { sn.push_back(sim->seen_id[i][q]); sn.push_back(sim->seen_t[i][q]); } d["seen"] = sn; d["hit_t"] = sim->hit_t[i]; d["react"] = sim->cfg.t_react[sim->temper[i]]; }
 	d["lane"] = L; d["s"] = sim->s[i]; d["len"] = sim->p_len[L]; d["stop_s"] = sim->l_stop_s[L];
 	d["half_w"] = sim->p_hw[L]; d["opp"] = sim->l_opp[L]; d["left"] = sim->l_left[L]; d["right"] = sim->l_right[L];
 	d["opp_half_w"] = sim->l_opp[L] >= 0 ? sim->p_hw[sim->l_opp[L]] : 0.0f;
@@ -644,12 +645,15 @@ Dictionary CityTraffic::lane_ahead(int p_id, double p_ahead) const {
 
 Dictionary CityTraffic::road_stats() const {
 	Dictionary d;
-	d["honks"] = now.honks; d["horns_played"] = horns_played; d["passes"] = now.passes; d["let_round"] = now.let_round;
+	d["honks"] = now.honks; d["horns_played"] = horns_played; d["passes"] = now.passes; d["let_round"] = now.let_round; d["people_hit"] = now.people_hit;
 	d["taken_away_in_view"] = now.gone_in_view; d["taken_away_in_view_nearest"] = now.gone_in_view_d;
 	{ Array r; for (int q = 0; q < 10; q++) r.push_back(now.gone_in_view_r[q]); d["taken_away_in_view_why"] = r; } d["taken_away_stuck"] = now.gone_stuck;
 	d["spawned"] = now.spawned; d["despawned"] = now.despawned;
 	{
 		std::lock_guard<std::mutex> lock(const_cast<std::mutex &>(mx));
+		// (tests) where the drivers last saw the player on foot (the crowd's row for him), or nothing
+		for (size_t k = 0; k + tc::DYN_STRIDE <= input.walkers.size(); k += tc::DYN_STRIDE)
+			if ((int)input.walkers[k + 8] == tc::DYN_PLAYER) d["player_box"] = Vector3(input.walkers[k], input.walkers[k + 1], input.walkers[k + 2]);
 		Dictionary g;
 		for (size_t k = 0; k + 3 < gone_log.size(); k += 4) g[(int)gone_log[k]] = Vector3(gone_log[k + 2], gone_log[k + 1], gone_log[k + 3]);   // id -> (x, why, z)
 		d["gone"] = g;

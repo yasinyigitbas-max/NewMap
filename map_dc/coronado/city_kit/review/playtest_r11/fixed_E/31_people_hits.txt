@@ -1,0 +1,7 @@
+BEFORE PEOPLEHITS 180 s at (0.0, -600.0): people hit by cars (the crowd's count) 0; the core's touches of a person at speed -; people about 52
+BEFORE RESULT PASS
+BEFORE PEOPLEHITS 360 s at (250.0, -750.0): people hit by cars (the crowd's count) 0; the core's touches of a person at speed -; people about 24
+BEFORE PEOPLEHITS 180 s at (0.0, -600.0): people hit by cars (the crowd's count) 0; the core's touches of a person at speed -; people about 52
+AFTER  PEOPLEHITS 180 s at (0.0, -600.0): people hit by cars (the crowd's count) 1; the core's touches of a person at speed 0; people about 52
+AFTER  PEOPLEHITS 360 s at (250.0, -750.0): people hit by cars (the crowd's count) 0; the core's touches of a person at speed 0; people about 26
+AFTER  PEOPLEHITS 180 s at (0.0, -600.0): people hit by cars (the crowd's count) 0; the core's touches of a person at speed 0; people about 52

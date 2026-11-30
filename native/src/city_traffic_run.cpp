@@ -245,7 +245,7 @@ void CityTraffic::step_once(double p_clock) {
 	s.tick = sim->tick; s.t_usec = usec_now(); s.clock = p_clock + STEP_S;
 	s.step_us = (float)sim->st.last_step_us; s.carry = sim->carry;
 	s.spawned = sim->st.spawned; s.despawned = sim->st.despawned; s.buses = sim->st.buses_spawned; s.bus_stops = sim->st.bus_stops_served;
-	s.honks = sim->st.honks; s.passes = sim->st.passes; s.gone_in_view = sim->st.despawn_in_view; s.gone_stuck = sim->st.stuck_despawned; s.let_round = sim->st.let_round; s.gone_in_view_d = sim->st.despawn_in_view_d; for (int q = 0; q < 10; q++) s.gone_in_view_r[q] = sim->st.despawn_in_view_r[q];
+	s.honks = sim->st.honks; s.passes = sim->st.passes; s.gone_in_view = sim->st.despawn_in_view; s.gone_stuck = sim->st.stuck_despawned; s.let_round = sim->st.let_round; s.people_hit = sim->st.people_hit; s.gone_in_view_d = sim->st.despawn_in_view_d; for (int q = 0; q < 10; q++) s.gone_in_view_r[q] = sim->st.despawn_in_view_r[q];
 	{
 		std::lock_guard<std::mutex> lock(mx);
 		shared = s;
