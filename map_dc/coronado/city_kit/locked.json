@@ -3315,6 +3315,21 @@
    "sha256": "c0c9dce8c306bae300715201d7578a582d158f1e06827d17eeaf509efddf50d4",
    "by": "Yasin",
    "date": "2026-11-28"
+  },
+  "n_un_ne": {
+   "sha256": "12942b34a05bfc117d6bfbdc898794b46aab77322d9100d81f3b620286946d98",
+   "by": "Yasin",
+   "date": "2026-11-30"
+  },
+  "n_un_nw": {
+   "sha256": "764806952a8bea94d0558162e23de39cb2c77d358366dd9a716d4e07c5271710",
+   "by": "Yasin",
+   "date": "2026-11-30"
+  },
+  "t_un_campus": {
+   "sha256": "2cc2f89f9381bedcfd6f849af5897a889066faadf7874b86741d7c7e0abf52bc",
+   "by": "Yasin",
+   "date": "2026-11-30"
   }
  },
  "files": {

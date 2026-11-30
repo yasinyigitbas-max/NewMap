@@ -141,7 +141,9 @@ as the fix.
 | `ground_holes.py` + `ground_poke.py` HOLE (not under a building) | before 267 patches, 139.8 m2; after 0 patches of 0.25 m2 or more, 2.1 m2 in specks |
 | `ground_holes.py` BARE | 0 m2 before (nothing to fix) |
 | `ground_holes.py` OVERLAP, the two tennis courts | 1,620 m2 each -> rows removed |
-| `tools/city/run/checks.sh` (validator, trees, sink, rooms, lock test) | see below |
+| `tools/city/run/checks.sh`, whole city | validator: its last 30 lines name only other pieces (riprap on the shore fill, the ferry landing); its total was cut off by the script's `tail`; tree audit: no result (its 40 min ran out); sink: 2 props off the ground in `j_cc` (not mine); rooms: 4 problems, all 'bare' shelves in 4 rooms (known, package C's); lock test RESULT PASS |
+| validator + tree audit on the changed area alone (the 4 campus quarters, t_un_campus, n_un_core, the civic band with x_civic_park_life: 37 pieces) | CHECKS 0 problems (5,429 props, 88 buildings); TREES 177 checked, 0 in hard ground |
+| relock | n_un_ne, n_un_nw, t_un_campus locked again (Yasin's "fix all of them"); lock test RESULT PASS |
 | `tests/game/bench_drive_cost.gd -- --nopeople --traffic=0 --hash` | NOT run here: it needs the game's native module (not built in this cloud session). No file it reads changed: it builds its own flat floor and reads `city_kit/traffic/streets.bin`; no movement code, no native code, no streets file was touched |
 
 What these checks cannot see: props and decals covering a hole; the land under the city as the game really draws it;
@@ -150,7 +152,7 @@ whether a new prop or sign reads well from every side; the runtime bake of the w
 ## Files (package D's own)
 - bake: `tools/city/bake/bake_runtime.gd` (`_room_box`, `_room_floor_ys`, `_room_floor_tris`)
 - new pieces (drafts, NOT locked, waiting for Yasin's look): `n_un_core`, `fx_holes_d`, `x_civic_park_life`
-- changed locked pieces (props out only): `n_un_ne`, `n_un_nw`, `t_un_campus` - relocked after the checks
+- changed locked pieces (props out only): `n_un_ne`, `n_un_nw`, `t_un_campus` - relocked
 - layout `city_grid_layout.json`: + n_un_core, + fx_holes_d, + x_civic_park_life, - n_w_p1, - n_w_h1
 - tools: `tools/city/audit/ground_tris_dump.gd`, `ground_raster.c`, `ground_holes.py`, `ground_poke.py`,
   `holes_fill_plan.py`; `tools/city/pilot/remove_props.gd`; `tests/city_kit/test_room_floors.gd`
