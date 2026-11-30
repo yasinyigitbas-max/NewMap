@@ -20,6 +20,8 @@ static const float DENS[5] = { 2.5f, 4.0f, 9.0f, 12.0f, 5.0f };
 static inline float cross_pace(float v0) { return std::max(v0 * 1.25f, 1.6f); }
 static const float JOG = 3.2f;
 static const float FLEE_V = 3.3f;
+// (30 Nov, package B, cfg.local) within this far in view nobody is set down or taken away (reports/PLAYTEST_B.md, rule 6)
+static const float SEEN_M = 72.0f;
 
 // the two files of a pavement lie this far either side of its middle; a person may go this far at most
 static inline float file_off(const Seg &S) { return clampf(S.hw - RAD - 0.07f, 0.10f, 0.42f); }

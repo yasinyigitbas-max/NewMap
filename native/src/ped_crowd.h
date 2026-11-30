@@ -261,6 +261,16 @@ public:
 	int8_t job_n[MAX_PEDS];
 	int32_t job_last[MAX_PEDS];
 	float watch_cd[MAX_PEDS];
+	// (30 Nov, play test R11 package B, cfg.local; reports/PLAYTEST_B.md) the side he chose to step to when held (+1 his
+	// left, -1 his right, 0 none: kept, not swapped every half second: Yasin, "they kept turning s w n e"); a glance (his
+	// facing turned to glance_yaw for glance_t s while he goes on with what he does: the player near him, a jet, a horn);
+	// the pause before he notices the player again; a wait beside a door somebody is in
+	int8_t side_sgn[MAX_PEDS];
+	float glance_t[MAX_PEDS], glance_yaw[MAX_PEDS], notice_cd[MAX_PEDS];
+	uint8_t door_wait[MAX_PEDS];
+	float lean_t[MAX_PEDS];
+	float step_cd[MAX_PEDS];                    // (package B) seconds before he may make another side step while held (one at a time, not to and fro)                     // (package B) seconds he keeps leaning to his right for somebody who came at him (no flicker)
+	float jet_dx = 0.0f, jet_dz = 1.0f;          // (the last low jet's way: they look after it)
 	int job_count[JOB_N] = { 0 };
 	int n_base_places = -1;                    // places from places.bin; the work spots follow them (-1: no spots added)
 	std::vector<int32_t> spots_of[PL_KINDS];   // the work spots by kind (numbers in places); the office doors too (PL_SHOP, sub 1)
@@ -333,6 +343,10 @@ public:
 	bool to_body(int p_id, bool p_on, float p_x, float p_z);       // a physical body has it (on), or gives it back at that place (off)
 	void scare(float p_x, float p_z, float p_radius, float p_seconds);
 	void look_up(float p_x, float p_z, float p_r, float p_dx, float p_dz);   // (30 Nov) a jet low overhead: people near stop a moment and look after it
+	// (30 Nov, package B) a sound people hear (NOISE_*): within p_r of it they glance at it; how much more they do depends
+	// on the sound and on who they are (reports/PLAYTEST_B.md, rules 4)
+	enum { NOISE_HORN = 0, NOISE_CRASH = 1, NOISE_SHOT = 2, NOISE_JET = 3, NOISE_FALL = 4 };
+	void hear(float p_x, float p_z, float p_r, int p_kind);
 	void bus_at(int p_place, bool p_on, float p_door_x, float p_door_z, int p_get_off);
 	bool fight(int p_a, int p_b);                                   // (the game) two people come to blows where they stand
 	void conv_end() { conv_line = 99; }                            // the game: this conversation has no more lines
@@ -438,6 +452,13 @@ private:
 	void make_party(int lead, int kind);
 	bool spawn_seen(float sx, float sz) const;
 	bool seen_at(float sx, float sz) const;       // (29 Nov) could the camera see somebody there (the rule population() takes people away by)
+	// (30 Nov, package B) the places nobody walks to stand at; a door's point and the spot beside it
+	bool door_place(const Place &P) const;        // a door people go in and out of (a shop, a home, a church, a school ...)
+	void beside_door(int i, const Place &P, float out, float side, float &r_x, float &r_z, float &r_yaw) const;
+	bool door_busy(int p, int i) const;           // somebody else in that door's mouth now
+	void glance(int i, float p_yaw, float p_s);
+	void notice_player();                         // four times a second: people standing near the player look at him; a runner is made way for
+	bool runner_near(int i, float &r_side) const; // the player runs at him: which side of the player's way he is on
 	void there_step(int i, float h);              // (29 Nov) an only_there row outside its stay: it stands, and goes once unseen   // (29 Nov) a point where nobody may appear now: close in front of the camera
 	void trail_push(int i);
 	void follow(int i, float h);

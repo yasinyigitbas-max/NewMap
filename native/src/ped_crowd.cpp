@@ -368,6 +368,7 @@ int Crowd::new_row(int k, float su, int d, float sl, uint32_t p_look) {
 		// under cfg.local only, so the old logic stays exactly as it was)
 		if (cfg.local) left_far[i] = 0;
 		job[i] = JOB_NONE; job_n[i] = 0; job_last[i] = -1; watch_cd[i] = 0.0f;
+		side_sgn[i] = 0; glance_t[i] = 0.0f; glance_yaw[i] = 0.0f; notice_cd[i] = 0.0f; door_wait[i] = 0; lean_t[i] = 0.0f; step_cd[i] = 0.0f;   // (package B: new fields; nothing old reads them)
 	}
 	party[i] = 0; leader[i] = -1; pkind[i] = PK_NONE; slot[i] = 0; psize[i] = 1; abreast[i] = 0; trail_at[i] = 0; trail_d[i] = 0.0f;
 	for (int q = 0; q < TRAIL_N; q++) { trail[i][q][0] = sx; trail[i][q][1] = sy; trail[i][q][2] = sz; }
@@ -456,9 +457,13 @@ void Crowd::population(double clock) {
 		const Seg &S = segs[seg[i]];
 		const float dx = x[i] - cam_x, dz = z[i] - cam_z, d2 = dx * dx + dz * dz;
 		if (mode[i] == M_BODY || mode[i] == M_HELD || (flags[i] & F_SCRIPT)) { walkers++; continue; }   // (the game has it)
-		const bool gone = (!cfg.whole && d2 > cfg.despawn_r * cfg.despawn_r) || (!only_there[i] && !cell_ok.empty() && (S.cell < 0 || !cell_ok[S.cell]));
+		bool gone = (!cfg.whole && d2 > cfg.despawn_r * cfg.despawn_r) || (!only_there[i] && !cell_ok.empty() && (S.cell < 0 || !cell_ok[S.cell]));
+		// (30 Nov, package B, Yasin: "people still snap in and out of existance in front of us") one whose cell has gone
+		// stays while the camera sees him (and is not past the far ring): he is taken once out of sight
+		if (gone && cfg.local && d2 <= cfg.despawn_r * cfg.despawn_r && seen_at(x[i], z[i])) gone = false;
 		if (gone) { kill(i, 0); continue; }
-		const bool unseen = cfg.whole || d2 > cfg.view_r * cfg.view_r || ((cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz < 0.0f);
+		const float vr = cfg.local ? SEEN_M : cfg.view_r;
+		const bool unseen = cfg.whole || d2 > vr * vr || ((cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz < 0.0f);
 		if (unseen && mode[i] == M_LINE && state[i] != ST_PAUSE && still_t[i] > cfg.stuck_s) { kill(i, 2); st.taken_stuck++; continue; }
 		if (flags[i] & F_RESIDENT) continue;
 		walkers++;
@@ -538,13 +543,15 @@ bool Crowd::spawn_seen(float sx, float sz) const {
 	const float dx = sx - cam_x, dz = sz - cam_z, dd = std::sqrt(dx * dx + dz * dz);
 	if (dx * cam_fx + dz * cam_fz <= (cfg.local ? 0.42f : 0.5f) * dd) return false;   // (30 Nov, cfg.local: a few degrees outside the screen's edge, not on it: one set down on the edge stepped into view)
 	if (dd < (filling_now ? 40.0f : cfg.view_r)) return true;
+	if (cfg.local && !filling_now) return dd < std::max(cfg.ring_out * 0.75f, SEEN_M);   // (30 Nov, package B: nobody set down in view within 72 m)
 	return !filling_now && dd < cfg.ring_out * 0.75f;
 }
 
 bool Crowd::seen_at(float sx, float sz) const {
 	if (cfg.whole) return false;
 	const float dx = sx - cam_x, dz = sz - cam_z;
-	if (dx * dx + dz * dz > cfg.view_r * cfg.view_r) return false;
+	const float vr = cfg.local ? SEEN_M : cfg.view_r;   // (30 Nov, package B: nobody taken away in view within 72 m)
+	if (dx * dx + dz * dz > vr * vr) return false;
 	return !((cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz < 0.0f);
 }
 
@@ -573,11 +580,15 @@ bool Crowd::free_move(int i, float gx, float gz, float speed, float h) {
 		blocked_t[i] += h; v[i] = 0.0f; st.refused++;
 		if (blocked_t[i] > (road ? 0.3f : 3.0f)) thin[i] = 1;
 		if (blocked_t[i] > (road ? 0.1f : 1.0f)) {   // round the body in its way: a short step to one side
-			const float s = ((id[i] + (int)(blocked_t[i] * 0.5f)) & 1) ? 1.0f : -1.0f, stp2 = road ? 0.12f : 0.06f;
+			float s = ((id[i] + (int)(blocked_t[i] * 0.5f)) & 1) ? 1.0f : -1.0f, stp2 = road ? 0.12f : 0.06f;
+			if (cfg.local && !road) {   // (package B) he waits 2 s; then ONE side, the one with room, kept; a slow step (no shuffling on the spot)
+				if (side_sgn[i] == 0) side_sgn[i] = free_at(i, x[i] + uz * 0.25f, z[i] - ux * 0.25f) ? 1 : -1;
+				s = (float)side_sgn[i]; stp2 = blocked_t[i] > 2.0f ? 0.02f : 0.0f;
+			}
 			nx = x[i] + uz * s * stp2; nz = z[i] - ux * s * stp2;
 			ok = free_at(i, nx, nz);
 		}
-	} else if (stp > 0.004f) { blocked_t[i] = 0.0f; if (thin[i] && free_at(-1, nx, nz, i)) thin[i] = 0; }
+	} else if (stp > 0.004f) { blocked_t[i] = 0.0f; if (cfg.local) side_sgn[i] = 0; if (thin[i] && free_at(-1, nx, nz, i)) thin[i] = 0; }
 	if (ok) {
 		const float md = std::sqrt((nx - x[i]) * (nx - x[i]) + (nz - z[i]) * (nz - z[i]));
 		y[i] += (ty[i] - y[i]) * std::min(1.0f, md / std::max(dd, 0.05f));
@@ -601,6 +612,21 @@ void Crowd::update(int i, float h, double clock) {
 				door_t[i] -= h; v[i] = 0.0f; act[i] = A_DOOR;
 				if (door_t[i] <= 0.0f) { door_t[i] = 0.0f; st.boarded++; event(E_BOARD, id[i], goal[i], 0.0f); kill(i, 6); }
 				break;
+			}
+			// (30 Nov, package B, Yasin: "5 people are waiting in front of the door, preventing entrance for us") going in at a
+			// door somebody is in: he waits BESIDE it (not in front of it), facing it, and goes when it is free
+			if (cfg.local && enter_goal[i] && goal[i] >= 0 && goal[i] < (int)places.size() && door_place(places[goal[i]])) {
+				const Place &P = places[goal[i]];
+				const float ddx = P.x - x[i], ddz = P.z - z[i];
+				if (ddx * ddx + ddz * ddz < 3.0f * 3.0f && door_busy(goal[i], i)) {
+					float wx, wz, wyaw;
+					beside_door(i, P, 1.0f, 1.1f, wx, wz, wyaw);
+					door_wait[i] = 1;
+					if (free_move(i, wx, wz, std::min(v0[i], 1.2f) * cfg.pace, h)) { v[i] = 0.0f; yaw[i] += clampf(wrap_pi(std::atan2(ddx, ddz) - yaw[i]), -5.0f * h, 5.0f * h); }
+					else if (blocked_t[i] > 14.0f) { free_place(i); goal[i] = -1; mode[i] = M_BACK; tx[i] = bx[i]; tz[i] = bz[i]; blocked_t[i] = 0.0f; door_wait[i] = 0; }
+					break;
+				}
+				door_wait[i] = 0;
 			}
 			if (free_move(i, tx[i], tz[i], std::min(v0[i], 1.4f) * cfg.pace, h)) arrive(i);
 			else if (blocked_t[i] > 14.0f && !boarding[i]) { free_place(i); goal[i] = -1; mode[i] = M_BACK; tx[i] = bx[i]; tz[i] = bz[i]; blocked_t[i] = 0.0f; }   // it cannot get there: back
@@ -691,7 +717,31 @@ void Crowd::walk_line(int i, float h, double clock) {
 	if (hurt_t[i] > 0.0f && state[i] != ST_PAUSE) { hurt_t[i] -= h; if (hurt_t[i] <= 0.0f && hurt_v0[i] > 0.0f) v0[i] = hurt_v0[i]; }   // (hurt: he walks slowly for a while, then as before)
 	if (state[i] == ST_PAUSE) {   // stands a while where it is: a phone, a shop window, somebody it knows, a look at something
 		pause_t[i] -= h; v[i] = 0.0f; why[i] = WHY_PAUSE; still_t[i] += h;
-		if (flags[i] & F_FACE) yaw[i] += clampf(wrap_pi(face_yaw[i] - yaw[i]), -5.0f * h, 5.0f * h);
+		if (glance_t[i] > 0.0f) { glance_t[i] -= h; yaw[i] += clampf(wrap_pi(glance_yaw[i] - yaw[i]), -5.0f * h, 5.0f * h); }   // (package B: a look at the player, a jet, a horn)
+		else if (flags[i] & F_FACE) yaw[i] += clampf(wrap_pi(face_yaw[i] - yaw[i]), -5.0f * h, 5.0f * h);
+		float rs_;
+		if (cfg.local && S.kind == 0 && !(flags[i] & F_FACE) && S.hw < 1.3f && leader[i] < 0 && act[i] != A_FIGHT && act[i] != A_ARGUE) {
+			// (package B) stopped on a narrow pavement (a call, a look round): one step to his right edge, out of the others'
+			// way (he stood in the middle of a 1 m pavement and everybody behind him shuffled and turned back)
+			const float want = std::fabs(ls[i]) > 0.08f ? (ls[i] > 0.0f ? edge_off(S) : -edge_off(S)) : -edge_off(S) * (float)dir[i];   // (the edge he is nearer; in the middle his right)
+			if (std::fabs(want - ls[i]) > 0.02f) {
+				int hh = hint[i]; float qx, qy, qz, tx_, tz_;
+				const float nl = ls[i] + clampf(want - ls[i], -0.12f * h, 0.12f * h);   // (slowly: a quick step set the full body walking sideways and round)
+				at(S, u[i], nl, hh, qx, qy, qz, tx_, tz_);
+				if (free_at(i, qx, qz)) { ls[i] = nl; x[i] = qx; z[i] = qz; y[i] = qy; }
+			}
+		}
+		if (cfg.local && S.kind == 0 && runner_near(i, rs_)) {   // (package B) the player runs at him where he stands: a step out of his way
+			int hh = hint[i]; float ax, ay, az, tx_, tz_;
+			at(S, u[i], ls[i], hh, ax, ay, az, tx_, tz_);
+			const float wl = std::sqrt(pl_vx * pl_vx + pl_vz * pl_vz), wx = pl_vx / wl, wz = pl_vz / wl;
+			const float nx_ = wz * rs_, nz_ = -wx * rs_;            // (away from his way, on the side he is on)
+			const float dl = (nx_ * tz_ - nz_ * tx_) * 1.3f * h;    // (the pavement's left is (tz, -tx))
+			const float e0 = edge_off(S) + 0.25f, nl = clampf(ls[i] + dl, -e0, e0);
+			float qx, qy, qz;
+			at(S, u[i], nl, hh, qx, qy, qz, tx_, tz_);
+			if (std::fabs(nl - ls[i]) > 1.0e-4f && free_at(i, qx, qz)) { ls[i] = nl; x[i] = qx; z[i] = qz; y[i] = qy; }
+		}
 		if (pause_t[i] <= 0.0f || flee_t[i] > 0.0f) {
 			if (act[i] == A_FIGHT && fwin[i] && cfg.cheer_s > 0.0f && flee_t[i] <= 0.0f) { act[i] = A_CHEER; pause_t[i] = cfg.cheer_s; return; }   // he has won
 			if (rising(i, h)) return;   // (out of a crouch, out of a fight: that takes a moment)
@@ -825,6 +875,20 @@ void Crowd::walk_line(int i, float h, double clock) {
 		}
 	}
 	if (known >= 0) { meet(i, known); if (state[i] == ST_PAUSE) return; }
+	// (30 Nov, package B) the player runs at him: he steps to the side of the pavement away from the player's way in good
+	// time (from 9 m, not when he is 3 m off), looks at him; one in three says something as he goes by
+	if (cfg.local && S.kind == 0) {
+		float rs_;
+		if (runner_near(i, rs_)) {
+			const float wl = std::sqrt(pl_vx * pl_vx + pl_vz * pl_vz), wx = pl_vx / wl, wz = pl_vz / wl;
+			const float nx_ = wz * rs_, nz_ = -wx * rs_;
+			const float toward_left = nx_ * lx + nz_ * lz;
+			side_goal[i] = toward_left > 0.0f ? e + 0.25f : -(e + 0.25f); side_t[i] = 1.0f;
+			if (glance_t[i] <= 0.0f) glance(i, std::atan2(pl_x - x[i], pl_z - z[i]), 1.6f);
+			const float dx = pl_x - x[i], dz = pl_z - z[i];
+			if (dx * dx + dz * dz < 2.5f * 2.5f && bump_cd[i] <= 0.0f && look[i] % 3u == 0u) { bump_cd[i] = 6.0f; event(E_BUMP, id[i], 1, 0.0f); }   // ("Hey!": CityTalk's complaint)
+		}
+	}
 
 	// ---- what it does
 	float lat_goal = S.kind == 1 ? (looked[i] ? own_lat[i] : wait_lat[i]) : clampf(-q + file_bias[i], -e, e);   // (seen along its own way: - = its right)
@@ -859,6 +923,10 @@ void Crowd::walk_line(int i, float h, double clock) {
 			}
 		} else if (!pass[i] && S.kind == 0 && own - lead_v > (cfg.local ? cfg.pass_dv : 0.22f) && lead_gap < (cfg.local ? 2.2f : 1.6f) && !left_busy && onc_gap >= BIG && rem > 6.0f && lead_j >= 0) { pass[i] = 1; pass_t[i] = 0.0f; }
 	}
+	if (cfg.local && S.kind == 0) {   // (package B) the lean for somebody coming is kept 0.8 s: seen and not seen in turn, he zig-zagged 7 cm every step
+		if (onc_gap < BIG) lean_t[i] = 0.8f;
+		else if (lean_t[i] > 0.0f) { lean_t[i] -= h; lat_goal = std::min(lat_goal, lt_now); }
+	}
 	if (onc_gap < BIG) {   // somebody comes at it: each leans to his own right edge, and they slow as they meet
 		lat_goal = S.kind == 1 ? std::min(own_lat[i], -q) : (wide ? std::max(std::min(lat_goal, lt_now) - 0.5f, -e) : -e);   // (30 Nov, cfg.local: on a wide pavement half a metre to his right, not to its edge)
 		vd = std::min(vd, std::max(0.3f, onc_gap));
@@ -867,6 +935,10 @@ void Crowd::walk_line(int i, float h, double clock) {
 	if (side_t[i] > 0.0f) { side_t[i] -= h; lat_goal = side_goal[i]; }
 	if (hold_) vd = 0.0f;
 	if (thin[i]) vd = std::min(vd, 0.6f);   // sideways it shuffles
+	// (30 Nov, package B, cfg.local) he walks or he stands: no creeping at a few cm a second behind somebody. The full body
+	// sets off when its walker's point moves at 0.15 m/s and stops only when it is nearly still: a creep kept it walking
+	// round its walker's point (Yasin: "they kept turning s w n e without ever moving forward")
+	if (cfg.local && vd < 0.3f && S.kind == 0) vd = 0.0f;
 	// Right behind somebody who stands. If he waits at a kerb this one is going to as well, it queues behind him.
 	// Otherwise it is held as by any body in its way: it looks for a free place beside him (below).
 	bool queued = false;
@@ -882,7 +954,13 @@ void Crowd::walk_line(int i, float h, double clock) {
 	v[i] = std::max(v[i] + clampf(vd - v[i], -3.5f * h, (vd > v0[i] ? 2.5f : 1.4f) * h), 0.0f);
 	const float lt0 = ls[i] * d;
 	const float bound = std::max(std::max(e, std::fabs(lt0)), side_t[i] > 0.0f ? std::min(std::fabs(lat_goal), e + (S.kind == 1 ? 1.0f : 0.25f)) : 0.0f);
-	const float lt = clampf(lt0 + clampf(lat_goal - lt0, -0.7f * h, 0.7f * h), -bound, bound);
+	// (30 Nov, package B, cfg.local) sideways at 0.7 m/s only while he walks on or means to step aside (side_t); standing,
+	// his place across the pavement drifts slowly: the full body faces the way its walker's point moves, and a quick
+	// sideways shuffle on the spot turned it round and round (Yasin: "they kept turning s w n e")
+	float lat_v = (cfg.local && side_t[i] <= 0.0f && S.kind == 0) ? (v[i] < 0.25f ? 0.0f : std::min(0.7f, 0.15f + 0.5f * v[i])) : 0.7f;   // (sideways no faster than half his pace)
+	float rs0_;
+	if (cfg.local && S.kind == 0 && runner_near(i, rs0_)) lat_v = 1.5f;   // (a quick step out of a runner's way)
+	const float lt = clampf(lt0 + clampf(lat_goal - lt0, -lat_v * h, lat_v * h), -bound, bound);
 	float nu = u[i] + d * v[i] * h;
 	const float nl = lt * d;
 	float nx, ny, nz, ax_, az_;
@@ -906,30 +984,50 @@ void Crowd::walk_line(int i, float h, double clock) {
 		u[i] = nu; ls[i] = nl; hint[i] = hn; x[i] = nx; y[i] = ny; z[i] = nz;
 		if (leader[i] == i) trail_push(i);
 	} else still_t[i] += h;
-	yaw[i] += clampf(wrap_pi(std::atan2(fx, fz) - yaw[i]), -4.0f * h, 4.0f * h);
+	if (glance_t[i] > 0.0f) { glance_t[i] -= h; yaw[i] += clampf(wrap_pi(glance_yaw[i] - yaw[i]), -4.0f * h, 4.0f * h); }   // (package B: a look aside as he goes)
+	else yaw[i] += clampf(wrap_pi(std::atan2(fx, fz) - yaw[i]), -4.0f * h, 4.0f * h);
 	why[i] = wy;
 	if (queued) state[i] = ST_WAIT;
 
 	// ---- held for more than a second: a free place beside? Held for three: sideways. Held for long on a pavement: round.
 	const bool urgent = S.kind == 1 && looked[i];   // (on the road: a way round at once, sideways at once)
 	// Standing held for long in a tight place (three people in a corner a metre wide): it squeezes along the very edge.
-	if (still_t[i] > 12.0f && blocked_t[i] > 0.0f && side_t[i] <= 0.0f && S.kind == 0 && !hold_) {
-		side_goal[i] = (((id[i] + tick / 100) & 1) ? 1.0f : -1.0f) * (e + 0.25f); side_t[i] = 4.0f; st.sidesteps++;
+	if (cfg.local && step_cd[i] > 0.0f) step_cd[i] -= h;
+	const bool may_step = !cfg.local || urgent || S.kind != 0 || step_cd[i] <= 0.0f;   // (package B: held on a pavement, one side step in 6 s)
+	if (still_t[i] > 12.0f && blocked_t[i] > 0.0f && side_t[i] <= 0.0f && S.kind == 0 && !hold_ && may_step) {
+		const float sg = cfg.local && side_sgn[i] != 0 ? (float)side_sgn[i] : ((((id[i] + tick / 100) & 1) ? 1.0f : -1.0f));   // (package B: the side he chose)
+		side_goal[i] = sg * (e + 0.25f); side_t[i] = 4.0f; st.sidesteps++;
+		if (cfg.local) side_sgn[i] = (int8_t)(sg > 0.0f ? 1 : -1);
 	}
 	if (urgent && blocked_t[i] > 1.5f && side_t[i] <= 0.0f) {
-		side_goal[i] = (((tick / 60) & 1) ? 1.0f : -1.0f) * (e + 1.0f); side_t[i] = 3.0f; st.sidesteps++;   // (its own right first, then the other side, turn about)
+		float sg = (((tick / 60) & 1) ? 1.0f : -1.0f);
+		if (cfg.local) { if (side_sgn[i] == 0) side_sgn[i] = -1; else if (blocked_t[i] > 4.5f && blocked_t[i] < 4.6f) side_sgn[i] = (int8_t)-side_sgn[i]; sg = (float)side_sgn[i]; }   // (package B: his right first, the other side once, not to and fro)
+		side_goal[i] = sg * (e + 1.0f); side_t[i] = 3.0f; st.sidesteps++;   // (its own right first, then the other side, turn about)
 	}
-	if (blocked_t[i] > (urgent ? 0.15f : 1.2f) && side_t[i] <= 0.0f) {
-		const float c3[3] = { -e, 0.0f, e };
-		const int k0 = std::min((int)(rnd_of(i) * 3.0f), 2);
+	if (cfg.local && !urgent && S.kind == 0 && may_step && blocked_t[i] > 0.8f && side_t[i] <= 0.0f && lead_j >= 0 && v[lead_j] < 0.1f && lead_gap < 0.6f) {
+		// (package B) the one in his way stands (a call, a look round): he goes round him on the side away from him, as far
+		// as the pavement's edge and a quarter metre over it, turned sideways if he must; the side is kept
+		const float their = lt + lead_sd;
+		const float g = their > lt ? -(e + 0.25f) : (their < lt ? e + 0.25f : (side_sgn[i] >= 0 ? e + 0.25f : -(e + 0.25f)));
+		float sx, sy, sz; int hh = hint[i];
+		at(S, u[i], (lt + clampf(g - lt, -0.3f, 0.3f)) * d, hh, sx, sy, sz, ax_, az_);
+		if (free_at(i, sx, sz)) { side_goal[i] = g; side_t[i] = 3.0f; side_sgn[i] = (int8_t)(g > 0.0f ? 1 : -1); st.sidesteps++; step_cd[i] = 6.0f; if (std::fabs(g - their) < 0.45f) { thin[i] = 1; thin_t[i] = 0.0f; } }
+	}
+	if (blocked_t[i] > (urgent ? 0.15f : 1.2f) && side_t[i] <= 0.0f && may_step) {
+		float c3[3] = { -e, 0.0f, e };
+		int k0 = std::min((int)(rnd_of(i) * 3.0f), 2);
+		if (cfg.local) {   // (package B) the side he chose first, then the middle, then the other; one chosen is kept
+			const float sg = side_sgn[i] != 0 ? (float)side_sgn[i] : (lt >= 0.0f ? 1.0f : -1.0f);
+			c3[0] = sg * e; c3[1] = 0.0f; c3[2] = -sg * e; k0 = 0;
+		}
 		for (int k = 0; k < 3; k++) {
 			const float g = c3[(k0 + k) % 3];
 			if (std::fabs(g - lt) < 0.12f) continue;
 			float sx, sy, sz; int hh = hint[i];
 			at(S, u[i] + d * 0.2f, (lt + clampf(g - lt, -0.3f, 0.3f)) * d, hh, sx, sy, sz, ax_, az_);
-			if (free_at(i, sx, sz)) { side_goal[i] = g; side_t[i] = 2.5f; st.sidesteps++; break; }
+			if (free_at(i, sx, sz)) { side_goal[i] = g; side_t[i] = cfg.local ? 4.0f : 2.5f; st.sidesteps++; if (cfg.local) { step_cd[i] = 6.0f; if (std::fabs(g) > 0.05f) side_sgn[i] = (int8_t)(g > 0.0f ? 1 : -1); } break; }
 		}
-		if (side_t[i] <= 0.0f) { side_t[i] = 0.4f; side_goal[i] = lt; }   // (nothing free: look again in a moment)
+		if (side_t[i] <= 0.0f) { side_t[i] = cfg.local ? 1.0f : 0.4f; side_goal[i] = lt; }   // (nothing free: look again in a moment; package B: he stands still meanwhile)
 	}
 	if (!thin[i] && blocked_t[i] > (urgent ? 0.3f : 3.0f)) { thin[i] = 1; thin_t[i] = 0.0f; st.sidled++; }
 	else if (thin[i]) {
@@ -939,7 +1037,11 @@ void Crowd::walk_line(int i, float h, double clock) {
 	// (30 Nov, cfg.local) wedged for 20 s on a pavement with his held time starting again and again (between a group's
 	// seated leader and one of its people on a 1.5 m pavement, console test M): he turns round as one held 9 s does
 	if (cfg.local && still_t[i] > 20.0f && blocked_t[i] > 0.0f && S.kind == 0 && !hold_ && !queued && veto_what != 2) blocked_t[i] = 9.5f;
-	if (blocked_t[i] > 9.0f && S.kind == 0 && !hold_ && veto_what != 2) { dir[i] = (int8_t)-d; nxt[i] = -1; pass[i] = 0; blocked_t[i] = 0.0f; side_t[i] = 0.0f; st.turned++; route_n[i] = 0; goal[i] = -1; }
+	if (blocked_t[i] > 9.0f && S.kind == 0 && !hold_ && veto_what != 2) {
+		dir[i] = (int8_t)-d; nxt[i] = -1; pass[i] = 0; blocked_t[i] = 0.0f; side_t[i] = 0.0f; st.turned++; route_n[i] = 0; goal[i] = -1; side_sgn[i] = 0;
+		if (cfg.local && job[i] == JOB_NONE) { free_place(i); goal[i] = -3; wander_n[i] = 1; }   // (package B: he walks off this way for a pavement; an errand behind him turned him straight round again: 360 degrees on the spot)
+	}
+	if (cfg.local && blocked_t[i] <= 0.0f && v[i] > 0.5f && side_t[i] <= 0.0f) side_sgn[i] = 0;   // (package B: going again: the next time he chooses afresh)
 
 	// ---- a car coming at it: out of its way
 	if (tier[i] == TIER_FULL && !cars.empty() && mode[i] == M_LINE) dodge(i, 0.0f);
@@ -954,6 +1056,7 @@ void Crowd::step(float dt, double clock) {
 	doors_step(dt);
 	danger_step(dt);
 	party_step(dt);
+	if (cfg.local && has_player && tick % 5 == 2) notice_player();   // (package B)
 	const float rx = has_player ? pl_x : cam_x, rz = has_player ? pl_z : cam_z;
 	for (int i = 0; i < hi; i++) {
 		if (!alive[i]) continue;

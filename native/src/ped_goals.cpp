@@ -453,7 +453,8 @@ int Crowd::job_put(int j, int p) {
 	if (P.kind != PL_HOME && P.kind != PL_SHOP) occ[p] = id[i];
 	if (job_n[i] > 0 && job_n[i] < 127) job_n[i]--;
 	tx[i] = P.x; tz[i] = P.z; ty[i] = P.y; tyaw[i] = P.yaw;
-	move_row(i, P.x, P.z); y[i] = py[i] = P.y; yaw[i] = pyaw[i] = P.yaw;
+	if (cfg.local && door_place(P)) beside_door(i, P, 1.4f, 1.3f, tx[i], tz[i], tyaw[i]);   // (package B: never in the doorway)
+	move_row(i, tx[i], tz[i]); y[i] = py[i] = P.y; yaw[i] = pyaw[i] = tyaw[i];
 	if (j == JOB_WORKER) carry[i] = 2;
 	arrive(i);
 	return i;
@@ -604,12 +605,54 @@ void Crowd::free_place(int i) {
 	if (goal[i] >= 0 && goal[i] < (int)occ.size() && occ[goal[i]] == id[i]) occ[goal[i]] = -1;
 }
 
+// (30 Nov, package B) A door people go in and out of: a shop, a home, a park's gate; a church's, a school's, a warehouse's,
+// a landmark's, a hospital's door (and a beggar's place by such a door).
+bool Crowd::door_place(const Place &P) const {
+	if (P.kind == PL_SHOP || P.kind == PL_HOME || P.kind == PL_GATE) return true;
+	return P.kind == PL_WORK && (P.sub == W_CHURCH || P.sub == W_SCHOOL || P.sub == W_WAREHOUSE || P.sub == W_LANDMARK || P.sub == W_HOSPITAL || P.sub == W_BEG);
+}
+
+// (30 Nov, package B, reports/PLAYTEST_B.md rule 2: "never in a doorway") the spot beside a door: `out` m from its point
+// toward the street, `side` m along the front to his own side of it (by who he is), facing the street. A beggar's, a
+// guard's, a smoker's spot was the door's point itself, 5 m off the pavement: the threshold, where the room inside begins
+// (Yasin: "beggar in the cinema, he shouldnt be in the building, maybe outside").
+void Crowd::beside_door(int i, const Place &P, float out, float side, float &r_x, float &r_z, float &r_yaw) const {
+	float ox = P.ax - P.x, oz = P.az - P.z;
+	float ol = std::sqrt(ox * ox + oz * oz);
+	if (ol < 0.3f) { ox = std::sin(P.yaw); oz = std::cos(P.yaw); ol = 1.0f; }   // (a spot on the pavement's line itself: its own way)
+	ox /= ol; oz /= ol;
+	const float sg = ((look[i] >> 5) & 1u) ? 1.0f : -1.0f;
+	r_x = P.x + ox * std::min(out, std::max(ol - 0.3f, 0.6f)) + oz * side * sg;
+	r_z = P.z + oz * std::min(out, std::max(ol - 0.3f, 0.6f)) - ox * side * sg;
+	r_yaw = std::atan2(ox, oz);
+}
+
+// Somebody else in that door's mouth (within 0.8 m of its point) now.
+bool Crowd::door_busy(int p, int i) const {
+	const Place &P = places[p];
+	const int gx = (int)std::floor(P.x * 0.5f), gz = (int)std::floor(P.z * 0.5f);
+	for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++)
+		for (int j = g_head[grid_ix(gx + a, gz + b)]; j >= 0; j = g_next[j]) {
+			if (j == i || !alive[j] || (flags[j] & F_HIDDEN)) continue;
+			const float dx = x[j] - P.x, dz = z[j] - P.z;
+			if (dx * dx + dz * dz < 0.8f * 0.8f) return true;
+		}
+	return false;
+}
+
 // At the place where it leaves the pavement for its goal: the last metres go straight to the door, the seat, the spot.
 void Crowd::leave_line(int i) {
 	const Place &P = places[goal[i]];
 	bx[i] = x[i]; bz[i] = z[i];
 	mode[i] = M_OFF; pass[i] = 0; state[i] = ST_WALK; blocked_t[i] = 0.0f;
 	tx[i] = P.x; tz[i] = P.z; ty[i] = P.y; tyaw[i] = P.yaw;
+	if (cfg.local && !enter_goal[i] && door_place(P)) {   // (package B) a stop at a door he does not go through: beside it
+		float sx_, sz_, syaw;
+		if (job[i] == JOB_COURIER) beside_door(i, P, 1.0f, 0.8f, sx_, sz_, syaw);       // (he rings and hands the box over: at the door, not in it)
+		else if (job[i] == JOB_WINDOWS) { beside_door(i, P, 0.7f, 1.8f, sx_, sz_, syaw); syaw += 3.14159265f; }   // (at the window beside the door, facing it)
+		else beside_door(i, P, 1.4f, 1.3f, sx_, sz_, syaw);
+		tx[i] = sx_; tz[i] = sz_; tyaw[i] = syaw;
+	}
 	if (P.kind == PL_BUS) {   // people stand along the kerb by the sign, not on one spot
 		const Seg &S = segs[P.seg];
 		int h = 0; float ax, ay, az, sx, sz;
@@ -670,7 +713,8 @@ void Crowd::arrive(int i) {
 void Crowd::stay_step(int i, float h) {
 	v[i] = 0.0f; still_t[i] = 0.0f;
 	if (thin[i] && free_at(-1, x[i], z[i], i)) thin[i] = 0;
-	yaw[i] += clampf(wrap_pi(((flags[i] & F_FACE) ? face_yaw[i] : tyaw[i]) - yaw[i]), -5.0f * h, 5.0f * h);
+	if (glance_t[i] > 0.0f) { glance_t[i] -= h; yaw[i] += clampf(wrap_pi(glance_yaw[i] - yaw[i]), -5.0f * h, 5.0f * h); }   // (package B: a look at the player, a jet)
+	else yaw[i] += clampf(wrap_pi(((flags[i] & F_FACE) ? face_yaw[i] : tyaw[i]) - yaw[i]), -5.0f * h, 5.0f * h);
 	const int g = goal[i];
 	if (g < 0 || g >= (int)places.size()) { mode[i] = M_BACK; tx[i] = bx[i]; tz[i] = bz[i]; return; }
 	const Place &P = places[g];
@@ -701,7 +745,16 @@ void Crowd::stay_step(int i, float h) {
 		}
 		st.went_in++;
 		if (job[i] == JOB_GOER) st.went_to_work++;
-		if (leader[i] == i) for (int j = 0; j < hi; j++) if (alive[j] && j != i && leader[j] == i) { leader[j] = -1; party[j] = 0; st.went_in++; kill(j, 3); }   // its people go in with it
+		if (leader[i] == i) for (int j = 0; j < hi; j++) if (alive[j] && j != i && leader[j] == i) {
+			if (cfg.local) {   // (package B) its people go in after it, each through the door himself (they vanished where they stood, a metre short of it)
+				leader[j] = -1; party[j] = 0; psize[j] = 1; pkind[j] = PK_NONE;
+				goal[j] = g; goal_seg[j] = goal_seg[i]; goal_u[j] = goal_u[i]; enter_goal[j] = 1; stay_t[j] = 0.0f; route_n[j] = 0;
+				mode[j] = M_OFF; state[j] = ST_WALK; act[j] = A_NONE; bx[j] = x[j]; bz[j] = z[j];
+				tx[j] = P.x; tz[j] = P.z; ty[j] = P.y; tyaw[j] = P.yaw; blocked_t[j] = 0.0f;
+				continue;
+			}
+			leader[j] = -1; party[j] = 0; st.went_in++; kill(j, 3);   // its people go in with it
+		}
 		party[i] = 0; leader[i] = -1;
 		kill(i, 3);
 		return;
@@ -728,7 +781,10 @@ void Crowd::stay_step(int i, float h) {
 		mode[i] = M_OFF; tx[i] = places[sw].x; tz[i] = places[sw].z; ty[i] = places[sw].y; tyaw[i] = places[sw].yaw;
 		return;
 	}
-	if (job[i] == JOB_SMOKER && P.kind == PL_SHOP) { act[i] = A_DOOR; enter_goal[i] = 1; stay_t[i] = 1.2f; return; }   // (30 Nov night: his cigarette done, back inside)
+	if (job[i] == JOB_SMOKER && P.kind == PL_SHOP) {   // (30 Nov night: his cigarette done, back inside)
+		if (cfg.local) { enter_goal[i] = 1; mode[i] = M_OFF; act[i] = A_NONE; tx[i] = P.x; tz[i] = P.z; ty[i] = P.y; tyaw[i] = P.yaw; blocked_t[i] = 0.0f; return; }   // (package B: through the door itself, from beside it)
+		act[i] = A_DOOR; enter_goal[i] = 1; stay_t[i] = 1.2f; return;
+	}
 	// up, and back to the pavement where it left it
 	act[i] = A_NONE; mode[i] = M_BACK; tx[i] = bx[i]; tz[i] = bz[i];
 	int hh = hint[i]; float ax, ay, az, sx, sz;
@@ -752,7 +808,7 @@ bool Crowd::settle(int p) {
 		const float dx = P.x - cam_x, dz = P.z - cam_z, dd = std::sqrt(dx * dx + dz * dz);
 		if (dd > cfg.ring_out || dd < 8.0f) return false;
 		const bool in_front = (cam_fx != 0.0f || cam_fz != 0.0f) && dx * cam_fx + dz * cam_fz > (cfg.local ? 0.42f : 0.5f) * dd;
-		if (in_front && dd < ((tick < 6 || refill > 0) ? 40.0f : cfg.view_r)) return false;
+		if (in_front && dd < ((tick < 6 || refill > 0) ? 40.0f : (cfg.local ? SEEN_M : cfg.view_r))) return false;   // (package B: 72 m in view)
 	}
 	if (!free_at(-1, P.x, P.z)) return false;
 	const int i = new_row(P.seg, P.u, rnd() < 0.5f ? 1 : -1, 0.0f, 0);
