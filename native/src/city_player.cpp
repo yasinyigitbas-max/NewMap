@@ -1016,8 +1016,9 @@ void CityPlayer::set_traversal(bool p_on) {
 	trav->set_collision_layer(2);
 	trav->set_collision_mask(1 | 16 | 32);          // the capsule: the world, cars and people, as the old player
 	trav->set_meta("probe_mask", 1 | 16);         // his probes (steps, walls, ledges, feet, hands) do not take a person for a wall: trav_probe.h
-	const char *parts[5][2] = { { "TravCharacter", "Character" }, { "TravInteract", "Interact" }, { "TravTraverse", "Traverse" }, { "TravHold", "Hold" }, { "TravCar", "Car" } };
-	for (int k = 0; k < 5; k++) {
+	// (30 Nov, package G, reports/PLAYTEST_G.md: the ladder move, last: it does nothing while no ladder is near him)
+	const char *parts[6][2] = { { "TravCharacter", "Character" }, { "TravInteract", "Interact" }, { "TravTraverse", "Traverse" }, { "TravHold", "Hold" }, { "TravCar", "Car" }, { "TravLadder", "Ladder" } };
+	for (int k = 0; k < 6; k++) {
 		if (!db->class_exists(parts[k][0])) continue;
 		Node *n = Object::cast_to<Node>((Object *)db->instantiate(parts[k][0]));
 		n->set_name(parts[k][1]);
