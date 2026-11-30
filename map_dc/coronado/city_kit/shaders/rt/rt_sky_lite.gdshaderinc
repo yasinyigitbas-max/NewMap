@@ -23,6 +23,8 @@ global uniform vec3 ck_sky_amb;
 global uniform vec3 ck_sky_hi;
 global uniform vec3 ck_sky_lo;
 global uniform vec3 ck_sky_dn;
+global uniform vec3 ck_sky_sunc;      // the sun's glow x its lobe weight (look.gd), added by the reflection's direction
+global uniform vec3 ck_sky_sund;      // towards the sun (world)
 global uniform float ck_sky_lite;
 global uniform sampler2D ck_sky_soft : filter_linear, repeat_disable;
 
@@ -42,6 +44,8 @@ vec3 ck_lite_light(vec3 albedo, float rough, float metal, float spec, float ao, 
 	vec3 rw = mat3(inv_view) * r;
 	float ry = rw.y * inversesqrt(max(dot(rw, rw), 1.0e-6));
 	vec3 sky = ry >= 0.0 ? mix(ck_sky_lo, ck_sky_hi, ry) : mix(ck_sky_lo, ck_sky_dn, -ry);
+	float sd = max(dot(rw, ck_sky_sund), 0.0) * inversesqrt(max(dot(rw, rw), 1.0e-6));
+	sky += ck_sky_sunc * (sd * sd);
 	if (rough < 0.4) {
 		vec3 s = textureLod(ck_sky_soft, ck_hemi_oct(vec3(rw.x, max(rw.y, 0.0), rw.z)), 0.0).rgb;
 		s = mix(s, sky, smoothstep(0.0, 0.15, -ry));      // under the horizon the engine's map is plain: the colours, not the horizon's streaks

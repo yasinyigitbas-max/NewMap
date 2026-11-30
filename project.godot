@@ -204,6 +204,14 @@ ck_sky_dn={
 "type": "vec3",
 "value": Vector3(0.6, 0.57, 0.46)
 }
+ck_sky_sunc={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+ck_sky_sund={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
 ck_sky_lite={
 "type": "float",
 "value": 1.0

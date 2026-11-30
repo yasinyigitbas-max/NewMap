@@ -167,7 +167,7 @@ static func _tab(t: Array, e: float) -> float:
 	var x := clampf(e, 0.0, 1.0) * 10.0; var i := mini(int(x), 9)
 	return lerpf(float(t[i]), float(t[i + 1]), x - float(i))
 
-## the blurred sky [up, level, down] (linear) for the sky shader's parameters p (LITE_PARAMS, as set on the sky material)
+## the blurred sky [up, level, down, the sun's glow (x its lobe's weight), towards the sun] (linear) for the sky shader's parameters p (LITE_PARAMS, as set on the sky material)
 static func sky_lite_domes(p: Dictionary) -> PackedVector3Array:
 	var haze := _lin3(p.haze); var mid := _lin3(p.middle); var zen := _lin3(p.zenith)
 	var edge := 1.0 - float(p.cloud_cover); var ks := clampf((float(p.cloud_soft) - 0.18) / 0.06, 0.0, 1.0)
@@ -181,6 +181,7 @@ static func sky_lite_domes(p: Dictionary) -> PackedVector3Array:
 		col = col.lerp(cc, m * smoothstep(0.015, low, y))
 		hi += col * float(LITE_W_UP[i]); lo += col * float(LITE_W_LO[i])
 	var dn := haze
+	var sun_k := Vector3.ZERO
 	# the sun's and the moon's glow, small next to the lobe: their whole light x the lobe in their direction (1 / its
 	# integral 2 pi / 3; a level lobe averaged round the compass: cos^2(height) / 4)
 	for j in 2:
@@ -192,8 +193,9 @@ static func sky_lite_domes(p: Dictionary) -> PackedVector3Array:
 			pw = _lin3(p.sun_col) * (float(p.sun_scatter) * TAU / 9.0 * (1.0 + 0.5 * cl) + up_k * (1.0 - cl) * (float(p.sun_halo) * TAU / 65.0 + float(p.sun_glare) * TAU / 1800.0 + float(p.sun_disc) * TAU * maxf(1.0 - float(p.disc_cos) - 0.000125, 0.0)))
 		else:      # the moon (its default colour): its halo and disc (sky_common: 0.12 x exp(-700 x), ~2 x a 1.1 degree disc)
 			pw = Vector3(0.71, 0.77, 0.93) * float(p.moon_amount) * (1.0 - cl) * 0.0035
+		if j == 0: sun_k = pw * k; continue      # the sun by its direction, in the shader (ck_sky_sun): a street facing away from it gets none of its glow
 		hi += pw * (maxf(d.y, 0.0) ** 2 * k); lo += pw * ((1.0 - d.y * d.y) * 0.25 * k); dn += pw * (maxf(-d.y, 0.0) ** 2 * k)
-	return PackedVector3Array([hi, lo, dn])
+	return PackedVector3Array([hi, lo, dn, sun_k, ((p.sun_dir as Vector3).normalized())])
 
 static var _lite_added := {}
 ## set a shader global, adding it first when the project does not have it (global_shader_parameter_get_list() is
@@ -502,7 +504,8 @@ func _apply(t0: Dictionary) -> void:
 	var lp := {}
 	for k: String in LITE_PARAMS: lp[k] = sky_mat.get_shader_parameter(k)
 	lite_domes = sky_lite_domes(lp)
-	for i in 3: _set_global([&"ck_sky_hi", &"ck_sky_lo", &"ck_sky_dn"][i], RenderingServer.GLOBAL_VAR_TYPE_VEC3, lite_domes[i] * lite_gain)
+	for i in 4: _set_global([&"ck_sky_hi", &"ck_sky_lo", &"ck_sky_dn", &"ck_sky_sunc"][i], RenderingServer.GLOBAL_VAR_TYPE_VEC3, lite_domes[i] * lite_gain)
+	_set_global(&"ck_sky_sund", RenderingServer.GLOBAL_VAR_TYPE_VEC3, lite_domes[4])
 	_soft_due = 2
 	var gl := Vector3(env.ambient_light_color.r, env.ambient_light_color.g, env.ambient_light_color.b) * env.ambient_light_energy + Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * sun.light_energy * maxf(light_v.y, 0.0) * 0.6
 	_map_mat.set_shader_parameter(&"ground_col", gl * 0.11)      # asphalt-dark street under the horizon of the sky map
