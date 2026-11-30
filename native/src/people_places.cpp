@@ -32,7 +32,7 @@ namespace godot {
 
 namespace {
 
-enum { R_BENCH = 0, R_BUS_SIGN = 1, R_PICNIC = 2, R_PATIO = 3, R_BEACH = 4, R_PLAY = 5, R_HOME = 6, R_BBQ = 7, R_BOX = 8, R_BIN = 9 };
+enum { R_BENCH = 0, R_BUS_SIGN = 1, R_PICNIC = 2, R_PATIO = 3, R_BEACH = 4, R_PLAY = 5, R_HOME = 6, R_BBQ = 7, R_BOX = 8, R_BIN = 9, R_MAIL = 10, R_TOWER = 11, R_HOSE = 12, R_PLAYS = 13, R_WORK = 14 };
 
 struct Rec {   // one thing of a piece, in the piece's own frame
 	int type = 0;
@@ -88,7 +88,29 @@ int type_of(const String &kit) {
 	if (kit.begins_with("bbq_")) return R_BBQ;
 	if (kit.begins_with("beach_umbrella") || kit.begins_with("lifeguard_tower")) return R_BEACH;
 	if (kit.begins_with("play_structure") || kit.begins_with("bandstand")) return R_PLAY;
-	if (kit.begins_with("trash_receptacle") || kit.begins_with("trash_cart") || kit.begins_with("dumpster")) return R_BIN;   // (30 Nov: spots.bin)
+	return -1;
+}
+
+// (30 Nov) a prop that is a work spot of somebody's round (spots.bin); -1 none. Apart from type_of: a lifeguard tower is
+// a beach place and a lifeguard's spot.
+int spot_of(const String &kit) {
+	if (kit.begins_with("trash_receptacle") || kit.begins_with("trash_cart") || kit.begins_with("dumpster")) return R_BIN;
+	if (kit.begins_with("mailbox")) return R_MAIL;
+	if (kit.begins_with("lifeguard_tower")) return R_TOWER;
+	if (kit.begins_with("hose_reel")) return R_HOSE;
+	if (kit.begins_with("play_structure") || kit.begins_with("swing_set")) return R_PLAYS;
+	return -1;
+}
+
+// (30 Nov) a building where somebody works or goes at an hour (pc::W_*); -1 none
+int work_of(const String &kit) {
+	if (kit.contains("church") || kit.contains("chapel")) return pc::W_CHURCH;
+	if (kit.contains("school") || kit.contains("university")) return pc::W_SCHOOL;
+	if (kit.contains("ind_repair") || kit.contains("svc_carwash")) return pc::W_REPAIR;
+	if (kit.contains("ind_warehouse") || kit.contains("ind_factory")) return pc::W_WAREHOUSE;
+	if (kit.contains("com_kiosk")) return pc::W_KIOSK;
+	if (kit.contains("com_gas_station")) return pc::W_GAS;
+	if (kit.contains("lmk_") || kit.contains("city_hall") || kit.contains("museum") || kit.contains("pub_stadium") || kit.contains("civ_library")) return pc::W_LANDMARK;
 	return -1;
 }
 
@@ -146,18 +168,27 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 
 	// (30 Nov) a work spot (spots.bin): tied to the pavement nearest (wx, wz) within max_d, never a place nobody walks to
 	int spot_left_out = 0;
-	auto add_spot = [&](int kind, float wx, float wz, float max_d, float tx, float ty, float tz, float yaw, bool to_pavement) -> int {
-		float u = 0, dist = 0, ax = 0, az = 0, ay = 0;
-		const int seg = cw->nearest_walk(wx, wz, max_d, u, dist, ax, az, ay);
+	// mode 0: at (tx, tz) facing tyaw; 1: `dist` m from the object toward the pavement (less than 0: away from it), facing
+	// the object (face_out: away from it); 2: a door, a few steps in from the pavement toward the building (as a home's);
+	// 3: on the pavement's line, facing the object. A spot more than 40 m from any pavement is one nobody walks to.
+	auto add_spot = [&](int kind, int sub, float wx, float wz, float wy, float max_d, int mode, float dist, bool face_out, float tx, float tz, float tyaw) -> int {
+		float u = 0, dl0 = 0, ax = 0, az = 0, ay = 0;
+		const int seg = cw->nearest_walk(wx, wz, max_d, u, dl0, ax, az, ay);
 		if (seg < 0) { spot_left_out++; return -1; }
 		pc::Place p;
-		p.kind = (uint8_t)kind; p.zone = (uint8_t)cw->segs[seg].zone; p.pose = pc::POSE_STAND;
-		p.x = tx; p.y = ty; p.z = tz; p.yaw = yaw; p.seg = seg; p.u = u; p.ax = ax; p.az = az;
-		if (to_pavement) {   // (a bin: the person stands between it and the pavement, 0.6 m from it, facing it)
-			const float dx = ax - wx, dz = az - wz, dl = std::sqrt(dx * dx + dz * dz);
-			if (dl > 0.7f) { p.x = wx + dx / dl * 0.6f; p.z = wz + dz / dl * 0.6f; } else { p.x = ax; p.z = az; }
-			p.y = ay; p.yaw = std::atan2(wx - p.x, wz - p.z);
-		}
+		p.kind = (uint8_t)kind; p.sub = (uint8_t)std::max(sub, 0); p.zone = (uint8_t)cw->segs[seg].zone; p.pose = pc::POSE_STAND;
+		p.x = tx; p.y = wy; p.z = tz; p.yaw = tyaw; p.seg = seg; p.u = u; p.ax = ax; p.az = az;
+		const float dx = ax - wx, dz = az - wz, dl = std::max(std::sqrt(dx * dx + dz * dz), 0.01f), ux = dx / dl, uz = dz / dl;
+		if (mode == 1) {
+			const float d = dist >= 0.0f ? std::min(dist, std::max(dl - 0.3f, 0.0f)) : dist;
+			p.x = wx + ux * d; p.z = wz + uz * d;
+		} else if (mode == 2) {
+			const float in_ = std::min(std::max(dl - 2.0f, 0.6f), 5.0f);
+			p.x = ax - ux * in_; p.z = az - uz * in_; p.y = ay;
+		} else if (mode == 3) { p.x = ax; p.z = az; p.y = ay; }
+		if (mode != 0) { p.yaw = std::atan2(wx - p.x, wz - p.z); if (face_out) p.yaw = std::atan2(p.x - wx, p.z - wz); }
+		if (mode == 1 && dist < 0.0f) p.yaw = std::atan2(p.x - wx, p.z - wz);   // (beside a tower: looking out, away from the town)
+		p.only_there = dl > 40.0f ? 1 : 0;
 		spots.places.push_back(p);
 		return (int)spots.places.size() - 1;
 	};
@@ -192,7 +223,9 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 							String nm = ch->get_name();
 							if (!nm.ends_with("_near") || !nm.begins_with("prop_")) continue;
 							nm = nm.substr(5, nm.length() - 10);
-							const int ty = type_of(nm);
+							const int ty0 = type_of(nm), sp0 = spot_of(nm);   // (30 Nov: and as a work spot)
+							for (int pass_ = 0; pass_ < 2; pass_++) {
+							const int ty = pass_ ? sp0 : ty0;
 							if (ty < 0) continue;
 							const Transform3D base = props->get_transform() * ch->get_transform();
 							Rec r; r.type = ty;
@@ -217,6 +250,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 								if (ty == R_BENCH || ty == R_PICNIC) shape_of(mi->get_mesh(), r.front, r.along, r.half);
 								r.xf = base; recs.push_back(r);
 							}
+							}
 						}
 					}
 					Node3D *bld = Object::cast_to<Node3D>(root->get_node_or_null(NodePath("Buildings")));
@@ -229,6 +263,10 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 								bool any = false;
 								box_of(ch, Transform3D(), bx.box, any);
 								if (any) recs.push_back(bx);
+							}
+							{   // (30 Nov) a work building (spots.bin)
+								const int wk = work_of(String(ch->get_meta("kit")));
+								if (wk >= 0) { Rec r; r.type = R_WORK; r.people = wk; r.xf = bld->get_transform() * ch->get_transform(); recs.push_back(r); }
 							}
 							const int ppl = people_of(String(ch->get_meta("kit")));
 							if (ppl <= 0) continue;
@@ -286,7 +324,23 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 					}
 				} break;
 				case R_PATIO: patios.push_back(o); patio_xf.push_back(w); break;
-				case R_BIN: add_spot(pc::PL_BIN, o.x, o.z, 10.0f, o.x, o.y, o.z, 0.0f, true); break;   // (30 Nov: spots.bin)
+				// (30 Nov: spots.bin) the work spots of the rounds
+				case R_BIN: add_spot(pc::PL_BIN, 0, o.x, o.z, o.y, 10.0f, 1, 0.6f, false, 0, 0, 0); break;
+				case R_MAIL: add_spot(pc::PL_MAIL, 0, o.x, o.z, o.y, 10.0f, 1, 0.55f, false, 0, 0, 0); break;
+				case R_TOWER: add_spot(pc::PL_TOWER, 0, o.x, o.z, o.y, 400.0f, 1, -1.8f, false, 0, 0, 0); break;
+				case R_HOSE: add_spot(pc::PL_HOSE, 0, o.x, o.z, o.y, 40.0f, 1, 1.6f, true, 0, 0, 0); break;
+				case R_PLAYS: add_spot(pc::PL_PLAY, 0, o.x, o.z, o.y, 80.0f, 1, 3.5f, false, 0, 0, 0); break;
+				case R_WORK: {
+					const int wk = r.people;
+					if (wk == pc::W_LANDMARK) { add_spot(pc::PL_WORK, wk, o.x, o.z, o.y, 80.0f, 3, 0, false, 0, 0, 0); break; }   // (tourists: on the pavement, looking at it)
+					const bool out = wk == pc::W_KIOSK || wk == pc::W_GAS;   // (a vendor, an attendant: facing the street)
+					const int pi = add_spot(pc::PL_WORK, wk, o.x, o.z, o.y, 60.0f, 2, 0, out, 0, 0, 0);
+					if (pi >= 0 && (wk == pc::W_REPAIR || wk == pc::W_WAREHOUSE)) {   // (two more bays along the front, 3.5 m either side)
+						const pc::Place base_ = spots.places[pi];
+						const float fx = std::sin(base_.yaw), fz = std::cos(base_.yaw);
+						for (int sd = -1; sd <= 1; sd += 2) { pc::Place q = base_; q.x += fz * 3.5f * sd; q.z -= fx * 3.5f * sd; spots.places.push_back(q); }
+					}
+				} break;
 				case R_BBQ: bbqs.push_back(w); break;
 				case R_BOX: boxes.emplace_back(w, r.box); break;
 				case R_BEACH: {   // two places on the sand beside it
@@ -425,15 +479,18 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 					for (int sd = 0; sd < 2; sd++) road[sd] = std::min(road[sd], (lx - bx[sd]) * (lx - bx[sd]) + (lz - bz[sd]) * (lz - bz[sd]));
 				}
 				const int sd = road[0] >= road[1] ? 0 : 1;
-				if (add_spot(pc::PL_STAGE, cx, cz, 3.0f, bx[sd], by, bz[sd], std::atan2(cx - bx[sd], cz - bz[sd]), false) >= 0) n_stage++;
+				if (add_spot(pc::PL_STAGE, 0, cx, cz, by, 3.0f, 0, 0, false, bx[sd], bz[sd], std::atan2(cx - bx[sd], cz - bz[sd])) >= 0) n_stage++;
 			}
 		}
-		int n_bin = 0;
-		for (const pc::Place &p : spots.places) if (p.kind == pc::PL_BIN) n_bin++;
-		rep.push_back(vformat("PLACES work spots (spots.bin): %d at litter bins, carts and dumpsters, %d street performers' spots; %d left out (no pavement within 10 m)", n_bin, n_stage, spot_left_out));
+		int nk[pc::PL_KINDS] = { 0 }, nw[pc::W_N] = { 0 };
+		for (const pc::Place &p : spots.places) { if (p.kind < pc::PL_KINDS) nk[p.kind]++; if (p.kind == pc::PL_WORK && p.sub < pc::W_N) nw[p.sub]++; }
+		rep.push_back(vformat("PLACES work spots (spots.bin): %d at litter bins, carts and dumpsters, %d street performers' spots, %d mailboxes, %d lifeguard towers, %d hose reels, %d playgrounds; %d left out (no pavement near)",
+				nk[pc::PL_BIN], n_stage, nk[pc::PL_MAIL], nk[pc::PL_TOWER], nk[pc::PL_HOSE], nk[pc::PL_PLAY], spot_left_out));
+		rep.push_back(vformat("PLACES work buildings (spots.bin): %d church doors, %d school doors, %d repair shop bays, %d warehouse doors and bays, %d kiosks, %d landmark views, %d gas stations",
+				nw[pc::W_CHURCH], nw[pc::W_SCHOOL], nw[pc::W_REPAIR], nw[pc::W_WAREHOUSE], nw[pc::W_KIOSK], nw[pc::W_LANDMARK], nw[pc::W_GAS]));
 	}
 	rep.push_back(vformat("PLACES read %d pieces placed (%d different, %d not found), %d shop doors", n_inst, (int)pieces.size(), n_missing, n_rooms));
-	static const char *const KN[pc::PL_KINDS] = { "home doors", "shop doors", "beach places", "park places", "gates", "bus stops", "bench seats", "cafe seats", "beggars' spots", "night corners", "spots to swim at", "bins", "performers' spots" };
+	static const char *const KN[pc::PL_KINDS] = { "home doors", "shop doors", "beach places", "park places", "gates", "bus stops", "bench seats", "cafe seats", "beggars' spots", "night corners", "spots to swim at", "bins", "performers' spots", "mailboxes", "towers", "hose reels", "playgrounds", "work spots" };
 	String line = "PLACES found:";
 	int total = 0;
 	for (int k = 0; k < pc::PL_KINDS; k++) { line += vformat(" %d %s,", n_kind[k], KN[k]); total += n_kind[k]; }

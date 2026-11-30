@@ -19,7 +19,8 @@
   "where": [
    "busy",
    "main",
-   "ordinary"
+   "ordinary",
+   "job_office"
   ],
   "from": 7,
   "to": 20
@@ -47,7 +48,8 @@
   "female": true,
   "where": [
    "busy",
-   "ordinary"
+   "ordinary",
+   "job_vendor"
   ],
   "from": 7,
   "to": 22
@@ -57,7 +59,8 @@
   "female": false,
   "where": [
    "busy",
-   "ordinary"
+   "ordinary",
+   "job_vendor"
   ],
   "from": 7,
   "to": 22
@@ -89,7 +92,8 @@
    "quiet",
    "ordinary",
    "park",
-   "promenade"
+   "promenade",
+   "job_elderly"
   ],
   "from": 7,
   "to": 20
@@ -102,7 +106,8 @@
    "ordinary",
    "park",
    "promenade",
-   "busy"
+   "busy",
+   "job_elderly"
   ],
   "from": 7,
   "to": 20
@@ -113,7 +118,8 @@
   "where": [
    "main",
    "ordinary",
-   "quiet"
+   "quiet",
+   "job_worker"
   ],
   "from": 6,
   "to": 18
@@ -123,7 +129,8 @@
   "female": false,
   "where": [
    "busy",
-   "main"
+   "main",
+   "job_office"
   ],
   "from": 7,
   "to": 21
@@ -135,7 +142,8 @@
    "quiet",
    "ordinary",
    "park",
-   "promenade"
+   "promenade",
+   "job_elderly"
   ],
   "from": 7,
   "to": 20
@@ -205,7 +213,8 @@
   "female": false,
   "where": [
    "promenade",
-   "busy"
+   "busy",
+   "job_mime"
   ],
   "from": 10,
   "to": 19
@@ -226,7 +235,8 @@
   "female": false,
   "where": [
    "promenade",
-   "busy"
+   "busy",
+   "job_dancer"
   ],
   "from": 11,
   "to": 23
@@ -238,7 +248,8 @@
    "promenade",
    "ordinary",
    "park",
-   "quiet"
+   "quiet",
+   "job_student"
   ],
   "from": 8,
   "to": 22
@@ -310,7 +321,8 @@
   "female": true,
   "where": [
    "busy",
-   "main"
+   "main",
+   "job_courier"
   ],
   "from": 7,
   "to": 21
@@ -348,7 +360,8 @@
   "female": false,
   "where": [
    "main",
-   "ordinary"
+   "ordinary",
+   "job_mechanic"
   ],
   "from": 7,
   "to": 19
@@ -359,7 +372,8 @@
   "where": [
    "busy",
    "main",
-   "promenade"
+   "promenade",
+   "job_sweeper"
   ],
   "from": 5,
   "to": 14
@@ -369,7 +383,8 @@
   "female": false,
   "where": [
    "busy",
-   "main"
+   "main",
+   "job_guard"
   ],
   "from": 0,
   "to": 24
@@ -436,7 +451,8 @@
    "busy",
    "ordinary",
    "promenade",
-   "park"
+   "park",
+   "job_student"
   ],
   "from": 0,
   "to": 24
@@ -448,7 +464,8 @@
    "promenade",
    "beach",
    "busy",
-   "park"
+   "park",
+   "job_tourist"
   ],
   "from": 8,
   "to": 21
@@ -460,7 +477,8 @@
    "ordinary",
    "busy",
    "quiet",
-   "park"
+   "park",
+   "job_student"
   ],
   "from": 7,
   "to": 22
@@ -470,7 +488,8 @@
   "female": true,
   "where": [
    "busy",
-   "main"
+   "main",
+   "job_office"
   ],
   "from": 7,
   "to": 21
@@ -479,7 +498,8 @@
   "role": "lifeguard",
   "female": false,
   "where": [
-   "beach"
+   "beach",
+   "job_lifeguard"
   ],
   "from": 9,
   "to": 18

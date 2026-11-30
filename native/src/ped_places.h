@@ -16,7 +16,14 @@ enum { PL_HOME = 0, PL_SHOP = 1, PL_BEACH = 2, PL_PARK = 3, PL_GATE = 4, PL_BUS 
 	// (30 Nov, spots.bin, not in places.bin: the work spots of people with a day's round, Crowd::add_spots)
 	PL_BIN = 11,    // in front of a litter bin, a trash cart or a dumpster, facing it (a hobo rummages there)
 	PL_STAGE = 12,  // a street performer's spot: the building side of a wide busy pavement, facing the pavement
-	PL_KINDS = 13 };
+	PL_MAIL = 13,   // in front of a mailbox (a postman)
+	PL_TOWER = 14,  // beside a lifeguard tower, facing the sea
+	PL_HOSE = 15,   // by a garden hose reel, facing the yard
+	PL_PLAY = 16,   // a few steps from a playground's swings or climbing frame, facing them
+	PL_WORK = 17,   // a work building's door or front: sub = W_* (a church, a school, a repair shop ...)
+	PL_KINDS = 18 };
+// (30 Nov) the work buildings of PL_WORK spots (Place::sub)
+enum { W_CHURCH = 0, W_SCHOOL = 1, W_REPAIR = 2, W_WAREHOUSE = 3, W_KIOSK = 4, W_LANDMARK = 5, W_GAS = 6, W_N = 7 };
 enum { POSE_STAND = 0, POSE_SIT = 1, POSE_LIE = 2 };
 
 // the shops' kinds, in the order of the interiors' list (assignment_all.json "kinds")

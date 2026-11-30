@@ -54,6 +54,9 @@ private:
 	String places_path = "res://map_dc/coronado/city_kit/traffic/places.bin";
 	String spots_path = "res://map_dc/coronado/city_kit/traffic/spots.bin";   // (30 Nov) the work spots (bins, performers' spots): added once the street life is on
 	pc::PlaceData spots_d;
+	void job_sexes();   // (30 Nov) which sexes the cast has for each round (crowd->cfg.job_sex)
+	Dictionary place_round(const Vector3 &p_at, const String &p_round);   // (30 Nov) one with a round at work at the spot of his nearest p_at: {id, at}; {} none (needs local_peds)
+	uint32_t job_ctx(int i) const;   // (30 Nov) the cast's context of one with a round (0: none)
 	String people_dir = "res://characters/rocketbox/";
 	// the sea: its depth map and its surface's height
 	String sea_path = "res://tools/city/look/sea_map.png";

@@ -445,6 +445,7 @@ void Crowd::population(double clock) {
 		}
 		target = std::min(std::min(cfg.max_peds, (int)MAX_PEDS - 24), (int)cand_sum);
 		residents();
+		if (cfg.local && cfg.jobs && n_base_places >= 0) job_found();   // (30 Nov) rounds found at work
 	}
 	// who is far, or whose street has left, goes; so does somebody held for long where nobody sees it; and, one at a
 	// time, people nobody sees when there are too many (the hour grew late)
@@ -468,7 +469,7 @@ void Crowd::population(double clock) {
 	while (hi > 0 && !alive[hi - 1]) hi--;
 	if (cfg.local && cfg.jobs) {   // (30 Nov) the performers performing now: the passers-by look for them
 		perf_rows.clear();
-		if (job_count[JOB_PERFORMER] > 0) for (int i = 0; i < hi; i++) if (alive[i] && job[i] == JOB_PERFORMER && act[i] == A_PERFORM) perf_rows.push_back(i);
+		if (job_count[JOB_DANCER] + job_count[JOB_MIME] > 0) for (int i = 0; i < hi; i++) if (alive[i] && act[i] == A_PERFORM && mode[i] == M_STAY) perf_rows.push_back(i);
 	}
 	// who is missing appears: about half out of a door, the rest on a pavement at the far edge or out of sight
 	const int tries = filling ? 6000 : 60;
@@ -933,6 +934,9 @@ void Crowd::walk_line(int i, float h, double clock) {
 		thin_t[i] = blocked_t[i] > 0.0f ? 0.0f : thin_t[i] + h;
 		if (thin_t[i] > 1.5f && free_at(-1, x[i], z[i], i)) thin[i] = 0;   // (only where it has a whole body's room again)
 	}
+	// (30 Nov, cfg.local) wedged for 20 s on a pavement with his held time starting again and again (between a group's
+	// seated leader and one of its people on a 1.5 m pavement, console test M): he turns round as one held 9 s does
+	if (cfg.local && still_t[i] > 20.0f && blocked_t[i] > 0.0f && S.kind == 0 && !hold_ && !queued && veto_what != 2) blocked_t[i] = 9.5f;
 	if (blocked_t[i] > 9.0f && S.kind == 0 && !hold_ && veto_what != 2) { dir[i] = (int8_t)-d; nxt[i] = -1; pass[i] = 0; blocked_t[i] = 0.0f; side_t[i] = 0.0f; st.turned++; route_n[i] = 0; goal[i] = -1; }
 
 	// ---- a car coming at it: out of its way

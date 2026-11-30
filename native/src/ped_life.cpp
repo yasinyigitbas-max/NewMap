@@ -17,7 +17,7 @@ void Crowd::life_roll(int i, float h) {
 		const int gx = (int)std::floor(x[i] * 0.5f), gz = (int)std::floor(z[i] * 0.5f);
 		for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
 			for (int j = g_head[grid_ix(gx + a, gz + b)]; j >= 0; j = g_next[j]) {
-				if (j == i || !alive[j] || (act[j] != A_BEG && act[j] != A_PERFORM)) continue;   // (30 Nov: a performer too)
+				if (j == i || !alive[j] || (act[j] != A_BEG && act[j] != A_PERFORM && !(act[j] == A_WORK && job[j] == JOB_VENDOR))) continue;   // (30 Nov: a performer, a kiosk too)
 				const float dx = x[j] - x[i], dz = z[j] - z[i];
 				if (dx * dx + dz * dz > 2.2f * 2.2f || dx * hx[i] + dz * hz[i] < 0.2f) continue;
 				state[i] = ST_PAUSE; pause_t[i] = 1.8f; act[i] = A_GIVE; v[i] = 0.0f; meet_cd[i] = 40.0f;

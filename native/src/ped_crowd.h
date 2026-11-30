@@ -69,14 +69,31 @@ enum { A_NONE = 0, A_SIT = 1, A_LIE_BACK = 2, A_LIE_FRONT = 3, A_PHONE = 4, A_WI
 	A_CHEER = 24,    // he has won a fight: his arms go up
 	A_NOD = 25,      // a nod (yes, goodbye)
 	A_NO = 26,       // a shake of the head, a hand waved off (he will not talk)
-	A_RUMMAGE = 27,  // (30 Nov, a job) a hobo goes through a bin
-	A_PERFORM = 28,  // (30 Nov, a job) a street performer performs at his spot
+	A_WORK = 27,     // (30 Nov) one with a round at work at his spot: what it looks like is his round's (CityCrowd::clip_of)
+	A_PERFORM = 28,  // (30 Nov) a street performer performing (a dancer, a mime): passers-by stop and watch
 	A_WATCH = 29,    // (30 Nov) a passer-by stops and watches a performer
 	A_COUNT = 30 };
-// (30 Nov, cfg.local + cfg.jobs) people with a day's round: a hobo goes from bin to bin by day and sits on a bench by
-// night; a street performer performs a few minutes at a spot and moves on to another; a courier carries a box from door
-// to door, then leaves. Their decisions are made only when one errand ends (Crowd::job_next): nothing a step.
-enum { JOB_NONE = 0, JOB_HOBO = 1, JOB_PERFORMER = 2, JOB_COURIER = 3, JOB_N = 4 };
+// (30 Nov, cfg.local + cfg.jobs) people with a day's round (Crowd::JOBS in ped_goals.cpp: their spots, hours, days, how
+// long at each, how many at a time). Their decisions are made only when one stop ends (Crowd::job_next): nothing a step.
+enum { JOB_NONE = 0, JOB_HOBO, JOB_SWEEPER, JOB_DANCER, JOB_MIME, JOB_COURIER, JOB_POSTMAN, JOB_LIFEGUARD, JOB_GARDENER, JOB_PARENT,
+	JOB_MECHANIC, JOB_WORKER, JOB_VENDOR, JOB_GUARD, JOB_ATTENDANT, JOB_TOURIST, JOB_GOER, JOB_N };
+// a goer's destination (job_n holds it): into the church, the school, the office, the warehouse at its hour
+enum { GO_CHURCH = 0, GO_SCHOOL = 1, GO_OFFICE = 2, GO_SHIFT = 3 };
+struct JobDef {
+	const char *name;
+	uint8_t kind;          // PL_* of his stops
+	uint8_t sub_mask;      // PL_WORK: which W_* buildings (bits); 0 = any
+	uint8_t act;           // what he does there
+	float h0, h1, h2, h3;  // his hours: h0-h1, and h2-h3 too if h3 > h2
+	uint8_t days;          // weekdays he works (bit 0 = Monday)
+	float rain_max;        // he works while rain is below this
+	float dmin, dmax;      // his next stop is this far from him
+	float s0, s1;          // seconds at a stop
+	int8_t stops;          // stops he makes, then his round is done (-1: until his hours end)
+	uint8_t found;         // 1: found already at work where the camera comes (most stay put); 0: he walks in
+	uint8_t carry;         // 0 nothing, 1 a bag, 2 a box
+	uint8_t cap;           // at most so many round the camera
+};
 enum { PK_NONE = 0, PK_COUPLE = 1, PK_FRIENDS = 2, PK_FAMILY = 3, PK_SAILORS = 4, PK_JOGGER = 5, PK_COUNT = 6 };
 enum { TIER_FULL = 0, TIER_MID = 1, TIER_FAR = 2 };
 enum { E_SPAWN = 1, E_DESPAWN = 2, E_ARRIVE = 3, E_NEED_GOAL = 4, E_WAIT_CROSS = 5, E_LOOK_CROSS = 6, E_BUMP = 7,
@@ -144,8 +161,9 @@ struct Config {
 	// (30 Nov) people with a day's round (needs cfg.local and the work spots, add_spots): at most so many of each at a time
 	// round the camera; of the lone newcomers this share is offered a round that has room
 	bool jobs = true;
-	int job_cap[JOB_N] = { 0, 2, 2, 3 };
-	float job_chance = 0.3f;
+	float job_chance = 0.3f;      // of the lone people who appear on a pavement, this share is offered a round with room
+	float job_found_rate = 0.15f; // a second: the chance a round found at work is set down (out of view) while it has room
+	uint8_t job_sex[JOB_N] = { 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 };   // the bodies the cast has for each round: bit 0 men, bit 1 women (CityCrowd sets it)
 	float watch_share = 0.35f;    // of the lone walkers who pass within 10 m of a performer, this share stops to watch
 };
 
@@ -155,7 +173,8 @@ struct Stats {
 	int parties = 0, meetings = 0, fights = 0, coins = 0, lines_said = 0, circles = 0, ducks = 0, fled = 0, stared = 0, dodges = 0, lookouts = 0, bumps = 0, sheltered = 0;
 	int taken_stuck = 0, taken_extra = 0, settled = 0;
 	int errands = 0, wanders = 0, far_goals = 0, lingers = 0;   // (cfg.local) choices made
-	int jobs = 0, rummaged = 0, performed = 0, delivered = 0, watched = 0, hobo_nights = 0;   // (30 Nov) the rounds
+	int jobs = 0, jobs_found = 0, job_stops = 0, performed = 0, delivered = 0, watched = 0, hobo_nights = 0, went_to_work = 0, left_work = 0;   // (30 Nov) the rounds
+	int job_stops_of[JOB_N] = { 0 };
 	double step_us = 0.0;
 };
 
@@ -234,9 +253,10 @@ public:
 	int8_t job_n[MAX_PEDS];
 	int32_t job_last[MAX_PEDS];
 	float watch_cd[MAX_PEDS];
-	int job_count[JOB_N] = { 0, 0, 0, 0 };
+	int job_count[JOB_N] = { 0 };
 	int n_base_places = -1;                    // places from places.bin; the work spots follow them (-1: no spots added)
-	std::vector<int32_t> job_spots[2];         // the work spots: [0] bins, [1] performers' spots (numbers in places)
+	std::vector<int32_t> spots_of[PL_KINDS];   // the work spots by kind (numbers in places); the office doors too (PL_SHOP, sub 1)
+	static const JobDef JOBS[JOB_N];
 	int32_t mate[MAX_PEDS];                     // whom it met (the other's id) while the meeting lasts, else 0
 	float act_t[MAX_PEDS], stay_t[MAX_PEDS], roll_t[MAX_PEDS], meet_cd[MAX_PEDS], flee_t[MAX_PEDS], say_cd[MAX_PEDS], bump_cd[MAX_PEDS], lookout_cd[MAX_PEDS];
 	float face_yaw[MAX_PEDS];
@@ -377,16 +397,24 @@ private:
 	void pick_goal_local(int i);   // (30 Nov, cfg.local) a local's choice: an errand near by, or a block or two of wandering
 	bool near_errand(int i);
 	void job_next(int i);          // (30 Nov) one with a round: his next stop by the hour (pick_goal sends him here)
-	bool job_go(int i, int kind, float dmin, float dmax);
+	bool job_go(int i, int kind, uint8_t sub_mask, float dmin, float dmax);
 	void job_offer(int i);         // a lone newcomer may take a round that has room
+	void job_found();              // once a second: a round found at work, set down out of view
+	void job_set(int i, int j, int goer);
+	int job_put(int j, int p);     // one with round j set down at spot p, at work: his row, or -1
 	void job_end(int i);
 	bool job_hours(int j) const;
+	int goer_now() const;          // the goers' destination at this hour (GO_*), -1 none
+	void doors_out();              // once a second: people come out of church, school, offices, warehouses at their hour
+	bool work_spot_ok(int p, uint8_t sub_mask) const;
 	std::vector<int32_t> perf_rows;   // performers performing now (rebuilt every population pass)
 	void leave_line(int i);
 	void arrive(int i);
 	bool settle(int p);   // (29 Nov) somebody already at place p, as if he had come and arrived
 public:
 	void add_spots(const PlaceData &p);   // (30 Nov) the work spots (spots.bin) after the places; once
+	int job_place(int p_job, float p_x, float p_z, float p_r);   // (30 Nov, the game, tests) one with round p_job, at work at the free spot of his nearest (p_x, p_z) within p_r: his id, or -1
+	static int job_of_name(const char *p_name);
 private:
 	void stay_step(int i, float h);
 	bool rising(int i, float h);

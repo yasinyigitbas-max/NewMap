@@ -15,6 +15,8 @@
 //      through a door (gone), hold and release, hide, hand to a body and back;
 //   J. a bus at a stop: the people waiting board, the ones it brings get off.
 //   (K. places nobody walks to.) L. (30 Nov) the street life of cfg.local: the same checks, the same seed the same crowd.
+//   M. (30 Nov) the rounds (hobos, sweepers, performers, couriers, postmen, lifeguards, gardeners, parents, mechanics,
+//      workers, vendors, guards, attendants, tourists, goers) at their hours, from spots.bin.
 // How it LOOKS is not tested here, and these cars do not brake: the traffic's own cars are not in this test.
 #include "../src/ped_crowd.h"
 #include "../src/street_build.h"
@@ -600,6 +602,56 @@ int main(int argc, char **argv) {
 				s.rows / std::max(s.checks, 1LL), s.most, c->st.spawned, c->st.came_out, c->st.despawned);
 		zeros(s, "");
 		std::snprintf(line, sizeof(line), "street life: nobody appears within 35 m in front of the camera (%lld)", close_in_view); check(close_in_view == 0, line);
+	}
+
+	// ---- M (30 Nov): the rounds (cfg.local + cfg.jobs, the work spots of spots.bin): at the hours of each, the whole map;
+	// every round makes its stops, the goers go into church, school, offices and warehouses and come out again, people
+	// stop for the performers; the checks of A hold; the same seed gives the same day
+	{
+		std::vector<uint8_t> sbytes;
+		PlaceData sd;
+		if (!read_file("../map_dc/coronado/city_kit/traffic/spots.bin", sbytes) || !sd.load(sbytes.data(), sbytes.size())) {
+			check(false, "M. no spots.bin: run tools/city/traffic/make_spots.gd");
+		} else {
+			struct When { float hour; int wd; const char *what; };
+			static const When W[6] = { { 7.6f, 0, "Monday 7:36" }, { 12.5f, 5, "Saturday 12:30" }, { 10.0f, 6, "Sunday 10:00" }, { 11.2f, 6, "Sunday 11:12" },
+					{ 15.2f, 2, "Wednesday 15:12" }, { 23.0f, 2, "Wednesday 23:00" } };
+			int stops_of[JOB_N] = { 0 };
+			int went = 0, left = 0, watched = 0, nights = 0, found = 0;
+			uint64_t mh[2] = { 0, 0 };
+			for (int k = 0; k < 6; k++) {
+				for (int run = 0; run < (k == 1 ? 2 : 1); run++) {
+					c->set_places(pd); c->add_spots(sd);
+					fresh(seed + 20 + (uint64_t)k, true, 600);
+					c->cfg.local = true;
+					c->set_time(W[k].hour, W[k].wd, 6.5f, 19.0f);
+					Sum s;
+					double clock = 0.0;
+					for (int t = 0; t < 10 * 60 * 20; t++) {
+						c->step(DT, clock); clock += DT;
+						c->events.clear();
+						if (t % 20 == 19) watch(*c, clock, s);
+					}
+					if (k == 1) mh[run] = c->state_hash();
+					if (run == 1) break;
+					const Stats &st = c->st;
+					std::printf("CROWD M. the rounds, %s, 10 minutes: %d taken (%d found at work), stops:", W[k].what, st.jobs, st.jobs_found);
+					for (int j = 1; j < JOB_N; j++) if (st.job_stops_of[j]) std::printf(" %s %d,", Crowd::JOBS[j].name, st.job_stops_of[j]);
+					std::printf(" went in to work %d, came out %d, watched a show %d, a hobo's night %d\n", st.went_to_work, st.left_work, st.watched, st.hobo_nights);
+					zeros(s, "");
+					for (int j = 0; j < JOB_N; j++) stops_of[j] += st.job_stops_of[j];
+					went += st.went_to_work; left += st.left_work; watched += st.watched; nights += st.hobo_nights; found += st.jobs_found;
+				}
+			}
+			std::string none;
+			for (int j = 1; j < JOB_N; j++) if (j != JOB_GOER && stops_of[j] == 0) { none += " "; none += Crowd::JOBS[j].name; }
+			std::snprintf(line, sizeof(line), "M. every round makes its stops at its hours (none:%s)", none.empty() ? " -" : none.c_str()); check(none.empty(), line);
+			std::snprintf(line, sizeof(line), "M. people go in to church, school and work (%d) and come out at the end (%d); a show is watched (%d); a hobo sleeps on a bench (%d); rounds found at work (%d)", went, left, watched, nights, found);
+			check(went > 0 && left > 0 && watched > 0 && nights > 0 && found > 0, line);
+			std::snprintf(line, sizeof(line), "M. the same seed gives the same day (%016llx and %016llx)", (unsigned long long)mh[0], (unsigned long long)mh[1]);
+			check(mh[0] == mh[1], line);
+			c->set_places(pd);
+		}
 	}
 
 	std::printf("RESULT %s\n", fails == 0 ? "PASS" : "FAIL");

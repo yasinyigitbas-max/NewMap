@@ -363,7 +363,7 @@ void CityCrowd::step_brain(double p_delta) {
 		static const StringName LOCAL_META("local_peds");
 		crowd->cfg.local = has_meta(LOCAL_META) ? (bool)get_meta(LOCAL_META) : LOCAL_ARG;
 		// (30 Nov) people with a day's round (hobos at bins, street performers, couriers): their spots join the places once
-		if (crowd->cfg.local && crowd->n_base_places < 0 && !spots_d.places.empty()) crowd->add_spots(spots_d);
+		if (crowd->cfg.local && crowd->n_base_places < 0 && !spots_d.places.empty()) { crowd->add_spots(spots_d); job_sexes(); }
 	}
 	crowd->set_time((float)hour, weekday, 6.5f, 19.0f);
 	crowd->set_rain((float)rain);
@@ -906,15 +906,44 @@ void CityCrowd::clip_of(int i, float p_t, float p_v, StringName &r_clip, double 
 		case pc::A_DOOR: r_clip = GIVE; break;
 		case pc::A_WAVE: r_clip = WAVE; break;
 		case pc::A_WAIT: { const uint32_t w = (lk >> 9) % 3u; r_clip = w == 0u ? IDLE : (w == 1u ? ARMS : LOOK); } break;
-		case pc::A_RUMMAGE: {   // (30 Nov) a hobo at a bin: a reach in again and again (Interact), a look round between
-			const int beat = (int)(p_t / 2.6f);
-			if (beat % 4 == 3) r_clip = LOOK; else { r_clip = GIVE; r_hold = -2.0; r_token = 9200 + (beat & 255); }
-		} break;
-		case pc::A_PERFORM: {   // (30 Nov) a street performer. No instrument or dance clips yet: a showman who calls to the street, cheers, waves, points, celebrates, in turn
-			static const StringName SHOW[5] = { StringName("x/g_cheer"), TALK, WAVE, StringName("x/g_point"), CHEER };
-			const int beat = (int)(p_t / 4.0f) + (int)(lk % 5u);
-			r_clip = SHOW[beat % 5];
-			if (beat % 5 != 1) { r_hold = -2.0; r_token = 9300 + (beat & 255); }
+		case pc::A_WORK: case pc::A_PERFORM: {   // (30 Nov) one with a round at work: his round's clips in turn, one every `beat` s
+			// (a clip with hold -2 plays once and stays on its last frame; its token starts it again at the next turn). All of
+			// them are in the crowd's library already (tools/city/traffic/make_anims.gd: the Quaternius packs, the Mixamo picks).
+			struct Turn { const char *clip; bool once; };
+			static const Turn HOBO[4] = { { "ual/Chest_Open", true }, { "ual/Interact", true }, { "ual/Idle_LookAround_Loop", false }, { "ual/PickUp_Kneeling", true } };
+			static const Turn SWEEP[3] = { { "ual/Chest_Open", true }, { "ual/PickUp_Table", true }, { "ual/Interact", true } };
+			static const Turn DANCE[7] = { { "ual/Dance_Loop", false }, { "ual/Dance_Loop", false }, { "ual/BackFlip", true }, { "ual/Dance_Loop", false }, { "ual/KipUp", true }, { "ual/Dance_Loop", false }, { "ual/Celebration", true } };
+			static const Turn MIME[6] = { { "ual/Surprise", true }, { "ual/Counter_Show", true }, { "ual/Idle_Rock", true }, { "ual/Idle_Paper", true }, { "ual/Idle_Scissors", true }, { "ual/Idle_No_Loop", false } };
+			static const Turn POST[1] = { { "ual/Interact", true } };
+			static const Turn GUARD[4] = { { "ual/Idle_Rail_Loop", false }, { "ual/Idle_Rail_Loop", false }, { "ual/Idle_Rail_Call", true }, { "ual/Idle_LookAround_Loop", false } };
+			static const Turn WATER[1] = { { "ual/Farm_Watering", false } };
+			static const Turn PARENT[3] = { { "ual/Idle_FoldArms_Loop", false }, { "ual/Idle_LookAround_Loop", false }, { "ual/Idle_Loop", false } };
+			static const Turn FIX[5] = { { "ual/Fixing_Kneeling", false }, { "ual/Fixing_Kneeling", false }, { "ual/PickUp_Kneeling", true }, { "ual/Interact", true }, { "x/wait_smoke", false } };
+			static const Turn CARRY[2] = { { "ual/PickUp_Table", true }, { "ual/Interact", true } };
+			static const Turn SELL[4] = { { "x/seller", false }, { "ual/Counter_Idle_Loop", false }, { "ual/Counter_Show", true }, { "ual/Counter_Give", true } };
+			static const Turn SECURITY[3] = { { "ual/Idle_FoldArms_Loop", false }, { "ual/Idle_LookAround_Loop", false }, { "ual/Idle_Loop", false } };
+			static const Turn ATTEND[3] = { { "ual/Interact", true }, { "ual/Idle_FoldArms_Loop", false }, { "ual/Idle_LookAround_Loop", false } };
+			static const Turn PHOTO[3] = { { "ual/Idle_Lantern_Loop", false }, { "x/g_point", true }, { "ual/Idle_LookAround_Loop", false } };
+			const Turn *T = POST; int n = 1; float beat = 3.0f;
+			switch (crowd->job[i]) {
+				case pc::JOB_HOBO: T = HOBO; n = 4; beat = 2.6f; break;
+				case pc::JOB_SWEEPER: T = SWEEP; n = 3; beat = 2.2f; break;
+				case pc::JOB_DANCER: T = DANCE; n = 7; beat = 4.0f; break;
+				case pc::JOB_MIME: T = MIME; n = 6; beat = 3.5f; break;
+				case pc::JOB_LIFEGUARD: T = GUARD; n = 4; beat = 7.0f; break;
+				case pc::JOB_GARDENER: T = WATER; n = 1; beat = 30.0f; break;
+				case pc::JOB_PARENT: T = PARENT; n = 3; beat = 8.0f; break;
+				case pc::JOB_MECHANIC: case pc::JOB_ATTENDANT: if (crowd->job[i] == pc::JOB_ATTENDANT) { T = ATTEND; n = 3; beat = 6.0f; } else { T = FIX; n = 5; beat = 9.0f; } break;
+				case pc::JOB_WORKER: T = CARRY; n = 2; beat = 2.5f; break;
+				case pc::JOB_VENDOR: T = SELL; n = 4; beat = 5.0f; break;
+				case pc::JOB_GUARD: T = SECURITY; n = 3; beat = 9.0f; break;
+				case pc::JOB_TOURIST: T = PHOTO; n = 3; beat = 5.0f; break;
+				default: break;
+			}
+			const int turn = (int)(p_t / beat) + (int)(lk % (uint32_t)n);
+			const Turn &tn = T[turn % n];
+			r_clip = StringName(tn.clip);
+			if (tn.once) { r_hold = -2.0; r_token = 9200 + (turn & 1023); }
 		} break;
 		case pc::A_WATCH: {   // (30 Nov) watching a performer: arms folded or looking on; now and then a cheer
 			const int beat = (int)(p_t / 5.0f);
@@ -1668,7 +1697,7 @@ Array CityCrowd::people_near(const Vector3 &p_at, double p_radius) const {
 		if (dx * dx + dz * dz > (float)(p_radius * p_radius)) continue;
 		Dictionary d;
 		d["id"] = crowd->id[i]; d["at"] = Vector3(crowd->x[i], crowd->y[i], crowd->z[i]); d["yaw"] = crowd->yaw[i]; d["speed"] = crowd->v[i];
-		d["mode"] = (int)crowd->mode[i]; d["act"] = (int)crowd->act[i]; d["state"] = (int)crowd->state[i]; d["party"] = crowd->party[i]; d["goal"] = crowd->goal[i];
+		d["mode"] = (int)crowd->mode[i]; d["act"] = (int)crowd->act[i]; d["state"] = (int)crowd->state[i]; d["party"] = crowd->party[i]; d["goal"] = crowd->goal[i]; d["round"] = (int)crowd->job[i]; d["round_name"] = String(pc::Crowd::JOBS[crowd->job[i] < pc::JOB_N ? crowd->job[i] : 0].name);   // (30 Nov: his round, JOB_*)
 		out.push_back(d);
 	}
 	return out;
@@ -1713,6 +1742,22 @@ float CityCrowd::sea_depth(float p_x, float p_z) const {
 	const float ax = fx - (float)ix, az = fz - (float)iz;
 	const float *q = &sea_d[(size_t)iz * sea_w + ix];
 	return (q[0] * (1.0f - ax) + q[1] * ax) * (1.0f - az) + (q[sea_w] * (1.0f - ax) + q[sea_w + 1] * ax) * az;
+}
+
+// (30 Nov) The game's and the tests' hook for the rounds: one with round p_round ("hobo", "sweeper", "dancer", "mime",
+// "courier", "postman", "lifeguard", "gardener", "parent", "mechanic", "worker", "vendor", "guard", "attendant",
+// "tourist") set down at work at the free spot of his round nearest p_at (within 6 km). Needs the street life on
+// (local_peds), which adds the spots. {} when none.
+Dictionary CityCrowd::place_round(const Vector3 &p_at, const String &p_round) {
+	Dictionary d;
+	if (!crowd) return d;
+	if (crowd->n_base_places < 0 && !spots_d.places.empty()) { crowd->add_spots(spots_d); job_sexes(); }
+	const int j = pc::Crowd::job_of_name(p_round.utf8().get_data());
+	const int w = j > 0 ? crowd->job_place(j, p_at.x, p_at.z, 6000.0f) : -1;
+	const int i = w >= 0 ? crowd->find(w) : -1;
+	if (i < 0) return d;
+	d["id"] = w; d["at"] = Vector3(crowd->x[i], crowd->y[i], crowd->z[i]); d["act"] = (int)crowd->act[i];
+	return d;
 }
 
 Array CityCrowd::near_bodies() const {
@@ -2137,6 +2182,7 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("place_info", "place"), &CityCrowd::place_info);
 	ClassDB::bind_method(D_METHOD("fight", "a", "b"), &CityCrowd::fight);
 	ClassDB::bind_method(D_METHOD("near_bodies"), &CityCrowd::near_bodies);
+	ClassDB::bind_method(D_METHOD("place_round", "at", "round"), &CityCrowd::place_round);
 	ClassDB::bind_method(D_METHOD("sea_depth", "x", "z"), &CityCrowd::sea_depth);
 	ClassDB::bind_method(D_METHOD("place_from_file", "number_in_places_bin"), &CityCrowd::place_from_file);
 	ClassDB::bind_method(D_METHOD("swim_spot_of", "beach_place"), &CityCrowd::swim_spot_of);

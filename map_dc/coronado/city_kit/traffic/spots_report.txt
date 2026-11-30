@@ -1,0 +1,3 @@
+PLACES work spots (spots.bin): 484 at litter bins, carts and dumpsters, 89 street performers' spots, 387 mailboxes, 9 lifeguard towers, 85 hose reels, 236 playgrounds; 1390 left out (no pavement near)
+PLACES read 1216 pieces placed (1161 different, 0 not found), 33 shop doors
+PLACES found: 1403 home doors, 31 shop doors, 446 beach places, 2135 park places, 8 gates, 154 bus stops, 2154 bench seats, 6 cafe seats, 5 beggars' spots, 34 night corners, 0 spots to swim at, 0 bins, 0 performers' spots, 0 mailboxes, 0 towers, 0 hose reels, 0 playgrounds, 0 work spots, 6376 in all

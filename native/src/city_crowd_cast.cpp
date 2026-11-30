@@ -15,8 +15,13 @@ using namespace godot;
 
 namespace {
 // the contexts (bits), as the roles file names them
-const char *const CTX[] = { "quiet", "ordinary", "busy", "promenade", "main", "beach", "park", "beggar", "night_corner", "police", "medical", "navy" };
-enum { C_BEACH = 5, C_PARK = 6, C_BEG = 7, C_NIGHT = 8, C_POLICE = 9, C_MEDICAL = 10, C_NAVY = 11, C_N = 12 };
+const char *const CTX[] = { "quiet", "ordinary", "busy", "promenade", "main", "beach", "park", "beggar", "night_corner", "police", "medical", "navy",
+	// (30 Nov) the rounds' bodies (tools/city/traffic/make_npc_roles.py)
+	"job_sweeper", "job_courier", "job_lifeguard", "job_mechanic", "job_worker", "job_vendor", "job_guard", "job_tourist", "job_dancer", "job_mime",
+	"job_student", "job_office", "job_elderly" };
+enum { C_BEACH = 5, C_PARK = 6, C_BEG = 7, C_NIGHT = 8, C_POLICE = 9, C_MEDICAL = 10, C_NAVY = 11,
+	C_SWEEPER = 12, C_COURIER = 13, C_LIFEGUARD = 14, C_MECHANIC = 15, C_WORKER = 16, C_VENDOR = 17, C_GUARD = 18, C_TOURIST = 19, C_DANCER = 20, C_MIME = 21,
+	C_STUDENT = 22, C_OFFICE = 23, C_ELDERLY = 24, C_N = 25 };
 const uint32_t STREETS = 0x1Fu;
 bool in_hours(float h, float from, float to) {
 	if (to - from >= 24.0f) return true;
@@ -56,13 +61,71 @@ uint32_t CityCrowd::cast_ctx(int i) const {
 	const int g = crowd->goal[i];
 	const int gk = g >= 0 && g < (int)crowd->places.size() ? (int)crowd->places[g].kind : -1;
 	if (crowd->flags[i] & pc::F_RESIDENT) return 1u << (gk == pc::PL_NIGHT ? C_NIGHT : C_BEG);
-	if (crowd->job[i] == pc::JOB_HOBO) return 1u << C_BEG;   // (30 Nov) a hobo with his round of the bins: a beggar's body
+	if (const uint32_t jc = job_ctx(i)) return jc;   // (30 Nov) one with a round (or of a tourists' group): his round's body
 	if (crowd->pkind[i] == pc::PK_SAILORS) return 1u << C_NAVY;
 	if (gk == pc::PL_BEACH || gk == pc::PL_SWIM) return 1u << C_BEACH;
 	const int s = crowd->seg[i];
 	const uint32_t zone = s >= 0 && s < (int)crowd->segs.size() ? 1u << std::min(std::max((int)crowd->segs[s].zone, 0), 4) : 1u << 1;
 	if (gk == pc::PL_PARK) return zone | (1u << C_PARK);
 	return zone;
+}
+
+// (30 Nov) The body of one with a round: the cast's roles for it (a sweeper's, a courier's ...); a gardener, a parent and
+// churchgoers also from the street's people (the zone's bits added).
+uint32_t CityCrowd::job_ctx(int i) const {
+	const int L = crowd->leader[i];
+	const int r = (L >= 0 && L < crowd->hi && crowd->alive[L]) ? L : i;
+	const int s = crowd->seg[r];
+	const uint32_t zone = s >= 0 && s < (int)crowd->segs.size() ? 1u << std::min(std::max((int)crowd->segs[s].zone, 0), 4) : 1u << 1;
+	switch (crowd->job[r]) {
+		case pc::JOB_HOBO: return 1u << C_BEG;
+		case pc::JOB_SWEEPER: return 1u << C_SWEEPER;
+		case pc::JOB_DANCER: return 1u << C_DANCER;
+		case pc::JOB_MIME: return 1u << C_MIME;
+		case pc::JOB_COURIER: case pc::JOB_POSTMAN: return 1u << C_COURIER;
+		case pc::JOB_LIFEGUARD: return 1u << C_LIFEGUARD;
+		case pc::JOB_GARDENER: return (1u << C_ELDERLY) | zone;
+		case pc::JOB_PARENT: return zone;
+		case pc::JOB_MECHANIC: case pc::JOB_ATTENDANT: return 1u << C_MECHANIC;
+		case pc::JOB_WORKER: return 1u << C_WORKER;
+		case pc::JOB_VENDOR: return 1u << C_VENDOR;
+		case pc::JOB_GUARD: return 1u << C_GUARD;
+		case pc::JOB_TOURIST: return 1u << C_TOURIST;
+		case pc::JOB_GOER: {
+			static const uint32_t G[4] = { (1u << C_ELDERLY), (1u << C_STUDENT), (1u << C_OFFICE), (1u << C_WORKER) };
+			const int g = std::min(std::max((int)crowd->job_n[r], 0), 3);
+			return g == 0 ? (G[0] | zone) : G[g];
+		}
+		default: return 0;
+	}
+}
+
+// (30 Nov) Which sexes the cast has for each round: a round of one sex only sets the sex of the one who takes it
+// (Crowd::job_set), so that he gets a body of his round and the voice of his sex.
+void CityCrowd::job_sexes() {
+	if (!cast_loaded) cast_load();
+	for (int j = 1; j < pc::JOB_N; j++) {
+		// (the context of a round, as job_ctx gives it for one alone; a goer by his commonest destination, the office)
+		static const uint32_t ZONES = 0x1Fu;
+		uint32_t ctx = 0;
+		switch (j) {
+			case pc::JOB_HOBO: ctx = 1u << C_BEG; break;
+			case pc::JOB_SWEEPER: ctx = 1u << C_SWEEPER; break;
+			case pc::JOB_DANCER: ctx = 1u << C_DANCER; break;
+			case pc::JOB_MIME: ctx = 1u << C_MIME; break;
+			case pc::JOB_COURIER: case pc::JOB_POSTMAN: ctx = 1u << C_COURIER; break;
+			case pc::JOB_LIFEGUARD: ctx = 1u << C_LIFEGUARD; break;
+			case pc::JOB_MECHANIC: case pc::JOB_ATTENDANT: ctx = 1u << C_MECHANIC; break;
+			case pc::JOB_WORKER: ctx = 1u << C_WORKER; break;
+			case pc::JOB_VENDOR: ctx = 1u << C_VENDOR; break;
+			case pc::JOB_GUARD: ctx = 1u << C_GUARD; break;
+			case pc::JOB_TOURIST: ctx = 1u << C_TOURIST; break;
+			default: ctx = ZONES; break;
+		}
+		uint8_t m = 0;
+		for (const CastRole &c : cast_roles) if (c.where & ctx) m |= c.female ? 2 : 1;
+		crowd->cfg.job_sex[j] = m ? m : 3;
+	}
 }
 
 int CityCrowd::cast_of(int i) {

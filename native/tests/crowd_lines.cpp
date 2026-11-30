@@ -106,7 +106,7 @@ static Result run_scene(Crowd &c, int scene, int logic, int minutes, float hour,
 		const std::string &k = kv.first; const float v = kv.second;
 		if (k == "gap_s") c.cfg.gap_s = v; else if (k == "pass_dv") c.cfg.pass_dv = v; else if (k == "errand_share") c.cfg.errand_share = v;
 		else if (k == "through_share") c.cfg.through_share = v; else if (k == "roll_min") c.cfg.roll_min = v; else if (k == "roll_max") c.cfg.roll_max = v;
-		else if (k == "linger_spawn") c.cfg.linger_spawn = v; else if (k == "roam_min") c.cfg.roam_min = v; else if (k == "roam_max") c.cfg.roam_max = v;
+		else if (k == "linger_spawn") c.cfg.linger_spawn = v; else if (k == "jobs") c.cfg.jobs = v != 0.0f; else if (k == "roam_min") c.cfg.roam_min = v; else if (k == "roam_max") c.cfg.roam_max = v;
 		else { std::printf("LINES ERROR unknown --set %s\n", k.c_str()); std::exit(1); }
 	}
 #else
@@ -376,14 +376,22 @@ int main(int argc, char **argv) {
 	PlaceData pd;
 	if (!read_file("../map_dc/coronado/city_kit/traffic/places.bin", pbytes) || !pd.load(pbytes.data(), pbytes.size())) { std::printf("LINES ERROR no places file\n"); return 1; }
 	c->set_places(pd);
+#ifdef CROWD_LOCAL
+	{   // (30 Nov) the work spots of the rounds: the new logic's people with a day's round (the old logic never looks at them)
+		std::vector<uint8_t> sb;
+		PlaceData sd;
+		if (read_file("../map_dc/coronado/city_kit/traffic/spots.bin", sb) && sd.load(sb.data(), sb.size())) c->add_spots(sd);
+		else std::printf("LINES no spots.bin: the new logic runs without the rounds\n");
+	}
+#endif
 	std::printf("LINES %d minutes a scene at %.1f h, seed %llu, 200 people at most at density 3 (the game's)\n", minutes, hour, (unsigned long long)seed);
 	static const char *const SCN[4] = { "stand", "walk", "drive", "prom" };
 	for (int scene = 0; scene < 4; scene++)
 		for (int logic = logic_from; logic <= logic_to; logic++) {
 			const Result R = run_scene(*c, scene, logic, minutes, hour, seed + (uint64_t)scene, pics);
 			print(SCN[scene], logic, R);
-			std::printf("LINES       choices: %d errands near, %d wanders, %d far goals, %d lingers; %d arrivals, %d went in, %d came out, %d sat, %d paused; %d passes, %d turned round\n",
-					R.st.errands, R.st.wanders, R.st.far_goals, R.st.lingers, R.st.arrivals, R.st.went_in, R.st.came_out, R.st.sat, R.st.pauses, R.st.passes, R.st.turned);
+			std::printf("LINES       choices: %d errands near, %d wanders, %d far goals, %d lingers; %d arrivals, %d went in, %d came out, %d sat, %d paused; %d passes, %d turned round; rounds %d (found %d), stops %d, shows watched %d\n",
+					R.st.errands, R.st.wanders, R.st.far_goals, R.st.lingers, R.st.arrivals, R.st.went_in, R.st.came_out, R.st.sat, R.st.pauses, R.st.passes, R.st.turned, R.st.jobs, R.st.jobs_found, R.st.job_stops, R.st.watched);
 		}
 	return 0;
 }
