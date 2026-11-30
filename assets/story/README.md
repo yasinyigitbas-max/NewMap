@@ -68,3 +68,30 @@ They are everywhere (the aliens' cameras), so the near bird is very cheap and th
 - Found while making it: **Godot's glTF import drops a one-frame spike and position keys under ~5 mm** even with the
   optimizer off; small moves (the blink) are made with bone scale held for 3 frames. Per-clip import settings were
   not used: Godot expands them into ~1 MB of defaults in the `.import` file.
+
+## 2. Shark (`shark/`)
+The usual view is a dorsal fin circling and going under; it is seen whole only in the lunge.
+
+| | |
+|---|---|
+| files | `shark.glb` (rig, body, wake, clips), `shark.tscn`, `shark_fin_circle_demo.tscn` (fin circling r = 6 m, 14 s a lap), `shark_lunge_demo.tscn` (the lunge + two splashes on cue), `splash.glb` / `splash.tscn`, `shark_fin_far.glb` |
+| triangles | body + fins + jaw + teeth **356**; wake 48; far fin **18**; splash 60 |
+| bones | 11: root, spine0-2, tail, head, jaw, pec_L/R, `bite` (socket: parent the swimmer here with a BoneAttachment3D), `wake` |
+| draw calls | shark 2 (opaque body; the wake is alpha-blended); a splash 1; far fin 1 |
+| textures | `shark_atlas.png` 512 (colour, AO baked in, ~0.35 MB compressed) + `water_foam.png` 256 RGBA (wake streaks + spray, ~0.09 MB), both mipmapped |
+| shaders | `shark.gdshader`: lambert + soft wet specular, one texture read, cull off (fins are plates). `water_foam.gdshader`: unshaded, alpha-blended, no depth write, scrolling wake; `fade` instance uniform for the splash |
+| clips | `fin_circle` (1.6 s loop: body 0.55 m under, only the fin and the wake above the water), `fin_dive` (1.2 s, the fin goes under), `fin_surface` (1.2 s), `swim` (loop, 2.5 m down), **`lunge`** (2.6 s: from 6 m below straight up under the swimmer, jaws open, out to the chest, jaws shut on the swimmer at 1.2 s, falls back sideways and sinks; root motion on `root`), `bite` (1 s, jaws open and shut, for a close shot) |
+
+- **How it works with the sea:** the sea (`tools/city/look/sea.gdshader`, CitySea) is an opaque plane at y = 0 drawn
+  after the city, so it hides everything under it: no clipping, no extra pass. Put the shark node on the water
+  surface (y = sea level); in the fin clips only the fin (and the wake) is above y = 0. The wake hangs on bone
+  `wake`; in the other clips that bone is scaled to nothing, and when the fin dives the wake goes under with it.
+- The lunge is made for a swimmer floating at the shark node's origin: at 1.2 s the jaws close; from there the
+  swimmer can be parented to bone `bite`. The demo's master AnimationPlayer `lunge` starts the shark's clip and the
+  splashes (0.95 s breach, 1.75 s fall back).
+- Pictures: `shark/preview/shark_fin.png` (circling, the wake close up, diving, the far fin at 60 m),
+  `shark_lunge.png` (nine frames with a capsule standing in for the swimmer), `shark_whole.png` (side, from above,
+  jaws open). They use the game's sea shader with a plain gradient for the sky map, so the water looks paler and
+  blotchier than in the game.
+- Limits: the splash is plain (a crown of droplets and a foam ring, 60 triangles); no underwater view was made (the
+  game has none); no blood or bubbles; the swimmer's own animation (struggle) is not part of this.

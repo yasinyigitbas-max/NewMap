@@ -10,6 +10,7 @@ BLEND_OUT=${BLEND_OUT:-} blender -b --python tools/story/blender/bird_build.py -
 python3 tools/story/blender/write_bird_mats.py assets/story/birds
 python3 tools/story/blender/set_glb_import.py assets/story/birds/bird_near.glb.import bird=res://assets/story/birds/bird_mat.tres
 python3 tools/story/blender/set_glb_import.py assets/story/birds/bird_far.glb.import bird=res://assets/story/birds/bird_flock_mat.tres
+rm -f "$GP"/.godot/imported/bird_*.glb-*     # Godot does not always see a changed .import
 godot --headless --path "$GP" --import 2>&1 | grep -iE "^(ERROR|SCRIPT ERROR)" || true
 xvfb-run -a godot --path "$GP" --rendering-method mobile --rendering-driver vulkan --resolution 64x64 -s res://tools/story/build/bird_scenes.gd 2>&1 | grep -E "BIRD_SCENES|ERROR" || true
 xvfb-run -a godot --path "$GP" --rendering-method mobile --rendering-driver vulkan --resolution 320x320 \

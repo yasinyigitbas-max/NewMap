@@ -128,3 +128,83 @@ def make_action(arm, name, keys, rest_q, cyclic=False):
     track.mute = True
     ad.action = None
     return act
+
+
+def make_armature(name, bones):
+    """bones = [(name, head, tail, parent)] in game coords. Returns (armature object, rest quaternions)."""
+    data = bpy.data.armatures.new(name)
+    arm = bpy.data.objects.new(name, data)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT')
+    for nm, h, t, p in bones:
+        eb = data.edit_bones.new(nm)
+        eb.head, eb.tail = G(h), G(t)
+        eb.roll = 0
+        if p:
+            eb.parent = data.edit_bones[p]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return arm, {b.name: b.matrix_local.to_quaternion() for b in data.bones}
+
+
+def object_from(name, m, arm=None, mat_name=None, smooth=True):
+    """meshkit.M -> a Blender object, skinned to arm if given."""
+    ob = new_mesh_object(name, m.v, m.f, m.uv)
+    if arm is not None:
+        for i, w in enumerate(m.w):
+            for bn, val in w.items():
+                if val <= 0:
+                    continue
+                vg = ob.vertex_groups.get(bn) or ob.vertex_groups.new(name=bn)
+                vg.add([i], val, 'REPLACE')
+        mod = ob.modifiers.new('arm', 'ARMATURE'); mod.object = arm
+        ob.parent = arm
+    mat = bpy.data.materials.get(mat_name or name) or bpy.data.materials.new(mat_name or name)
+    ob.data.materials.append(mat)
+    for p in ob.data.polygons:
+        p.use_smooth = smooth
+    return ob
+
+
+def export_glb(path, objs, anim):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    kw = dict(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_texcoords=True,
+              export_normals=True, export_materials='EXPORT', export_image_format='NONE', export_apply=False,
+              export_vertex_color='ACTIVE')
+    if anim:
+        kw.update(export_animations=True, export_animation_mode='ACTIONS', export_skins=True, export_force_sampling=True,
+                  export_frame_step=1, export_anim_single_armature=True)
+    else:
+        kw.update(export_animations=False, export_skins=False)
+    bpy.ops.export_scene.gltf(**kw)
+    print('WROTE', path)
+
+
+def merge_poses(*ps):
+    """Combine pose dicts: rotations of the same bone are chained, translations added, the last scale wins."""
+    out = {}
+    for p in ps:
+        for b, spec in p.items():
+            if b in out:
+                o = dict(out[b]); o['r'] = list(o.get('r', [])) + list(spec.get('r', []))
+                ta, tb = o.get('t', (0, 0, 0)), spec.get('t', (0, 0, 0))
+                o['t'] = tuple(ta[i] + tb[i] for i in range(3))
+                if 's' in spec:
+                    o['s'] = spec['s']
+                out[b] = o
+            else:
+                out[b] = dict(spec)
+    return out
+
+
+def set_vertex_alpha(ob, fn):
+    """A corner colour attribute 'Col' = white with alpha fn(game position of the vertex) (shaders read COLOR.a)."""
+    cl = ob.data.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+    for poly in ob.data.polygons:
+        for li in poly.loop_indices:
+            co = ob.data.vertices[ob.data.loops[li].vertex_index].co
+            a = fn((co.x, co.z, -co.y))
+            cl.data[li].color = (1, 1, 1, max(0.0, min(1.0, a)))
