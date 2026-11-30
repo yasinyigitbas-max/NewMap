@@ -132,7 +132,8 @@ car race.
   PICKUP. A
   WHITE VAN. A BLUE TAXI.** He taps the board, then the garage, then rubs his fingers together.
 
-**Love:** the fourth: **Gina / Gino Marlow**, Vince's kid, behind the glass at the pound office, who slides your forms back under it with one line circled: *"Don't sign anything he gives you."* Dani's car is in the pound too.
+**Love:** the fourth: **Gina / Gino Marlow**, Vince's kid, behind the grilles at Textbook Pawn & Loan (her father's shop, where you go to raise the money for
+Ivan's car), who slides your forms back under the grille with one line circled: *"Don't sign anything he gives you."* Dani's car is in the pound too.
 **Carries:** *wait, go, up, down, over, under, behind, quiet*; colours and vehicles; reading a form.
 **Gold:** never seen before the clamp; nobody's car scratched but theirs.
 **Opens:** the **sawn-off shotgun**; Ivan's list; night races; the vacant lot fights; *Call Ivan*.
@@ -415,7 +416,8 @@ drive the papers to a lawyer.
   his mouth. Nothing comes. Cut to your kitchen: {H} holding one sheet of paper over the cooker flame, and
   watching it go.
 
-**Love:** with Gina / Gino together, the roof door is unlocked and the code is on a sticky note. Or betray them: one line in Vince's office, and he forgives you a week's rent. They never speak to you again.
+**Love:** with Gina / Gino together, the roof door is unlocked and the code is on a sticky note; she waits the night out in Motel 5½ Room 6. Or betray
+them: one line in Vince's office, and he forgives you a week's rent. They never speak to you again.
 **Carries:** numbers heard and kept; *it means nothing: it isn't legal*.
 **Gold:** the safe from memory; no pistol shot lands on you; the box at the lawyer's inside three minutes.
 **Opens:** every debt on the island gone; Vince's pound gives cars back for nothing; the vacant lot is Ivan's.

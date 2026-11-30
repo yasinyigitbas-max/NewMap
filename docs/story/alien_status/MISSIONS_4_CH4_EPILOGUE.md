@@ -248,7 +248,7 @@ Aid; Coronado County Courthouse. **Giver:** O. **Length:** 15 min.
   Sam?"* **YOU:** *"No. This one is on me."* `(old gold line)` On the courthouse roof, as the taxi pulls out,
   every bird on the island, in rows.
 
-**Love:** your partner is in the courtroom and stands up when you do. Hale, if together, testifies against Rhodes, and is out of the Navy for it.
+**Love:** your partner is with the public in courtroom 1 and stands up when you do. Hale, if together, testifies against Rhodes, and is out of the Navy for it.
 **Carries:** everything. The only test in the game, and the player wrote the questions.
 **Gold:** a full bench.
 

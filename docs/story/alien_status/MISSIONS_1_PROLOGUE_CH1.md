@@ -351,7 +351,8 @@ horror games).
 **Opens:** F at the beach; bike races.
 
 ## 1.4 FIRST ROUND
-**From:** ch1 drinks. **Where:** home; The Gull Tavern in the hill rows; the back gardens of 10th St. **Giver:**
+**From:** ch1 drinks. **Where:** home; The Crown & Anchor on High Street south (the pool table in the window, the
+dartboard, karaoke); the back gardens of 10th St. **Giver:**
 H. **Length:** 20 min.
 
 **You do:** tell your day, play darts, order at a bar, and leave by the back in a hurry.
@@ -366,7 +367,7 @@ H. **Length:** 20 min.
   laughs: *"Took! But I understand you."* (This is the alien dream, two nights early, played with a human who is
   listening very carefully.)
 - **CUT 1.4-2 "Not in That"** (20 s). **{H}:** *"We should celebrate! Let's go for a drink!"* `(old)` **YOU:**
-  *"Good idea! Let's go!"* `(old)` *"Great! Let's go tonight at seven. There's a nice bar near here: The Gull
+  *"Good idea! Let's go!"* `(old)` *"Great! Let's go tonight at seven. There's a nice bar near here: The Crown & Anchor
   Tavern."* `(old pattern)` {H} looks at your camp clothes, goes out, comes back, and a shirt hits you in the
   face. *"I'll go first and get a table."* `(old)`
 - **PLAY: the bar.** *"Hey! Over here!"* `(old)` *"This is a nice place, right?"* `(old)` **YOU:** *"Yes, it is!
@@ -397,10 +398,10 @@ H. **Length:** 20 min.
   work tomorrow."* `(old)` **YOU:** *"OK. Good night! See you at home."* `(old)` Through the landing window, on
   the gutter, a pigeon.
 
-**Love:** two more of the four. **Dani / Danny Cruz** takes the darts off {H} (*"Wrong way, rookie"*) and beats you both, then leaves a number on a beer mat. **Lt. Kate / Nate Hale** of the Shore Patrol comes for the sailors: after the talk, Hale thanks you and asks your name (*"Alien? ...Right."*); after the fight, Hale is the torch in the gardens, finds you behind the shed, and looks the other way: *"I didn't see you. Go."*
+**Love:** two more of the four. **Dani / Danny Cruz** takes the darts off {H} (*"Wrong way, rookie"*) and beats you both, then leaves a number on a beer mat: *IFFY LUBE, NIGHTS*. **Lt. Kate / Nate Hale** of the Shore Patrol comes for the sailors: after the talk, Hale thanks you and asks your name (*"Alien? ...Right."*); after the fight, Hale is the torch in the gardens, finds you behind the shed, and looks the other way: *"I didn't see you. Go."*
 **Carries:** the past (*took, went, met, answered, got*); *let's*; numbers (darts); calming lines.
 **Gold:** either: no fight and the gold line; or five sailors down and home with no arrest.
-**Opens:** the Gull Tavern darts league; the **baseball bat** (if you fought: the bartender's, and he does not ask
+**Opens:** the Crown & Anchor darts league; the **baseball bat** (if you fought: the bartender's, and he does not ask
 for it back; if you talked: he leaves it by the back door for you, *"In case. Sailors."*).
 
 ## 1.5 RISE AND SHINE

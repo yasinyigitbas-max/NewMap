@@ -144,7 +144,7 @@ is already in the game.
 | Weapon | In the game today | First in your hands |
 |---|---|---|
 | **Fists** | working: punches, blocks, being hit | P3, the fight with Ivan |
-| **Baseball bat** | a prop in the city kit; **melee hold still to be built** | 1.4, from behind the bar of The Gull Tavern |
+| **Baseball bat** | a prop in the city kit; **melee hold still to be built** | 1.4, from behind the bar of The Crown & Anchor |
 | **Crowbar** | a prop; **melee hold still to be built**. Also opens shutters, clamps, crates and drain covers | 2.1, the construction site |
 | **Service pistol** | working: hold, aim, shoot, reload | 2.5, Big Bang Firearms |
 | **Polymer pistol** | a prop; **hold still to be built** (it can share the pistol's) | 2.5, Big Bang Firearms |
@@ -317,13 +317,14 @@ only one telling you the truth. *"They don't blink. Count them. They don't blink
 it. Lends to people who cannot read what they sign. Friendly, a hand on your shoulder, a pen already out: *"Sign
 here, here and here."* His men carry bats, then pistols and sawn-offs. Chapter 3's villain.
 
-**DANI / DANNY CRUZ (new).** Mechanic on the night shift at Big Al's Tires with Ivan. Wins the Gull's darts
+**DANI / DANNY CRUZ (new).** Night mechanic at Iffy Lube on the Strand (BAY 1 is theirs). Wins the Crown & Anchor's darts
 every Friday, races on Sundays. Loud, fearless, funny. Dale wrecked their last car. A love interest.
 
 **LT. KATE / NATE HALE (new).** Navy Shore Patrol, then Rhodes's aide. Dry, by the book, and slowly not. Lets
 you go in the back gardens of 10th St on your first Friday. A love interest.
 
-**GINA / GINO MARLOW (new).** Vince's only child. Keeps his two sets of books. Sharp, sarcastic, scared of him,
+**GINA / GINO MARLOW (new).** Vince's only child. Works the counter of Textbook Pawn & Loan and keeps his two sets of books in its
+stock room. Sharp, sarcastic, scared of him,
 wants out. A love interest.
 
 **COMMANDER RHODES (new).** Navy, "Special Projects". Clean, friendly, quiet. Talks in fast idioms and smiles
@@ -345,7 +346,7 @@ Names as written in the map data (`docs/INDOORS.md`; some signs say Crownado, so
 | The base gate | Alameda Blvd at 4th St. Needs the kit's unused `lmk_navy_gatehouse`. |
 | **Home** | The brick house on the hilltop, north side of 10th St (`player_home.json`). Hall, living room, snug, dining room, kitchen, office, bath; upstairs your attic bedroom, the attic bath and the **attic studio (locked)**. Garage on the alley. In the story: 15 Tenth Street. |
 | First job | Hilltop Market, Hank's Diner, Casa del Mar Inn or Spokes Bike Repair (your pick) |
-| The café, the bar | Trident Café; The Gull Tavern |
+| The café, the bar | Trident Café; The Crown & Anchor |
 | Second job | Coronado Public Library |
 | Hospital | Island Hospital: Emergency Department, Island Pharmacy |
 | Check-ins; the hearing | City Hall Front Desk; Coronado County Courthouse, Island Legal Aid |

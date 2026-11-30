@@ -147,7 +147,7 @@ Eleven clubs. Each has a door, a person, a minigame, three ranks, a thing you ge
 | Club | Where | The minigame | What you get |
 |---|---|---|---|
 | **Coronado Bird Club** | Finch's van, the Crest Lookout | Through the camera: find the ones that do not blink before they find your lens. Then describe it to Finch: *"It is grey. It is on the red car."* | bird view lasts longer |
-| **Gull Tavern Darts League** | The Gull Tavern | 301. Throw, then **say what is left**. Say it wrong and the bartender takes the points. | free drinks; the tavern as a hiding place |
+| **Crown & Anchor Darts League** | The Crown & Anchor | 301. Throw, then **say what is left**. Say it wrong and the bartender takes the points. | free drinks; the tavern as a hiding place |
 | **Dance Night** | Hill Rec Center, Fridays | The caller calls the steps a beat early: *"Left. Right. Turn. Clap."* {H} is your partner. | {H} teaches you the shove-and-spin; an outfit |
 | **Pier Fishing Club** | Pier Bait & Tackle, the pier | Cast, wait, reel on the pull. Then name it and its size to the club book. | fish sell at Dockside Fish Market |
 | **Wheels** | Ocean Park Skate | Bike tricks on the plaza: the kid on the wall calls the next one, you land it. | a faster cruiser |
@@ -252,7 +252,7 @@ door in careful English from somebody very far away who has been watching, and h
 - **{H}.** Dinner most nights: *pizza or tacos?* The sofa talk `(old: "Do you like music?")`. Dance Night. After
   2.5, the weekly report is something you write together.
 - **{F}.** The beach, the bikes, the board on Sundays, the Book Club.
-- **Love.** {F}, Dani / Danny Cruz, Lt. Kate / Nate Hale and Gina / Gino Marlow: you ask them out and they ask you; yes and no both ways; dinner, the cinema, billiards, darts, races, the beach; gifts given and received; one mission each. All in `ROMANCE.md`.
+- **Love.** {F}, Dani / Danny Cruz, Lt. Kate / Nate Hale and Gina / Gino Marlow: you ask them out and they ask you; yes and no both ways; dinner (Pizza Hurt, Taco Hell, KFP, Drunkin' Donuts, the Hotel Bel's Crown Room), the Village Theatre, billiards and karaoke at the Crown & Anchor and the Alley Cat, the museums, the ferry, Black Anchor Tattoo, the range, Hotel Bel's room 101; gifts given and received; one mission each. All in `ROMANCE.md`.
 - **Sal.** Fares, races, the radio (the old five stations; he argues with *City Talk*), and a phone call
   whenever anything happens on the island.
 - **Ivan.** The list, the Ring, the Lot. He rings with one word (*"Help."* *"Food?"* *"Car."*).

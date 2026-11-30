@@ -421,15 +421,16 @@ All clean:
 ### 1.4.03  CUT 1.4-2  Not in That (20 s)
 1.4-010  {H}  [jumping up] We should celebrate! Let's go for a drink! `(old)`
 1.4-011  YOU  Good idea! Let's go! `(old)`
-1.4-012  {H}  [planning] Great! Let's go tonight at seven. There's a nice bar near here: The Gull Tavern. `(old pattern)`
+1.4-012  {H}  [planning] Great! Let's go tonight at seven. There's a nice bar near here: The Crown & Anchor. `(old pattern)`
 {H} looks the hero up and down: the camp clothes (mx/Sarcastic_Head_Nod).
 1.4-013  {H}  [deadpan] Not in that.
 {H} goes out, comes back, and a shirt hits the hero in the face (KM_Throw_Keys with the shirt).
 1.4-014  {H}  [heading out] I'll go first and get a table. `(old)`
 
-### 1.4.04  PLAY  The Gull Tavern
-The bar in the hill rows: dark wood, a dartboard by the door, sailors in whites at the next table, a TV with a
-ball game. Walk there (two blocks), or not.
+### 1.4.04  PLAY  The Crown & Anchor
+The pub on High Street south, a long narrow room: the pool table in the window (POOL $1 A GAME), the dartboard on
+the left wall, the bar down the right with its stools and kegs, booths down the left, QUIZ NIGHT and KARAOKE on the
+back wall by the jukebox. Sailors in whites at the pool table. Walk there from 10th St, or not.
 1.4-015  {H}  [waving from a booth] Hey! Over here! `(old)`
 1.4-016  {H}  [proud] This is a nice place, right? `(old)`
 1.4-017  YOU  Yes, it is! The first round is on me. `(old)`
@@ -450,7 +451,8 @@ He reads the release paper. He reads it again. He looks up.
 1.4-027  YOU  Two hundred and seventy-six. (any number: the player says the real sum)
 1.4-028  {H}  [checking on a napkin] ...Correct! You're a robot.
 1.4-029  {H}  [checking] ...No! [laughs] Wrong! Drink!
-A hand takes the darts out of {H}'s hand from behind: DANI / DANNY CRUZ, oil on their hands, a beer in the other.
+A hand takes the darts out of {H}'s hand from behind: DANI / DANNY CRUZ, in Iffy Lube overalls tied at the waist,
+oil on their hands, a beer in the other.
 1.4-029a  DANI / DANNY  [amused, cocky] Wrong way, rookie. [short pause] You're holding it like a pencil.
 1.4-029b  {H}  [annoyed, laughing] Hey! [to the hero] Ugh. Dani wins every Friday. / Ugh. Danny wins every Friday.
 1.4-029c  DANI / DANNY  [throwing, three thuds] Every Friday. [short pause, to the hero] Your turn. What's left?
@@ -460,7 +462,7 @@ Beat Dani at one leg (the player's real darts) and:
 1.4-029f  DANI / DANNY  [mock outrage] No. No way. [laughing] Rematch. Next Friday. You and me.
 Lose and:
 1.4-029g  DANI / DANNY  [laughing, kind] Next Friday, rookie. Practise.
-Either way, a beer mat slides across the table with a number on it and *BIG AL'S, NIGHTS* (`../ROMANCE.md`).
+Either way, a beer mat slides across the table with a number on it and *IFFY LUBE, NIGHTS* (`../ROMANCE.md`).
 
 {F} comes in with wet hair:
 1.4-030  {F}  [surprised, happy] Hey! What a surprise! Hello again! `(old)`
@@ -469,7 +471,7 @@ Either way, a beer mat slides across the table with a number on it and *BIG AL'S
 1.4-033  {F}  [heading out] Tomorrow! Good luck! I have to go. Have fun! `(old)`
 
 ### 1.4.05  CUT 1.4-3  My Uniform (25 s)
-Three SAILORS at the next table, loud. SAILOR 1 steps back to throw a dart and sits on the hero's table
+Three SAILORS at the pool table, loud. SAILOR 1 steps back to take a long shot and sits on the hero's table
 (mx/Shoulder_Hit_And_Fall). The hero's drink goes down the front of his whites. He stands up slowly
 (Standing_Up_2), looks at his shirt, looks at the hero.
 
@@ -506,7 +508,7 @@ in white. People film.
 1.4-045  SAILOR 2  [hit, groaning] Ow! My nose! My NOSE!
 1.4-046  SAILOR 3  [shouting] Somebody grab the... [hit] OOF!
 1.4-047  {H}  [on the table, swinging a tray, shouting] Not! My! Friend! / Not! My! Flatmate!
-1.4-048  BARTENDER  [shouting] Not the TV! [short pause] NOT THE TV!
+1.4-048  BARTENDER  [shouting] Not the jukebox! [short pause] NOT THE JUKEBOX!
 1.4-049  WALLA  [excited] Fight! Film it! Oh my God!
 Blue light through the window. Two stars.
 1.4-050  SFX  A siren whoop, outside. Car doors.
