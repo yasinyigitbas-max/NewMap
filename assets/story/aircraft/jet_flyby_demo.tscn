@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/story/aircraft/jet_navy_near.glb" id="1_304co"]
+[ext_resource type="PackedScene" path="res://assets/story/aircraft/jet_afterburner.glb" id="2_m74mr"]
+
+[sub_resource type="Animation" id="Animation_d5exh"]
+length = 8.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("jet:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 3, 4.5, 6.5, 8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 120, -720), Vector3(0, 115, -180), Vector3(40, 125, 90), Vector3(160, 210, 380), Vector3(260, 300, 560)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("jet:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 3, 4.5, 6.5, 8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(-0.08, 0.15, -0.6), Vector3(-0.35, 0.45, -0.9), Vector3(-0.4, 0.5, -0.9)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("jet/afterburner/jet_afterburner:instance_shader_parameters/thrust")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 3.8, 4.6, 8),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.35, 0.35, 1.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rhtr2"]
+_data = {
+&"flyby": SubResource("Animation_d5exh")
+}
+
+[node name="jet_flyby_demo" type="Node3D" unique_id=341958634]
+
+[node name="jet" type="Node3D" parent="." unique_id=663913867 instance=ExtResource("1_304co")]
+
+[node name="afterburner" type="Node3D" parent="jet" unique_id=76378818 instance=ExtResource("2_m74mr")]
+
+[node name="flyby" type="AnimationPlayer" parent="." unique_id=1553488992]
+libraries/ = SubResource("AnimationLibrary_rhtr2")
+autoplay = &"flyby"

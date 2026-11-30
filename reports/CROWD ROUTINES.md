@@ -120,3 +120,48 @@ The first three routines (hobos, performers, couriers) are written:
 
 The build was stopped before it ran, so none of it is built, run or committed yet. The clerks need `perf-2x`'s
 interiors merge (72133c0e) brought into this branch first.
+
+## The queue (Yasin, 30 Nov night, by phone; and mine), in order
+
+Done tonight (see the report's end): the 15 rounds of the table above that need no new assets, the goers (church,
+school, offices, the shift), the four zeppelins and the airliner, the Navy jet.
+
+Next, as Yasin listed them (his words first):
+1. **Logic by place** ("a performer wouldn't wait for tips in industrial or gritty zones ... hobos would be more in
+   gritty area and beggars would try to stay around tourist attractions"): performers only on the centre's and the
+   promenade's spots (already so: their spots are on busy wide pavements only); hobos' bins weighted to the gritty and
+   industrial streets; beggars' spots by the landmarks and the busy squares (the 5 beggars' spots come from the
+   places tool: move them / add some by landmarks).
+2. **Beggars' signs** with funny lines ("can't get it up, need viagra money", "I'll be honest I need wine money"):
+   a cardboard sign held in both hands (one quad, a small atlas of hand-lettered lines), attached as the umbrellas and
+   towels are (city_crowd_extra).
+3. **Utility workers**: climb an electric pole (447 poles in the map; `Climb_*` clips), fix, come down, walk to the
+   next pole; a van and cones optional.
+4. **Sewer crews**: put cones round a manhole (500 manholes), open it, one goes down / kneels at it, then close and
+   take the cones. Cones in the road need the traffic to steer round them (CityTraffic: a blocked lane piece).
+5. **Kerb painters, lawn workers** (city workers on the public lawns: watering, mowing, planting: `Farm_*` clips).
+6. **Nurses and doctors** going in and out of the hospitals and clinics (2 hospital buildings; the cast's nurse and
+   paramedic; doctors need a body).
+7. **Golfers** on the golf course (it is in the terrain: bunkers, ponds, cart paths; tees and greens to be listed
+   from its ground classes; a swing clip and a club are needed from Mixamo).
+8. **Concerts** (a stage: the bandstands, the stadium; a band with `Dance_Loop` and a crowd that gathers and cheers),
+   **marches for causes** (a long group with signs walking a route, chanting; police alongside), **missionaries**
+   (two in white shirts stopping passers-by: the meeting / talk code).
+9. **Night racers** (cars racing at night on the long streets: the traffic system; people gather to watch).
+10. **Variety of clothes**: more colours from the same bodies (a tint of the clothes in the bodies' shader, by the
+    walker's look; also the middle and far figures), since there are not enough models.
+11. **A street ranter** (Yasin: "racist encounters, telling they dont want immigrants in their lands"): a man at a
+    busy corner shouting that he does not want immigrants here; passers-by argue back, film him, or walk away; now
+    and then a police officer moves him on. No slurs, no real group named; his lines need recording (ElevenLabs, as
+    the others).
+
+Mine (proposed, same rules: a body, clips we have, a place in the map, cheap):
+12. **Dog walkers' stand-ins**: none until a dog exists. **Window cleaners** at the shop fronts in the morning
+    (`Interact` up and down), **delivery to shops** (a box from the kerb into a shop door: the courier at shops),
+    **ice-cream / food vendors** on the promenade (the kiosks' code at the stage spots, summer hours).
+13. **Smokers outside bars and offices** (`x/wait_smoke` by the door, a few minutes, back in), **people waiting
+    for someone** at the landmarks (looking at their phone, waving when the other arrives: the meeting code).
+14. **Street preacher / flyer handers** at the busy crossings (hand out: `Counter_Give`, most refuse: `Idle_No_Loop`).
+15. **Joggers' loops** on the promenade mornings and evenings; **beach volleyball** (a ball is needed).
+16. **Police on foot patrol** two by two through the centre (the police bodies; the meeting code for a word with
+    shopkeepers).

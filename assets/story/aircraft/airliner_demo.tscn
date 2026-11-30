@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/story/aircraft/airliner_near.glb" id="1_p33a1"]
+
+[sub_resource type="Animation" id="Animation_jmyvf"]
+length = 40.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("airliner:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 40),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(-300, 520, -1400), Vector3(300, 440, 1400)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("airliner:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 40),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.03, 0.21109334, 0), Vector3(0.03, 0.21109334, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_0d071"]
+_data = {
+&"pass": SubResource("Animation_jmyvf")
+}
+
+[node name="airliner_demo" type="Node3D" unique_id=2076130515]
+
+[node name="airliner" type="Node3D" parent="." unique_id=998212850 instance=ExtResource("1_p33a1")]
+
+[node name="pass" type="AnimationPlayer" parent="." unique_id=278263354]
+libraries/ = SubResource("AnimationLibrary_0d071")
+autoplay = &"pass"
