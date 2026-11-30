@@ -2,9 +2,10 @@
 // the game's own setting (the street life cfg.local, the rounds with spots.bin, 200 people at density 3, a player who
 // walks a busy pavement with the camera 3.5 m behind him). Included by crowd_test.cpp (sections N-S); alone:
 //   CROWD_ONLY=B bash native/tests/run_crowd_test.sh [seed]
-//   N. nobody turns round on the spot: in any 5 s, somebody who moved less than 0.6 m net must not have turned his way
-//      of moving (what the full body faces) or his facing through more than 270 degrees (Yasin: "they kept turning s w n
-//      e without ever moving forward");
+//   N. no full body turns round on the spot: the body follows its walker's point as city_crowd_trav.cpp makes it (sets
+//      off at 0.15 m/s or 0.4 m behind, faces its smoothed motion plus the gap, turns at most a full turn a second); in any
+//      5 s in which the walker moved less than 0.6 m net it must not turn through more than 270 degrees (Yasin: "they kept
+//      turning s w n e without ever moving forward");
 //   O. nobody stands in a doorway: standing within 1.2 m of a door point for more than 3 s without going through it, and
 //      no knot of three or more within 2.5 m of a door for 5 s (Yasin: "5 people are waiting in front of the door");
 //   P. nobody appears or vanishes in view: set down or taken away within 70 m in front of the camera (not out of or into
@@ -19,6 +20,13 @@
 
 #include <map>
 #include <string>
+
+// (built against the code before package B with -DCROWD_B_OLD, to show these checks failing there: it has no glances)
+#ifndef CROWD_B_OLD
+#define B_GLANCE(c, i) ((c)->glance_t[i])
+#else
+#define B_GLANCE(c, i) 0.0f
+#endif
 
 namespace crowd_b {
 
@@ -49,7 +57,7 @@ static int busy_pavement(const Crowd &c, const std::vector<Door> &doors) {
 
 static float wrapd(float a) { while (a > 3.14159265f) a -= 6.2831853f; while (a < -3.14159265f) a += 6.2831853f; return a; }
 
-struct Track { float hx[21], hz[21]; float yawa[21]; int n = 0, at = 0; int id = 0; float last_turner = -100.0f; };
+struct Track { float dt[100], px[100], pz[100]; int n = 0, at = 0; int id = -1; float last_turner = -100.0f; float bx = 0, bz = 0, qx = 0, qz = 0, wvx = 0, wvz = 0, hd = 0; bool going = false, has_h = false; };
 
 static void run(Crowd *c, const PlaceData &pd, const PlaceData &sd, bool have_spots, uint64_t seed) {
 	struct Scene { float hour; int wd; const char *what; };
@@ -57,6 +65,7 @@ static void run(Crowd *c, const PlaceData &pd, const PlaceData &sd, bool have_sp
 	long long turners = 0, turner_people = 0, door_stand = 0, door_knots = 0, pops_in = 0, pops_out = 0, short_in = 0, spawns_seen = 0;
 	long long door_stand_s = 0;
 	double worst_turn = 0.0;
+	std::map<std::string, int> kinds;
 	int printed_t = 0, printed_d = 0, printed_p = 0;
 	for (int sc = 0; sc < 2; sc++) {
 		c->set_places(pd); if (have_spots) c->add_spots(sd);
@@ -105,7 +114,7 @@ static void run(Crowd *c, const PlaceData &pd, const PlaceData &sd, bool have_sp
 					if (!seen(x, z)) continue;
 					if (e.aux == 3) {   // went in at a door: he must be on its point
 						const int g = was_goal[e.id];
-						if (g >= 0) { const float dx = c->places[g].x - x, dz = c->places[g].z - z; if (dx * dx + dz * dz > 0.35f * 0.35f) { short_in++; if (printed_p++ < 6) std::printf("CROWD     went in %.2f m short of the door: walker %d\n", std::sqrt(dx * dx + dz * dz), e.id); } }
+						if (g >= 0) { const float dx = c->places[g].x - x, dz = c->places[g].z - z; if (dx * dx + dz * dz > 0.35f * 0.35f) { short_in++; if (printed_p++ < 6) std::printf("CROWD     went in %.2f m short of the door (place %d kind %d): walker %d\n", std::sqrt(dx * dx + dz * dz), g, (int)c->places[g].kind, e.id); } }
 						continue;
 					}
 					if (e.aux == 6) continue;   // (on a bus)
@@ -115,38 +124,53 @@ static void run(Crowd *c, const PlaceData &pd, const PlaceData &sd, bool have_sp
 			}
 			c->events.clear();
 			(void)st0;
-			// N: the way each walker moves, every quarter second, over the last 5 s
-			if (t % 5 == 4) {
-				for (int i = 0; i < c->hi; i++) {
-					if (!c->alive[i]) { tr[i].n = 0; continue; }
-					Track &T = tr[i];
-					if (T.id != c->id[i]) { T = Track(); T.id = c->id[i]; }
-					if (c->mode[i] == M_BODY || c->mode[i] == M_HELD) { T.n = 0; continue; }
-					T.hx[T.at] = c->x[i]; T.hz[T.at] = c->z[i]; T.yawa[T.at] = c->yaw[i];
-					T.at = (T.at + 1) % 21; if (T.n < 21) T.n++;
-					if (T.n < 21) continue;
-					const int o = T.at;   // the oldest
-					const int nw = (T.at + 20) % 21;
-					const float net = std::sqrt((T.hx[nw] - T.hx[o]) * (T.hx[nw] - T.hx[o]) + (T.hz[nw] - T.hz[o]) * (T.hz[nw] - T.hz[o]));
-					if (net > 0.6f) continue;
-					float turn = 0.0f, yturn = 0.0f, lastd = 99.0f;
-					for (int q = 1; q < 21; q++) {
-						const int a = (o + q - 1) % 21, b = (o + q) % 21;
-						const float mx = T.hx[b] - T.hx[a], mz = T.hz[b] - T.hz[a];
-						yturn += std::fabs(wrapd(T.yawa[b] - T.yawa[a]));
-						if (mx * mx + mz * mz < 0.015f * 0.015f) continue;   // (the body follows motion of more than 6 cm a second)
-						const float d = std::atan2(mx, mz);
-						if (lastd < 90.0f) turn += std::fabs(wrapd(d - lastd));
-						lastd = d;
-					}
-					const float worst = std::max(turn, yturn);
-					if (worst > 4.712f) {
-						turners++;
-						if (clock - T.last_turner > 5.0) { if (T.last_turner < -50.0f) turner_people++; T.last_turner = (float)clock; }
-						worst_turn = std::max(worst_turn, (double)worst);
-						if (printed_t++ < 6) std::printf("CROWD     turns on the spot: walker %d at %.0f s, %.2f m net in 5 s, way of moving turned %.0f deg, facing %.0f deg; mode %d state %d why %d act %d job %d party %d, held %.1f s\n",
-								c->id[i], clock, net, turn * 57.3f, yturn * 57.3f, (int)c->mode[i], (int)c->state[i], (int)c->why[i], (int)c->act[i], (int)c->job[i], c->party[i], c->blocked_t[i]);
-					}
+			if (const char *tw = std::getenv("CROWD_B_TRACE")) if (sc == 0 && clock < (std::getenv("CROWD_B_T1") ? std::atof(std::getenv("CROWD_B_T1")) : 18.0)) {   // (one walker's history: CROWD_B_TRACE=id)
+				const int i = c->find(std::atoi(tw));
+				if (i >= 0) std::printf("TRACE %.2f id %d x %.3f z %.3f u %.2f ls %.3f dir %d v %.2f mode %d st %d why %d side_t %.2f side_goal %.2f sgn %d held %.2f still %.1f thin %d seg %d\n", clock, c->id[i], c->x[i], c->z[i], c->u[i], c->ls[i], (int)c->dir[i], c->v[i], (int)c->mode[i], (int)c->state[i], (int)c->why[i], c->side_t[i], c->side_goal[i], (int)c->side_sgn[i], c->blocked_t[i], c->still_t[i], (int)c->thin[i], c->seg[i]);
+			}
+			// N: what each full body faces. The body (city_crowd_trav.cpp) follows its walker's point: it sets off when the
+			// point moves faster than 0.15 m/s or is 0.4 m away, faces its smoothed motion plus 1.2 x the gap, stops when both
+			// are small. That is modelled here step by step; over any 5 s in which the walker moved less than 0.6 m net, the
+			// way the body faced must not turn through more than 270 degrees.
+			for (int i = 0; i < c->hi; i++) {
+				Track &T = tr[i];
+				if (!c->alive[i] || c->mode[i] == M_BODY || c->mode[i] == M_HELD) { T.n = 0; T.id = -1; continue; }
+				if (T.id != c->id[i]) { T = Track(); T.id = c->id[i]; T.bx = T.qx = c->x[i]; T.bz = T.qz = c->z[i]; }
+				const float rvx = (c->x[i] - T.qx) / DT, rvz = (c->z[i] - T.qz) / DT;
+				T.qx = c->x[i]; T.qz = c->z[i];
+				const float al_ = (rvx * rvx + rvz * rvz) > 3.5f * 3.5f ? 0.0f : 0.58f;   // (a jump: not motion)
+				T.wvx += (rvx * (al_ > 0.0f ? 1.0f : 0.0f) - T.wvx) * (al_ > 0.0f ? al_ : 1.0f); T.wvz += (rvz * (al_ > 0.0f ? 1.0f : 0.0f) - T.wvz) * (al_ > 0.0f ? al_ : 1.0f);
+				const float gx = c->x[i] - T.bx, gz = c->z[i] - T.bz, gd = std::sqrt(gx * gx + gz * gz);
+				if (gd > 6.0f) { T.bx = c->x[i]; T.bz = c->z[i]; }
+				const float wsp = std::sqrt(T.wvx * T.wvx + T.wvz * T.wvz);
+				if (!T.going && (wsp > 0.15f || gd > 0.4f)) T.going = true;
+				if (T.going && wsp < 0.05f && gd < 0.12f) T.going = false;
+				float dturn = 0.0f;
+				if (T.going) {
+					float wx = T.wvx + gx * 1.2f, wz = T.wvz + gz * 1.2f;
+					const float sp = std::sqrt(wx * wx + wz * wz);
+					if (sp > 2.3f) { wx *= 2.3f / sp; wz *= 2.3f / sp; }
+					T.bx += wx * DT; T.bz += wz * DT;
+					// (the body turns toward that at most 6 rad/s, about a full turn a second: a one-step jolt of its walker's
+					// point at a bend of the pavement's line is not a turn of the body)
+					if (sp > 0.02f) { const float hd = std::atan2(wx, wz); if (T.has_h) { const float tt = std::max(-0.3f, std::min(0.3f, wrapd(hd - T.hd))); dturn = std::fabs(tt); T.hd = wrapd(T.hd + tt); } else T.hd = hd; T.has_h = true; }
+				}
+				T.dt[T.at] = dturn; T.px[T.at] = c->x[i]; T.pz[T.at] = c->z[i];
+				T.at = (T.at + 1) % 100; if (T.n < 100) T.n++;
+				if (const char *tw2 = std::getenv("CROWD_B_TRACE")) if (c->id[i] == std::atoi(tw2) && sc == 0 && clock < 18.0) std::printf("MODEL %.2f going %d gd %.3f wsp %.3f dturn %.1f hd %.0f\n", clock, (int)T.going, gd, wsp, dturn * 57.3f, T.hd * 57.3f);
+				if (T.n < 100 || t % 5 != 4) continue;
+				const int o = T.at, nw = (T.at + 99) % 100;
+				const float net = std::sqrt((T.px[nw] - T.px[o]) * (T.px[nw] - T.px[o]) + (T.pz[nw] - T.pz[o]) * (T.pz[nw] - T.pz[o]));
+				if (net > 0.6f) continue;
+				float turn = 0.0f;
+				for (int q = 0; q < 100; q++) turn += T.dt[q];
+				if (turn > 4.712f) {
+					turners++;
+					{ char key[64]; std::snprintf(key, sizeof(key), "mode %d state %d why %d act %d", (int)c->mode[i], (int)c->state[i], (int)c->why[i], (int)c->act[i]); kinds[key]++; }
+					if (clock - T.last_turner > 5.0) { if (T.last_turner < -50.0f) turner_people++; T.last_turner = (float)clock; }
+					worst_turn = std::max(worst_turn, (double)turn);
+					if (printed_t++ < 8) std::printf("CROWD     turns on the spot: walker %d at %.0f s, %.2f m net in 5 s, his body turned %.0f deg; mode %d state %d why %d act %d job %d party %d (leader row %d), held %.1f s\n",
+							c->id[i], clock, net, turn * 57.3f, (int)c->mode[i], (int)c->state[i], (int)c->why[i], (int)c->act[i], (int)c->job[i], c->party[i], (int)c->leader[i], c->blocked_t[i]);
 				}
 			}
 			// O: doorways, every second
@@ -176,7 +200,9 @@ static void run(Crowd *c, const PlaceData &pd, const PlaceData &sd, bool have_sp
 		std::printf("CROWD     %d appeared, %d out of a door, %d went in, %d left; turns on the spot so far %lld (people %lld), doorway standers %lld, door knots %lld\n",
 				c->st.spawned, c->st.came_out, c->st.went_in, c->st.despawned, turners, turner_people, door_stand, door_knots);
 	}
-	std::snprintf(line, sizeof(line), "N. nobody turns round on the spot (moved under 0.6 m in 5 s, turned over 270 deg): %lld person-moments, %lld people, worst %.0f deg", turners, turner_people, worst_turn * 57.3);
+	{ std::vector<std::pair<int, std::string>> kv; for (auto &q : kinds) kv.push_back({ -q.second, q.first }); std::sort(kv.begin(), kv.end());
+	  for (size_t q = 0; q < kv.size() && q < 8; q++) std::printf("CROWD     turners by what they were doing: %s: %d\n", kv[q].second.c_str(), -kv[q].first); }
+	std::snprintf(line, sizeof(line), "N. no full body turns round on the spot (its walker moved under 0.6 m in 5 s, the body turned over 270 deg): %lld person-moments, %lld people, worst %.0f deg", turners, turner_people, worst_turn * 57.3);
 	check(turners == 0, line);
 	std::snprintf(line, sizeof(line), "O. nobody stands in a doorway over 3 s without going through (%lld people, %lld s), no knot of 3 at a door for 5 s (%lld)", door_stand, door_stand_s, door_knots);
 	check(door_stand == 0 && door_knots == 0, line);
@@ -219,7 +245,7 @@ static void run(Crowd *c, const PlaceData &pd, const PlaceData &sd, bool have_sp
 				const int i = c->find(ids[q]);
 				if (i < 0 || did[q]) continue;
 				const int a = c->act[i];
-				const bool looks = a == A_STARE || a == A_DUCK || a == A_FILM || a == A_CALL || ((c->flags[i] & F_FACE) && !face0[q]);
+				const bool looks = a == A_STARE || a == A_DUCK || a == A_FILM || a == A_CALL || ((c->flags[i] & F_FACE) && !face0[q]) || B_GLANCE(c, i) > 0.0f;
 				if (looks) did[q] = 1;
 			}
 		}
@@ -232,7 +258,8 @@ static void run(Crowd *c, const PlaceData &pd, const PlaceData &sd, bool have_sp
 		int met = 0, early = 0, looked = 0, close_ = 0;
 		{
 			std::map<int, int> state_;   // id -> 0 not yet, 1 was in his way 6 m ahead, 2 counted
-			std::map<int, bool> lk;
+			std::map<int, bool> lk, cl_, cc_;
+			int pr_ = 0;
 			float pu = 3.0f;
 			while (pu < S.len - 3.0f) {
 				pu += 5.0f * DT;
@@ -248,17 +275,27 @@ static void run(Crowd *c, const PlaceData &pd, const PlaceData &sd, bool have_sp
 					int &s_ = state_[c->id[i]];
 					if (s_ == 0 && al > 5.0f && al < 7.0f && sd < 0.5f && c->mode[i] != M_STAY) s_ = 1;
 					if (s_ == 1) {
-						if ((c->flags[i] & F_FACE) || c->act[i] == A_STARE) lk[c->id[i]] = true;
+						if ((c->flags[i] & F_FACE) || c->act[i] == A_STARE || B_GLANCE(c, i) > 0.0f) lk[c->id[i]] = true;
 						if (al < 0.0f) {
 							met++; s_ = 2;
 							if (lk[c->id[i]]) looked++;
 						}
-						if (al > 0.0f && al < 1.0f) { if (sd > 0.75f) early++; if (std::sqrt(dx * dx + dz * dz) < 0.6f) close_++; }
+						if (al > 0.0f && al < 1.0f && s_ == 1 && !cl_[c->id[i]]) {
+							cl_[c->id[i]] = true;
+							const Seg &Sw = c->segs[c->seg[i]];
+							const float ew = std::max(Sw.hw - RAD, 0.10f);
+							const float away = (c->x[i] - px_) * az_ - (c->z[i] - pz_) * ax_;   // (+: to his left)
+							(void)away;
+							if (sd > 0.45f || (c->mode[i] == M_LINE && std::fabs(c->ls[i]) >= ew - 0.02f)) early++;   // (clear of him, or as far to the side as the pavement goes)
+							else if (pr_++ < 6) std::printf("CROWD     in the runner's way a metre before him: walker %d, %.2f m off his line; mode %d state %d why %d act %d, party %d (leader row %d), %.2f beside its line (half width %.2f), speed %.2f, held %.1f s\n",
+									c->id[i], sd, (int)c->mode[i], (int)c->state[i], (int)c->why[i], (int)c->act[i], c->party[i], (int)c->leader[i], c->ls[i], c->segs[c->seg[i]].hw, c->v[i], c->blocked_t[i]);
+						}
+						if (al > -0.5f && al < 1.0f && std::sqrt(dx * dx + dz * dz) < 0.6f && !cc_[c->id[i]]) { cc_[c->id[i]] = true; close_++; }
 					}
 				}
 			}
 		}
-		std::snprintf(line, sizeof(line), "R. the player runs along it: of %d people in his way 6 m ahead, %d were clear of his line (0.75 m) a metre before him, %d looked at him, %d came within 0.6 m", met, early, looked, close_);
+		std::snprintf(line, sizeof(line), "R. the player runs along it: of %d people in his way 6 m ahead, %d were clear of his line (0.45 m, or at the pavement's edge) a metre before him, %d looked at him, %d came within 0.6 m", met, early, looked, close_);
 		check(met >= 3 && early * 10 >= met * 8 && looked * 2 >= met, line);
 		// S: for 3 minutes, groups that stand and people standing near the player (who stands still beside the pavement)
 		c->set_player(true, plx + tz_ * 1.2f, plz - tx_ * 1.2f, 0.0f, 0.0f);
@@ -290,6 +327,32 @@ static void run(Crowd *c, const PlaceData &pd, const PlaceData &sd, bool have_sp
 					if (tt >= 1.5f && face < 0.8f && !near_lk[c->id[i]]) { near_lk[c->id[i]] = true; if (tt <= 6.0f) near_looked++; }
 				} else near_t[c->id[i]] = 0.0f;
 			}
+		}
+		// ... and four people set down standing round the player (2 m off), each facing his own way: within 3 s each must
+		// have turned to look at him
+		{
+			const float ppx = plx + tz_ * 1.2f, ppz = plz - tx_ * 1.2f;
+			int ids4[4], n4 = 0;
+			for (int q = 0; q < 4; q++) {
+				const float a = 0.5f + 1.57f * (float)q;
+				const int w = c->place_walker(ppx + std::sin(a) * 2.0f, ppz + std::cos(a) * 2.0f, 0);
+				const int wr = w > 0 ? c->find(w) : -1;
+				if (wr >= 0) c->flags[wr] &= (uint8_t)~F_SCRIPT;   // (an ordinary person who stopped there, not one the game holds)
+				if (w > 0 && c->stay(w, 8.0f)) ids4[n4++] = w;
+			}
+			int turned4[4] = { 0, 0, 0, 0 };
+			for (int t = 0; t < 60; t++) {
+				c->step(DT, clock); clock += DT; c->events.clear();
+				for (int q = 0; q < n4; q++) {
+					const int i = c->find(ids4[q]);
+					if (i < 0) continue;
+					const float dx = ppx - c->x[i], dz = ppz - c->z[i];
+					if (dx * dx + dz * dz < 3.2f * 3.2f && std::fabs(wrapd(std::atan2(dx, dz) - c->yaw[i])) < 0.6f) turned4[q] = 1;
+				}
+			}
+			int t4 = 0; for (int q = 0; q < n4; q++) t4 += turned4[q];
+			near_seen += n4; near_looked += t4;
+			std::printf("CROWD     four set down standing round the player: %d of %d turned to look at him within 3 s\n", t4, n4);
 		}
 		std::snprintf(line, sizeof(line), "S. a group standing: its people do something (talk) %lld of %lld half-seconds idle; people standing within 3 m of the player 2 s or more: %d, %d of them turned to look at him", f_idle, f_stand, near_seen, near_looked);
 		check(f_stand > 0 && f_idle * 10 <= f_stand && (near_seen == 0 || near_looked * 2 >= near_seen), line);

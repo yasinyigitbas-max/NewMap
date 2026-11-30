@@ -182,6 +182,11 @@ void Crowd::scare(float p_x, float p_z, float p_radius, float p_seconds) {
 // (30 Nov, CitySky) A jet low overhead: of the people walking within p_r of (p_x, p_z) a bit under half stop for 2.5-4.5 s
 // and look the way it went (A_STARE: a start, then arms folded or looking on). Who they are decides it, as with a scare.
 void Crowd::look_up(float p_x, float p_z, float p_r, float p_dx, float p_dz) {
+	if (cfg.local) {   // (30 Nov, package B, Yasin: "crowds dont react to jet sounds"): everybody near hears it (hear, NOISE_JET)
+		jet_dx = p_dx; jet_dz = p_dz;
+		hear(p_x, p_z, std::max(p_r * 2.5f, 150.0f), NOISE_JET);
+		return;
+	}
 	const float yaw = std::atan2(p_dx, p_dz);
 	for (int i = 0; i < hi; i++) {
 		if (!alive[i] || mode[i] != M_LINE || state[i] != ST_WALK || (flags[i] & (F_SCRIPT | F_HIDDEN)) || flee_t[i] > 0.0f) continue;
@@ -191,6 +196,94 @@ void Crowd::look_up(float p_x, float p_z, float p_r, float p_dx, float p_dz) {
 		flags[i] |= F_FACE; face_yaw[i] = yaw;
 		st.stared++;
 	}
+}
+
+// (30 Nov, package B) his facing turned to p_yaw for p_s seconds while he goes on with what he does
+void Crowd::glance(int i, float p_yaw, float p_s) { glance_yaw[i] = p_yaw; glance_t[i] = p_s; }
+
+// (30 Nov, package B, reports/PLAYTEST_B.md rule 4) A sound people hear. Each reacts by who he is (his own hash: the same
+// person always the same way) and by what he is doing:
+//  - NOISE_JET (a low jet, CitySky): nearly all look up and after it; walkers stop 2.5-5 s (one in ten films it, one in
+//    eight flinches first), people standing or at work or in a group turn to it; seated people look; a few say "whoa".
+//  - NOISE_HORN: those near glance at it a moment; one in three walking stops a second.
+//  - NOISE_CRASH, NOISE_SHOT, NOISE_FALL: beyond the fright's own reach (scare): they turn and look a while, some stop
+//    and stare or film.
+// Fights, frights, people already looking and the game's own (held, a body, a script) are left as they are.
+void Crowd::hear(float p_x, float p_z, float p_r, int p_kind) {
+	const bool jet = p_kind == NOISE_JET;
+	const float jyaw = std::atan2(jet_dx, jet_dz);
+	int said = 0;
+	for (int i = 0; i < hi; i++) {
+		if (!alive[i] || (flags[i] & (F_SCRIPT | F_HIDDEN)) || mode[i] == M_BODY || mode[i] == M_HELD || flee_t[i] > 0.0f) continue;
+		if (act[i] == A_FIGHT || act[i] == A_ARGUE || act[i] == A_CHEER || act[i] == A_STARE || act[i] == A_FILM || act[i] == A_CALL || act[i] == A_DUCK || act[i] == A_RISE) continue;
+		const float dx = x[i] - p_x, dz = z[i] - p_z, d2 = dx * dx + dz * dz;
+		if (d2 > p_r * p_r) continue;
+		const float dd = std::sqrt(d2);
+		const uint32_t roll = hash32(look[i] ^ 0xA11CE5u ^ (uint32_t)p_kind * 0x9E3779B9u) % 100u;
+		const float to_it = jet ? jyaw : std::atan2(-dx, -dz);   // (a jet: after it, the way it flies; else at the sound)
+		const float k = 0.5f + 0.5f * clampf(1.0f - dd / p_r, 0.0f, 1.0f);   // (nearer: longer)
+		const bool walking = mode[i] == M_LINE && (state[i] == ST_WALK || state[i] == ST_WAIT) && !on_road(i);
+		if (p_kind == NOISE_HORN) {
+			glance(i, to_it, 0.8f + 0.8f * k);
+			if (walking && roll < 33u) { state[i] = ST_PAUSE; pause_t[i] = 1.0f; v[i] = 0.0f; pass[i] = 0; act[i] = A_NONE; }
+			continue;
+		}
+		const bool loud = jet || p_kind == NOISE_SHOT || p_kind == NOISE_CRASH;
+		if (walking && (jet ? roll < 85u : roll < 50u)) {   // he stops and looks
+			state[i] = ST_PAUSE; v[i] = 0.0f; pass[i] = 0; act_t[i] = 0.0f;
+			pause_t[i] = (jet ? 2.5f + 2.5f * k : 3.0f + 5.0f * k) + rnd_of(i);
+			act[i] = (loud && roll < 12u && dd < p_r * 0.5f) ? A_DUCK : (roll < 22u ? A_FILM : A_STARE);
+			if (act[i] == A_DUCK) pause_t[i] = 1.6f;   // (a flinch, then on)
+			flags[i] |= F_FACE; face_yaw[i] = to_it;
+			glance(i, to_it, pause_t[i]);
+			st.stared++;
+		} else if (mode[i] == M_LINE && state[i] == ST_PAUSE) {   // stopped already (a call, a window, a chat): he turns to it
+			glance(i, to_it, 2.5f + 2.0f * k);
+			if (act[i] == A_NONE || act[i] == A_WAIT || act[i] == A_WINDOW || act[i] == A_CHAT || act[i] == A_WATCH) { act[i] = A_STARE; act_t[i] = 0.0f; pause_t[i] = std::max(pause_t[i], 2.5f); }
+			st.stared++;
+		} else {   // standing at a place, at work, sitting, walking with his people or on a crossing: he looks, and goes on
+			glance(i, to_it, 2.0f + 2.5f * k);
+		}
+		if (loud && said < 3 && dd < 40.0f && roll % 9u == 0u && act[i] != A_SIT) { said++; event(E_SCREAM, id[i], 0, dd); }   // ("Whoa!": CityTalk's "scared")
+	}
+}
+
+// (30 Nov, package B) The player runs at him (over 3 m/s, coming his way, he within 1.3 m of the player's line and 1-9 m
+// ahead): r_side = +1 if he is to the left of the player's way, -1 to the right.
+bool Crowd::runner_near(int i, float &r_side) const {
+	if (!has_player) return false;
+	const float sp2 = pl_vx * pl_vx + pl_vz * pl_vz;
+	if (sp2 < 3.0f * 3.0f) return false;
+	const float sp = std::sqrt(sp2), wx = pl_vx / sp, wz = pl_vz / sp;
+	const float rx = x[i] - pl_x, rz = z[i] - pl_z;
+	const float al = rx * wx + rz * wz, sd = rx * wz - rz * wx;
+	if (al < 0.5f || al > 11.0f || std::fabs(sd) > 1.4f) return false;
+	r_side = sd >= 0.0f ? 1.0f : -1.0f;
+	return true;
+}
+
+// (30 Nov, package B, Yasin: "these didnt even turn around") Four times a second: people standing within 3 m of the
+// player who has been near them a second or more turn to look at him for 2-4 s (then not again for 15 s); not those
+// sitting, lying, at work or performing, nor anybody the game holds.
+void Crowd::notice_player() {
+	const float sp2 = pl_vx * pl_vx + pl_vz * pl_vz;
+	const int gx = (int)std::floor(pl_x * 0.5f), gz = (int)std::floor(pl_z * 0.5f);
+	for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++)
+		for (int i = g_head[grid_ix(gx + a, gz + b)]; i >= 0; i = g_next[i]) {
+			if (!alive[i] || (flags[i] & (F_SCRIPT | F_HIDDEN)) || mode[i] == M_BODY || mode[i] == M_HELD || mode[i] == M_DODGE || flee_t[i] > 0.0f) continue;
+			const float dx = pl_x - x[i], dz = pl_z - z[i], d2 = dx * dx + dz * dz;
+			if (d2 > 3.0f * 3.0f) { if (notice_cd[i] < 0.0f) notice_cd[i] = 0.0f; continue; }
+			const int ac = act[i];
+			if (ac == A_SIT || ac == A_GSIT || ac == A_LIE_BACK || ac == A_LIE_FRONT || ac == A_DRINK || ac == A_WORK || ac == A_PERFORM || ac == A_FIGHT || ac == A_DUCK || ac == A_RISE || ac == A_DOOR) continue;
+			const bool stands = v[i] < 0.1f && (mode[i] == M_STAY || mode[i] == M_FOLLOW || (mode[i] == M_LINE && state[i] != ST_CROSS));
+			if (!stands || sp2 > 2.5f * 2.5f) continue;   // (a runner is made way for: runner_near)
+			if (notice_cd[i] > 0.0f) { notice_cd[i] -= 0.25f; continue; }
+			notice_cd[i] -= 0.25f;   // (below 0: seconds he has been near the player, negative)
+			if (notice_cd[i] > -1.0f) continue;
+			glance(i, std::atan2(dx, dz), 2.0f + 2.0f * (float)((look[i] >> 7) & 3u) / 3.0f);
+			notice_cd[i] = 15.0f;
+			if (mode[i] == M_LINE && state[i] == ST_PAUSE && pause_t[i] < glance_t[i]) pause_t[i] = glance_t[i];   // (he looks, then goes)
+		}
 }
 
 void Crowd::danger_step(float h) {

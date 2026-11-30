@@ -127,7 +127,14 @@ void Crowd::follow(int i, float h) {
 		static const float ANG[MAX_PARTY] = { 0.0f, 0.75f, -0.75f, 0.0f }, RR[MAX_PARTY] = { 0.0f, 0.78f, 0.78f, 1.25f };
 		const float a = yaw[L] + ANG[slot[i] % MAX_PARTY], r = RR[slot[i] % MAX_PARTY];
 		gx = x[L] + std::sin(a) * r; gz = z[L] + std::cos(a) * r;
-		if (act[L] == A_CHAT || act[L] == A_TALK) { if (act_t[i] <= 0.0f) act[i] = A_CHAT; } else if (act_t[i] <= 0.0f) act[i] = A_NONE;
+		if (cfg.local) {   // (30 Nov, package B) where he already stands round his leader (0.6-1.4 m off): he stays there and turns to him (walking round to the leader's front turned the bodies round and round)
+			const float ex = x[i] - x[L], ez = z[i] - z[L], el = std::sqrt(ex * ex + ez * ez);
+			if (el > 0.6f && el < 1.4f) { gx = x[i]; gz = z[i]; }
+			else if (el >= 1.4f) { gx = x[L] + ex / el * r; gz = z[L] + ez / el * r; }   // (closer, from his own side)
+		}
+		if (act[L] == A_CHAT || act[L] == A_TALK) { if (act_t[i] <= 0.0f) act[i] = A_CHAT; }
+		else if (cfg.local && act_t[i] <= 0.0f && act[L] != A_STARE && act[L] != A_DUCK && act[L] != A_FILM) act[i] = A_CHAT;   // (30 Nov, package B, Yasin: "no speaking either, just standing still": his people talk while he stands)
+		else if (act_t[i] <= 0.0f) act[i] = A_NONE;
 	} else {
 		if (act_t[i] <= 0.0f) act[i] = A_NONE;
 		const bool ab = abreast[L] != 0;
@@ -158,15 +165,22 @@ void Crowd::follow(int i, float h) {
 		if (acc < back) { ax -= dxn * (back - acc); az -= dzn * (back - acc); }   // (the trail is shorter than that: straight behind)
 		gx = ax + dzn * lat; gz = az - dxn * lat;   // (left of the way the trail runs)
 	}
+	float rs_;
+	if (cfg.local && !gather && runner_near(i, rs_)) {   // (30 Nov, package B) the player runs at the group: each steps out of his way
+		const float wl = std::sqrt(pl_vx * pl_vx + pl_vz * pl_vz);
+		gx += pl_vz / wl * rs_ * 0.9f; gz -= pl_vx / wl * rs_ * 0.9f;
+		if (glance_t[i] <= 0.0f) glance(i, std::atan2(pl_x - x[i], pl_z - z[i]), 1.6f);
+	}
 	const float dx = gx - x[i], dz = gz - z[i], dd = std::sqrt(dx * dx + dz * dz);
 	wait_t[i] = dd > 3.0f ? wait_t[i] + h : 0.0f;
 	if (dd > 14.0f || blocked_t[i] > 6.0f || wait_t[i] > 12.0f) { blocked_t[i] = 0.0f; wait_t[i] = 0.0f; leave_party(i); return; }   // lost, held, or behind for too long: it goes its own way
 	if (dd > 2.0f) lagf[L] = std::min(lagf[L], dd > 3.5f ? 0.0f : 0.5f);   // the leader slows for it, and waits
 	if (!cars.empty() && tier[i] == TIER_FULL && dodge(i, 0.0f)) return;   // a car comes at it: out of the way
 	ty[i] = gy;
-	if (dd < 0.12f) {
+	if (dd < 0.12f || (cfg.local && dd < 0.35f && v[L] < 0.2f && v[i] < 0.3f)) {   // (package B: a leader standing or creeping: his people stand, no shuffling a few cm about)
 		v[i] = 0.0f; still_t[i] = 0.0f;
-		if (gather) yaw[i] += clampf(wrap_pi(std::atan2(x[L] - x[i], z[L] - z[i]) - yaw[i]), -5.0f * h, 5.0f * h);
+		if (glance_t[i] > 0.0f) { glance_t[i] -= h; yaw[i] += clampf(wrap_pi(glance_yaw[i] - yaw[i]), -5.0f * h, 5.0f * h); }   // (package B: a look at the player, a jet)
+		else if (gather) yaw[i] += clampf(wrap_pi(std::atan2(x[L] - x[i], z[L] - z[i]) - yaw[i]), -5.0f * h, 5.0f * h);
 		else yaw[i] += clampf(wrap_pi(yaw[L] - yaw[i]), -4.0f * h, 4.0f * h);
 		return;
 	}
