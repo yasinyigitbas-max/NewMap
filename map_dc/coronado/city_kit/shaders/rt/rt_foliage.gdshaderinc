@@ -23,9 +23,9 @@ varying flat float v_hasn;
 varying float v_core;
 varying vec3 v_rest;
 varying vec3 v_ao;
-uniform float core_tile_m = 0.9;       // metres of crown one square of leaves covers
+uniform float core_tile_m = 0.65;      // metres of crown one square of leaves covers
 uniform float core_square = 0.125;     // the square's size on the page (UV)
-uniform float core_gap = 0.42;         // how dark the picture's gaps are (the crown's depth)
+uniform float core_gap = 0.28;         // how dark the picture's gaps are (the crown's depth)
 uniform vec3 core_tint = vec3(0.94, 0.97, 0.92);
 #endif
 #ifdef CK_TIERS

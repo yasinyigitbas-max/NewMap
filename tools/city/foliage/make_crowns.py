@@ -31,7 +31,7 @@ TREES = ['tree_coral_a', 'tree_coral_b', 'tree_eucalyptus_a', 'tree_eucalyptus_b
 # per species: how far out the solid crown reaches (the share of the tree's leaves inside it, per direction), how many
 # cut-out layers may stand in front of it on average (the thinning stops there), and the worst silhouette change
 # allowed in any view (intersection over union against the kit model).
-DEFAULT = {'core_q': 0.6, 'top_q': 0.72, 'under_q': 0.4, 'lift': 0.16, 'lumps': 0.12, 'target_layers': 2.0, 'min_iou': 0.965, 'subdiv': 2, 'smooth': 1, 'max_drop': 0.7}
+DEFAULT = {'core_q': 0.5, 'top_q': 0.58, 'rim_px': 4, 'under_q': 0.36, 'lift': 0.16, 'lumps': 0.12, 'target_layers': 2.4, 'min_iou': 0.965, 'subdiv': 2, 'smooth': 1, 'max_drop': 0.7}
 SPECIES = {
     'tree_torrey_pine': {'core_q': 0.45, 'target_layers': 1.4, 'subdiv': 2, 'max_drop': 0.45},
     'tree_eucalyptus': {'core_q': 0.5},
@@ -211,7 +211,7 @@ def thin_cards(m, tri, comp, bark, cand, core_P, core_F, cfg, res=0.1, log=None)
         X = allP @ vb[1]; Y = allP @ vb[2]
         frames.append((X.min() - res, Y.min() - res, X.max() + res, Y.max() + res))
     # every view's card fragments once (the raster does not change, only which cards count)
-    frag = []
+    frag = []; shapes = []
     orig_cover = []
     for vb, bd in zip(views, frames):
         px, z, ok, tag, shape, _ = L.raster(m['P'], tri[cand], m['UV'], A, vb, res, bd, tri_tag=tri_card[cand])
@@ -221,7 +221,7 @@ def thin_cards(m, tri, comp, bark, cand, core_P, core_F, cfg, res=0.1, log=None)
         solid = np.full(n, np.inf); np.minimum.at(solid, cpx, cz)
         cov = np.zeros(n, bool); cov[px[ok]] = True; cov[bpx] = True
         orig_cover.append(cov)
-        frag.append((px, z, ok, tag, n, solid, bpx, bz, cpx))
+        frag.append((px, z, ok, tag, n, solid, bpx, bz, cpx)); shapes.append(shape)
 
     covs = []
 
@@ -252,10 +252,23 @@ def thin_cards(m, tri, comp, bark, cand, core_P, core_F, cfg, res=0.1, log=None)
     # see-through gaps inside the crown (counted apart in crown_stats.py)
     orig_cover[:] = [c.copy() for c in covs]
     lay, vis, iou = evaluate(keep)
+    # the solid crown's rim must never meet the sky: every card that is the front-most leaf over the solid crown
+    # within `rim` pixels of the sky (in any view, all cards kept) stays, so the crown's edge is always leaves
+    protect = set()
+    for (px, z, ok, tag, n, solid, bpx, bz, cpx), cov, shape in zip(frag, covs, shapes):
+        sky = ~cov.reshape(shape)
+        near = sky.copy()
+        for _ in range(cfg.get('rim_px', 4)):
+            near = near | np.roll(near, 1, 0) | np.roll(near, -1, 0) | np.roll(near, 1, 1) | np.roll(near, -1, 1)
+        rimpx = near.reshape(-1) & np.isfinite(solid)
+        sel = ok & (z < solid[px]) & rimpx[px]
+        protect |= set(np.unique(tag[sel]).tolist())
+    if log is not None: log.append('  cards over the solid crown\'s rim (kept): %d' % len(protect))
     if log is not None: log.append('  start: %d cards, cut-out layers in front of the solid crown %.2f, silhouette IoU %.3f' % (len(keep), lay, iou))
     n0 = len(keep)
     while lay > cfg['target_layers'] and len(keep) > n0 * (1 - cfg['max_drop']):
-        ranked = sorted(keep, key=lambda t: vis.get(t, 0))
+        ranked = sorted(keep - protect, key=lambda t: vis.get(t, 0))
+        if not ranked: break
         step = max(1, int(len(keep) * 0.06))
         trial = keep - set(ranked[:step])
         l2, v2, i2 = evaluate(trial)
@@ -284,7 +297,7 @@ def core_colour(core, P, dirs, seed):
     rng = np.random.default_rng(seed)
     hy = (P[:, 1] - (core.c[1] - core.s[1])) / (2.0 * core.s[1])           # 0 at the crown's foot, 1 at its top
     up = dirs[:, 1]
-    ao = 0.5 + 0.32 * np.clip(hy, 0, 1) + 0.18 * np.clip(up, 0, 1) - 0.2 * np.clip(-up, 0, 1)
+    ao = 0.46 + 0.26 * np.clip(hy, 0, 1) + 0.12 * np.clip(up, 0, 1) - 0.18 * np.clip(-up, 0, 1)
     ao = np.clip(ao * (1.0 + rng.normal(0, 0.05, len(P))), 0.3, 1.0)
     return np.column_stack([ao, ao, ao, np.zeros(len(P))])
 
