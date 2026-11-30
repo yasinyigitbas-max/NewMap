@@ -1,8 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/story/aircraft/jet_navy_near.glb" id="1_locn0"]
+[ext_resource type="PackedScene" path="res://assets/story/aircraft/jet_navy_near.glb" id="1_304co"]
+[ext_resource type="PackedScene" path="res://assets/story/aircraft/jet_afterburner.glb" id="2_m74mr"]
 
-[sub_resource type="Animation" id="Animation_304co"]
+[sub_resource type="Animation" id="Animation_d5exh"]
 length = 8.0
 loop_mode = 1
 tracks/0/type = "value"
@@ -29,16 +30,30 @@ tracks/1/keys = {
 "update": 0,
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(-0.08, 0.15, -0.6), Vector3(-0.35, 0.45, -0.9), Vector3(-0.4, 0.5, -0.9)]
 }
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_m74mr"]
-_data = {
-&"flyby": SubResource("Animation_304co")
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("jet/afterburner/jet_afterburner:instance_shader_parameters/thrust")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 3.8, 4.6, 8),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.35, 0.35, 1.0, 1.0]
 }
 
-[node name="jet_flyby_demo" type="Node3D" unique_id=392861198]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rhtr2"]
+_data = {
+&"flyby": SubResource("Animation_d5exh")
+}
 
-[node name="jet" type="Node3D" parent="." unique_id=435337840 instance=ExtResource("1_locn0")]
+[node name="jet_flyby_demo" type="Node3D" unique_id=1510648652]
 
-[node name="flyby" type="AnimationPlayer" parent="." unique_id=1747107393]
-libraries/ = SubResource("AnimationLibrary_m74mr")
+[node name="jet" type="Node3D" parent="." unique_id=251665275 instance=ExtResource("1_304co")]
+
+[node name="afterburner" type="Node3D" parent="jet" unique_id=128925343 instance=ExtResource("2_m74mr")]
+
+[node name="flyby" type="AnimationPlayer" parent="." unique_id=55985961]
+libraries/ = SubResource("AnimationLibrary_rhtr2")
 autoplay = &"flyby"

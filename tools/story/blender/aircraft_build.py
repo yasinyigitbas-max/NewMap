@@ -191,3 +191,24 @@ for tier, args in (('near', (16, 1)), ('mid', (10, 1)), ('far', (6, 0))):
     print('TRIS jet', tier, tri_count(ob))
     export_glb(os.path.join(OUT, 'jet_navy_%s.glb' % tier), [ob], False)
     bpy.data.objects.remove(ob)
+
+# ------------------------------------------------------------------ the afterburner (its own glb: additive, toggled by the game)
+# Two nested open cones per nozzle: a long outer flame (UV u 0-0.5) and a short hot core (u 0.5-1); v runs 0 at the
+# nozzle to 1 at the tail of the flame. Put it on the jet at the same transform (its origin is the jet's origin).
+fm = M(1)
+for sx in (-1, 1):
+    for (r0, r1, L, u0, u1, segs) in ((0.47, 0.06, 5.8, 0.0, 0.5, 10), (0.30, 0.02, 2.0, 0.5, 1.0, 8)):
+        z0 = -8.35
+        rows = []
+        for k, (r, d) in enumerate(((r0, 0.0), (r0 * 0.78 + r1 * 0.22, L * 0.35), (r1, L))):
+            rows.append([fm.vert((sx * 0.56 + math.cos(2 * math.pi * j / segs) * r, -0.05 + math.sin(2 * math.pi * j / segs) * r, z0 - d), {})
+                         for j in range(segs)])
+        vs = (0.0, 0.35, 1.0)
+        for k in range(2):
+            for j in range(segs):
+                j1 = (j + 1) % segs
+                a, b = u0 + (u1 - u0) * j / segs, u0 + (u1 - u0) * (j + 1) / segs
+                fm.quad([rows[k][j], rows[k + 1][j], rows[k + 1][j1], rows[k][j1]], [(a, vs[k]), (a, vs[k + 1]), (b, vs[k + 1]), (b, vs[k])])
+ob = object_from('jet_afterburner', fm, None, 'afterburner', smooth=True)
+print('TRIS afterburner', tri_count(ob))
+export_glb(os.path.join(OUT, 'jet_afterburner.glb'), [ob], False)

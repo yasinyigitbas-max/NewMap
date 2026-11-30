@@ -48,23 +48,23 @@ _data = {
 &"drift": SubResource("Animation_64eyx")
 }
 
-[node name="zeppelins_demo" type="Node3D" unique_id=1426173752]
+[node name="zeppelins_demo" type="Node3D" unique_id=1857306304]
 
-[node name="starducks_1" type="Node3D" parent="." unique_id=1216476787]
+[node name="starducks_1" type="Node3D" parent="." unique_id=565197963]
 
-[node name="zeppelin" type="Node3D" parent="starducks_1" unique_id=964434170 instance=ExtResource("1_qyl6n")]
+[node name="zeppelin" type="Node3D" parent="starducks_1" unique_id=782800751 instance=ExtResource("1_qyl6n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 900, 160, 0)
 
-[node name="burgerkong_1" type="Node3D" parent="." unique_id=613066218]
+[node name="burgerkong_1" type="Node3D" parent="." unique_id=1463364484]
 
-[node name="zeppelin" type="Node3D" parent="burgerkong_1" unique_id=1308592984 instance=ExtResource("2_enkpp")]
+[node name="zeppelin" type="Node3D" parent="burgerkong_1" unique_id=659154754 instance=ExtResource("2_enkpp")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1300, 210, 0)
 
-[node name="starducks_2" type="Node3D" parent="." unique_id=1358317384]
+[node name="starducks_2" type="Node3D" parent="." unique_id=1846030079]
 
-[node name="zeppelin" type="Node3D" parent="starducks_2" unique_id=441457962 instance=ExtResource("1_qyl6n")]
+[node name="zeppelin" type="Node3D" parent="starducks_2" unique_id=2085174035 instance=ExtResource("1_qyl6n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1700, 185, 0)
 
-[node name="drift" type="AnimationPlayer" parent="." unique_id=987167183]
+[node name="drift" type="AnimationPlayer" parent="." unique_id=340332748]
 libraries/ = SubResource("AnimationLibrary_y2v3c")
 autoplay = &"drift"

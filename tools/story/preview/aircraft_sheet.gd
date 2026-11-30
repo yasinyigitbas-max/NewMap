@@ -47,6 +47,17 @@ func _run() -> void:
 	for v: Array in [[60.0, 18.0, "Navy jet (620 tris), 3/4 front"], [-120.0, 25.0, "from behind: the burners"], [90.0, -30.0, "from below, NAVY on the side"]]:
 		S.orbit(Vector3(0, 0, -0.5), 24.0, v[0], v[1])
 		await S.shoot(v[2])
+	var ab := _put("jet_afterburner.glb", Vector3.ZERO)
+	var abm := ab.find_child("jet_afterburner", true, false) as GeometryInstance3D
+	for v: Array in [[150.0, 12.0, 1.0, "afterburner, full (144 tris)"], [110.0, 4.0, 0.35, "afterburner, part throttle"], [180.0, 4.0, 1.0, "afterburner from behind"]]:
+		abm.set_instance_shader_parameter("thrust", v[2])
+		S.orbit(Vector3(0, 0, -6.0), 26.0, v[0], v[1])
+		await S.shoot(v[3])
+	S.env.background_color = Color(0.06, 0.08, 0.14); S.sun.light_energy = 0.1; S.env.ambient_light_energy = 0.2
+	abm.set_instance_shader_parameter("thrust", 1.0)
+	S.orbit(Vector3(0, 0, -6.0), 26.0, 140.0, 8.0)
+	await S.shoot("afterburner at night")
+	S.env.background_color = Color(0.58, 0.72, 0.88); S.sun.light_energy = 1.25; S.env.ambient_light_energy = 0.9
 	await _clear()
 	var x := -15.0
 	for t: String in ["near", "mid", "far"]:

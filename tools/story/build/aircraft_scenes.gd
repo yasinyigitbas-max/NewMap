@@ -1,7 +1,8 @@
 ## Demo scenes for the aircraft (art only, no game code):
 ##  - zeppelins_demo.tscn: three zeppelins (two Starducks, one Burger Kong) drifting round the island at 150-220 m,
 ##    one AnimationPlayer turning three pivots (no script);
-##  - jet_flyby_demo.tscn: the Navy jet on a low pass (120 m up, ~180 m/s, a bank and a climb), 8 s, looping.
+##  - jet_flyby_demo.tscn: the Navy jet on a low pass (120 m up, ~180 m/s, a bank and a climb), 8 s, looping;
+##    the afterburner at part throttle on the pass and full in the climb.
 ## Run with a real renderer (xvfb + vulkan).
 extends SceneTree
 
@@ -28,6 +29,8 @@ func _init() -> void:
 	r = Node3D.new(); r.name = "jet_flyby_demo"
 	var jet := (load(DIR + "jet_navy_near.glb") as PackedScene).instantiate() as Node3D
 	jet.name = "jet"; r.add_child(jet); jet.owner = r
+	var ab := (load(DIR + "jet_afterburner.glb") as PackedScene).instantiate() as Node3D
+	ab.name = "afterburner"; jet.add_child(ab); ab.owner = r
 	ap = AnimationPlayer.new(); ap.name = "flyby"
 	a = Animation.new(); a.length = 8.0; a.loop_mode = Animation.LOOP_LINEAR
 	var tp := a.add_track(Animation.TYPE_VALUE); a.track_set_path(tp, NodePath("jet:position"))
@@ -36,6 +39,10 @@ func _init() -> void:
 			[4.5, Vector3(40, 125, 90), Vector3(-0.08, 0.15, -0.6)], [6.5, Vector3(160, 210, 380), Vector3(-0.35, 0.45, -0.9)],
 			[8.0, Vector3(260, 300, 560), Vector3(-0.4, 0.5, -0.9)]]:
 		a.track_insert_key(tp, k[0], k[1]); a.track_insert_key(tr, k[0], k[2])
+	var tb := a.add_track(Animation.TYPE_VALUE)          # the burner: part throttle on the pass, full in the climb
+	a.track_set_path(tb, NodePath("jet/afterburner/jet_afterburner:instance_shader_parameters/thrust"))
+	for k: Array in [[0.0, 0.35], [3.8, 0.35], [4.6, 1.0], [8.0, 1.0]]:
+		a.track_insert_key(tb, k[0], k[1])
 	lib = AnimationLibrary.new(); lib.add_animation("flyby", a)
 	r.add_child(ap); ap.owner = r; ap.add_animation_library("", lib); ap.autoplay = "flyby"
 	_save(r, DIR + "jet_flyby_demo.tscn")

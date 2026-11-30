@@ -15,7 +15,7 @@ here is made in Blender 5.3 by script (no hand edits, nothing downloaded), check
 | puddle | 308 (+ a hat 110-176) | 1 (+1) | Goo's + hat 128 | one AnimationPlayer + skeleton |
 | ship | hull 1,668 / 468 / 144; beam 48; water 128; interior 1,544 | hull 1 (+ beam, + water); interior 2 + 3 lights | 1024 ~1.3 MB (can be 512) + placeholder 512 ~0.34 MB | the demo's AnimationPlayer moves one node |
 | props | 14-592 each; sky wall 792 | 1 each | 512 ~0.34 MB for all 29 | none |
-| aircraft | zeppelin 1,244 / 564 / 264; jet 620 / 470 / 294 | 1 each | 1024 ~1.3 MB for all | the demos' AnimationPlayers move nodes |
+| aircraft | zeppelin 1,244 / 564 / 264; jet 620 / 470 / 294; afterburner 144 | 1 each (+1 the burner) | 1024 ~1.3 MB for all | the demos' AnimationPlayers move nodes |
 
 All opaque except: the shark's wake and the splash, the ship's beam and water curtain, the tank glass (alpha-blended,
 small) and the net (cut-out). Nothing casts a shadow it should not (alpha materials do not; the flock is off).
@@ -251,8 +251,13 @@ triangles, size, grip points, muzzle; hand props: Y up, business end +Z, origin 
   (`paint_aircraft.py`), so the sky matches the street signs.
 - Tiers: the game sets the ranges (seen from far away: near to ~300 m, mid to ~1,200 m, far beyond).
 - Pictures: `aircraft/preview/aircraft.png`.
+- **Afterburner** (`jet_afterburner.glb`, `afterburner.gdshader`): two nested open cones per nozzle, **144
+  triangles, 1 draw**, no texture, alpha-blended (an additive flame washes out to white against a day sky). A hot
+  core, an orange flame going blue at the tail, shock diamonds, a flicker, all in the shader (no CPU). Its length and
+  width follow the instance uniform `thrust` (0..1); hide the node when the burner is off. Put it on the jet with the
+  jet's own transform (same origin). The flyby demo runs it at part throttle on the pass and full in the climb.
 - Limits: the propellers are still blades (no spin; they are small at that distance); the jet has no landing gear,
-  pilot or weapons, and no afterburner flame (the nozzles glow); no sound.
+  pilot or weapons; no sound (later, Yasin 30 Nov). We see these only far away or fast (Yasin).
 
 ## 7. Still missing (not made here; for Yasin)
 - **Sets:** the **backstage** corridor and control room (a wall of bird-view screens, the board of mission cards, one
