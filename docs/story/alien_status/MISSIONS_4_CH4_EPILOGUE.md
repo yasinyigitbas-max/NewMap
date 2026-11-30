@@ -11,7 +11,7 @@ camp's orders, the house tour, the hospital drive, the doctor's *should*, and th
 
 ## 4.1 FOUR HUNDRED HOURS
 **From:** Orla's old line *"Our day is four hundred hours. We are always tired."* **Where:** the ship; Glorietta
-Bay off the marina's fuel dock; the east ring up to 10th St; home. **Giver:** the green dot. **Length:** 25 min.
+Bay off the marina's fuel dock (`f_se`, the marina's stair landing); the east ring up to 10th St; home. **Giver:** the green dot. **Length:** 25 min.
 
 **You do:** choose where a spaceship lands, talk it down, and get two aliens home across a town the Navy is
 already searching.
@@ -26,7 +26,8 @@ already searching.
   Then Orla flies, badly, and you call it: **YOU:** *"Left. Left! Down. Slow! Stop. Down."*
 - **CUT 4.1-2 "Splash"** (25 s). The ship goes into Glorietta Bay at four in the morning with no splash at all,
   and settles. A green glow under the water, fading. The marina boats rock at their ropes. You swim. Zib floats
-  on its back like a cork. Orla sinks, walks along the bottom, and comes up the boat ramp with weed on her head.
+  on its back like a cork. Orla sinks, walks along the bottom, and comes up the marina's stair landing with weed on
+  her head.
   On the fuel dock's lamp, a gull, and far across the bay, a searchlight coming on.
 - **PLAY: home before sunrise.** Seven hundred metres uphill: Glorietta Blvd, the ring park, the back streets to
   10th. Zib in the jacket. Orla in a blue boat cover. Navy vans are quartering the east side with lights off.
@@ -49,12 +50,13 @@ already searching.
 **Gold:** the bay first time; home before the sun; no stars.
 
 ## W4. THE PRESIDENT
-**From:** new. **Where:** the Crest Lookout; home. **Giver:** W. **Length:** 12 min.
+**From:** new. **Where:** the Crest Lookout (`n_ea_shore`: the deck, and Finch's van on the ring road at the
+junction below); home. **Giver:** W. **Length:** 12 min.
 
 **You do:** bring the Coronado Bird Club its second and third members.
 
 - **CUT W4-1 "Thirty Years"** (40 s). The van. Finch has taken every photograph off the wall. One left: you, at
-  the gate. **Finch:** *"I was right. I was right. And I can't tell anybody. Who do I tell? Who?"* **YOU:**
+  the Ferry Landing. **Finch:** *"I was right. I was right. And I can't tell anybody. Who do I tell? Who?"* **YOU:**
   *"Come to my house."*
 - **PLAY: the drive.** Finch in the passenger seat, counting birds out of the window, twice each. Tonight, with
   the Navy out, he is useful: thirty years of radar. *"Left. They watch the right. Now slow. Now go."*
@@ -67,9 +69,9 @@ already searching.
 **Opens:** Finch on the radio in 4.3; the Bird Club's last rank.
 
 ## 4.2 CLASS TRIP
-**From:** Grace's class (3.4); Goo. **Where:** home; the Crownado English Club (`ec_apt_b2`), Glorietta Hill;
-Shoal (`sh_m_ne`), the strip; Coronado University: the Quad, Founders Hall (`fh_un_ne`), the campus garage; 6th
-St; Iffy Lube (`il_ad5ne`). **Giver:** G. **Length:** 35 min.
+**From:** Grace's class (3.4); Goo. **Where:** home; the Crownado English Club (`ec_apt_b2`), B Ave at 6th St;
+Shoal (`sh_m_ne`), the strip; Coronado University: the Quad, Founders Hall (`fh_un_ne`), outside the campus garage
+(a closed shell: outside only); 6th St; Iffy Lube (`il_ad5ne`). **Giver:** G. **Length:** 35 min.
 
 **You do:** lose your translator and Goo's words, plan a break-in with a class of beginners, get into a lab as a
 cleaner with no gun, and fight your way out with bottles of fire and a jelly the size of a dog.
@@ -90,7 +92,7 @@ cleaner with no gun, and fight your way out with bottles of fire and a jelly the
   in the one thing they have:
   **Mei:** *"Cleaners go everywhere. Nobody looks."* **Lina:** two grey housekeeping coats from the linen room
   behind the Motel 5½ office. **Omar:** KFP's food trolley. *"Guards are hungry. Always."* **Yusuf:** *"I sit. I
-  see. I call."* **{F}:** the library van, parked in the campus garage. **Sal:** *"I drive. Fast. Finally!"*
+  see. I call."* **{F}:** the library van, parked beside the campus garage. **Sal:** *"I drive. Fast. Finally!"*
   **Ivan:** *"Door."* Then he taps the bottom shelf of Omar's trolley: *"And fire."* **Grace** writes it up as a
   lesson: *First. Then. After that. At ten o'clock.*
   (If you said *yes* to Rhodes, this scene starts differently. **Ivan:** *"We are friends?"* It is a question
@@ -123,11 +125,12 @@ cleaner with no gun, and fight your way out with bottles of fire and a jelly the
   than you: *"This one. Fire."* A bottle lobbed down the hall leaves a wall of fire that nobody in white walks
   through, and the sprinklers come on behind it. The front doors are chained from outside: **"Puddle."** on
   yourself, and you and Goo go under them between two pairs of boots.
-  The campus garage. Ivan is at the door, as promised, holding it shut from the outside with his back.
+  Outside, Ivan is at the front doors, as promised, holding them shut with his back. The library van waits
+  beside the campus garage.
 - **PLAY: the run.** Sal's taxi, 6th St east, three vans and a helicopter. The class is already on the route:
   a food trolley rolling across Union Plaza; a rope of bed sheets across a windscreen at C Avenue; a book bike
   in the middle of a junction. Molotovs out of the back window onto the road behind. Iffy Lube (`il_ad5ne`) on
-  the Strand: BAY 2's roll-up is already up (Ivan left it so at the start of his shift), the taxi goes in, and
+  the strip: BAY 2's roll-up is already up (Ivan left it so at the start of his shift), the taxi goes in, and
   it comes down behind it.
 - **CUT 4.2-4 "Tomorrow: School"** (20 s). Home. Goo goes back down the sink and is quiet for almost a minute.
   Then: *"Tomorrow: school."*
@@ -138,7 +141,8 @@ cleaner with no gun, and fight your way out with bottles of fire and a jelly the
 
 ## 4.3 LIGHTS OUT
 **From:** the docks (P2); the camp's morning sport (P3); the hospital drive (2.4). **Where:** home to the marina
-by the east ring; the fuel dock; Glorietta Bay; under the bridge; round the whole island. **Day 38.**
+by the east ring; the fuel dock; Glorietta Bay; past the bridge and along its ramps over Glorietta Bay; round the whole
+island. **Day 38.**
 **Length:** 30 min.
 
 **You do:** talk through a checkpoint, hold a dock with everyone you know, and fly a spaceship that only listens
@@ -182,15 +186,16 @@ to you.
 - **PLAY: the flight.** Your voice and your thumbs. Every order is one the camp guard gave you on a cold
   morning, and one you were shouted at on a dock:
   - **YOU:** *"Up!"* Off the water. *"Lights off!"* *"Forward! Fast!"* The patrol boat turns too late.
-  - The bridge, shut, lit, full of blue lights. **YOU:** *"Down! Under!"* Between its legs, a metre off the
-    water.
+  - The bridge, shut, lit, blue lights all along its ramps. **YOU:** *"Down! Low!"* Along the ramps over
+    Glorietta Bay, a metre off the water, under the noses of the blue lights.
   - Helicopters. **YOU:** *"Left! Right! Up! Stop!"* On *"Stop!"* the ship stops dead in the air and they go
     straight past it. *"Go!"*
   - Then the whole island, once, low and fast, because the only clear way out is the long way round: the east
     beaches, the hospital and its helipad, the Ferry Landing, the steel works and its water tower, the
-    container depot where you came over the side of a ship (twenty people are coming down a rope net tonight
-    too), the base fence, a yard, tents, a board, very small. The stadium. (**Zib** points. **YOU:** *"Yes. The
-    hat."*) The hotel's red roof, the old lookout tower, and up the hill over 10th Street, where a kitchen
+    sea wall on 1st St and the container yard where you came up out of the bay (twenty people are coming down a
+    rope net tonight too), Bayline's fence, the grass of the old base land, and far across the bay a yard,
+    tents, a board, very small. The stadium. (**Zib** points. **YOU:** *"Yes. The hat."*) Hotel Bel, the old
+    lookout tower, and up the hill over 10th Street, where a kitchen
     light is on.
 - **CUT 4.3-4 "You Speak Too Fast"** (50 s). The radio. **Rhodes:** *"Vessel, you are ordered to land, bring it
   down nice and easy and nobody gets hurt."* The ship does nothing. **Orla**, slowly, kindly: *"It cannot hear
@@ -198,10 +203,10 @@ to you.
   Down."* The ship slows. It heard that. It begins to turn. **YOU:** *"Up."* It knows your voice. Cloud. Then no
   cloud. The island is a small bright shape on a black sea with a bridge like a thread. Zib's clock: **DAY 39.**
 
-**Love:** your partner is at the fuel dock: {F} with a flare gun from the lifeguard tower, Dani / Danny in Ivan's tow truck, Hale on the Navy radio sending the helicopters the wrong way, Gina / Gino with Vince's men, bought with Vince's money.
+**Love:** your partner is at the fuel dock: {F} with a lifeguard's flare gun, Dani / Danny in Ivan's tow truck, Hale on the Navy radio sending the helicopters the wrong way, Gina / Gino with Vince's men, bought with Vince's money.
 **Carries:** the first ten words you learned, as fast as you can say them; directions; staying calm with an
 officer.
-**Gold:** nobody on your side knocked down at the dock; under the bridge without a touch; never in a
+**Gold:** nobody on your side knocked down at the dock; along the bridge ramps without a touch; never in a
 searchlight.
 
 ## 4.4 WHAT SHOULD WE DO NOW?
@@ -229,7 +234,7 @@ searchlight.
   ship goes up without a sound. On the chimney, a pigeon watches it go, then looks at you.
 
 ## 4.5 WHO ARE YOU?
-**From:** the interrogation room (P4); the gate officer's *"I really hope you make it."* **Where:** the
+**From:** the interrogation room (P4); the old game's gate officer's *"I really hope you make it."* **Where:** the
 Crownado County Courthouse (`ct_cc_b1`): the hall, the jury room, courtroom 1; the steps outside. **Giver:** O.
 **Length:** 15 min.
 

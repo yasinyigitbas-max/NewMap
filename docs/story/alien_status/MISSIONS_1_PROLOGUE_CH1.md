@@ -29,34 +29,37 @@ Version 2 (GTA rework). How to read a mission:
 3. The fourth sketch does not fade. Its ink runs, darkens, and becomes water at night.
 
 ## P2. RAN FOR IT
-**From:** the gap between sketch 4 and sketch 5 (*"They caught us."*). **Where:** the container depot, Bayline's
-truck court and the base fence on Alameda Blvd (industrial docks), at night. **Length:** 8 min.
+**From:** the gap between sketch 4 and sketch 5 (*"They caught us."*). **Where:** the bay edge along 1st St by Harbor
+Freight Station (the sea wall), Harbor Freight Station's container yard (`i_va_w800_n1600_sw`), Bayline Logistics'
+truck court (`i_nw`) and Bayline's yard fence onto Alameda Blvd (industrial docks), at night. **Length:** 8 min.
 
 **You do:** run. This is the whole movement system in eight minutes, with nobody explaining it.
 
-- **CUT P2-1 "Over the Side"** (40 s). The black side of a ship. A rope net. Twenty people coming down it onto a
-  concrete quay between walls of containers, bags held in their teeth. Nobody speaks. A gull on a mooring post
-  turns its head to watch each one land. You are the ninth. A torch comes on, far down the quay. A whistle. A
+- **CUT P2-1 "Over the Side"** (40 s). The black side of a ship lying offshore. A rope net. Twenty people coming
+  down it into a small open boat, bags held in their teeth. The boat runs in without lights to the bay edge along
+  1st St by Harbor Freight Station, and they climb up the sea wall one by one, the walls of containers beyond it.
+  Nobody speaks. A gull on the sea wall turns its head to watch each one come over. You are the ninth. A torch
+  comes on, far down 1st St. A whistle. A
   voice through a loudspeaker, in a language you do not have: **"STOP! STAY WHERE YOU ARE!"** Everybody runs.
 - **PLAY.** One small word on the screen each time, with its Turkish: **RUN. OVER. UNDER. UP. JUMP. HOLD. WAIT.**
-  - **Run** down a lane of containers. A concrete barrier: **over** it (vault) without slowing.
+  - **Run** down a lane of containers in Harbor Freight Station's yard. A concrete barrier: **over** it (vault) without slowing.
   - A gap between two containers a shoulder wide: turn sideways and go **through** (squeeze). The man behind you
-    is too big, and tears a gate off its post instead. You will know him later.
+    is too big, and tears a fence panel off its post to go round instead. You will know him later.
   - A stack two high: run at it and **up** (running wall climb, mantle). Along the tops. A gap of three metres
     to the next stack: **jump**. You hang by your hands (grab) and pull up.
   - A searchlight crosses the roofs. **Wait**, flat, in the shadow of a container, while it goes over (cover).
   - Down: hang from the edge and **drop**. A woman drops her bag as she lands, and does not stop for it. You can
     pick it up, or not.
-  - The truck court. Guards with torches between the trailers. **Under** a trailer on your stomach. A man is
+  - Bayline's truck court. Guards with torches between the trailers. **Under** a trailer on your stomach. A man is
     already under there. He gives you his hand and pulls you through. *"Up! Up!"* It is the only English he has.
-  - A warehouse wall along the water with a ledge the width of a foot: back to the wall, **hold**, and edge along
-    it over the black bay (ledge sidle). A pipe across to the next roof: walk it (beam).
-  - The last fence. Wire, three metres, and on the other side a street with palm trees and a traffic light
-    changing for nobody. Run at it, **up**, hands on the top.
+  - A warehouse wall with a ledge the width of a foot: back to the wall, **hold**, and edge along it over the
+    dark court (ledge sidle). A pipe across to the next roof: walk it (beam).
+  - The last fence: Bayline's yard fence. Wire, three metres, and on the other side Alameda Blvd, empty under
+    its street lights, and the grass of the old base land beyond. Run at it, **up**, hands on the top.
   - The voices behind you all the way are the first English you ever hear: **"Stop!" "Get down!" "Don't move!"
     "Hands up!"**
-- **CUT P2-2 "They Caught Us"** (30 s). Your hands on the top wire. The street, the palms, the green light. A
-  hand closes on your ankle. The fence going past upward. Gravel. Boots. Torch beams crossing. The others in a
+- **CUT P2-2 "They Caught Us"** (30 s). Your hands on the top wire. Alameda Blvd, the street lights, the dark
+  grass. A hand closes on your ankle. The fence going past upward. Gravel. Boots. Torch beams crossing. The others in a
   line on their knees with their hands on their heads: the big one, the woman without her bag, the man from under
   the trailer. On the fence above them, the gull. The picture turns to ink:
   *"They caught us."* `(old)`
@@ -81,7 +84,7 @@ truck court and the base fence on Alameda Blvd (industrial docks), at night. **L
   G, H to N, O to U, V to Z, numbers, *I am, you are, he is, she is, we are, they are.* The old ten days, in
   twenty seconds.
 - **PLAY: Day 9, the race.** *"Morning sport!"* `(old)` Six runners: you, Omar, Lina, Yusuf, Mei and the big man
-  who tore the gate off. The guard calls each thing a second before it comes: *"Go forward!" "Get down!" "Go
+  who tore the fence panel off. The guard calls each thing a second before it comes: *"Go forward!" "Get down!" "Go
   under!" "Jump!" "Jump over!"* `(old words)` *"Up!" "Down!" "Left!" "Right!"* (two gates, one shut). It is the
   docks again, in daylight, with a man shouting the names of what your hands already know. *"Up, down, under,
   over. Good."* `(old)`
@@ -124,25 +127,28 @@ in P1.) **Where:** the interrogation room (a stage set ported from the old game,
   empty the longest. Then he writes in it the only word he has for you.
 - **CUT P4-2 "Status"** (20 s). He closes the file. A stamp comes down. The camera holds on it: **STATUS: ALIEN.**
   Above it, in the name box, in his tired capitals: **ALIEN.**
-  *"Okay, now you wait."* `(old)` Outside the window bars, a pigeon. The last sketch: the gate, opening. *"Now my
+  *"Okay, now you wait."* `(old)` Outside the window bars, a pigeon. The last sketch: a boat, crossing a bay towards an island's lights. *"Now my
   new story starts."* `(old)`
 
 ## P5. ON UNCLE SAM
-**From:** the gate and the taxi (Day 10). **Where:** the base gate at Alameda Blvd and 4th St; 4th St over Crown
-Hill; Amber Ave; 10th St. **Length:** 12 min.
+**From:** the old game's gate and taxi (Day 10). **Where:** the Crownado Ferry Landing (`fl_ferry`: the
+terminal, and the taxi bay outside it); 4th St over Crown Hill; down Amber Ave; 10th St. **Length:** 12 min.
 
 **You do:** take your thirty days, learn *"slowly, please"*, ride across the island, and meet road rage and the
 police in the first five minutes.
 
-- Title: **Day 10. Fourth Street Gate, North Island Base.** `(old card, new gate)` *"Ten days later..."* `(old)`
-- **CUT P5-1 "Thirty Days"** (50 s). The gate arm lifts. **Reyes:** *"Hey, you! Wait a moment, please."* `(old)`
+- Title: **Day 10. Crownado Ferry Landing.** `(old card, new place)` *"Ten days later..."* `(old)`
+- **CUT P5-1 "Thirty Days"** (50 s). The camp's boat across the bay, the released on its benches in orange shoes.
+  It ties up at the Ferry Landing. In the terminal, past the ticket windows, the DEPARTURES board and the benches,
+  a release officer with a list. **Reyes:** *"Hey, you! Wait a moment, please."* `(old)`
   He gives you a phone and a folded paper. *"We put the grammar and vocabulary apps on your phone."* `(old)`
   *"Study them, and find a job as soon as possible."* `(old)` *"We will test you regularly."* `(old)` He opens
   the paper: three empty boxes, **DAY 20, DAY 30, DAY 40.** *"You have to learn the language if you want to live
   in the US."* `(old)` *"Good luck. I really hope you make it."* `(old)` **YOU:** *"Thank you, sir."* `(old)`
   **Reyes:** *"You're welcome. Take care."* `(old)` On the paper, an address: **15 Tenth Street.**
-- **PLAY: the kerb.** A man sitting against the fence holds out a cup. *"Spare a dollar, friend?"* You have
-  twenty. Give one, or not. (The first stranger. He remembers.) A taxi. `(old: "Get in the taxi.")`
+- **PLAY: the terminal doors.** A man sitting by the terminal doors holds out a cup. *"Spare a dollar, friend?"*
+  You have twenty. Give one, or not. (The first stranger. He remembers.) Outside, in the taxi bay, a taxi.
+  `(old: "Get in the taxi.")`
 - **CUT P5-2 "Too Fast"** (40 s). You get in the back. **Sal**, turning round, one breath: *"Hey, welcome back,
   buddy! Long deployment, huh? Where to, what's the address?"* `(old)` On the screen it is one word, as the old
   game wrote it: *Heywelcomebackbuddy! Longdeploymenthuh? Whereto, whatstheaddress?* A new line appears among
@@ -157,12 +163,12 @@ police in the first five minutes.
   *"Me? I am fifty. I drive this taxi every day. I love it!"* `(old)` *"And what do you do? What is your job?"*
   `(old)` You say the job you had at home (the old vocations, a choice of line, not a creator). Sal is
   impressed. It is the last time anyone is.
-  At the top of Crown Hill he slows for the view. *"Welcome to Coronado, my friend. You will like it here. Sun,
+  Up 4th St. At the top of Crown Hill he slows for the view. *"Welcome to Coronado, my friend. You will like it here. Sun,
   sea, and good people."* `(old)` *"Look left: the stadium. Look right: the hospital. Straight on: the beach."*
   Each thing you look at as he says it drops a pin on your map.
   *"Is this your first time in America?"* `(old)` **YOU:** *"Yes, it is."* `(old)` *"Don't worry. People here are
   friendly. Have fun!"* `(old)`
-- **CUT P5-3 "Good People"** (25 s). Amber and 7th. A car hits the back of the taxi. Its driver is out before
+- **CUT P5-3 "Good People"** (25 s). Down Amber Ave, at Amber and 7th. A car hits the back of the taxi. Its driver is out before
   it stops, shouting. Sal's hands go up. *"Stay in the car, buddy."*
 - **PLAY: your call.**
   - Stay: Sal does it with open hands: *"Sorry! My fault! No problem!"* The man calms down.
@@ -248,7 +254,7 @@ and the alleys behind it. **Giver:** H.
 
 - **PLAY: the Jobs page.** **{H}:** *"There is a computer in the study. Look for a job!"* `(old pattern)`
   Four places take people with no papers and no English: **cashier** at 6 Seven (`ss_hs_b6`) on Ninth Street
-  (Sal's tip), **kitchen hand** at Burger Kong (`bk_hs_b2`) on High Street, **room cleaner** at Casa del Mar Inn
+  (Sal's tip), **kitchen hand** at Burger Kong (`bk_hs_b2`) on Amber Avenue (the high street), **room cleaner** at Casa del Mar Inn
   (`ci_wf_b1`) on the waterfront, **delivery rider** for Pizza Hurt (`ph_wf_b2w`) on the waterfront. Mr. Dunn is
   the manager of whichever one you pick (the script plays it at 6 Seven). Your old job is on the page too. It
   says *"Not yet."*
@@ -260,8 +266,8 @@ and the alleys behind it. **Giver:** H.
   10 a.m."* `(old pattern)` {H}, with a pen and a form half hidden under a magazine: *"Oh, hi! Sorry, what
   was your name again?"* `(old)` *"And how old are you?"* `(old)` *"What do you do? What is your job?"* `(old)`
   **YOU:** *"I have a job interview today! I am in a hurry."* `(old)` **{H}:** *"Oh, great! Take the bus. It is
-  fast."* `(old)` *"Go out of the house. Walk to Amber Avenue. The bus stop is on Amber Avenue. It is at the
-  corner of 10th Street."* `(old pattern)` *"Break a leg!"* **YOU:** *"Break a leg? What does that mean?"* `(old)`
+  fast."* `(old)` *"Go out of the house. Walk to Amber Avenue. The bus stop is on Amber Avenue. It is between
+  9th Street and 10th Street."* `(old pattern)` *"Break a leg!"* **YOU:** *"Break a leg? What does that mean?"* `(old)`
   **{H}:** *"It means good luck! Go, go, go!"* `(old)`
 - **PLAY: get there by ten.** No pin unless you ask for one (**YOU:** *"Sorry? Where?"* → *"Look at your map.
   The bus stop is on it."* `(old)`). The clock is on the screen. The bus, the bike, your feet, or somebody's car. (6 Seven is one street down the hill:
@@ -270,10 +276,10 @@ and the alleys behind it. **Giver:** H.
   - **A stranger.** At the corner a woman stands by a dead car. *"Excuse me! Can you help me? Can you push?"*
     Forty seconds of your clock. She gives you five dollars and a gold line: *"You're a lifesaver!"*
   - Take a car and you are early, and the owner is on the phone to the police.
-- **CUT 1.2-2 "Welcome Aboard"** (set-up, 15 s). 6 Seven has no office: through the STAFF door in the navy
-  partition at the back right, the stock room (pallet racking, boxes, the shelf by the roll-up), and Mr. Dunn at a
-  folding table between the racking and the boxes. (At Burger Kong: a side-wall booth before the lunch rush; at
-  the inn: the lobby's lounge, the sofa and the armchairs; at Pizza Hurt: a booth before opening.) *"I'm a bit nervous... OK. I
+- **CUT 1.2-2 "Welcome Aboard"** (set-up, 15 s). Through the STAFF door, **the standard office** (`PLACES.md`
+  section 4): a desk with a computer and papers, the boss's chair and one for you, a filing cabinet, a window with
+  its blind down, the staff noticeboard (RULES, the rota), a wall clock, a plant. Mr. Dunn behind the desk. (The
+  same office behind the STAFF door at Burger Kong, the inn and Pizza Hurt.) *"I'm a bit nervous... OK. I
   can do this!"* `(old)`
 - **PLAY: the interview.** Five questions (old `cv_interview.json`). Each has a true answer, a brave one and a
   silly one. He answers what you said: *"Hmm... that is a strange answer. I'll write that down."* `(old)` *"Ha!
@@ -290,29 +296,31 @@ and the alleys behind it. **Giver:** H.
 **Gold:** no pin asked for; on time; hired the first day. (Hidden medal: *"Three silly answers."*)
 
 ## W1. THEY DON'T BLINK
-**From:** new (Yasin: the bird watcher). **Where:** the bus stop outside your new job; the Crest Lookout, Bridge
+**From:** new (Yasin: the bird watcher). **Where:** the bus stop on Amber Ave between 9th and 10th (about a hundred
+metres from 6 Seven); the Crest Lookout (`n_ea_shore`: the deck, and the ring road junction below it), Bridge
 Meadow and Bridge Beach. **Giver:** W. **Opens:** after 1.2. **Length:** 12 min.
 
 **You do:** meet the only man on the island who is right, and take five photographs.
 
-- **CUT W1-1 "Don't Look Up"** (40 s). You come out of the interview. At the bus stop outside (on Ninth Street
-  for 6 Seven) a man in a fishing hat has
+- **CUT W1-1 "Don't Look Up"** (40 s). On the way home from the interview. At the bus stop on Amber Ave between
+  9th and 10th, a minute's walk from 6 Seven, a man in a fishing hat has
   binoculars pointed straight up at the wire over your head. Without lowering them: **Finch:** *"Don't look up.
   Don't. Look. Up."* You look up. Three pigeons on the wire, in a row, looking down. *"Three. Three of them.
-  Since the gate. Since the gate, they follow you."* He puts a card in your hand: **CORONADO BIRD CLUB. W. Finch,
+  Since the ferry. Since the ferry, they follow you."* He puts a card in your hand: **CORONADO BIRD CLUB. W. Finch,
   President.** *"Crest Lookout. The white van. Come alone. Come. Alone."* He walks away backwards.
-- **CUT W1-2 "The Van"** (45 s). The Crest Lookout, the bridge filling the sky. Inside the van: a telescope, a
-  wall of bird photographs joined with red string, a radar screen that still turns. He says everything twice,
+- **CUT W1-2 "The Van"** (45 s). The Crest Lookout's deck, the bridge filling the sky. Finch at a telescope
+  on the deck rail. He walks you down to the white van, parked on the ring road at the junction below. Inside the
+  van: a wall of bird photographs joined with red string, a radar screen that still turns. He says everything twice,
   the second time slower. **Finch:** *"Thirty years on the base. Radar. I watched the sky. Now I watch birds.
   Some birds are birds. Some are not. The ones that are not: they don't blink. Count them. They don't blink."*
   He gives you a list of five places. *"Take a picture. Don't touch them. Never touch them. Never."*
 - **PLAY: five photographs.** The phone camera, zoomed. Bridge Meadow, the bandstand, Bridge Beach, a lifeguard
-  tower, the lookout rail. Through the lens most birds are birds: they peck, they shake, they blink. Some sit
+  tower on the town beach (`f_sw`), the lookout rail. Through the lens most birds are birds: they peck, they shake, they blink. Some sit
   perfectly still. When your lens finds one of those, it turns to face it.
   The fifth is on the lookout rail an arm's length away. In the viewfinder its head goes on turning, all the way
   round, and stops, upside down, looking into the camera.
 - **CUT W1-3 "Now You Know"** (25 s). The five pictures go up on his wall. He puts a pin through each and runs a
-  string from all five to one photograph in the middle: you, at the gate, on day ten. **Finch:** *"Now you know.
+  string from all five to one photograph in the middle: you, at the Ferry Landing, on day ten. **Finch:** *"Now you know.
   Now you know."* At the van door: *"One more thing. Don't swim past the buoys. Sharks. That's what they say.
   Sharks."* He looks at the sea for a moment. *"Nobody comes back to tell me."*
 
@@ -324,7 +332,7 @@ horror games).
 
 ## 1.3 COFFEE'S ON ME
 **From:** the phone call and the café. **Where:** Starducks (`sd_b_nw`), the flagship, the brick corner café at
-the main junction downtown; Amber Ave down to the town beach. **Giver:** H (phone). **Length:** 18 min.
+the main junction downtown; 10th St and down to the waterfront, the town beach (`f_sw`, Glorietta Bay). **Giver:** H (phone). **Length:** 18 min.
 
 **You do:** order in a lunch queue, carry a tray through a crowd, make a friend, and race them to the sea.
 
@@ -358,10 +366,11 @@ the main junction downtown; Amber Ave down to the town beach. **Giver:** H (phon
   **{H}:** *"A new job AND a new friend! Not bad!"* `(old)`
 - **CUT 1.3-3 "Race You"** (15 s). Outside the corner door, at the crossing. {F} unlocks a beach cruiser and nods at the one next to it. **{F}:**
   *"I'm going to the beach. Can you ride a bike?"* Before you answer: *"Race you!"*
-- **PLAY: the first race.** Bikes, from the junction outside Starducks down Amber Avenue to the sea: traffic, a bus pulling out,
+- **PLAY: the first race.** Bikes, from the junction outside Starducks along 10th Street and down to the waterfront: traffic, a bus pulling out,
   people crossing. {F} is ahead and calls the road back to you: *"Left! Go round! Watch out! Stop, stop,
   stop... go!"* Hear it and you keep your speed.
-- **CUT 1.3-4 "The Buoys"** (30 s). The town beach. Bikes dropped in the sand. {F} points out past the swimmers
+- **CUT 1.3-4 "The Buoys"** (30 s). The town beach on the waterfront (`f_sw`): the lifeguard towers, the
+  umbrellas, the boardwalk, the public pier beside it. Bikes dropped in the sand. {F} points out past the swimmers
   at a line of orange floats. **{F}:** *"To the buoys and back. Not past the buoys."* **YOU:** *"Why?"*
   **{F}:** *"Sharks."* A pause. *"Everybody says sharks."* On the nearest buoy sits a gull.
 - **PLAY: the swim.** To the line and back. (You can keep going. Nine times in ten, see OPEN_WORLD.md.)
@@ -373,7 +382,7 @@ the main junction downtown; Amber Ave down to the town beach. **Giver:** H (phon
 **Opens:** F at the beach; bike races.
 
 ## 1.4 FIRST ROUND
-**From:** ch1 drinks. **Where:** home; The Crown & Anchor (`pb_hs_b4`) on High Street south (a long narrow pub:
+**From:** ch1 drinks. **Where:** home; The Crown & Anchor (`pb_hs_b4`) on Amber Ave (the high street), south (a long narrow pub:
 the pool table in the window, the dartboard on the left wall by the door, the bar and its stools down the right
 wall, booths down the left, QUIZ NIGHT and KARAOKE on the back wall by the jukebox, a back door); the back gardens
 of the hill rows up to 10th St. **Giver:** H. **Length:** 20 min.
@@ -432,7 +441,8 @@ for it back; if you talked: he leaves it by the back door for you, *"In case. Sa
 **From:** ch2, the first work day. **Where:** home; your workplace (the script plays at 6 Seven (`ss_hs_b6`) on
 Ninth Street: the clerk's counter between the right-hand windows, facing the door, the cigarettes behind it; the
 coffee and roller grill on the right wall; four aisles; the cold drinks along the back; the stock room behind the
-navy partition) and the streets and back yards round it. **Length:** 25 min.
+navy partition; the standard office behind the STAFF door), the flats over it (`apt_stucco3_cream`) and its back
+yard. **Length:** 25 min.
 
 **You do:** get to work on time, follow the boss's orders, work a shift, and run down a thief.
 
@@ -460,10 +470,12 @@ navy partition) and the streets and back yards round it. **Length:** 25 min.
   it: *"The cup is dirty."*).
 - **CUT 1.5-3 "Hey!"** (10 s). A man going for the door with something under his coat (the chest freezer's
   lid is still up). Sam, from the till: *"Hey! HEY!"* He runs.
-- **PLAY: the thief.** Out of 6 Seven's door, across Ninth between cars, down an alley, over a wall, through a
-  back yard and up the balconies of the flats. Shove him, or shout: **YOU:** *"Stop!"* He drops it. (Catching him yourself
+- **PLAY: the thief.** Out of 6 Seven's door onto Ninth, and up the balconies of the flats over 6 Seven, on the
+  9th St side, one rail to the next; or, if you cut him off, back down and out through the flats' back yard:
+  under the clothesline, over the picnic table, round the dumpster. Shove him, or shout: **YOU:** *"Stop!"* He drops it. (Catching him yourself
   instead of calling for help is worth a day's pay from Mr. Dunn, and a line from Sam: *"You are fast."*)
-- **CUT 1.5-4 "See You Tomorrow"** (20 s). **Mr. Dunn:** *"Good job today! You earned 152 dollars. See you
+- **CUT 1.5-4 "See You Tomorrow"** (20 s). The standard office, the end of the shift, an envelope on the
+  desk. **Mr. Dunn:** *"Good job today! You earned 152 dollars. See you
   tomorrow at nine!"* `(old pattern)` **YOU:** *"Thank you! See you tomorrow!"* `(old)` **Sam:** *"Bye! See you
   tomorrow!"* `(old)` Home. *"What a long day! I'm so tired. I'm going to bed."* `(old)`
 

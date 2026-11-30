@@ -33,22 +33,25 @@ Sketch 4: a ship's hold, people asleep against each other.
 
 ### P1.03  CUT  The ink runs
 Sketch 4 does not fade. The ink runs down the page, darkens, and becomes black water at night with the lights of
-a quay in it. The camera goes down into it. Sound: a ship's horn, very close.
+a shore in it. The camera goes down into it. Sound: a ship's horn, very close.
 
 ---
 
 ## P2. RAN FOR IT
 
 ### P2.01  CUT P2-1  Over the Side (40 s)
-The black side of a ship. A rope net. Twenty people climbing down it onto a concrete quay between walls of
-containers (mx/Climbing_Down_ladder, Hard_Landing, Crouching_Idle). Bags held in teeth. A gull on a mooring post
-turns its head to each one as they land. The hero is ninth. Nobody speaks.
+The black side of a ship lying offshore. A rope net. Twenty people climbing down it into a small open boat
+(mx/Climbing_Down_ladder, Sitting_Idle). Bags held in teeth. The boat runs in without lights to the bay edge along
+1st St by Harbor Freight Station. One by one they climb up the sea wall (lab KM_Climb_Up) and crouch between the
+walls of containers beyond it (Crouching_Idle). A gull on the sea wall turns its head to each one as they come
+over. The hero is ninth. Nobody speaks.
 
-P2-001  SFX  The net creaking. Bare feet and shoes on concrete. Water slapping the hull.
+P2-001  SFX  The net creaking. Feet landing in the boat. Water slapping the hull.
+P2-001a  SFX  The boat bumping the sea wall. Wet hands on concrete.
 P2-002  OMAR  [whispers] Yalla. [short pause] Yalla, yalla.
 P2-003  LINA  [whispers, fast] Ay, Dios. Quiet, quiet...
 
-A torch comes on, far down the quay. Every head turns at once (mx/Looking).
+A torch comes on, far down 1st St. Every head turns at once (mx/Looking).
 
 P2-004  SFX  A whistle. Then a loudspeaker crackles on.
 P2-005  GUARD  [shouting, through a loudspeaker] STOP! STAY WHERE YOU ARE!
@@ -56,7 +59,7 @@ P2-005  GUARD  [shouting, through a loudspeaker] STOP! STAY WHERE YOU ARE!
 Everyone runs (mx/Turn_To_Running). The camera drops behind the hero's shoulder. The player has it.
 
 ### P2.02  PLAY  The lane
-A lane of containers. One small word comes up on screen each time a move is needed, with its Turkish under it,
+Harbor Freight Station's container yard: a lane of containers. One small word comes up on screen each time a move is needed, with its Turkish under it,
 and goes when the move is made: **RUN.**
 
 P2-006  GUARD  [shouting, far] Stop! Stop right there!
@@ -66,10 +69,10 @@ A concrete barrier. **OVER.** (Vault_1_Hand at speed; Vault_2_Hands if the playe
 
 ### P2.03  PLAY  The squeeze
 A gap between two containers, a shoulder wide. **THROUGH.** The hero turns sideways and edges in. The big man
-behind (IVAN, not yet named) cannot fit: he grabs the chain-link gate beside the gap and tears it off its post.
+behind (IVAN, not yet named) cannot fit: he grabs the chain-link fence panel beside the gap and tears it off its post.
 
-P2-008  SFX  Chain-link tearing, a post bending, a gate thrown down.
-P2-009  IVAN  [roaring, in Russian] A-a-a! Proklyatye vorota! *(Damn this gate!)*
+P2-008  SFX  Chain-link tearing, a post bending, a fence panel thrown down.
+P2-009  IVAN  [roaring, in Russian] A-a-a! Proklyatyy zabor! *(Damn this fence!)*
 
 ### P2.04  PLAY  The stack
 A stack two containers high. **UP.** (Sprint_To_Wall_Climb, mantle.) Along the tops. A gap of three metres to
@@ -98,7 +101,7 @@ P2-013  LINA  [panting] Leave it! Leave it, go!
 The player can pick the bag up (KM_Pick_Bag, two seconds) or not. It is carried for the rest of the run.
 
 ### P2.07  PLAY  The truck court
-Bayline's truck court. Guards with torches walking between the trailers. **UNDER.** The hero goes flat and crawls
+Bayline Logistics' truck court (`i_nw`). Guards with torches walking between the trailers. **UNDER.** The hero goes flat and crawls
 under a trailer. A man (OMAR) is already under there, holding his breath. Boots stop beside them. He gives the
 hero his hand and pulls them through to the far side.
 
@@ -106,18 +109,18 @@ P2-014  GUARD  [bored, close] Come out, come out. [sighs] I know you're here.
 P2-015  OMAR  [whispers, urgent] Up! Up! (the only English he has)
 
 ### P2.08  PLAY  The ledge
-A warehouse wall along the water. A ledge the width of a foot. **HOLD.** Back to the wall, edge along it over
-the black bay (KM_Ledge_Sidle_Left). Halfway, a pigeon lands on the ledge ahead and does not move. The hero has to
+A warehouse wall at the side of the court. A ledge the width of a foot. **HOLD.** Back to the wall, edge along
+it over the dark court (KM_Ledge_Sidle_Left). Halfway, a pigeon lands on the ledge ahead and does not move. The hero has to
 lean past it. It turns its head to keep watching.
 
-A pipe across to the next roof. Walk it (KM_Beam_Walk). Below, the bay; in the bay, the white wake of a fin
-that is gone before it is a fin.
+A pipe across to the next roof. Walk it (KM_Beam_Walk). Behind, over the roofs, the bay; in the bay, the white
+wake of a fin that is gone before it is a fin.
 
-P2-016  SFX  Water slapping far below. A buoy bell.
+P2-016  SFX  Water slapping at the sea wall, far behind. A buoy bell.
 
 ### P2.09  PLAY  The fence
-The last fence on Alameda Blvd: wire, three metres. On the other side, a street with palm trees and a traffic
-light changing for nobody. **UP.** Run at it, hands on the top.
+The last fence: Bayline's yard fence onto Alameda Blvd. Wire, three metres. On the other side, Alameda Blvd,
+empty under its street lights, and the dark grass of the old base land beyond. **UP.** Run at it, hands on the top.
 
 All the way, the voices behind are the first English the hero ever hears:
 
@@ -127,8 +130,8 @@ P2-019  GUARD  [shouting] Don't move!
 P2-020  GUARD  [shouting] Hands up! Hands up!
 
 ### P2.10  CUT P2-2  They Caught Us (30 s)
-The hero's hands on the top wire (Sprint_To_Wall_Climb, Jump_To_Braced_Hang). The street, the palms, the green
-light. A hand closes on the hero's ankle (KM_Caught_Ankle_Fall).
+The hero's hands on the top wire (Sprint_To_Wall_Climb, Jump_To_Braced_Hang). Alameda Blvd, the street lights, the
+dark grass. A hand closes on the hero's ankle (KM_Caught_Ankle_Fall).
 
 P2-021  ALAN / ELLEN  [gasps]
 P2-022  SFX  A body hitting gravel. Boots, many. Radios.
@@ -184,7 +187,7 @@ P3-012  WALLA  The line repeating after her, out of step, in a dozen accents.
 
 ### P3.04  PLAY  Day 9: the race
 The yard has an obstacle course: pallets, a net, a low wall, two gates (one shut). Six runners: the hero, OMAR,
-LINA, YUSUF, MEI and IVAN (the man who tore the gate off).
+LINA, YUSUF, MEI and IVAN (the man who tore the fence panel off).
 
 P3-013  GUARD  [shouting, cheerful] Morning sport! `(old)`
 P3-014  GUARD  [shouting] On my whistle. [short pause] Three, two, one!
@@ -336,7 +339,7 @@ ALIEN.** Above it, in the name box, in his tired capitals: **ALIEN.**
 
 P4-013  SFX  The stamp. Hard.
 P4-014  OFFICER  [flat] Okay, now you wait. `(old)`
-Outside the bars, the pigeon. The last ink sketch: the gate, opening.
+Outside the bars, the pigeon. The last ink sketch: a boat, crossing a bay towards an island's lights.
 P4-015  NARRATOR  [hopeful] Now my new story starts. `(old)`
 
 ---
@@ -344,12 +347,14 @@ P4-015  NARRATOR  [hopeful] Now my new story starts. `(old)`
 ## P5. ON UNCLE SAM
 
 ### P5.01  CUT  Title
-Card: **Day 10. Fourth Street Gate, North Island Base.**
+Card: **Day 10. Crownado Ferry Landing.** (`fl_ferry`)
 P5-001  CAPTION  Ten days later... `(old)`
 
 ### P5.02  CUT P5-1  Thirty Days (50 s)
-The gatehouse on Alameda Blvd at 4th St. The gate arm lifts. Sun. Palm trees. The hero walks out with a plastic
-bag. OFFICER REYES steps out of the gatehouse (mx/Hands_Forward_Gesture: the phone, then the paper).
+The camp's boat crosses the bay in the sun, the released on its benches in orange shoes, plastic bags on their
+knees. It ties up at the Crownado Ferry Landing. The hero walks into the terminal with a plastic bag: the ticket
+windows, the DEPARTURES board, the benches. OFFICER REYES gets up from a bench with a list
+(mx/Hands_Forward_Gesture: the phone, then the paper).
 
 P5-002  REYES  [calling, calm] Hey, you! Wait a moment, please. `(old)`
 P5-003  REYES  [explaining] We put the grammar and vocabulary apps on your phone. `(old)`
@@ -360,10 +365,10 @@ P5-006  REYES  [quietly, serious] You have to learn the language if you want to 
 P5-007  REYES  [warmly] Good luck. I really hope you make it. `(old)`
 P5-008  ALAN / ELLEN  [carefully] Thank you, sir. `(old)`
 P5-009  REYES  [kindly] You're welcome. Take care. `(old)`
-On the paper, an address: **15 Tenth Street.** A gull on the gatehouse roof.
+On the paper, an address: **15 Tenth Street.** Through the glass doors, a gull on the roof of a taxi.
 
-### P5.03  PLAY  The kerb
-The player has the hero. A man sits against the base fence with a paper cup (mx/Sitting_Idle_2). The hero has
+### P5.03  PLAY  The terminal doors
+The player has the hero. A man sits on the ground by the terminal doors with a paper cup (mx/Sitting_Idle_2). The hero has
 twenty dollars.
 
 P5-010  CUP MAN  [hoarse, friendly] Spare a dollar, friend?
@@ -373,7 +378,7 @@ Walk past:
 P5-012  CUP MAN  [shrugs] Next time, maybe.
 (He is the island's first stranger. He turns up again later, and he remembers which.)
 
-A taxi waits at the kerb with its door open.
+Outside, in the taxi bay, a taxi waits with its door open.
 P5-013  CAPTION  Get in the taxi. `(old)`
 
 ### P5.04  CUT P5-2  Too Fast (40 s)
@@ -390,7 +395,7 @@ P5-019  SAL  [cheerfully] Fifteen Tenth! [fast] Up the hill, nice houses, you're
 A gull lands on the roof sign as he pulls out.
 
 ### P5.05  PLAY  The ride
-The camera is free inside the taxi. Sal drives fast across the island. The player looks where he says, and
+The camera is free inside the taxi. Sal drives fast across the island, up 4th St. The player looks where he says, and
 answers.
 
 P5-020  SAL  [glancing back] Your... NAME? `(old)`
@@ -421,7 +426,7 @@ P5-036  YOU  Yes, it is. `(old)`
 P5-037  SAL  [warmly] Don't worry. People here are friendly. Have fun! `(old)`
 
 ### P5.06  CUT P5-3  Good People (25 s)
-Amber Ave and 7th, a red light. A car hits the back of the taxi (traffic hook). The DRIVER is out before it has
+Down Amber Ave. At 7th, a red light. A car hits the back of the taxi (traffic hook). The DRIVER is out before it has
 stopped (lab Exiting_Car, mx/Yelling, Angry_Gesture).
 
 P5-038  SFX  A crunch. Glass tinkling. A horn held down.

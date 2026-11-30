@@ -13,9 +13,9 @@ two strands are done, and leads into Vince's missions (3.6, 3.7, 3.9, 3.10). 3.8
 ---
 
 ## 3.1 ZIB NEEDS A JACKET
-**From:** Orla's old line *"Cold! Terrible. Zib needs a jacket."* **Where:** Old Gravy (`og_hs_b3`, High St, under the
-beach condos; or `og_cc_b2`, the big one on Seventh); the vacant lot (gritty edge); Amber Ave down to Amber Beach
-Plaza. **Giver:** the green dot. **Length:** 25 min.
+**From:** Orla's old line *"Cold! Terrible. Zib needs a jacket."* **Where:** Old Gravy (`og_hs_b3`, Amber Ave (the high
+street), under the beach condos; or `og_cc_b2`, the big one on Seventh); the vacant lot (gritty edge); Amber Ave
+down to Amber Beach Plaza (`n_hs_b3_amber`, the lookout house). **Giver:** the green dot. **Length:** 25 min.
 
 **You do:** shop for someone with no feet, walk a silent alien through town on a lead made of words, and hold a
 beach against the Navy for ninety seconds.
@@ -49,7 +49,7 @@ beach against the Navy for ninety seconds.
   glasses come off. For once Zib does not write. On the tower rail, six gulls in a row, all looking the same
   way. Then a jogger's phone comes up, and far down the beach, a white van turns onto the sand.
 - **PLAY: ninety seconds.** The beam needs ninety seconds to find Zib. Men in white come up the beach on foot
-  from two vans, with rifles. Keep them off: the pistol from behind lifeguard towers and beach walls; *"Drop
+  from two vans, with rifles. Keep them off: the pistol from behind the lookout house and the corners of the plaza; *"Drop
   it!"* and *"Get down!"* at the ones who get close; **"Look!"** at the sea, and a whole line of them turns to
   look at nothing. Every *"Look!"* fills the Hum meter, on the screen for the first time, and nearly full.
 - **CUT 3.1-4 "Earth Is Very Good"** (25 s). The beam takes Zib up off the wet sand, hat last. A helicopter comes
@@ -64,7 +64,7 @@ beach against the Navy for ninety seconds.
 ## 3.2 NEXT TIME YOU PAY
 **From:** Sal's *"...but next time you pay"*; the doctor's *"You should get a licence"*; the old driving
 instructor. **Where:** the Ferry Landing taxi bay; the stadium's Tailgate Lot; Crownado Driving School
-(`ds_ad5ne`, the Strand / Adela) and the streets round it; Amber Ave to Hotel Bel's drive. **Giver:** S.
+(`ds_ad5ne`, the strip, Adela Ave at 4th / 5th St) and the streets round it; the island to Hotel Bel. **Giver:** S.
 **Length:** 25 min.
 
 **You do:** learn to drive from a man who talks too fast, pass a test given by voice alone, and win your first
@@ -85,7 +85,7 @@ car race.
 - **PLAY: the test.** From the school's door, an examiner with a clipboard in the back of the school's car. No
   map, no arrow, no pins. What she says, once each: *"Turn left at the next junction." "Take the second street
   on the right." "Stop behind the white van." "Park in front of KFP." "Go straight on at the lights."* Round the
-  Strand and Adela and back. A wrong turn is a mark. Six is a fail; come back tomorrow. **Examiner**, at the
+  strip on Adela and back. A wrong turn is a mark. Six is a fail; come back tomorrow. **Examiner**, at the
   school's door: *"Stop here, please. ... You passed."* A licence, with your camp photo on it.
 - **CUT 3.2-2 "Island Cab"** (35 s). The Ferry Landing bay. A newer, shinier taxi has parked across Sal's place.
   Its driver, young, sunglasses, leaning on the door: fast and unkind, most of it about Sal's age and Sal's car.
@@ -95,9 +95,9 @@ car race.
   and for once every word is slow, clear and exactly on time: *"Left! Now right. Straight on. Bus! Go round.
   Hard left at the church!"* Follow his calls and you carry your speed. Any route counts. So does a nudge into
   the other cab's back wheel, if you do not mind Sal shouting.
-- **CUT 3.2-3 "This One Is on Me"** (30 s). Hotel Bel's drive, a red roof, a gull on the taxi sign. The young
+- **CUT 3.2-3 "This One Is on Me"** (30 s). Outside Hotel Bel, a gull on the taxi sign. The young
   driver arrives second and says nothing at all. A sailor with a bag gets into your back seat: **YOU:** *"Where
-  to?"* `(old gold line)` Later, the fare in your hand, you hold it out to Sal. **YOU:** *"The gate. Day ten. It
+  to?"* `(old gold line)` Later, the fare in your hand, you hold it out to Sal. **YOU:** *"The ferry. Day ten. It
   was on Uncle Sam."* **Sal:** *"Ha! You remember!"* **YOU:** *"This one is on me."* `(old gold line)` He takes
   one dollar.
 
@@ -107,8 +107,9 @@ car race.
 **Opens:** Coronado Cab; taxi races; **"Come here!"** (calls your car or bike).
 
 ## 3.3 FIFTY WORDS
-**From:** Ivan, camp day 9. **Where:** Iffy Lube (`il_ad5ne`, the Strand / Adela: the night shift); Textbook
-Pawn & Loan (`pw_j5sw`, if you pay); the car pound and the vacant lot (gritty edge, outdoors). **Giver:** I.
+**From:** Ivan, camp day 9. **Where:** Iffy Lube (`il_ad5ne`, the strip, Adela Ave at 4th / 5th St: the night
+shift); Textbook Pawn & Loan (`pw_j5sw`, if you pay); the car pound (`g_nw`) and the vacant lot (gritty edge,
+outdoors). **Giver:** I.
 **Length:** 25 min.
 
 **You do:** take a friend's car back out of a crooked pound, at night, with a partner who knows fifty words.
@@ -120,7 +121,8 @@ Pawn & Loan (`pw_j5sw`, if you pay); the car pound and the vacant lot (gritty ed
   own door. Now it is behind a fence across the road, and the paper says **$300**, and at the top it says
   **MARLOW RECOVERY. A Textbook Pawn & Loan company.** He has forty dollars. *"Night. Fence. Car. Go."*
 - **PLAY: two ways.**
-  - **Pay.** In the morning, $300 of your own. The pound's window sends you to the shop that owns it: Textbook
+  - **Pay.** In the morning, $300 of your own. The pound has no office: a notice taped inside the
+    window of the shut auto body shop beside it sends you to the shop that owns it: Textbook
     Pawn & Loan (`pw_j5sw`), WE BUY, WE SELL, LOANS, the counter behind its grilles. Behind the grille, without
     looking up: *"Sign here, here and here."* Read the form for Ivan and fill it in. Clean, dear, and you have met
     Vince's business.
@@ -133,8 +135,8 @@ Pawn & Loan (`pw_j5sw`, if you pay); the car pound and the vacant lot (gritty ed
 - **CUT 3.3-2 "Up"** (25 s). A yellow clamp on the wheel. Ivan looks at you. You take out the crowbar. **YOU:**
   *"Ivan. Up!"* Ivan gets his hands under the wing and lifts the corner of the car a hand's width off the
   ground, red in the face. You get the crowbar into the clamp and lean on it. It springs off and rolls away
-  across the concrete, very loud. Ivan puts the car down as if it were a baby. Lights come on in the pound
-  office.
+  across the concrete, very loud. Ivan puts the car down as if it were a baby. Lights come on over the pound's
+  rows of cars.
 - **PLAY: out.** Two of Marlow's tow pickups and four men, two with bats, two with sawn-off shotguns. Fists, the
   bat, the crowbar, and Ivan, who throws whatever is lying around: tyres, a bin, the clamp. The first one to
   point a sawn-off at you close: **YOU:** *"Drop it!"* It is yours now (**the sawn-off shotgun**). Then drive:
@@ -154,7 +156,7 @@ Ivan's car), who slides your forms back under the grille with one line circled: 
 **Opens:** the **sawn-off shotgun**; Ivan's list; night races; the vacant lot fights; *Call Ivan*.
 
 ## 3.4 MAYBE WE WILL MEET AGAIN
-**From:** Grace's goodbye; camp days 4 and 7. **Where:** Crownado English Club (`ec_apt_b2`, Glorietta Hill); KFP
+**From:** Grace's goodbye; camp days 4 and 7. **Where:** Crownado English Club (`ec_apt_b2`, B Ave at 6th St); KFP
 (`kfp_ind_ne`, industrial); Island Hospital (`hm_hp_main`, the Atrium Cafe); Motel 5½ (`m5_ad3se`, the strip: the
 office and its back office); Casa del Mar Inn (`ci_wf_b1`, the lobby); Tenth Street Park. **Giver:** G.
 **Length:** 30 min, in pieces.
@@ -234,7 +236,7 @@ laundry, and teach a class.
 **Opens:** **bird view** (look at the street ahead from any bird); Finch's last mission in chapter 4.
 
 ## 3.5 THE RENT
-**From:** *"The rent is in two weeks!"* **Where:** home (the kitchen-diner); Pizza Hurt (`ph_ad5nw`, the Strand / Adela:
+**From:** *"The rent is in two weeks!"* **Where:** home (the kitchen-diner); Pizza Hurt (`ph_ad5nw`, the strip, Adela Ave at 4th / 5th St:
 {H}'s work, the counter, the oven, the kitchen behind). **Giver:** H. **Opens:** day 23.
 **Length:** 25 min.
 
@@ -276,8 +278,8 @@ laundry, and teach a class.
 
 ## 3.6 COLLECTIONS
 **From:** new. **Where:** Textbook Pawn & Loan (`pw_j5sw`, the gritty edge: the stock room); four doors in the
-gritty edge and the strip (Fourth St Liquor and Bubbles Coin Wash are shut: you stay on the pavement; Black
-Anchor Tattoo `tt_j5ne`; Motel 5½ `m5_ad3se`). **Giver:** $. **Length:** 20 min.
+gritty edge and the strip (the shut corner shop `g_v2_j4se` and the shut laundromat with a bench outside
+`g_v2_j5ne`: you stay on the pavement; Black Anchor Tattoo `tt_j5ne`; Motel 5½ `m5_ad3se`). **Giver:** $. **Length:** 20 min.
 
 **You do:** drive a loan shark's man round four doors, and find out whose doors they are.
 
@@ -288,10 +290,10 @@ Anchor Tattoo `tt_j5ne`; Motel 5½ `m5_ad3se`). **Giver:** $. **Length:** 20 min
   keys. *"Dale will show you the round."* Dale: a bat, a toothpick, no neck. He reads addresses off a list, once
   each, and does not repeat himself.
 - **PLAY: four doors.** Hear the address, drive there.
-  1. Fourth St Liquor (shut; its painted window). The owner comes out to the kerb and pays without a word.
+  1. The shut corner shop (`g_v2_j4se`; its painted window). The owner comes out to the kerb and pays without a word.
   2. Black Anchor Tattoo (`tt_j5ne`). Dale goes in. An argument you watch from the open door: the bench and the
      flash sheets, PRICES over the counter, a man half tattooed on the bed at the back who cannot get up.
-  3. Bubbles Coin Wash (shut). The man on the bench outside it sees the car and **runs**: down the side alley,
+  3. The shut laundromat (`g_v2_j5ne`). The man on the bench outside it sees the car and **runs**: down the side alley,
      over a wall, up a fire escape, across two roofs. Dale does not run. You do. (Bring him back, or come back
      and say you lost him.)
   4. **Motel 5½** (`m5_ad3se`). Lina.
@@ -325,7 +327,8 @@ Anchor Tattoo `tt_j5ne`; Motel 5½ `m5_ad3se`). **Giver:** $. **Length:** 20 min
   *"Sorry! One minute. My friend is in the bank."* A patrol car goes by, slowly. An alarm.
 - **PLAY: the drive.** They are in the back with two bags and you have four stars before the door shuts.
   Patrol cars, then a road block at the bridge junction, then at five stars the helicopter. The whole island
-  ring is the track: Glorietta Blvd, 1st St, Alameda along the base fence, Ocean Blvd behind the beach. Dale
+  ring is the track: Glorietta Blvd, 1st St, Alameda past the grass of the old base land, Ocean Blvd behind the
+beach. Dale
   shouts directions that are wrong. At the first road block Dale pushes an **SMG** through to the front seat:
   *"Tyres. Theirs, not ours."* It is the one gun you can fire from the wheel: the patrol car's front tyre, and it
   slides sideways across two lanes. At the bridge junction a driver blocks the gap; lean out with the SMG:
@@ -391,12 +394,12 @@ at night, from Iffy Lube (`il_ad5ne`: the forecourt, BAY 1 and BAY 2 with their 
   do not like that I understood all of that."* Iffy Lube (`il_ad5ne`), midnight, the end of Ivan's night
   shift: both roll-ups up, the bays lit, twenty cars on the forecourt and down Adela, music, Ivan's crowd, a
   girl with a flag. Ivan gets into your passenger seat and puts on a seat belt for the first time in his life.
-- **PLAY: the lap.** The island ring: Alameda along the base fence, Ocean Blvd behind the beach, Glorietta past
+- **PLAY: the lap.** The island ring: Alameda past the grass of the old base land, Ocean Blvd behind the beach, Glorietta past
   the marina, 1st St along the bay, back down J Ave. Six cars. Ivan calls the road in fifty words: *"Left! Left!
   Big left! Go! Stop... GO!"* Dale drives a tow truck and uses it: the hook swings out at every corner. Traffic is
   real. So are the police, from the second corner. Ivan's answer to the tow truck is to lean out of his window
-  and shout at it, which does nothing, and then to point: *"There! Small road! GO!"* (a cut through the marina
-  car park that Dale's truck cannot take).
+  and shout at it, which does nothing, and then to point: *"There! Small road! GO!"* (a cut across Shoal's
+  forecourt (`sh_m_ne`) that Dale's truck cannot take).
 - **PLAY: the bad loser.** You cross the line first. The crowd, the flag, Ivan standing on the roof of your car.
   Then Dale's tow truck comes across the finish sideways, and Dale and two more get out of it with shotguns. The
   crowd goes under the cars. A fight across Iffy Lube's forecourt and into the bays: the two cars under BAY 1 and
@@ -480,10 +483,10 @@ PERMITS); Hotel Bel (`hb_hs_b4`, the beach: the Crown Room, Rhodes's table; was 
   English. You. Nobody can do it for you."* A card: **LEGAL AID. County Courthouse, the jury room, after six.** You already know the way.
 - **CUT 3.11-2 "The Offer"** (90 s, with your choice in it). Hotel Bel (`hb_hs_b4`). In by the main door, past
   the lounge round its rug and the reception desk with the keys behind it, through the arch into the Crown Room:
-  dark wood, the bar along the west wall, the menu on the wall, the tables. Rhodes has the corner table. Outside
-  the back door to the beach, on the porch rail, seven gulls in a row. He has ordered for you. *"On Uncle Sam."* He
+  dark wood, the bar along the west wall, the menu on the wall, the tables. Rhodes has the corner table. Outside,
+  on the steps of the ocean veranda, seven gulls in a row. He has ordered for you. *"On Uncle Sam."* He
   puts photographs down one at a time, like cards: a green beam on a beach; a pound gate opening with nobody at
-  it; a stadium scoreboard flashing green; a tall woman at a stadium; you, in a garage, with a pistol. **Rhodes:**
+  it; a stadium scoreboard flashing green; a tall woman at a stadium; you, in the Tailgate Lot, with a pistol. **Rhodes:**
   *"Now don't get me
   wrong, I'm not out to rain on anybody's parade. But you're in over your head, and I think you know it. I'm
   the only one at this table who can pull strings. So let's cut to the chase."* **Goo:** *"He says... rain. A

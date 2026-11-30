@@ -13,10 +13,10 @@ with the pronoun changed, as in the old game's `_f` / `_m` pairs.
 
 ## 2.1 SCHOOL'S OUT
 **From:** ch4, Goo schooling. **Where:** home (your attic room, the stairs, the hall, the kitchen-diner, the living
-room); the gardens, garages and roofs of 10th St and the hill rows; the construction site at the city centre corner.
+room); the gardens, garages and roofs of 10th St and the hill rows; the construction site at Amber and 7th (`c_se`).
 **Giver:** Goo. **Length:** 30 min.
 
-**You do:** get past a jelly, chase five pieces of it across the roofs and up a building site, and come home
+**You do:** get past a jelly, chase five pieces of it across the roofs and into a building site, and come home
 with a crowbar and a voice in your ear.
 
 - **CUT 2.1-1 "Hello, Student"** (40 s). The green thing on the pillow sits up. *"What... what is THAT?! A
@@ -42,11 +42,11 @@ with a crowbar and a voice in your ear.
   1. The back gardens of 10th: fences, a shed roof, a washing line.
   2. The garage roofs along the alley: gaps to jump, a gutter to hang from and drop.
   3. The hill rows' stepped gardens: walls to run up, terraces to drop down.
-  4. Amber Avenue, through the traffic, and into the **construction site** on the corner: over the barriers,
-     up the stacked site containers, along a scaffold plank (beam), round a corner on a ledge with your back
-     to the wall, across a gap to the next stack. The fourth piece goes in under the shutter of a site
-     container, and the shutter is padlocked. A **crowbar** lies on the scaffold plank above it. Prise the
-     shutter up. The crowbar is yours now.
+  4. Amber Avenue, through the traffic, and into the **construction site** at Amber and 7th (`c_se`): through
+     the gap of the rolling gate, over the k-rails, between the cones, past the billboard, and up the site
+     office (two containers stacked). The fourth piece goes in under the door of the top container, and the
+     door is padlocked. A **crowbar** lies on the container roof above it. Prise the door. The crowbar is yours
+     now.
   5. The last piece is on a bus, in the back window, waving.
   Each piece you corner turns round: *"Oh! You caught me! OK, a question:"* `(old)` and makes the question out
   of itself, two shapes side by side:
@@ -89,17 +89,18 @@ Amber.
 **Opens:** Goo (the translator, the sink, Goo School); the **crowbar**.
 
 ## 2.2 YOU'RE FIRED
-**From:** ch5. **Where:** 6 Seven (`ss_hs_b6`, Ninth St: the stock room, then the street); the civic square,
-where Crownado City Hall (`ch_v_ne`) is the wrong door; Crownado Public Library (`lb_v_ne`); the book bike's three
-stops (the elementary school's gate, Motel 5½ `m5_ad3se`, Crownado English Club `ec_apt_b2`). **Giver:** Mr. Dunn,
+**From:** ch5. **Where:** 6 Seven (`ss_hs_b6`, Ninth St: the standard office behind the STAFF door, then the
+street); the civic square, where Crownado City Hall (`ch_v_ne`) is the wrong door; Crownado Public Library
+(`lb_v_ne`); the book bike's three stops (Hilltop Elementary's gate `n_hs_b5_school`, Motel 5½ `m5_ad3se`,
+Crownado English Club `ec_apt_b2`). **Giver:** Mr. Dunn,
 then F. **Length:** 22 min.
 
 **You do:** lose a job, race a lunch break across town, stop a bus with one word, ride the book bike.
 
 - *"Tomorrow I have to see my boss at nine... I'm worried. Time for bed."* `(old)` The Report. Morning: *"OK. I'm
   going to see my boss. I'm going to say sorry."* `(old)`
-- **CUT 2.2-1 "You're Fired"** (50 s). 6 Seven (`ss_hs_b6`), the stock room behind the partition: boxes, a
-  desk by the roll-up, two chairs. **Mr. Dunn:** *"Come in. Sit down."* `(old)` *"So. Why didn't you come to
+- **CUT 2.2-1 "You're Fired"** (50 s). 6 Seven (`ss_hs_b6`), the standard office behind the STAFF door: the
+  desk, the two chairs, RULES on the noticeboard, the blind down. **Mr. Dunn:** *"Come in. Sit down."* `(old)` *"So. Why didn't you come to
   work yesterday?"* `(old)` **YOU:** *"I was sick. I stayed at home."* / *"An alien jelly came to my flat. It
   taught me English all day!"* / *"I'm sorry. I had a very strange day."* `(old)` *"You didn't call me. You
   didn't send a message. Nothing!"* `(old)` (And only if true: *"And you were late on your first day too."*
@@ -129,8 +130,8 @@ then F. **Length:** 22 min.
   *"Start tomorrow at nine o'clock. See you then!"* `(old pattern)`
 - **PLAY: the book bike.** **{F}:** *"One thing. Can you ride a bike?"* A beach cruiser with a wooden box on the
   front. Three books, three slips, each a name and a place. Read them and ride:
-  - Ridgeview Elementary (ISLAND ELEMENTARY over the gate; the school stays shut, the class comes out to the
-    gate): a book about sharks, for a class. (A child: *"Are there sharks here?"* The teacher: *"Past the buoys,
+  - Hilltop Elementary (`n_hs_b5_school`, on B Ave, a hundred metres from home; the school stays shut, the
+    class comes out to the gate): a book about sharks, for a class. (A child: *"Are there sharks here?"* The teacher: *"Past the buoys,
     yes."*)
   - Motel 5½ (`m5_ad3se`): a thriller, for the night man at the front desk, under ROOM RATES.
   - Crownado English Club (`ec_apt_b2`): *English for Everybody*, for **"G."** The hall is empty. Eight tables,
@@ -145,7 +146,7 @@ then F. **Length:** 22 min.
 
 ## W2. COUNT THEM
 **From:** new. **Where:** the city centre: Old Gravy (`og_cc_b2`, the old department store on Seventh), the
-courthouse block's parking garage, a bus, 6 Seven (`ss_cc_b1n`), or any open room you like. **Giver:** W
+courthouse block's garage from outside (its alley C and the court green; the garage is a closed shell), a bus, 6 Seven (`ss_cc_b1n`), or any open room you like. **Giver:** W
 (phone). **Opens:** after 2.2. **Length:** 10 min.
 
 **You do:** lose a tail that has wings.
@@ -157,7 +158,8 @@ courthouse block's parking garage, a bus, 6 Seven (`ss_cc_b1n`), or any open roo
   doors. They wait at the one you went in by.
   - In at the door of Old Gravy (`og_cc_b2`), past the SALE bins and the mannequins in the windows, through the
     stock room and out of its back door: **2**. (One was quick.)
-  - Down into the parking garage, up the far stairs: **1**.
+  - Down alley C beside the courthouse block's garage, where no wire crosses, and out across the court green
+    among the people on the grass: **1**.
   - Onto a bus, off at the next stop, into 6 Seven (`ss_cc_b1n`), past the till, through the stock room and out
     under its roll-up: **0**.
   Finch counts it down in your ear, twice each time.
@@ -330,7 +332,7 @@ darts league, strangers on every corner, the Bird Club, a parked car with the en
 when you sleep on day 19.
 
 ## 2.6 DAY 20
-**From:** the gate officer's *"We will test you regularly."* **Where:** Crownado City Hall (`ch_v_ne`, the civic
+**From:** the old game's gate officer's *"We will test you regularly."* **Where:** Crownado City Hall (`ch_v_ne`, the civic
 square: INFORMATION, TAKE A NUMBER, the benches; Reyes's desk in the offices behind PERMITS). **Giver:** O.
 **Length:** 12 min.
 
@@ -366,46 +368,47 @@ square: INFORMATION, TAKE A NUMBER, the benches; Reyes's desk in the offices beh
 **Gold:** five true things, three ticks.
 
 ## 2.7 KEEP AN EYE OUT
-**From:** new. **Where:** Crownado City Hall (`ch_v_ne`) to the courthouse block's parking garage (outdoors,
-`extras/ext_parking_garage`); the commercial strip; Iffy Lube (`il_ad5ne`, the Strand / Adela: BAY 2). **Giver:**
+**From:** new. **Where:** Crownado City Hall (`ch_v_ne`) to the stadium's Tailgate Lot (`n_w_c8`, outdoors: the
+lights, the grills, the parked cars); the commercial strip; Iffy Lube (`il_ad5ne`, the strip, Adela Ave at 4th /
+5th St: BAY 2). **Giver:**
 nobody. It starts as you leave 2.6. **Length:** 18 min.
 
 **You do:** find out you are being followed, get boxed in, and use the pistol for the first time.
 
 - **PLAY: the tail.** You walk out of City Hall. A white van with no name on it pulls out when you do. Turn; it
   turns. Take a car; it keeps two cars back. Indoors it waits. It is very polite.
-- **CUT 2.7-1 "Just a Word"** (30 s). Wherever you go, it ends the same: the ramp of the courthouse parking
-  garage, a second van across the exit. Four men in white get out. They have rifles, held low and polite. The
+- **CUT 2.7-1 "Just a Word"** (30 s). Wherever you go, it ends the same: the stadium's Tailgate Lot after dark,
+  the lights on and the grills cold, a second van across the way out. Four men in white get out. They have rifles, held low and polite. The
   nearest one, pleasant, quick: *"Evening, sir, the Commander would appreciate a quick word,
   no trouble at all, if you'd just like to step this way and..."* **Goo:** *"I have: 'word'. I have: 'step'."*
   A pause. *"Student. The Earth thing."*
-- **PLAY: the garage.** Three levels of concrete, pillars and parked cars. The first shoot-out, and it teaches
-  itself:
-  - **Cover** behind a pillar, a car, a ticket machine.
-  - **The pistol.** Aim, fire, and **reload** behind cover: the clip is small and the garage is long.
-  - **Say it as you aim.** The first man in white who comes round a pillar close has your gun in his face.
+- **PLAY: the Tailgate Lot.** Rows of parked cars under the lights, the grills left standing. The first
+  shoot-out, and it teaches itself:
+  - **Cover** behind a car, a grill, a light pole.
+  - **The pistol.** Aim, fire, and **reload** behind cover: the clip is small and the lot is long.
+  - **Say it as you aim.** The first man in white who comes round a car close has your gun in his face.
     **Goo:** *"The camp words! Say them!"* **YOU:** *"Drop it!"* The rifle hits the floor. **YOU:** *"Get
-    down!"* He lies flat on the concrete with his hands spread, and stays there. Say the wrong one (*"Hands
+    down!"* He lies flat on the tarmac with his hands spread, and stays there. Say the wrong one (*"Hands
     up!"* to a man already on the floor) and he waves at you.
-  - **The van** coming up the ramp at you: shoot its tyres, or jump onto a car bonnet as it goes past.
-  - Eight of them in the end. Take their van, or any car on level two, through the barrier and out. (Or aim at a
-    driver at the barrier: **YOU:** *"Get out!"*)
+  - **The van** coming down a row at you: shoot its tyres, or jump onto a car bonnet as it goes past.
+  - Eight of them in the end. Take their van, or any car in the rows, round the van across the way out and onto
+    the road. (Or aim at a driver at the way out: **YOU:** *"Get out!"*)
 - **PLAY: four stars.** The Navy's first proper chase: two vans and, for the first time, a helicopter's light on
-  the road ahead of you. The game says one thing: **IFFY LUBE.** Down Adela to the Strand, where the roll-up of
+  the road ahead of you. The game says one thing: **IFFY LUBE.** Down Adela to the strip (Adela Ave at 4th / 5th St), where the roll-up of
   **BAY 2** at **Iffy Lube** (`il_ad5ne`) is going up for a late customer. Drive in under BAY 2, between the tool
   chests and the tyre racks, and the door comes down behind you. The helicopter's light goes over the roof and
   on. The night man looks at your van, at you, and holds out a spray gun: five minutes later you roll out of BAY
   2 a different colour, and nobody.
-- **CUT 2.7-2 "No Hard Feelings"** (35 s). The garage, later. Eight men in white sit up among the pillars, rubbing
-  arms and heads, blinking, while an ambulance backs down the ramp. One is wearing another's shoes. One has a
-  ticket machine receipt stuck to his head. On a sprinkler pipe above them, a pigeon. Cut to your kitchen: the
+- **CUT 2.7-2 "No Hard Feelings"** (35 s). The Tailgate Lot, later. Eight men in white sit up among the parked cars,
+  rubbing arms and heads, blinking, while an ambulance backs in under the lights. One is wearing another's shoes.
+  One has a paper plate stuck to his head. On a light pole above them, a pigeon. Cut to your kitchen: the
   phone, face up on the table, ringing. **Rhodes**, fast, warm: *"No hard feelings, water under the bridge, boys
   will be boys. But a release paper and a pistol? That's a can of worms, my friend. Be seeing you."* **Goo**, from
   the sink: *"He is not angry. That is
   bad."*
 
 **Carries:** nothing new. It is a fight. (*"Drop it!"* and *"Get down!"*, shouted, about forty times.)
-**Gold:** never hit; out of the garage in three minutes; into BAY 2 on the first pass.
+**Gold:** never hit; out of the lot in three minutes; into BAY 2 on the first pass.
 **Opens:** orders at gunpoint (BIBLE.md 4.5); Iffy Lube's bays (hide a car, the respray that clears stars).
 
 **End of chapter 2.** This is where the old game stopped. Everything after this is built from what it left open.

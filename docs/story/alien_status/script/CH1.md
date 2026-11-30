@@ -149,7 +149,7 @@ The floor creaks under the hero. Silence behind the door. Then, sweetly:
 The study on the ground floor, the computer. {H} leans in the doorway eating cereal.
 1.2-001  {H}  [helpful] There is a computer in the study. Look for a job! `(old pattern)`
 Four places take people with no papers and no English: **cashier** at 6 Seven (`ss_hs_b6`) on Ninth Street
-(Sal's tip), **kitchen hand** at Burger Kong (`bk_hs_b2`) on High Street, **room cleaner** at Casa del Mar Inn
+(Sal's tip), **kitchen hand** at Burger Kong (`bk_hs_b2`) on Amber Avenue (the high street), **room cleaner** at Casa del Mar Inn
 (`ci_wf_b1`) on the waterfront, **delivery rider** for Pizza Hurt (`ph_wf_b2w`) on the waterfront. The hero's
 home job is on the page too, greyed out: *"Not yet."* MR. DUNN is the manager of whichever one the player picks;
 this script plays it at 6 Seven (the lines with *cashier* in them change to the job picked).
@@ -180,7 +180,7 @@ The phone buzzes.
 1.2-015  {H}  [writing faster] What do you do? What is your job? `(old)`
 1.2-016  YOU  [hurrying] I have a job interview today! I am in a hurry. `(old)`
 1.2-017  {H}  [excited] Oh, great! Take the bus. It is fast. `(old)`
-1.2-018  {H}  [pointing, fast] Go out of the house. Walk to Amber Avenue. The bus stop is on Amber Avenue. It is at the corner of 10th Street. `(old pattern)`
+1.2-018  {H}  [pointing, fast] Go out of the house. Walk to Amber Avenue. The bus stop is on Amber Avenue. It is between 9th Street and 10th Street. `(old pattern)`
 1.2-019  {H}  [grinning] Break a leg!
 1.2-020  YOU  [confused] Break a leg? What does that mean? `(old)`
 1.2-021  {H}  [laughs, shooing] It means good luck! Go, go, go! `(old)`
@@ -207,12 +207,12 @@ The player pushes (ual/Push_Loop). The engine catches.
 1.2-027  OWNER  [shouting into a phone, running] Yes, police? Somebody just took my car! A... a brown-haired... [panting] ...person!
 
 ### 1.2.05  CUT 1.2-2  Welcome Aboard, the set-up (15 s)
-6 Seven (`ss_hs_b6`) has no office. In at the door, past the clerk at the counter between the right-hand windows,
-past the four aisles, to the STAFF door in the navy partition at the back right: the stock room, concrete floor,
-pallet racking, a box stack, a shelf by the roll-up. MR. DUNN at a folding table between the racking and the boxes,
-a second chair across from him (mx/Having_A_Meeting_Male). The hero in the staff doorway, a breath.
-(At the other jobs: Burger Kong, a side-wall booth before the lunch rush; the inn, the lobby's lounge, the sofa and
-the armchairs by HOTEL WORDS; Pizza Hurt, a booth before opening.)
+6 Seven (`ss_hs_b6`). In at the door, past the clerk at the counter between the right-hand windows, past the four
+aisles, through the STAFF door: **the standard office** (`../PLACES.md` section 4), the same room behind the STAFF
+door of every workplace. A desk with a computer and papers, the boss's chair and one for the hero, a filing
+cabinet, a window with its blind down, the staff noticeboard (RULES, the rota), a wall clock, a plant. MR. DUNN
+behind the desk (mx/Having_A_Meeting_Male). The hero in the doorway, a breath.
+(At the other jobs, the same office behind their STAFF doors: Burger Kong, the inn, Pizza Hurt.)
 1.2-028  ALAN / ELLEN  [whispers, nervous] I'm a bit nervous... [deep breath] OK. I can do this! `(old)`
 If the hero is late:
 1.2-029  MR. DUNN  [looking at his watch] Ten past. [writes it down] Sit.
@@ -248,23 +248,25 @@ A second failure: the phone, {H}.
 ## W1. THEY DON'T BLINK
 
 ### W1.01  CUT W1-1  Don't Look Up (40 s)
-The hero comes out of the interview. At the bus stop outside the new job (on Ninth Street, outside 6 Seven's navy
-signs), a man in a fishing hat (FINCH) has binoculars pointed straight
+On the way home from the interview, at the bus stop on Amber Avenue between 9th and 10th (a minute's walk from
+6 Seven), a man in a fishing hat (FINCH) has binoculars pointed straight
 up at the wire over the hero's head (KM_Binoculars). He does not lower them.
 
 W1-001  FINCH  [low, urgent] Don't look up. [slower] Don't. Look. Up.
 The hero looks up. Three pigeons on the wire, in a row, looking down.
-W1-002  FINCH  [hissing] Three. [slower] Three of them. [short pause] Since the gate. [slower] Since the gate, they follow you.
+W1-002  FINCH  [hissing] Three. [slower] Three of them. [short pause] Since the ferry. [slower] Since the ferry, they follow you.
 He puts a card in the hero's hand without looking: **CORONADO BIRD CLUB. W. Finch, President.**
 W1-003  FINCH  [whispers] Crest Lookout. The white van. [short pause] Come alone. [slower] Come. Alone.
 He walks away backwards (KM_Walk_Backwards_Wary), watching the wire.
 W1-004  SFX  Three pigeons, perfectly silent. A bus arrives.
 
 ### W1.02  PLAY  The lookout
-A pin on the map: the Crest Lookout by the bridge. Get there any way.
+A pin on the map: the Crest Lookout by the bridge (`n_ea_shore`). Get there any way. No road goes up to the
+deck: cars stop on the ring road at the junction below it.
 
 ### W1.03  CUT W1-2  The Van (45 s)
-The Crest Lookout, the bridge filling the sky. A white van with curtains. Inside: a telescope, a wall of bird
+The Crest Lookout's deck, the bridge filling the sky. FINCH at a telescope on the deck rail. He walks the hero
+down to the ring road junction below, where a white van with curtains is parked. Inside: a wall of bird
 photographs joined with red string, an old radar screen that still turns (mx/Telling_A_Secret, Counting,
 Pointing). He says everything twice, the second time slower.
 
@@ -276,7 +278,8 @@ He gives the hero a list of five places, written on the back of a betting slip.
 W1-009  FINCH  [firm] Take a picture. [short pause] Don't touch them. [slower, scared] Never touch them. [whispers] Never.
 
 ### W1.04  PLAY  Five photographs
-The phone camera, zoomed. Bridge Meadow, the bandstand, Bridge Beach, a lifeguard tower, the lookout rail.
+The phone camera, zoomed. Bridge Meadow, the bandstand, Bridge Beach, a lifeguard tower on the town beach (`f_sw`), the lookout
+rail.
 Through the lens, most birds are birds: they peck, they shake, they blink. Some sit perfectly still. When the lens
 finds one of those, it turns to face it.
 W1-010  SFX  (each real bird) A coo, a flap, a peck. (each camera bird) Nothing at all. Then, very faint, a
@@ -288,7 +291,7 @@ Frighten a real bird instead (run at it, shout): it flies; the camera birds do n
 
 ### W1.05  CUT W1-3  Now You Know (25 s)
 The five pictures go up on his wall (mx/Using_A_Filing_Cabinet for the pinning). He puts a pin through each and
-runs a red string from all five to one photograph in the middle: the hero, at the gate, on day ten.
+runs a red string from all five to one photograph in the middle: the hero, at the Ferry Landing, on day ten.
 
 W1-012  FINCH  [grim, almost gentle] Now you know. [slower] Now you know.
 At the van door, as the hero leaves:
@@ -382,7 +385,7 @@ The hero opens their mouth.
 1.3-045  {F}  [already pedalling, laughing] Race you!
 
 ### 1.3.06  PLAY  The first race
-Bikes, from the junction outside Starducks down Amber Avenue to the sea: traffic, a bus pulling out, people crossing. {F} is ahead
+Bikes, from the junction outside Starducks along 10th Street and down to the waterfront: traffic, a bus pulling out, people crossing. {F} is ahead
 and calls the road back. Hear it and the hero keeps their speed.
 1.3-046  {F}  [shouting back] Left!
 1.3-047  {F}  [shouting] Go round!
@@ -393,7 +396,8 @@ and calls the road back. Hear it and the hero keeps their speed.
 1.3-052  SFX  A bus horn. A car horn. A woman with a stroller: [annoyed] Hey!
 
 ### 1.3.07  CUT 1.3-4  The Buoys (30 s)
-The town beach. Bikes dropped in the sand. {F} points out past the swimmers at a line of orange floats (mx/
+The town beach on the waterfront (`f_sw`): the lifeguard towers, the umbrellas, the boardwalk, the public
+pier beside it. Bikes dropped in the sand. {F} points out past the swimmers at a line of orange floats (mx/
 Pointing_Forward, Looking, No).
 1.3-053  {F}  [easy] To the buoys and back. [firmer] Not past the buoys.
 1.3-054  YOU  Why?
@@ -451,7 +455,7 @@ All clean:
 1.4-014  {H}  [heading out] I'll go first and get a table. `(old)`
 
 ### 1.4.04  PLAY  The Crown & Anchor
-The Crown & Anchor (`pb_hs_b4`), the pub on High Street south, a long narrow room: the pool table in the window (POOL $1 A GAME), the dartboard on
+The Crown & Anchor (`pb_hs_b4`), the pub on Amber Avenue (the high street), south, a long narrow room: the pool table in the window (POOL $1 A GAME), the dartboard on
 the left wall, the bar down the right with its stools and kegs, booths down the left, QUIZ NIGHT and KARAOKE on the
 back wall by the jukebox. Sailors in whites at the pool table. Walk there from 10th St, or not.
 1.4-015  {H}  [waving from a booth] Hey! Over here! `(old)`
@@ -649,8 +653,10 @@ still up. SAM sees it from the till (mx/Yelling_Out, Pointing_Forward).
 He runs (Running_Away_Scared).
 
 ### 1.5.08  PLAY  The thief
-Out of 6 Seven's door, across Ninth between cars, down an alley, over a wall, through a back yard and up the
-balconies at the back of the flats (the mx ladder set). Shove him, or shout:
+Out of 6 Seven's door onto Ninth, and up the street-side balconies of the flats over 6 Seven
+(`apt_stucco3_cream`, the 9th St side), rail to rail (the mx ladder set). Cut him off up there and he comes back
+down and out through the flats' back yard: under the clothesline, over the picnic table, round the dumpster.
+Shove him, or shout:
 1.5-034  YOU  [shouting] Stop!
 He drops it: two bottles of wine and a frozen pizza.
 1.5-035  SHOPLIFTER  [panting, hands up] OK! OK! [miserable] It's just pizza, man...
@@ -663,7 +669,8 @@ Back at the shop, if the hero caught him:
 1.5-039  SAM  [amazed] You are fast. [short pause] You are SO fast.
 
 ### 1.5.09  CUT 1.5-4  See You Tomorrow (20 s)
-6 Seven's counter, the end of the shift. Mr. Dunn hands over an envelope (ual/Counter_Give, mx/Waving_2).
+The standard office behind the STAFF door, the end of the shift. Mr. Dunn slides an envelope across the desk
+(ual/Counter_Give, mx/Waving_2).
 1.5-040  MR. DUNN  [almost smiling] Good job today! You earned 152 dollars. See you tomorrow at nine! `(old pattern)`
 If the hero caught the thief:
 1.5-041  MR. DUNN  [gruff, adding a note to the envelope] And... [clears throat] a little extra. For the pizza.

@@ -146,6 +146,7 @@ bottle attached afterwards.
 | Thing | Needs |
 |---|---|
 | **Bird** (gull, pigeon, crow: one rig, three skins) | perch idle with a blink; head turn to follow a target; hop; take off and land; and the one that matters: **head turns right round, eye goes green, no blink.** |
+| **The boats** | the small boat of P2-1 (runs in without lights to the sea wall on 1st St) and the camp's boat of P5-1 (ties up at the Ferry Landing): a hull that moves on a path, with people seated in it |
 | **Shark** | a fin that circles and goes under; one lunge from below. Never seen whole. |
 | **Orla, Zib** | on the same skeleton as the NPCs, so every clip above works. Zib scaled to one metre twenty with six-finger hands; Orla scaled to two metres ten, all her clips slowed a fifth. |
 | **Goo** | a soft body: idle wobble, squash and stretch, split into five, flow under a door, fill a tank. |
@@ -179,8 +180,8 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 ### Prologue
 | Cut | Who | Clips | New |
 |---|---|---|---|
-| P2-1 Over the Side | twenty runners, a gull | mx/Climbing_Down_ladder, Hard_Landing, Crouching_Idle, Looking, Turn_To_Running | bird |
-| P2-2 They Caught Us | you, guards, the line | lab Sprint_To_Wall_Climb, Jump_To_Braced_Hang; mx/Fall_Flat, Restrain, Kneeling | KM_Caught_Ankle_Fall, KM_Hands_On_Head_Kneel |
+| P2-1 Over the Side | twenty runners, a gull (the ship offshore; the small boat to the sea wall on 1st St by Harbor Freight Station) | mx/Climbing_Down_ladder (the net, into the boat), Sitting_Idle (in the boat), Crouching_Idle, Looking, Turn_To_Running; lab KM_Climb_Up (up the sea wall) | bird, the small boat |
+| P2-2 They Caught Us | you, guards, the line (Bayline's yard fence onto Alameda Blvd) | lab Sprint_To_Wall_Climb, Jump_To_Braced_Hang; mx/Fall_Flat, Restrain, Kneeling | KM_Caught_Ankle_Fall, KM_Hands_On_Head_Kneel |
 | P3-1 Welcome to the Camp | guard, the line | mx/Standing_W_Briefcase_Idle (clipboard), Pointing, Idle_Transition | |
 | P3-2 Waiting | the line, Grace | mx/Idle_Transition, Looking_Around_idle, Hand_Raising, Talking_At_Watercooler | |
 | P3-3 Your Shoes | Ivan, you, a ring of people | mx/Insult, Pointing, Threatening, Shove_Reaction; crowd A_STARE | |
@@ -188,7 +189,7 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | P3-5 Goodbye | Grace, you, guard | mx/Thankful, Waving, Pointing_back_thumb | |
 | P4-1 Another One | officer, you | mx/Seated_table_Idle, Having_A_Meeting_Male, Asking_Question | |
 | P4-2 Status | officer | mx/Closing_A_Lid | KM_Stamp_Paper |
-| P5-1 Thirty Days | Reyes, you | mx/Hands_Forward_Gesture (phone, paper), Pointing, Quick_Formal_Bow, Acknowledging | |
+| P5-1 Thirty Days | Reyes, you (the camp's boat; the Ferry Landing terminal `fl_ferry`) | mx/Hands_Forward_Gesture (phone, paper), Pointing, Quick_Formal_Bow, Acknowledging | |
 | P5-2 Too Fast | Sal, you | lab Entering_Car; mx/Sitting_talking, sitting_Pointing, Sitting_Disbelief, Sitting_Thumbs_Up | |
 | P5-3 Good People | the other driver, Sal | traffic hook (a car hits the taxi); lab Exiting_Car; mx/Yelling, Angry_Gesture | KM_Hands_Up |
 | P5-4 Not You | Sal | traffic hook (drive to you); mx/sitting_Pointing | |
@@ -201,9 +202,9 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 1.1-2 Enjoy Your Meal | courier, thief on a bike, {H} | ual/Counter_Give; traffic hook (a cyclist passes); mx/Looking, Yelling_Out | |
 | 1.1-3 Delicious | {H}, you | mx/Seated_table_Idle, Sitting_talking, Sit_To_Stand; ual/Consume | |
 | 1.2-1 Rise and Shine | {H}, you | mx/Situp_To_Idle, Standing_Up; mx/Talking_3, Counting (the pen), Pointing_Forward | KM_Write_Notebook |
-| 1.2-2 Welcome Aboard | Mr. Dunn | mx/Having_A_Meeting_Male, Seated_table_Idle | |
+| 1.2-2 Welcome Aboard | Mr. Dunn (the standard office) | mx/Having_A_Meeting_Male, Seated_table_Idle | |
 | W1-1 Don't Look Up | Finch, three pigeons | mx/Looking | KM_Binoculars, KM_Walk_Backwards_Wary, bird |
-| W1-2 The Van | Finch | mx/Telling_A_Secret, Counting, Pointing | |
+| W1-2 The Van | Finch (the Crest Lookout deck, then his van on the ring road below) | mx/Telling_A_Secret, Counting, Pointing | |
 | W1-3 Now You Know | Finch | mx/Using_A_Filing_Cabinet (pinning), Pointing, Looking | |
 | 1.3-1 Over Here | {H} | mx/Sitting_Idle, Waving_3 (seated: the arm only) | |
 | 1.3-2 Nice to Meet You | {F}, {H}, you | mx/Sitting_talking, Sitting_Thumbs_Up, Sitting_Clap, Sit_To_Stand | |
@@ -217,7 +218,7 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 1.5-1 Beep | you, {H} | mx/Sleeping_Idle, Situp_To_Idle; mx/Talking_2 | |
 | 1.5-2 The Rules | Mr. Dunn, Sam | mx/Counting (four rules on four fingers), Standing_Greeting, Pointing | |
 | 1.5-3 Hey! | Sam, a thief | mx/Yelling_Out, Pointing_Forward, Running_Away_Scared | |
-| 1.5-4 See You Tomorrow | Mr. Dunn, Sam | ual/Counter_Give (the pay), mx/Waving_2 | |
+| 1.5-4 See You Tomorrow | Mr. Dunn, Sam (the standard office) | ual/Counter_Give (the pay, across the desk), mx/Waving_2 | |
 | 1.6-1 Green | you, three pigeons | mx/Sleeping_Idle | KM_Cant_Move_Bed, KM_Float_Up, bird |
 | 1.6-2 An Abduction | Orla, Zib | mx/Old_Man_Walk, Arm_Gesture, Waving, Excited | |
 | 1.6-3 The File | Orla, Zib | mx/Pointing, Sitting_Clap (standing: the hands), No | |
@@ -233,7 +234,7 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 2.1-3 Where Are You?! | you | mx/Sitting_Idle_2 (on the kerb), Talking_On_A_Cell_Phone, Disappointed | |
 | 2.1-4 A Present | Goo, you | mx/Stand_To_Sit, Looking (a hand to the ear: the drop goes in) | Goo climbs |
 | 2.1-5 Certificate | Goo, {H} | lab Opening_Door_Inwards; mx/Talking_3, Sarcastic_Head_Nod | Goo flow |
-| 2.2-1 You're Fired | Mr. Dunn, you, Sam | mx/Stand_To_Sit, Having_A_Meeting_Male, Sitting_Disapproval, Sit_To_Stand; ual/Counter_Give | |
+| 2.2-1 You're Fired | Mr. Dunn, you (the standard office); Sam at the till | mx/Stand_To_Sit, Having_A_Meeting_Male, Sitting_Disapproval, Sit_To_Stand; ual/Counter_Give | |
 | 2.2-2 Come Now | you | mx/Disappointed_2, Start_Talking_On_A_Cell_Phone, Turn_To_Running | |
 | 2.2-3 You're Hired | Ms. Bell, {F} | mx/Asking_Question, Agreeing, Shaking_Hands_1, Fist_Pump | |
 | W2-1 How Many | you | mx/Talking_On_Phone, Looking_Around_idle | bird |
@@ -248,8 +249,8 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 2.5-3 Not a Laser | Orla, Zib, you | ual/Counter_Give (the wet dollars); mx/Hands_Forward_Gesture; Zib: Pointing (a six-finger gun), Quick_Formal_Bow | |
 | 2.6-1 The Number | the waiting room, Lina, Rhodes | mx/Sitting_Idle, Sitting_Thumbs_Up (Lina), Seated_table_Idle (Rhodes, still) | |
 | 2.6-2 Keep an Eye Out | Reyes, Rhodes | mx/Standing_W_Briefcase_Idle, Cocky_Head_Turn, Hands_Forward_Gesture (the card) | KM_Stamp_Paper, KM_Glasses_Off |
-| 2.7-1 Just a Word | four men in white, you | traffic hook (two vans block); lab Exiting_Car; mx/Walk_With_Rifle, Hands_Forward_Gesture; you: lab Pistol_Idle | |
-| 2.7-2 No Hard Feelings | eight men in white | mx/Sitting_Idle_2, Getting_Up, Looking_Around_idle, Disappointed; traffic hook (an ambulance backs down the ramp) | |
+| 2.7-1 Just a Word | four men in white, you (the stadium's Tailgate Lot) | traffic hook (two vans block); lab Exiting_Car; mx/Walk_With_Rifle, Hands_Forward_Gesture; you: lab Pistol_Idle | |
+| 2.7-2 No Hard Feelings | eight men in white | mx/Sitting_Idle_2, Getting_Up, Looking_Around_idle, Disappointed; traffic hook (an ambulance backs into the Tailgate Lot) | |
 
 ### Chapter 3
 | Cut | Who | Clips | New |
