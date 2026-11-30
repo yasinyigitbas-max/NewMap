@@ -46,6 +46,9 @@ lines about that job.
 | Cook | Little Frenchy | 3.5 | food 20 |
 | Your old job | wherever it fits on the new map | after day 40 | its sector's |
 
+- **The knife.** After your first flawless shift at Little Frenchy the chef gives you a knife of your own, in a
+  roll of cloth: *"Yours. Don't lose it. Don't use it on people."* (You can.)
+
 - **Every shift has one thing that is not a minigame:** a thief to chase, a customer who faints, a delivery to
   the wrong door, a fight in the queue.
 - **Late and fired are real now.** Three late days: *"You're fired."* `(old)` Reyes asks about it.
@@ -73,27 +76,31 @@ As it was built (`minigames/alien_dream.gd`, `data/dreams/alien_dreams.json`), s
 6. **Orla:** *"Wow! Tell us more!"* / *"Interesting! On our planet we don't do that."* / *"Very good! We
    understand you."* / *"Amazing! Earth is fun."* `(old)` Zib writes it down, slightly wrong.
    *"Thank you! Your English is great. Sleep well, Earth friend!"* `(old)`
-7. Goo eats the day's words. The game saves. A clean Report (no trap tile taken) charges your kit to full.
+7. Goo eats the day's words. The game saves. A clean Report (no trap tile taken) fills Goo's charge, and Orla
+   pays in wet old dollars: *"We found it. It was in the sea."* (More for a clean one. Sometimes a favour
+   instead: Zib sends a bird to watch a door for you tomorrow.)
 
 - **Homework.** One small thing for tomorrow: a photo (*something red, a bus stop, your boss*), a taste, a word
   (*"What is a queue?"*: go and stand in one).
 - **Every third night is a ship night:** 1.6, 2.5, 3.1, 3.8, W3, 4.1, 4.4.
 - The same scramble is used three times with humans: {H} in 1.4, Reyes at each check-in, and the judge in 4.5.
 
-## 4. Goo and the kit
+## 4. Goo and Goo's words
 Goo grows with the number of different words and lines you have *used* in the world. Reading or hearing does not
-feed Goo. Using does.
+feed Goo. Using does. Goo's words are not weapons (the weapons are the game's own: BIBLE.md 4.5). Bigger Goo makes
+bigger Goo tricks: each word reaches further.
 
-| Goo | Looks like | About | Kit that needs it |
+| Goo | Looks like | About | What Goo can do |
 |---|---|---|---|
-| 1 | a spoonful | day 13 | Stopper; *Open!* |
-| 2 | an orange | 150 words | Puddler; *Look!* |
-| 3 | a grapefruit | 300 | Lifter; Hummer; *Come here!* |
-| 4 | a melon | 450 | Shrinker; *Listen.*; bird view |
-| 5 | a cat | 600 | Goo bombs; *Puddle.* on yourself |
+| 1 | a spoonful | day 13 | the voice in your ear |
+| 2 | an orange | 150 words | *Open!* (a door, a lock, a car door) |
+| 3 | a grapefruit | 300 | *Look!* (one street); *Come here!*; *Open!* a shutter or a garage |
+| 4 | a melon | 450 | *Listen.*; bird view; *Look!* a whole square; *Open!* a pound gate |
+| 5 | a cat | 600 | *Puddle.* on yourself; *Look!* a stadium; *Listen.* through two walls |
 
-The story never needs a size you could not have by then. Kit charge runs down as you fire and comes back with
-sleep, a clean Report, or sugar (Goo likes soda).
+The story never needs a size you could not have by then. Goo's charge runs down as you use the words and comes
+back with sleep, a clean Report, or sugar (Goo likes soda). Every word leaves a green glow; too much fills the Hum
+meter.
 
 - **In your ear:** the Turkish under the line, in Goo's voice. Tap a word; hold the line; ask *"Why?"* (the old
   game's three kinds of help). Free, always.
@@ -132,10 +139,10 @@ You meet each kind in the story (1.3 bikes, 3.2 taxis, 3.9 the ring). Then they 
 - **Your co-driver calls the road**, a second ahead: *"Left! Hard right! Straight on! Bus! Go round!"* Sal is
   clear. Ivan has fifty words. {F} shouts over a shoulder. Hear it and you keep your speed.
 - **For slips:** win and you keep the other car. Lose and yours goes to Ivan's list.
-- Traffic is real, the police are real, and kit is allowed unless somebody finds a clause.
+- Traffic is real, the police are real, and anything goes unless somebody finds a clause.
 
 ## 7. Hobby clubs
-Ten clubs. Each has a door, a person, a minigame, three ranks, a thing you get, and one small story.
+Eleven clubs. Each has a door, a person, a minigame, three ranks, a thing you get, and one small story.
 
 | Club | Where | The minigame | What you get |
 |---|---|---|---|
@@ -150,8 +157,9 @@ Ten clubs. Each has a door, a person, a minigame, three ranks, a thing you get, 
 | **Book Club** | Coronado Public Library | The old thirty easy books. Read one; at the club, say who did it and why, and vote. | a story to tell the aliens for a big Report |
 | **Yusuf's Table** | Tenth Street Park | A dice board game. **Call your dice** before you move: *"Six and five!"* Yusuf cheats, gently. | gold lines; the pawn's whole story |
 | **The Roof Club** | Coronado University | Students who run the campus roofs. Time trials on every climbing move. | climbing stamina; routes marked on the map |
+| **Golf** | the island's golf course (the place on the new map to be checked) | Your caddie reads the hole once: *"Wind from the left. Long, then short. Hit it soft."* Pick the club and the line from what you heard. Mr. Dunn plays on Saturdays and talks through your swing. | the **golf club** (a melee weapon) at the first rank |
 
-(Eleven, with the Lot. The Lot is not exactly a club.)
+(Twelve, with the Lot. The Lot is not exactly a club.)
 
 ## 8. Strangers
 In every neighbourhood people stop you. A small **?** on the map when one is near. A ten-second cutscene, a
@@ -164,7 +172,7 @@ a favour. About one in five is lying, and the way to tell is to listen.
 | High street | a lost tourist with a map; a busker | the way to Hotel Bel (give it right and they tip); a request for a song |
 | Hill rows, 10th St | a woman locked out; a man with a ladder | climb in at the window; hold it while he does the gutter (he is not the owner) |
 | Amber beach | a mother who has lost a child's ball in the water; a man selling watches | swim for it (inside the buoys); forty dollars for nothing |
-| City centre | a man in a suit who dropped his phone down a drain; a woman with leaflets | *Lift!* it out; a signature (read it first) |
+| City centre | a man in a suit who dropped his phone down a drain; a woman with leaflets | the crowbar on the drain cover; a signature (read it first) |
 | Construction site | the foreman | a tool left on the top deck: climb for it |
 | Apartment band | two students and a sofa; a man with flat tyres | carry it up; push him to Hill Street Bikes |
 | Civic band | a boy whose kite is in a tree; a couple outside City Hall | climb for it; be the witness at their wedding, and say the line |
@@ -175,7 +183,7 @@ a favour. About one in five is lying, and the way to tell is to listen.
 | Commercial strip | a woman with a dead battery; a boy with a shopping trolley | drive her to Strand Auto Parts; race him across the car park |
 | Hospital | a patient in a gown outside the door; a nurse | a taxi to anywhere (he should not be out); hold the lift, find Dr. somebody by name |
 | Ferry Landing | a family with a camera; a man with a suitcase | *"Can you take a photo of us?"*; watch it for one minute (do not) |
-| Crown Hill | an old lady with shopping; a gardener | carry it up the steps; lend a hand, and a Lifter |
+| Crown Hill | an old lady with shopping; a gardener | carry it up the steps; lend a hand and a crowbar with an old stump |
 | Glorietta | a jogger who has lost her keys; a man painting the bay | find them by where she says she ran; stand still for his picture |
 | East shore | a swimmer in trouble; a lifeguard | swim out and bring him in; watch the water while she eats |
 | Waterfront, marina | a boat owner locked out of his cabin; a man who says he is one | *Open!*; *Open!* (it is not his boat) |
@@ -189,7 +197,7 @@ a favour. About one in five is lying, and the way to tell is to listen.
   you. Their heads turn to follow. They do not come indoors; they wait at the door you used.
 - They are in the frame of every cutscene.
 - Finch tells you in W1. You learn what they are in W3. After W3 you can look through them (**bird view**).
-- **They cannot be killed.** Hit one with a fist, a car or a weapon and it does not fall. The sound cuts. Its
+- **They cannot be killed.** Hit one with a fist, a bat, a bullet or a car and it does not fall. The sound cuts. Its
   head turns all the way round. Its eye is green. Black. Then one of six games, sixty to ninety seconds each.
   Each attack brings the next one in the list; after six they come round again, harder.
 
@@ -273,11 +281,16 @@ door in careful English from somebody very far away who has been watching, and h
 ## 13. Trouble and money
 | | What starts it | What ends it | What it costs |
 |---|---|---|---|
-| **Stars** | fighting, taking cars, kit in public, bad driving in front of a patrol car | out of sight, indoors, new clothes, the car wash, or talk at one star | busted: $50 a star, your kit until you sleep, and the number read out by Reyes |
-| **Hum** | kit, where people can see | walking away | four stars of Navy |
-| **Wasted** | fists, falls, cars, stun rifles, pistols, sharks, birds | Orla | a hospital bill, or nothing, and a remark |
+| **Stars** | fighting, taking cars, a gun out in public, shooting, bad driving in front of a patrol car | out of sight, indoors, new clothes, the car wash, or talk at one star | busted: $50 a star, your guns (Big Bang sells them again), and the number read out by Reyes |
+| **Hum** | Goo's words, where people can see | walking away | four stars of Navy |
+| **Wasted** | fists, bats, falls, cars, pistols, shotguns, rifles, fire, sharks, birds | Orla | a hospital bill, or nothing, and a remark |
 
 - You start with the old game's $20 in your pocket and $200 in the bank.
 - Rent: $400 every ten days from day 24. Miss it and you lose your key until you can pay: the beach, a car, the
   police moving you on. (The old *"You're broke!"* game over is gone.)
-- Money comes from shifts, fares, Ivan's list, races, the Lot, strangers, clubs and other people's tills.
+- Money comes from shifts, fares, Ivan's list, races, the Lot, strangers, clubs, other people's tills, and Orla's
+  wet dollars for each Report.
+- **Big Bang Firearms** (the pawn and fast-food row, from 2.5) sells the service pistol, the polymer pistol and
+  ammo for everything; the long guns come in once you have taken one off somebody. Buying is a counter talk:
+  *"I'd like ..., please." "This one or that one?" "How much is it?" "Two boxes, please."* The man behind the
+  counter is fast and loves his stock; say *"Slowly, please."* and he is delighted to start again.

@@ -33,7 +33,7 @@ A cutscene is a list of steps, like the old game's `StoryDirector` list, with se
 3. **move**: walk, jog or run an actor to a mark (the crowd hook).
 4. **clip**: play a clip on an actor, once or looped, with a blend in.
 5. **say**: a voice clip and its caption (English, Turkish under it), with a talk gesture underneath.
-6. **prop**: show, hide or attach a thing (a glass, a paper, a stamp, a net, a bird).
+6. **prop**: show, hide or attach a thing (a glass, a paper, a stamp, a gun, a bird).
 7. **world**: a traffic or crowd hook (drive a car to a point, pull one over, start a fight, make onlookers film,
    set the hour, start the rain).
 Hold to skip, as in the old intro (*"Hold to skip"* `(old)`). A cutscene always starts and ends in the same
@@ -87,7 +87,9 @@ called by any code: these scenes are what bring it into use.
 | Fights | lab Fight_Idle, Fight_Cross, Fight_Hook_Lead, Fight_Hook_Rear, Fight_Combo, Fight_Jab_Elbow and the six Fight_Hit clips; mx/Fistfight_Taunt, Taunt, Punching, Hook, Head_Hit, Big_Hit_To_Head, Hit_To_Body |
 | Going down, getting up | mx/Knocked_Out, Knocked_Out_2, Fall_Flat, Falling_Down_on_ass, Shoulder_Hit_And_Fall, Hit_On_The_Back, Shove_Reaction, Shoved_Reaction_With_Spin, Tripping, Stunned, Spat_In_Face, Standing_Up, Standing_Up_2 *(mostly unused)*; mx/Hit_By_Car *(unused)* |
 | Caught | mx/Restrain, Kneeling, Hostage_Situation_Idle_Hostage; mx/Hostage_Situation_Idle_Villain, Being_Strangled *(unused)* |
-| Guns | mx/Pistol_Idle, Aiming_Gun, Shooting_Gun, Reloading, Walk_With_Rifle; lab Pistol_Idle, Rifle_Standing_Idle, Walking_While_Aiming_Rifle (aim and shot are solved in code) |
+| Guns | mx/Pistol_Idle, Aiming_Gun, Shooting_Gun, Reloading, Walk_With_Rifle; lab Pistol_Idle, Rifle_Standing_Idle, Walking_While_Aiming_Rifle, Gun_Reload_While_Walking, Reloading_Rifle_While_Standing (aim and shot are solved in code). Pistol holds for the service and polymer pistols; the long-gun holds for the sawn-off, shotgun, SMG and rifle. |
+| Giving up at gunpoint | KM_Hands_Up (*"Hands up!"*, and *"Drop it!"* with the prop let go on the first frame), KM_Get_Down (*"Get down!"*), KM_Hands_On_Head_Kneel; mx/Stunned (*"Stop!"*), lab Exiting_Car (*"Get out!"*) |
+| Melee (holds still to be built) | the bat, crowbar, golf club and knife are props in the kit with no hold yet; lab Fight_Idle is the stance until they have one |
 | Sneaking and cover | lab Cover_Idle, Crouch_Cover_Idle, Stand_To_Cover, Crouch_Look_Around_Corner, KM_Crouch_Walk; mx/Sneaking_Forward |
 | Climbing and falling | everything in the lab's traversal set (Running_Jump_Climb, Jump_To_Braced_Hang, Braced_Hang_To_Crouch, Sprint_To_Wall_Climb, KM_Climb_Up, KM_Beam_Walk, KM_Ledge_Sidle_Left, Vault_1_Hand, Vault_2_Hands, KM_Land_Roll, Hard_Landing, Climbing_Down); mx ladder set *(unused)*: Start_Climbing_Ladder, Climbing_ladder_slow, Climbing_Ladder_fast, Climbing_To_Top_ladder, Climbing_Down_ladder |
 | Cars | lab Entering_Car, Exiting_Car; hands on the wheel by IK |
@@ -129,15 +131,16 @@ downloads.
 | KM_Count_Money | a person flicks through a stack of notes with both hands counting quickly |
 | KM_Binoculars | a person holds both fists up to the eyes like binoculars and slowly scans the sky |
 | KM_Walk_Backwards_Wary | a nervous person walks slowly backward while watching something above |
-| KM_Netted | a person is knocked down by a thrown net and struggles on the ground with arms tangled |
+| KM_Get_Down | a frightened person slowly lies face down on the ground with both arms spread wide |
 | KM_Swim_Crawl | a person swims front crawl with strong arm strokes |
 | KM_Pulled_Under | a swimmer treading water is suddenly pulled straight down |
 | KM_Touch_Wall | a swimmer stops and reaches out one hand to touch a flat wall in front in disbelief |
 
-Anything with a thing in the hand (the Puddler, a bat, a frying pan, a pool cue) is done the way the lab already
-does guns: the prop is placed and the arms are solved to it. A **melee swing** is the one hand-held take worth
-trying anyway (*a person swings a bat hard with both hands from the right shoulder*); if it fails like the gun
-takes did, Mixamo's own bat and sword swings are the fallback.
+Anything with a thing in the hand (a pistol, a long gun, the bat, the crowbar, the golf club, the knife, a
+molotov) is done the way the lab already does guns: the prop is placed and the arms are solved to it. Kimodo
+fails on held props, so no take here holds one. The **melee swings** (bat, crowbar, golf club, knife) come from
+Mixamo's own bat and sword swings, with the prop attached; the **molotov** is lobbed with KM_Throw_Keys and the
+bottle attached afterwards.
 
 ## 6. Things that are not people
 | Thing | Needs |
@@ -146,7 +149,7 @@ takes did, Mixamo's own bat and sword swings are the fallback.
 | **Shark** | a fin that circles and goes under; one lunge from below. Never seen whole. |
 | **Orla, Zib** | on the same skeleton as the NPCs, so every clip above works. Zib scaled to one metre twenty with six-finger hands; Orla scaled to two metres ten, all her clips slowed a fifth. |
 | **Goo** | a soft body: idle wobble, squash and stretch, split into five, flow under a door, fill a tank. |
-| **Puddle** | a person becomes one and comes back: KM_Melt into a flat green mesh that keeps the hat; KM_Reform out of it. |
+| **Puddle** | you become one (Orla's word in 1.6, your own *"Puddle."* from 4.2) and come back: KM_Melt into a flat green mesh that keeps the hat; KM_Reform out of it. |
 | **The ship** | hover, a beam, a glass floor showing the baked city far below, water rising off the hull. |
 
 ## 7. Animations everywhere (not cutscenes)
@@ -162,7 +165,9 @@ fits:
   doors (Idle_Transition, Smoking);
 - **busted:** mx/Restrain on you, then you wake on a bench (Sitting_Idle to Sit_To_Stand);
 - **wasted:** mx/Knocked_Out; then your bed (Sleeping_Idle, Situp_To_Idle) or the hospital (Laying_Idle);
-- **puddled** people: KM_Melt, twenty seconds, KM_Reform, then mx/Looking_Around_idle and Disappointed;
+- people **at gunpoint**: the right word and they give up (KM_Hands_Up, KM_Get_Down, KM_Hands_On_Head_Kneel), the
+  wrong one and they do something silly (mx/Waving from the floor, Looking_Around_idle for a car that is not
+  there); the knocked down and the shot: mx/Knocked_Out, then Getting_Up and Disappointed;
 - the crowd's own life goes on behind everything: phone calls, quarrels, people filming you.
 
 ## 8. The cutscenes
@@ -215,7 +220,7 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 1.6-2 An Abduction | Orla, Zib | mx/Old_Man_Walk, Arm_Gesture, Waving, Excited | |
 | 1.6-3 The File | Orla, Zib | mx/Pointing, Sitting_Clap (standing: the hands), No | |
 | 1.6-4 The Deal | Orla | mx/Hands_Forward_Gesture, Opening_slide_door | |
-| 1.6-5 Rebel | Orla, you | mx/Aiming_Gun, Shooting_Gun | KM_Melt, KM_Reform |
+| 1.6-5 Rebel | Orla, you | mx/Pointing (one finger: *"Puddle."*) | KM_Melt, KM_Reform |
 | 1.6-6 Was It a Dream? | you, Goo | mx/Sleeping_Idle, Situp_To_Idle, Looking_Around_idle | Goo |
 
 ### Chapter 2
@@ -224,7 +229,7 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 2.1-1 Hello, Student | Goo, you | mx/Situp_To_Idle, Stumble_Backwards | Goo |
 | 2.1-2 Catch Me | Goo, a neighbour | ual/Farm_Watering; mx/Looking | Goo split |
 | 2.1-3 Where Are You?! | you | mx/Sitting_Idle_2 (on the kerb), Talking_On_A_Cell_Phone, Disappointed | |
-| 2.1-4 A Present | Goo, you | mx/Stand_To_Sit, Finding (picking it up) | |
+| 2.1-4 A Present | Goo, you | mx/Stand_To_Sit, Looking (a hand to the ear: the drop goes in) | Goo climbs |
 | 2.1-5 Certificate | Goo, {H} | lab Opening_Door_Inwards; mx/Talking_3, Sarcastic_Head_Nod | Goo flow |
 | 2.2-1 You're Fired | Mr. Dunn, you, Sam | mx/Stand_To_Sit, Having_A_Meeting_Male, Sitting_Disapproval, Sit_To_Stand; ual/Counter_Give | |
 | 2.2-2 Come Now | you | mx/Disappointed_2, Start_Talking_On_A_Cell_Phone, Turn_To_Running | |
@@ -238,11 +243,11 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 2.4-2 What Happened? | receptionist, {H}, you | mx/Seated_table_Idle, Typing, Stand_To_Sit, Sitting_Idle | |
 | 2.5-1 She Should | doctor, {H} | mx/Counting (six orders), Pointing; ual/Bandage_Loop | KM_Write_Notebook |
 | 2.5-2 What Should I Do? | {H}, you | mx/Sitting_talking, Sitting_Disbelief, Sitting_Disapproval, Thankful | |
-| 2.5-3 Not a Laser | Orla, Zib | mx/Hands_Forward_Gesture, Quick_Formal_Bow | KM_Melt, KM_Reform (Zib mimes them) |
+| 2.5-3 Not a Laser | Orla, Zib, you | ual/Counter_Give (the wet dollars); mx/Hands_Forward_Gesture; Zib: Pointing (a six-finger gun), Quick_Formal_Bow | |
 | 2.6-1 The Number | the waiting room, Lina, Rhodes | mx/Sitting_Idle, Sitting_Thumbs_Up (Lina), Seated_table_Idle (Rhodes, still) | |
 | 2.6-2 Keep an Eye Out | Reyes, Rhodes | mx/Standing_W_Briefcase_Idle, Cocky_Head_Turn, Hands_Forward_Gesture (the card) | KM_Stamp_Paper, KM_Glasses_Off |
-| 2.7-1 Just a Word | four men in white | traffic hook (two vans block); lab Exiting_Car; mx/Walk_With_Rifle, Hands_Forward_Gesture | |
-| 2.7-2 No Hard Feelings | eight men in white | mx/Sitting_Idle_2, Looking_Around_idle, Disappointed | KM_Reform |
+| 2.7-1 Just a Word | four men in white, you | traffic hook (two vans block); lab Exiting_Car; mx/Walk_With_Rifle, Hands_Forward_Gesture; you: lab Pistol_Idle | |
+| 2.7-2 No Hard Feelings | eight men in white | mx/Sitting_Idle_2, Getting_Up, Looking_Around_idle, Disappointed; traffic hook (an ambulance backs down the ramp) | |
 
 ### Chapter 3
 | Cut | Who | Clips | New |
@@ -250,12 +255,12 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 3.1-1 One Day | Orla, Zib | mx/Counting (the list), Excited | |
 | 3.1-2 Tourist | Zib, you | mx/Looking_Around_idle, Waving | KM_Float_Up (reversed: coming down), KM_Write_Notebook |
 | 3.1-3 The Sea | Zib, six gulls | mx/Walking, Stop_Walking, Looking | bird |
-| 3.1-4 Earth Is Very Good | Zib, Orla | mx/Waving_2 | KM_Float_Up, KM_Reform |
+| 3.1-4 Earth Is Very Good | Zib, Orla, men in white | mx/Waving_2; men: Sitting_Idle_2 | KM_Float_Up, KM_Hands_On_Head_Kneel |
 | 3.2-1 No Licence? | Sal (voice) | mx/Talking_On_Phone | |
 | 3.2-2 Island Cab | the young driver, Sal | mx/Insult, Cocky_Head_Turn, Taunt; Sal: Disappointed | KM_Throw_Keys, KM_Catch_Keys |
 | 3.2-3 This One Is on Me | Sal, you, a sailor | lab Entering_Car; ual/Counter_Give; mx/Fist_Pump | bird |
 | 3.3-1 Friend? | Ivan, you | mx/Fighting_Idle, Standing_Greeting, Pointing | KM_Lifted_Hug |
-| 3.3-2 Up | Ivan, you | mx/Kneeling_Pointing (the clamp), Praying (crossing himself: the first second) | |
+| 3.3-2 Up | Ivan, you | Ivan: mx/Wheelbarrow_Walk held at its lift (the car's corner); you: Kneeling, Working_On_Device_crouched (the crowbar in the clamp) | |
 | 3.3-3 Friends | Ivan | mx/Shaking_Hands_2, Pointing, Counting | |
 | 3.4-1 Bring a Friend | Grace, Yusuf | mx/Talking_At_Watercooler, Hand_Raising, Sitting_Idle (asleep: head forward) | |
 | 3.4-2 Insurance | two of Vince's men, Lina | mx/Sitting_Idle (on a machine), Counting, Threatening, Terrified | KM_Count_Money |
@@ -274,9 +279,9 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 3.8-2 Look! | the crowd | crowd A_STARE, A_FILM, mx/Looking, Cheering | |
 | 3.8-3 No Papers | Orla, Zib, you | mx/Sitting_Idle, Sitting_talking, Sitting_Disbelief | KM_Write_Notebook |
 | 3.9-1 Double or Nothing | Vince; then the crowd at Big Al's | mx/Hands_Forward_Gesture, Shaking_Hands_1; Rallying, Dancing_2, Shuffling, Smoking | |
-| 3.9-2 Clause Nine | Vince, Ivan, the crowd | mx/Victory, Fist_Pump, Cheering; Vince: Sitting_Clap (standing, slow), Patting; Ivan: Fighting_Idle | |
+| 3.9-2 Clause Nine | Vince, Ivan, Dale, the crowd | Dale: Sitting_Idle_2; the crowd: Cheering; Vince: Sitting_Clap (standing, slow), Patting; Ivan: Fighting_Idle, Looking (at the sky) | KM_Hands_On_Head_Kneel (Dale, seated) |
 | 3.10-1 All Paper | Ivan, Sal | mx/Kneeling_Pointing (drawing in the dirt), Sitting_talking | |
-| 3.10-2 Sign Here | Vince | mx/Walk_With_Rifle, Aiming_Gun, Stomping (small) | |
+| 3.10-2 Sign Here | Vince, you | Vince: mx/Walk_With_Rifle (the shotgun), then Laying_Idle (talking into the carpet); you: lab Pistol_Idle or Rifle_Standing_Idle, for the gun in your hand | KM_Hands_Up (the drop), KM_Get_Down |
 | 3.10-3 Slowly, Sir | lawyer, Vince, an officer, {H} | mx/Opening_A_Filing_Cabinet, Sitting_Disbelief; Vince: Standing_Arguing_2, Arm_Gesture; officer: Hand_Raising | |
 | 3.11-1 A Judge | Reyes | mx/Seated_table_Idle, Hands_Forward_Gesture (the card) | KM_Stamp_Paper |
 | 3.11-2 The Offer | Rhodes, you, seven gulls | mx/Seated_table_Idle, Cards (the photographs, dealt), Having_A_Meeting_Male; then nothing: he sits still | bird |
@@ -294,7 +299,7 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 4.2-3 Class Is Not Over | the expert, Goo | mx/Seated_table_Idle, Sitting_Disbelief, Sit_To_Stand, Thankful_2 | Goo fills a tank |
 | 4.2-4 Tomorrow: School | Goo | | Goo flow |
 | 4.3-1 Tonight | Finch (voice), {H} | mx/Looking, Ascending_Stairs | KM_Throw_Keys (to herself: a jingle) |
-| 4.3-2 It Knows Your Voice | everybody | traffic hooks (four vehicles arrive); lab Exiting_Car; Ivan: Fighting_Idle; {H}: Taunt; Finch: Looking | KM_Binoculars |
+| 4.3-2 It Knows Your Voice | everybody | traffic hooks (four vehicles arrive); lab Exiting_Car; Ivan: Fighting_Idle; {H}: Taunt; Finch: Looking, Kneeling (opening the case), ual/Counter_Give (the rifle down); you: lab Rifle_Standing_Idle, Reloading_Rifle_While_Standing | KM_Binoculars |
 | 4.3-3 Up | Orla, you | mx/Disappointed, Pointing, Stand_To_Sit | |
 | 4.3-4 You Speak Too Fast | Rhodes (voice), Orla, you | mx/Sitting_talking, Seated_table_Idle | |
 | 4.4-1 A Word on a Paper | Orla, Zib, you | mx/Pointing, Asking_Question, Agreeing; Zib: Excited | |

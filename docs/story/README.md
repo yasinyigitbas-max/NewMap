@@ -16,6 +16,12 @@ the hospital drive) kept in its order, set in the new map's real places, and reb
   weapons; five wanted stars, busted and wasted; taking cars; races; eleven hobby clubs; strangers in every
   neighbourhood; the birds (cameras, unkillable, six horror games) and the bird watcher; sharks nine times in ten
   past the buoys and the edge of the sky the tenth.
+- **29-30 Nov (Yasin: "remove the alien weapons and only use the weapons existing in the game" and "one male and
+  female character premade"):** the alien kit is gone; the game's own weapons come in one by one (fists, bat,
+  crowbar, pistols from Big Bang Firearms, sawn-off, SMG, shotgun, molotovs, rifle; golf club and knife in the
+  open world), and shouting an order at gunpoint works (*Drop it! Get down!*). Orla pays in wet dollars from the
+  sea. Goo's words stay. No character creator: two premade heroes, and Sal misreads ALIEN on the file as Alan or
+  Ellen.
 - **New:** chapters 3 and 4, made from what the old story left open (the officer's tests, the rent, Grace, Ivan, the
   locked room, the aliens' return), and three new people: Commander Rhodes, Vince Marlow and Walter Finch.
 - **Places:** every room named is in `docs/INDOORS.md`. Three sets come from the old game (camp, interrogation

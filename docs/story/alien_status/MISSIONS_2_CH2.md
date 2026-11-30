@@ -15,8 +15,8 @@ with the pronoun changed, as in the old game's `_f` / `_m` pairs.
 **From:** ch4, Goo schooling. **Where:** home; the gardens, garages and roofs of 10th St and the hill rows; the
 construction site at the city centre corner. **Giver:** Goo. **Length:** 30 min.
 
-**You do:** get past a jelly, chase five pieces of it across the roofs and up a building site, and fire your
-first alien kit.
+**You do:** get past a jelly, chase five pieces of it across the roofs and up a building site, and come home
+with a crowbar and a voice in your ear.
 
 - **CUT 2.1-1 "Hello, Student"** (40 s). The green thing on the pillow sits up. *"What... what is THAT?! A
   green... jelly?"* `(old)` **YOU:** *"Hello? Who are you?"* `(old)` **Goo:** *"Hello, student! I am Goo, your
@@ -43,7 +43,9 @@ first alien kit.
   3. The hill rows' stepped gardens: walls to run up, terraces to drop down.
   4. Amber Avenue, through the traffic, and into the **construction site** on the corner: over the barriers,
      up the stacked site containers, along a scaffold plank (beam), round a corner on a ledge with your back
-     to the wall, across a gap to the next stack.
+     to the wall, across a gap to the next stack. The fourth piece goes in under the shutter of a site
+     container, and the shutter is padlocked. A **crowbar** lies on the scaffold plank above it. Prise the
+     shutter up. The crowbar is yours now.
   5. The last piece is on a bus, in the back window, waving.
   Each piece you corner turns round: *"Oh! You caught me! OK, a question:"* `(old)` and makes the question out
   of itself, two shapes side by side:
@@ -63,13 +65,12 @@ first alien kit.
   home!"* `(old)` → *"An alien jelly?! Is this a joke? Come to my office tomorrow at nine."* `(old)`
   **YOU:** *"OK. I'll be there. Sorry again."* `(old)`
 - **CUT 2.1-4 "A Present"** (35 s). Home. Goo, whole again, on the sofa. *"Oh dear. Your boss is angry. But
-  school is not over! Sit on the sofa, student."* `(old)` It coughs, and something small and silver lands on the
-  cushion. **Goo:** *"The aliens send a present. For good students. Point it. Say: STOP."* It throws your badge
-  out of the open window.
-- **PLAY: the Stopper.** Point. **YOU:** *"Stop!"* The badge hangs in the air over the garden, turning, green at
-  the edges. Then, because the game lets you, the neighbour's sprinkler. A passing cyclist. A bus.
-  Then Goo puts one cold drop in your ear, and under the radio's English, in a small wet voice, is your own
-  language. **Goo:** *"I am your teacher. I am in your ear now. Blub."*
+  school is not over! Sit on the sofa, student."* `(old)` **Goo:** *"The aliens send a present. For good
+  students. Hold still."* It climbs your arm, and one cold drop goes into your ear.
+- **PLAY: the radio.** Goo turns the radio on. The English comes, fast, and under it, in a small wet voice, is your
+  own language. Turn the dial: a station, a song, an advert, each with Goo under it. Then Goo goes quiet and the
+  English is alone, and you have to ask: **YOU:** *"Goo? What did he say?"* **Goo:** *"I am your teacher. I am in
+  your ear now. Blub."*
 - **CUT 2.1-5 "Certificate"** (40 s). *That evening...* `(old)` **Goo:** *"Shh! Someone is at the door! I must
   go!"* `(old)` *"You are a good student. Here is your certificate! Goodbye! Blub blub!"* `(old)` **CERTIFICATE:
   English school with Goo. Present perfect and comparatives. Very good!** `(old)` It goes on the fridge. Goo goes
@@ -84,13 +85,13 @@ first alien kit.
 **Carries:** *have you ever / yes, I have / no, I haven't*; *bigger, faster, colder, smaller, more expensive than*.
 **Gold:** five pieces, no wrong answer, under seven minutes, never touched the ground between the alley and
 Amber.
-**Opens:** Goo (the translator, the sink, Goo School); the **Stopper**.
+**Opens:** Goo (the translator, the sink, Goo School); the **crowbar**.
 
 ## 2.2 YOU'RE FIRED
 **From:** ch5. **Where:** your workplace, the streets, Coronado Public Library. **Giver:** Mr. Dunn, then F.
 **Length:** 22 min.
 
-**You do:** lose a job, race a lunch break across town, stop a bus in mid-air, ride the book bike.
+**You do:** lose a job, race a lunch break across town, stop a bus with one word, ride the book bike.
 
 - *"Tomorrow I have to see my boss at nine... I'm worried. Time for bed."* `(old)` The Report. Morning: *"OK. I'm
   going to see my boss. I'm going to say sorry."* `(old)`
@@ -111,9 +112,9 @@ Amber.
 - **PLAY: nineteen minutes.** There are two public libraries on this island. If you caught the last part, you go
   to the right one. If not: ring back (**YOU:** *"Sorry? Which library?"*) or lose four minutes at the wrong
   door. Run, ride, or take a car and deal with the star.
-  **The bus** is pulling away as you turn the corner. **Goo:** *"Say it! Say it!"* **YOU:** *"Stop!"* It freezes
-  mid-roll, green at the edges. The doors are open. Everyone on it is looking at you. One girl is filming. On the
-  stop's roof, a pigeon.
+  **The bus** is pulling away as you turn the corner. Sprint alongside it and bang on the doors. **Goo:** *"Say
+  it! Say it!"* **YOU:** *"Stop!"* The driver stands on the brake and the whole bus rocks. The doors hiss open.
+  Everyone on it is looking at you. One girl is filming. On the stop's roof, a pigeon.
 - **CUT 2.2-3 "You're Hired"** (40 s). 11:58. **Ms. Bell**, coat already on: *"Hello! Are you {F}'s friend?"*
   `(old)` **YOU:** *"Yes, I am. Hello! Nice to meet you."* `(old)` *"So, you want to be our new assistant. What
   are you going to do here?"* `(old pattern)` **YOU:** *"I'm going to help the people here."* / *"I'm going to
@@ -224,8 +225,8 @@ Department. **Giver:** H. **Length:** 15 min.
   - **The directions.** {H} knows the way and is drunk. *"Left here. Left! ...No. The other left."* **YOU:** *"Left
     or right?"* and a good hand comes up and points.
   - **The patrol car** at Adela and 4th. Run the red in front of it and it is behind you with its lights on.
-    - **Run.** A real chase, a hurt passenger, every bump on the bar. The Stopper holds them: **YOU:**
-      *"Stop!"*, five seconds, in a cloud of green.
+    - **Run.** A real chase, a hurt passenger, every bump on the bar. Lose them the way Sal did (P5-4): lights
+      off, down an alley, and wait while {H} holds the towel and tries not to laugh.
     - **Stop and say it.** Hands on the wheel. **YOU:** *"Sorry, officer! My friend is hurt. The hospital,
       please!"* He looks in, sees the towel: *"Follow me."* The rest of the drive is behind a siren with every
       light green.
@@ -279,15 +280,24 @@ happens to the reports, and get a gun.
   **{H}:** *"Good night. You should go to bed too."* `(old)`
 - **CUT 2.5-3 "Not a Laser"** (40 s). The third night. The ship. **Orla:** *"Your house friend writes about you.
   Zib writes about you. Everybody writes about you. You are very interesting."* Then: *"Somebody else reads it
-  now. A man in white. So."* The wall opens. She takes out the small thing she pointed at you on the first
-  night, and holds it out handle first. **YOU:** *"No lasers."* **Orla:** *"It is not a laser. It is a
-  Puddler."* Zib mimes melting, and getting up again, and bows.
+  now. A man in white. So."* The wall opens. She takes out a wet bundle of dollars, more than last time, and
+  puts it in your hands. *"We found it. It was in the sea. Buy an Earth thing. For the man in white."* **YOU:**
+  *"No lasers?"* **Orla:** *"No lasers. You have shops."* Zib makes a gun of six fingers, says nothing, and bows.
 - **PLAY: the Report**, as every night. Tonight the scramble is the hospital: *"I drove to the hospital."*
   (*drived* is in the tiles.)
+- **PLAY: Big Bang Firearms.** Morning, the phone. **Sal**, fast, then slowly: *"A man in white asked me about
+  you, {NAME}. At the ferry. Listen. Big Bang Firearms. Next to the burger place. Say: Sal sent me."* The pawn
+  and fast-food row; a neon gun over the door. The man behind the counter loves everything on his wall and
+  tells you about all of it, fast. You need four lines: **YOU:** *"Sal sent me."* *"I'd like a pistol,
+  please."* He puts two on the glass: the **service pistol** and the **polymer pistol**. *"This one or that
+  one?"* **YOU:** *"That one, please. How much is it?"* *"Ammo?"* **YOU:** *"Two boxes, please."* He reads
+  ALIEN on your release paper, shrugs, and dries Orla's dollars on the counter with a hair dryer. Then ten shots
+  at a paper man on the range at the back: aim, fire, reload.
 
-**Carries:** *should / shouldn't*; *twice a day, with food*; remembering spoken instructions.
-**Gold:** the right box first time; all five things at home without {H} asking.
-**Opens:** the **Puddler**.
+**Carries:** *should / shouldn't*; *twice a day, with food*; remembering spoken instructions; *I'd like, this one
+or that one, how much*.
+**Gold:** the right box first time; all five things at home without {H} asking; eight of ten on the paper man.
+**Opens:** **Big Bang Firearms** (guns and ammo from now on); the **service pistol** and the **polymer pistol**.
 
 ---
 
@@ -332,34 +342,39 @@ when you sleep on day 19.
 **From:** new. **Where:** City Hall to the courthouse block's parking garage; the commercial strip; Bayside
 Express Wash. **Giver:** nobody. It starts as you leave 2.6. **Length:** 18 min.
 
-**You do:** find out you are being followed, get boxed in, and use the Puddler for the first time.
+**You do:** find out you are being followed, get boxed in, and use the pistol for the first time.
 
 - **PLAY: the tail.** You walk out of City Hall. A white van with no name on it pulls out when you do. Turn; it
   turns. Take a car; it keeps two cars back. Indoors it waits. It is very polite.
 - **CUT 2.7-1 "Just a Word"** (30 s). Wherever you go, it ends the same: the ramp of the courthouse parking
-  garage, a second van across the exit. Four men in white get out. They have things that are not guns but are
-  held like guns. The nearest one, pleasant, quick: *"Evening, sir, the Commander would appreciate a quick word,
+  garage, a second van across the exit. Four men in white get out. They have rifles, held low and polite. The
+  nearest one, pleasant, quick: *"Evening, sir, the Commander would appreciate a quick word,
   no trouble at all, if you'd just like to step this way and..."* **Goo:** *"I have: 'word'. I have: 'step'."*
-  A pause. *"Student. The present."*
+  A pause. *"Student. The Earth thing."*
 - **PLAY: the garage.** Three levels of concrete, pillars and parked cars. The first shoot-out, and it teaches
   itself:
   - **Cover** behind a pillar, a car, a ticket machine.
-  - **The Puddler.** A man in white becomes a green puddle with a hat on it. Twenty seconds. Say it as you fire
-    (**"Puddle!"**) and the two beside him go too.
-  - **Their nets.** A net gun puts you on the floor; shake out of it.
-  - **The Stopper** on the van coming up the ramp at you.
-  - Eight of them in the end. Take their van, or any car on level two, through the barrier and out.
+  - **The pistol.** Aim, fire, and **reload** behind cover: the clip is small and the garage is long.
+  - **Say it as you aim.** The first man in white who comes round a pillar close has your gun in his face.
+    **Goo:** *"The camp words! Say them!"* **YOU:** *"Drop it!"* The rifle hits the floor. **YOU:** *"Get
+    down!"* He lies flat on the concrete with his hands spread, and stays there. Say the wrong one (*"Hands
+    up!"* to a man already on the floor) and he waves at you.
+  - **The van** coming up the ramp at you: shoot its tyres, or jump onto a car bonnet as it goes past.
+  - Eight of them in the end. Take their van, or any car on level two, through the barrier and out. (Or aim at a
+    driver at the barrier: **YOU:** *"Get out!"*)
 - **PLAY: four stars.** The Navy's first proper chase: two vans and, for the first time, a helicopter's light on
   the road ahead of you. The game says one thing: **CAR WASH.** Down Adela to the strip, into **Bayside Express
   Wash**, through the brushes and out the other side wet, shining and nobody.
-- **CUT 2.7-2 "No Hard Feelings"** (35 s). The garage, later. Eight puddles draw themselves back up into eight
-  men in white, sitting, blinking. One is wearing another's shoes. One has a ticket machine receipt stuck to his
-  head. On a sprinkler pipe above them, a pigeon. Cut to your kitchen: the phone, face up on the table,
-  ringing. **Rhodes**, fast, warm: *"No hard feelings, water under the bridge, boys will be boys. But you and I
-  both know that wasn't a water pistol. Be seeing you."* **Goo**, from the sink: *"He is not angry. That is
+- **CUT 2.7-2 "No Hard Feelings"** (35 s). The garage, later. Eight men in white sit up among the pillars, rubbing
+  arms and heads, blinking, while an ambulance backs down the ramp. One is wearing another's shoes. One has a
+  ticket machine receipt stuck to his head. On a sprinkler pipe above them, a pigeon. Cut to your kitchen: the
+  phone, face up on the table, ringing. **Rhodes**, fast, warm: *"No hard feelings, water under the bridge, boys
+  will be boys. But a release paper and a pistol? That's a can of worms, my friend. Be seeing you."* **Goo**, from
+  the sink: *"He is not angry. That is
   bad."*
 
-**Carries:** nothing new. It is a fight. (*"Puddle!"* and *"Stop!"*, shouted, about forty times.)
-**Gold:** never netted; out of the garage in three minutes; clean at the car wash on the first pass.
+**Carries:** nothing new. It is a fight. (*"Drop it!"* and *"Get down!"*, shouted, about forty times.)
+**Gold:** never hit; out of the garage in three minutes; clean at the car wash on the first pass.
+**Opens:** orders at gunpoint (BIBLE.md 4.5).
 
 **End of chapter 2.** This is where the old game stopped. Everything after this is built from what it left open.

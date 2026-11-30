@@ -20,8 +20,8 @@ two strands are done, and leads into Vince's missions (3.6, 3.7, 3.9, 3.10). 3.8
 beach against the Navy for ninety seconds.
 
 - **CUT 3.1-1 "One Day"** (30 s). Ship night. **Orla:** *"Zib wants to see it. One day. On the ground."* Zib nods
-  so hard the ship moves. *"Zib needs Earth clothes."* She pays you with a twenty the ship made. It is perfect.
-  So are the other fifty. They all have the same number. Then, at Orla speed, once: *"A big jacket. Green is
+  so hard the ship moves. *"Zib needs Earth clothes."* She pays you in wet twenties: *"We found it. It was in
+  the sea."* Some of the notes are older than the shops. Then, at Orla speed, once: *"A big jacket. Green is
   good. A hat. Dark glasses. No shoes. Zib has no feet."*
 - **PLAY: the shops.** No list unless you ask. **YOU:** *"Can I have a big green jacket, please?"* *"It is too
   small."* *"It is too big."* *"How much is it?"* A dummy the size of Zib stands in the corner. Nice words get a
@@ -45,12 +45,13 @@ beach against the Navy for ninety seconds.
   glasses come off. For once Zib does not write. On the tower rail, six gulls in a row, all looking the same
   way. Then a jogger's phone comes up, and far down the beach, a white van turns onto the sand.
 - **PLAY: ninety seconds.** The beam needs ninety seconds to find Zib. Men in white come up the beach on foot
-  from two vans: nets, stun rifles. Keep them off: the Puddler, the Stopper on the vans, lifeguard towers and
-  beach walls for cover. The Hum meter is on the screen for the first time, and full.
+  from two vans, with rifles. Keep them off: the pistol from behind lifeguard towers and beach walls; *"Drop
+  it!"* and *"Get down!"* at the ones who get close; **"Look!"** at the sea, and a whole line of them turns to
+  look at nothing. Every *"Look!"* fills the Hum meter, on the screen for the first time, and nearly full.
 - **CUT 3.1-4 "Earth Is Very Good"** (25 s). The beam takes Zib up off the wet sand, hat last. A helicopter comes
-  down the beach with its light on, over a row of green puddles and you, walking away with your hands in your
-  pockets. That night **Orla** reads from the notebook: *"'Wait.' 'Don't touch.' 'You look funny.' 'Is that your
-  kid.' Zib says Earth is very good."*
+  down the beach with its light on, over a row of men in white sitting in the sand with their hands on their
+  heads, and you, walking away with your hands in your pockets. That night **Orla** reads from the notebook:
+  *"'Wait.' 'Don't touch.' 'You look funny.' 'Is that your kid.' Zib says Earth is very good."*
 
 **Carries:** clothes, colours, sizes, *too big / too small*, prices; *don't*.
 **Gold:** Orla's list from memory; nothing stolen; nobody reaches Zib.
@@ -81,8 +82,8 @@ car race.
   there. You drive. I talk."*
 - **PLAY: the race.** Two taxis, the Ferry Landing to Hotel Bel, the length of the island. Sal is your co-driver
   and for once every word is slow, clear and exactly on time: *"Left! Now right. Straight on. Bus! Go round.
-  Hard left at the church!"* Follow his calls and you carry your speed. Any route counts. So does **"Stop!"** on
-  the other cab, if you do not mind the green.
+  Hard left at the church!"* Follow his calls and you carry your speed. Any route counts. So does a nudge into
+  the other cab's back wheel, if you do not mind Sal shouting.
 - **CUT 3.2-3 "This One Is on Me"** (30 s). Hotel Bel's drive, a red roof, a gull on the taxi sign. The young
   driver arrives second and says nothing at all. A sailor with a bag gets into your back seat: **YOU:** *"Where
   to?"* `(old gold line)` Later, the fare in your hand, you hold it out to Sal. **YOU:** *"The gate. Day ten. It
@@ -90,7 +91,7 @@ car race.
   one dollar.
 
 **Carries:** *turn left at, the second on the right, behind, in front of, between, straight on*; calls at speed.
-**Gold:** no marks on the test; first to the hotel without the Stopper.
+**Gold:** no marks on the test; first to the hotel without touching the other cab.
 **Opens:** Coronado Cab; taxi races; **"Come here!"** (calls your car or bike).
 
 ## 3.3 FIFTY WORDS
@@ -114,21 +115,25 @@ car race.
     **YOU:** *"Open!"* at the gate from inside. **"Look!"** sends the torch the wrong way. If Ivan is seen he
     stands very still and says *"Hello, my friend!"* `(Omar's old line: the only greeting he has)`. It works
     once.
-- **CUT 3.3-2 "Up"** (25 s). A yellow clamp on the wheel. Ivan looks at you. Something silver drops out of your
-  ear into your hand: tonight's present. **Goo:** *"Say: UP."* **YOU:** *"Up!"* The car lifts a metre off the
-  ground, turning slowly, green underneath. The clamp hangs in the air under it and falls off. Ivan crosses
-  himself. Lights come on in the pound office.
-- **PLAY: out.** Two of Marlow's tow pickups and four men with bats. The Lifter throws what is lying around:
-  tyres, a bin, a clamp. Then drive: no lights, the alleys of the gritty edge, Ivan in the passenger seat
+- **CUT 3.3-2 "Up"** (25 s). A yellow clamp on the wheel. Ivan looks at you. You take out the crowbar. **YOU:**
+  *"Ivan. Up!"* Ivan gets his hands under the wing and lifts the corner of the car a hand's width off the
+  ground, red in the face. You get the crowbar into the clamp and lean on it. It springs off and rolls away
+  across the concrete, very loud. Ivan puts the car down as if it were a baby. Lights come on in the pound
+  office.
+- **PLAY: out.** Two of Marlow's tow pickups and four men, two with bats, two with sawn-off shotguns. Fists, the
+  bat, the crowbar, and Ivan, who throws whatever is lying around: tyres, a bin, the clamp. The first one to
+  point a sawn-off at you close: **YOU:** *"Drop it!"* It is yours now (**the sawn-off shotgun**). Then drive:
+  no lights, the alleys of the gritty edge, Ivan in the passenger seat
   because he bought a car before he learned to drive one, pointing and shouting the only directions he knows:
   *"Go! Go! Left! NO! Go!"*
 - **CUT 3.3-3 "Friends"** (25 s). The vacant lot. The car ticks. **Ivan:** *"You. Me. Friends. Yes?"* **YOU:**
-  *"We are friends."* `(old)` He opens the boot: a wrench, a bat, a board with writing on it. **A RED PICKUP. A
+  *"We are friends."* `(old)` He opens the boot: a spare wheel, a roll of tape, a board with writing on it. **A RED
+  PICKUP. A
   WHITE VAN. A BLUE TAXI.** He taps the board, then the garage, then rubs his fingers together.
 
 **Carries:** *wait, go, up, down, over, under, behind, quiet*; colours and vehicles; reading a form.
 **Gold:** never seen before the clamp; nobody's car scratched but theirs.
-**Opens:** the **Lifter**; Ivan's list; night races; the vacant lot fights; *Call Ivan*.
+**Opens:** the **sawn-off shotgun**; Ivan's list; night races; the vacant lot fights; *Call Ivan*.
 
 ## 3.4 MAYBE WE WILL MEET AGAIN
 **From:** Grace's goodbye; camp days 4 and 7. **Where:** Christ Church Community Center; the docks, Adela Wash &
@@ -158,8 +163,7 @@ teach a class.
   The one with the till, friendly, fast: something about *insurance*, *this month*, *Uncle Vince*. He sees you.
   *"We're closed, pal."*
 - **PLAY: the laundry.** A fist fight between rows of machines. Things to use: an iron, a basket, a machine
-  door, a cloud of soap powder. The Puddler, if you want one of them to go down a floor drain. Lina hits the
-  second one with a wet sheet.
+  door, a cloud of soap powder, and their own bat off the folding table. Lina hits the second one with a wet sheet.
   Then forty ironed shirts still have to reach the Bayview Inn before she can leave: the book bike, a pile
   higher than your head.
 - **CUT 3.4-3 "Now You Teach"** (50 s). Friday. Eleven people in a circle, most of whom you fed, carried, woke
@@ -223,8 +227,8 @@ teach a class.
   - **triage:** three tickets with urgency bars. Tap them in order, then say it: *"First I will plate the fish,
     then I will cut the bread, and finally I will wash the pan."* `(old pattern)`
   - **beat shift:** orders fall in three lanes; say each as it crosses the pass.
-  Between rounds: a plate slides off the pass (**"Stop!"**, and you take it out of the air), and a pan catches
-  fire.
+  Between rounds: a plate slides off the pass (one button, on time, and you catch it an inch from the floor), and
+  a pan catches fire (**YOU:** *"Fire!"*, and the chef throws a wet towel on it).
 - **CUT 3.5-2 "Uncle Vince"** (60 s). Midnight. Tips on the steel counter: enough for the rent, just. The back
   door opens without a knock. A big friendly man in a good coat, two others behind him. He hugs {H}, who goes
   stiff. **Vince:** *"Emma! Look at you, working hard, I love to see it. And this is the new one? From the
@@ -235,12 +239,13 @@ teach a class.
   **Goo:** *"It is very small. It says... 'the undersigned'... 'in perpetuity'... blub. I think it says
   'forever'."*
 - **PLAY: sign.** You can ask (**YOU:** *"Slowly, please."*). He says it again, faster, smiling. You can refuse:
-  the two men step forward, and it is a fight in a kitchen with frying pans, which you win, and tomorrow there
-  are six of them at the house. One way or the other the story needs your name on that paper, and gets it.
+  the two men step forward, and it is a fist fight between the cookers, with the pans flying, which you win,
+  and tomorrow there are six of them at the house. One way or the other the story needs your name on that paper,
+  and gets it.
 
 **Carries:** food, numbers, *how many / how much*, *first ... then ... finally*; small print.
 **Gold:** no plate sent back; both minigames flawless.
-**Opens:** kitchen shifts; **$** on the map.
+**Opens:** kitchen shifts (and the chef's **knife**, after your first shift: OPEN_WORLD.md); **$** on the map.
 
 ## 3.6 COLLECTIONS
 **From:** new. **Where:** Payday Loans 4U; the gritty edge, the strip, the apartment band. **Giver:** $.
@@ -286,16 +291,19 @@ teach a class.
 - **PLAY: the drive.** They are in the back with two bags and you have four stars before the door shuts.
   Patrol cars, then a road block at the bridge junction, then at five stars the helicopter. The whole island
   ring is the track: Glorietta Blvd, 1st St, Alameda along the base fence, Ocean Blvd behind the beach. Dale
-  shouts directions that are wrong. A new present from the aliens fell out of your ear this morning: the
-  **Hummer**. **YOU:** *"Go away!"* and a patrol car slides sideways across two lanes.
+  shouts directions that are wrong. At the first road block Dale pushes an **SMG** through to the front seat:
+  *"Tyres. Theirs, not ours."* It is the one gun you can fire from the wheel: the patrol car's front tyre, and it
+  slides sideways across two lanes. At the bridge junction a driver blocks the gap; lean out with the SMG:
+  **YOU:** *"Go!"* and he drives his car out of your way.
   The car wash, twice, and you are a clean white van.
 - **CUT 3.7-2 "Your Share"** (30 s). The pound, the gate shut behind you. Vince opens a bag, takes out one note,
   and puts it in your shirt pocket. *"Your share. The rest comes off what you owe. Which is now..."* He looks at
-  the ceiling. *"...more. The van got scratched. Clause seven."*
+  the ceiling. *"...more. The van got scratched. Clause seven."* He looks at the SMG on your seat. *"Keep it.
+  It goes on the bill."*
 
 **Carries:** *you can't park here*; excuses; directions at speed (and knowing when they are wrong).
 **Gold:** no road block hit; clean on the first wash; the van without a mark.
-**Opens:** the **Hummer**.
+**Opens:** the **SMG**.
 
 ## 3.8 THE HAT
 **From:** the aliens *"come back every three days"*; Zib's mistake in 1.6. **Where:** the stadium: the fan
@@ -320,9 +328,10 @@ through a car park.
 - **CUT 3.8-2 "Look!"** (15 s). 9:10. Gate C is the near one. **YOU:** *"Look!"* The big scoreboard flashes
   green, and ten thousand heads turn. You take Orla's sleeve.
 - **PLAY: the Tailgate Lot.** They were at the other gate too. A car park full of men in white, vans across the
-  exits, and two aliens behind you who have never run before. The biggest fight so far: the Puddler, the Lifter
-  on parked cars, the Hummer to clear a lane (**"Go away!"**), bird view from a lamp post to see which row is
-  empty. Out along Stadium Walk to the bus stop. Zib knows what to do with a bus.
+  exits, and two aliens behind you who have never run before. The biggest fight so far: the pistol and the
+  sawn-off between parked cars, the SMG to clear a lane, *"Drop it!"* and *"Get down!"* at anyone who gets
+  close, bird view from a lamp post to see which row is empty. Out along Stadium Walk to the bus stop. Zib knows
+  what to do with a bus.
 - **CUT 3.8-3 "No Papers"** (45 s). The back seat of the bus. The island going past in the dark. **Orla:** *"What
   is day forty? It is on your paper. It is on our clock."* **YOU:** *"I have a test. They ask me questions. If
   it is good, I can stay."* **Orla:** *"We want the test too."* **YOU:** *"You can't. You have no papers."*
@@ -336,7 +345,7 @@ through a car park.
 **From:** new (Yasin: car races). **Where:** the island ring, at night, from Big Al's Tires. **Giver:** $.
 **Length:** 20 min.
 
-**You do:** race for everything you owe, win, and learn about clause nine.
+**You do:** race for everything you owe, win, take a shotgun off a bad loser, and learn about clause nine.
 
 - **CUT 3.9-1 "Double or Nothing"** (40 s). Payday Loans 4U. Vince has heard you won a race in a taxi. He loves
   it. Fast, warm: *"One lap of the island. You against Dale. You win, the paper's gone: yours, hers, the
@@ -345,20 +354,26 @@ through a car park.
   with a flag. Ivan gets into your passenger seat and puts on a seat belt for the first time in his life.
 - **PLAY: the lap.** The island ring: Alameda along the base fence, Ocean Blvd behind the beach, Glorietta past
   the marina, 1st St along the bay, back down J Ave. Six cars. Ivan calls the road in fifty words: *"Left! Left!
-  Big left! Go! Stop... GO!"* Dale drives a tow truck and uses it. Traffic is real. So are the police, from the
-  second corner. Tonight's present from Zib is for exactly this: the **Shrinker**. **YOU:** *"Small!"* and for
-  fifteen seconds the tow truck is the size of a shoe box, still going, very angry.
-- **CUT 3.9-2 "Clause Nine"** (45 s). You cross the line first. The crowd, the flag, Ivan standing on the roof
-  of your car. Vince, clapping slowly, comes through the people with the paper already in his hand. He turns it
-  over. The back is solid print. *"Beautiful. Really. Unfortunately: clause nine. 'Any wager is void if the
-  debtor employs equipment not of this Earth.' Somebody saw your little flashlight."* He folds it away. *"So it
+  Big left! Go! Stop... GO!"* Dale drives a tow truck and uses it: the hook swings out at every corner. Traffic is
+  real. So are the police, from the second corner. Ivan's answer to the tow truck is to lean out of his window
+  and shout at it, which does nothing, and then to point: *"There! Small road! GO!"* (a cut through the marina
+  car park that Dale's truck cannot take).
+- **PLAY: the bad loser.** You cross the line first. The crowd, the flag, Ivan standing on the roof of your car.
+  Then Dale's tow truck comes across the finish sideways, and Dale and two more get out of it with shotguns. The
+  crowd goes under the cars. A fight across Big Al's yard: tyre stacks and ramps for cover, the sawn-off and the
+  SMG, Ivan throwing wheels. Get close to Dale behind the tyre wall: **YOU:** *"Drop it!"* (Or *"Hands up!"*;
+  he puts them up, and the shotgun with them.) The **shotgun** is yours.
+- **CUT 3.9-2 "Clause Nine"** (45 s). Dale sits against a tyre stack with his hands on his head. Vince, clapping
+  slowly, comes through the people with the paper already in his hand. He turns it over. The back is solid
+  print. *"Beautiful. Really. Unfortunately: clause nine. 'Any wager is void if a passenger in the debtor's
+  vehicle holds no valid driving licence.'"* He looks at Ivan. Ivan looks at the sky. He folds it away. *"So it
   doubles."* He pats your cheek. On the tyre shop's sign, a crow.
   **Ivan**, watching him go, the longest sentence he has ever said: *"We go. In his house. We take paper. All
   paper."*
 
 **Carries:** a co-driver's calls at speed; being cheated in fast English.
-**Gold:** first, with no Shrinker (he invents a different clause).
-**Opens:** the **Shrinker**; night races on every route.
+**Gold:** first, and Dale's shotgun taken without a shot fired.
+**Opens:** the **shotgun**; night races on every route.
 
 ## 3.10 SMALL PRINT
 **From:** new. **Where:** Payday Loans 4U and the roofs and fire escapes round it (gritty edge); Island Legal
@@ -367,29 +382,31 @@ Aid. **Giver:** I. **Needs:** 3.3 and 3.9. **Length:** 30 min.
 **You do:** go in through a loan shark's roof, shoot your way to his safe, open it with something you heard, and
 drive the papers to a lawyer.
 
-- **CUT 3.10-1 "All Paper"** (35 s). The vacant lot. Ivan has drawn the building in the dirt with a tyre iron.
+- **CUT 3.10-1 "All Paper"** (35 s). The vacant lot. Ivan has drawn the building in the dirt with a stick.
   Sal's taxi idles at the kerb, lights off. **Ivan:** *"I: front. Big noise. You: up. Roof. Down. Paper."*
   **Sal**, for once slowly: *"And then you run to me. Fast."* **YOU:** *"The safe. I don't have the numbers."*
   You do. You heard him say them, in 3.6, with his back to you.
 - **PLAY: the roof.** Ivan walks in the front door with a bat and starts an argument that can be heard from the
   street. You go up the back: a fire escape, a gap between two roofs, a ledge round a corner over the alley, a
   skylight. **YOU:** *"Open!"*
-- **PLAY: the office.** Six of Vince's men, and these have real pistols. Cover behind desks and filing
-  cabinets; the Puddler; the Hummer through a glass partition; the Lifter on a photocopier. Bird view from the
-  pigeon on the window ledge shows who is behind the door.
+- **PLAY: the office.** Six of Vince's men, with pistols and sawn-offs. Cover behind desks and filing cabinets;
+  the shotgun through a glass partition; a photocopier pushed across a doorway; *"Drop it!"* to empty a hand,
+  *"Get down!"* to put a man under his own desk. Bird view from the pigeon on the window ledge shows who is
+  behind the door.
 - **PLAY: the safe.** A dial. Three numbers. If you remember them from 3.6, turn them. If not: **YOU:**
   *"Listen."* at the wall, where Vince is on the phone in the next room, and he says them again, to himself,
   the way he always does. (*"Nineteen. Forty. Seven."*) Inside: paper. Hundreds of sheets. Names you know on the
   top ones: {H}. Ivan. Lina. Omar. Mei. Yusuf.
 - **CUT 3.10-2 "Sign Here"** (20 s). Vince in the doorway with a shotgun, still smiling. *"Now that is breaking
-  and entering, which is clause..."* **YOU:** *"Small!"* A very small man in a good coat, shouting very small
-  clauses, behind a waste-paper basket.
+  and entering, which is clause..."* Your gun comes up. **YOU:** *"Drop it!"* He drops it. *"...clause
+  eleven."* **YOU:** *"Get down!"* A big man in a good coat lies down on his own carpet behind a waste-paper
+  basket, and goes on listing clauses into it.
 - **PLAY: the run.** Out the front with a box of paper, past Ivan sitting on Dale, into Sal's back seat. Three
   stars and two tow trucks to Island Legal Aid by the courthouse.
 - **CUT 3.10-3 "Slowly, Sir"** (60 s). Island Legal Aid. A young lawyer with too many folders reads the top
   sheet, then the next, then stops reading and starts turning pages fast. *"This isn't legal. None of this is
   legal. Where did you..."* She looks at you, and at Ivan in the doorway, and decides not to ask. Cut to the
-  pavement outside Payday Loans 4U: two patrol cars, Vince at full size and full speed, explaining: clauses,
+  pavement outside Payday Loans 4U: two patrol cars, Vince on his feet again and at full speed, explaining: clauses,
   misunderstandings, the mayor's name. The officer holds up a hand. **Officer:** *"Slowly, sir."* Vince opens
   his mouth. Nothing comes. Cut to your kitchen: {H} holding one sheet of paper over the cooker flame, and
   watching it go.
@@ -412,8 +429,9 @@ drive the papers to a lawyer.
   English. You. Nobody can do it for you."* A card: **Island Legal Aid.** You already know the way.
 - **CUT 3.11-2 "The Offer"** (90 s, with your choice in it). The Overlook Cafe, a terrace over the bay, the
   bridge on one side, the marina below. On the rail, seven gulls. He has ordered for you. *"On Uncle Sam."* He
-  puts photographs down one at a time, like cards: a bus stopped in mid-air; a car a metre off the ground; a
-  beach of green puddles; a tall woman at a stadium; a shoe-box tow truck. **Rhodes:** *"Now don't get me
+  puts photographs down one at a time, like cards: a green beam on a beach; a pound gate opening with nobody at
+  it; a stadium scoreboard flashing green; a tall woman at a stadium; you, in a garage, with a pistol. **Rhodes:**
+  *"Now don't get me
   wrong, I'm not out to rain on anybody's parade. But you're in over your head, and I think you know it. I'm
   the only one at this table who can pull strings. So let's cut to the chase."* **Goo:** *"He says... rain. A
   parade. Your head is under water. He has strings. I have most of it. Blub."*
@@ -425,7 +443,7 @@ drive the papers to a lawyer.
   - **YOU:** *"I have to think."* The same. *"Sleep on it."*
   - **YOU:** *"Yes."* You take the card. On the back, too small to read without Goo: *TEMPORARY. VOID WITHOUT
     HEARING.* Goo reads it to you. Then, very quietly: *"Blub."* The drop in your ear goes still: no voice, no
-    kit. By the time you are home there is a van outside. (Chapter 4 begins the same either way. If you said
+    Goo words. By the time you are home there is a van outside. (Chapter 4 begins the same either way. If you said
     yes, you begin it alone, and 4.2 is how you put it right.)
   He leaves you the bill.
 

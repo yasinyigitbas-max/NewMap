@@ -34,9 +34,11 @@ Your file says one word about you: **ALIEN.**
 
 Forty light years away, two travellers called Orla and Zib read that word and believed it. On your third night in
 Coronado a green light fills your bedroom. They do not want to hurt you. They want what you want: to get in. They
-think you are the expert. Every night you tell them your day. They pay you in weapons.
+think you are the expert. Every night you tell them your day. They pay in cash: wet old dollars. *"We found
+it. It was in the sea."*
 
-So you have a city to survive and the tools to tear it up. A boss who fires you. A housemate with a locked room. A
+So you have a city to survive, wet money in your pocket and a gun shop on the strip. A boss who fires you. A
+housemate with a locked room. A
 loan shark who owns half the people you met in the camp. A Navy commander who has seen the green light. A man in a
 van at the lookout who says the birds are watching you.
 
@@ -46,7 +48,8 @@ He is right about the birds.
 
 **In the camp, English gave you orders. By the end, you give them.**
 
-The first English you hear is commands (*Stop. Get down. Come here.*). The alien weapons obey the same words. The
+The first English you hear is commands (*Stop. Get down. Come here.*). The guns in your hand obey the same words:
+aim at a man and say *"Drop it!"*, and he does. The
 last mission is the camp's morning sport flown in a spaceship. And there are two kinds of alien on this island
 with the same problem: no papers, no words, a test coming.
 
@@ -59,7 +62,8 @@ Same people, same order of events, same jokes. About 290 of the old lines are us
 |---|---|
 | Ink sketches p1–p10 | Prologue. The sketch *"The journey was long and hard"* is now followed by a playable run. |
 | The camp: Grace, the guard, Omar, Lina, Yusuf, Mei, the fight with Ivan | One playable day (P3) |
-| Interrogation = character creation | P4. Its question comes back at the end. |
+| *"Who tells your story?"* (narrator) | P1, and now it picks the hero: one of two premade people |
+| Interrogation = character creation | P4, a scene only: no creator. The name box on the file says ALIEN. Its question comes back at the end. |
 | Day 10 at the gate, the officer, the fast taxi driver, *"on Uncle Sam"* | P5. The officer's *"we will test you regularly"* is the clock: days 20, 30, 40. |
 | The flat, the flatmate, the tour, pizza or tacos, the locked room, the strange noise | 1.1, in the brick house on 10th St. The locked room has an answer. |
 | CV, bus, the interview with silly answers | 1.2 |
@@ -124,31 +128,54 @@ The green jelly teacher of old ch4 stays. Most of Goo lives in the kitchen sink.
   *why is it built like that*) now have a voice: *"Blub. He says: where to?"* In chapter 1 the same help comes
   from the officer's phone app.
 - **The progress bar.** Goo eats words you *use*. Goo grows from a spoonful to the size of a cat. Bigger Goo
-  powers bigger alien kit (4.5). Nothing else in the game shows your level.
+  makes bigger Goo tricks: each of Goo's words reaches further (4.5). Nothing else in the game shows your level.
 - **A bad teacher.** Goo was grown from the grammar app on your phone and teaches like one: *"Class is not
   over!"* **Goo School** (the old lessons) is always open and never needed.
 
-### 4.5 The alien kit
-Orla pays for your Reports in kit. All of it fires with a button, like any game. **Say its word as you fire and
-you get the strong shot.** The words are the camp guard's.
+### 4.5 Weapons and words
+Yasin, 29 Nov: "remove the alien weapons and only use the weapons existing in the game, we got them now."
 
-| Kit | Button | Say the word | From |
-|---|---|---|---|
-| **Stopper** | freezes one person or car for 2 s | **"Stop!"**: 5 s, and everything near it | 2.1 |
-| **Puddler** | a person becomes a green puddle for 20 s and comes back confused, with empty hands | **"Puddle!"**: a group | 2.5 |
-| **Lifter** | pick up a thing and throw it | **"Up!" / "Down!"**: a car | 3.3 |
-| **Hummer** | a push of sound: people fall over, glass breaks | **"Go away!"**: cars slide | 3.7 |
-| **Shrinker** | a car or a person is toy-sized for 15 s | **"Small!"**: the truck too | 3.9 |
-| **Goo bombs** | sticky green on the road: feet and tyres stay | **"Stay!"**: a whole junction | 4.2 |
+**The aliens do not pay in weapons.** Orla pays for your Reports in cash, wet old dollars off the sea floor
+(*"We found it. It was in the sea."*), and sometimes in favours (Zib sends a bird to watch a door for you). You
+buy guns and ammo at **Big Bang Firearms**, on the pawn and fast-food row, from 2.5. The rest you take from people
+who came to hurt you: Vince's men carry pistols and sawn-offs, the Navy carries rifles. Taking a car at gunpoint
+is already in the game.
 
-Without a weapon in hand, four words still work: **"Open!"** (doors, gates, car doors, shutters), **"Look!"** (a
-green blink that turns every head), **"Listen."** (hear through a wall or across a square), **"Come here!"**
-(calls your car or bike). Late in the game: **"Puddle."** on yourself, to go under a door, and **bird view**.
+| Weapon | In the game today | First in your hands |
+|---|---|---|
+| **Fists** | working: punches, blocks, being hit | P3, the fight with Ivan |
+| **Baseball bat** | a prop in the city kit; **melee hold still to be built** | 1.4, from behind the bar of The Gull Tavern |
+| **Crowbar** | a prop; **melee hold still to be built**. Also opens shutters, clamps, crates and drain covers | 2.1, the construction site |
+| **Service pistol** | working: hold, aim, shoot, reload | 2.5, Big Bang Firearms |
+| **Polymer pistol** | a prop; **hold still to be built** (it can share the pistol's) | 2.5, Big Bang Firearms |
+| **Sawn-off shotgun** | working | 3.3, taken from Vince's men at the pound |
+| **SMG** | working | 3.7, Dale's, in the bank van |
+| **Shotgun** | working | 3.9, taken from Dale at Big Al's |
+| **Molotov** | a prop; **throw still to be built** | 4.2, made in the Science Building |
+| **Rifle** | working | 4.3, Finch's own, at the fuel dock |
+| **Golf club** | a prop; **melee hold still to be built** | the golf club (hobby club, OPEN_WORLD.md) |
+| **Knife** | a prop; **melee hold still to be built** | the kitchen job at Little Frenchy (OPEN_WORLD.md) |
 
-Earth weapons exist too: fists, a bat, a wrench, a pool cue, a frying pan, and what you take from people who came
-to hurt you (pistols from Vince's men, net guns and stun rifles from the Navy).
+**Say it as you aim.** Every gun fires with a button, like any game. But aim at a person and say an order, and
+the order works. The words are the camp guard's:
 
-Kit leaves a green glow. Too much green fills the **Hum meter**, and the Navy comes.
+| Say | What happens |
+|---|---|
+| **"Drop it!"** | they drop what they hold; you can pick it up |
+| **"Get down!"** / **"Hands up!"** | they give up, on the ground or hands in the air, and are out of the fight |
+| **"Stop!"** | someone running stops |
+| **"Get out!"** | at a car window: the driver gets out and the car is yours |
+| **"Go!"** | a hostage or a driver drives where you point |
+
+A wrong word gets a funny answer and the scene goes on: *"Hands up!"* at a man already on the floor, and he waves;
+*"Get out!"* at a man on foot, and he looks round for his car.
+
+**Goo's words** are not weapons, and they work with anything or nothing in your hand: **"Open!"** (doors, gates,
+car doors, shutters), **"Look!"** (a green blink that turns every head), **"Listen."** (hear through a wall or
+across a square), **"Come here!"** (calls your car or bike). Late in the game: **"Puddle."** on yourself, to go
+under a door, and **bird view**. As Goo grows, each word reaches further (OPEN_WORLD.md, section 4).
+
+Goo's words leave a green glow. Too much green fills the **Hum meter**, and the Navy comes.
 
 ### 4.6 Wanted, busted, wasted
 The new game already has five stars, police cars, officers on foot and BUSTED. This adds the top end.
@@ -158,16 +185,16 @@ The new game already has five stars, police cars, officers on foot and BUSTED. T
 | ★ | an officer on foot | You can stop and talk: *"Sorry, officer." "I am going home."* Calm lines clear it. |
 | ★★ | patrol cars | They chase. On foot they arrest. |
 | ★★★ | more cars, blocking the road | |
-| ★★★★ | the Navy: white vans, men in white with net guns | Also what a full Hum meter brings. |
+| ★★★★ | the Navy: white vans, men in white with rifles | Also what a full Hum meter brings. |
 | ★★★★★ | helicopters, the bridge shut, road blocks on the island ring | |
 
 - **Lose them:** out of sight; indoors; a change of clothes; **Bayside Express Wash** (drive through, come out
   clean); under a door as a puddle.
 - **Busted:** you wake on the bench in the Crownado Police Front Desk, lighter by $50 a star and without your
-  kit until you next sleep. **Reyes reads the number out at your next check-in.** That is all.
+  guns (Big Bang sells them again). **Reyes reads the number out at your next check-in.** That is all.
 - **Wasted:** black. Then Orla's voice: *"We put you back together. It took a long time."* `(old)` You wake in
   your bed, or in the Emergency Department with a bill.
-- **Nobody dies.** Puddles re-form. The knocked down get up, or an ambulance comes (it already does). The aliens
+- **Nobody dies.** The knocked down and the shot get up, or an ambulance comes (it already does). The aliens
   put you back together every time. There is a reason they take such care of you (4.9).
 
 ### 4.7 Cars
@@ -185,7 +212,7 @@ The new game already has five stars, police cars, officers on foot and BUSTED. T
   them are always where they can see you.** Their heads turn. Every cutscene in the game has a bird somewhere in
   the frame.
 - **Walter Finch** tells you in chapter 1. Nobody believes Walter Finch.
-- **You cannot kill a bird.** Hit one (a fist, a car, the Puddler) and it does not fall. The sound cuts. Its head
+- **You cannot kill a bird.** Hit one (a fist, a bat, a bullet, a car) and it does not fall. The sound cuts. Its head
   turns all the way round. Its eye is green. Then you are somewhere else, in one of six **horror games**
   (OPEN_WORLD.md): the birds that only move when you look away; the street where the lights go out behind you;
   your own voice on the phone with the words in the wrong order.
@@ -215,12 +242,13 @@ the old dream:
 3. **Pick the right past form** for one more.
 4. From your second night: **tomorrow**, with *going to* `(old: "Tomorrow I am going to work.")`.
 Orla answers `(old: "Wow! Tell us more!" "Interesting! On our planet we don't do that.")`. Zib writes it down,
-slightly wrong. Goo eats. The game saves. A clean Report pays in kit charge and, at set nights, new kit.
+slightly wrong. Goo eats. The game saves. A clean Report fills Goo's charge, and Orla pays: wet old dollars,
+*"We found it. It was in the sea."*
 **Every third night is a ship night:** a story mission.
 
 ### 4.11 Work, clubs, strangers
 - **Work** is the old job minigames, two a shift, voice only, as they were. Late three times and you are fired.
-- **Hobby clubs:** ten of them, each a place, a minigame, three ranks and a small story.
+- **Hobby clubs:** eleven of them, each a place, a minigame, three ranks and a small story.
 - **Strangers:** in every neighbourhood people stop you. They want a dollar, a push, a lift, a favour, a witness.
   Some of them are lying.
 All in OPEN_WORLD.md, and each one turns up inside a story mission first.
@@ -234,16 +262,20 @@ All in OPEN_WORLD.md, and each one turns up inside a story mission first.
 
 Names, looks and voices follow the old game's table (`story/PHASE4_PLAN.md` section 5).
 
-**YOU.** Made in the interrogation room: name, age, look, the job you had at home. Nobody genders you: Sal says
-"buddy", Orla says "human". Starts silent; other people talk about you in front of you. Ends by standing up in a
-courtroom and saying who they are.
+**YOU.** Yasin, 29 Nov: "there wont be a character creation anymore there will be one male and female character
+premade." One of two premade heroes, picked at the start (P1): a man or a woman, both brunette; she is tattooed.
+In the camp you could not answer *"Who are you?"*, so the name box on your file says **ALIEN**. Sal misreads it on
+day ten and calls you **Alan** (him) or **Ellen** (her), and the whole island takes the name from him. Orla and
+Zib read the file and still say ALIEN (and *"human"* to your face). `{NAME}` in the mission files is Alan or
+Ellen; `{AGE}` is the hero's own age. The job you had at home is still yours to say, in Sal's taxi (P5). Starts
+silent; other people talk about you in front of you. Ends by standing up in a courtroom and saying who they are.
 
-**THE HOUSEMATE: Emma (if you are a man) or Jack (if you are a woman).** Old rule. A cook at Little Frenchy, loves
+**THE HOUSEMATE: Emma (if you play Alan) or Jack (if you play Ellen).** Old rule. A cook at Little Frenchy, loves
 tacos and dancing, hates fish. *"Quick question!"* used to be a tic. Now it is a clue: the release office pays
 hosts $90 a week to write a report on you, and the forms and a tape recorder are in the locked attic studio. The
 strange noise at night is your own voice played back. {H} does it because {H} owes Vince Marlow.
 
-**THE FRIEND: Mia (if you are a man) or Leo (if you are a woman).** Old rule. Works at the library, surfs. Wants
+**THE FRIEND: Mia (with Alan) or Leo (with Ellen).** Old rule. Works at the library, surfs. Wants
 nothing from you. Bikes, the beach, the second job.
 
 **GRACE.** The camp teacher; her voice is the phone lessons. *"In this world, you can talk to every person."*
@@ -263,8 +295,9 @@ your driving teacher, the reason you learn *"Slowly, please."*
 **MR. DUNN and SAM.** The first boss (*"Welcome aboard!"* then *"You're fired."*) and the co-worker.
 
 **ORLA and ZIB.** Old designs. Orla talks. Zib is silent, waves, writes everything down. Four-hundred-hour days,
-always tired, one boring continent. *"Hollywood is wrong about us. No lasers."* (It is not a laser. It is a
-Puddler.) They want to live here, legally. They have not told you how they are paying for the trip.
+always tired, one boring continent. *"Hollywood is wrong about us. No lasers."* (No lasers. They have one word,
+*"Puddle."*, and they use it once.) They pay in money they find in the sea. They want to live here, legally.
+They have not told you how they are paying for the trip.
 
 **GOO.** See 4.4. Says *"Blub."* Afraid of the plughole.
 
@@ -275,10 +308,11 @@ only one telling you the truth. *"They don't blink. Count them. They don't blink
 
 **VINCE MARLOW, "Uncle Vince" (new).** Owner of Payday Loans 4U in the gritty edge, and of the car pound next to
 it. Lends to people who cannot read what they sign. Friendly, a hand on your shoulder, a pen already out: *"Sign
-here, here and here."* His men carry bats, then worse. Chapter 3's villain.
+here, here and here."* His men carry bats, then pistols and sawn-offs. Chapter 3's villain.
 
 **COMMANDER RHODES (new).** Navy, "Special Projects". Clean, friendly, quiet. Talks in fast idioms and smiles
-while you are lost. *"Slowly, please"* does not work on him. He wants the ship. He offers your papers for it.
+while you are lost. *"Slowly, please"* does not work on him. He wants the ship. He offers your papers for it. His
+men in white carry rifles.
 Chapter 4's villain, beaten slowly and clearly, in front of people.
 
 **Smaller parts (old):** the camp guard, the barista, the bartender, the courier, the bus driver, the ER
@@ -300,6 +334,7 @@ Names as written in the map data (`docs/INDOORS.md`; some signs say Crownado, so
 | Hospital | Island Hospital: Emergency Department, Island Pharmacy |
 | Check-ins; the hearing | City Hall Front Desk; Coronado County Courthouse, Island Legal Aid |
 | Wake up busted | Crownado Police Front Desk |
+| Guns and ammo | Big Bang Firearms, on the pawn and fast-food row |
 | The first shoot-out | The courthouse block's parking garage |
 | Sal | Ferry Landing taxi bay; the stadium's Tailgate Lot |
 | Ivan | Big Al's Tires, the vacant lot (gritty edge) |
@@ -337,14 +372,16 @@ open world is at least as much again.
   with Ivan. A small room and a question. The gate. Sal's taxi, too fast, and a man who hits it.
 - **Chapter 1: Make Yourself at Home.** A brick house and a housemate full of quick questions. A locked door. A
   thief on a bike with your dinner. A CV, a bus, an interview you can ruin for fun. A coffee, a friend, a race to
-  the beach. A bar, a sailor, a pool cue, and the back gardens of 10th Street at a run. A first day at work, and a
+  the beach. A bar, a sailor, a bat from behind the bar, and the back gardens of 10th Street at a run. A first day
+  at work, and a
   man in a van who says the birds are not birds. Then a green light at three in the morning.
 - **Chapter 2: Forty Light Years.** A jelly in your bedroom says *school* and takes your badge across the roofs of
-  the hill and up a building site. You lose the job. You get another one with a minute to spare and a bus that
-  stops in mid-air. The attic door opens: thirty pages about you. The argument, the wine, the glass. A bleeding
+  the hill and up a building site, where you find a crowbar. You lose the job. You get another one with a minute
+  to spare and a bus that stops for one shouted word. The attic door opens: thirty pages about you. The argument,
+  the wine, the glass. A bleeding
   housemate, no licence and a patrol car. A doctor who says *should* nine times. Day 20, a tired officer, and a
-  man in white in the corner. He has you followed. You meet his men in a parking garage, with a gun that turns
-  people into puddles.
+  man in white in the corner. He has you followed. You meet his men in a parking garage, with a pistol from a shop
+  called Big Bang.
 - **Chapter 3: The Rent.** Everything opens. Zib needs a jacket. Sal thinks you need a licence and a race. Ivan's
   car is in a pound that belongs to a man called Vince, who also owns your housemate's debt, Lina's laundry and
   Omar's trolley. The rent is short. You sign. You collect for him, you drive for him, you race for him, and he
@@ -352,7 +389,7 @@ open world is at least as much again.
   of the steel works that Walter wants you to see, and Commander Rhodes buys you a coffee.
 - **Chapter 4: Make It.** The ship is too tired to stay up. It comes down in Glorietta Bay and two aliens move
   into the attic. Rhodes takes Goo. You take Goo back, out of a science building, with a night class as your crew.
-  On the last night the Navy shuts the bay, your friends hold a fuel dock with frying pans and tyre irons, and
+  On the last night the Navy shuts the bay, your friends hold a fuel dock with bats, crowbars and a taxi, and
   somebody has to fly a ship that only obeys English. Under the bridge. Then: *should they stay or should they
   go*, and *who are you?*
 - **Epilogue.** Day 41. Nobody is counting. Unless you swim out past the buoys.
@@ -389,18 +426,25 @@ only where the old game did.
 1. **Places.** The gatehouse at Alameda and 4th. The camp, the interrogation room and the ship (ported sets). The
    attic studio dressed as the report room. Finch's van at the Crest Lookout. A way up Harbor Steel's water tower.
    The buoy line. **The sky wall** (a painted horizon, a ladder, a door) and **backstage** (a corridor, a control
-   room): two small sets.
-2. **People.** Orla, Zib, Goo. Rhodes and the men in white. Vince and his men. Finch. Grace, Ivan and the camp
+   room): two small sets. **Big Bang Firearms:** the counter, the gun wall, the till and a short range at the
+   back (2.5).
+2. **People.** The two premade heroes (Alan and Ellen: both brunette, she is tattooed). Orla, Zib, Goo. Rhodes and
+   the men in white. Vince and his men. Finch. Grace, Ivan and the camp
    four in street clothes.
 3. **Creatures.** Birds as real animated models that perch, turn their heads and follow (today they are sound
    only, to be confirmed). A shark (a fin, and one bite).
 4. **Vehicles.** The housemate's car. Sal's taxi with a second brake. White Navy vans (the van, repainted). The
    book bike. The ship, flyable once.
-5. **Systems.** Cutscenes (`CUTSCENES.md`). Mission cards and medals. Say It on top of CityTalk. Goo. The alien
-   kit and the Hum meter. Stars four and five. Busted / wasted with Orla's line. Races with a co-driver's calls.
-   The six bird horror games. The sea's one-in-ten. The calendar.
+5. **Systems.** Cutscenes (`CUTSCENES.md`). Mission cards and medals. Say It on top of CityTalk. The hero
+   picker (two premade heroes, at *"Who tells your story?"*). Goo, Goo's words and the Hum meter. **Weapons:**
+   the melee holds and swings still to be built (bat, crowbar, golf club, knife), the polymer pistol's hold, the
+   molotov throw and its fire; buying guns and ammo at the Big Bang counter; taking a weapon off a person;
+   **orders at gunpoint** (*Drop it! Get down! Hands up! Stop! Get out! Go!*) with their reactions (drop the
+   weapon, lie down, hands up, freeze, leave the car, drive) and the wrong-word gags. Stars four and five.
+   Busted / wasted with Orla's line. Races with a co-driver's calls. The six bird horror games. The sea's
+   one-in-ten. The calendar.
 6. **Old systems this needs ported** (already on `docs/GAME_PORT_BOARD.md`): money and ATMs (10), jobs and the job
    minigames (11), lessons for Goo School (12), captions and dialogue (13), the alien dream and other minigames
-   (14), the character creator (15).
+   (14). The old character creator (15) is not needed: two premade heroes instead.
 7. **UI pages.** The host's forms (printed from your save), the CV, the release paper with three stamps, Vince's
    contract, Ivan's car list, the doctor's note, Zib's notebook, the backstage episode board.

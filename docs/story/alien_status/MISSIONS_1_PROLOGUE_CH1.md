@@ -6,7 +6,8 @@ Version 2 (GTA rework). How to read a mission:
   somewhere in the frame; it is only pointed out here when it matters.
 - **PLAY** = you have the controls.
 - `(old)` after a line = word for word from the old game's `strings.csv`. `(old pattern)` = an old line with its
-  blank filled in. `{NAME}`, `{H}` (the housemate: Emma or Jack), `{F}` (the friend: Mia or Leo).
+  blank filled in. `{NAME}` (the hero: Alan or Ellen, Sal's misreading in P5), `{AGE}` (the hero's own age),
+  `{H}` (the housemate: Emma or Jack), `{F}` (the friend: Mia or Leo).
 - **YOU:** lines are said into the microphone (or typed, or tapped).
 - **Carries** = what the mission quietly practises. Never shown. **Gold** = the gold medal.
 
@@ -17,7 +18,9 @@ Version 2 (GTA rework). How to read a mission:
 ## P1. INK
 **From:** the ink sketches p1–p4. **Length:** 2 min.
 
-1. Black. *"Who tells your story?"* Female narrator / Male narrator `(old)`.
+1. Black. *"Who tells your story?"* Female narrator / Male narrator `(old)`. This now picks the hero too: one of
+   two premade people, a woman or a man, both brunette; she has tattoos. There is no character creator. Their
+   names come later, by mistake (P5).
 2. Four sketches, the old lines:
    *"I was cornered. I had no other way out, so I had to do it."* `(old)`
    *"I tried legal ways, but I was rejected."* `(old)`
@@ -109,13 +112,17 @@ truck court and the base fence on Alameda Blvd (industrial docks), at night. **L
 **Gold:** win the race; talk to all four; take no more than one punch.
 
 ## P4. WHO ARE YOU?
-**From:** sketch p7, the interrogation office, the character creator, p9, p10. **Length:** 5 min.
+**From:** sketch p7, the interrogation office, p9, p10. (The old character creator is gone: the hero was picked
+in P1.) **Length:** 4 min.
 
 - **CUT P4-1 "Another One"** (20 s). A small room, a metal desk. An officer, tired, a file. *"Ahh, another one...
   Who... are... you?"* `(old)` You open your mouth. Nothing.
-- **PLAY: the file.** He does it one box at a time, and that is the character creator, as in the old game: every
-  feature is one small sentence you say. Name. Age.
+- **PLAY: the file.** He does it one box at a time and waits after each one: *"Name?" "Age?" "Country?" "Job?"*
+  You have the buttons and none of the words. What comes out is your own language, and he cannot write it down.
+  He looks at you, sighs, and fills in what he can see: an age, a height, *brown hair*. The box for the name stays
+  empty the longest. Then he writes in it the only word he has for you.
 - **CUT P4-2 "Status"** (20 s). He closes the file. A stamp comes down. The camera holds on it: **STATUS: ALIEN.**
+  Above it, in the name box, in his tired capitals: **ALIEN.**
   *"Okay, now you wait."* `(old)` Outside the window bars, a pigeon. The last sketch: the gate, opening. *"Now my
   new story starts."* `(old)`
 
@@ -141,10 +148,14 @@ police in the first five minutes.
   your choices and never leaves: **YOU:** *"Sorry, I am new here. Please speak slowly."* `(old)`
   **Sal:** *"Oh! You are new here. Not a sailor. No problem."* `(old)` *"ADDRESSSSS?"* `(old)`
   **YOU:** *"To 15 Tenth Street."* `(old pattern)` A gull lands on the roof sign as he pulls out.
-- **PLAY: the ride** (you look, you answer). *"Your... NAME?"* `(old)` *"So... can I ask? How old are you?"* `(old)`
+- **PLAY: the ride** (you look, you answer). *"Your... NAME?"* `(old)` You have no answer, so you hold out the
+  release paper. He reads it at forty miles an hour, one eye on the road: NAME: ALIEN. **Sal:** *"Alan! Nice to
+  meet you, Alan."* (or *"Ellen!"*) You do not correct him. By day twelve the whole island says it.
+  *"So... can I ask? How old are you?"* `(old)`
   **YOU:** *"I am {AGE} years old."* `(old)` **Sal:** *"{AGE}? Nice! Age is just a number, my friend."* `(old)`
   *"Me? I am fifty. I drive this taxi every day. I love it!"* `(old)` *"And what do you do? What is your job?"*
-  `(old)` You pick the job you had at home (the old vocations). Sal is impressed. It is the last time anyone is.
+  `(old)` You say the job you had at home (the old vocations, a choice of line, not a creator). Sal is
+  impressed. It is the last time anyone is.
   At the top of Crown Hill he slows for the view. *"Welcome to Coronado, my friend. You will like it here. Sun,
   sea, and good people."* `(old)` *"Look left: the stadium. Look right: the hospital. Straight on: the beach."*
   Each thing you look at as he says it drops a pin on your map.
@@ -374,7 +385,8 @@ H. **Length:** 20 min.
 - **PLAY: your call.**
   - **Talk.** **YOU:** *"Sorry!" "My fault."* And the one that ends it at once: *"It's on me."* You buy him a
     drink; he calls you buddy. (A gold line, used.)
-  - **Fight.** Three sailors, then five. A pool cue from the rack. Chairs. {H} on a table with a tray, hitting
+  - **Fight.** Three sailors, then five. Fists first; then the bartender's baseball bat, from under the bar,
+    is yours if you vault the bar for it. Chairs. {H} on a table with a tray, hitting
     anything in white. People film. Then blue light through the window: two stars.
 - **CUT 1.4-4 "Back Door"** (15 s, only after a fight). **{H}**, holding the kitchen door open with a foot:
   *"Not you! You can't! RUN! I'll see you at home!"*
@@ -386,7 +398,8 @@ H. **Length:** 20 min.
 
 **Carries:** the past (*took, went, met, answered, got*); *let's*; numbers (darts); calming lines.
 **Gold:** either: no fight and the gold line; or five sailors down and home with no arrest.
-**Opens:** the Gull Tavern darts league.
+**Opens:** the Gull Tavern darts league; the **baseball bat** (if you fought: the bartender's, and he does not ask
+for it back; if you talked: he leaves it by the back door for you, *"In case. Sailors."*).
 
 ## 1.5 RISE AND SHINE
 **From:** ch2, the first work day. **Where:** home, your workplace and the alleys round it. **Length:** 25 min.
@@ -449,7 +462,8 @@ tell them your day.
   *"Did you see it move? That was us. Now pick it up."*
 - **CUT 1.6-3 "The File"** (30 s). The wall lights up: your camp photo and the stamp. **Orla:** *"Your government
   says: ALIEN. You are an alien. Like us. And they let you in!"* Zib claps. **YOU:** *"I am not an alien."* /
-  *"I am a human!"* **Orla:** *"It is on the paper. Governments do not lie."* *"How do I say it? I don't have the
+  *"I am a human!"* **Orla:** *"It is on the paper. Governments do not lie."* Zib writes your name in the
+  notebook, from the file: ALIEN. *"How do I say it? I don't have the
   words."*
 - **PLAY: the glass floor.** **Orla:** *"Now you teach us about your world. We ask. You answer."* `(old)` The
   floor goes clear. Coronado is under your feet at night, the real map. Zib holds a green ring; you move it over
@@ -468,14 +482,16 @@ tell them your day.
   Zib needs a jacket."* `(old)` When the clock is right it shows a red mark, thirty days on: **DAY 40.**
 - **CUT 1.6-4 "The Deal"** (30 s). **Orla:** *"You can go home now. But first we have a deal for you."* `(old)`
   *"Every night you tell us about your day. What you did. Where you went. What you ate."* `(old)` *"You learn
-  Earth in the day. You teach us at night. Then we get in too. And we pay."* She opens a wall. Things in it glow.
+  Earth in the day. You teach us at night. Then we get in too. And we pay."* She opens a wall. Inside it, wet,
+  green with weed: bundles of old dollars. *"We found it. It was in the sea."*
 - **PLAY: the choice** `(old)`. *"Do you accept the deal?"* Two buttons, exactly as before.
   - **Green:** **YOU:** *"Yes."* `(old)` *"Good human. We come back every three days. Sleep well!"* `(old)`
   - **Red:** ten words in the wrong order. Put them right and say it: **YOU:** *"God damn you aliens, I'm not
     going to do it!"* `(old)` **Orla:** *"Wrong answer."* `(old)`
-- **CUT 1.6-5 "Rebel"** (25 s, red only). The camera leaves your eyes. Orla lifts something small. Slow motion. A
-  green bolt. You sink into a puddle that spreads across the floor. *"What was I thinking? Of course they can
-  obliterate me in a second."* `(old)` **GAME OVER. REBEL!** `(old screen)` Retry. *"We put you back together. It
+- **CUT 1.6-5 "Rebel"** (25 s, red only). The camera leaves your eyes. Orla lifts one long finger and says one
+  word: *"Puddle."* Slow motion. A green shiver. You sink into a puddle that spreads across the floor.
+  *"What was I thinking? Of course they can obliterate me in a second."* `(old)` **GAME OVER. REBEL!** `(old
+  screen)` Retry. *"We put you back together. It
   took a long time. Let's try again."* `(old)` (From now on, this is what you hear every time you die.)
 - **PLAY: the first Report.** **Orla:** *"Now. Your day. From the start."* The old dream, complete, on today's
   real log: put the day in order; build the sentences from tiles and say them (*"I worked as a cashier."* *"I

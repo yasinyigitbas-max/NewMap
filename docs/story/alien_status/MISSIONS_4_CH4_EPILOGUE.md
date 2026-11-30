@@ -69,14 +69,14 @@ already searching.
 **From:** Grace's class (3.4); Goo. **Where:** home; Christ Church Community Center; Coronado University: the
 Quad, the Science Building, the campus garage; 6th St. **Giver:** G. **Length:** 35 min.
 
-**You do:** lose your translator and your kit, plan a break-in with a class of beginners, get into a lab as a
-cleaner, and shoot your way out with a jelly the size of a dog.
+**You do:** lose your translator and Goo's words, plan a break-in with a class of beginners, get into a lab as a
+cleaner with no gun, and fight your way out with bottles of fire and a jelly the size of a dog.
 
 - **CUT 4.2-1 "The Drains"** (35 s). Morning. A plumbers' van outside. Two men in clean overalls and good shoes.
   *"Water company. There's a problem with the drains."* Ten minutes later they carry the pipe from under the
   kitchen sink out to the van in a sealed box. Something in the box says *"Class is not over!"* The van has no
   name on it. The drop in your ear goes cold and still.
-- **PLAY: silence.** No small voice under the words. No kit: point the Stopper and nothing stops. The island is
+- **PLAY: silence.** No small voice under the words. No Goo: say *"Open!"* at a door and nothing opens. The island is
   in English only, and you walk down Amber Avenue, and somebody asks you the time, and a bus calls a stop, and
   you understand them. Not all of it. Enough. (The game says nothing about this. The officer's slow phone app
   is still there for anyone who needs it.)
@@ -90,8 +90,8 @@ cleaner, and shoot your way out with a jelly the size of a dog.
   *"Door."* **Grace** writes it up as a lesson: *First. Then. After that. At ten o'clock.*
   (If you said *yes* to Rhodes, this scene starts differently. **Ivan:** *"We are friends?"* It is a question
   now. **YOU:** *"I was wrong. I am sorry."* A long look. Then he pulls out two chairs.)
-- **PLAY: in.** Night, the Quad, the Science Building. You and Mei, grey coats, a mop bucket. No kit. You get
-  through by listening:
+- **PLAY: in.** Night, the Quad, the Science Building. You and Mei, grey coats, a mop bucket. No gun:
+  cleaners do not carry them, and there is a metal detector at the door. You get through by listening:
   - two guards at the lift: *"Coffee at ten. Five minutes."*: your window;
   - a scientist on a phone: *"...third floor, the cold room, at the end."*: your door;
   - a guard: *"Hey. You're new."* **YOU:** *"Yes. I am new here."* `(old, from the taxi)` He holds the door for
@@ -102,22 +102,24 @@ cleaner, and shoot your way out with a jelly the size of a dog.
   in front of it holding up cards: a cat, a house, a ball. Goo is not answering. Goo is teaching: **Goo:** *"No!
   Wrong! 'It is a ball.' Say it again. Class is not over!"* He has been in there six hours. He looks grateful to
   see a cleaner. Goo has spent a day eating scientists' words. Goo fills the tank. The glass cracks. Cold in
-  your ear: *"Student! You came! You are late!"* And out of the tank, with a wet sound, your kit, and something
-  new.
-- **PLAY: out.** Alarms. The building fills with men in white, and tonight they have stun rifles. Floor by
-  floor down the stairs: the Puddler, the Hummer through glass lab doors, and the new one, **Goo bombs**: a
-  green patch on the floor that holds every boot that steps in it (**"Stay!"** for a whole corridor). At a
-  locked fire door: **"Puddle."** on yourself, and you and Goo go under it between two pairs of boots.
+  your ear: *"Student! You came! You are late!"* And out of the tank, with a wet sound, Goo, the size of a dog.
+- **PLAY: out.** Alarms. The building fills with men in white with rifles, and you have a mop. Floor by floor
+  down the stairs: fists and the mop (their rifles hang on slings, and there is no time to get one off a man
+  on the floor); and the chemistry store on the second floor. **Mei**, reading the labels faster than you: *"This
+  one. Fire."* Bottles
+  of spirit, a roll of rags: **molotovs**. A bottle lobbed down a corridor leaves a wall of fire that nobody in
+  white walks through, and the sprinklers come on behind it. At a locked fire door: **"Puddle."** on yourself,
+  and you and Goo go under it between two pairs of boots.
   The campus garage. Ivan is at the door, as promised, holding it shut from the outside with his back.
 - **PLAY: the run.** Sal's taxi, 6th St east, three vans and a helicopter. The class is already on the route:
   a food trolley rolling across Union Plaza; a rope of bed sheets across a windscreen at C Avenue; a book bike
-  in the middle of a junction. Goo bombs out of the back window. The car wash.
+  in the middle of a junction. Molotovs out of the back window onto the road behind. The car wash.
 - **CUT 4.2-4 "Tomorrow: School"** (20 s). Home. Goo goes back down the sink and is quiet for almost a minute.
   Then: *"Tomorrow: school."*
 
 **Carries:** *first, then, after that*; times; a floor, a room, a time, heard with no help.
 **Gold:** in inside the five minutes; never stopped twice; the vans lost before Amber Avenue.
-**Opens:** **Goo bombs**; **"Puddle."**
+**Opens:** **molotovs**; **"Puddle."**
 
 ## 4.3 LIGHTS OUT
 **From:** the docks (P2); the camp's morning sport (P3); the hospital drive (2.4). **Where:** home to the marina
@@ -143,16 +145,20 @@ to you.
 - **CUT 4.3-2 "It Knows Your Voice"** (45 s). The fuel dock. The water in front of it bulges green and the ship
   comes up, dripping, dark, slow: it needs four minutes to wake. Rhodes on a loudspeaker from the patrol boat,
   as fast as ever. Headlights behind you on the marina road: a taxi, a tow truck, a library van, a bicycle.
-  Sal. Ivan with a tyre iron. {H} with a frying pan from Little Frenchy. Omar, Lina, Mei, Yusuf with his board
-  under his arm. Grace. {F}. On the dock's roof, in a fishing hat: Finch. **Ivan:** *"Door."*
+  Sal. Ivan with a bat. {H} with your crowbar from the garage. Omar, Lina, Mei, Yusuf with his board under
+  his arm. Grace. {F}. On the dock's roof, in a fishing hat: Finch, with a long case. He opens it and passes
+  down a **rifle**. **Finch:** *"Thirty years on the base. I kept one. I kept one."* **Ivan:** *"Door."*
 - **PLAY: four minutes.** The last fight, and the biggest. Men in white come down the marina road, along the
   floats, and off two boats. Everything you own is live and everyone you know is in it:
-  - you: the whole kit, cover behind fuel pumps, boat hulls and bollards;
+  - you: Finch's rifle for the boats and the far end of the floats, everything else you own for the close
+    work, cover behind fuel pumps, boat hulls and bollards, and *"Get down!"* at every man in white who reaches
+    the dock;
   - Ivan on the gangway, where they can only come one at a time;
   - Sal's taxi, driven at people;
   - Finch calling it from the roof, twice each: *"Left side! Left side! Two on the boats! Two on the boats!"*;
   - bird view from every lamp;
-  - Zib, at the hatch, handing out Goo bombs like biscuits.
+  - Zib, at the hatch, handing out molotovs like biscuits, and Sal taking them off Zib again: *"Not at the
+    fuel dock! NOT at the fuel dock!"*
   Nobody on your side goes down for long. Orla sees to that.
 - **CUT 4.3-3 "Up"** (30 s). The board inside the ship is full of green and none of it is right. **Orla:** *"The
   ship listens to English. Tonight the air is full of English. Navy English. It hears them. It does not hear
@@ -163,8 +169,8 @@ to you.
   - **YOU:** *"Up!"* Off the water. *"Lights off!"* *"Forward! Fast!"* The patrol boat turns too late.
   - The bridge, shut, lit, full of blue lights. **YOU:** *"Down! Under!"* Between its legs, a metre off the
     water.
-  - Helicopters. **YOU:** *"Left! Right! Up! Stop!"* They go past. *"Go!"* The ship's own Stopper works on
-    rotor blades for exactly two seconds.
+  - Helicopters. **YOU:** *"Left! Right! Up! Stop!"* On *"Stop!"* the ship stops dead in the air and they go
+    straight past it. *"Go!"*
   - Then the whole island, once, low and fast, because the only clear way out is the long way round: the east
     beaches, the hospital and its helipad, the Ferry Landing, the steel works and its water tower, the
     container depot where you came over the side of a ship (twenty people are coming down a rope net tonight
@@ -179,7 +185,7 @@ to you.
 
 **Carries:** the first ten words you learned, as fast as you can say them; directions; staying calm with an
 officer.
-**Gold:** nobody on your side puddled or netted at the dock; under the bridge without a touch; never in a
+**Gold:** nobody on your side knocked down at the dock; under the bridge without a touch; never in a
 searchlight.
 
 ## 4.4 WHAT SHOULD WE DO NOW?
@@ -203,7 +209,8 @@ searchlight.
     is slow. You should ask anyway."* **Orla:** *"Zib will write the form. Zib writes very well."*
 - **CUT 4.4-2 "Good Human"** (30 s). First light. They set you down on your own roof by the attic window.
   **Orla:** *"Good human."* `(old)` **YOU:** *"Not 'human'. {NAME}."* **Orla:** *"Good {NAME}. Sleep well!"*
-  `(old words)` The ship goes up without a sound. On the chimney, a pigeon watches it go, then looks at you.
+  `(old words)` For forty days she has read ALIEN off your file. It is the first time she uses the name. The
+  ship goes up without a sound. On the chimney, a pigeon watches it go, then looks at you.
 
 ## 4.5 WHO ARE YOU?
 **From:** the interrogation room (P4); the gate officer's *"I really hope you make it."* **Where:** Island Legal
@@ -217,7 +224,7 @@ Aid; Coronado County Courthouse. **Giver:** O. **Length:** 15 min.
   friendly: bay, lights, unidentified, persons of interest, a matter of national...
   **Judge:** *"Commander. Slowly, please."* `(your line, from the first ten minutes of the game)`
   He tries. Said slowly, in plain words, with everybody looking, it is this: **Rhodes:** *"There was... a green
-  jelly. In a kitchen sink. It gave my man a lesson."* Somebody laughs. Then the room. His photographs: a bus.
+  jelly. In a kitchen sink. It gave my man a lesson."* Somebody laughs. Then the room. His photographs: a scoreboard.
   A car park. A child in a hat on a beach. **Judge:** *"Thank you, Commander."*
 - **CUT 4.5-2 "The Last Report"** (60 s). **Reyes:** *"The host's reports, Your Honour. And one more thing."* He
   reads your number of arrests. If it is large, the judge writes for some time. {H} stands up at the back.
