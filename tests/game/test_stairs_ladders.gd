@@ -24,6 +24,18 @@ const SAMPLE := ["apartments/apt_garden_cream", "apartments/apt_court_white", "a
 var fails := 0
 var before := false
 var only := -1
+var only_l := -1
+var no_stairs := false
+var no_ladders := false
+var shots := ""          # (--shots=DIR, in a window: xvfb-run ... --rendering-driver vulkan) a frame every SHOT_EVERY ticks
+const SHOT_EVERY := 40
+var shot_tag := ""
+var shot_kit := ""
+
+func _shot(t: int) -> void:
+	if shots == "" or t % SHOT_EVERY != 0: return
+	DirAccess.make_dir_recursive_absolute(shots)
+	root.get_viewport().get_texture().get_image().save_png("%s/%s_%04d.png" % [shots, shot_tag, t])
 var results: Array = []
 
 func _say(ok: bool, what: String) -> void:
@@ -34,12 +46,28 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--before": before = true
 		elif a.begins_with("--only="): only = int(a.substr(7))
+		elif a.begins_with("--onlyl="): only_l = int(a.substr(8))
+		elif a == "--nostairs": no_stairs = true
+		elif a.begins_with("--shots="): shots = a.substr(8)
+		elif a == "--noladders": no_ladders = true
 	print("STAIRS  collision: %s" % ("BEFORE package G (B15 hulls only)" if before else "the bake now (stairs' own shapes)"))
 	var floor_b := StaticBody3D.new(); var fc := CollisionShape3D.new(); var fs := BoxShape3D.new(); fs.size = Vector3(200, 1, 200); fc.shape = fs
 	floor_b.add_child(fc); floor_b.position = Vector3(0, -0.5, 0); root.add_child(floor_b)
-	for i in SAMPLE.size():
-		if only >= 0 and i != only: continue
-		await _one(SAMPLE[i])
+	if shots != "":      # (the frames: a sun, a sky's light and a grey floor to see the ground by)
+		var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-50, 30, 0); sun.shadow_enabled = true; root.add_child(sun)
+		var env := WorldEnvironment.new(); env.environment = Environment.new(); env.environment.background_mode = Environment.BG_COLOR
+		env.environment.background_color = Color(0.62, 0.74, 0.86); env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.environment.ambient_light_color = Color(0.7, 0.72, 0.75); env.environment.ambient_light_energy = 0.8; root.add_child(env)
+		var fm := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(200, 200); fm.mesh = pm
+		var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.45, 0.45, 0.43); fm.material_override = mat; root.add_child(fm)
+	if not no_stairs:
+		for i in SAMPLE.size():
+			if only >= 0 and i != only: continue
+			await _one(SAMPLE[i])
+	if not no_ladders:
+		for i in LADDERS.size():
+			if only_l >= 0 and i != only_l: continue
+			await _ladder(LADDERS[i])
 	print("RESULT %s (%d)" % ["PASS" if fails == 0 else "FAIL", fails])
 	quit(0 if fails == 0 else 1)
 
@@ -128,6 +156,7 @@ func _one(kit: String) -> void:
 	var top_far: float = (xf * p1).z
 	print("STAIRS  %s: %d treads %.2f to %.2f m, the way up %.1f m long; %d shapes added by the bake" % [kit, steps.size(), (steps[0][0] as Vector3).y, top_y, top_far, n_extra])
 	# --- up
+	shot_kit = kit.get_file()
 	var r_up := await _stairwalk(foot, 0.0, w_steps, top_y, true, top_far)
 	_say(r_up.reached, "%s, up: he got to the top tread (highest he stood %.2f m of %.2f)" % [kit, r_up.highest, top_y])
 	_say(r_up.worst < riser, "%s, up: on the flight he stood on the steps (his ground worst %.3f m off a tread within his radius, under one riser %.3f; at z, ground, tread %s)" % [kit, r_up.worst, riser, str(r_up.worst_at)])
@@ -163,8 +192,10 @@ func _stairwalk(from: Vector3, face: float, w_steps: Array, top_y: float, going_
 	pl.call(&"set_move", Vector2(0, 1) if going_up else Vector2(0, -1), false)
 	var r := {"reached": false, "highest": -9.0, "lowest": 9.0, "worst": 0.0, "stair_mode": false, "moves": 0, "z": 0.0, "trace": [], "worst_at": []}
 	var on_top := 0
+	shot_tag = "%s_stairs_%s%s" % [shot_kit, "up" if going_up else "down", "_before" if before else ""]
 	for t in 900:
 		await physics_frame
+		_shot(t)
 		var p := body.global_position
 		r.highest = maxf(r.highest, p.y); r.lowest = minf(r.lowest, p.y); r.z = p.z
 		# what his ground probe stands on (the body's own ground_y; the body itself rides a smooth line over the
@@ -188,3 +219,108 @@ func _stairwalk(from: Vector3, face: float, w_steps: Array, top_y: float, going_
 	pl.queue_free()
 	for i in 3: await physics_frame
 	return r
+
+# ---------------------------------------------------------------- ladders
+## every ladder the city places (counted in the pieces, reports/PLAYTEST_G.md): the fire escape's on the brick row
+## (a building), the vertical tank's and the park slide's (props). [what, building folder or prop near model, its col]
+const LADDERS := [
+	["fire escape (ck_brk3_row2_fe)", "ck/ck_brk3_row2_fe", ""],
+	["vertical tank", "res://assets/coronado_kit/props/city/prop_tank_vertical_clean_near.glb", "res://assets/coronado_kit/props/city/prop_tank_vertical_col.glb"],
+	["park slide", "res://assets/coronado_kit/props/park/prop_slide_clean_near.glb", "res://assets/coronado_kit/props/park/prop_slide_col.glb"],
+]
+
+func _say_l(ok: bool, what: String) -> void:
+	if not ok: fails += 1
+	print("LADDER  %s: %s" % ["ok" if ok else "FAIL", what])
+
+## Pass, for every ladder: walking into it at its foot he gets on (the ladder move begins); holding forward he climbs
+## and gets off at the top onto what is behind it (standing there, on the ground state, higher than the top rung less
+## a rung); walking back over the edge he gets on from the top; holding back he climbs down and stands at the foot.
+## --before: the bake as it was (no ladder markers) - he cannot get up.
+func _ladder(c: Array) -> void:
+	var KitLib = KitLibT
+	var holder := Node3D.new(); root.add_child(holder)
+	var geo: Node3D
+	var L: Dictionary
+	if String(c[1]).begins_with("res://"):
+		var n: Node = (load(String(c[1])) as PackedScene).instantiate()
+		geo = Node3D.new(); holder.add_child(geo); geo.add_child(n)
+		var m: MeshInstance3D = ClimbColT._first_mesh(n)
+		var Ls: Array = ClimbColT.find_ladders(ClimbColT._mesh_tris_raw(m.mesh))
+		L = Ls[0] if not Ls.is_empty() else {}
+		var cn: Node = (load(String(c[2])) as PackedScene).instantiate()
+		var cm: MeshInstance3D = ClimbColT._first_mesh(cn)
+		var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = cm.mesh.create_trimesh_shape(); cs.transform = cm.transform
+		sb.add_child(cs); geo.add_child(sb); cn.free()
+	else:
+		geo = KitLib.building(holder, String(c[1]), Vector3.ZERO, 0.0, "b")
+		var Ls: Array = ClimbColT.kit(String(c[1])).ladders
+		L = Ls[0] if not Ls.is_empty() else {}
+		var col: StaticBody3D = geo.get_node_or_null("col")
+		if col:
+			for g: Array in _extra(String(c[1])):
+				var gs := CollisionShape3D.new(); gs.shape = g[0]; gs.transform = g[1]; col.add_child(gs)
+	if L.is_empty():
+		_say_l(false, "%s: no ladder found in its model" % c[0]); holder.queue_free(); return
+	# turned so that the side it is climbed from faces -Z (he walks +Z into it), its foot at the origin
+	var out: Vector3 = L.out
+	var a := PI - atan2(out.x, out.z)
+	var rot := Basis(Vector3.UP, a)
+	var b0: Vector3 = rot * (L.bottom as Vector3)
+	geo.transform = Transform3D(rot, -Vector3(b0.x, 0, b0.z))
+	if not before:
+		var mk := ClimbColT.marker(geo.global_transform, L)
+		var n3 := Node3D.new(); n3.transform = mk[0]; n3.set_meta(&"height", mk[1]); n3.set_meta(&"gap", mk[2]); n3.set_meta(&"width", mk[3])
+		holder.add_child(n3); n3.add_to_group(&"tl_ladder")
+	for i in 3: await physics_frame
+	var top_rung: float = (geo.global_transform * (L.top as Vector3)).y
+	print("LADDER  %s: %d rungs %.2f to %.2f m, %.2f m apart" % [c[0], int(L.rungs), (geo.global_transform * (L.bottom as Vector3)).y, top_rung, float(L.gap)])
+	var pl: CharacterBody3D = ClassDB.instantiate(&"CityPlayer"); pl.position = Vector3(0, 0.05, -2.0); root.add_child(pl)
+	for i in 5: await physics_frame
+	pl.call(&"set_traversal", true)
+	var body: CharacterBody3D = pl.call(&"get_traversal_body")
+	pl.call(&"stand_at", Vector3(0, 0, -2.0), 0.0)
+	for i in 30: await physics_frame
+	var lad: Node = body.get_node_or_null("Ladder")
+	if lad == null:
+		_say_l(false, "%s: the player's body has no ladder move (this build)" % c[0])
+	# up
+	pl.call(&"set_move", Vector2(0, 1), false)
+	var r := {"on": false, "top_y": -9.0, "stood_top": false, "highest": -9.0, "phases": {}}
+	var stood := 0
+	shot_tag = "%s_ladder_up%s" % [String(c[0]).get_slice(" (", 0).replace(" ", "_"), "_before" if before else ""]
+	for t in 60 * 70:
+		await physics_frame
+		_shot(t)
+		var p := body.global_position
+		r.highest = maxf(r.highest, p.y)
+		if lad: r.phases[int(lad.get(&"phase"))] = true
+		if lad and int(lad.get(&"phase")) == 1: r.on = true
+		if p.y > top_rung - float(L.gap) and int(body.get(&"state")) == 0 and not bool(body.call(&"in_move")):
+			stood += 1
+			if stood > 20: r.stood_top = true; r.top_y = p.y; break
+		else: stood = 0
+	_say_l(r.on, "%s, up: walking into it at its foot he got on (ladder phases seen %s)" % [c[0], str(r.phases.keys())])
+	_say_l(r.stood_top, "%s, up: he climbed it and got off at the top, standing there (at %.2f m; the top rung %.2f, highest %.2f)" % [c[0], r.top_y, top_rung, r.highest])
+	# down: walk back over the edge
+	pl.call(&"set_move", Vector2(0, -1), false)
+	var d := {"on_top": false, "down": false, "lowest": 99.0, "plays": int(lad.get(&"plays")) if lad else 0}
+	stood = 0
+	shot_tag = "%s_ladder_down" % String(c[0]).get_slice(" (", 0).replace(" ", "_")
+	if r.stood_top:
+		for t in 60 * 70:
+			await physics_frame
+			_shot(t)
+			var p := body.global_position
+			d.lowest = minf(d.lowest, p.y)
+			if lad and int(lad.get(&"phase")) == 4: d.on_top = true
+			if p.y < 0.05 and int(body.get(&"state")) == 0 and not bool(body.call(&"in_move")):
+				stood += 1
+				if stood > 20: d.down = true; break
+			else: stood = 0
+	_say_l(d.on_top, "%s, down: walking back over the edge he got on from the top" % c[0])
+	_say_l(d.down, "%s, down: holding back he climbed down and stands at the foot (lowest %.2f m; ladder moves begun %d)" % [c[0], d.lowest, (int(lad.get(&"plays")) if lad else 0)])
+	pl.call(&"set_move", Vector2(0, 0), false)
+	pl.call(&"set_traversal", false)
+	pl.queue_free(); holder.queue_free()
+	for i in 3: await physics_frame

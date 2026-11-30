@@ -1398,6 +1398,7 @@ func _building(b: Node3D, piece: String, inst_name: String) -> void:
 	if gap_col and not rec.col.is_empty():      # B15: the parts the kit's col shell leaves out (stairs, columns, low walls)
 		var lay: int = int(rec.col[0][2]); var msk: int = int(rec.col[0][3])
 		for g: Array in _bld_gap(String(rec.kit)): rec.col.append([g[0], g[1], lay, msk])      # (package G: the stairs' own shapes)
+	if climb_col: ClimbCol.add_building(self, b, String(rec.kit))      # (package G: its ladders, as markers for the ladder move)
 	# (29 Nov, Yasin: the generated rooms go, hand-made ones replace them) a building with a hand-made room keeps it,
 	# even where its model carries built-in bays; the rest as before
 	var hand := rooms_on and rooms_idx.has("%s|%s" % [piece, String(rec.label)])
@@ -1465,6 +1466,7 @@ func _props(mmi: MultiMeshInstance3D, crown_mesh: Mesh = null, crown_part := "")
 	if mm == null or mm.mesh == null: return
 	var nm := String(mmi.name); var tier := nm.get_slice("_", nm.get_slice_count("_") - 1)
 	if not (tier in ["near", "mid", "far"]): tier = "near"
+	if climb_col and tier == "near" and crown_part == "": ClimbCol.add_props(self, mmi, nm)      # (package G: a prop's ladder, as a marker)
 	if cur_strip and (nm.begins_with("tree_") or nm.begins_with("palm_")): return      # --notrees
 	if crowns_on and crown_part == "" and tier != "far":      # (--crowns) the tree's crown model: its cards, then its opaque part
 		var cp := _crown(nm, tier)
@@ -1900,6 +1902,7 @@ func _build_cell(c: Vector2i) -> Dictionary:
 				var wq := MultiMesh.new(); wq.transform_format = MultiMesh.TRANSFORM_3D; wq.use_custom_data = true; wq.mesh = quad; wq.instance_count = 1; wq.set_instance_transform(0, Transform3D.IDENTITY); wq.set_instance_custom_data(0, Color(1, 1, 1, 1))
 				var wgl := MultiMeshInstance3D.new(); wgl.multimesh = wq; wgl.material_override = gl.material_override; warm[String(gl.name)] = wgl
 			root.add_child(gl); counts.draw_nodes += 1
+	ClimbCol.write(root, rec)      # (package G: the ladder markers, group tl_ladder)
 	root.set_meta(&"cell", [c.x, c.y]); root.set_meta(&"stalls", rec.stalls); root.set_meta(&"lights", rec.lights); root.set_meta(&"pieces", rec.pieces.values())
 	_own(root, root)
 	var ps := PackedScene.new(); ps.pack(root)

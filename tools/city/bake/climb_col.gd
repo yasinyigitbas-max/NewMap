@@ -236,3 +236,66 @@ static func hulls(folder: String, gap: Array) -> Array:
 		if not under: out.append(g)
 	for s: Dictionary in k.stairs: out.append(s.shape)
 	return out
+
+# ---------------------------------------------------------------- ladder markers in the cells
+## The props that carry a ladder (the kit survey of reports/PLAYTEST_G.md; a garden arbor's lattice, a shop's shelves
+## and racks look like rungs and are not ladders, so props are taken by name, buildings by what their model has)
+const LADDER_PROPS := ["prop_tank_vertical", "prop_slide", "prop_dock_crane", "prop_quay_straight", "prop_pier_thead"]
+static var _prop_cache := {}
+
+static func _mesh_tris_raw(m: Mesh) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for si in m.get_surface_count():
+		var a := m.surface_get_arrays(si)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		if idx.is_empty(): idx = PackedInt32Array(range(v.size()))
+		for i in idx: out.append(v[i])
+	return out
+
+## a ladder's marker in the world: its place is the lowest rung's middle, its +Z the side it is climbed from; metas
+## height (lowest to highest rung), gap (between rungs), width
+static func marker(xf: Transform3D, L: Dictionary) -> Array:
+	var b: Vector3 = xf * (L.bottom as Vector3); var t: Vector3 = xf * (L.top as Vector3)
+	var o: Vector3 = xf.basis * (L.out as Vector3); o.y = 0; o = o.normalized()
+	var s := xf.basis.get_scale()
+	return [Transform3D(Basis.looking_at(-o, Vector3.UP), b), t.y - b.y, float(L.gap) * s.y, float(L.width) * maxf(s.x, s.z)]
+
+## (bake, _building) a kit building's ladders into its cell
+static func add_building(bake: Object, b: Node3D, folder: String) -> void:
+	var L: Array = kit(folder).ladders
+	if L.is_empty(): return
+	var c: Vector2i = bake.call(&"_cell_of", b.global_position)
+	if not bake.call(&"_cell_wanted", c): return
+	var cell: Dictionary = bake.call(&"_cell", c)
+	if not cell.has("ladders"): cell["ladders"] = []
+	for l: Dictionary in L: (cell.ladders as Array).append(marker(b.global_transform, l))
+
+## (bake, _props, near tier) the ladders of every placed prop that carries one
+static func add_props(bake: Object, mmi: MultiMeshInstance3D, nm: String) -> void:
+	var hit := false
+	for p: String in LADDER_PROPS:
+		if nm.begins_with(p): hit = true; break
+	if not hit or mmi.multimesh == null or mmi.multimesh.mesh == null: return
+	var m: Mesh = mmi.multimesh.mesh
+	if not _prop_cache.has(nm): _prop_cache[nm] = find_ladders(_mesh_tris_raw(m))
+	var L: Array = _prop_cache[nm]
+	if L.is_empty(): return
+	for i in mmi.multimesh.instance_count:
+		var xf := mmi.global_transform * mmi.multimesh.get_instance_transform(i)
+		var c: Vector2i = bake.call(&"_cell_of", xf.origin)
+		if not bake.call(&"_cell_wanted", c): continue
+		var cell: Dictionary = bake.call(&"_cell", c)
+		if not cell.has("ladders"): cell["ladders"] = []
+		for l: Dictionary in L: (cell.ladders as Array).append(marker(xf, l))
+
+## (bake, writing a cell) one Node3D per ladder, in the group "tl_ladder" (kept in the saved scene), for the traversal's
+## ladder move (native/traversal/src/trav_ladder.cpp)
+static func write(root: Node3D, cell: Dictionary) -> void:
+	var L: Array = cell.get("ladders", [])
+	for i in L.size():
+		var n := Node3D.new(); n.name = "ladder_%d" % i
+		n.transform = (L[i][0] as Transform3D).translated(-root.position) if root.position != Vector3.ZERO else L[i][0]
+		n.set_meta(&"height", float(L[i][1])); n.set_meta(&"gap", float(L[i][2])); n.set_meta(&"width", float(L[i][3]))
+		n.add_to_group(&"tl_ladder", true)
+		root.add_child(n)

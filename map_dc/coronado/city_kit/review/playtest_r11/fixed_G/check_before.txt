@@ -34,6 +34,21 @@ STAIRS  FAIL: extras/motel_inn_court, up: the body's stair mode took him (stair 
 STAIRS  ok: extras/motel_inn_court, down: he got to the ground at the foot (lowest 0.00 m, z -2.38)
 STAIRS  FAIL: extras/motel_inn_court, down: on the flight he stood on the steps (his ground worst 2.403 m off a tread within his radius, under one riser 0.183; at z, ground, tread [0.2, 2.72, 0.32])
 STAIRS  FAIL: extras/motel_inn_court, down: the body's stair mode took him (stair mode never on; other moves begun 0)
-RESULT FAIL (16)
+LADDER  fire escape (ck_brk3_row2_fe): 9 rungs 0.33 to 2.97 m, 0.33 m apart
+LADDER  FAIL: fire escape (ck_brk3_row2_fe), up: walking into it at its foot he got on (ladder phases seen [0])
+LADDER  FAIL: fire escape (ck_brk3_row2_fe), up: he climbed it and got off at the top, standing there (at -9.00 m; the top rung 2.97, highest 0.00)
+LADDER  FAIL: fire escape (ck_brk3_row2_fe), down: walking back over the edge he got on from the top
+LADDER  FAIL: fire escape (ck_brk3_row2_fe), down: holding back he climbed down and stands at the foot (lowest 99.00 m; ladder moves begun 0)
+LADDER  vertical tank: 22 rungs 0.56 to 6.99 m, 0.31 m apart
+LADDER  FAIL: vertical tank, up: walking into it at its foot he got on (ladder phases seen [0])
+LADDER  FAIL: vertical tank, up: he climbed it and got off at the top, standing there (at -9.00 m; the top rung 6.99, highest 0.00)
+LADDER  FAIL: vertical tank, down: walking back over the edge he got on from the top
+LADDER  FAIL: vertical tank, down: holding back he climbed down and stands at the foot (lowest 99.00 m; ladder moves begun 0)
+LADDER  park slide: 5 rungs 0.29 to 1.33 m, 0.26 m apart
+LADDER  FAIL: park slide, up: walking into it at its foot he got on (ladder phases seen [0])
+LADDER  ok: park slide, up: he climbed it and got off at the top, standing there (at 2.10 m; the top rung 1.33, highest 2.10)
+LADDER  FAIL: park slide, down: walking back over the edge he got on from the top
+LADDER  ok: park slide, down: holding back he climbed down and stands at the foot (lowest 0.00 m; ladder moves begun 0)
+RESULT FAIL (26)
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
