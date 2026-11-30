@@ -85,6 +85,7 @@ func _run() -> void:
 				var z := float(f[1]) + 0.25
 				while z < float(f[3]):
 					var dy := top_at(sf, x, z, 1.5)
+					if not is_nan(dy): dy = under_at(sf, x, z, dy + 0.05)      # the floor that is SEEN: a mat or tiles laid 2 cm over it
 					if not is_nan(dy):
 						var cy := under_at(cf, x, z, dy + 0.05)      # what the feet stand on: the highest collision face at or under the drawn floor
 						pts += 1; drawn_y = dy
