@@ -78,6 +78,24 @@ elif step == 'reclothe':
     get(d['image_urls'][0], f'{out}/concept_{tryname}.png')
     print('concept', tryname, t, flush=True)
     open(f'{out}/concept_{tryname}.task', 'w').write(json.dumps(dict({k: d.get(k) for k in ['id', 'type', 'status', 'created_at', 'consumed_credits', 'ai_model', 'prompt']}, reference=f'assets/people/meshy/player_f1/{base}')))
+elif step == 'restyle':
+    # Yasin, 30 Nov: "she doesnt look very voluptous to me"; "also change the clothes again. give her some cleavage,
+    # make her more atttractive in general." The reference is a concept with the arms already straight out.
+    tryname, base = sys.argv[2], sys.argv[3]
+    img = base64.b64encode(open(f'{out}/{base}', 'rb').read()).decode()
+    prompt = ("Edit this picture of a game hero character. Keep exactly the same T-pose with the arms straight out horizontal at shoulder height "
+      "and a clear gap of background under each arm, the same legs apart with a clear gap between them, the same framing, lighting and plain grey background, "
+      "the same dark brown hair tied back in a high bun with no hair on the shoulders, and the same tattoo sleeves on both arms. "
+      "Keep exactly the same face, unchanged (Yasin, 30 Nov: \"face is fine, just the body and clothes need work\"). "
+      "Make her figure clearly voluptuous but still slim: a noticeably fuller bust, a narrow cinched waist, wide curvy hips and fuller thighs, toned slim arms, a pronounced hourglass silhouette. "
+      "New clothes: a fitted deep burgundy tank top with a low scoop neckline that shows some cleavage, tucked into high-waisted black skinny jeans "
+      "with a thin black belt, and flat thin-soled black low-top trainers with white soles. Nothing loose or hanging: no jacket, no scarf, no bag. "
+      "Stylish video game heroine, full body, front view.")
+    t = call('image-to-image', {"ai_model": "nano-banana-2", "prompt": prompt, "reference_image_urls": ["data:image/png;base64," + img]})['result']
+    d = wait('image-to-image', t)
+    get(d['image_urls'][0], f'{out}/concept_{tryname}.png')
+    print('concept', tryname, t, flush=True)
+    open(f'{out}/concept_{tryname}.task', 'w').write(json.dumps(dict({k: d.get(k) for k in ['id', 'type', 'status', 'created_at', 'consumed_credits', 'ai_model', 'prompt']}, reference=f'assets/people/meshy/player_f1/{base}')))
 elif step == 'body':
     tryname = sys.argv[2]
     c = json.load(open(f'{out}/concept_{tryname}.task'))
