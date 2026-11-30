@@ -39,7 +39,10 @@ func _say(s: String) -> void: print("CHAIRR ", s)
 
 # (the study: "the final pose is available only when the `skeleton_updated` or `modification_processed` signals fire")
 func _bone(body: Node, nm: String) -> Vector3:
-	for sk: Skeleton3D in body.find_children("*", "Skeleton3D", true, false):
+	# (1 Dec) the body's posed skeleton: the one that carries its modifiers (SeatFeet among them); a body has others
+	var sks: Array = body.find_children("*", "Skeleton3D", true, false)
+	sks.sort_custom(func(x: Skeleton3D, y: Skeleton3D) -> bool: return x.get_node_or_null(^"SeatFeet") != null and y.get_node_or_null(^"SeatFeet") == null)
+	for sk: Skeleton3D in sks:
 		var b := sk.find_bone(nm)
 		if b < 0: continue
 		if not sk.has_meta(&"watched"):
@@ -134,6 +137,10 @@ func _physics_process(delta: float) -> bool:
 				if cam.get_world_3d().direct_space_state.intersect_ray(vq).is_empty(): cdir = cd; break
 			cam.global_position = at + cdir * 1.9 + f * 0.2 + Vector3(0, 0.75, 0)
 			cam.look_at(at + f * 0.2 + Vector3(0, 0.6, 0), Vector3.UP)
+			# (1 Dec) his finished pose is read in the skeleton's skeleton_updated signal: watched from now on, so that by
+			# the time he is measured it holds the pose after the modifiers (the feet, the hands), not the take's own
+			var pre: Node3D = crowd.call(&"trav_body_of", w)
+			if pre: _bone(pre, "mixamorig_Hips")
 			if t - t0 < (16.0 if si == 0 else 3.0): return false      # (the first: they walk the last steps and sit down)
 			var body: Node3D = crowd.call(&"trav_body_of", w)
 			var ss := cam.get_world_3d().direct_space_state
@@ -161,6 +168,15 @@ func _physics_process(delta: float) -> bool:
 				for sn: Node in crowd.get_children():
 					if sn is Node3D and sn.has_meta(&"desk") and Vector2((sn as Node3D).global_position.x - at.x, (sn as Node3D).global_position.z - at.z).length() < 0.05: dk = "desk, side %s" % str(sn.get_meta(&"side")) if bool(sn.get_meta(&"desk")) else "in front"
 				line += "  | sits from: %s" % dk
+				# (1 Dec) the seated-feet step (TravSeatFeet, "SeatFeet" on his skeleton): the raise it reads (his Character node's
+				# height over his body), how far it brought each ankle down, its place among the skeleton's modifiers
+				var sfn: Node = null; var order: Array = []; var nsk := 0
+				for sk: Skeleton3D in body.find_children("*", "Skeleton3D", true, false):
+					for mc: Node in sk.get_children(): if mc is SkeletonModifier3D: order.append(String(mc.name))
+					nsk += 1
+					if sk.get_node_or_null(^"SeatFeet"): sfn = sk.get_node(^"SeatFeet")
+				var chn := body.get_node_or_null(^"Character") as Node3D
+				line += "  | FEET: skeletons %d, Character y %s, SeatFeet %s lowered %s, mods %s" % [nsk, str(chn.position.y) if chn else "?", "found" if sfn else "MISSING", str(sfn.get(&"lowered")) if sfn else "-", ",".join(order)]
 				# (not seated) his TravInteract's own stand point for that seat, and whether the seat is offered (group tl_seat)
 				if it and not bool(it.get(&"seated")):
 					for sn: Node in crowd.get_children():

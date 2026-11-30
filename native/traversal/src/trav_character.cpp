@@ -1,5 +1,6 @@
 // See trav_character.h. Translated from traversal_lab/traversal/character/character.gd, in the script's order.
 #include "trav_character.h"
+#include "trav_seat_feet.h"
 #include "trav_body.h"
 #include "trav_probe.h"
 
@@ -17,6 +18,7 @@
 #include <godot_cpp/classes/box_mesh.hpp>
 #include <godot_cpp/classes/class_db_singleton.hpp>
 #include <godot_cpp/classes/packed_scene.hpp>
+#include <godot_cpp/classes/animation_node_blend_tree.hpp>
 #include <godot_cpp/classes/physics_direct_space_state3d.hpp>
 #include <godot_cpp/classes/physics_ray_query_parameters3d.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
@@ -232,6 +234,10 @@ void TravCharacter::_bind_methods() {
 
 bool TravCharacter::_get(const StringName &p_name, Variant &r_ret) const {
 	String n = p_name;
+	if (n == "sit_take") {
+		r_ret = _sit_take;
+		return true;
+	}
 #define G(v) \
 	if (n == #v) { \
 		r_ret = v; \
@@ -257,6 +263,23 @@ bool TravCharacter::_get(const StringName &p_name, Variant &r_ret) const {
 
 bool TravCharacter::_set(const StringName &p_name, const Variant &p_value) {
 	String n = p_name;
+	// (30 Nov - 1 Dec) the seated take: the sit move's own sit_idle animation node plays it (the crowd's people, and the
+	// player for cutscenes: Yasin, 1 Dec "Add them to our player too")
+	if (n == "sit_take") {
+		const String take = p_value;
+		if (tree != nullptr && _lib.is_valid() && _lib->has_animation(take) && take != _sit_take) {
+			Ref<AnimationNodeBlendTree> bt = tree->get_tree_root();
+			if (bt.is_valid() && bt->has_node("anim_sit_idle")) {
+				Ref<AnimationNodeAnimation> an = bt->get_node("anim_sit_idle");
+				if (an.is_valid()) {
+					an->set_animation(take);
+					_sit_take = take;
+					_sit_take_t = 0.0;
+				}
+			}
+		}
+		return true;
+	}
 	if (n == "body") {
 		body = Object::cast_to<CharacterBody3D>((Object *)p_value);
 		_tb = Object::cast_to<TravBody>(body);      // (28 Nov: its fields read directly, not by name; null for a script body: by name as before)
@@ -453,6 +476,13 @@ void TravCharacter::_ready() {
 		_orient->set_name("FootOrient");
 		_orient->set("place", feet);
 		skel->add_child(_orient);
+		// (1 Dec, Yasin: "Add them to our player too ... for the cutscenes") a seated body raised onto a seat higher than
+		// the sit's 0.45 m gets its feet back on the floor (trav_seat_feet.h); nothing at all while it is not raised
+		TravSeatFeet *sf = memnew(TravSeatFeet);
+		trav::parallel_safe(sf);
+		sf->set_name("SeatFeet");
+		sf->character = this;
+		skel->add_child(sf);
 	}
 	Ref<BoxMesh> slab;
 	slab.instantiate();
@@ -1341,6 +1371,15 @@ void TravCharacter::_physics_process(double dt) {
 	_note_landing = landing_kind;
 	_note_scale = _scale;
 	_note_set = true;
+	// a seated take other than Sitting_Idle (whose time the sit move keeps): played from its beginning when it was chosen,
+	// a loop round and round, a gesture once and held on its last frame
+	if (tree != nullptr && _mode == "move" && _act == "sit_idle" && _sit_take != "Sitting_Idle" && _lib.is_valid() && _lib->has_animation(_sit_take)) {
+		_sit_take_t += dt;
+		Ref<Animation> a = _lib->get_animation(_sit_take);
+		const double alen = (double)a->get("length");
+		const double tt = a->get_loop_mode() != Animation::LOOP_NONE ? std::fmod(_sit_take_t, maxf(alen, 0.001)) : minf(_sit_take_t, alen);
+		tree->set("parameters/seek_sit_idle/seek_request", tt);
+	}
 }
 
 void TravCharacter::_stairs(double dt, int st, double speed) {

@@ -111,6 +111,11 @@ protected:
 	Dictionary _length;
 	String _mode = "ground";
 	String _act = "ground";
+	// (30 Nov - 1 Dec) the seated take played while seated (_set "sit_take"): one of the library's seated takes (Sitting_Idle,
+	// ST_Sit_*: traversal_lab/tools/build_clips_seat.gd, all on Sitting_Idle's pose below the waist); the crowd sets it
+	// from what each walker does on his seat; the player's stays Sitting_Idle unless a cutscene sets it
+	String _sit_take = "Sitting_Idle";
+	double _sit_take_t = 0.0;
 	double _act_t = 0.0;
 	double _mode_t = 0.0;
 	double _moving = 0.0;
