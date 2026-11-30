@@ -3606,24 +3606,35 @@ func _home(id := "home_n1") -> void:
 	c.openings = (c.openings as Array).filter(func(o: Dictionary) -> bool: return String(o.region) != "O_rollup")
 	var X0 := -5.7; var X1 := 5.7; var ZB := -5.05; var ZF := 3.85; var F := 0.52; var H := 3.4
 	var BX0 := -5.0; var BX1 := -1.7; var BZ := 5.05      # the front wing's bay
+	# the stair: from the hall (z 1.6) up toward the back (z -2.4), 16 steps; the attic under the roof (the roof's
+	# underside y = 8.5 - 1.036 |z + 0.6|): its floor at 3.72, knee walls at z 2.76 / -3.96 (1.3 m), the collar at 6.4
+	var SX0 := 0.25; var SX1 := 1.14; var SZ0 := 1.6; var SZ1 := -2.4; var N := 16
+	var A2 := 3.70; var FA := A2 + 0.02; var KF := 2.76; var KB := -3.96; var KY := 5.02; var CF := 1.43; var CB := -2.63; var CY := 6.4
+	var A := FA - F      # (props upstairs: their height over the ground floor's)
 	r.mat("floor", "WoodFloor034", 2.0, Color(0.74, 0.55, 0.38))
 	r.mat("floor_tile", "Tiles143", 1.0, Color(0.9, 0.9, 0.88))
+	r.mat("floor_attic", "WoodFloor034", 2.0, Color(0.8, 0.62, 0.44))
 	r.mat("wall", "PaintedPlaster017", 2.0, Color(0.96, 0.92, 0.84))
 	r.mat("wall_in", "PaintedPlaster017", 2.0, Color(0.95, 0.91, 0.83))
 	r.mat("wall_tile", "Tiles143", 1.0, Color(0.92, 0.94, 0.95))
+	r.mat("wall_att", "PaintedPlaster017", 2.0, Color(0.97, 0.95, 0.9))
 	r.mat("ceil", "PaintedPlaster017", 2.0, Color(0.98, 0.97, 0.95))
+	r.mat("roof_in", "Wood058", 1.5, Color(0.78, 0.62, 0.45))
 	r.mat("wains", "Wood058", 1.0, Color(0.42, 0.27, 0.16))
+	r.mat("stair", "Wood058", 1.0, Color(0.5, 0.33, 0.2))
+	r.mat("rail", "Wood058", 1.0, Color(0.36, 0.22, 0.13))
 	r.mat("door", "Wood058", 1.0, Color(0.48, 0.32, 0.2))
 	r.plain("skirt", Color(0.3, 0.2, 0.12), 0.5)
 	r.plain("rod", Color(0.15, 0.13, 0.1), 0.4)
 	r.plain("light_panel", Color(1.0, 0.97, 0.92), 0.3, 1.2)
 	r.plain("pendant_shade", Color(0.92, 0.86, 0.72), 0.5); r.plain("pendant_cord", Color(0.12, 0.1, 0.08), 0.5); r.plain("bulb", Color(1, 0.86, 0.62), 0.3, 6.0)
-	# ---- the shell: the floors (oak; tile in the kitchen's and the bathroom's), the ceiling, the outer walls with the
-	# house's own door and windows (the front wall in two planes: the main front and the bay's)
-	r.flat("floor", X0, -1.4, 1.2, ZF, F); r.flat("floor", X0, ZB, -1.6, -1.4, F); r.flat("floor", 1.4, ZB, X1, -1.4, F)
-	r.flat("floor", -1.6, -2.4, 1.4, -1.4, F); r.flat("floor_tile", 1.2, -1.4, X1, ZF, F); r.flat("floor_tile", -1.6, ZB, 1.4, -2.4, F)
-	r.flat("floor", BX0, ZF, BX1, BZ, F)
-	r.flat("ceil", X0, ZB, X1, ZF, H, false); r.flat("ceil", BX0, ZF, BX1, BZ, H, false)
+	# ================================================================================================ GROUND FLOOR
+	var gfl := [[X0, -1.4, 1.2, ZF], [X0, ZB, -1.6, -1.4], [-1.6, -2.4, 1.4, -1.4], [1.2, -1.4, X1, ZF], [-1.6, ZB, 1.4, -2.4], [1.4, ZB, X1, -1.4], [BX0, ZF, BX1, BZ]]
+	var gkey := ["floor", "floor", "floor", "floor_tile", "floor_tile", "floor_tile", "floor"]
+	for k in gfl.size(): r.flat(String(gkey[k]), float(gfl[k][0]), float(gfl[k][1]), float(gfl[k][2]), float(gfl[k][3]), F)
+	# the ceiling, open over the stair
+	for cr: Array in [[X0, ZB, SX0, ZF], [SX1, ZB, X1, ZF], [SX0, ZB, SX1, SZ1], [SX0, 0.6, SX1, ZF], [BX0, ZF, BX1, BZ]]:
+		r.flat("ceil", float(cr[0]), float(cr[1]), float(cr[2]), float(cr[3]), H, false)
 	var hb: Dictionary = r.openings(c, {"back": ZB, "left": X0, "right": X1}, [X0, ZB, X1, ZF], {"back": true, "left": true, "right": true})
 	var hf: Dictionary = r.openings(c, {"front": ZF}, [BX1, ZB, X1, ZF], {"front": true})
 	var hw: Dictionary = r.openings(c, {"front": BZ}, [BX0, ZB, BX1, BZ], {"front": true})
@@ -3635,24 +3646,32 @@ func _home(id := "home_n1") -> void:
 	r.wall("wall", "z", BZ, BX0, BX1, F, H, -1.0, hw.front)
 	r.wall("wall", "x", BX0, ZF, BZ, F, H, 1.0); r.wall("wall", "x", BX1, ZF, BZ, F, H, -1.0)
 	for sw: Array in [["z", ZB, X0, X1], ["x", X0, ZB, ZF], ["x", X1, ZB, ZF], ["z", ZF, BX1, X1], ["z", ZF, X0, BX0], ["z", BZ, BX0, BX1], ["x", BX0, ZF, BZ], ["x", BX1, ZF, BZ]]:
-		r._seals.append([sw[0], float(sw[1]), float(sw[2]), float(sw[3]), F - 0.3, H])
-	r._seals.append(["y", H + 0.03, X0 - 0.1, X1 + 0.1, ZB - 0.1, BZ + 0.1])
-	# ---- the inner walls (each with its doorway)
-	_wall_z(r, "wall_in", -0.8, [[X0, -1.6, F, H]])                                                            # living | bedroom
-	_wall_x(r, "wall_in", -1.6, [[ZB, -1.7, F, H], [-0.9, -0.8, F, H], [-1.7, -0.9, F + 2.1, H]])               # bedroom | corridor
+		r._seals.append([sw[0], float(sw[1]), float(sw[2]), float(sw[3]), F - 0.3, CY])
+	r._seals.append(["y", CY + 0.03, X0 - 0.1, X1 + 0.1, ZB - 0.1, BZ + 0.1])
+	# the inner walls (each with its doorway)
+	_wall_z(r, "wall_in", -0.8, [[X0, -1.6, F, H]])                                                            # living | study
+	_wall_x(r, "wall_in", -1.6, [[ZB, -1.7, F, H], [-0.9, -0.8, F, H], [-1.7, -0.9, F + 2.1, H]])               # study | corridor
 	_wall_x(r, "wall_in", -1.4, [[-0.8, 2.2, F, H], [3.4, ZF, F, H], [2.2, 3.4, F + 2.3, H]])                    # living | hall
 	_wall_z(r, "wall_tile", -2.4, [[-1.6, -0.6, F, H], [0.2, 1.4, F, H], [-0.6, 0.2, F + 2.1, H]])               # bathroom | corridor
-	_wall_x(r, "wall_in", 1.4, [[ZB, -2.3, F, H], [-1.5, -1.4, F, H], [-2.3, -1.5, F + 2.1, H]])                # corridor | study
-	_wall_z(r, "wall_in", -1.4, [[1.2, X1, F, H]])                                                             # study | kitchen
-	_wall_x(r, "wall_in", 1.2, [[-1.4, 1.4, F, H], [2.6, ZF, F, H], [1.4, 2.6, F + 2.2, H]])                    # hall | kitchen
-	# the living room's wainscot (the house's walnut), the bathroom's tiled walls
+	_wall_x(r, "wall_in", 1.4, [[ZB, -1.4, F, H]])                                                             # bathroom | utility
+	_wall_z(r, "wall_in", -1.4, [[1.2, 1.8, F, H], [2.6, X1, F, H], [1.8, 2.6, F + 2.1, H]])                    # utility | kitchen
+	_wall_x(r, "wall_in", 1.2, [[-1.4, 1.9, F, H], [2.9, ZF, F, H], [1.9, 2.9, F + 2.2, H]])                    # hall | kitchen
 	r.box("wains", Vector3(X0 + 0.015, F + 0.5, 1.5), Vector3(0.03, 1.0, 4.6))
-	# ======== HALL: shoes off on the bench, coat on the hooks, keys on the rack, a look in the mirror on the way out
-	r.prop("shoe_bench", 0.93, 3.1, -90.0)
-	r.prop("key_rack_wall", 1.14, 3.1, -90.0, 1.35)
+	# the stair: sixteen steps, the slab's edges round the opening
+	var rise := (FA - F) / float(N)
+	for k in N:
+		var top := F + rise * float(k + 1)
+		var z0 := SZ0 - 0.25 * float(k + 1); var z1 := SZ0 - 0.25 * float(k)
+		var bc := Vector3((SX0 + SX1) * 0.5, (F + top) * 0.5, (z0 + z1) * 0.5); var bs := Vector3(SX1 - SX0, top - F, 0.25)
+		r.box("stair", bc, bs)
+		r.walk_boxes.append([bc.x, bc.y, bc.z, bs.x, bs.y, bs.z])
+	for ed: Array in [[SX0 - 0.02, SZ1, SX0, 0.6], [SX1, SZ1, SX1 + 0.02, 0.6], [SX0, 0.6, SX1, 0.62]]:
+		r.box("ceil", Vector3((float(ed[0]) + float(ed[2])) * 0.5, (H + A2) * 0.5, (float(ed[1]) + float(ed[3])) * 0.5), Vector3(float(ed[2]) - float(ed[0]), A2 - H, float(ed[3]) - float(ed[1])))
+	# ======== HALL: sit on the bench for the shoes (the key rack over it), the coat hooks by the door, the mirror
+	r.prop("shoe_bench", -1.14, 1.6, 90.0)
+	r.prop("key_rack_wall", -1.36, 1.6, 90.0, 1.35)
 	r.prop("coat_hook_rail", 0.75, ZF - 0.05, 180.0, 1.75)
-	r.prop("mirror_rect", -1.36, 3.6, 90.0, 1.1)
-	r.prop("potted_plant", -1.1, 1.0)
+	r.prop("mirror_rect", -1.36, 3.62, 90.0, 1.1)
 	# ======== LIVING: the sofa faces the TV across the rug; the reading chair in the bay with its lamp and a side table
 	r.prop("tv_console", X0 + 0.24, 0.6, 90.0)
 	r.prop("tv_set", X0 + 0.24, 0.6, 90.0, 0.55)
@@ -3667,7 +3686,7 @@ func _home(id := "home_n1") -> void:
 	r.prop("bookcase", -4.4, -0.8 + 0.25, 0.0)
 	r.prop("frame_print_large", -1.44, 0.6, -90.0, 1.5)
 	r.prop("potted_plant", X0 + 0.3, 3.5)
-	# ======== KITCHEN-DINER: fridge, sink under the side window, stove along the east wall; the table by the front window
+	# ======== KITCHEN-DINER: fridge, sink under the side window, stove; the table by the front window; the sideboard
 	r.prop("fridge_home", X1 - 0.48, -0.85, -90.0)
 	r.prop("sink_base", X1 - 0.37, 0.4, -90.0)
 	r.prop("dish_rack", X1 - 0.3, 0.75, -90.0, 1.06)
@@ -3678,51 +3697,100 @@ func _home(id := "home_n1") -> void:
 	for cx: float in [2.85, 3.55]:
 		r.prop("dining_chair", cx, 1.95, 0.0); r.prop("dining_chair", cx, 3.25, 180.0)
 	r.prop("fruit_bowl", 3.2, 2.6, 0.0, 0.75)
-	r.prop("sideboard", 2.9, -1.4 + 0.3, 0.0)
-	r.prop("frame_print_medium", 2.9, -1.4 + 0.08, 0.0, 1.55)
-	r.prop("indoor_bin", 4.4, -1.4 + 0.25)
-	# ======== BEDROOM: the bed's head on the inner wall, a nightstand and lamp each side, the dresser and its mirror
-	r.prop("bed_queen", -2.68, -3.3, -90.0)
-	for nz: float in [-2.0, -4.6]:
-		r.prop("nightstand", -1.87, nz, -90.0)
-		r.prop("hurricane_lamp", -1.87, nz, -90.0, 0.58)
-	r.prop("rug_round", -3.4, -3.3)
-	r.prop("frame_ocean", -1.64, -3.3, -90.0, 1.55)
-	r.prop("dresser", X0 + 0.29, -3.7, 90.0)
-	r.prop("mirror_rect", X0 + 0.04, -3.7, 90.0, 1.15)
-	r.prop("laundry_hamper", X0 + 0.3, -1.1)
-	# ======== BATHROOM: the basin under the small high window, its mirror below the glass; the tub; the toilet; the washer
-	# (the tub along the back wall under the high window, the basin and its mirror on the west wall, the toilet and the
-	# washer on the east wall)
+	r.prop("sideboard", 3.8, -1.4 + 0.3, 0.0)
+	r.prop("frame_print_medium", 3.8, -1.4 + 0.08, 0.0, 1.55)
+	r.prop("indoor_bin", 1.55, -1.15)
+	# ======== STUDY (back left, its two windows): the desk under the back window, the bookcases, the word board
+	r.prop("office_desk", -4.0, ZB + 0.39, 180.0)
+	r.prop("office_chair", -4.0, -4.0, 180.0)
+	r.prop("globe_desktop", -3.5, ZB + 0.3, 0.0, 0.76)
+	r.prop("books_stack", -4.6, ZB + 0.35, 10.0, 0.76)
+	r.prop("bookcase", -1.85, -3.4, -90.0); r.prop("bookcase", -1.85, -4.5, -90.0)
+	r.prop("whiteboard_wall", -3.6, -0.86, 180.0, 1.0)
+	r.prop("lounge_chair", -5.1, -2.0, 90.0)
+	r.prop("potted_plant", X0 + 0.3, ZB + 0.3)
+	# ======== BATHROOM: the tub under the high window, the basin and its mirror on the west wall, the toilet
 	r.prop("bathtub", -0.7, ZB + 0.38, 0.0)
 	r.prop("vanity_sink", -1.26, -3.2, 90.0)
 	r.prop("mirror_rect", -1.56, -3.2, 90.0, 1.15)
 	r.prop("toiletry_set", -1.24, -2.95, 90.0, 0.97)
 	r.prop("toilet", 1.0, -4.4, -90.0)
-	r.prop("washer_home", 0.98, -3.1, -90.0)
 	r.prop("bath_mat", -0.6, -4.1, 0.0)
-	r.prop("towel_hand", -0.95, -2.46, 180.0, 1.3)
-	# ======== STUDY: the desk under the back window (the chair faces it), the bookcases, the word board, a reading chair
-	r.prop("office_desk", 4.0, ZB + 0.39, 180.0)
-	r.prop("office_chair", 4.0, -4.0, 180.0)
-	r.prop("globe_desktop", 4.5, ZB + 0.3, 0.0, 0.76)
-	r.prop("books_stack", 3.4, ZB + 0.35, 10.0, 0.76)
-	r.prop("bookcase", 1.65, -3.4, 90.0); r.prop("bookcase", 1.65, -4.5, 90.0)
-	r.prop("whiteboard_wall", 3.6, -1.46, 180.0, 1.0)
-	r.prop("lounge_chair", 5.1, -2.2, -90.0)
-	r.prop("potted_plant", X1 - 0.3, ZB + 0.3)
-	# ======== the corridor: a console for the post and a lamp, a picture over it
-	r.prop("credenza", 0.88, -0.4, -90.0)
-	r.prop("hurricane_lamp", 0.88, -0.9, -90.0, 0.75)
-	r.prop("frame_print_medium", 1.14, -0.4, -90.0, 1.5)
-	r.prop("frame_print_tall", -1.56, -1.9, 90.0, 1.3)
-	# ---- light: a warm pendant in each room, the reading lamp, daylight at the windows
-	for lp: Array in [[-0.2, 2.4, 0.4], [-3.7, 0.8, 0.5], [3.2, 2.6, 0.6], [4.4, 0.4, 0.0], [-3.4, -3.0, 0.4], [0.0, -3.7, 0.0], [3.6, -3.2, 0.4], [-0.1, -1.0, 0.0]]:
+	r.prop("towel_hand", 0.95, -2.46, 180.0, 1.3)
+	# ======== UTILITY (back right, from the kitchen): washer and dryer under the window, the pantry, the ironing board
+	r.prop("washer_home", 3.6, ZB + 0.38, 0.0); r.prop("dryer_home", 4.4, ZB + 0.38, 0.0)
+	r.prop("upper_cabinet", X1 - 0.2, -3.2, -90.0, 1.5)
+	r.prop("laundry_hamper", 2.8, ZB + 0.3)
+	r.prop("storage_cabinet", X1 - 0.25, -2.0, -90.0)
+	r.prop("ironing_board", 3.4, -2.6, 0.0)
+	r.prop("woven_basket", 1.8, ZB + 0.25)
+	# ============================================================================================== THE ATTIC
+	var afl := [[X0, KB, SX0, KF], [SX1, KB, X1, KF], [SX0, KB, SX1, SZ1], [SX0, 0.6, SX1, KF]]
+	for af: Array in afl:
+		r.flat("floor_attic", float(af[0]), float(af[1]), float(af[2]), float(af[3]), A2)
+		r.walk_boxes.append([(float(af[0]) + float(af[2])) * 0.5, (H + FA) * 0.5, (float(af[1]) + float(af[3])) * 0.5, float(af[2]) - float(af[0]), FA - H, float(af[3]) - float(af[1])])
+	# the knee walls, the gables, the sloped ceilings and the collar
+	r.wall("wall_att", "z", KF, X0, X1, FA, KY, -1.0); r.wall("wall_att", "z", KB, X0, X1, FA, KY, 1.0)
+	r.wall("wall_att", "x", X0, KB, KF, FA, CY, 1.0); r.wall("wall_att", "x", X1, KB, KF, FA, CY, -1.0)
+	for kw: Array in [[KF, KF + 0.1], [KB - 0.1, KB]]: r.walk_boxes.append([0.0, (FA + KY) * 0.5, (float(kw[0]) + float(kw[1])) * 0.5, X1 - X0, KY - FA, 0.1])
+	var t: float = r._mats["roof_in"][1]
+	for sl: Array in [[CF, CY, KF, KY, -1.0], [KB, KY, CB, CY, 1.0]]:
+		var za := float(sl[0]); var ya := float(sl[1]); var zb := float(sl[2]); var yb := float(sl[3])
+		var n := Vector3(0, -(zb - za), (yb - ya)).normalized()
+		if n.y > 0.0: n = -n
+		r._q("roof_in", Vector3(X0, ya, za), Vector3(X1, ya, za), Vector3(X1, yb, zb), Vector3(X0, yb, zb), n,
+			Vector2(X0, za) / t, Vector2(X1, za) / t, Vector2(X1, zb) / t, Vector2(X0, zb) / t)
+	r.flat("roof_in", X0, CB, X1, CF, CY, false)
+	# the bedroom's and the guest room's walls (doors off the landing, z -2.4 .. -1.6) and the railing round the stairwell
+	for px: float in [-1.0, 2.3]:
+		_wall_x(r, "wall_att", px, [[KB, -2.4, FA, CY], [-1.6, KF, FA, CY], [-2.4, -1.6, FA + 2.1, CY]])
+		for seg: Array in [[KB, -2.4], [-1.6, KF]]: r.walk_boxes.append([px, (FA + CY) * 0.5, (float(seg[0]) + float(seg[1])) * 0.5, 0.12, CY - FA, float(seg[1]) - float(seg[0])])
+	var rails := [[SX0 - 0.06, SZ1, SX0 - 0.02, 0.62], [SX1 + 0.02, SZ1, SX1 + 0.06, 0.62], [SX0 - 0.06, 0.62, SX1 + 0.06, 0.66]]
+	for rl: Array in rails:
+		var rc := Vector3((float(rl[0]) + float(rl[2])) * 0.5, FA + 0.47, (float(rl[1]) + float(rl[3])) * 0.5); var rs := Vector3(float(rl[2]) - float(rl[0]), 0.94, float(rl[3]) - float(rl[1]))
+		r.box("rail", rc, rs)
+		r.walk_boxes.append([rc.x, rc.y, rc.z, rs.x, rs.y, rs.z])
+	# ======== BEDROOM (west): the bed's head on the gable wall under the ridge, a nightstand and lamp each side, the
+	# dresser and its mirror on the partition, the armchair at the knee wall, the hamper
+	r.prop("bed_queen", -4.64, -0.6, 90.0, A)
+	for nz: float in [-1.75, 0.55]:
+		r.prop("nightstand", -5.45, nz, 90.0, A)
+		r.prop("hurricane_lamp", -5.45, nz, 90.0, A + 0.58)
+	r.prop("frame_ocean", X0 + 0.04, -0.6, 90.0, A + 1.55)
+	r.prop("rug_round", -3.4, -0.6, 0.0, A)
+	r.prop("dresser", -1.36, 0.7, -90.0, A)
+	r.prop("mirror_rect", -1.08, 0.7, -90.0, A + 1.15)
+	r.prop("lounge_chair", -3.2, 2.15, 180.0, A)
+	r.prop("laundry_hamper", -1.4, -3.4, 0.0, A)
+	r.prop("potted_plant", -5.3, 2.3, 0.0, A)
+	# ======== GUEST ROOM (east): the bed's head on the gable, a nightstand and lamp, a chair, a plant
+	r.prop("bed_queen", 4.64, -0.6, -90.0, A)
+	r.prop("nightstand", 5.45, 0.55, -90.0, A); r.prop("hurricane_lamp", 5.45, 0.55, -90.0, A + 0.58)
+	r.prop("frame_print_large", X1 - 0.04, -0.6, -90.0, A + 1.6)
+	r.prop("rug_round", 3.4, -0.6, 0.0, A)
+	r.prop("lounge_chair", 3.4, 2.15, 180.0, A)
+	r.prop("potted_plant", 5.3, 2.3, 0.0, A)
+	# ======== LANDING: a plant and a lamp by the rail
+	r.prop("potted_plant", -0.6, 2.3, 0.0, A)
+	r.prop("floor_lamp", 1.75, 2.3, 0.0, A)
+	# ---- light: a warm pendant in each room, the reading lamp, daylight at the windows; upstairs under the collar
+	for lp: Array in [[-0.6, 2.6, 0.4], [-3.7, 0.8, 0.5], [3.2, 2.6, 0.6], [4.4, 0.4, 0.0], [-3.6, -3.0, 0.4], [0.0, -3.7, 0.0], [3.6, -3.2, 0.0], [-0.6, -1.0, 0.0]]:
 		r.pendant(float(lp[0]), float(lp[1]), H, float(lp[2]), Color(1.0, 0.86, 0.64), 0.8, 5.0, float(lp[2]) == 0.0)
+	for la: Vector2 in [Vector2(-3.4, -0.6), Vector2(4.0, -0.6), Vector2(-0.4, -0.6)]:
+		r.pendant(la.x, la.y, CY, 0.6, Color(1.0, 0.86, 0.64), 0.9, 6.0)
 	_daylight(r, -3.3, F + 1.6, 4.5, 0.4, 4.0)
 	_daylight(r, 4.2, F + 1.6, ZF - 0.7, 0.4, 4.5)
-	_wear(r, F, [[-0.2, 2.6, 1.0, 2.4], [-0.2, -0.8, 1.0, 3.0], [3.8, 1.0, 2.0, 1.2], [-2.8, 1.8, 1.4, 1.0]])
+	_wear(r, F, [[-0.6, 2.6, 1.2, 2.4], [-0.6, -0.8, 1.2, 3.0], [3.8, 1.0, 2.0, 1.2], [-2.8, 1.8, 1.4, 1.0]])
 	var root := r.build()
+	# ---- the two floors for the indoor checker (check_rooms.gd "levels"): each its floors, partitions, way in
+	var gsol: Array = r._solids.duplicate(); gsol.append([SX0, SZ1, SX1, SZ0, FA])
+	var asol: Array = []
+	for px2: float in [-1.0, 2.3]:
+		for seg2: Array in [[KB, -2.4], [-1.6, KF]]: asol.append([px2 - 0.06, float(seg2[0]), px2 + 0.06, float(seg2[1])])
+	for rl2: Array in rails: asol.append([float(rl2[0]), float(rl2[1]), float(rl2[2]), float(rl2[3])])
+	root.set_meta(&"levels", [
+		{"name": "ground", "y0": -1.0, "y1": 3.55, "floors": gfl, "solids": gsol, "doors": root.get_meta(&"entrances", [])},
+		{"name": "attic", "y0": 3.55, "y1": 9.0, "floors": afl, "solids": asol, "doors": [["z", SZ1, SX0, SX1, SZ1 + 0.4]]}])
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "home", "name": "Home"})
 	r.save(id)
 	root.free()

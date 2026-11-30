@@ -802,6 +802,15 @@ func _room_meta(nm: String) -> Dictionary:
 		var sxf := _room_rel(sh, rn)
 		for v in fs: var w := sxf * v; lo = lo.min(w); hi = hi.max(w)      # (the shell's size only: its faces are not the collision)
 	faces.append_array(_room_box(rn, lo, hi))
+	# (30 Nov, Yasin: "Unlock and work") the room's inner walls (meta "solids": each partition standing on the floor, as high
+	# as it is, its doorways left open - before this, every partition could be walked through) and its extra walking parts
+	# (meta "walk_boxes": a stair's steps, an upper floor, its railings and walls)
+	var ytop := maxf(hi.y, 2.6) if hi.y > -1e8 else 3.2
+	for sd: Array in rn.get_meta(&"solids", []):
+		faces.append_array(_col_box(Vector3(float(sd[0]), 0.0, float(sd[1])), Vector3(float(sd[2]), float(sd[4]) if sd.size() > 4 else ytop, float(sd[3]))))
+	for wb: Array in rn.get_meta(&"walk_boxes", []):
+		var wc := Vector3(float(wb[0]), float(wb[1]), float(wb[2])); var wh := Vector3(float(wb[3]), float(wb[4]), float(wb[5])) * 0.5
+		faces.append_array(_col_box(wc - wh, wc + wh))
 	var props := rn.get_node_or_null(^"Props")
 	if props:      # a box for each piece of furniture (its mesh's box, placed)
 		var boxes: Array = []      # [mesh box, room-frame transform]
@@ -867,6 +876,16 @@ func _room_box(rn: Node3D, lo: Vector3, hi: Vector3) -> PackedVector3Array:
 			if float(c[2]) < y1: quad.call(pt.call(float(c[0]), float(c[2])), pt.call(float(c[1]), float(c[2])), pt.call(float(c[1]), y1), pt.call(float(c[0]), y1))      # over the door
 			s0 = maxf(s0, float(c[1]))
 		if float(w[3]) > s0: quad.call(pt.call(s0, y0), pt.call(float(w[3]), y0), pt.call(float(w[3]), y1), pt.call(s0, y1))
+	return out
+
+## an axis-aligned box's six faces (collision triangles; the room's collision is double-sided)
+func _col_box(lo: Vector3, hi: Vector3) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var c := [Vector3(lo.x, lo.y, lo.z), Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, lo.y, hi.z), Vector3(lo.x, lo.y, hi.z),
+		Vector3(lo.x, hi.y, lo.z), Vector3(hi.x, hi.y, lo.z), Vector3(hi.x, hi.y, hi.z), Vector3(lo.x, hi.y, hi.z)]
+	for q: Array in [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]:
+		out.append(c[q[0]]); out.append(c[q[1]]); out.append(c[q[2]])
+		out.append(c[q[0]]); out.append(c[q[2]]); out.append(c[q[3]])
 	return out
 
 func _room_rel(n: Node3D, r: Node3D) -> Transform3D:      # a node's transform in its room's frame (the room is not in the tree)
