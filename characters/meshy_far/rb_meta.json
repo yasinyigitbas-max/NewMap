@@ -12,135 +12,273 @@
 			"lm": 0.45,
 			"tag": ""
 		},
+		"npc_07": {
+			"g": "men",
+			"layer": 2.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_08": {
+			"g": "women",
+			"layer": 3.0,
+			"lm": 0.45,
+			"tag": ""
+		},
 		"npc_09": {
 			"g": "women",
-			"layer": 2.0,
+			"layer": 4.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_10": {
 			"g": "men",
-			"layer": 3.0,
+			"layer": 5.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_11": {
 			"g": "men",
-			"layer": 4.0,
+			"layer": 6.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_12": {
 			"g": "women",
-			"layer": 5.0,
+			"layer": 7.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_13": {
 			"g": "men",
-			"layer": 6.0,
+			"layer": 8.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_14": {
 			"g": "women",
-			"layer": 7.0,
+			"layer": 9.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_15": {
 			"g": "men",
-			"layer": 8.0,
+			"layer": 10.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_16": {
 			"g": "men",
-			"layer": 9.0,
+			"layer": 11.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_17": {
 			"g": "women",
-			"layer": 10.0,
+			"layer": 12.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_18": {
+			"g": "women",
+			"layer": 13.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_19": {
 			"g": "women",
-			"layer": 11.0,
+			"layer": 14.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_20": {
 			"g": "men",
-			"layer": 12.0,
+			"layer": 15.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_21": {
 			"g": "men",
-			"layer": 13.0,
+			"layer": 16.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_22": {
 			"g": "women",
-			"layer": 14.0,
+			"layer": 17.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_23": {
 			"g": "men",
-			"layer": 15.0,
+			"layer": 18.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_24": {
+			"g": "men",
+			"layer": 19.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_25": {
 			"g": "women",
-			"layer": 16.0,
+			"layer": 20.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_26": {
 			"g": "men",
-			"layer": 17.0,
+			"layer": 21.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_27": {
 			"g": "men",
-			"layer": 18.0,
+			"layer": 22.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_28": {
 			"g": "women",
-			"layer": 19.0,
+			"layer": 23.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_29": {
 			"g": "men",
-			"layer": 20.0,
+			"layer": 24.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_30": {
+			"g": "women",
+			"layer": 25.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_31": {
+			"g": "men",
+			"layer": 26.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_32": {
+			"g": "men",
+			"layer": 27.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_33": {
+			"g": "men",
+			"layer": 28.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_34": {
 			"g": "women",
-			"layer": 21.0,
+			"layer": 29.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_35": {
+			"g": "men",
+			"layer": 30.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_36": {
 			"g": "women",
-			"layer": 22.0,
+			"layer": 31.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_37": {
+			"g": "men",
+			"layer": 32.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_38": {
+			"g": "men",
+			"layer": 33.0,
 			"lm": 0.45,
 			"tag": ""
 		},
 		"npc_39": {
 			"g": "women",
-			"layer": 23.0,
+			"layer": 34.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_40": {
+			"g": "men",
+			"layer": 35.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_41": {
+			"g": "men",
+			"layer": 36.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_42": {
+			"g": "women",
+			"layer": 37.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_43": {
+			"g": "men",
+			"layer": 38.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_44": {
+			"g": "men",
+			"layer": 39.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_45": {
+			"g": "women",
+			"layer": 40.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_46": {
+			"g": "men",
+			"layer": 41.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_47": {
+			"g": "men",
+			"layer": 42.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_48": {
+			"g": "women",
+			"layer": 43.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_49": {
+			"g": "women",
+			"layer": 44.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_50": {
+			"g": "men",
+			"layer": 45.0,
+			"lm": 0.45,
+			"tag": ""
+		},
+		"npc_51": {
+			"g": "women",
+			"layer": 46.0,
 			"lm": 0.45,
 			"tag": ""
 		}

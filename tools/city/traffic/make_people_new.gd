@@ -34,11 +34,11 @@ func _run() -> void:
 		# a woman or a man: the description's first sentence ("The new person is a young Black man of about 25 ...")
 		var first := String(c[3]).to_lower().get_slice(".", 0) + " "
 		female[String(c[0])] = " woman" in first or " girl" in first or " lady" in first or " she " in first
-		var special := false
-		for sp: String in SPECIAL: if sp in String(c[2]): special = true
-		if special: continue
-		if female[String(c[0])] and nw < 12: keep[String(c[0])] = true; nw += 1
-		elif not female[String(c[0])] and nmen < 12: keep[String(c[0])] = true; nmen += 1
+		# (30 Nov, Yasin on build R8: "business people are begging with signs" - "not just beggars, other roles are false
+		# too") EVERY body of the cast now, up to the table's 48: the crowd's rounds give people special bodies (the cook who
+		# smokes, the gang member who rants, the policewoman on patrol), and with only the 24 everyday bodies here each of
+		# them turned into somebody else 14 m away (middle figure, card) - a businessman with the beggar's sign. ~0.7 MB a body
+		if keep.size() < 48: keep[String(c[0])] = true
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT + "tex"))
 	var bodies: Array = []      # [id, female, corners, height, data PackedFloat32Array (blocks x corners x 3)]
 	var stack: Array[Image] = []

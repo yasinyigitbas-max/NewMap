@@ -2,7 +2,7 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
-uid="uid://cjorkeugf1v8o"
+uid="uid://co83g7l5tyv0p"
 path.s3tc="res://.godot/imported/rb_npc_albedo.png-1d144c6746f410cd0ef9521fbe13dc4b.s3tc.ctexarray"
 path.etc2="res://.godot/imported/rb_npc_albedo.png-1d144c6746f410cd0ef9521fbe13dc4b.etc2.ctexarray"
 metadata={
@@ -27,4 +27,4 @@ compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
 slices/horizontal=1
-slices/vertical=24
+slices/vertical=47
