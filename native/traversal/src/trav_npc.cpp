@@ -185,6 +185,13 @@ void TravNpcCharacter::_ready() {
 	skel->move_child(fit, 0);
 	fit->call("bind", skel);
 	leg = (double)fit->get("leg");
+	// A body's own arm opening, where its scene carries one (meta "arm_open_deg", written by tools/build_npc.gd
+	// --arm_open=): the premade female hero player_f1, whose hips are wider than the body the player's 9 degrees
+	// were set on (Yasin, 30 Nov: "it is imperative that player animations play just as good on her as on the
+	// male character"). A body without it keeps the player's number, as before.
+	if (skel != nullptr && skel->get_parent() != nullptr && skel->get_parent()->has_meta("arm_open_deg")) {
+		arm_open_deg = (double)skel->get_parent()->get_meta("arm_open_deg");
+	}
 	// His own pace (27 Nov; open since trav84: "the pace is still the player's"): by the square root of his leg's
 	// share of the player's. NOT in the study, mine: bodies of different sizes walk alike at the same speed over
 	// the square root of leg length (the usual rule of like gaits), and by his whole leg ratio a short body crawled.
