@@ -134,20 +134,29 @@ func _room(r: Node) -> Dictionary:
 	res["browse"] = picked
 	# the seats
 	var seats := []
-	for key in SEATS:
+	# (30 Nov, Yasin on R11, shot 28: "this is supposed to be the university, but there is neither university nor anybody
+	# in it") a lecture place's seats are its lecture rows (six seats a row, 0.6 m apart) and the study room's chairs, and
+	# it takes up to 24 sitters: before, only the hall's waiting benches were listed (the first 10 seats of the list) and
+	# nobody could sit in the lecture hall. Every other room as before.
+	var lecture := String(res.get("kind", "")) == "lecture"
+	var seat_keys: Array = (["lecture_seating_row", "dining_chair"] + SEATS) if lecture else SEATS
+	var cap := 24 if lecture else 10
+	for key in seat_keys:
+		if seats.size() >= cap: break
 		for inst in _instances(props, key):
 			var t: Transform3D = inst.t
 			var fz := t.basis.z; fz.y = 0.0
 			if fz.length() < 0.1: continue
 			fz = fz.normalized()
 			var along := Vector3(fz.z, 0.0, -fz.x)
-			var offs := [-0.42, 0.42] if String(key).contains("bench") else [0.0]
+			var offs := [-0.42, 0.42] if String(key).contains("bench") else ([-1.5, -0.9, -0.3, 0.3, 0.9, 1.5] if key == "lecture_seating_row" else [0.0])
 			for o in offs:
 				var p := t.origin + along * float(o) + fz * 0.08
 				if not _on_floor(floors, p.x, p.z): continue
 				if Vector2(p.x - float(res.queue[0]), p.z - float(res.queue[1])).length() < 1.0: continue
 				seats.append([p.x, p.z, atan2(fz.x, fz.z)])
-				if seats.size() >= 10: break
+				if seats.size() >= cap: break
+			if seats.size() >= cap: break
 	res["seats"] = seats
 	# the first entrance: just inside and just outside its middle
 	var e: Array = ents[0]

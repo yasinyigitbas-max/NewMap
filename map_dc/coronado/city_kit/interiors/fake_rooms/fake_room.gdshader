@@ -17,6 +17,12 @@ uniform float room_d = 5.0;
 uniform vec3 glass_tint : source_color = vec3(0.55, 0.62, 0.68);
 uniform float reflect = 0.1;       // how much sky the glass gives back, straight on (more at a glancing angle)
 uniform float lit = 0.9;            // the room's lights (1 on; lower for a dark closed shop)
+// (30 Nov, package C) the furniture layer of an open shop's storefront (room_lib.storefront_view): the room's furniture
+// photographed onto a card at depth mid_d, cut out by its alpha; a ray that meets the card before the box shows it.
+// Off for the closed shops (their photographed sets have the furniture on the faces).
+uniform bool has_mid = false;
+uniform sampler2D tex_mid : source_color, filter_linear_mipmap;
+uniform float mid_d = 2.5;
 // per window (instance uniforms: one material per set for the whole city)
 instance uniform float floor_y = -1.5;     // the room's floor, metres below the glass's centre
 instance uniform float room_w = 6.0;       // the room's width (at least the glass's width)
@@ -60,6 +66,17 @@ void fragment() {
 	} else {
 		if (d.y < 0.0) c = texture(tex_floor, vec2(u_back, (h.z + room_d) / room_d)).rgb;
 		else c = texture(tex_ceil, vec2(u_back, -h.z / room_d)).rgb;
+	}
+	if (has_mid) {
+		float tm = -mid_d / d.z;
+		if (tm < t) {
+			vec3 hm = p + d * tm;
+			vec2 muv = vec2((hm.x + hw) / room_w, 1.0 - (hm.y - floor_y) / room_h);
+			if (muv.x > 0.0 && muv.x < 1.0 && muv.y > 0.0 && muv.y < 1.0) {
+				vec4 cm = texture(tex_mid, muv);
+				if (cm.a > 0.5) { c = cm.rgb; t = tm; }
+			}
+		}
 	}
 	// deeper is a little darker (the room's light falls off from the window), the shop's own light, the glass's tint
 	c *= mix(1.0, 0.72, clamp(t / (room_d * 1.6), 0.0, 1.0)) * lit * dim;

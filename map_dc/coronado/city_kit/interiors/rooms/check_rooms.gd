@@ -807,6 +807,8 @@ func _room_openings(name: String, root: Node3D, floors: Array) -> Array:
 			if a - w * 0.5 < lo - 0.05 or a + w * 0.5 > hi + 0.05: continue
 			if absf(float(od.plane) - at) > 1.0: continue      # (a wall further out than the room: another part of the building)
 			var reg := String(od.get("region", ""))
+			# (a painted opening the room keeps shut on purpose, meta "shut": [[facade, along]] - no door inside)
+			if (root.get_meta(&"shut", []) as Array).any(func(sh: Array) -> bool: return String(sh[0]) == fac and absf(float(sh[1]) - a) < 0.1): continue
 			if reg == "O_rollup" and (contracts[model] as Dictionary).openings.any(func(q: Dictionary) -> bool: return String(q.region) != "O_rollup" and String(q.facade) == fac and absf(float(q.along) - a) < 0.05): continue
 			var kind := "door" if reg.contains("door") or reg in ["O_rollup", "O_patio"] else "window"
 			var k2 := "%s%.1f" % [axis, a]

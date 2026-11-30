@@ -18,7 +18,10 @@ extends SceneTree
 ##           a 0.2 m grid of spots where his capsule fits (ground under it, no step over 0.35 m), and then he WALKS it:
 ##           "no path" = there is no free way for a 0.25 m body; "blocked" = there is one, and his body still stopped
 ##   out     from the room he walks out through the same door to 2.5 m outside
-## A leg passes when he gets within 0.4 m of where he was going. "stuck" = he came no nearer for 3 s.
+##   in running / out running   the same door at a run (the phone's stick at full tilt)
+## A leg passes when he gets within 0.4 m of where he was going without climbing onto anything (more than 0.6 m over
+## where he set off and where he was going: the body vaults furniture it is pushed into). "stuck" = he came no nearer
+## for 3 s. The way is planned with 0.1 m to spare round the furniture where there is such a way, else the narrowest.
 ## What it does NOT see: the door leaves (they have no collision in the game: they swing open for him within 3 m, drawn
 ## only); the people (the crowd is not loaded); the moment the room's collision arrives (in the game it goes in 400
 ## triangles a frame within 40 m: this walks the finished state); trees the bake leaves out (their trunks stay here).
@@ -35,8 +38,10 @@ const PIECES := "res://map_dc/coronado/city_kit/pieces/"
 const NEAR_PIECES := 40.0      # pieces whose extent comes within this of the building are loaded (their ground and props)
 const BOUNDS := "user://room_walk/piece_bounds.json"      # each layout row's extent in the world (made once: most pieces stand at the origin in world coordinates)
 const CELL := 0.2
-const BODY_R := 0.27           # the body's 0.25 m and a little
+const BODY_R := 0.27           # the body's 0.25 m and a little (the narrowest way there is)
+const KEEP_R := 0.34           # the way a person picks: 0.1 m clear of the furniture (used when there is such a way)
 const STEP := 0.35
+const COAST := 0.9      # the body's walk carries him about this far once the stick is let go (measured, bk_m_ne trace)
 ## the service points a customer must reach, and the side he stands at: +1 = the prop's +Z side, -1 its -Z side
 ## (the kit's facing, checked by rendering every prop from four sides, 18 Nov: coronado-city-interiors skill)
 const SERVICE := {"prop_shop_counter": 1, "prop_bar_counter": 1, "prop_pastry_case": 1, "prop_ticket_booth": 1,
@@ -50,7 +55,9 @@ var only := PackedStringArray()
 var json_out := ""
 var map_dir := ""      # --map=DIR: a picture of each room's walking grid (white free, red blocked, black no ground)
 var blocked := {}
-var grid_only := false      # --gridonly: the grid and its picture, no walking (a debug aid)
+var grid_only := false
+var trace := false      # --trace: where he is every half second, and the waypoints
+var wide := {}      # the grid's spots with a person's margin round them (KEEP_R)      # --gridonly: the grid and its picture, no walking (a debug aid)
 var shard := Vector2i(0, 1)      # --shard=i/n: every n-th place from the i-th (n walkers side by side)
 var layout: Array = []
 var results: Array = []       # [place, entrance, leg, ok, message]
@@ -67,9 +74,13 @@ func _run() -> void:
 		if a.begins_with("--json="): json_out = a.trim_prefix("--json=")
 		if a.begins_with("--map="): map_dir = a.trim_prefix("--map=")
 		if a == "--gridonly": grid_only = true
+		if a == "--trace": trace = true
 		if a.begins_with("--shard="): shard = Vector2i(int(a.trim_prefix("--shard=").get_slice("/", 0)), int(a.trim_prefix("--shard=").get_slice("/", 1)))
 	if not ClassDB.class_exists(&"CityPlayer"):
 		print("WALK RESULT FAIL (the native module is not loaded: native/build.sh for this platform)"); quit(2); return
+	# (nothing needs drawing: the renderer is there for the furniture's MultiMesh data only; drawing every loaded piece on
+	# the software GPU made a frame cost 10x the walk's physics)
+	root.disable_3d = true
 	Engine.set_meta(&"bake_as_library", true)
 	bake = (load(BAKE) as GDScript).new()
 	bake.set(&"out", "user://room_walk/")
@@ -220,8 +231,17 @@ func _place(r: Dictionary) -> void:
 					else: await _walk(back, 0.4)
 			var home := _path(grid, body.global_position, inside, 0.3)
 			if not home.is_empty(): await _walk(home, 0.4)
+		var home2 := _path(grid, body.global_position, inside, 0.3)
+		if not home2.is_empty(): await _walk(home2, 0.4)
 		var ro: Array = await _walk([inside, door_out, outside], 0.4)
 		_log(id, en, "out", ro[0], ro[1])
+		if not ro[0]: continue
+		# (running, as the phone's stick does at full tilt: in and out again)
+		var rin: Array = await _walk([door_out, inside], 0.5, true)
+		_log(id, en, "in running", rin[0], rin[1])
+		if not rin[0]: continue
+		var rout: Array = await _walk([inside, door_out, outside], 0.5, true)
+		_log(id, en, "out running", rout[0], rout[1])
 	rn.free()
 	world.queue_free(); world = null
 	for _i in 3: await process_frame
@@ -290,7 +310,8 @@ func _ground(p: Vector3) -> Vector3:
 	return h.position if not h.is_empty() else Vector3(0, -1.0e9, 0)
 
 ## walk him to each point in turn; [ok, message]
-func _walk(pts: Array, tol: float) -> Array:
+func _walk(pts: Array, tol: float, run := false) -> Array:
+	var y0 := body.global_position.y; var top := y0
 	for wi in pts.size():
 		var goal: Vector3 = pts[wi]
 		var last := wi == pts.size() - 1
@@ -299,18 +320,30 @@ func _walk(pts: Array, tol: float) -> Array:
 			var here := body.global_position
 			var dv := Vector2(goal.x - here.x, goal.z - here.z)
 			var dist := dv.length()
-			if dist < (tol if last else 0.45): break
+			if dist < (maxf(tol, 0.0 if run else COAST) if last else 0.45): break      # (the last, walking: let go a coast's length before it)
 			if dist < best - 0.05: best = dist; since = 0.0
 			since += 1.0 / 60.0; t += 1.0 / 60.0
 			if since > 3.0 or t > 60.0:
 				pl.call(&"set_move", Vector2.ZERO, false)
 				return [false, "stuck at %s, %.2f m short of %s (%s)" % [_v(here), dist, _v(goal), "came no nearer for 3 s" if since > 3.0 else "60 s"]]
+			top = maxf(top, body.global_position.y)
+			if trace and int(t * 60.0) % 30 == 0: print("WALK trace at %s -> waypoint %d/%d %s (%.2f m)" % [_v(body.global_position), wi + 1, pts.size(), _v(goal), dist])
 			var cy := atan2(-dv.x, -dv.y)
 			pl.call(&"set_view", cy, cy, 0.25)
-			pl.call(&"set_move", Vector2(0, 1), false)
+			pl.call(&"set_move", Vector2(0, 1), run)
 			await physics_frame
 	pl.call(&"set_move", Vector2.ZERO, false)
-	for _i in 4: await physics_frame
+	# (he comes to a stop as a person does: the body's walk carries on for a step or two. The next leg starts once he
+	# stands, or the coasting body walks into whatever is ahead - a booth bench - and climbs it)
+	for _i in 120:
+		await physics_frame
+		top = maxf(top, body.global_position.y)
+		if (body.get(&"hvel") as Vector3).length() < 0.05: break
+	var endd := Vector2(body.global_position.x - (pts.back() as Vector3).x, body.global_position.z - (pts.back() as Vector3).z).length()
+	# (where he comes to a stop: walking within 0.6 m of the spot; running, the run carries him on: within 2.5 m)
+	if endd > tol + (2.5 if run else 0.6): return [false, "stopped %.2f m from %s (coasted past or short)" % [endd, _v(pts.back())]]
+	var climbed := top - maxf(y0, (pts.back() as Vector3).y) > 0.6
+	if climbed: return [false, "got there only by climbing %.2f m onto the furniture (a customer walks)" % (top - y0)]
 	return [true, "at %s" % _v(body.global_position)]
 
 func _v(p: Vector3) -> String: return "(%.2f, %.2f, %.2f)" % [p.x, p.y, p.z]
@@ -328,6 +361,9 @@ func _grid(bx: Transform3D, floors: Array, ents: Array, ops: Array) -> Dictionar
 		rects.append([a0, c0, a1, c1] if axis == "z" else [c0, a0, c1, a1])
 	var sh := CapsuleShape3D.new(); sh.radius = BODY_R; sh.height = 1.4
 	var q := PhysicsShapeQueryParameters3D.new(); q.shape = sh; q.collision_mask = 0xFFFFFFFF & ~2
+	var sh2 := CapsuleShape3D.new(); sh2.radius = KEEP_R; sh2.height = 1.4
+	var q2 := PhysicsShapeQueryParameters3D.new(); q2.shape = sh2; q2.collision_mask = 0xFFFFFFFF & ~2
+	wide = {}
 	var ss := world.get_world_3d().direct_space_state
 	var ytop := 0.0      # the room's floor: its doors' sill (a window's sill is higher)
 	for o: Array in ops: if o.size() >= 7 and String(o[6]) == "door": ytop = maxf(ytop, float(o[4]))
@@ -342,13 +378,22 @@ func _grid(bx: Transform3D, floors: Array, ents: Array, ops: Array) -> Dictionar
 				if gp.y > -1.0e8:
 					q.transform = Transform3D(Basis(), gp + Vector3(0, STEP + 0.02 + 0.7, 0))
 					var hits := ss.intersect_shape(q, 1)
-					if hits.is_empty(): g[k] = gp
+					if hits.is_empty():
+						g[k] = gp
+						q2.transform = q.transform
+						if ss.intersect_shape(q2, 1).is_empty(): wide[k] = true
 					else: blocked[k] = String((hits[0].collider as Node).name) + "/" + str(hits[0].shape)
 				else: blocked[k] = "-"
 	return g
 
 ## A* on the grid from the spot nearest `from` to any spot within `reach` of `goal`; world points along it
 func _path(g: Dictionary, from: Vector3, goal: Vector3, reach: float) -> Array:
+	var gw := {}
+	for k: Vector2i in wide: gw[k] = g[k]
+	var p := _path1(gw, from, goal, reach)
+	return p if not p.is_empty() else _path1(g, from, goal, reach)
+
+func _path1(g: Dictionary, from: Vector3, goal: Vector3, reach: float) -> Array:
 	var gl := Vector2(goal.x, goal.z)
 	var start := Vector2i(); var sd := 1.0e9
 	for k: Vector2i in g:
@@ -373,8 +418,8 @@ func _path(g: Dictionary, from: Vector3, goal: Vector3, reach: float) -> Array:
 	var keys: Array = [end]
 	while keys.back() != start: keys.append(came[keys.back()])
 	keys.reverse()
-	# every 4th spot, and the last (the body follows the line; the grid is finer than it needs)
+	# every 2nd spot, and the last (the body follows the line between them)
 	var out: Array = []
 	for i in keys.size():
-		if i % 4 == 0 or i == keys.size() - 1: out.append(g[keys[i]])
+		if i % 2 == 0 or i == keys.size() - 1: out.append(g[keys[i]])
 	return out

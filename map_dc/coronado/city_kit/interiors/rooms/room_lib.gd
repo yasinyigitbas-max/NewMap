@@ -677,7 +677,7 @@ const SIGN_END := 160.0
 ## fights with the building's painted window). One quad, one material per storefront.
 ## Returns false when the faces have not been made yet (the caller puts the flat picture, as before).
 func storefront_view(room: String, name: String, axis: String, plane: float, wall: float, s0: float, s1: float, y0: float, y1: float) -> bool:
-	var base := "res://map_dc/coronado/city_kit/interiors/rooms/pics/%s_%s" % [room, name]
+	var base := "res://map_dc/coronado/city_kit/interiors/rooms/views/%s_%s" % [room, name]      # (not pics/: that folder is hidden from the importer)
 	if not FileAccess.file_exists(base + "_box.json"): return false
 	var bx: Variant = JSON.parse_string(FileAccess.get_file_as_string(base + "_box.json"))
 	if not (bx is Dictionary): return false
@@ -687,6 +687,8 @@ func storefront_view(room: String, name: String, axis: String, plane: float, wal
 		m.set_shader_parameter("tex_" + f, load(base + "_" + f + ".jpg"))
 	m.set_shader_parameter(&"room_h", float(bx.h)); m.set_shader_parameter(&"room_d", float(bx.d))
 	m.set_shader_parameter(&"lit", 1.0); m.set_shader_parameter(&"reflect", 0.08)
+	if ResourceLoader.exists(base + "_mid.png") and bx.has("mid_d"):      # (the furniture layer: the tables in the room's middle)
+		m.set_shader_parameter(&"has_mid", true); m.set_shader_parameter(&"tex_mid", load(base + "_mid.png")); m.set_shader_parameter(&"mid_d", float(bx.mid_d))
 	var n := (Vector3(0, 0, 1) if axis == "z" else Vector3(1, 0, 0)) * signf(plane - wall)
 	var xa := Vector3.UP.cross(n)      # the quad's +X along the glass (its +Z is the outward normal)
 	var mid := (s0 + s1) * 0.5; var my := (y0 + y1) * 0.5
