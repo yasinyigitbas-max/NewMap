@@ -151,7 +151,10 @@ void CityGame::settings_defaults() {
 	// (29 Nov night, perf-2x; Yasin: "im totally okay with 30fps so long as it is rock solid") the frame rate the game is held
 	// at: 30 on a phone (half the work a second of the uncapped 60, the phones thermal-throttled within ~5 min), none on a PC;
 	// Settings: 30 / 60 / Max (0)
-	settings["fps"] = OS::get_singleton()->has_feature("android") ? 30 : 0;
+	// (30 Nov, Yasin on build R8: "frame cap is causing the uneven frames") no cap by default on a phone either: with the
+	// screen at 60 Hz a frame held to 30 that runs 34 ms waits for the next refresh and shows for 50 ms; uncapped it shows
+	// at 34. Settings still offers 30 / 60 / Max
+	settings["fps"] = 0;
 }
 
 void CityGame::load_device() {
