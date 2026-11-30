@@ -23,6 +23,39 @@ uniform vec2 split_band = vec2(22.0, 27.0);
 uniform bool low_level = false;
 uniform float light_k = 0.0;
 varying flat vec2 v_lo;    // texture layer, how much is shown
+uniform sampler2DArray mask_arr : filter_linear_mipmap, repeat_disable;   // (R top, G bottoms: CityCrowd::dye_apply builds it)
+varying flat vec3 v_dt;    // (30 Nov) the top's colour, the bottoms', the light means and whether he is dyed
+varying flat vec3 v_db;
+varying flat vec4 v_dw;
+// (30 Nov, Yasin: "color variations in their clothes") the clothes re-dyed per person, as the old figures were
+// (rb_person.gdshader): the garment's texels (mask: top, bottoms) take the person's colour times the picture's own light
+// against the garment's mean (folds and shade kept, highlights to 1.12x at most). A person's colours come in his
+// INSTANCE_CUSTOM code (CityCrowd::dye_code: 0 = his own clothes; else top + 24 * bottoms + 384 * kind, kind 2 = the
+// suits' colours); the garments' means per body in tlum / blum. All off (code 0) unless the crowd's clothes_dye is on.
+uniform vec3 tops[24];
+uniform vec3 bottoms[16];
+uniform vec3 suits[8];
+uniform float tlum[48];
+uniform float blum[48];
+vec3 dye_s(vec3 c) { return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)); }
+vec3 dye_l(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+void dye_of(int code, int body, out vec3 top, out vec3 bot, out vec4 lw) {
+	int ti = code % 24, bi = (code / 24) % 16, md = code / 384;
+	top = md == 2 ? suits[ti % 8] : tops[ti];
+	bot = md == 2 ? top : bottoms[bi];
+	int b = clamp(body, 0, 47);
+	lw = vec4(tlum[b], blum[b], code > 0 ? 1.0 : 0.0, 0.0);
+}
+vec3 dye_apply(vec3 lin, float wt, float wb, vec3 top, vec3 bot, vec4 lw) {
+	if (lw.z < 0.5 || wt + wb < 0.004) return lin;
+	vec3 s = dye_s(lin);
+	float lum = (s.r + s.g + s.b) / 3.0;
+	float rt = mix(1.0, clamp(lum / max(lw.x, 0.03), 0.4, 1.12), mix(0.35, 0.85, smoothstep(0.06, 0.3, lw.x)));
+	float rb = mix(1.0, clamp(lum / max(lw.y, 0.03), 0.4, 1.12), mix(0.35, 0.85, smoothstep(0.06, 0.3, lw.y)));
+	vec3 dy = (clamp(top * rt, 0.0, 1.0) * wt + clamp(bot * rb, 0.0, 1.0) * wb) / max(wt + wb, 1e-3);
+	return dye_l(mix(s, dy, clamp(wt + wb, 0.0, 1.0)));
+}
+
 varying vec2 v_f;   // the band of the screen-door number this level is drawn in
 
 vec4 tex_at(int i, int row, int w) { return texelFetch(mid_tex, ivec2(i % w, row + i / w), 0); }
@@ -35,7 +68,11 @@ mat4 skin_m(int b, int f, int row, int w) {
 }
 void vertex() {
 	int W = textureSize(mid_tex, 0).x;
-	int body = int(INSTANCE_CUSTOM.x + 0.5);
+	int bx = int(INSTANCE_CUSTOM.x + 0.5);
+	int body = bx % 64;      // (30 Nov: + 64 * his clothes' code)
+	vec3 dt0, db0; vec4 dw0;
+	dye_of(bx / 64, body, dt0, db0, dw0);      // (a varying cannot be an out parameter)
+	v_dt = dt0; v_db = db0; v_dw = dw0;
 	vec4 hd = vec4(heads[6 * body], heads[6 * body + 1], heads[6 * body + 2], heads[6 * body + 3]);
 	if (low_level) { hd.x = heads[6 * body + 4]; hd.z = heads[6 * body + 5]; }
 	int nc = int(hd.x + 0.5);
@@ -75,6 +112,7 @@ void fragment() {
 	if (dn < v_f.x || dn - v_f.x >= (v_f.y - v_f.x) * v_lo.y) discard;
 	vec4 t = texture(albedo_arr, vec3(UV, v_lo.x));
 	ALBEDO = t.rgb;
+	if (v_dw.z > 0.5) { vec4 m = texture(mask_arr, vec3(UV, v_lo.x)); ALBEDO = dye_apply(t.rgb, m.r, m.g, v_dt, v_db, v_dw); }
 	EMISSION = ALBEDO * light_k;
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.35;

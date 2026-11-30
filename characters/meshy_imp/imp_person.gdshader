@@ -15,6 +15,39 @@ uniform ivec2 layer_px = ivec2(320, 576);
 uniform int cols = 10;
 uniform float light_k = 0.0;
 varying flat float v_layer;
+uniform sampler2DArray mask_arr : filter_linear_mipmap, repeat_disable;   // (30 Nov: imp_mask.png, G top, B bottoms)
+varying flat vec3 v_dt;
+varying flat vec3 v_db;
+varying flat vec4 v_dw;
+// (30 Nov, Yasin: "color variations in their clothes") the clothes re-dyed per person, as the old figures were
+// (rb_person.gdshader): the garment's texels (mask: top, bottoms) take the person's colour times the picture's own light
+// against the garment's mean (folds and shade kept, highlights to 1.12x at most). A person's colours come in his
+// INSTANCE_CUSTOM.w code (CityCrowd::dye_code: 0 = his own clothes; else top + 24 * bottoms + 384 * kind, kind 2 = the
+// suits' colours); the garments' means per body in tlum / blum. All off (code 0) unless the crowd's clothes_dye is on.
+uniform vec3 tops[24];
+uniform vec3 bottoms[16];
+uniform vec3 suits[8];
+uniform float tlum[48];
+uniform float blum[48];
+vec3 dye_s(vec3 c) { return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)); }
+vec3 dye_l(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+void dye_of(int code, int body, out vec3 top, out vec3 bot, out vec4 lw) {
+	int ti = code % 24, bi = (code / 24) % 16, md = code / 384;
+	top = md == 2 ? suits[ti % 8] : tops[ti];
+	bot = md == 2 ? top : bottoms[bi];
+	int b = clamp(body, 0, 47);
+	lw = vec4(tlum[b], blum[b], code > 0 ? 1.0 : 0.0, 0.0);
+}
+vec3 dye_apply(vec3 lin, float wt, float wb, vec3 top, vec3 bot, vec4 lw) {
+	if (lw.z < 0.5 || wt + wb < 0.004) return lin;
+	vec3 s = dye_s(lin);
+	float lum = (s.r + s.g + s.b) / 3.0;
+	float rt = mix(1.0, clamp(lum / max(lw.x, 0.03), 0.4, 1.12), mix(0.35, 0.85, smoothstep(0.06, 0.3, lw.x)));
+	float rb = mix(1.0, clamp(lum / max(lw.y, 0.03), 0.4, 1.12), mix(0.35, 0.85, smoothstep(0.06, 0.3, lw.y)));
+	vec3 dy = (clamp(top * rt, 0.0, 1.0) * wt + clamp(bot * rb, 0.0, 1.0) * wb) / max(wt + wb, 1e-3);
+	return dye_l(mix(s, dy, clamp(wt + wb, 0.0, 1.0)));
+}
+
 varying float v_f;
 void vertex() {
 	vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -44,6 +77,9 @@ void vertex() {
 	vec2 px = vec2(float((c % cols) * cell.x) + u * float(cell.x), float((c / cols) * cell.y) + v * float(cell.y));
 	UV = px / vec2(layer_px);
 	v_layer = INSTANCE_CUSTOM.x;
+	vec3 dt0, db0; vec4 dw0;
+	dye_of(int(INSTANCE_CUSTOM.w + 0.5), int(INSTANCE_CUSTOM.x + 0.5), dt0, db0, dw0);      // (a varying cannot be an out parameter)
+	v_dt = dt0; v_db = db0; v_dw = dw0;
 	v_f = smoothstep(fade_band.x, fade_band.y, length(tc));
 }
 void fragment() {
@@ -51,6 +87,7 @@ void fragment() {
 	if (dn >= v_f) discard;
 	vec4 t = texture(albedo_arr, vec3(UV, v_layer));
 	ALBEDO = t.rgb;
+	if (v_dw.z > 0.5) { vec4 m = texture(mask_arr, vec3(UV, v_layer)); ALBEDO = dye_apply(t.rgb, m.g, m.b, v_dt, v_db, v_dw); }
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	EMISSION = ALBEDO * light_k;

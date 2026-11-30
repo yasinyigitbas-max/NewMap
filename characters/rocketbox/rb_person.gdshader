@@ -79,6 +79,7 @@ void vertex() {
 	if (p.w < 0.0) { p.w = -p.w - 1.0; v_solid = 1.0; }
 	float layer_in = UV2.x;
 	vec3 vcol = vec3(-1.0);
+	float vcode = 0.0; int vbody = 0;   // (30 Nov) a new body's corner: its clothes code (2 + top + 16 * bottoms, 0..15 each) and body
 	if (use_pose_tex && far_merged) {
 		int pose = int((p.z + 0.5) / pose_k);
 		p.z -= float(pose) * pose_k;
@@ -90,7 +91,7 @@ void vertex() {
 		NORMAL = texelFetch(pose_tex, cv + ivec2(0, 2 * pose * corner_h + corner_h), 0).xyz;
 		vec4 uvl = texelFetch(pose_tex, cv + ivec2(0, 2 * pose_n * corner_h), 0);
 		UV = uvl.xy; layer_in = uvl.z;
-		if (uvl.w > 1.5) { vcol = uvl.xyz; UV = vec2(0.0); layer_in = 0.0; }   // (29 Nov) a corner colour, not a place in the picture
+		if (uvl.w > 1.5) { vcol = uvl.xyz; UV = vec2(0.0); layer_in = 0.0; vcode = uvl.w - 2.0; vbody = di; }   // (29 Nov) a corner colour, not a place in the picture
 	} else if (use_pose_tex) {
 		int pose = int((p.z + 0.5) / pose_k);
 		p.z -= float(pose) * pose_k;
@@ -125,7 +126,24 @@ void vertex() {
 	v_hobo = role == 2 ? 1.0 : 0.0;
 	// (29 Nov, the far figures of the new bodies, tools/city/traffic/make_people_new.gd) their colour is the corner's own,
 	// in linear light; v_layer -1 tells the fragment stage, v_top carries it (these layers are never re-dyed)
-	if (vcol.x >= 0.0) { v_layer = -1.0; v_top = vcol; }
+	if (vcol.x >= 0.0) {
+		// (30 Nov, Yasin: "color variations in their clothes") the corner's share of the top and the bottoms re-dyed with the
+		// person's colours, as the picture's texels are (dye[] of the new bodies: 0 unless the crowd's clothes_dye is on)
+		float dmn = dye[clamp(vbody, 0, 47)];
+		if (dmn > 0.5 && role == 0 && (px + 3 * py) % 4 != 0 && vcode > 0.5) {
+			float qb = floor(vcode / 16.0 + 0.001), qt = vcode - qb * 16.0;
+			float wt = qt / 15.0, wb = qb / 15.0;
+			vec3 tc = dmn > 1.5 ? suits[(px + py) % 8] : tops[px % 24];
+			vec3 bc = dmn > 1.5 ? tc : bottoms[py % 16];
+			vec3 s = to_s(vcol);
+			float lum = (s.r + s.g + s.b) / 3.0, tlm = top_lum[clamp(vbody, 0, 47)], blm = bot_lum[clamp(vbody, 0, 47)];
+			float rt = mix(1.0, clamp(lum / max(tlm, 0.03), 0.4, 1.12), mix(0.35, 0.85, smoothstep(0.06, 0.3, tlm)));
+			float rb = mix(1.0, clamp(lum / max(blm, 0.03), 0.4, 1.12), mix(0.35, 0.85, smoothstep(0.06, 0.3, blm)));
+			vec3 dy = (clamp(tc * rt, 0.0, 1.0) * wt + clamp(bc * rb, 0.0, 1.0) * wb) / max(wt + wb, 1e-3);
+			vcol = to_l(mix(s, dy, clamp(wt + wb, 0.0, 1.0)));
+		}
+		v_layer = -1.0; v_top = vcol;
+	}
 	int fr = int(fract(p.w) * 997.0) + 13 * px;
 	float fm = face[li];
 	v_face = 0.0; v_lip = vec3(0.0);

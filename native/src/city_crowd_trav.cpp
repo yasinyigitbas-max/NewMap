@@ -383,6 +383,7 @@ void CityCrowd::trav_people_update() {
 			if (!t->body->is_visible()) t->body->set_visible(true);
 			trav_old_pause(*t, nb.ped, false, frames_t);      // (his pose is read now: up to date first)
 			t->mir.set(t->body, nb.ped, nb.ped->skeleton(), true);
+			trav_dye(*t, nb.walker);
 			if (t->mir.on && seat_act && t->seat_dy != 0.0f) t->body->set_global_position(t->body->get_global_position() + Vector3(0, t->seat_dy, 0));
 			if (t->mir.on) { nb.ped->set_drawn(false); if (nb.phone) nb.phone->set_visible(false); if (nb.phone2) nb.phone2->set_visible(false); }
 			else { t->body->set_visible(false); nb.ped->set_drawn(false); }
@@ -425,6 +426,7 @@ void CityCrowd::trav_people_update() {
 		}
 		t->body->set_visible(true);
 		nb.ped->set_drawn(false);
+		trav_dye(*t, nb.walker);      // (30 Nov) his clothes' colours (city_crowd_dye.cpp)
 		trav_old_pause(*t, nb.ped, true, frames_t);
 		if (nb.phone) nb.phone->set_visible(false);
 		if (nb.phone2) nb.phone2->set_visible(false);

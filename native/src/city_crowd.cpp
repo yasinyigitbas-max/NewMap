@@ -370,6 +370,11 @@ void CityCrowd::step_brain(double p_delta) {
 		String off;
 		if (has_meta(OFF_META)) off = get_meta(OFF_META);
 		else { static String arg; static bool read = false; if (!read) { read = true; for (const String &a : OS::get_singleton()->get_cmdline_user_args()) if (a.begins_with("--rounds-off=")) arg = a.substr(13); } off = arg; }
+		{   // (30 Nov) clothes of many colours (city_crowd_dye.cpp): the crowd meta clothes_dye or the user arg --clothesdye
+			static const bool DYE_ARG = OS::get_singleton()->get_cmdline_user_args().has(String("--clothesdye"));
+			static const StringName DYE_META("clothes_dye");
+			set_clothes_dye(has_meta(DYE_META) ? (bool)get_meta(DYE_META) : DYE_ARG);
+		}
 		if (off != rounds_off_s) {
 			rounds_off_s = off;
 			uint32_t m = 0;
@@ -615,7 +620,8 @@ void CityCrowd::draw(double p_alpha) {
 					if (cp < 8 && mr) cp = std::min((int)(mr->ph * 8.0f), 7);
 					float *q = imp_buf.ptrw() + (size_t)n_imp * ROW;
 					q[0] = 1; q[1] = 0; q[2] = 0; q[3] = x; q[4] = 0; q[5] = 1; q[6] = 0; q[7] = r[7]; q[8] = 0; q[9] = 0; q[10] = 1; q[11] = z;
-					q[12] = (float)fb; q[13] = (float)cp; q[14] = yaw; q[15] = 0.0f;
+					q[12] = (float)fb; q[13] = (float)cp; q[14] = yaw;
+					q[15] = clothes_dye && fb < (int)far_dye_mode.size() ? (float)dye_code(i, far_dye_mode[(size_t)fb]) : 0.0f;   // (30 Nov: his clothes, imp_person.gdshader)
 					n_imp++; imp_drawn++; imp_within_24 += q2 < 576.0f;
 					continue;
 				}
@@ -2188,6 +2194,9 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_near_max", "n"), &CityCrowd::set_near_max);
 #ifdef TRAV_IN_GAME
 	ClassDB::bind_method(D_METHOD("set_trav_people", "on"), &CityCrowd::set_trav_people);
+	ClassDB::bind_method(D_METHOD("set_clothes_dye", "on"), &CityCrowd::set_clothes_dye);
+	ClassDB::bind_method(D_METHOD("get_clothes_dye"), &CityCrowd::get_clothes_dye);
+	ClassDB::bind_method(D_METHOD("get_dye_code", "id"), &CityCrowd::get_dye_code);
 	ClassDB::bind_method(D_METHOD("get_trav_people"), &CityCrowd::get_trav_people);
 #endif
 	ClassDB::bind_method(D_METHOD("get_near_max"), &CityCrowd::get_near_max);

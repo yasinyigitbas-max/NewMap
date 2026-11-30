@@ -292,6 +292,9 @@ func _ready() -> void:
 			# (30 Nov) --localpeds: where people go, the street life (CityCrowd, cfg.local in native/src/ped_crowd.h; off = the
 			# old goals 120-520 m away); reports/CROWD BEHAVIOUR.md
 			if "--localpeds" in all_args: people.set_meta(&"local_peds", true)
+			# (30 Nov) --clothesdye: everybody not in a uniform in his own colours (native/src/city_crowd_dye.cpp; off = the
+			# bodies' clothes as made); reports/CROWD CLOTHES.md
+			if "--clothesdye" in all_args: people.set_meta(&"clothes_dye", true)
 			# (30 Nov) the sky: the zeppelins with the shops' ads looping round the island (silent) and the Navy jet passing low
 			# or high now and then (loud), C++ CitySky (native/src/city_sky.h). On in the game; --nosky leaves it out, --sky
 			# puts it into a measuring run
