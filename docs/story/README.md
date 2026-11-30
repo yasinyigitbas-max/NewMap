@@ -1,8 +1,19 @@
 # The story
 
 ## Current: *Alien Status* (working title): `alien_status/`
-**Approved for production by Yasin on 30 Nov** ("Sounds fine so far. I think we can start the production."). The
-production plan: `alien_status/PRODUCTION.md`.
+**Approved for production by Yasin on 30 Nov** ("Sounds fine so far. I think we can start the production."), then
+reviewed before any money was spent (Yasin: "can you request an independent check on the story work you did before
+i commit to spending 100 more dollars on meshy and elevenlabs?").
+
+**Read in this order:**
+1. `alien_status/DECISIONS.md`: the answers to the review. **It wins over every other file.**
+2. `alien_status/REVIEW_30NOV.md`: the independent review (30 Nov) and its gaps.
+3. `alien_status/BIBLE.md`, then the four `MISSIONS_*.md` files, then `OPEN_WORLD.md`, `ROMANCE.md`,
+   `PLACES.md` and `CUTSCENES.md` (the cutscenes mapped to the clips that exist, and the 42 Kimodo takes).
+4. `alien_status/LOOKS.md` (a look sheet for every new body, and who wears which generic body) and
+   `alien_status/STATE.md` (the event log, the flags, checkpoints and saving).
+5. `alien_status/PRODUCTION.md`: the plan and its order (record 1.1 only, play it, then lock the script).
+6. `alien_status/script/`: the prologue and chapter 1 beat by beat, every line with its ElevenLabs tags.
 
 Yasin, 28 Nov: "check coronado source and its story first, then adapt it to work with the map ... make it much more
 game like. this is an english learning game, but it shouldn't make it that obvious and play like a real and great game
@@ -12,39 +23,41 @@ This is the old game's own story (the camp, the gate, the flatmate, the job, the
 the hospital drive) kept in its order, set in the new map's real places, and rebuilt as missions:
 - **Kept:** the old people, events and jokes; about 290 of the old lines word for word (checked against
   `i18n/strings.csv`, the camp playthrough and the dream data); the old job minigames and the old alien dream
-  with its past-tense scramble, as they were.
-- **Changed:** no lesson screens, quizzes or "let me check my phone" on the story path. English is how you act:
-  you say a thing and it happens.
-- **Version 2 (28 Nov, Yasin: "i want it to play much more like gta"):** 39 missions and 115 cutscenes; alien
-  weapons; five wanted stars, busted and wasted; taking cars; races; eleven hobby clubs; strangers in every
-  neighbourhood; the birds (cameras, unkillable, six horror games) and the bird watcher; sharks nine times in ten
-  past the buoys and the edge of the sky the tenth.
+  with its past-tense scramble (now the nightly Report: short, skippable, and not the save).
+- **Changed:** no lesson screens, quizzes, grammar names or "let me check my phone" on the story path. English is how
+  you act: you say a thing and it happens.
+- **Version 2 (28 Nov, Yasin: "i want it to play much more like gta"):** 39 missions and about 115 cutscenes; five
+  wanted stars, busted and wasted; taking cars; races; eleven hobby clubs; strangers in every neighbourhood; the birds
+  (the cameras of a show called ALIEN STATUS, unkillable, six horror games) and the bird watcher; sharks nine times in
+  ten past the buoys and the crew's barge with its painted sky the tenth.
 - **29-30 Nov (Yasin: "remove the alien weapons and only use the weapons existing in the game" and "one male and
-  female character premade"):** the alien kit is gone; the game's own weapons come in one by one (fists, bat,
-  crowbar, pistols from Big Bang Firearms, sawn-off, SMG, shotgun, molotovs, rifle; golf club and knife in the
-  open world), and shouting an order at gunpoint works (*Drop it! Get down!*). Orla pays in wet dollars from the
-  sea. Goo's words stay. No character creator: two premade heroes, and Sal misreads ALIEN on the file as Alan or
-  Ellen.
+  female character premade"):** the game's own weapons come in one by one (fists, bat, crowbar, pistols from Big Bang
+  Firearms, sawn-off, SMG, shotgun, molotovs, rifle; golf club and knife in the open world), and shouting an order at
+  gunpoint works (*Drop it! Get down!*). Orla pays in wet dollars from the sea that only the pawn shop takes. Goo's
+  words stay. No character creator: two premade heroes, and Sal misreads ALIEN on the file as Alan or Ellen.
 - **Love (30 Nov, Yasin: "Add at least 3 love interests into the story for both genders", then "keep them at 3 at
   most flatmate included"):** three love interests, the housemate one of them, each as a woman and a man ({H} the
-  housemate, Lt. Kate / Nate Hale, Gina / Gino Marlow); {F} and Dani / Danny Cruz stay as friends. Dates both
-  ways, yes and no, eating out, the cinema, billiards, gifts both ways. `alien_status/ROMANCE.md`.
+  housemate, Lt. Kate / Nate Hale, Gina / Gino Marlow). Mia ({F}, the same for both heroes) and Ivan are friends.
+  Dates both ways, yes and no, eating out, the cinema, billiards, gifts both ways. `alien_status/ROMANCE.md`.
 - **The places** (30 Nov, Yasin: "rewire the story to the new indoor places and map"): indoors, only the 53
-  hand-made rooms and home, each named by its room id; everything else outdoors. What is still to build is listed
-  for Yasin: `alien_status/PLACES.md`. (`NEW_LOCATIONS.md` belongs to the set-aside version A and was not rewired.)
-- **The script** (30 Nov): the prologue and chapter 1 beat by beat, every line with its ElevenLabs tags:
-  `alien_status/script/`.
+  hand-made rooms and home, each named by its room id; everything else outdoors, checked on the map. What is still
+  to build is listed for Yasin: `alien_status/PLACES.md` section 4. The release is at the Ferry Landing; there is no
+  base gate.
+- **The fix pass (30 Nov, after the review):** the alien rules (a TV crew, 413 bird cameras, the barge and its
+  screen), one calendar, the money (Vince is the landlord), the cast (Dani merged into Ivan; Harbor Systems in place
+  of "Navy men" in every fight), no faces, look sheets, state and saving. `alien_status/DECISIONS.md`.
 - **New:** chapters 3 and 4, made from what the old story left open (the officer's tests, the rent, Grace, Ivan, the
-  locked room, the aliens' return), and three new people: Commander Rhodes, Vince Marlow and Walter Finch.
-- **Places:** every room named is in `docs/INDOORS.md`. Three sets come from the old game (camp, interrogation
-  room, ship) and the base gate needs the kit's unused gatehouse placed.
+  locked room, the aliens' return), and new people: Commander Rhodes, Vince Marlow, Walter Finch, Lt. Hale and Gina /
+  Gino Marlow.
 
-Start with `alien_status/BIBLE.md`, then the four `MISSIONS_*.md` files, then `OPEN_WORLD.md` and `CUTSCENES.md`
-(the cutscenes mapped to the clips that exist, and the 24 new takes they need).
+## Dead drafts: do not use
+Everything below this line is **dead**. It was set aside on 28 Nov, was not used for *Alien Status*, and must not be
+used for anything now: not for scenes, places, lines, names or levels. It is kept only as history.
+- `STORY_BIBLE.md`, `CEFR_MAP.md`, `SCRIPT_0_PROLOGUE_ACT1.md` to `SCRIPT_5_ACT5_EPILOGUE.md`, `MUSIC.md`,
+  `NEW_LOCATIONS.md` (version A, *The Long Way Round*)
+- `long_way_round_a1/`, `wish_you_were_here/`, `version_b/`, `version_c/`, `first_gear/`
 
-The drafts below were set aside on 28 Nov and were not used for it.
-
-## Set aside: *The Long Way Round*, A1 edition: `long_way_round_a1/`
+## (Dead) Set aside: *The Long Way Round*, A1 edition: `long_way_round_a1/`
 Yasin, 20 Nov: "fit the A1 syllabus to your first draft with my scenario … use as few non-existing places and props as
 possible, our game has many locations now".
 
@@ -60,7 +73,7 @@ This is Version A (Yasin's own beats in Yasin's order) rebuilt for A1:
 
 Start with `long_way_round_a1/BIBLE.md`, then `A1_MAP.md`.
 
-## Also A1: *Wish You Were Here*: `wish_you_were_here/`
+## (Dead) Also A1: *Wish You Were Here*: `wish_you_were_here/`
 Yasin, after reading A, B and C: "we aim language starters, and no one can reach B2 in 25 hours from zero." The game
 now covers **A1 only** (A2 is the sequel or the post-game), and Yasin asked for an entirely new story designed for
 that.
@@ -74,7 +87,7 @@ The new story:
 
 Start with `wish_you_were_here/BIBLE.md`, then `A1_MAP.md` (the rules for every player line).
 
-## Earlier: three versions that climb to B2 (kept for their scenes and ideas, not for their level)
+## (Dead) Earlier: three versions that climb to B2 (kept for their scenes and ideas, not for their level)
 Yasin asked (20 Nov 2026) for the old game's story rewritten as a real game that also teaches English, plus two more
 versions of the designer's own. All three:
 - follow the same rules: voice is the verb, the Word Fog with the word > sentence > syntax translation tiers, optional
@@ -82,7 +95,7 @@ versions of the designer's own. All three:
 - follow the same CEFR path (`CEFR_MAP.md`, Pre-A1 to B2, mission by mission);
 - use the same island.
 
-Pick one, or mix scenes between them.
+(Dead: none of these is to be picked or mixed now.)
 
 | | **A: The Long Way Round** | **B: Lost Signal** | **C: The Grand** |
 |---|---|---|---|
