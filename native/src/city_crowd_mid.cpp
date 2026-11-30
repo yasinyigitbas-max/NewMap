@@ -171,7 +171,10 @@ void CityCrowd::mid_put(float *r, const Transform3D &p_xf, int p_body, float p_f
 	r[0] = b.rows[0].x; r[1] = b.rows[0].y; r[2] = b.rows[0].z; r[3] = p_xf.origin.x;
 	r[4] = b.rows[1].x; r[5] = b.rows[1].y; r[6] = b.rows[1].z; r[7] = p_xf.origin.y;
 	r[8] = b.rows[2].x; r[9] = b.rows[2].y; r[10] = b.rows[2].z; r[11] = p_xf.origin.z;
-	r[12] = (float)(p_body + 64 * p_dye); r[13] = p_frame;   // (30 Nov: + 64 * his clothes' code, mid_person.gdshader) r[14] = (float)(p_start + 128 * std::max(p_len, 1)); r[15] = p_op;
+	r[12] = (float)(p_body + 64 * p_dye); r[13] = p_frame;   // (30 Nov: + 64 * his clothes' code, mid_person.gdshader)
+	// (PLAYTEST_R11 #28) the loop and the opacity: the clothes edit left these two inside the comment above, so every
+	// middle figure had opacity 0 and the shader discarded all of him (people within ~30 m were not drawn at all)
+	r[14] = (float)(p_start + 128 * std::max(p_len, 1)); r[15] = p_op;
 }
 
 float CityCrowd::mid_phase_of(int p_body, Skeleton3D *p_sk, int p_lf, int p_rf, bool p_jog) const {
