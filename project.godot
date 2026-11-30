@@ -135,6 +135,16 @@ ck_look_signs={
 "type": "float",
 "value": 1.0
 }
+; building LOD (30 Nov, reports/BUILDING SHADER LOD.md; rt_bldg): beyond the band the buildings skip the normal map and the
+; grime's two reads (their averages instead); 0 = off (every pixel as before), 1 = on. The band in metres from the camera.
+ck_bldg_lod={
+"type": "float",
+"value": 0.0
+}
+ck_bldg_lod_m={
+"type": "vec2",
+"value": Vector2(24, 32)
+}
 ; city light (look uplift, 28 Nov; shaders/rt/rt_city_light.gdshaderinc): the island's baked sky / height maps.
 ; look.gd loads them from runtime/far and turns ck_city_light on; 0 = off (nothing read)
 ck_look_ground={

@@ -60,6 +60,19 @@ uniform float detail_amount = 0.6;
 uniform float detail_m = 0.7;           // world size of the detail tile
 uniform float detail_near = 4.0;        // full strength up to here, gone by detail_far (metres from the camera)
 uniform float detail_far = 12.0;
+// BUILDING LOD (30 Nov, reports/BUILDING SHADER LOD.md; Yasin: buildings cheaper beyond ~25 m, the look the same).
+// Beyond the band the pixel skips what is smaller than a phone pixel there: the normal map (an anisotropic read; flat
+// normal) and the grime's two reads (its film and rain streaks, whose detail is under ~2 % contrast at that distance:
+// their averages instead). Everything else is the same code: the albedo, the ORM (glass, AO, roughness), each
+// building's tint and wear, the contact line, the lit windows, the signs, the city light. Over the band every layer
+// fades to its average (no line, no dither). ck_bldg_lod 0 = off: every pixel as before.
+global uniform float ck_bldg_lod;
+global uniform vec2 ck_bldg_lod_m;      // the band in metres from the camera: every layer up to x, the far path from y
+// the grime's averages at the distance of the far path (measured from assets/coronado_kit/atlases/props_grime.png, the
+// grime of every kit building, at the mip levels a phone samples beyond 25 m; another grime texture needs its own)
+uniform vec3 grime_far_rgb = vec3(0.172, 0.126, 0.074);      // its colour, linear (the texture is source_color)
+uniform float grime_far_film = 0.175;                          // grime.a * 0.35
+uniform float grime_far_streak = 0.26;                         // smoothstep(0.35, 0.85, the streak read's alpha) at mip 4-5
 varying vec3 v_wp;
 varying vec3 v_wn;
 varying float v_y;
@@ -112,14 +125,28 @@ void fragment() {
 	vec4 alb = texture(albedo_tex, UV);
 	vec3 orm = has_orm ? texture(orm_tex, UV).rgb : (lod_glass ? vec3(1.0, mix(0.08, 0.8, alb.a), 0.0) : vec3(1.0, 0.8, 0.0));
 	vec3 a = abs(v_wn);
-	vec2 guv = (a.y >= a.x && a.y >= a.z) ? v_wp.xz : (a.x >= a.z ? v_wp.zy : v_wp.xy);
-	vec4 grime = texture(grime_tex, guv / grime_meters);
+	float cam_d = distance(CAMERA_POSITION_WORLD, v_wp);
+	vec2 guv = (a.y >= a.x && a.y >= a.z) ? v_wp.xz : (a.x >= a.z ? v_wp.zy : v_wp.xy);      // (the grime's and the close-up detail's)
+	// building LOD: 1 = every layer, 0 = the far path; in between the layers fade to their averages (the reads are
+	// skipped only where the weight is 0, so a quad split there differs by nothing)
+	float full = ck_bldg_lod > 0.5 ? 1.0 - smoothstep(ck_bldg_lod_m.x, ck_bldg_lod_m.y, cam_d) : 1.0;
+	vec3 grime_rgb = grime_far_rgb;
+	float film = grime_far_film;
+	float streak_t = grime_far_streak;
+	if (full > 0.0) {
+		vec4 grime = texture(grime_tex, guv / grime_meters);
+		vec2 suv = (a.x >= a.z ? vec2(v_wp.z, v_wp.y) : vec2(v_wp.x, v_wp.y)) * vec2(1.0 / 1.6, 1.0 / 19.0);
+		float st = smoothstep(0.35, 0.85, texture(grime_tex, suv).a);
+		if (full < 1.0) {
+			grime_rgb = mix(grime_rgb, grime.rgb, full); film = mix(film, grime.a * 0.35, full); streak_t = mix(streak_t, st, full);
+		} else {
+			grime_rgb = grime.rgb; film = grime.a * 0.35; streak_t = st;
+		}
+	}
 	float cavity = clamp((1.0 - orm.r) * 1.3, 0.0, 1.0);
 	float foot = 1.0 - smoothstep(0.0, foot_m, v_y);
-	float film = grime.a * 0.35;
 	float wall = 1.0 - smoothstep(0.5, 0.8, a.y);
-	vec2 suv = (a.x >= a.z ? vec2(v_wp.z, v_wp.y) : vec2(v_wp.x, v_wp.y)) * vec2(1.0 / 1.6, 1.0 / 19.0);
-	float streak = smoothstep(0.35, 0.85, texture(grime_tex, suv).a) * wall * streaks;
+	float streak = streak_t * wall * streaks;
 	float amount = clamp((cavity * 0.75 + foot * 0.85 + film + streak * 0.6) * clamp(wear + wear_add, 0.0, 1.0), 0.0, 0.9);
 	// built-in interiors (22 Nov, tools/city/rooms/builtin): vertex alpha < 0.5 = an indoor face (every kit building
 	// exports RGB vertex colours, so alpha is 1 everywhere else): no street grime, no exterior paint tint, no contact
@@ -131,10 +158,10 @@ void fragment() {
 	float sat = max(alb.r, max(alb.g, alb.b)) - min(alb.r, min(alb.g, alb.b));
 	float paint = smoothstep(0.28, 0.55, lum) * (1.0 - smoothstep(0.18, 0.4, sat)) * wall * outdoor;
 	vec3 base = alb.rgb * COLOR.rgb * mix(vec3(1.0), tint, paint);
-	vec3 col = mix(base, base * grime.rgb * 1.1, amount * 0.8);
+	vec3 col = mix(base, base * grime_rgb * 1.1, amount * 0.8);
 	// close-up detail: walls go soft at arm's length (one atlas texel is ~1-2 cm); a fine tiling grain only near the camera
 	if (ck_look_detail > 0.5) {
-		float near_f = (1.0 - smoothstep(detail_near, detail_far, distance(CAMERA_POSITION_WORLD, v_wp))) * smoothstep(0.18, 0.3, orm.g);      // not on glass
+		float near_f = (1.0 - smoothstep(detail_near, detail_far, cam_d)) * smoothstep(0.18, 0.3, orm.g);      // not on glass
 		if (near_f > 0.01) col *= 1.0 + (texture(ck_look_detail_tex, guv / detail_m).r - 0.5) * 1.6 * detail_amount * near_f;
 	}
 	// contact: a thin dark line where the wall stands on the ground
@@ -151,7 +178,10 @@ void fragment() {
 		AO *= cl.x; ALBEDO *= ck_city_shade(cl.y, v_wn);
 		ck_bounce = ALBEDO * ck_city_bounce_at(v_wn, cl.z) * cl.x;
 	}
-	if (has_normal) NORMAL_MAP = texture(normal_tex, UV).rgb;
+	if (has_normal && full > 0.0) {      // (the far path: flat, NORMAL_MAP's default)
+		vec3 nm = texture(normal_tex, UV).rgb;
+		NORMAL_MAP = full < 1.0 ? mix(vec3(0.5, 0.5, 1.0), nm, full) : nm;
+	}
 	vec3 emi = vec3(0.0);
 	if (ck_look_glass > 0.5 && (has_orm || lod_glass)) {
 		// glass = the smooth, non-metal texels of the ORM (roughness 0.08; nothing else in the kit is under 0.25)
