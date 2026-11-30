@@ -12,7 +12,9 @@ extends RefCounted
 ##   --fullsize                         keep the window's size (e.g. 2460 x 1080 to judge the upscaler) instead of 1640 x 720
 ##   --dists=10,25,40,80   (30 Nov, building LOD) per view: the facade straight ahead (a ray 6 m up along the view's yaw),
 ##                         then that facade from each distance (metres, back along the same line, eye 1.6 m over the
-##                         ground there, looking at the facade 4 m up): <view>_d<dist>_<time>.jpg
+##                         ground there, looking at the facade 4 m up): <view>_d<dist>_<time>.jpg. A 5th view field
+##                         (name:x,z:yaw:pitch:metres) puts the facade that far ahead instead of the ray (the rig makes
+##                         collision only within 100 m)
 ##   --aim=4               the facade height those shots look at (metres over the ground at the camera)
 ##   --fov=56              the camera's field of view (the rig's is the driving camera's 74; on foot the game uses 56)
 ##   --png                 lossless .png instead of .jpg (to measure small differences between two runs)
@@ -34,7 +36,7 @@ static func run(rig: Node, folder: String, args: PackedStringArray) -> void:
 			views = []
 			for q in a.trim_prefix("--views=").split(";", false):
 				var f := q.split(":"); var xz := f[1].split_floats(",")
-				views.append([f[0], xz[0], xz[1], float(f[2]) if f.size() > 2 else 0.0, float(f[3]) if f.size() > 3 else 3.0])
+				views.append([f[0], xz[0], xz[1], float(f[2]) if f.size() > 2 else 0.0, float(f[3]) if f.size() > 3 else 3.0, float(f[4]) if f.size() > 4 else 0.0])
 		if a == "--times=day": times = [0.0]
 		if a == "--times=night": times = [1.0]
 		if a.begins_with("--hold="): hold = int(a.trim_prefix("--hold="))
@@ -71,9 +73,11 @@ static func run(rig: Node, folder: String, args: PackedStringArray) -> void:
 		var fh := Vector3(sin(yaw), 0.0, -cos(yaw))
 		await tree.physics_frame
 		var from := Vector3(p.x, gy + 6.0, p.z)
-		var hit: Dictionary = rig.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + fh * 250.0, 0xFFFFFFEF))
-		if not hit.has("position"): rig._say("ERROR no facade ahead of view %s" % v[0]); continue
-		var fp: Vector3 = hit.position
+		var fp := from + fh * float(v[5]) if v.size() > 5 and float(v[5]) > 0.0 else Vector3.ZERO
+		if fp == Vector3.ZERO:
+			var hit: Dictionary = rig.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + fh * 250.0, 0xFFFFFFEF))
+			if not hit.has("position"): rig._say("ERROR no facade ahead of view %s" % v[0]); continue
+			fp = hit.position
 		rig._say("shot facade %s at (%.1f, %.1f, %.1f), %.1f m from the view" % [v[0], fp.x, fp.y, fp.z, Vector2(fp.x - p.x, fp.z - p.z).length()])
 		for d: float in dists:
 			var cp := Vector3(fp.x, 0.0, fp.z) - fh * d

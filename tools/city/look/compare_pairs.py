@@ -24,12 +24,12 @@ def main():
     cw, ch = (int(v) for v in opts.get("crop", "360x220").split("x"))
     sheet_w = int(opts.get("sheetw", "780"))
     os.makedirs(out, exist_ok=True)
-    pat = re.compile(r"^(?P<view>.+?)_d(?P<dist>\d+)_(?P<time>[a-z]+)_" + tag + r"(?P<on>[01])\.(png|jpg)$")
+    pat = re.compile(r"^(?P<view>.+?)(_d(?P<dist>\d+))?_(?P<time>[a-z]+)_" + tag + r"(?P<on>[01])\.(png|jpg)$")
     pairs = {}
     for f in sorted(os.listdir(src)):
         m = pat.match(f)
         if m:
-            pairs.setdefault((m["view"], m["time"], int(m["dist"])), {})[m["on"]] = os.path.join(src, f)
+            pairs.setdefault((m["view"], m["time"], int(m["dist"] or 0)), {})[m["on"]] = os.path.join(src, f)
     lines = ["# %s: off (0) against on (1). diff = |after - before| per channel, 0-255; share of pixels over 2 / 4 / 8 steps" % tag,
              "%-28s %5s %8s | %-28s | %-28s" % ("view_time", "dist", "", "whole picture: mean max >2 >4 >8", "centre crop: mean max >2 >4 >8")]
     rows = {}
@@ -53,7 +53,7 @@ def main():
         for i, im in enumerate(trip):
             c = im.crop((x0, y0, x0 + cw, y0 + ch)).resize((cw * 2, ch * 2), Image.NEAREST)
             crop.paste(c, (i * (cw * 2 + 4), 0))
-        crop.save(os.path.join(out, "crop_%s_d%02d_%s.png" % (view, dist, time)))
+        crop.save(os.path.join(out, ("crop_%s_d%02d_%s.png" % (view, dist, time)) if dist else ("crop_%s_%s.png" % (view, time))))
     for (view, time), rr in rows.items():
         tw = sheet_w
         th = int(rr[0][1][0].height * tw / rr[0][1][0].width)
