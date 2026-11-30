@@ -51,9 +51,9 @@
     "limit.elbow_back": 0.0,
     "limit.elbow_bend": 145.121,
     "limit.hip_cross": 17.881,
-    "limit.hip_ext": 33.154,
-    "limit.hip_flex": 144.568,
-    "limit.hip_spread": 39.919,
+    "limit.hip_ext": 33.159,
+    "limit.hip_flex": 144.569,
+    "limit.hip_spread": 39.92,
     "limit.knee_back": 0.0,
     "limit.knee_bend": 141.089,
     "limit.low_back": 2.812,
@@ -65,7 +65,7 @@
     "limit.mid_side": 11.35,
     "limit.mid_turn": 18.484,
     "limit.neck_back": 59.652,
-    "limit.neck_fwd": 26.089,
+    "limit.neck_fwd": 26.09,
     "limit.neck_side": 21.956,
     "limit.neck_turn": 29.385,
     "limit.shoulder": 134.853,
@@ -98,7 +98,7 @@
     "stairs.down_ankle": 27.422,
     "stairs.down_hip": 33.662,
     "stairs.down_time": 0.475,
-    "stairs.up_ankle": 24.341,
+    "stairs.up_ankle": 24.342,
     "stairs.up_hip": 63.967,
     "stairs.up_time": 0.511,
     "stand.never_still": 1.0,
@@ -154,5 +154,5 @@
   "outside_off": [
     "x.steep45_up_feet"
   ],
-  "tree": "a1371832c5048e11e60c0a0827cbfca065600ba6e43c6c8a3fde8207cf14ba09"
+  "tree": "7d77ce0dadf5c034c1d8a808d26ad0ac16185ab7cea1bc3e919b4f452afc6609"
 }

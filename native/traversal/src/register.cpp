@@ -9,6 +9,9 @@
 #include "trav_hand_place.h"
 #include "trav_mods.h"
 #include "trav_npc.h"
+#include "trav_body_clear.h"
+#include "trav_footprints.h"
+#include "trav_swim.h"
 #include "trav_hold.h"
 #include "trav_interact.h"
 #include "trav_traverse.h"
@@ -37,6 +40,9 @@ void trav_register_classes() {
 	GDREGISTER_CLASS(TravCharacter);
 	GDREGISTER_CLASS(TravBodyFit);
 	GDREGISTER_CLASS(TravNpcCharacter);
+	GDREGISTER_CLASS(TravBodyClear);
+	GDREGISTER_CLASS(TravFootprints);
+	GDREGISTER_CLASS(TravSwim);
 	GDREGISTER_CLASS(TravTraverse);
 	GDREGISTER_CLASS(TravInteract);
 	GDREGISTER_CLASS(TravHold);

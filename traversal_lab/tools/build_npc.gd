@@ -30,9 +30,17 @@ const FINGERS := ["Thumb", "Index", "Middle", "Ring", "Pinky"]
 
 func _initialize() -> void:
 	var name := "npc_01"
+	var arm_open := -1.0        # --arm_open=<deg>: this body's own arm opening (character.gd's arm_open_deg), kept on the
+	                            # scene for npc_character.gd / trav_npc.cpp; none: the player's 9 degrees
+	var body_clear := false     # --body_clear: this body keeps its forearms and hands out of its trunk and thighs
+	                            # (native/traversal/src/trav_body_clear.h; C++ only)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--name="):
 			name = arg.trim_prefix("--name=")
+		if arg.begins_with("--arm_open="):
+			arm_open = float(arg.trim_prefix("--arm_open="))
+		if arg == "--body_clear":
+			body_clear = true
 	var src := ProjectSettings.globalize_path("res://").path_join("../assets/people/meshy/%s/rigged_meshy_mixamo.glb" % name).simplify_path()
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
@@ -233,6 +241,10 @@ func _initialize() -> void:
 	out_mi.skeleton = NodePath("..")
 	sk.owner = model
 	out_mi.owner = model
+	if arm_open >= 0.0:
+		model.set_meta(&"arm_open_deg", arm_open)
+	if body_clear:
+		model.set_meta(&"body_clear", true)
 	var ps := PackedScene.new()
 	ps.pack(model)
 	var out := "res://traversal/npc/%s.scn" % name

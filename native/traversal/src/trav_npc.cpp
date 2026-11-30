@@ -1,5 +1,6 @@
 // See trav_npc.h. Translated from traversal_lab/traversal/npc/body_fit.gd and npc_character.gd, line for line.
 #include "trav_npc.h"
+#include "trav_body_clear.h"
 #include "trav_body.h"
 #include "trav_probe.h"
 
@@ -185,6 +186,26 @@ void TravNpcCharacter::_ready() {
 	skel->move_child(fit, 0);
 	fit->call("bind", skel);
 	leg = (double)fit->get("leg");
+	// A body's own arm opening, where its scene carries one (meta "arm_open_deg", written by tools/build_npc.gd
+	// --arm_open=): the premade female hero player_f1, whose hips are wider than the body the player's 9 degrees
+	// were set on (Yasin, 30 Nov: "it is imperative that player animations play just as good on her as on the
+	// male character"). A body without it keeps the player's number, as before.
+	if (skel != nullptr && skel->get_parent() != nullptr && skel->get_parent()->has_meta("arm_open_deg")) {
+		arm_open_deg = (double)skel->get_parent()->get_meta("arm_open_deg");
+	}
+	// a body's own clearance (trav_body_clear.h), where its scene asks for one (meta "body_clear"): right after the
+	// arm opening, so that hands placed on things after it (ledges, doors, the wheel, holds) keep their places
+	if (skel != nullptr && skel->get_parent() != nullptr && (bool)skel->get_parent()->get_meta("body_clear", false)) {
+		TravBodyClear *clear = memnew(TravBodyClear);
+		trav::parallel_safe(clear);
+		clear->set_name("BodyClear");
+		skel->add_child(clear);
+		Node *arms = skel->get_node_or_null(NodePath("ArmOpen"));
+		if (arms != nullptr) {
+			skel->move_child(clear, arms->get_index() + 1);
+		}
+		clear->bind(skel);
+	}
 	// His own pace (27 Nov; open since trav84: "the pace is still the player's"): by the square root of his leg's
 	// share of the player's. NOT in the study, mine: bodies of different sizes walk alike at the same speed over
 	// the square root of leg length (the usual rule of like gaits), and by his whole leg ratio a short body crawled.

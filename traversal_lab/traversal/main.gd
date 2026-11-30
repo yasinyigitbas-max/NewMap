@@ -91,6 +91,12 @@ func _ready() -> void:
 			hold.name = "Hold"
 			hold.set(&"body", body)
 			body.add_child(hold)
+		# swimming and wading (30 Nov; C++ only: there is no script version). Without water it does nothing.
+		if not ("--script" in OS.get_cmdline_user_args()) and ClassDB.class_exists(&"TravSwim") and character != null and character.get_script() == null:
+			var swim: Node = ClassDB.instantiate(&"TravSwim")
+			swim.name = "Swim"
+			swim.set(&"body", body)
+			body.add_child(swim)
 	if body.has_method(&"can_stand"):
 		# Stage 7: the detection record, measured and drawn (nothing is played from it yet)
 		detect = DetectView.new()

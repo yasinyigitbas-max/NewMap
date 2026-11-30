@@ -23,6 +23,9 @@ func _ready() -> void:
 	skel.move_child(fit, 0)     # (the corrections run in child order: this one first)
 	fit.call(&"bind", skel)
 	leg = float(fit.get(&"leg"))
+	# a body's own arm opening, where its scene carries one (see trav_npc.cpp): player_f1, the female hero
+	if skel.get_parent() != null and skel.get_parent().has_meta(&"arm_open_deg"):
+		arm_open_deg = float(skel.get_parent().get_meta(&"arm_open_deg"))
 
 
 func _gait_for(v: float) -> Vector2:

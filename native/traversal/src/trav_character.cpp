@@ -214,6 +214,11 @@ TravCharacter::TravCharacter() {
 	ACTS["cl_hands_up_back"] = "CL_Hands_Up_Back";
 	ACTS["cl_get_up"] = "CL_Getting_Up";
 	ACTS["cl_flee"] = "CL_Run_Look_Back";
+	// swimming (30 Nov; trav_swim.cpp begins these; NOT in the script version). Added last, so that every act before
+	// keeps its place in the tree. Meshy library clips: reports/Swimming and footprints study.md, A8
+	ACTS["swim_tread"] = "SW_Tread";
+	ACTS["swim_breast"] = "SW_Breast";
+	ACTS["swim_out"] = "SW_To_Edge";
 }
 
 void TravCharacter::_bind_methods() {

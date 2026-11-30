@@ -1,0 +1,29 @@
+{
+  "SW_Breast": {
+    "length": 4.5,
+    "loop": true,
+    "source": "player_v4_Swim_Forward",
+    "travel": [
+      0.000295006670057774,
+      2.12047338485718
+    ]
+  },
+  "SW_To_Edge": {
+    "length": 5.0,
+    "loop": false,
+    "source": "player_v4_Swimming_To_Edge",
+    "travel": [
+      -0.0226949565112591,
+      0.974348366260529
+    ]
+  },
+  "SW_Tread": {
+    "length": 3.0,
+    "loop": true,
+    "source": "player_v4_Swim_Idle",
+    "travel": [
+      0.0,
+      0.0000000745058059692383
+    ]
+  }
+}
