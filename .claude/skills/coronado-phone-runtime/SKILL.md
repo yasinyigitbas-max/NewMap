@@ -91,5 +91,6 @@ bash tools/city/rig/phone_rig.sh run NAME --plan=census --census=day --scale=1.5
   compressed Image instead (a PC without ETC2 converts it on load; the phone uses it as is).
 - A worktree checked out before `.gitattributes` existed has CRLF plan files and the lock test fails on 5 of them:
   restore just those files from git (`rm` + `git checkout HEAD -- <files>`); never a blanket reset.
-- Godot's import rewrites hundreds of `.import` files on the PC: leave them uncommitted.
+- Godot's import rewrites hundreds of `.import` files on the PC: leave the changes to tracked ones uncommitted; new ones
+  are ignored by git (.gitignore, 30 Nov; one that carries settings the asset needs: `git add -f`).
 - Kill only your own processes (check the command line with wmic); other sessions bake on the same PC.

@@ -41,3 +41,12 @@ traversal_lab/out/
 
 # the traversal system's run-time files, copied from traversal_lab/traversal by tools/traversal/sync_to_game.sh
 /traversal/
+
+# (30 Nov) Godot's import stubs: an import writes a .import beside every asset it reads, and this repo keeps most of
+# them out of git (audio, kit props, previews ...), so a fresh checkout's import left thousands of untracked files and
+# the stop hook asked for them to be committed. The rule now: a .import is NOT committed, unless it carries settings
+# the asset needs (a texture array, lossless, mipmaps): those are added with `git add -f` (the tools that write one say
+# so). .import files already in git stay tracked. .uid files ARE committed (Godot's references by uid need them).
+*.import
+# the CSV tables of research_notes are imported as translations by Godot: research_notes/.gdignore keeps Godot out
+*.translation
