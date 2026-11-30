@@ -134,7 +134,9 @@ func _starducks_corner(id := "sd_b_nw") -> void:      # (29 Nov: every branch of
 	var model := "urban/urb_brick_corner"
 	var c: Dictionary = rc[model]
 	var X0 := -8.55; var X1 := 8.55; var ZB := -7.6; var ZF := 7.3; var F := 0.02; var H := 2.95
-	var PZ := -4.9      # the partition between the cafe and the back of house
+	# (30 Nov, R11 "wall built on a window ... game wide"): at z -4.9 its left end stood in the left wall's window (z -5.8 ..
+	# -4.6): at -4.48, clear of it (behind the counter the staff still have 1.1 m)
+	var PZ := -4.48      # the partition between the cafe and the back of house
 	# ---- materials: warm oak floor, cream plaster, the brand's green on the partition, the building's own brick on
 	# the left wall (the corner building is brick: show it inside), tiles in the back
 	r.mat("floor", "WoodFloor051", 2.0, Color(0.95, 0.88, 0.78))
@@ -310,9 +312,13 @@ func _starducks_corner(id := "sd_b_nw") -> void:      # (29 Nov: every branch of
 		var n := Vector3(0, 0, 1) if sf[1] == "z" else Vector3(1, 0, 0)
 		var at := float(sf[2])
 		var cpic := Vector3(mid, my, at + 0.012) if sf[1] == "z" else Vector3(at + 0.012, my, mid)
-		if FileAccess.file_exists(pic): r.plate(pic, cpic, n, w, h)
+		# (30 Nov, R11 shot 11: "isnt shown parallax, just painted over the window static") the room in depth (room_lib
+		# storefront_view); the flat picture only until its faces are made
+		var view := r.storefront_view(id, String(sf[0]), String(sf[1]), at, float(sf[3]), float(sf[4]), float(sf[5]), float(sf[6]), float(sf[7]))
+		if not view and FileAccess.file_exists(pic): r.plate(pic, cpic, n, w, h)
+		if view: _mullions(r, sf)
 		var cdec := Vector3(mid, 1.6, at + 0.03) if sf[1] == "z" else Vector3(at + 0.03, 1.6, mid)
-		r.plate(BR + "starducks/window.png", cdec, n, 2.3, 1.35)
+		r.plate(BR + "starducks/window.png", cdec, n, 2.3, 1.35, false, false, view)
 	var root := r.build()
 	root.set_meta(&"storefronts", fronts)
 	root.set_meta(&"shop", {"id": String(e.id), "kind": "cafe", "name": "Starducks", "chain": "starducks",
@@ -330,8 +336,25 @@ func _storefronts(r: R, room: String, fronts: Array, decal: String, dw: float, d
 		var w := float(sf[5]) - float(sf[4]); var h := float(sf[7]) - float(sf[6])
 		var n := Vector3(0, 0, 1) if sf[1] == "z" else Vector3(1, 0, 0)
 		var at := float(sf[2])
-		if FileAccess.file_exists(pic): r.plate(pic, Vector3(mid, my, at + 0.012) if sf[1] == "z" else Vector3(at + 0.012, my, mid), n, w, h)
-		if decal != "": r.plate(decal, Vector3(mid, dy, at + 0.03) if sf[1] == "z" else Vector3(at + 0.03, dy, mid), n, minf(dw, w - 0.1), minf(dh, (w - 0.1) * dh / dw))
+		# (30 Nov, R11 shot 11: "isnt shown parallax, just painted over the window static") the room in depth (room_lib
+		# storefront_view); the flat picture only until its faces are made
+		var view := r.storefront_view(room, String(sf[0]), String(sf[1]), at, float(sf[3]), float(sf[4]), float(sf[5]), float(sf[6]), float(sf[7]))
+		if not view and FileAccess.file_exists(pic): r.plate(pic, Vector3(mid, my, at + 0.012) if sf[1] == "z" else Vector3(at + 0.012, my, mid), n, w, h)
+		if view: _mullions(r, sf)
+		if decal != "": r.plate(decal, Vector3(mid, dy, at + 0.03) if sf[1] == "z" else Vector3(at + 0.03, dy, mid), n, minf(dw, w - 0.1), minf(dh, (w - 0.1) * dh / dw), false, false, view)
+
+## the storefront's mullions over its room view (the flat picture had them painted in): a dark bar between its panes
+## and round its edge, on the glass, in front of the view (BrandGlass)
+func _mullions(r: R, sf: Array) -> void:
+	var panes := int(sf[8]) if sf.size() > 8 else 1
+	var s0 := float(sf[4]); var s1 := float(sf[5]); var y0 := float(sf[6]); var y1 := float(sf[7]); var at := float(sf[2])
+	var n := Vector3(0, 0, 1) if sf[1] == "z" else Vector3(1, 0, 0)
+	var mp := "res://map_dc/coronado/city_kit/interiors/rooms/pics/mullion.png"
+	for k in range(0, panes + 1):
+		var a := s0 + (s1 - s0) * k / maxi(panes, 1) + (0.035 if k == 0 else (-0.035 if k == panes else 0.0))
+		r.plate(mp, Vector3(a, (y0 + y1) * 0.5, at + 0.025) if sf[1] == "z" else Vector3(at + 0.025, (y0 + y1) * 0.5, a), n, 0.07, y1 - y0, false, false, true)
+	for yy: float in [y0 + 0.035, y1 - 0.035]:
+		r.plate(mp, Vector3((s0 + s1) * 0.5, yy, at + 0.025) if sf[1] == "z" else Vector3(at + 0.025, yy, (s0 + s1) * 0.5), n, s1 - s0, 0.07, false, false, true)
 
 ## ========================================================================================== 6 SEVEN (the first branch)
 ## Gritty Edge, g_v3_g4sw: ck_svc_trade_1d, a single-storey trade block (the old G Ave Mini Mart). Inside 11 x 10.95 m,
@@ -411,7 +434,9 @@ func _six_seven(id := "ss_g4sw") -> void:      # (29 Nov: every branch of the ch
 	r.prop("grocery_shelf", 1.0, PZ + 0.3, 0.0); r.prop("grocery_shelf", 2.2, PZ + 0.3, 0.0)
 	r.prop("security_mirror", X0 + 0.25, ZB + 0.25, 45.0, 2.45)
 	# ---- the stock room: racks, boxes, the mop corner
-	r.prop("pallet_racking", 2.6, ZB + 0.62, 0.0)
+	# (30 Nov, R11 "prop in front of staff door, game wide"): the pallet racking (2.8 m) stood in front of the delivery
+	# roll-up (x 1.4 .. 4.6); the 2 m deep stock room has no other wall it fits: a wall shelf on its left wall instead
+	r.prop("wall_shelf", 0.24, -4.6, 90.0)
 	r.prop("box_stack", 0.6, -4.2, 15.0); r.prop("box_open", 4.55, -5.25, -20.0)
 	r.prop("wall_shelf", X1 - 0.18, -4.6, -90.0)
 	# ---- light: bright panels over the store, one over the counter, the stock room's; daylight at the windows
@@ -580,10 +605,12 @@ func _burger_kong() -> void:
 	r.plate(BR + "burgerkong/pick_up.png", Vector3(0.8, 2.4, KZ + 1.0), Vector3(0, 0, 1), 1.0, 0.25, false, true)
 	for rx: float in [-1.4, -0.6, 0.4, 1.2]: r.box("rod", Vector3(rx, (H + 2.52) * 0.5, KZ + 1.0), Vector3(0.012, H - 2.52, 0.012))
 	# ---- the kitchen: the line along the back wall, the warming table facing the counter, the fridge, shelves
-	r.prop("kitchen_line", -3.4, ZB + 0.45, 0.0); r.prop("kitchen_line", -1.1, ZB + 0.45, 0.0)
+	# (30 Nov, R11 "prop in front of staff door, game wide"): the line stood across the back door (x -2.3 .. -1.3): now either side of it; the wall shelf
+	# was in front of the shut side door (z -5.1 .. -4.1): moved up the wall
+	r.prop("kitchen_line", -4.4, ZB + 0.45, 0.0); r.prop("kitchen_line", 0.0, ZB + 0.45, 0.0)
 	r.prop("steam_table", 0.9, -3.5, 0.0)
 	r.prop("drinks_fridge", 2.7, ZB + 0.42, 0.0)
-	r.prop("wall_shelf", X1 - 0.18, -4.0, -90.0)
+	r.prop("wall_shelf", X1 - 0.18, -3.3, -90.0)
 	r.prop("storage_cabinet", X0 + 0.27, -4.0, 90.0)
 	# ---- right of the counter, on the way out: drinks, condiments, the tray return with its notice
 	r.prop("soda_fountain", 2.75, KZ + 0.4, 0.0)
@@ -827,9 +854,11 @@ func _police() -> void:
 	r.box("wall", Vector3(IX - 0.45, (2.2 + H) * 0.5, IZ), Vector3(0.9, H - 2.2, 0.12))
 	r.box("wall", Vector3(IX, (F + H) * 0.5, (ZB + IZ) * 0.5), Vector3(0.12, H - F, IZ - ZB))
 	r.plate(BR + "police/interview.png", Vector3(IX - 0.45, F + 2.45, IZ + 0.07), Vector3(0, 0, 1), 0.6, 0.26)
-	r.prop("restaurant_table", -8.0, -4.9, 90.0)
-	r.prop("side_chair", -8.0, -4.05, 180.0); r.prop("side_chair", -8.0, -5.75, 0.0)
-	r.prop("mirror_rect", IX - 0.07, -4.9, -90.0, 1.0)
+	# (30 Nov, R11 "prop in front of staff door"): the chair by the back wall sat in front of the back door (x -8.5 ..
+	# -7.5): the table and its chairs 0.4 m toward the room's door
+	r.prop("restaurant_table", -8.0, -4.5, 90.0)
+	r.prop("side_chair", -8.0, -3.65, 180.0); r.prop("side_chair", -8.0, -5.35, 0.0)
+	r.prop("mirror_rect", IX - 0.07, -4.5, -90.0, 1.0)
 	# ---- the squad room: desks with a chair and a visitor's chair (right side two rows, left one row in front of the
 	# interview room), the briefing table under the case board, files and lockers on the back wall, copier, coffee
 	for dz: float in [-1.4, -4.3]:
@@ -889,7 +918,11 @@ func _emergency() -> void:
 	# the partition: blue on the waiting side, the triage opening (x 4.6 .. 6.4) with a header and its sign
 	var T0 := 4.6; var T1 := 6.4
 	r.box("wall_blue", Vector3((X0 + T0) * 0.5, (F + H) * 0.5, ZP), Vector3(T0 - X0, H - F, 0.15))
-	r.box("wall_blue", Vector3((T1 + X1) * 0.5, (F + H) * 0.5, ZP), Vector3(X1 - T1, H - F, 0.15))
+	# (30 Nov, R11 "wall built on a window"): it ran on to the right wall and ended in its window (z -0.7 .. 0.7); the
+	# last metre now steps round the window: a return to z 0.85, then on to the wall
+	r.box("wall_blue", Vector3((T1 + 13.6) * 0.5, (F + H) * 0.5, ZP), Vector3(13.6 - T1, H - F, 0.15))
+	r.box("wall_blue", Vector3(13.6 - 0.075 + 0.075, (F + H) * 0.5, (ZP + 0.925) * 0.5), Vector3(0.15, H - F, 0.925 - ZP + 0.075))
+	r.box("wall_blue", Vector3((13.6 + X1) * 0.5, (F + H) * 0.5, 0.85), Vector3(X1 - 13.6, H - F, 0.15))
 	r.box("wall_blue", Vector3((T0 + T1) * 0.5, (F + 2.3 + H) * 0.5, ZP), Vector3(T1 - T0, H - F - 2.3, 0.15))
 	r.plate(BR + "hospital/triage.png", Vector3((T0 + T1) * 0.5, F + 2.75, ZP + 0.085), Vector3(0, 0, 1), 1.4, 0.48)
 	# ---- check-in: the desk facing the door, two nurses behind it, the sign on the wall over them
@@ -923,13 +956,16 @@ func _emergency() -> void:
 	r.prop("office_chair", 5.4, -1.05, 180.0); r.prop("office_chair", 6.6, -1.05, 180.0)
 	for bi in 4:
 		var bx0 := float(bi) * 3.0
-		r.box("wall", Vector3(bx0, (F + 2.2) * 0.5, (ZB - 4.4) * 0.5), Vector3(0.1, 2.2 - F, -4.4 - ZB))
+		# (30 Nov, R11 "wall built on a window"): the divider at x 3.0 ended in the back window (x 2.9 .. 4.3): at 2.85
+		r.box("wall", Vector3(2.85 if bi == 1 else bx0, (F + 2.2) * 0.5, (ZB - 4.4) * 0.5), Vector3(0.1, 2.2 - F, -4.4 - ZB))
 		r.prop("exam_bed", bx0 + 1.45, ZB + 0.45, 0.0)
 		r.prop("storage_cabinet", bx0 + 2.6, -5.4, -90.0)
 		r.prop("side_chair", bx0 + 0.45, -5.6, 90.0)
 		r.box("rod", Vector3(bx0 + 1.5, F + 2.18, -4.4), Vector3(3.0, 0.03, 0.03))
 		r.box("curtain", Vector3(bx0 + 0.6 + (0.6 if bi % 2 else 0.0), F + 1.2, -4.4), Vector3(1.0, 1.94, 0.03))
-		r.plate(BR + "hospital/exam_%d.png" % (bi + 1), Vector3(bx0 + 1.5, F + 2.6, ZB + 0.02), Vector3(0, 0, 1), 0.75, 0.3)
+		# (30 Nov, R11 "poster on a window"): bays 2 and 4 had their number over the back windows (x 2.9 - 4.3, 10.1 - 11.5)
+		var px := 5.15 if bi == 1 else (9.55 if bi == 3 else bx0 + 1.5)
+		r.plate(BR + "hospital/exam_%d.png" % (bi + 1), Vector3(px, F + 2.6, ZB + 0.02), Vector3(0, 0, 1), 0.75, 0.3)
 	r.box("wall", Vector3(12.0, (F + 2.2) * 0.5, (ZB - 4.4) * 0.5), Vector3(0.1, 2.2 - F, -4.4 - ZB))
 	# ---- the doctors' room, back left (x -5.2 .. -1.2): a desk, files, a cabinet, the staff plate
 	r.box("wall", Vector3(-1.2, (F + H) * 0.5, (ZB - 3.0) * 0.5 - 0.45), Vector3(0.12, H - F, -3.0 - ZB - 0.9))
@@ -1007,7 +1043,8 @@ func _kfp() -> void:
 	_hang(r, BR + "kfp/order_here.png", 1.4, KZ + 1.0, 2.4, 1.0, 0.25, H)
 	_hang(r, BR + "kfp/pick_up.png", 3.22, KZ + 1.0, 2.4, 1.0, 0.25, H)
 	# the kitchen: the fryers' line, the warming table, the drive-thru window on the right wall (its till to the staff)
-	r.prop("kitchen_line", -2.6, ZB + 0.45, 0.0); r.prop("kitchen_line", -0.3, ZB + 0.45, 0.0)
+	# (30 Nov, R11 "prop in front of staff door, game wide"): the line stood across the back door (x -2.3 .. -1.3): now to its right
+	r.prop("kitchen_line", 0.0, ZB + 0.45, 0.0); r.prop("kitchen_line", 2.3, ZB + 0.45, 0.0)
 	r.prop("steam_table", 2.3, -3.6, 0.0)
 	r.prop("drive_thru_window", X1 - 0.22, -3.35, -90.0)      # (clear of the shut side door, z -5.1 .. -4.1)
 	r.plate(BR + "kfp/drive_thru.png", Vector3(X1 - 0.02, 2.6, -3.35), Vector3(-1, 0, 0), 1.0, 0.25)
@@ -1089,7 +1126,8 @@ func _pizza_hurt(id := "ph_ad5nw") -> void:      # (29 Nov: every branch of the 
 	r.plate(BR + "pizzahurt/counter_plain.png", Vector3(0.92, F + 0.5, KZ + 0.765), Vector3(0, 0, 1), 1.82, 0.95)
 	_hang(r, BR + "pizzahurt/order_here.png", -0.92, KZ + 1.0, 2.2, 1.0, 0.25, H)      # (under the menus)
 	r.prop("pizza_oven", 0.0, -4.9, 0.0)
-	r.prop("kitchen_line", -3.6, ZB + 0.45, 0.0)
+	# (30 Nov, R11 "prop in front of staff door, game wide"): the line stood in front of the back door (x -4.7 .. -3.7): 1.1 m to its right
+	r.prop("kitchen_line", -2.5, ZB + 0.45, 0.0)
 	r.prop("steam_table", 3.6, -4.6, 0.0)
 	r.prop("drinks_fridge", X1 - 0.4, -3.9, -90.0)
 	r.prop("storage_cabinet", X0 + 0.27, -3.9, 90.0)
@@ -1138,7 +1176,11 @@ func _pizza_hurt(id := "ph_ad5nw") -> void:      # (29 Nov: every branch of the 
 ## drinks and snacks on the right; the words you need on a board (I HAVE A headache, cold, cough ...).
 func _wallgreeds(id := "wg_hp_west") -> void:      # (29 Nov: every branch of the chain is this design in a building of the same model)
 	var s := _start(id, 0.02); var r: R = s[0]; var e: Dictionary = s[1]
-	var c: Dictionary = rc["ck/ck_svc_trade_1d"]
+	# (30 Nov, R11 "prop in front of staff door, game wide"): the pharmacy (its counters, shelves and red strip) stood
+	# across the model's painted delivery roll-up (back, x 1.4 .. 4.6), shown inside as a shut metal door. The roll-up
+	# never opens (the facade keeps it painted); inside, the pharmacy's back wall is a plain wall now - no door behind it
+	var c: Dictionary = (rc["ck/ck_svc_trade_1d"] as Dictionary).duplicate(true)
+	c.openings = (c.openings as Array).filter(func(o: Dictionary) -> bool: return not (String(o.region) == "O_rollup" and String(o.facade) == "back"))
 	var X0 := -5.5; var X1 := 5.5; var ZB := -5.6; var ZF := 5.35; var F := 0.02; var H := 3.4
 	_shell(r, c, X0, X1, ZB, ZF, F, H, -4.0, "Tiles141", "Tiles143", Color(0.98, 0.98, 0.97))
 	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.78, 0.14, 0.16))
@@ -1202,7 +1244,9 @@ func _wallgreeds(id := "wg_hp_west") -> void:      # (29 Nov: every branch of th
 func _wells_cargo(id := "wc_hs_b2") -> void:      # (29 Nov: every branch of the chain is this design in a building of the same model)
 	var s := _start(id, 0.02); var r: R = s[0]; var e: Dictionary = s[1]
 	var c: Dictionary = rc["commercial/com_bank"]
-	var X0 := -6.55; var X1 := 6.55; var ZB := -6.62; var ZF := 6.4; var F := 0.02; var H := 5.0; var TZ := -2.6; var VZ := -4.6
+	# (30 Nov, Yasin on R11, shot 22: "wall built on a window ... game wide"): the strong room's red wall at z -4.6 ran into
+	# both side walls' windows (z -5.0 .. -3.8): at z -5.1, clear of them
+	var X0 := -6.55; var X1 := 6.55; var ZB := -6.62; var ZF := 6.4; var F := 0.02; var H := 5.0; var TZ := -2.6; var VZ := -5.1
 	_shell(r, c, X0, X1, ZB, ZF, F, H, VZ, "Marble006", "Tiles143", Color(0.96, 0.93, 0.86))
 	r.mat("wains", "Wood058", 1.0, Color(0.38, 0.25, 0.15))
 	r.mat("wall_red", "PaintedPlaster017", 2.0, Color(0.55, 0.13, 0.12))
@@ -1246,7 +1290,8 @@ func _wells_cargo(id := "wc_hs_b2") -> void:      # (29 Nov: every branch of the
 	r.prop("indoor_bin", 2.9, 1.6)
 	r.prop("clock_wall_sunburst", 0.0, VZ + 0.08, 0.0, 4.2)
 	# behind the vault wall: the strong room (cabinets, a safe)
-	for sx: float in [-4.0, -3.1, 3.1, 4.0]: r.prop("storage_cabinet", sx, ZB + 0.28, 0.0)
+	# (shot 22: "prop in front of staff door, game wide"): two lockers stood in front of the back door (x -4.5 .. -3.5)
+	for sx: float in [-5.6, -2.5, 3.1, 4.0]: r.prop("storage_cabinet", sx, ZB + 0.28, 0.0)
 	r.prop("wall_safe", 0.0, ZB + 0.08, 0.0, 1.0)
 	# light: brass pendants hung low in the tall hall, panels over the tellers and the strong room
 	for pp: Vector2 in [Vector2(-3.5, 1.0), Vector2(0.0, 1.0), Vector2(3.5, 1.0), Vector2(-3.5, 3.8), Vector2(3.5, 3.8)]:
@@ -1316,7 +1361,9 @@ func _iffy_lube() -> void:
 	# the office's back wall (the parts room's door in it), blue under the dado
 	_wall_z(r, "wall", OBZ, [[X0, -3.4, F, OH], [-2.5, PX, F, OH], [-3.4, -2.5, 2.2, OH]])
 	for bs: Array in [[X0, -7.3], [-5.7, -5.0], [-2.6, PX]]: r.box("wall_blue", Vector3((float(bs[0]) + float(bs[1])) * 0.5, F + 0.55, ZF - 0.012), Vector3(float(bs[1]) - float(bs[0]), 1.1, 0.02))      # (clear of the door and the window)
-	r.box("wall_blue", Vector3(X0 + 0.012, F + 0.55, (OBZ + ZF) * 0.5), Vector3(0.02, 1.1, ZF - OBZ))
+	# (30 Nov, R11 "wall built on a window"): the band ran 12 cm up into the left window (z -0.7 .. 0.7, from 1.0 m): split
+	# round it, as the front band is round the door and the window
+	for bz2: Array in [[OBZ, -0.7], [0.7, ZF]]: r.box("wall_blue", Vector3(X0 + 0.012, F + 0.55, (float(bz2[0]) + float(bz2[1])) * 0.5), Vector3(0.02, 1.1, float(bz2[1]) - float(bz2[0])))
 	# ---- the service desk: two counters clad in the brand's blue, the till, the keys and the services behind
 	r.prop("shop_counter", -5.6, 0.75, 0.0); r.prop("shop_counter", -3.78, 0.75, 0.0)
 	r.prop("cash_register", -5.85, 0.71, 180.0, 0.964)
@@ -1713,7 +1760,9 @@ func _planet_fitless() -> void:
 	r.plain("mat_rubber", Color(0.25, 0.12, 0.4), 0.9)
 	r.plain("mirror", Color(0.75, 0.8, 0.85), 0.05)
 	# the back wall purple, a yellow stripe round the gym
-	r.box("wall_purple", Vector3((LX + X1) * 0.5, (F + H) * 0.5, ZB + 0.012), Vector3(X1 - LX, H - F, 0.02))
+	# (30 Nov, R11 "wall built on a window ... game wide"): it covered the back wall's three windows: split round them
+	for ps2: Array in [[LX, -3.58], [-2.18, 2.18], [3.58, 7.94], [9.34, X1]]:
+		r.box("wall_purple", Vector3((float(ps2[0]) + float(ps2[1])) * 0.5, (F + H) * 0.5, ZB + 0.012), Vector3(float(ps2[1]) - float(ps2[0]), H - F, 0.02))
 	for sw: Array in [["z", ZF - 0.012, X0, -0.95], ["z", ZF - 0.012, 0.95, X1], ["x", X1 - 0.012, ZB, ZF], ["x", X0 + 0.012, LZ, ZF]]:      # (clear of the door)
 		if sw[0] == "z": r.box("stripe", Vector3((float(sw[2]) + float(sw[3])) * 0.5, F + 0.95, float(sw[1])), Vector3(float(sw[3]) - float(sw[2]), 0.12, 0.02))
 		else: r.box("stripe", Vector3(float(sw[1]), F + 0.95, (float(sw[2]) + float(sw[3])) * 0.5), Vector3(0.02, 0.12, float(sw[3]) - float(sw[2])))
@@ -1723,7 +1772,8 @@ func _planet_fitless() -> void:
 	_wall_x(r, "wall_purple", LX, [[ZB, -3.3, F, H], [-2.4, LZ, F, H], [-3.3, -2.4, 2.2, H]])
 	_hang(r, BR + "planetfitless/lockers.png", LX + 0.75, -2.85, 2.6, 1.2, 0.3, H, false)
 	r.prop("storage_cabinet", X0 + 0.26, -6.2, 90.0); r.prop("storage_cabinet", -10.6, ZB + 0.26, 0.0); r.prop("storage_cabinet", -7.75, ZB + 0.26, 0.0)      # (clear of the window and the back door)
-	r.prop("storage_cabinet", -10.0, LZ - 0.32, 180.0); r.prop("storage_cabinet", -9.1, LZ - 0.32, 180.0); r.prop("storage_cabinet", -8.2, LZ - 0.32, 180.0)
+	# (30 Nov, R11 "prop in front of staff door"): the last locker stood in the doorway's way (x -7.9 ..): the row 0.2 m along
+	r.prop("storage_cabinet", -10.2, LZ - 0.32, 180.0); r.prop("storage_cabinet", -9.3, LZ - 0.32, 180.0); r.prop("storage_cabinet", -8.4, LZ - 0.32, 180.0)
 	r.prop("indoor_bin", -11.35, -2.4)
 	r.prop("waiting_bench", -9.3, -4.2, 0.0)
 	r.prop("mirror_rect", LX - 0.1, -5.6, -90.0, 0.8)
@@ -1993,7 +2043,7 @@ func _driving_school() -> void:
 	r.prop("brochure_rack", X0 + 0.22, 3.5, 90.0)
 	r.plate(BR + "drivingschool/notice_pass.png", Vector3(-6.6, F + 1.75, PZ + 0.07), Vector3(0, 0, 1), 0.8, 0.4)
 	r.plate(BR + "drivingschool/notice_book.png", Vector3(-1.6, F + 1.75, PZ + 0.07), Vector3(0, 0, 1), 0.8, 0.4)
-	r.prop("potted_plant", -2.4, ZF - 0.3); r.prop("indoor_bin", -0.3, PZ + 0.3)
+	r.prop("potted_plant", -0.6, ZF - 0.3); r.prop("indoor_bin", -0.3, PZ + 0.3)      # (30 Nov, R11 "prop in front of a door": the plant was at x -2.4, before the shut second door)
 	# ---- the classroom: the whiteboard on the left wall, the signs and the rules beside it, sixteen chairs facing it,
 	# the teacher's desk (she faces the class)
 	r.prop("whiteboard_wall", X0 + 0.07, -2.2, 90.0, 0.85)
@@ -2051,7 +2101,7 @@ func _pawn() -> void:
 	r.plate(BR + "pawn/notice_loan.png", Vector3(4.9, F + 1.7, KZ + 0.07), Vector3(0, 0, 1), 0.8, 0.4)
 	# ---- the stock room behind: cabinets, TVs waiting, the safe, the desk
 	for sx: float in [-4.9, -3.95, 1.0, 2.0]: r.prop("storage_cabinet", sx, ZB + 0.26, 0.0)
-	r.prop("tv_electronics_stack", -2.6, ZB + 0.34, 0.0)
+	r.prop("tv_electronics_stack", -3.0, ZB + 0.34, 0.0)      # (30 Nov, R11 "prop in front of staff door": was x -2.6, in front of the back door x -2.3 .. -1.3)
 	r.prop("office_desk", 3.0, -3.6, 0.0); r.prop("office_chair", 3.0, -2.9, 180.0)
 	r.prop("wall_safe", -0.4, ZB + 0.08, 0.0, 1.0)      # (clear of the back doors)
 	# ---- the shop: guitars on the left wall, TVs and tools on the right, jewellery in the middle, the rest about
@@ -2158,7 +2208,10 @@ func _pub() -> void:
 	r.plain("pendant_shade", Color(0.12, 0.3, 0.2), 0.4); r.plain("pendant_cord", Color(0.05, 0.05, 0.05), 0.5); r.plain("bulb", Color(1, 0.82, 0.55), 0.3, 6.0)
 	for wz: Array in [[X0, 1.0], [X1, -1.0]]:
 		r.box("wains", Vector3(float(wz[0]) + float(wz[1]) * 0.015, F + 0.6, (ZB + ZF) * 0.5), Vector3(0.03, 1.2, ZF - ZB))
-	r.box("wall_green", Vector3(0.0, (F + H) * 0.5 + 0.6, ZB + 0.012), Vector3(X1 - X0, H - F - 1.2, 0.02))
+	# (30 Nov, R11 "wall built on a window ... game wide"): the green band ran the whole back wall, over its door (x -2.3 ..
+	# -1.3) and its window (x 2.71 .. 3.41): split round them
+	for gs: Array in [[X0, -2.3], [-1.3, 2.71], [3.41, X1]]:
+		r.box("wall_green", Vector3((float(gs[0]) + float(gs[1])) * 0.5, (F + H) * 0.5 + 0.6, ZB + 0.012), Vector3(float(gs[1]) - float(gs[0]), H - F - 1.2, 0.02))
 	# ---- the bar down the right wall: three counters, the till, stools; the back bar (shelves, fridge, kegs), ON TAP
 	for bz: float in [1.4, -0.8, -3.0]: r.prop("bar_counter", 2.4, bz, -90.0)
 	r.prop("cash_register", 2.35, 0.3, 90.0, 1.0)
@@ -2169,7 +2222,9 @@ func _pub() -> void:
 	r.plate(BR + "pub/on_tap.png", Vector3(X1 - 0.02, F + 2.6, 0.5), Vector3(-1, 0, 0), 1.0, 0.67)
 	r.plate(BR + "pub/logo.png", Vector3(X1 - 0.02, F + 2.65, -2.2), Vector3(-1, 0, 0), 0.7, 0.7)
 	# ---- booths down the left wall, two tables in the middle, AT THE BAR between the booths
-	for bz2: float in [1.0, -1.8, -4.6]:
+	# (30 Nov, R11 "prop in front of staff door"): the third booth stood in front of the shut side door (z -5.5 .. -4.5):
+	# the three now share the wall between that door and the dartboard
+	for bz2: float in [1.0, -1.2, -3.4]:
 		r.prop("restaurant_table", X0 + 0.66, bz2, 0.0)
 		r.prop("booth_bench", X0 + 0.66, bz2 - 0.74, 0.0); r.prop("booth_bench", X0 + 0.66, bz2 + 0.74, 180.0)
 	r.plate(BR + "pub/phrases.png", Vector3(X0 + 0.02, F + 2.15, -0.4), Vector3(1, 0, 0), 1.2, 0.8)
@@ -2186,7 +2241,7 @@ func _pub() -> void:
 	r.plate(BR + "pub/notice_karaoke.png", Vector3(1.9, F + 1.8, ZB + 0.03), Vector3(0, 0, 1), 0.8, 0.4)
 	r.prop("indoor_bin", -1.0, ZB + 0.25)
 	# ---- light: low warm pendants over the booths and the bar, the pool table's lamp
-	for lp: Vector2 in [Vector2(X0 + 0.66, 1.0), Vector2(X0 + 0.66, -1.8), Vector2(X0 + 0.66, -4.6), Vector2(2.4, 1.0), Vector2(2.4, -2.2), Vector2(-1.2, -1.8)]:
+	for lp: Vector2 in [Vector2(X0 + 0.66, 1.0), Vector2(X0 + 0.66, -1.2), Vector2(X0 + 0.66, -3.4), Vector2(2.4, 1.0), Vector2(2.4, -2.2), Vector2(-1.2, -1.8)]:
 		r.pendant(lp.x, lp.y, H, 1.1, Color(1.0, 0.78, 0.5), 0.8, 4.5)
 	r.pendant(0.6, 4.3, H, 1.6, Color(1.0, 0.9, 0.7), 1.1, 4.0)
 	_daylight(r, 1.0, F + 1.7, ZF - 0.8, 0.4, 5.0)
@@ -2247,7 +2302,7 @@ func _divebar() -> void:
 	r.prop("cafe_table", 2.0, -5.4); r.prop("cafe_chair", 1.45, -5.4, 90.0); r.prop("cafe_chair", 2.55, -5.4, -90.0)
 	r.prop("jukebox", X1 - 0.33, -4.2, -90.0)
 	r.prop("indoor_bin", 0.0, ZB + 0.25)
-	r.plate(BR + "divebar/logo.png", Vector3(1.4, F + 1.5, ZB + 0.02), Vector3(0, 0, 1), 0.7, 0.7)
+	r.plate(BR + "divebar/logo.png", Vector3(3.2, F + 1.5, ZB + 0.02), Vector3(0, 0, 1), 0.7, 0.7)      # (30 Nov, R11 poster on a window: was x 1.4, under the back window x 1.05 - 1.75)
 	# ---- light: dim, warm, the pool lamp, neon pink and cyan
 	r.pendant(3.1, -1.5, H, 0.9, Color(1.0, 0.9, 0.7), 1.0, 3.5)
 	for lp: Vector2 in [Vector2(-0.6, 1.5), Vector2(-0.6, -2.9), Vector2(1.9, 5.2), Vector2(2.0, -5.0)]:
@@ -2278,7 +2333,9 @@ func _divebar() -> void:
 func _hotel() -> void:
 	var s := _start("ci_wf_b1", 0.32); var r: R = s[0]; var e: Dictionary = s[1]
 	var c: Dictionary = rc["apartments/apt_spanish_revival"]
-	var X0 := -5.6; var X1 := 5.6; var ZB := -4.7; var ZF := 4.55; var F := 0.32; var H := 2.7; var RX1 := 8.7; var BZ := -2.0
+	# (30 Nov, R11 "wall built on a window"): the bathroom's wall at z -2.0 reached 6 cm into the side window (z -3.2 ..
+	# -2.0): at -1.94 it meets the window's edge, the bed 6 cm forward with it
+	var X0 := -5.6; var X1 := 5.6; var ZB := -4.7; var ZF := 4.55; var F := 0.32; var H := 2.7; var RX1 := 8.7; var BZ := -1.94
 	# (29 Nov, Yasin: "build the hotel rooms") the shell runs on to the east end: ROOM 1 beside the lobby (x 5.6 .. 8.7)
 	_shell(r, c, X0, RX1, ZB, ZF, F, H, ZB, "Tiles143", "Tiles143", Color(0.97, 0.93, 0.84), {"front": true, "back": true, "left": false, "right": true})
 	r.mat("floor", "Tiles143", 1.0, Color(0.88, 0.58, 0.42))
@@ -2321,11 +2378,13 @@ func _hotel() -> void:
 	r.prop("toilet", RX1 - 0.35, -3.0, -90.0)
 	r.prop("vanity_sink", 7.3, ZB + 0.3, 0.0)
 	r.prop("bath_mat", 7.2, -2.7, 0.0)
-	r.prop("bed_queen", 7.6, -0.9, 0.0)
+	r.prop("bed_queen", 7.6, -0.84, 0.0)
 	r.prop("rug_motel_floral", 7.4, 0.9, 90.0)
 	r.prop("dresser", RX1 - 0.28, 2.4, -90.0)
 	r.prop("tv_set", RX1 - 0.28, 2.4, -90.0, 0.85)
-	r.prop("lounge_chair", 6.3, 3.8, 180.0)
+	# (30 Nov, R11 "prop in front of staff door, game wide": it stood in front of the painted street door at x 5.9 - 6.9;
+	# now past the dresser's end, facing the bed)
+	r.prop("lounge_chair", 7.9, 3.85, 180.0)
 	r.prop("frame_motel_floral", 7.6, BZ + 0.06, 0.0, 1.5)
 	r.pendant(7.2, 0.6, H, 0.3, Color(1.0, 0.84, 0.62), 0.7, 4.5)
 	r.pendant(7.2, -3.4, H, 0.0, Color(1.0, 0.95, 0.88), 0.5, 3.5, true)
@@ -2559,8 +2618,10 @@ func _kfp_corner(id := "kfp_ind_ne") -> void:
 	_hang(r, BR + "kfp/order_here.png", -0.92, KZ + 1.0, 2.2, 1.0, 0.25, H)
 	_hang(r, BR + "kfp/pick_up.png", 0.92, KZ + 1.0, 2.2, 1.0, 0.25, H)
 	# ---- the kitchen: the fryers along the back wall, the warming table, the fridge by the staff door, the cabinet
-	r.prop("kitchen_line", -3.4, ZB + 0.45, 0.0); r.prop("kitchen_line", -1.1, ZB + 0.45, 0.0)
-	r.prop("steam_table", 1.2, -4.6, 0.0)
+	# (30 Nov, R11 "prop in front of staff door, game wide"): the line stood in front of the back door (x -4.7 .. -3.7): to its right, the warming
+	# table along with it
+	r.prop("kitchen_line", -2.5, ZB + 0.45, 0.0); r.prop("kitchen_line", -0.2, ZB + 0.45, 0.0)
+	r.prop("steam_table", 1.7, -4.6, 0.0)
 	r.prop("drinks_fridge", X1 - 0.4, -4.4, -90.0)
 	r.prop("storage_cabinet", X0 + 0.27, -4.2, 90.0)
 	# ---- by the counter: the drinks machine and the condiments on the left, the tray return on the right
@@ -2780,7 +2841,9 @@ func _six_seven_flats(id := "ss_hs_b6") -> void:
 func _old_gravy_condo(id := "og_hs_b3") -> void:
 	var s := _start(id, 0.32); var r: R = s[0]; var e: Dictionary = s[1]
 	var c: Dictionary = rc["apartments/apt_beach_condo"]
-	var X0 := -8.7; var X1 := 8.7; var ZB := -5.2; var ZF := 5.05; var F := 0.32; var H := 3.2; var PZ := -3.0
+	# (30 Nov, R11 "wall built on a window"): the stock room's partition at z -3.0 ended in both side walls' windows
+	# (z -3.5 .. -2.3): at z -3.6, the manager's desk out of its doorway with it
+	var X0 := -8.7; var X1 := 8.7; var ZB := -5.2; var ZF := 5.05; var F := 0.32; var H := 3.2; var PZ := -3.6
 	_shell(r, c, X0, X1, ZB, ZF, F, H, PZ, "WoodFloor034", "Concrete034", Color(0.97, 0.97, 0.96))
 	r.mat("floor", "WoodFloor034", 2.0, Color(0.92, 0.86, 0.78))
 	r.mat("bfloor", "Concrete034", 3.0, Color(0.75, 0.75, 0.73))
@@ -2826,7 +2889,7 @@ func _old_gravy_condo(id := "og_hs_b3") -> void:
 	# ---- the stock room: new stock on rails, cabinets, the manager's desk by the back door
 	for gx: float in [-6.5, -3.6, 3.0]: r.prop("garment_rail", gx, -4.1, 0.0)
 	r.prop("storage_cabinet", X0 + 0.26, -4.1, 90.0)
-	r.prop("office_desk", 6.6, -4.2, 180.0); r.prop("office_chair", 6.6, -4.85, 0.0)
+	r.prop("office_desk", 7.6, -4.2, 180.0); r.prop("office_chair", 7.6, -4.85, 0.0)
 	# ---- light
 	for lp: Vector2 in [Vector2(-5.6, 0.4), Vector2(-5.6, 3.0), Vector2(0.0, 1.6), Vector2(2.6, -1.0), Vector2(5.5, 2.6), Vector2(6.8, -1.0)]:
 		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.98, 0.95), 0.9, 6.0, true)
@@ -2944,7 +3007,10 @@ func _frame_wall(r: R, base: String, x: float, z: float, yaw: float, y := 1.4) -
 func _hotel_bel(id := "hb_hs_b4") -> void:
 	var s := _start(id, 0.52); var r: R = s[0]; var e: Dictionary = s[1]
 	var c := _cm("landmarks/lmk_hotel_bel")
-	var X0 := -18.2; var X1 := 16.3; var ZB := -7.75; var ZF := 6.75; var F := 0.52; var H := 4.2; var RX := 10.0; var BZ := -4.2
+	# (30 Nov, R11 "wall built on a window ... game wide"): room 101's wall (x 10.0) ended in the back window (x 9.83 ..
+	# 11.03) - at 11.15 it meets neither the front windows nor the back ones; its bathroom's wall (z -4.2) ended in the
+	# shut patio doors (z -4.25 .. -2.75) - at -4.4
+	var X0 := -18.2; var X1 := 16.3; var ZB := -7.75; var ZF := 6.75; var F := 0.52; var H := 4.2; var RX := 11.15; var BZ := -4.4
 	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "WoodFloor034", "WoodFloor034", Color(0.97, 0.94, 0.86))
 	r.mat("floor", "WoodFloor034", 2.0, Color(0.78, 0.6, 0.42))
 	r.mat("wains", "Wood058", 1.0, Color(0.36, 0.22, 0.13))
@@ -2956,9 +3022,11 @@ func _hotel_bel(id := "hb_hs_b4") -> void:
 	for wz: Array in [[X0, 1.0], [RX, -1.0]]:
 		r.box("wains", Vector3(float(wz[0]) + float(wz[1]) * 0.015, F + 0.5, (ZB + ZF) * 0.5), Vector3(0.03, 1.0, ZF - ZB))
 	# ---- the Crown Room's wall (dark wood): the arch to the lobby (z -2 .. 3)
-	_wall_x(r, "wall_wood", -6.0, [[ZB, -2.0, F, H], [3.0, ZF, F, H], [-2.0, 3.0, F + 2.9, H]])
-	_hang(r, HB + "hb_crown_room.png", -6.6, 0.5, F + 2.6, 1.4, 0.35, H, false)
-	r.plate(HB + "hb_menu.png", Vector3(-6.08, F + 1.6, -4.5), Vector3(-1, 0, 0), 1.2, 0.8)
+	# (30 Nov, R11 "wall built on a window"): it stood at x -6.0, in the front and the back windows (x -6.97 .. -5.77):
+	# at x -7.1, its sign and the menu with it
+	_wall_x(r, "wall_wood", -7.1, [[ZB, -2.0, F, H], [3.0, ZF, F, H], [-2.0, 3.0, F + 2.9, H]])
+	_hang(r, HB + "hb_crown_room.png", -7.7, 0.5, F + 2.6, 1.4, 0.35, H, false)
+	r.plate(HB + "hb_menu.png", Vector3(-7.18, F + 1.6, -4.5), Vector3(-1, 0, 0), 1.2, 0.8)
 	r.prop("bar_counter", X0 + 1.5, -4.75, 90.0); r.prop("bar_counter", X0 + 1.5, -2.45, 90.0)
 	r.prop("wine_backbar", X0 + 0.25, -3.6, 90.0)
 	r.prop("beer_taps", X0 + 1.5, -4.4, 90.0, 1.05)
@@ -2977,7 +3045,7 @@ func _hotel_bel(id := "hb_hs_b4") -> void:
 	r.prop("reception_desk", 2.4, -5.6, 0.0)
 	r.prop("key_rack_wall", 2.4, ZB + 0.09, 0.0, 1.3)
 	_hang(r, HB + "hb_reception.png", 2.4, -4.4, F + 2.7, 1.4, 0.35, H)
-	r.plate(HB + "hb_checkin.png", Vector3(4.6, F + 1.7, ZB + 0.02), Vector3(0, 0, 1), 0.7, 0.35)
+	r.plate(HB + "hb_checkin.png", Vector3(3.0, F + 1.7, ZB + 0.02), Vector3(0, 0, 1), 0.7, 0.35)      # (30 Nov, R11 poster on a window: was x 4.6, over the window x 3.83 - 5.03)
 	r.plate(HB + "hb_words.png", Vector3(-3.9, F + 1.6, ZB + 0.02), Vector3(0, 0, 1), 1.5, 1.0)
 	r.prop("luggage_cart", 5.6, -3.4, 90.0)
 	r.prop("brochure_rack", -5.4, ZB + 0.3, 0.0)
@@ -2994,7 +3062,7 @@ func _hotel_bel(id := "hb_hs_b4") -> void:
 	# ---- room 101: its door off the corridor, the bathroom at the back
 	_wall_x(r, "wall_room", RX, [[ZB, 1.6, F, H], [2.6, ZF, F, H], [1.6, 2.6, F + 2.2, H]])
 	r.plate(HB + "hb_door101.png", Vector3(RX - 0.08, F + 1.6, 3.0), Vector3(-1, 0, 0), 0.3, 0.15)
-	_wall_z(r, "wall_room", BZ, [[RX, 10.6, F, H], [11.5, X1, F, H], [10.6, 11.5, F + 2.2, H]])
+	_wall_z(r, "wall_room", BZ, [[RX, 11.8, F, H], [12.7, X1, F, H], [11.8, 12.7, F + 2.2, H]])
 	r.flat("tile", RX + 0.06, ZB, X1, BZ - 0.06, F + 0.003)
 	r.prop("bathtub", 14.6, ZB + 0.5, 0.0)
 	r.prop("toilet", 12.6, ZB + 0.35, 0.0)
@@ -3014,8 +3082,8 @@ func _hotel_bel(id := "hb_hs_b4") -> void:
 	r.prop("office_desk", X1 - 0.45, 3.4, -90.0); r.prop("dining_chair", X1 - 1.1, 3.4, 90.0)
 	r.plate(HB + "hb_dnd.png", Vector3(RX + 0.08, F + 1.5, 3.2), Vector3(1, 0, 0), 0.5, 0.25)
 	# (a suite: the sofa facing the TV, the low table, a lamp, plants)
-	r.prop("sofa_3seat", 13.0, 0.6, -90.0)
-	r.prop("coffee_table", 11.7, 0.6, 90.0)
+	r.prop("sofa_3seat", 13.4, 0.6, -90.0)
+	r.prop("coffee_table", 12.15, 0.6, 90.0)
 	r.prop("floor_lamp", 13.1, 2.0)
 	r.prop("potted_plant", X1 - 0.35, ZF - 0.35); r.prop("potted_plant", RX + 0.4, ZF - 0.35)
 	r.prop("laundry_hamper", X1 - 0.35, -4.7)
@@ -3132,7 +3200,9 @@ func _hospital_main(id := "hm_hp_main") -> void:
 	r.plate(HB + "hm_words.png", Vector3(10.0, F + 1.5, PZ - 0.08), Vector3(0, 0, -1), 1.2, 0.8)
 	r.plate(HB + "hm_quiet.png", Vector3(13.6, F + 1.6, PZ - 0.08), Vector3(0, 0, -1), 0.6, 0.3)
 	# ---- the corridor to X-ray (west back): benches, the lockers, the staff table
-	for cb: float in [-4.0, -8.0, -12.0]: r.prop("waiting_bench", cb, ZB + 0.35, 0.0)
+	# (30 Nov, R11 "prop in front of staff door, game wide"): two benches stood in front of the back roll-up (x -11.6 ..
+	# -8.4): now either side of it
+	for cb: float in [-4.0, -7.0, -13.0]: r.prop("waiting_bench", cb, ZB + 0.35, 0.0)
 	for cb2: float in [-6.0, -10.0]: r.prop("waiting_bench", cb2, PZ - 0.35, 180.0)
 	r.prop("potted_plant", -1.6, ZB + 0.35); r.prop("potted_plant", -16.9, ZB + 0.35)
 	r.prop("brochure_rack", -14.0, ZB + 0.3, 0.0)
@@ -3183,8 +3253,11 @@ func _theatre(id := "vt_b_ne") -> void:
 	r.prop("soda_fountain", 1.2, FZ + 0.4, 0.0)
 	_hang(r, HB + "vt_snacks.png", 2.3, 6.4, F + 2.7, 1.4, 0.35, H)
 	r.plate(HB + "vt_snacks_menu.png", Vector3(2.3, F + 2.4, FZ + 0.08), Vector3(0, 0, 1), 1.2, 0.8)
+	# (30 Nov, Yasin on R11: "night ferry poster is painted on what was supposed to be a window") the third poster hung
+	# at z 9.2, over the left wall's window (z 8.7 - 10.1): the three now share the wall between the auditorium's wall
+	# and that window (z 4.4 - 8.1)
 	for k in 3:
-		r.plate(HB + "vt_poster%d.png" % k, Vector3(X0 + 0.02, F + 1.6, 6.0 + k * 1.6), Vector3(1, 0, 0), 1.0, 0.5)
+		r.plate(HB + "vt_poster%d.png" % k, Vector3(X0 + 0.02, F + 1.6, 4.9 + k * 1.35), Vector3(1, 0, 0), 1.0, 0.5)
 	r.prop("poster_case", X1 - 0.12, 5.4, -90.0, 0.4); r.prop("poster_case", X1 - 0.12, 6.6, -90.0, 0.4)
 	r.plate(HB + "vt_words.png", Vector3(X1 - 0.02, F + 1.6, 7.9), Vector3(-1, 0, 0), 1.2, 0.8)
 	r.prop("waiting_bench", X0 + 0.35, 10.0, 90.0)
@@ -3227,13 +3300,13 @@ func _church(id := "rc_hs_b2") -> void:
 	r.prop("lectern", -3.2, -7.2, 0.0)
 	r.prop("flower_bucket_stand", 3.0, -8.6, 0.0)
 	r.prop("flower_bucket_stand", -1.8, -10.0, 0.0)
-	r.plate(HB + "rc_hymns.png", Vector3(X1 - 0.02, F + 2.0, -6.6), Vector3(-1, 0, 0), 0.9, 0.6)
+	r.plate(HB + "rc_hymns.png", Vector3(X1 - 0.02, F + 2.0, -7.4), Vector3(-1, 0, 0), 0.9, 0.6)      # (30 Nov, R11 poster on a window: was z -6.6, over a lancet)
 	# ---- the pews: two blocks either side of the aisle, facing the altar
 	for pz: float in [-5.8, -4.6, -3.4, -2.2, -1.0, 0.2, 1.4, 2.6, 3.8, 5.0, 6.2]:
 		r.prop("church_pew", -2.9, pz, 180.0); r.prop("church_pew", 2.9, pz, 180.0)
 	# ---- by the door: WELCOME, THIS WEEK, the noticeboard, the box for the food bank
-	r.plate(HB + "rc_welcome.png", Vector3(X0 + 0.02, F + 1.7, 8.8), Vector3(1, 0, 0), 0.8, 0.4)
-	r.plate(HB + "rc_notices.png", Vector3(X1 - 0.02, F + 1.6, 8.8), Vector3(-1, 0, 0), 1.0, 0.67)
+	r.plate(HB + "rc_welcome.png", Vector3(X0 + 0.02, F + 1.7, 9.5), Vector3(1, 0, 0), 0.8, 0.4)      # (30 Nov, R11 poster on a window: was z 8.8, over a lancet)
+	r.plate(HB + "rc_notices.png", Vector3(X1 - 0.02, F + 1.6, 7.3), Vector3(-1, 0, 0), 1.0, 0.67)      # (30 Nov, R11 poster on a window: was z 8.8, over a lancet)
 	r.prop("brochure_rack", X0 + 0.3, 9.8, 90.0)
 	r.prop("box_open", X1 - 0.5, 9.9, 20.0)
 	r.prop("potted_plant", -3.6, -8.6)
@@ -3277,9 +3350,11 @@ func _ferry(id := "fl_ferry") -> void:
 	r.prop("drinks_fridge", X1 - 0.4, -3.8, -90.0)
 	r.prop("magazine_rack", 7.4, 1.4, -90.0); r.prop("postcard_rack", 6.6, 3.4)
 	# ---- the left wall: the timetable, the fares, AT THE FERRY
-	r.plate(HB + "fl_timetable.png", Vector3(X0 + 0.02, F + 1.8, -2.4), Vector3(1, 0, 0), 1.5, 1.0)
-	r.plate(HB + "fl_fares.png", Vector3(X0 + 0.02, F + 1.8, 0.0), Vector3(1, 0, 0), 1.2, 0.8)
-	r.plate(HB + "fl_words.png", Vector3(X0 + 0.02, F + 1.8, 2.4), Vector3(1, 0, 0), 1.2, 0.8)
+	# (30 Nov, R11 "poster ... painted on what was supposed to be a window"): the timetable and AT THE FERRY hung over the
+	# left wall's two windows (z -3.6 .. -2.2, 2.2 .. 3.6): the three boards now share the wall between them
+	r.plate(HB + "fl_timetable.png", Vector3(X0 + 0.02, F + 1.8, -1.3), Vector3(1, 0, 0), 1.5, 1.0)
+	r.plate(HB + "fl_fares.png", Vector3(X0 + 0.02, F + 1.8, 0.25), Vector3(1, 0, 0), 1.2, 0.8)
+	r.plate(HB + "fl_words.png", Vector3(X0 + 0.02, F + 1.8, 1.55), Vector3(1, 0, 0), 1.2, 0.8)
 	r.prop("indoor_bin", -6.4, 4.4); r.prop("potted_plant", X0 + 0.35, ZF - 0.35); r.prop("potted_plant", 5.6, ZF - 0.35)
 	for lp: Vector2 in [Vector2(-5.0, 0.0), Vector2(0.0, 0.0), Vector2(5.0, 0.0), Vector2(0.0, -3.6)]: r.pendant(lp.x, lp.y, H, 1.8, Color(1.0, 0.92, 0.78), 1.0, 7.0)
 	_daylight(r, 0.0, F + 1.8, ZF - 0.8, 0.5, 6.0)
@@ -3367,7 +3442,9 @@ func _maritime(id := "mm_ferry") -> void:
 func _city_hall(id := "ch_v_ne") -> void:
 	var s := _start(id, 0.32); var r: R = s[0]; var e: Dictionary = s[1]
 	var c := _cm("civic/civ_city_hall")
-	var X0 := -12.6; var X1 := 12.6; var ZB := -7.1; var ZF := 6.85; var F := 0.32; var H := 3.6; var CX := -4.4; var OZ := -3.6
+	# (30 Nov, R11 "wall built on a window"): the council chamber's partition stood at x -4.4 and ended in the front
+	# window at x -4.95 .. -3.75: moved to x -3.4, clear of it
+	var X0 := -12.6; var X1 := 12.6; var ZB := -7.1; var ZF := 6.85; var F := 0.32; var H := 3.6; var CX := -3.4; var OZ := -3.6
 	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "Terrazzo005", "Terrazzo005", Color(0.96, 0.95, 0.92))
 	r.mat("floor", "Terrazzo005", 2.0, Color(0.85, 0.84, 0.8))
 	r.mat("wall_green", "PaintedPlaster017", 2.0, Color(0.3, 0.48, 0.38))
@@ -3397,7 +3474,7 @@ func _city_hall(id := "ch_v_ne") -> void:
 	for wb2: float in [7.0, 10.0]: r.prop("waiting_bench", wb2, 3.8, 180.0)
 	# ---- the council chamber: the council's table at the back, the public's chairs facing it
 	r.prop("conference_table", -8.5, -4.6, 0.0)
-	for cc: float in [-10.2, -8.5, -6.8]: r.prop("office_chair", cc, -6.25, 0.0)
+	for cc: float in [-10.2, -8.5, -6.8]: r.prop("office_chair", cc, -5.9, 0.0)      # (30 Nov, R11 "prop in front of staff door": at z -6.25 the left one sat in front of the back door x -10.5 .. -9.5)
 	r.prop("lectern", -8.5, -2.4, 180.0)
 	for prz: float in [0.0, 1.4, 2.8, 4.2]:
 		for prx: float in [-11.4, -10.6, -9.8, -9.0, -7.4, -6.6, -5.8]: r.prop("side_chair", prx, prz, 180.0)
@@ -3441,7 +3518,7 @@ func _courthouse(id := "ct_cc_b1") -> void:
 	r.prop("directory_board", X0 + 0.04, 7.4, 90.0)
 	r.plate(HB + "ct_list.png", Vector3(-2.6, F + 1.7, HZ + 0.08), Vector3(0, 0, 1), 1.2, 0.8)
 	r.plate(HB + "ct_silence.png", Vector3(2.4, F + 1.7, HZ + 0.08), Vector3(0, 0, 1), 0.7, 0.35)
-	r.plate(HB + "ct_words.png", Vector3(X1 - 0.02, F + 1.7, 6.6), Vector3(-1, 0, 0), 1.2, 0.8)
+	r.plate(HB + "ct_words.png", Vector3(X1 - 0.02, F + 1.7, 8.05), Vector3(-1, 0, 0), 1.2, 0.8)      # (30 Nov, R11 poster on a window: was z 6.6, over the window z 5.35 - 6.65)
 	r.prop("potted_plant", -2.0, ZF - 0.4); r.prop("potted_plant", 2.0, ZF - 0.4)
 	# ---- courtroom 1
 	r.prop("judge_bench", 0.0, -7.6, 0.0)
@@ -3452,7 +3529,7 @@ func _courthouse(id := "ct_cc_b1") -> void:
 	for tx: float in [-2.6, 2.6]:
 		r.prop("dining_table", tx, -4.0, 0.0)
 		for cx: float in [tx - 0.45, tx + 0.45]: r.prop("dining_chair", cx, -3.3, 180.0)
-	r.plate(HB + "ct_all_rise.png", Vector3(-6.6, F + 2.0, ZB + 0.02), Vector3(0, 0, 1), 0.8, 0.4)
+	r.plate(HB + "ct_all_rise.png", Vector3(-5.0, F + 2.0, ZB + 0.02), Vector3(0, 0, 1), 0.8, 0.4)      # (30 Nov, R11 poster on a window: was x -6.6, over the window x -7.65 - -6.35)
 	for rl: Vector2 in [Vector2(-7.0, -0.8), Vector2(0.8, 7.0)]: r.box("rail", Vector3((rl.x + rl.y) * 0.5, F + 0.45, -2.0), Vector3(rl.y - rl.x, 0.9, 0.08))
 	for bz: float in [-0.8, 0.5, 1.8, 3.1]:
 		for bx: float in [-4.6, 4.6]: r.prop("court_bench", bx, bz, 180.0)
@@ -3481,7 +3558,9 @@ func _courthouse(id := "ct_cc_b1") -> void:
 func _founders(id := "fh_un_ne") -> void:
 	var s := _start(id, 0.62); var r: R = s[0]; var e: Dictionary = s[1]
 	var c := _cm("public/pub_university")
-	var X0 := -15.6; var X1 := 15.6; var ZB := -8.6; var ZF := 8.4; var F := 0.62; var H := 3.6; var HZ := 3.0; var SX := 10.0
+	# (30 Nov, R11 "wall built on a window"): the lecture hall's side walls at x +-10.0 ended in the back windows (x +-9.4 ..
+	# 10.6): at x +-11.0
+	var X0 := -15.6; var X1 := 15.6; var ZB := -8.6; var ZF := 8.4; var F := 0.62; var H := 3.6; var HZ := 3.0; var SX := 11.0
 	_shell(r, c, X0, X1, ZB, ZF, F, H, HZ, "WoodFloor034", "Terrazzo005", Color(0.96, 0.95, 0.92))
 	r.mat("floor", "Terrazzo005", 2.0, Color(0.86, 0.84, 0.8))
 	r.mat("bfloor", "WoodFloor034", 2.0, Color(0.68, 0.52, 0.36))
@@ -3495,7 +3574,7 @@ func _founders(id := "fh_un_ne") -> void:
 	r.prop("reception_desk", 3.6, 5.4, 0.0)
 	r.prop("noticeboard_wall", -3.4, HZ + 0.06, 0.0, 1.0)
 	r.plate(HB + "fh_timetable.png", Vector3(5.2, F + 1.6, HZ + 0.08), Vector3(0, 0, 1), 1.2, 0.8)
-	r.plate(HB + "fh_words.png", Vector3(X0 + 0.02, F + 1.6, 5.8), Vector3(1, 0, 0), 1.2, 0.8)
+	r.plate(HB + "fh_words.png", Vector3(X0 + 0.02, F + 1.6, 7.2), Vector3(1, 0, 0), 1.2, 0.8)      # (30 Nov, R11 poster on a window: was z 5.8, over the window z 4.4 - 5.6)
 	for hb2: float in [-11.0, -5.6, 11.6]: r.prop("waiting_bench", hb2, ZF - 0.4, 180.0)
 	for hb3: float in [-12.6, 12.6]: r.prop("waiting_bench", hb3, HZ + 0.4, 0.0)
 	r.prop("potted_plant", -15.2, ZF - 0.35); r.prop("potted_plant", 15.2, ZF - 0.35); r.prop("water_cooler", 15.2, 4.4, -90.0)
@@ -3537,7 +3616,9 @@ func _founders(id := "fh_un_ne") -> void:
 func _art_museum(id := "am_un_nw") -> void:
 	var s := _start(id, 0.32); var r: R = s[0]; var e: Dictionary = s[1]
 	var c := _cm("civic/civ_museum")
-	var X0 := -11.6; var X1 := 11.6; var ZB := -7.1; var ZF := 6.85; var F := 0.32; var H := 4.1; var GX := 3.0
+	# (30 Nov, Yasin on R11: "wall built on a window ... game wide") the galleries' partitions stood at x +-3.0 and ended
+	# in the back wall's two windows (x +-2.28 .. 3.48): moved out to x +-4.0, between those windows and the paintings
+	var X0 := -11.6; var X1 := 11.6; var ZB := -7.1; var ZF := 6.85; var F := 0.32; var H := 4.1; var GX := 4.0
 	_shell(r, c, X0, X1, ZB, ZF, F, H, ZB, "WoodFloor034", "WoodFloor034", Color(0.98, 0.98, 0.97))
 	r.mat("floor", "WoodFloor034", 2.0, Color(0.82, 0.74, 0.64))
 	r.mat("wall_white", "PaintedPlaster017", 2.0, Color(0.98, 0.98, 0.97))

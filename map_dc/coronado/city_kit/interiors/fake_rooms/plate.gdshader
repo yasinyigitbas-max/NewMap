@@ -7,10 +7,11 @@ shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled;
 
 uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform float pull = 0.12;      // metres drawn nearer the camera (a storefront's decals: 0.16, in front of its room view's 0.12)
 
 void vertex() {
 	vec4 vp = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
-	POSITION = PROJECTION_MATRIX * vec4(vp.xyz - normalize(vp.xyz) * 0.12, 1.0);
+	POSITION = PROJECTION_MATRIX * vec4(vp.xyz - normalize(vp.xyz) * pull, 1.0);
 }
 
 void fragment() {

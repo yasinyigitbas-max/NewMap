@@ -19,6 +19,7 @@ const TEXD := "res://map_dc/coronado/city_kit/runtime_tex/"
 var prop_pages: Array = []
 var room_layers: Array = []
 var shell_mat: ShaderMaterial
+var two_list := {}      # kit props drawn two-sided (interiors/rooms/two_sided_props.json)
 
 func _init() -> void: _run.call_deferred()
 
@@ -37,6 +38,8 @@ func _run() -> void:
 			push_error("room_merge: %s missing (tools/city/rooms/make_room_array.py + the runtime bake first)" % need)
 			print("MERGE_DONE rooms=0 (missing %s)" % need); quit(2); return
 	prop_pages = JSON.parse_string(FileAccess.get_file_as_string(TEXD + "arrays.json")).prop_albedo
+	var tl: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://map_dc/coronado/city_kit/interiors/rooms/two_sided_props.json")) if FileAccess.file_exists("res://map_dc/coronado/city_kit/interiors/rooms/two_sided_props.json") else null
+	if tl is Dictionary: two_list = (tl as Dictionary).get("props", {})
 	room_layers = JSON.parse_string(FileAccess.get_file_as_string(TEXD + "arr_room.json")).layers
 	shell_mat = ShaderMaterial.new(); shell_mat.shader = load("res://tools/city/rooms/rt_room_shell.gdshader")
 	shell_mat.set_shader_parameter(&"room_arr", load(TEXD + "arr_room.png"))
@@ -115,7 +118,9 @@ func _merge_room(src: Node3D) -> Node3D:
 			if page < 0: continue
 			var flags := (1.0 if sm.get_shader_parameter(&"normal_tex") != null else 0.0) + (2.0 if sm.get_shader_parameter(&"orm_tex") != null else 0.0)
 			var wear := float(sm.get_shader_parameter(&"wear"))
-			var g: Array = groups["two" if sh.ends_with("_2s.gdshader") else "one"]
+			# (30 Nov, R11 problem 18) a prop measured see-through from one side (room_sides.gd's list) goes two-sided too,
+			# whatever its room was built with
+			var g: Array = groups["two" if sh.ends_with("_2s.gdshader") or two_list.has(String(mmi.name)) else "one"]
 			for i in mm.instance_count: g.append([mm.mesh, mmi.transform * mm.get_instance_transform(i), wear, float(page), flags])
 			mmi.free()
 		for k: String in groups:

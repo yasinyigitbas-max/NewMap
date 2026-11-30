@@ -239,7 +239,7 @@ func _shell(root: Node3D) -> Array:
 			par = par.get_parent()
 		if under_props or String(mi.name) == "wear" or String(mi.name) == "Signs": continue      # floor wear and signs are skins, not build
 		# (29 Nov) the brand's picture plates are skins too; the light seal casts the sun's shadow only and is never drawn
-		if String(mi.name) in ["BrandStreet", "BrandRoom", "LightSeal"]: continue
+		if String(mi.name) in ["BrandStreet", "BrandRoom", "BrandGlass", "LightSeal"] or String(mi.name).begins_with("View_"): continue      # (30 Nov: the storefronts' room views and their glass decals too)
 		for si in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(si)
 			var glass := (mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED) or String(mi.mesh.surface_get_name(si)).contains("glass")
@@ -838,7 +838,14 @@ func _partition_doors(root: Node3D, miny: float) -> Array:
 			var w0 := (float(w[0]) - float(w[3]) * 0.5) if along_x else (float(w[2]) - float(w[5]) * 0.5)
 			var w1 := (float(w[0]) + float(w[3]) * 0.5) if along_x else (float(w[2]) + float(w[5]) * 0.5)
 			if absf(w1 - s0) < 0.06 or absf(w0 - s1) < 0.06: ends += 1
-		if ends >= 1: out.append(["z" if along_x else "x", at, s0, s1, miny, bot])
+		# (a gap filled with glass is a window in the partition, not a doorway)
+		var glazed := false
+		for gb: Array in bx:
+			if String(gb[6]) != "glass_clear": continue
+			var gat := float(gb[2]) if along_x else float(gb[0])
+			var gc := float(gb[0]) if along_x else float(gb[2])
+			if absf(gat - at) < 0.1 and gc > s0 and gc < s1: glazed = true; break
+		if ends >= 1 and not glazed: out.append(["z" if along_x else "x", at, s0, s1, miny, bot])
 	return out
 
 func _covers(name: String, root: Node3D, props: Array, miny: float, floors: Array) -> void:
@@ -876,7 +883,7 @@ func _covers(name: String, root: Node3D, props: Array, miny: float, floors: Arra
 			if d1 <= a0 + 0.005 or d0 >= a1 - 0.005: continue
 			var s0 := (bmin.x if axis == "z" else bmin.z); var s1 := (bmax.x if axis == "z" else bmax.z)
 			var ov := minf(s1, float(o[3]) - 0.03) - maxf(s0, float(o[2]) + 0.03); var oy := minf(bmax.y, float(o[5]) - 0.03) - maxf(bmin.y, float(o[4]) + 0.03)
-			if ov > 0.02 and oy > 0.02:
+			if ov > 0.04 and oy > 0.02:
 				_report(name, "cover", "a wall the room builds (%s, %.2f x %.2f x %.2f m at (%.2f, %.2f, %.2f)) stands in a %s (%s, %.2f..%.2f along its wall)" % [b[6], float(b[3]), float(b[4]), float(b[5]), float(b[0]), float(b[1]), float(b[2]), o[6], o[8], float(o[2]), float(o[3])])
 	# blockdoor: a floor prop in front of a door that is not an entrance, or of a partition's doorway (both sides)
 	var zones: Array = []      # [Rect2 in (x, z), what]

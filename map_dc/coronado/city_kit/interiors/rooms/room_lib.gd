@@ -61,9 +61,11 @@ func _q(key: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3,
 	for p: Array in [[a, uva], [c, uvc], [b, uvb], [a, uva], [d, uvd], [c, uvc]]:
 		(s[0] as Array).append(p[0]); (s[1] as Array).append(n); (s[2] as Array).append(p[1])
 
+var _ceil_y := 0.0      # the highest ceiling (meta "ceil_y": the storefront views' box)
 ## a horizontal rectangle at height y facing up (floor) or down (ceiling)
 func flat(key: String, x0: float, z0: float, x1: float, z1: float, y: float, up := true) -> void:
 	var t: float = _mats[key][1]
+	if not up and key.begins_with("ceil"): _ceil_y = maxf(_ceil_y, y)
 	if up and key.contains("floor"): _floors.append([minf(x0, x1), minf(z0, z1), maxf(x0, x1), maxf(z0, z1)])
 	if up and key.contains("floor"): y += 0.02     # 2 cm over the piece's own ground under the building (no z-fight)
 	var a := Vector3(x0, y, z0); var b := Vector3(x1, y, z0); var c := Vector3(x1, y, z1); var d := Vector3(x0, y, z1)
@@ -555,6 +557,15 @@ static func indoor_file(base: String) -> String:
 				if f.ends_with("_near.glb"): _files[f.get_slice("_clean_near", 0)] = INDOOR + d + "/" + f
 	return _files.get(base, "")
 
+## the kit props the rooms draw two-sided (interiors/rooms/two_sided_props.json, tools/city/rooms/room_sides.gd)
+static var _two := {}
+static func _two_sided() -> Dictionary:
+	if _two.is_empty():
+		_two["-"] = true
+		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://map_dc/coronado/city_kit/interiors/rooms/two_sided_props.json")) if FileAccess.file_exists("res://map_dc/coronado/city_kit/interiors/rooms/two_sided_props.json") else null
+		if v is Dictionary: _two.merge((v as Dictionary).get("props", {}))
+	return _two
+
 func build() -> Node3D:
 	# shell: one mesh, one surface per material
 	var am := ArrayMesh.new()
@@ -586,7 +597,13 @@ func build() -> Node3D:
 		# the kit's prop shader (as the street props): applies the vertex colours the kit paints colour variants with
 		# (the plant's leaf green, upholstery) and a light lived-in wear - the plain material drops them (leaves white)
 		if src.mesh.get_surface_count() == 1:
-			var wm: Material = K.prop_wear_mat(src.mesh.surface_get_material(0), PROP_WEAR)
+			var sm0: Material = src.mesh.surface_get_material(0)
+			# (30 Nov, Yasin on R11: "most props are visible from only one side, from the other side they are completely
+			# transparent") a kit model built of single sheets (a teller window's screen, a desk's modesty panel, a board)
+			# is drawn two-sided: the list is measured by tools/city/rooms/room_sides.gd, never typed
+			if _two_sided().has(base) and sm0 is BaseMaterial3D and (sm0 as BaseMaterial3D).cull_mode != BaseMaterial3D.CULL_DISABLED:
+				sm0 = (sm0 as BaseMaterial3D).duplicate(); (sm0 as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+			var wm: Material = K.prop_wear_mat(sm0, PROP_WEAR)
 			if wm != src.mesh.surface_get_material(0): mmi.material_override = wm
 		pn.add_child(mmi); inst.free()
 	if not _goods.is_empty():
@@ -611,6 +628,7 @@ func build() -> Node3D:
 			gn.add_child(mmi); inst.free()
 	var wm := dec.build()
 	if wm: wm.name = "wear"; root.add_child(wm)
+	root.set_meta(&"floor_y", floor_y); root.set_meta(&"ceil_y", _ceil_y)
 	root.set_meta(&"floors", _floors); root.set_meta(&"solids", _solids); root.set_meta(&"entrances", _doors); root.set_meta(&"walk_boxes", walk_boxes); root.set_meta(&"cut", _cut); root.set_meta(&"openings", _openings); root.set_meta(&"boxes", _boxes)
 	# the room is drawn exactly as long as its building shows the near tier (0-62 m, the tier with the openings cut);
 	# past that the building's mid tier paints its windows shut again and the room is not needed. Lights fade out
@@ -649,6 +667,40 @@ func build() -> Node3D:
 ## the shop's. Text is drawn with the project's OFL fonts (ui/fonts) into one small atlas per room, Basis-compressed
 ## and embedded in the room scene. Plates draw to SIGN_END (a sign reads from down the street, past the room's range).
 const SIGN_END := 160.0
+
+## ------------------------------------------------------------------------------------------------- storefront views
+## (30 Nov, Yasin on R11, shot 11: "inside of the shop isnt shown parallax, just painted over the window static") the
+## rooms' windows are opaque (29 Nov), and each storefront carried ONE photograph of its room on the glass: flat, the same
+## from every angle. Now the storefront shows its own room in depth: five faces of the room behind it (back, left,
+## right, floor, ceiling), photographed from the room itself by tools/city/rooms/storefront_pics.gd, traced per pixel
+## by the closed shops' shader (interiors/fake_rooms/fake_room.gdshader: it is drawn 12 cm nearer the camera, so it never
+## fights with the building's painted window). One quad, one material per storefront.
+## Returns false when the faces have not been made yet (the caller puts the flat picture, as before).
+func storefront_view(room: String, name: String, axis: String, plane: float, wall: float, s0: float, s1: float, y0: float, y1: float) -> bool:
+	var base := "res://map_dc/coronado/city_kit/interiors/rooms/pics/%s_%s" % [room, name]
+	if not FileAccess.file_exists(base + "_box.json"): return false
+	var bx: Variant = JSON.parse_string(FileAccess.get_file_as_string(base + "_box.json"))
+	if not (bx is Dictionary): return false
+	var m := ShaderMaterial.new(); m.shader = load("res://map_dc/coronado/city_kit/interiors/fake_rooms/fake_room.gdshader")
+	for f: String in ["back", "left", "right", "floor", "ceil"]:
+		if not ResourceLoader.exists(base + "_" + f + ".jpg"): return false
+		m.set_shader_parameter("tex_" + f, load(base + "_" + f + ".jpg"))
+	m.set_shader_parameter(&"room_h", float(bx.h)); m.set_shader_parameter(&"room_d", float(bx.d))
+	m.set_shader_parameter(&"lit", 1.0); m.set_shader_parameter(&"reflect", 0.08)
+	var n := (Vector3(0, 0, 1) if axis == "z" else Vector3(1, 0, 0)) * signf(plane - wall)
+	var xa := Vector3.UP.cross(n)      # the quad's +X along the glass (its +Z is the outward normal)
+	var mid := (s0 + s1) * 0.5; var my := (y0 + y1) * 0.5
+	var c := (Vector3(mid, my, plane) if axis == "z" else Vector3(plane, my, mid)) + n * 0.012
+	var q := QuadMesh.new(); q.size = Vector2(s1 - s0, y1 - y0)
+	var mi := MeshInstance3D.new(); mi.name = "View_" + name; mi.mesh = q; mi.material_override = m
+	mi.transform = Transform3D(Basis(xa, Vector3.UP, n), c)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_instance_shader_parameter(&"floor_y", float(bx.floor_y) - my)
+	mi.set_instance_shader_parameter(&"room_w", float(bx.w))
+	mi.set_instance_shader_parameter(&"shift_x", 0.0)
+	mi.set_instance_shader_parameter(&"dim", 1.0)
+	root.add_child(mi)
+	return true
 ## board, letters, border
 const SIGN_STYLE := {"green": [Color(0.08, 0.2, 0.15), Color(0.94, 0.86, 0.6), Color(0.75, 0.63, 0.36)],
 	"red": [Color(0.42, 0.07, 0.06), Color(0.98, 0.93, 0.8), Color(0.85, 0.75, 0.5)],
@@ -743,8 +795,8 @@ func _sign_mesh() -> MeshInstance3D:
 ## so a round badge or a window decal shows the glass round it. A plate is one-sided unless "two" (a blade sign).
 var _plates: Array = []     # [png, centre, normal, w, h, far, two]
 ## a picture plate at centre, facing normal (its front), w x h metres
-func plate(png: String, c: Vector3, n: Vector3, w: float, h: float, far := false, two := false) -> void:
-	_plates.append([png, c, n.normalized(), w, h, far, two])
+func plate(png: String, c: Vector3, n: Vector3, w: float, h: float, far := false, two := false, glass := false) -> void:
+	_plates.append([png, c, n.normalized(), w, h, far, two, glass])
 ## the building's own sign board (room_contracts.json "signs") covered with a picture, 2 cm out
 func board_art(contract: Dictionary, facade: String, along: float, png: String) -> void:
 	for e: Dictionary in contract.get("signs", []):
@@ -808,10 +860,12 @@ func _plate_meshes() -> Array:
 	m.emission_enabled = true; m.emission_texture = tex; m.emission_energy_multiplier = 0.25      # (signs and menus are lit)
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	var out: Array = []
-	for far: bool in [true, false]:
+	for kind: int in [0, 1, 2]:      # 0 the street's (far), 1 the room's, 2 on a storefront's glass (pulled in depth)
+		var far := kind == 0
 		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var any := false
 		for p: Array in _plates:
-			if bool(p[5]) != far or not rects.has(p[0]): continue
+			var pk := 2 if (p.size() > 7 and bool(p[7])) else (0 if bool(p[5]) else 1)
+			if pk != kind or not rects.has(p[0]): continue
 			any = true
 			var r: Rect2i = rects[p[0]]
 			var u0 := (r.position.x + 0.5) / float(AW); var u1 := (r.end.x - 0.5) / float(AW)
@@ -828,7 +882,10 @@ func _plate_meshes() -> Array:
 				for q: Array in [[tl, Vector2(u0, v0)], [tr, Vector2(u1, v0)], [br, Vector2(u1, v1)], [tl, Vector2(u0, v0)], [br, Vector2(u1, v1)], [bl, Vector2(u0, v1)]]:
 					st.set_normal(nn); st.set_uv(q[1]); st.add_vertex(q[0])
 		if not any: continue
-		var mi := MeshInstance3D.new(); mi.name = "BrandStreet" if far else "BrandRoom"; mi.mesh = st.commit(); mi.material_override = m
+		var mi := MeshInstance3D.new(); mi.name = ["BrandStreet", "BrandRoom", "BrandGlass"][kind]; mi.mesh = st.commit(); mi.material_override = m
+		if kind == 2:      # (in front of the storefront's room view, which is drawn 12 cm nearer: these 16 cm)
+			var gm := ShaderMaterial.new(); gm.shader = load("res://map_dc/coronado/city_kit/interiors/fake_rooms/plate.gdshader")
+			gm.set_shader_parameter(&"tex", tex); gm.set_shader_parameter(&"pull", 0.16); mi.material_override = gm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = SIGN_END if far else NEAR_END; mi.visibility_range_end_margin = 5.0 if far else 2.0
 		out.append(mi)

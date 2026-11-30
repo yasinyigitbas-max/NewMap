@@ -32,7 +32,8 @@ const ROOMS := "res://map_dc/coronado/city_kit/interiors/rooms/"
 const CHAINS := "res://map_dc/coronado/city_kit/interiors/assignment_chains.json"
 const LAYOUT := "res://map_dc/coronado/city_kit/city_grid_layout.json"
 const PIECES := "res://map_dc/coronado/city_kit/pieces/"
-const NEAR_PIECES := 140.0     # pieces whose origin is within this of the building are loaded (their ground and props)
+const NEAR_PIECES := 40.0      # pieces whose extent comes within this of the building are loaded (their ground and props)
+const BOUNDS := "user://room_walk/piece_bounds.json"      # each layout row's extent in the world (made once: most pieces stand at the origin in world coordinates)
 const CELL := 0.2
 const BODY_R := 0.27           # the body's 0.25 m and a little
 const STEP := 0.35
@@ -44,8 +45,13 @@ const SERVICE := {"prop_shop_counter": 1, "prop_bar_counter": 1, "prop_pastry_ca
 	"prop_checkout_counter": -1, "prop_laundry_counter": -1}
 
 var bake: Object
+var bounds := {}      # layout row index (string) -> [x0, z0, x1, z1]
 var only := PackedStringArray()
 var json_out := ""
+var map_dir := ""      # --map=DIR: a picture of each room's walking grid (white free, red blocked, black no ground)
+var blocked := {}
+var grid_only := false      # --gridonly: the grid and its picture, no walking (a debug aid)
+var shard := Vector2i(0, 1)      # --shard=i/n: every n-th place from the i-th (n walkers side by side)
 var layout: Array = []
 var results: Array = []       # [place, entrance, leg, ok, message]
 var fails := 0
@@ -59,6 +65,9 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--only="): only = a.trim_prefix("--only=").split(",", false)
 		if a.begins_with("--json="): json_out = a.trim_prefix("--json=")
+		if a.begins_with("--map="): map_dir = a.trim_prefix("--map=")
+		if a == "--gridonly": grid_only = true
+		if a.begins_with("--shard="): shard = Vector2i(int(a.trim_prefix("--shard=").get_slice("/", 0)), int(a.trim_prefix("--shard=").get_slice("/", 1)))
 	if not ClassDB.class_exists(&"CityPlayer"):
 		print("WALK RESULT FAIL (the native module is not loaded: native/build.sh for this platform)"); quit(2); return
 	Engine.set_meta(&"bake_as_library", true)
@@ -67,12 +76,15 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://room_walk/rooms"))
 	bake.call(&"_rooms_load")
 	layout = (JSON.parse_string(FileAccess.get_file_as_string(LAYOUT)) as Dictionary).instances
+	await _bounds()
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(CHAINS))
 	var rows: Array = (d as Dictionary).get("rooms", []) if d is Dictionary else d
 	var t0 := Time.get_ticks_msec()
-	for r: Dictionary in rows:
+	for ri in rows.size():
+		var r: Dictionary = rows[ri]
 		var id := String(r.id)
 		if not only.is_empty() and not only.has(id): continue
+		if ri % shard.y != shard.x: continue
 		await _place(r)
 	var by := {}
 	for x: Array in results:
@@ -108,12 +120,15 @@ func _place(r: Dictionary) -> void:
 		pinst.queue_free(); pinst = null
 	if bld == null: _log(id, "-", "room", false, "building %s|%s not found in the layout" % [piece, label]); world.queue_free(); await process_frame; return
 	var bpos := bld.global_position
-	for row: Dictionary in layout:
-		if String(row.piece) == piece: continue
-		var p: Array = row.get("pos", [0, 0, 0])
-		if Vector2(float(p[0]) - bpos.x, float(p[2]) - bpos.z).length() > NEAR_PIECES: continue
-		if not ResourceLoader.exists(PIECES + String(row.piece) + ".scn"): continue
-		_add_piece(row)
+	var nload := 0
+	for ri in layout.size():
+		var row: Dictionary = layout[ri]
+		if String(row.piece) == piece or not bounds.has(str(ri)): continue
+		var bb: Array = bounds[str(ri)]
+		var dx := maxf(0.0, maxf(float(bb[0]) - bpos.x, bpos.x - float(bb[2]))); var dz := maxf(0.0, maxf(float(bb[1]) - bpos.z, bpos.z - float(bb[3])))
+		if Vector2(dx, dz).length() > NEAR_PIECES: continue
+		_add_piece(row); nload += 1
+	print("WALK %s: building %s|%s at %s, %d neighbouring pieces loaded" % [id, piece, label, _v(bpos), nload])
 	# the building's collision as the bake makes it: kit shell + gap hulls, cut at the room's doors
 	for ch in bld.get_children():
 		if ch is StaticBody3D: bld.remove_child(ch); ch.free()
@@ -156,7 +171,17 @@ func _place(r: Dictionary) -> void:
 		var f: Array = floors[k]
 		targets.append(["floor#%d" % k, Vector3((float(f[0]) + float(f[2])) * 0.5, 0.0, (float(f[1]) + float(f[3])) * 0.5), 1.6])
 	# the walkable spots inside the room's floors (and 3 m out past every entrance), world positions
+	blocked = {}
 	var grid := _grid(bx, floors, ents, ops)
+	if map_dir != "": _map(id, grid)
+	if grid_only:
+		var nb := 0
+		for k: Vector2i in blocked:
+			if String(blocked[k]) != "-" or nb > 12: continue
+			nb += 1
+			var w := bx * Vector3(k.x * CELL, 0.0, k.y * CELL)
+			print("WALK nogrd cell %s building-frame (%.2f, %.2f)" % [k, k.x * CELL, k.y * CELL])
+		rn.free(); world.queue_free(); world = null; await process_frame; return
 	# the player
 	pl = ClassDB.instantiate(&"CityPlayer"); world.add_child(pl)
 	for _i in 6: await physics_frame
@@ -200,6 +225,46 @@ func _place(r: Dictionary) -> void:
 	rn.free()
 	world.queue_free(); world = null
 	for _i in 3: await process_frame
+
+## each layout row's extent (its meshes and colliders), made once and kept in user://
+func _bounds() -> void:
+	var sha := FileAccess.get_sha256(LAYOUT)
+	if FileAccess.file_exists(BOUNDS):
+		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(BOUNDS))
+		if v is Dictionary and String((v as Dictionary).get("sha", "")) == sha: bounds = (v as Dictionary).rows; return
+	print("WALK making the pieces' extents once (%d rows)" % layout.size())
+	for ri in layout.size():
+		var row: Dictionary = layout[ri]
+		if not ResourceLoader.exists(PIECES + String(row.piece) + ".scn"): continue
+		var inst: Node3D = (load(PIECES + String(row.piece) + ".scn") as PackedScene).instantiate()
+		var p: Array = row.get("pos", [0, 0, 0])
+		var pxf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(row.get("yaw", 0)))), Vector3(float(p[0]), float(p[1]), float(p[2])))
+		var lo := Vector2(1e9, 1e9); var hi := -lo
+		var st: Array = [[inst, pxf]]      # (not put in the tree: the transforms by hand, meshes only - fast)
+		while not st.is_empty():
+			var it: Array = st.pop_back(); var n: Node = it[0]; var xf: Transform3D = it[1]
+			if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+				var ab := xf * (n as MeshInstance3D).mesh.get_aabb()
+				lo = lo.min(Vector2(ab.position.x, ab.position.z)); hi = hi.max(Vector2(ab.end.x, ab.end.z))
+			for c in n.get_children():
+				st.append([c, xf * (c as Node3D).transform if c is Node3D else xf])
+		if lo.x < 1e8: bounds[str(ri)] = [lo.x, lo.y, hi.x, hi.y]
+		inst.free()
+	var f := FileAccess.open(BOUNDS, FileAccess.WRITE); f.store_string(JSON.stringify({"sha": sha, "rows": bounds})); f.close()
+
+func _map(id: String, g: Dictionary) -> void:
+	var lo := Vector2i(1 << 20, 1 << 20); var hi := -lo
+	for k: Vector2i in g: lo = Vector2i(mini(lo.x, k.x), mini(lo.y, k.y)); hi = Vector2i(maxi(hi.x, k.x), maxi(hi.y, k.y))
+	for k: Vector2i in blocked: lo = Vector2i(mini(lo.x, k.x), mini(lo.y, k.y)); hi = Vector2i(maxi(hi.x, k.x), maxi(hi.y, k.y))
+	var im := Image.create(hi.x - lo.x + 1, hi.y - lo.y + 1, false, Image.FORMAT_RGB8); im.fill(Color(0.2, 0.2, 0.25))
+	for k: Vector2i in g: im.set_pixel(k.x - lo.x, k.y - lo.y, Color.WHITE)
+	for k: Vector2i in blocked: im.set_pixel(k.x - lo.x, k.y - lo.y, Color.BLACK if String(blocked[k]) == "-" else Color(0.9, 0.2, 0.2))
+	im.resize(im.get_width() * 4, im.get_height() * 4, Image.INTERPOLATE_NEAREST)
+	DirAccess.make_dir_recursive_absolute(map_dir)
+	im.save_png(map_dir.path_join(id + "_grid.png"))
+	var why := {}
+	for k: Vector2i in blocked: why[blocked[k]] = int(why.get(blocked[k], 0)) + 1
+	print("WALK %s grid: %d free, %d blocked by %s" % [id, g.size(), blocked.size(), str(why)])
 
 func _b(bx: Transform3D, p: Vector3) -> String:
 	var l := bx.affine_inverse() * p
@@ -264,22 +329,22 @@ func _grid(bx: Transform3D, floors: Array, ents: Array, ops: Array) -> Dictionar
 	var sh := CapsuleShape3D.new(); sh.radius = BODY_R; sh.height = 1.4
 	var q := PhysicsShapeQueryParameters3D.new(); q.shape = sh; q.collision_mask = 0xFFFFFFFF & ~2
 	var ss := world.get_world_3d().direct_space_state
-	var ytop := 0.0
-	for o: Array in ops: ytop = maxf(ytop, float(o[4]))
-	for f: Array in rects:
-		var x := float(f[0]) + CELL * 0.5
-		while x < float(f[2]):
-			var z := float(f[1]) + CELL * 0.5
-			while z < float(f[3]):
-				var k := Vector2i(roundi(x / CELL), roundi(z / CELL))
-				if not g.has(k):
-					var top := bx * Vector3(x, ytop + 1.6, z)
-					var gp := _ground(top)
-					if gp.y > -1.0e8:
-						q.transform = Transform3D(Basis(), gp + Vector3(0, STEP + 0.02 + 0.7 + 0.0, 0))
-						if ss.intersect_shape(q, 1).is_empty(): g[k] = gp
-				z += CELL
-			x += CELL
+	var ytop := 0.0      # the room's floor: its doors' sill (a window's sill is higher)
+	for o: Array in ops: if o.size() >= 7 and String(o[6]) == "door": ytop = maxf(ytop, float(o[4]))
+	for f: Array in rects:      # (one grid for all: spot (i, j) stands at (i, j) * CELL, building frame)
+		for i in range(ceili(float(f[0]) / CELL), floori(float(f[2]) / CELL) + 1):
+			for j in range(ceili(float(f[1]) / CELL), floori(float(f[3]) / CELL) + 1):
+				var k := Vector2i(i, j)
+				if g.has(k) or blocked.has(k): continue
+				var x := i * CELL; var z := j * CELL
+				var top := bx * Vector3(x, ytop + 1.2, z)
+				var gp := _ground(top)
+				if gp.y > -1.0e8:
+					q.transform = Transform3D(Basis(), gp + Vector3(0, STEP + 0.02 + 0.7, 0))
+					var hits := ss.intersect_shape(q, 1)
+					if hits.is_empty(): g[k] = gp
+					else: blocked[k] = String((hits[0].collider as Node).name) + "/" + str(hits[0].shape)
+				else: blocked[k] = "-"
 	return g
 
 ## A* on the grid from the spot nearest `from` to any spot within `reach` of `goal`; world points along it
@@ -291,26 +356,19 @@ func _path(g: Dictionary, from: Vector3, goal: Vector3, reach: float) -> Array:
 		var d := Vector2(p.x - from.x, p.z - from.z).length()
 		if d < sd: sd = d; start = k
 	if sd > 0.6: return []
-	var open := [[0.0, start]]; var came := {start: start}; var cost := {start: 0.0}
+	# breadth first (8 neighbours, no corner cutting): the nearest spot within reach of the goal, by steps
+	var came := {start: start}; var q: Array = [start]; var qi := 0
 	var end := Vector2i(-99999, -99999)
-	var n := 0
-	while not open.is_empty() and n < 60000:
-		n += 1
-		var bi := 0
-		for i in open.size(): if float(open[i][0]) < float(open[bi][0]): bi = i
-		var cur: Vector2i = open[bi][1]; open.remove_at(bi)
+	while qi < q.size():
+		var cur: Vector2i = q[qi]; qi += 1
 		var cp: Vector3 = g[cur]
 		if Vector2(cp.x, cp.z).distance_to(gl) <= reach: end = cur; break
 		for dd: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
 			var nk := cur + dd
-			if not g.has(nk): continue
-			var np: Vector3 = g[nk]
-			if absf(np.y - cp.y) > STEP: continue
+			if came.has(nk) or not g.has(nk): continue
+			if absf((g[nk] as Vector3).y - cp.y) > STEP: continue
 			if dd.x != 0 and dd.y != 0 and (not g.has(cur + Vector2i(dd.x, 0)) or not g.has(cur + Vector2i(0, dd.y))): continue
-			var c := float(cost[cur]) + cp.distance_to(np)
-			if not cost.has(nk) or c < float(cost[nk]):
-				cost[nk] = c; came[nk] = cur
-				open.append([c + Vector2(np.x, np.z).distance_to(gl), nk])
+			came[nk] = cur; q.append(nk)
 	if end.x == -99999: return []
 	var keys: Array = [end]
 	while keys.back() != start: keys.append(came[keys.back()])

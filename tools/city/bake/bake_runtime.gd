@@ -956,6 +956,16 @@ func _room_openings(model: String, cuts: Array) -> Array:
 		if not ROOM_OPEN.any(func(pp: String) -> bool: return String(o.region).begins_with(pp)): continue
 		if not cuts.is_empty() and not cuts.any(func(c: Array) -> bool: return String(c[0]) == String(o.facade) and absf(float(c[1]) - float(o.along)) < 0.05): continue
 		ops.append(o)
+	# (30 Nov, package C; Yasin on R11: "we cant get into our house ... its door is half") a model can paint one doorway
+	# with two atlas regions (houses/tudor_brick: a shop door and a roll-up over the same place, the contract records
+	# both): the doorway's triangles in the other region were not cut and half the painted door stayed in the opening.
+	# Every opening recorded at the same place as an opening cut here is cut with it (the mesh only: the collision's
+	# door cut takes the door regions, as before)
+	var extra: Array = []
+	for o2: Dictionary in (room_contracts[model] as Dictionary).openings:
+		if int(o2.floor) != 0 or not room_regs.has(o2.region) or ops.has(o2): continue
+		if ops.any(func(c: Dictionary) -> bool: return String(c.facade) == String(o2.facade) and absf(float(c.along) - float(o2.along)) < 0.05 and absf(float(c.plane) - float(o2.plane)) < 0.1): extra.append(o2)
+	ops.append_array(extra)
 	return ops
 
 ## the near model with the openings' panels taken out (triangles mapped into an opening region, inside its rectangle)
