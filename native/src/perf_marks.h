@@ -19,7 +19,9 @@ enum Id { ROOMS, BREAKABLES, CROWD, CROWD_PHYS, TRAFFIC, TRAFFIC_PHYS, AMBIENCE,
 	TRAV_CAR, TRAV_CAR_STEP, TRAV_SEATFIT, CAR_PHYS, CAR_FORCES, CAR_BRACE, RIDE_POSE,
 	CROWD_TRAV, CROWD_DRAW, CROWD_MID, CROWD_BRAIN, CROWD_NEAR, CROWD_ACTORS, CROWD_POP, CROWD_SETTLE,
 	CT_BENCHES, CT_MAKE, CT_LOOP,
-	TRF_DRIVERS, TRF_LOOSE, STREAM, CAR_LIGHTS, DAMAGE, LAW, PHONE, SHOPS, GAME_PHYS, BIKE_PHYS, PED_MODS, N };
+	TRF_DRIVERS, TRF_LOOSE, STREAM, CAR_LIGHTS, DAMAGE, LAW, PHONE, SHOPS, GAME_PHYS, BIKE_PHYS, PED_MODS,
+	// (30 Nov, active_rag) the graded reactions (inside crowd_phys) and their modifier on the new bodies (the brush, the hand-back)
+	CROWD_REACT, REACT_MOD, N };
 inline const char *NAME[N] = { "rooms", "breakables", "crowd", "crowd_phys", "traffic", "traffic_phys", "ambience", "car",
 	"player", "player_phys", "ped_phys", "bike", "hud", "talk", "steps", "engine", "game", "brk_pool", "brk_hits", "brk_cell", "room_get", "room_inst", "room_add",
 	"trav_body", "trav_char", "trav_traverse", "trav_interact", "trav_hold", "trav_mods",
@@ -27,7 +29,8 @@ inline const char *NAME[N] = { "rooms", "breakables", "crowd", "crowd_phys", "tr
 	"trav_car", "trav_car_step", "trav_seatfit", "car_phys", "car_forces", "car_brace", "ride_pose",
 	"crowd_trav", "crowd_draw", "crowd_mid", "crowd_brain", "crowd_near", "crowd_actors", "crowd_pop", "crowd_settle",
 	"ct_benches", "ct_make", "ct_loop",
-	"trf_drivers", "trf_loose", "stream", "car_lights", "damage", "law", "phone", "shops", "game_phys", "bike_phys", "ped_mods" };
+	"trf_drivers", "trf_loose", "stream", "car_lights", "damage", "law", "phone", "shops", "game_phys", "bike_phys", "ped_mods",
+	"crowd_react", "react_mod" };
 // (28 Nov night: atomic; with the engine's parallel skeletons on, the traversal's skeleton modifiers (TRAV_MODS) time
 // themselves on worker threads, and their times add up here at once: the sum of their thread times)
 inline std::atomic<double> acc_ms[N] = {};

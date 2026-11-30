@@ -228,6 +228,7 @@ void CityCrowd::_physics_process(double p_delta) {
 	// once a drawn frame, on the first physics step after it (a slow frame is followed by several steps: run on each, its
 	// cost grew with the slowness, 28 Nov night)
 	if (ready && trav_due) { trav_due = false; trav_people_update(); }
+	if (ready && react_on) react_physics(p_delta);      // (30 Nov, active_rag: city_crowd_react.cpp)
 #endif
 	if (!extras || !ready) return;
 	cap_steps++;
@@ -258,6 +259,11 @@ void CityCrowd::_physics_process(double p_delta) {
 			const bool low = crowd->mode[i] == pc::M_STAY && (crowd->act[i] == pc::A_LIE_BACK || crowd->act[i] == pc::A_LIE_FRONT);
 			Vector3 at(crowd->x[i], crowd->y[i] + (low ? -0.5f : 0.85f), crowd->z[i]);
 			bool keep = true;
+#ifdef TRAV_IN_GAME
+			bool by_rag = false;
+			if (react_on) by_rag = react_capsule(crowd->id[i], at, keep);   // (30 Nov, active_rag: on the new body he is drawn as, his ragdoll's pelvis while it has him; lying, none)
+			if (by_rag) {} else
+#endif
 			if (crowd->mode[i] == pc::M_BODY) {   // on his body: where it is, while it stands (lying, nothing to bump)
 				keep = false;
 				for (const Near &nb : near_pool) {

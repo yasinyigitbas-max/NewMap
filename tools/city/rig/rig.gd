@@ -320,6 +320,9 @@ func _ready() -> void:
 			# (30 Nov) --localpeds: where people go, the street life (CityCrowd, cfg.local in native/src/ped_crowd.h; off = the
 			# old goals 120-520 m away); reports/CROWD BEHAVIOUR.md
 			if "--localpeds" in all_args: people.set_meta(&"local_peds", true)
+			# (30 Nov) --activerag: the graded reactions and the active ragdoll on the new bodies (brush / stagger / fall
+			# and get up; the player feels it too); native/src/city_crowd_react.cpp, reports/RAGDOLL STUDY.md. Off = as before
+			if "--activerag" in all_args: people.set_meta(&"active_rag", true)
 			if String(opt.midsplit) != "":
 				var ms := String(opt.midsplit).split(",")
 				if ms.size() == 2: people.set(&"mid_split", Vector2(float(ms[0]), float(ms[1])))
