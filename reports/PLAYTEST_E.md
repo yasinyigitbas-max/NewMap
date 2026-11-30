@@ -1,6 +1,6 @@
 # Play test R11, package E: traffic (30 Nov 2026)
 
-Branch `claude/gracious-hypatia-1h3t82`, from `claude/perf-2x` at 25a200d2. Three commits, one a problem:
+Branch `claude/gracious-hypatia-1h3t82`, from `claude/perf-2x` at 25a200d2. Three commits, one per problem:
 e40439cf (#11), e0b540c0 (#29), c678b481 (#31). Not merged. Yasin's words are the spec; his pictures are in
 `map_dc/coronado/city_kit/review/playtest_r11/`, the proof in `.../playtest_r11/fixed_E/`.
 
@@ -50,9 +50,11 @@ from the outside) and the core took none away in its view cone.
 | | went round | horns | taken away in view |
 |---|---|---|---|
 | before (perf-2x + the test's hooks) | 0 of 4 (all "never") | 0 (18 honks dropped) | 20 (the far ring, 221-300 m) |
-| after, street 0 (the busiest) | FINAL0 | | |
-| after, street 1 | FINAL1 | | |
-| after, street 2 | FINAL2 | | |
+| after, street 0 (the busiest) | 8 of 8 (5 stood first in line: 5-21 s) | 9 of 9 honks heard | 0 |
+| after, street 1 | 7 of 7 (1 stood 11 s) | 1 of 1 | 0 |
+| after, street 2 | 6 of 6 (1 stood 7 s) | 0 (nobody held over 8 s) | 0 |
+
+All three RESULT PASS on the final build (`fixed_E/11_road_works_AFTER_spot*.txt`).
 
 Most cars now go round on their way up without stopping. A driver first in line waits for a gap in the other lane:
 up to 21 s seen at the game's density. At twice the density (`--density=2`) two drivers waited 28 s and 38 s for a
@@ -127,10 +129,17 @@ lane. PASS needs: every jump shorter than the stopping distance less 3 m is a hi
 3 m is not (the 3 m band either way is not judged); 2 hits and 2 stops at least; when hit he goes down (his body
 thrown) and is up again within 12 s.
 
-| jump in at | 4 m | 8 m | 11 m | 14 m | 17 m | 20 m | 24 m | 30 m | 40 m |
-|---|---|---|---|---|---|---|---|---|---|
-| before (old figure) | stopped 0.3 m short | 0.7 short | 0.9 | 1.9 | ... | | 5.6 (24 m) | 5.6 (34 m) | 6.2 (46 m) |
-| after, traversal player | TRAVROW |
+| run | hits (jumped in at) | stops (jumped in at) | as the stopping distance says? |
+|---|---|---|---|
+| before, old figure | none | all 7 (4-46 m: 0.3-6.2 m short of him, at 4 m a car at 36 km/h stood 0.3 m short) | no |
+| after, old figure | 4, 8, 11, 14 m (and 6 m in the film) | 17-40 m, 0.4-8.8 m short | yes, RESULT PASS (twice) |
+| after, traversal player, run 1 | 4-20 m | 24-40 m | yes, RESULT PASS |
+| after, traversal player, run 2 | 4, 11-20 m | 24-40 m; at 8 m **no hit** (below) | one miss: FAIL |
+| after, traversal player, run 3 | 4-11 m; 17 m a bump at 8 km/h, not knocked down | 14, 20-40 m | 8 km/h bump: FAIL by the test's rule |
+
+When hit he goes down and is up again in 6-8 s; the car brakes to a stop 2-9 m past where he stood. (A touch under
+2.5 m/s is the crowd's "bump": he staggers and is not knocked down. That is the crowd's own rule, `city_crowd.cpp`.)
+The "before" with the traversal player could not be run: the old build has no `player_box` for the test to wait on.
 
 Before: 0 hits in 7 (`fixed_E/31_run_over_BEFORE.txt`). After: see the files `31_run_over_AFTER_*.txt`.
 Film: `fixed_E/31_run_over_before_after.jpg` (a jump 6 m ahead of a car at 38 km/h: before it stops dead short of
@@ -156,7 +165,14 @@ came with no car of the core touching anybody: noise of the crowd's count).
 2. **Crowd people can still not be hit by traffic** (as before): to let a car hit a person with a near body, the crowd
    would have to tell the traffic which people have one (a flag on their rows in `CityCrowd`'s `set_walkers` call;
    B's file). Then the veto could let a car into those too.
-3. **A rare miss with the traversal player:** MISSLINE
+3. **A rare miss with the traversal player** (2 of 27 traversal trials in the full runs, 1 of 8 in a run of 8 m
+   jumps; the old figure: none in 18): the car does hit him (the traffic counts it and brakes to a stop, its nose
+   0.4 m short of his spot), but the crowd's run-over check (`city_crowd.cpp`, RUN OVER) does not fire: he is not
+   knocked down, and his traversal body is shoved 2.2 m along the road instead (most likely the car's collision box
+   pushing his capsule). This is in the crowd's / traversal player's code (A, B or G), not the traffic's; a hook from
+   the traffic's side ("this car hit the player at v") would let the crowd knock him down every time: not done, it
+   is their file. Trace: `fixed_E/31_run_over_miss_trace.txt`. (Another non-hit in that run was the test's own: he was
+   already down before the car came, from something that was not a car.)
 4. A road works box in a lane with no other lane and no oncoming lane (a one-way single-lane street) still holds the
    cars until the crew leaves; they now honk and wait in view (they are no longer taken away in front of him).
 5. The tests' runs with the traversal player crash on exit after printing their result (teardown); the old figure
