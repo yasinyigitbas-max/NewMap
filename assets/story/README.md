@@ -6,6 +6,21 @@ here is made in Blender 5.3 by script (no hand edits, nothing downloaded), check
 
 **Not wired into the game.** These are assets and demo scenes only; no game code loads them yet. Yasin decides.
 
+## What it costs (summary)
+| family | triangles | draws | textures (compressed, with mipmaps) | CPU per frame |
+|---|---|---|---|---|
+| birds | near 291 (skinned, 15 bones) / flock 89 a bird | 1 a near bird; **1 for a whole flock** | 512 atlas ~0.34 MB + VAT 128x256 ~0.1 MB | near: an AnimationPlayer + skeleton each; flock: none |
+| shark | 356 + wake 48; far fin 18; splash 60 | 2 (+1 a splash) | 512 ~0.34 MB + foam 256 ~0.09 MB | one AnimationPlayer + skeleton |
+| Goo | 760 / low 264; tank 140 | 1; tank 2 | 256 + 128 ~0.1 MB | one AnimationPlayer + skeleton (+ 2 shape keys while filling the tank) |
+| puddle | 308 (+ a hat 110-176) | 1 (+1) | Goo's + hat 128 | one AnimationPlayer + skeleton |
+| ship | hull 1,668 / 468 / 144; beam 48; water 128; interior 1,544 | hull 1 (+ beam, + water); interior 2 + 3 lights | 1024 ~1.3 MB (can be 512) + placeholder 512 ~0.34 MB | the demo's AnimationPlayer moves one node |
+| props | 14-592 each; sky wall 792 | 1 each | 512 ~0.34 MB for all 27 | none |
+
+All opaque except: the shark's wake and the splash, the ship's beam and water curtain, the tank glass (alpha-blended,
+small) and the net (cut-out). Nothing casts a shadow it should not (alpha materials do not; the flock is off).
+Against the game's gate (150 draws, 300k triangles a busy spot, `docs/PERF_BUDGET.md`): a street with three watching
+birds and a flock of 30 adds 4 draws and ~3.5k triangles.
+
 ## How it is made and checked
 | Step | What |
 |---|---|
