@@ -4,8 +4,11 @@ Task (from the perf-2x session, Yasin: "make sure the art is as good as possible
 where it cannot be seen; glass, car paint, water and wet ground keep it. Every change switchable, samples before roll-out.
 
 ## In short
-- **The switch: `--skylite=1`** (rig and game; `CityStream.sky_lite`, C++). **Off by default** until the phones have
-  measured it (see "What to run on the phones").
+- **The switch: `--skylite=1`** (rig and game; `CityStream.sky_lite`, C++). **Off by default.** The cloud pictures show
+  no difference that matters (lite is ~1 % darker by day, the same at night and in rain, cars and glass unchanged), so
+  **my advice is to turn it on once the phones confirm** (a) it saves GPU time and (b) the buildings are not darker on a
+  real GPU (see "What was not checked"). Then: in `rig.gd`'s game block `if not given.call("--skylite="): opt.skylite = 1`
+  and the `opt` default.
 - With it, the city's lit shaders (buildings near / mid / far, props, plants, ground, far ground, the kit's wear decals)
   **do not read the engine's sky reflection map** (`render_mode ambient_light_disabled` under the define `CK_SKY_LITE`,
   made at run time like `CK_TIERS`). They add the same light themselves (`shaders/rt/rt_sky_lite.gdshaderinc`):
@@ -36,7 +39,28 @@ down a street, comes out between +15 % (day, roughness 0.6) and -9 % (overcast):
 only approximated. Night metal up to +10 % is on near-black values. Full table: `review/sky_lite/calib/calib_table.txt`.
 The sun's glow is added by its direction (a street facing away from the sun gets none of it), the moon's averaged.
 
-PICTURES_PLACEHOLDER
+## The pictures (`map_dc/coronado/city_kit/review/sky_lite/street/`)
+Each file: **top the engine's way (`--skylite=0`), middle lite (`--skylite=1`), bottom the difference x 4** (grey =
+equal). Four street views (centre, apartments, gritty, waterfront) at day, golden hour and night, the same with
+`--weather=rain`, and two views of parked cars on 7th St (`car7th`, `car7thb`). Numbers: `street/compare.txt`.
+
+| | lite minus engine, mean (of 255) | pixels more than 12 / 255 apart |
+|---|---|---|
+| day (4 views) | -0.9 .. -1.3 | 0.0-0.9 % |
+| golden hour | -1.3 .. -1.8 | 0.0-1.2 % |
+| night | -0.1 | 0.0-0.3 % |
+| rain (wet ground) | -0.2 | 0.0-1.1 % |
+| parked cars, day / golden / night / rain | -0.5 .. -1.0 / -0.1 / -0.5 | 0.6-2.8 % |
+
+- **What differs is mostly not the light:** the palms and tree leaves sway (TIME) and the clouds drift between the
+  two runs; those are almost all of the pixels over 12 / 255. Elsewhere lite is about 1 % darker by day (walls,
+  pavement), which is not visible side by side.
+- **Glass** (shop windows, the towers' window bands): keeps its sky; no visible change.
+- **Cars:** unchanged (they keep the engine's reflection): flat grey in every difference picture.
+- **Night:** lit windows, signs and lamps are emission and direct light, untouched; the night sky's reflection was
+  ~2 % of a wall's light anyway.
+- **Rain:** the wet ground keeps the engine's map and the look's puddle sky: unchanged.
+- **Nothing lost its shine** in these pictures. Not seen: sun shadows (off in the cloud), the phone's own picture.
 
 ## What it saves (estimate; nothing measured on a phone)
 - The 19 Nov census measured the whole engine reflection at **2-5 ms of GPU a frame at 1.5 x the screen** (apartments
