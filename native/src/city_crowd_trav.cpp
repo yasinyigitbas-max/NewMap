@@ -42,6 +42,8 @@
 
 using namespace godot;
 
+static void copy_ground_clear();      // (30 Nov, package A: below)
+
 void CityTravTape::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("sample"), &CityTravTape::sample);
 }
@@ -53,6 +55,7 @@ void CityCrowd::set_trav_people(bool p_on) {
 	trav_people = p_on;
 	if (p_on) { use_new_far(); if (far_new) load_mid(); }      // (look uplift: the far crowd from the new bodies, if their table is there; 29 Nov: the middle tier)
 	if (!p_on) {
+		copy_ground_clear();
 		for (TravNb &t : trav_pool) { if (t.body) t.body->queue_free(); if (t.tape) t.tape->queue_free(); if (t.seat) t.seat->queue_free(); }
 		for (TravNb &t : trav_spare) { if (t.body) t.body->queue_free(); if (t.tape) t.tape->queue_free(); if (t.seat) t.seat->queue_free(); }
 		for (StaffBody &sb : trav_staff) { TravNb &t = sb.t; if (t.body) t.body->queue_free(); if (t.tape) t.tape->queue_free(); if (t.seat) t.seat->queue_free(); t = TravNb(); sb.dressed = false; }
@@ -366,6 +369,7 @@ float CityCrowd::trav_copy_ground(TravNb &t, const Transform3D &p_at, bool p_sea
 }
 
 void CityCrowd::trav_copy_forget(Node *p_body) { if (p_body) copy_ground.erase((uint64_t)p_body->get_instance_id()); }
+static void copy_ground_clear() { copy_ground.clear(); }
 
 // (30 Nov, package A) a shop's sitter: the real top of his seat, measured by CityShops from the room's own meshes (the
 // room's collision is one box a piece of furniture, up to the chair's back: its seat's top cannot be read from it)
@@ -473,7 +477,7 @@ void CityCrowd::trav_people_update() {
 					static const size_t TRAV_SPARE = 32;
 					while (trav_spare.size() > TRAV_SPARE) {
 						TravNb &o = trav_spare.front();
-						if (o.body) o.body->queue_free();
+						if (o.body) { trav_copy_forget(o.body); o.body->queue_free(); }
 						if (o.tape) o.tape->queue_free();
 						if (o.seat) o.seat->queue_free();
 						trav_spare.erase(trav_spare.begin());

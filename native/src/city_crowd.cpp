@@ -1428,7 +1428,9 @@ void CityCrowd::near_update(double p_delta, double p_alpha) {
 							m->set_as_top_level(true);   // (placed in the world each frame: upright, not turned with the hand)
 						}
 					}
-					if (nb.phone) nb.phone->set_visible(rec && nb.ped->get_mode() == CityPed::MODE_ANIM);
+					// (30 Nov, play test R11 #7, package A: "another phone floating around them") with the new people on, an old
+					// figure is never drawn: its phone neither (city_crowd_trav.cpp hid it in the physics step, this showed it again)
+					if (nb.phone) nb.phone->set_visible(rec && nb.ped->get_mode() == CityPed::MODE_ANIM && !trav_people);
 					// HOW HE HOLDS IT (Yasin, 20 Nov: "push it 10 cms to left on that photo and 3 cms up", "actually 5cms left",
 					// "not the bone the phone", "pull it 3 cms back into the hand. fingers should cover it and it shouldnt clip and
 					// it should stand straight"): placed in the world each frame, not by the hand's bone: upright whatever way the hand
@@ -1459,7 +1461,7 @@ void CityCrowd::near_update(double p_delta, double p_alpha) {
 						nb.ped->add_child(m); m->set_as_top_level(true); nb.phone2 = m;
 					}
 					if (nb.phone2) {
-						bool show = pm != 0 && nb.ped->get_mode() == CityPed::MODE_ANIM;
+						bool show = pm != 0 && nb.ped->get_mode() == CityPed::MODE_ANIM && !trav_people;      // (30 Nov, package A: see the filming phone above)
 						Skeleton3D *sk = nb.ped->skeleton();
 						if (show && sk) {
 							const int hl = sk->find_bone("Bip01_L_Hand"), hr = sk->find_bone("Bip01_R_Hand"), hd = sk->find_bone("Bip01_Head"), ch = sk->find_bone("Bip01_Spine2");

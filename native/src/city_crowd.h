@@ -249,10 +249,10 @@ private:
 		class MeshInstance3D *dye_mi = nullptr; Ref<ShaderMaterial> dye_mat; int dye_shown = -1; };
 	void trav_dye(TravNb &t, int p_walker_id);      // (city_crowd_dye.cpp)
 	void trav_lod(TravNb &t, const Vector3 &cam);
-	float trav_copy_ground(TravNb &t, const Transform3D &p_at, bool p_seat, int p_walker, double p_dt); void trav_copy_forget(class Node *p_body);
+	float trav_copy_ground(TravNb &t, const Transform3D &p_at, bool p_seat, int p_walker, double p_dt); void trav_copy_forget(class Node *p_body);      // (30 Nov, package A: the pose copy on the floor and the seat, city_crowd_trav.cpp)
 public:
 	void trav_seat_top(int p_walker, float p_top);      // (30 Nov, package A) a seat's real top (CityShops measures it from the room's meshes); < -1e8 forgets it
-private:      // (30 Nov, package A: the pose copy on the floor and the seat, city_crowd_trav.cpp)
+private:
 	void trav_old_pause(TravNb &t, class CityPed *ped, bool p_pause, double p_frames_t);      // (city_crowd_trav.cpp)      // the pose copy (an act the new bodies have no take for): trav_mirror.h
 	std::vector<TravNb> trav_pool;
 	std::vector<String> trav_ids;
