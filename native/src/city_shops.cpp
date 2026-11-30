@@ -19,8 +19,13 @@
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
+#include <godot_cpp/classes/mesh.hpp>
+#include <godot_cpp/classes/multi_mesh.hpp>
+#include <godot_cpp/classes/multi_mesh_instance3d.hpp>
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <unordered_map>
 
 using namespace godot;
 
@@ -104,7 +109,108 @@ float CityShops::wyaw(const Shop &s, float p_yaw) const {
 	return std::atan2(f.x, f.z);
 }
 
-void CityShops::open_shop(const String &p_room, const Transform3D &p_xf) {
+// (1 Dec, Yasin: "they still sit inside the chairs, especially the one in the first picture ... arm clips out of the
+// booth") every seat measured on the room's own furniture (the drawn meshes of its Props' copies) when the shop opens.
+// Measured on the police front desk and Starducks (34 seats): the seats are 0.50-0.556 m high where the sit is made for
+// 0.45 (everyone 5-10 cm inside the seat); the sitting spots 0.24-0.32 m in front of the backrest (on the front edge,
+// close to the table); a booth's spot 0.20 m from its end panel (his arm through it), a waiting bench's 0.26 m from its
+// armrest. So the spot moves back to 0.14 m in front of the backrest and 0.30 m clear of a panel or an armrest at either
+// side (where the seat goes on the other way); the seat's height is kept as a lift of his drawn body while he sits.
+static const float SEATED_HIPS = 0.551f;      // the sit's hips over its seat point (the lab's sit: a 0.45 m seat)
+void CityShops::fit_seats(Shop &s, Node3D *p_root) {
+	s.seat_lift.assign(s.sp.seats.size(), 0.0f);
+	s.seat_pc.assign(s.sp.seats.size(), 0);
+	if (!p_root || !p_root->is_inside_tree() || s.sp.seats.empty()) return;
+	Node *props = p_root->get_node_or_null(NodePath("Props"));
+	if (!props) return;
+	const float fl = CityRooms::drawn_floor(p_root);
+	const Transform3D rinv = p_root->get_global_transform().affine_inverse();
+	struct Copy { Transform3D xf; Ref<Mesh> mesh; AABB ab; bool pc = false; };
+	std::vector<Copy> copies;
+	const TypedArray<Node> mms = props->find_children("*", "MultiMeshInstance3D", true, false);
+	for (int n = 0; n < mms.size(); n++) {
+		MultiMeshInstance3D *mi = Object::cast_to<MultiMeshInstance3D>(mms[n]);
+		if (!mi || mi->get_multimesh().is_null() || mi->get_multimesh()->get_mesh().is_null()) continue;
+		const Ref<MultiMesh> mm = mi->get_multimesh();
+		const Transform3D nx = rinv * mi->get_global_transform();
+		for (int k = 0; k < mm->get_instance_count(); k++) {
+			Copy c; c.xf = nx * mm->get_instance_transform(k); c.mesh = mm->get_mesh(); c.ab = c.xf.xform(c.mesh->get_aabb());
+			c.pc = String(mi->get_name()) == String("prop_office_desk");      // (the rooms' one computer: on the office desk, its screen to its +Z)
+			copies.push_back(c);
+		}
+	}
+	static std::unordered_map<int64_t, PackedVector3Array> faces_of;      // (each kind of furniture's triangles, read once)
+	const float CELL = 0.05f, R = 0.9f, NEED = 0.30f;
+	auto cell = [&](int gx, int gz) { return ((int64_t)gx << 32) ^ (int64_t)(uint32_t)gz; };
+	for (size_t k = 0; k < s.sp.seats.size(); k++) {
+		const Vector3 p0(s.sp.seats[k].x, fl, s.sp.seats[k].z);
+		const float yaw = s.sp.seat_yaw[k];
+		const Vector3 f(std::sin(yaw), 0.0f, std::cos(yaw)), l(f.z, 0.0f, -f.x);
+		// the furniture's triangles within 0.9 m of the spot, in 5 cm cells
+		std::unordered_map<int64_t, std::vector<std::array<Vector3, 3>>> grid;
+		for (const Copy &c : copies) {
+			if (c.ab.position.x > p0.x + R || c.ab.position.x + c.ab.size.x < p0.x - R || c.ab.position.z > p0.z + R || c.ab.position.z + c.ab.size.z < p0.z - R) continue;
+			const int64_t id = (int64_t)c.mesh->get_instance_id();
+			auto it = faces_of.find(id);
+			if (it == faces_of.end()) it = faces_of.emplace(id, c.mesh->get_faces()).first;
+			const PackedVector3Array &fs = it->second;
+			for (int64_t t = 0; t + 2 < fs.size(); t += 3) {
+				const Vector3 a = c.xf.xform(fs[t]), b = c.xf.xform(fs[t + 1]), e = c.xf.xform(fs[t + 2]);
+				const float x0 = std::min({ a.x, b.x, e.x }), x1 = std::max({ a.x, b.x, e.x }), z0 = std::min({ a.z, b.z, e.z }), z1 = std::max({ a.z, b.z, e.z });
+				if (x1 < p0.x - R || x0 > p0.x + R || z1 < p0.z - R || z0 > p0.z + R) continue;
+				for (int gx = (int)std::floor(x0 / CELL); gx <= (int)std::floor(x1 / CELL); gx++)
+					for (int gz = (int)std::floor(z0 / CELL); gz <= (int)std::floor(z1 / CELL); gz++) grid[cell(gx, gz)].push_back({ a, b, e });
+			}
+		}
+		// the heights over the floor of the furniture straight above and below a point
+		std::vector<float> ys;
+		auto hits = [&](const Vector3 &q) {
+			ys.clear();
+			auto g = grid.find(cell((int)std::floor(q.x / CELL), (int)std::floor(q.z / CELL)));
+			if (g == grid.end()) return;
+			for (const auto &tr : g->second) {
+				const Vector3 &a = tr[0], &b = tr[1], &e = tr[2];
+				const float den = (b.z - e.z) * (a.x - e.x) + (e.x - b.x) * (a.z - e.z);
+				if (std::abs(den) < 1e-9f) continue;
+				const float w1 = ((b.z - e.z) * (q.x - e.x) + (e.x - b.x) * (q.z - e.z)) / den;
+				const float w2 = ((e.z - a.z) * (q.x - e.x) + (a.x - e.x) * (q.z - e.z)) / den;
+				const float w3 = 1.0f - w1 - w2;
+				if (w1 < 0.0f || w2 < 0.0f || w3 < 0.0f) continue;
+				ys.push_back(w1 * a.y + w2 * b.y + w3 * e.y - fl);
+			}
+		};
+		float seat_h = -1.0f;
+		hits(p0);
+		for (float y : ys) if (y >= 0.30f && y <= 0.75f) seat_h = std::max(seat_h, y);
+		if (seat_h < 0.0f) continue;      // (no seat found under the spot: left as it was)
+		// how far along d something rises over the seat (a backrest, a panel, an armrest); -1: nothing within "most"
+		auto rise = [&](const Vector3 &from, const Vector3 &d, float most) -> float {
+			for (float t = 0.02f; t <= most + 1e-4f; t += 0.02f) {
+				hits(from + d * t);
+				for (float y : ys) if (y > seat_h + 0.12f && y < 1.8f) return t;
+			}
+			return -1.0f;
+		};
+		auto on_seat = [&](const Vector3 &q) -> bool { hits(q); for (float y : ys) if (std::abs(y - seat_h) <= 0.04f) return true; return false; };
+		Vector3 q = p0;
+		const float back = rise(p0, -f, 0.6f);
+		if (back > 0.16f && on_seat(p0 - f * (back - 0.14f))) q = p0 - f * (back - 0.14f);
+		const float sa = rise(q, l, 0.5f), sb = rise(q, -l, 0.5f);
+		if (sa > 0.0f && sa < NEED && (sb < 0.0f || sb - (NEED - sa) >= NEED) && on_seat(q - l * (NEED - sa))) q -= l * (NEED - sa);
+		else if (sb > 0.0f && sb < NEED && (sa < 0.0f || sa - (NEED - sb) >= NEED) && on_seat(q + l * (NEED - sb))) q += l * (NEED - sb);
+		s.sp.seats[k] = Vector3(q.x, s.sp.seats[k].y, q.z);
+		// (1 Dec, Yasin: "make the people in front of computers use typing but ones without one sit idle") on an office
+		// desk's screen side (its +Z, prop_facing.gd), within its width, facing it: he types; anyone else sits idle
+		for (const Copy &c : copies) {
+			if (!c.pc) continue;
+			const Vector3 lc = c.xf.affine_inverse().xform(q);
+			if (std::abs(lc.x) < 0.9f && lc.z > 0.2f && lc.z < 1.1f && f.dot(c.xf.origin - q) > 0.0f) { s.seat_pc[k] = 1; break; }
+		}
+		s.seat_lift[k] = std::min(std::max(seat_h + 0.10f - SEATED_HIPS, 0.0f), 0.12f);
+	}
+}
+
+void CityShops::open_shop(const String &p_room, const Transform3D &p_xf, Node3D *p_root) {
 	CityCrowd *cr = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
 	if (!cr) return;
 	Shop s; s.room = p_room; s.xf = p_xf; s.sp = spots_of(p_room);
@@ -128,7 +234,11 @@ void CityShops::open_shop(const String &p_room, const Transform3D &p_xf) {
 		if (ResourceLoader::get_singleton()->exists(tex)) cr->set_actor_look(s.cashier, npc, tex, her);
 	}
 	s.next = 1.0f + 4.0f * rnd();
-	s.floor_y = p_xf.origin.y + 0.02f;   // (the room's floor: 2 cm over its piece's ground, the interiors' rule)
+	// the room's floor as it is drawn (1 Dec, Yasin: "people sink into the floor"; CityRooms gives it collision at that
+	// height): its sitters' walkers stand on it, and the crowd sets their bodies down from it. It was 2 cm over the
+	// piece's ground (the interiors' old rule): 0.28 m under the police front desk's floor
+	s.floor_y = p_xf.xform(Vector3(0.0f, CityRooms::drawn_floor(p_root), 0.0f)).y;
+	fit_seats(s, p_root);
 	static const char *const SERVES[] = { "cafe", "restaurant", "bar", "bakery", "fast_food", "diner", "ice_cream", "taqueria", "canteen", "taproom", "panaderia", "coffee" };
 	for (const char *k : SERVES) if (s.sp.kind == k) s.serves = true;
 	// people already sitting: about a third of the seats (one at least where there are seats), four at most
@@ -144,9 +254,9 @@ void CityShops::open_shop(const String &p_room, const Transform3D &p_xf) {
 	}
 }
 
-bool CityShops::open_room(const String &p_room, const Transform3D &p_xf) {
+bool CityShops::open_room(const String &p_room, const Transform3D &p_xf, Node3D *p_root) {
 	const size_t n = shops.size();
-	open_shop(p_room, p_xf);
+	open_shop(p_room, p_xf, p_root);
 	if (shops.size() == n) return false;
 	shops.back().manual = true;
 	return true;
@@ -409,6 +519,7 @@ void CityShops::seat(Shop &s, int p_walker, int p_seat, float p_stay, bool p_pla
 	const int pick = (int)(rnd() * 6.0f) % 6;
 	const StringName &clip = (s.serves && rnd() < 0.5f) ? SITS[2] : SITS[pick];
 	cr->actor_seat(p_walker, s.floor_y, wyaw(s, s.sp.seat_yaw[p_seat]), clip);
+	if (CityCrowd::Actor *a = cr->actor_of(p_walker)) { a->seat_lift = p_seat < (int)s.seat_lift.size() ? s.seat_lift[p_seat] : 0.0f; a->at_pc = p_seat < (int)s.seat_pc.size() && s.seat_pc[p_seat]; }
 	if (p_placed) { Sitter t; t.walker = p_walker; t.seat = p_seat; t.st = S_SIT; t.stay = p_stay; s.sit.push_back(t); }
 	s.seat_taken[p_seat] = 1;
 	sat_down++;
@@ -464,7 +575,8 @@ void CityShops::_process(double p_delta) {
 		if (!rooms_id && get_tree()) { const TypedArray<Node> rs = get_tree()->get_nodes_in_group("city_rooms"); if (rs.size() > 0) rooms_id = Object::cast_to<Node>(rs[0])->get_instance_id(); }
 		rooms = rooms_id ? Object::cast_to<CityRooms>(ObjectDB::get_instance(ObjectID(rooms_id))) : nullptr;
 		std::vector<std::pair<String, Transform3D>> awake;
-		if (rooms) rooms->awake_rooms(awake);
+		std::vector<uint64_t> awake_node;
+		if (rooms) rooms->awake_rooms(awake, &awake_node);
 		struct Want { float d; int k; };
 		std::vector<Want> want;
 		for (int k = 0; k < (int)awake.size(); k++) {
@@ -484,7 +596,7 @@ void CityShops::_process(double p_delta) {
 		for (const Want &q : want) {
 			bool have = false;
 			for (const Shop &s : shops) if (s.room == awake[q.k].first && s.xf.origin.distance_squared_to(awake[q.k].second.origin) < 1.0f) have = true;
-			if (!have) open_shop(awake[q.k].first, awake[q.k].second);
+			if (!have) open_shop(awake[q.k].first, awake[q.k].second, Object::cast_to<Node3D>(ObjectDB::get_instance(ObjectID(awake_node[q.k]))));
 		}
 	}
 	for (Shop &s : shops) shop_update(s, p_delta);
@@ -498,7 +610,7 @@ Array CityShops::shops_info() const {
 		d["staff"] = w(s, s.sp.staff); d["queue"] = w(s, s.sp.queue); d["door_out"] = w(s, s.sp.door_out);
 		Array cs; for (const Customer &c : s.cust) { Dictionary e; e["walker"] = c.walker; e["state"] = c.st; cs.push_back(e); }
 		d["customers"] = cs;
-		Array ss; for (const Sitter &t : s.sit) { Dictionary e; e["walker"] = t.walker; e["state"] = t.st; e["seat"] = t.seat; ss.push_back(e); }
+		Array ss; for (const Sitter &t : s.sit) { Dictionary e; e["walker"] = t.walker; e["state"] = t.st; e["seat"] = t.seat; e["at_pc"] = t.seat >= 0 && t.seat < (int)s.seat_pc.size() && s.seat_pc[t.seat]; ss.push_back(e); }
 		d["sitters"] = ss; d["seats"] = (int)s.sp.seats.size(); d["serves"] = s.serves;
 		r.push_back(d);
 	}
@@ -517,7 +629,7 @@ void CityShops::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_world", "crowd", "player"), &CityShops::set_world);
 	ClassDB::bind_method(D_METHOD("can_buy"), &CityShops::can_buy);
 	ClassDB::bind_method(D_METHOD("buy"), &CityShops::buy);
-	ClassDB::bind_method(D_METHOD("open_room", "room", "xf"), &CityShops::open_room);
+	ClassDB::bind_method(D_METHOD("open_room", "room", "xf", "root"), &CityShops::open_room, DEFVAL(Variant()));
 	ClassDB::bind_method(D_METHOD("shops_info"), &CityShops::shops_info);
 	ClassDB::bind_method(D_METHOD("stats"), &CityShops::stats);
 	ClassDB::bind_method(D_METHOD("set_purchase_screen", "on"), &CityShops::set_purchase_screen);

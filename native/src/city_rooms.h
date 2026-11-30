@@ -104,8 +104,16 @@ public:
 	Dictionary hit_opening(const Vector3 &p_at, double p_amount, double p_radius, bool p_hole);
 	Dictionary get_breakables() const { return breakables.duplicate(true); }
 	void set_breakables(const Dictionary &p_d) { breakables = p_d.duplicate(true); }
-	// the rooms awake now: the room's name (its scene's, as interiors/room_people.json names it) and where it stands
-	void awake_rooms(std::vector<std::pair<String, Transform3D>> &r_out) const;
+	// the rooms awake now: the room's name (its scene's, as interiors/room_people.json names it) and where it stands;
+	// r_node (when given): each one's root node (its id), for drawn_floor
+	void awake_rooms(std::vector<std::pair<String, Transform3D>> &r_out, std::vector<uint64_t> *r_node = nullptr) const;
+	// (1 Dec, Yasin: "people sink into the floor") a room's floor as it is DRAWN, height in its own frame: the kit rows'
+	// rooms keep it (meta "floor_y"), a hand-made room's is its shell's lowest point; 0.02 for a room with neither (the
+	// interiors' old rule). 21 of the 55 hand-made rooms are drawn 0.30 to 1.20 m over the bake's collision floor (0.0)
+	static float drawn_floor(Node3D *p_root);
+	// that floor as collision triangles (the room's "floors" rectangles at that height), for a hand-made room drawn
+	// higher than 0.05 m; none for the kit rows' rooms (the bake lays theirs at their floor_y, 28 Nov) or a level room
+	static PackedVector3Array drawn_floor_faces(Node3D *p_root);
 	void _process(double p_delta) override;
 	void _exit_tree() override;
 };

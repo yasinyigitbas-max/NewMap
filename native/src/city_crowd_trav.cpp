@@ -415,6 +415,15 @@ void CityCrowd::trav_people_update() {
 		const Transform3D at = nb.ped->get_global_transform();
 		Node *inter = t->body->get_node_or_null("Interact");
 		const bool seated_now = inter && (bool)inter->get("seated");
+		// (1 Dec, Yasin: "they still sit inside the chairs") a shop's seat is higher than the 0.45 m the sit is made for
+		// (0.50-0.556 m measured, CityShops::fit_seats): while he sits his drawn body (the "Character" node, not the
+		// moving body) is raised by the difference, eased in and out over about a quarter second
+		if (Node3D *chr = Object::cast_to<Node3D>(t->body->get_node_or_null("Character"))) {
+			float want = 0.0f;
+			if (seated_now) if (const Actor *ac = actor_of(nb.walker)) want = ac->seat_lift;
+			const Vector3 cp = chr->get_position();
+			if (std::abs(cp.y - want) > 0.0005f) chr->set_position(Vector3(cp.x, cp.y + (want - cp.y) * std::min(1.0f, (float)get_process_delta_time() * 8.0f), cp.z));
+		}
 		bool copy = !own || !(plain || seat_act || t->sit != 0);
 		if (t->sit != 0 && !own) { copy = true; }      // (knocked off his seat)
 		// (29 Nov, the interiors; Yasin: "did you animate the clerks? ... waiting at a counter, picking things up from it and
@@ -440,26 +449,69 @@ void CityCrowd::trav_people_update() {
 			// backrest, 0.8-0.9 m: still a seat, at its own height; only a hit at seat height moves him)
 			if (h >= 0.25f && h <= 0.7f) t->seat_dy = std::min(std::max(h - 0.45f, -0.2f), 0.2f);
 			else if (!(h > 0.7f && h <= 1.0f)) t->seat_ok = false;
+			// (30 Nov) a shop's sitter sits on one of the room's own seats (CityShops: the room's chairs): the rooms' chairs
+			// have no collision of their own (the bake gives the shell and the big furniture), so the ray meets the floor
+			// there; he sits all the same (before, every indoor sitter stood beside his chair)
+			if (is_actor(nb.walker)) t->seat_ok = true;
 		}
 		bool street_bench = false;
 		{ const int g = crowd->goal[i]; if (g >= 0 && g < (int)crowd->places.size()) street_bench = crowd->places[g].kind == pc::PL_BENCH && crowd->places[g].sub != 2; }
+		// (30 Nov, the old figures' removal; Yasin: "i didnt want any of the old characters or animations in the game") every
+		// seat, a street bench's, a cafe's, an office's, the police station's, is sat on with the body's own take: never
+		// the old figure's pose. A street bench: the bench's own sitting point and facing (the place); any other seat:
+		// his walker's spot (the shop's seat) and the way it faces (the shop turns its sitters to the seat's yaw).
+		Vector3 seat_at = at.origin, seat_f(std::sin(crowd->yaw[i]), 0.0f, std::cos(crowd->yaw[i]));
+		if (street_bench) { const pc::Place &P = crowd->places[crowd->goal[i]]; seat_at = Vector3(P.x, at.origin.y, P.z); seat_f = Vector3(std::sin(P.yaw), 0.0f, std::cos(P.yaw)); }
+		else if (const Actor *ac = actor_of(nb.walker)) { if (ac->facing) seat_f = Vector3(std::sin(ac->face), 0.0f, std::cos(ac->face)); }
+		// (1 Dec, Yasin: "fix both") a chair at a table or a desk: the spot in front of it, where the body stands before it
+		// sits back, is inside the table (the bake gives every table and desk a collision box), and the body set down there
+		// stood in the table and never sat (2 to 3 of the police front desk's 4 sitters). There he sits the study's desk way
+		// (TravInteract's "desk" seat): stands beside the chair on a clear side, sits down sideways, turns in to the table.
+		// Clear: a ray from 2 m over his floor meets nothing higher than the floor (5 cm), 0.55 m out. Once per walker; a
+		// street bench is sat on from in front, as before.
+		if (seat_act && !street_bench && t->desk_chk != nb.walker) {
+			t->desk_chk = nb.walker; t->desk = false; t->dside = Vector3();
+			const float fy = at.origin.y;
+			auto floor_at = [&](const Vector3 &p) -> bool {
+				Ref<PhysicsRayQueryParameters3D> cq = PhysicsRayQueryParameters3D::create(Vector3(p.x, fy + 2.0f, p.z), Vector3(p.x, fy - 0.5f, p.z), 1);
+				const Dictionary ch = TRAV_RAY(this, cq);
+				return !ch.is_empty() && std::abs(((Vector3)ch["position"]).y - fy) < 0.05f;
+			};
+			// a way out of the seat is clear when the spot 0.55 m out and the body's front there (0.3 m further the way
+			// the seat faces, where a table would be) are both bare floor. Beside the chair the table's box pushed a body
+			// set down on the spot 14 cm back (Starducks' chairs), out of the sit's reach: first the side 35 degrees back
+			// (away from the table), then straight beside
+			// (1 Dec, Yasin: "fix the cafe chair") one point and the body's front were not enough: at a Starducks chair the
+			// spot had a chair or the table within the body's width (0.25 m) and the body was pushed 21 cm off it. Now bare
+			// floor round the whole body there (0.27 m out every way but towards the seat), and more ways tried
+			const Vector3 l(seat_f.z, 0.0f, -seat_f.x);
+			auto clear = [&](const Vector3 &d) -> bool {
+				const Vector3 p = seat_at + d * 0.55f;
+				if (!floor_at(p) || !floor_at(p + seat_f * 0.3f)) return false;
+				for (const Vector3 &v : { seat_f, -seat_f, l, -l }) if (v.dot(-d) < 0.5f && !floor_at(p + v * 0.27f)) return false;
+				return true;
+			};
+			if (!clear(seat_f)) {
+				const Vector3 ways[6] = { (l * 0.82f - seat_f * 0.57f).normalized(), (-l * 0.82f - seat_f * 0.57f).normalized(), (l * 0.5f - seat_f * 0.87f).normalized(), (-l * 0.5f - seat_f * 0.87f).normalized(), l, -l };
+				for (const Vector3 &d : ways) if (clear(d)) { t->desk = true; t->dside = d; break; }
+			}
+		}
+		const bool desk = seat_act && !street_bench && t->desk_chk == nb.walker && t->desk;
 		if (seat_act && t->sit == 0 && !t->seat_ok) copy = false;
-		else if (seat_act && t->sit == 0 && own && (is_actor(nb.walker) || !street_bench)) copy = true;
 		else if (seat_act && t->sit == 0 && own) {
-			// a seat of his own where the old figure sits, the only one in the lab's group while he takes it (two on a
-			// bench would each take the nearer); if his take cannot be begun in 4 s, the pose copy sits him
-			if (t->sit_t > 4.0f) copy = true;
-			else if (t->on && (trav_seat_busy < 0 || trav_seat_busy == k)) {
+			// a seat of his own, the only one in the lab's group while he takes it (two on a bench would each take the
+			// nearer); if his take cannot be begun he tries again (no pose copy)
+			copy = false;
+			if (t->on && (trav_seat_busy < 0 || trav_seat_busy == k)) {
 				if (!t->seat) { t->seat = memnew(Node3D); t->seat->set_meta("desk", false); t->seat->set_meta("side", Vector3()); add_child(t->seat); }
+				t->seat->set_meta("desk", desk); t->seat->set_meta("side", desk ? t->dside : Vector3());
 				const Vector3 b = t->body->get_global_position();
 				// (PLAYTEST_R11 #3, Yasin: "woman sunk in the bench ... looping between sitting on the ground and sitting on
 				// furniture") the seat faces the way the BENCH faces, at the bench's own sitting point. It took the old figure's
 				// facing and place: on arrival he still faces into the bench (he turns round only as he sits), so the spot to
 				// stand on before sitting back lay behind the bench; the body pushed into it, never got there, and after 8 s
 				// the pose copy sat him at the old figure's height, its two sitting takes 6 cm apart, in and out of the seat.
-				const pc::Place &P = crowd->places[crowd->goal[i]];
-				const Vector3 f(std::sin(P.yaw), 0.0f, std::cos(P.yaw));
-				t->seat->set_global_transform(Transform3D(Basis::looking_at(-f, Vector3(0, 1, 0)), Vector3(P.x, b.y, P.z)));
+				t->seat->set_global_transform(Transform3D(Basis::looking_at(-seat_f, Vector3(0, 1, 0)), Vector3(seat_at.x, b.y, seat_at.z)));
 				const Vector3 stand = inter ? (Vector3)inter->call("_seat_stand", t->seat) : at.origin;
 				if (b.distance_to(stand) < 2.3f) { t->seat->add_to_group("tl_seat"); trav_seat_busy = k; t->sit = 1; t->sit_t = 0.0f; }
 			}
@@ -494,7 +546,15 @@ void CityCrowd::trav_people_update() {
 			// of his seat, not where he sits: the ray there met the bench's top (its hull, 0.9 m) and he began on top of it,
 			// then sat in the air beside it (Yasin's picture). His own take sits him down from there.
 			Vector3 o = at.origin;
-			if (seat_act && t->seat_ok) o += Vector3(at.basis.get_column(2).x, 0, at.basis.get_column(2).z).normalized() * 0.55f;
+			// (1 Dec) at a table: on the very spot beside the chair that he sits down from (TravInteract's stand point for this
+			// seat): set down 0.55 m out he had to walk the last few cm along the chair's own collision box and slid past it,
+			// never within the 12 cm the sit needs (the cafe's two chairs, Starducks)
+			if (seat_act && t->seat_ok && desk && inter) {
+				if (!t->seat) { t->seat = memnew(Node3D); add_child(t->seat); }
+				t->seat->set_meta("desk", true); t->seat->set_meta("side", t->dside);
+				t->seat->set_global_transform(Transform3D(Basis::looking_at(-seat_f, Vector3(0, 1, 0)), seat_at));
+				o = (Vector3)inter->call("_seat_stand", t->seat);
+			} else if (seat_act && t->seat_ok) o += Vector3(at.basis.get_column(2).x, 0, at.basis.get_column(2).z).normalized() * 0.55f;
 			Ref<PhysicsRayQueryParameters3D> q = PhysicsRayQueryParameters3D::create(o + Vector3(0, 1.0f, 0), o - Vector3(0, 2.0f, 0), 1);
 			const Dictionary hit = TRAV_RAY(this, q);
 			if (hit.is_empty()) show = false;
@@ -526,7 +586,12 @@ void CityCrowd::trav_people_update() {
 		if (nb.phone) nb.phone->set_visible(false);
 		if (nb.phone2) nb.phone2->set_visible(false);
 		const Vector3 b = t->body->get_global_position();
-		const float dx = at.origin.x - b.x, dz = at.origin.z - b.z, d = std::sqrt(dx * dx + dz * dz);
+		// (1 Dec, Yasin: "fix the cafe chair") one at a table waiting for his turn to sit (one body takes a seat at a time)
+		// keeps to the spot beside the chair he sits down from: following his walker he walked into the chair (the walker
+		// is on the seat), slid along its box and was 0.2-0.3 m off that spot when his turn came, too far to sit
+		Vector3 goal = at.origin;
+		if (desk && t->sit == 0) goal = seat_at + t->dside * 0.55f;
+		const float dx = goal.x - b.x, dz = goal.z - b.z, d = std::sqrt(dx * dx + dz * dz);
 		Dictionary &s = t->tape->s;
 		s["mx"] = 0.0; s["mz"] = 0.0; s["run"] = false;
 		s["jump"] = false; s["crouch"] = false; s["act"] = false; s["text"] = false; s["call"] = false;
@@ -541,6 +606,28 @@ void CityCrowd::trav_people_update() {
 				else if (t->sit_t > 8.0f) { t->sit = 0; t->sit_t = 9.0f; t->seat->remove_from_group("tl_seat"); if (trav_seat_busy == k) trav_seat_busy = -1; }
 			} else if (t->sit == 2) {
 				if (!seat_act) t->sit = 3;
+				else {
+					// seated: the take of what he does on the seat (the new catalogue's seated takes, all on one pose
+					// below the waist), and a phone in his hand on a call or a text
+					int ph = 0;
+					Node *chr = t->lod_chr ? t->lod_chr : t->body->get_node_or_null("Character");
+					if (chr) chr->set("sit_take", seat_take_of(i, nb.walker, ph));
+					// (1 Dec, Yasin: "can we make people at tables use sit idle? they are actively typing without a pc") the
+					// desk sit types once it has turned in to the table, and types again whenever a text is asked for; its own
+					// way out of typing is a phone: at a table no text, and when it types, that one signal (it takes it back
+					// itself and puts the hands down), then the sit idle
+					// (1 Dec, Yasin: "people in front of computers use typing but ones without one sit idle") at a computer's
+					// screen (CityShops: an office desk's screen side) he types and keeps typing (no phone)
+					if (desk) {
+						const Actor *sa = actor_of(nb.walker);
+						if (sa && sa->at_pc) ph = 0;
+						else {
+							if (ph == 1) ph = 0;
+							if (inter && (String)inter->get("sit_phase") == String("type")) ph = 2;
+						}
+					}
+					if ((int)(int64_t)t->body->get("phone") != ph) t->body->set("phone", ph);
+				}
 			} else {
 				s["mz"] = -1.0; s["yaw"] = (double)std::atan2(-at.basis.get_column(2).x, -at.basis.get_column(2).z);
 				if (!seated_now && !(bool)t->body->call("in_move")) { t->sit = 0; t->sit_t = 0.0f; }
@@ -677,5 +764,30 @@ void CityCrowd::trav_lod(TravNb &t, const Vector3 &cam) {
 	if (far == t.lod_far) return;
 	t.lod_far = far;
 	for (int j = 0; j < t.lod_n; j++) t.lod_mods[j]->set_active(!far);
+}
+
+// (30 Nov, the old figures' removal) What a seated person's new body plays, from what he does on the seat: a shop's own
+// choice for its sitters (CityShops::seat: idle, a drink, a word, the phone), else the crowd's (clip_of: his idle, a
+// word with his party, the gesture of his line). The takes are the new catalogue's (his own Mixamo downloads for
+// player_v4, tools/build_clips_seat.gd), all on Sitting_Idle's pose below the waist. Yasin: "if something doesnt exist
+// at all in our new catalogue, we use ual only in that case, or if that set doesnt have the animation too, we order new
+// ones from kimodo". Not in the new catalogue, so for now the plain seated take, to come from UAL: a drink, pointing.
+String CityCrowd::seat_take_of(int p_i, int p_walker, int &r_phone) {
+	StringName clip;
+	if (const Actor *a = actor_of(p_walker)) clip = a->clip;
+	if (clip == StringName()) { double sp = 1.0, hold = -1.0; int tok = 0; clip_of(p_i, 99.0f, 0.0f, clip, sp, hold, tok); }
+	r_phone = 0;
+	const String c = clip;
+	if (c == "ual/Sitting_Phone_Loop") { r_phone = 2; return "Sitting_Idle"; }
+	if (c == "ual/Sitting_Text_Loop") { r_phone = 1; return "Sitting_Idle"; }
+	if (c == "ual/Sitting_Idle02_Loop" || c == "ual/Sitting_Idle03_Loop") return "ST_Sit_Idle_2";
+	if (c == "x/sit_chat") return "ST_Sit_Talk";
+	if (c == "ual/Sitting_Talking_Loop" || c == "x/gs_talk" || c == "x/gs_point") return "ST_Sit_Talk_2";
+	if (c == "ual/Sitting_Nodding_Loop" || c == "x/gs_yes") return "ST_Sit_Thumbs_Up";
+	if (c == "x/gs_no") return "ST_Sit_No";
+	if (c == "x/gs_ask") return "ST_Sit_Disbelief";
+	if (c == "x/gs_angry") return "ST_Sit_Yell";
+	if (c == "x/gs_cheer") return "ST_Sit_Clap";
+	return "Sitting_Idle";
 }
 #endif

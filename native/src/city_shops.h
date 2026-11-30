@@ -23,6 +23,7 @@
 #pragma once
 
 #include <godot_cpp/classes/node.hpp>
+#include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/transform3d.hpp>
 
@@ -56,6 +57,8 @@ private:
 		float greet_t = 0.0f;        // (package B) the clerk's greeting of a newcomer: seconds left
 		std::vector<Sitter> sit;
 		std::vector<uint8_t> seat_taken;
+		std::vector<float> seat_lift;      // (1 Dec) each seat: how much higher than the sit's 0.45 m seat (fit_seats)
+		std::vector<uint8_t> seat_pc;      // (1 Dec) each seat: on a computer's screen side (an office desk in front of it)
 		float floor_y = 0.0f;
 		bool serves = false;         // food or drink: a paying customer may sit down after
 		// the purchase screen: -3 in pay_who while it is open; what it chose
@@ -66,7 +69,8 @@ private:
 	Spots spots_of(const String &p_room) const;
 	Vector3 w(const Shop &s, const Vector3 &p_local) const;
 	float wyaw(const Shop &s, float p_yaw) const;
-	void open_shop(const String &p_room, const Transform3D &p_xf);
+	void open_shop(const String &p_room, const Transform3D &p_xf, Node3D *p_root);
+	void fit_seats(Shop &s, Node3D *p_root);
 	void close_shop(Shop &s);
 	void shop_update(Shop &s, double p_delta);
 	void pay_update(Shop &s, double p_delta);
@@ -98,8 +102,9 @@ public:
 	bool is_cashier(int p_walker) const;
 	Array shops_info() const;
 	Dictionary stats() const;
-	// (tests) a room as if CityRooms had it awake: the room's name (room_people.json) and where it stands
-	bool open_room(const String &p_room, const Transform3D &p_xf);
+	// (tests) a room as if CityRooms had it awake: the room's name (room_people.json), where it stands, its root node
+	// (its floor's height comes from it: CityRooms::drawn_floor)
+	bool open_room(const String &p_room, const Transform3D &p_xf, Node3D *p_root = nullptr);
 };
 
 } // namespace godot

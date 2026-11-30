@@ -246,6 +246,7 @@ private:
 		// a seat for the pose copy's sitting (28 Nov, Yasin: sitting people "either disabled looking or sinking in the
 		// furniture"): looked at once per walker: is there a seat where the old figure sits, and how far off its height is
 		int seat_chk = -1; bool seat_ok = true; float seat_dy = 0.0f;
+		int desk_chk = -1; bool desk = false; Vector3 dside;      // (1 Dec) a chair at a table: sat on from its clear side
 		// (30 Nov) his clothes' dye: the body's mesh, its dye material, the code it shows (-1 none yet)
 		class MeshInstance3D *dye_mi = nullptr; Ref<ShaderMaterial> dye_mat; int dye_shown = -1; };
 	void trav_dye(TravNb &t, int p_walker_id);      // (city_crowd_dye.cpp)
@@ -317,6 +318,8 @@ private:
 	class ReactMod *react_blend_mod(React &r, class Skeleton3D *p_sk);
 	void react_player_hit(const Vector3 &p_n, float p_dv, bool p_stagger);
 	TravNb *react_trav_of(int p_walker);
+	// (30 Nov) the seated take of the new body for what a seated walker does (city_crowd_trav.cpp); r_phone 1 text, 2 call
+	String seat_take_of(int p_i, int p_walker, int &r_phone);
 	bool react_capsule(int p_walker, Vector3 &r_at, bool &r_keep);
 public:
 	void set_trav_people(bool p_on);
@@ -396,6 +399,8 @@ private:
 		bool talking = false; StringName s_clip; double s_hold = -1.0; int s_token = 0; float s_face = 0.0f; bool s_facing = false;
 		// SEATED (a chair): his height is the floor's, never the seat's (the room's furniture collision is under him)
 		bool seated = false; float floor_y = 0.0f;
+		float seat_lift = 0.0f;      // (1 Dec) his seat over the sit's 0.45 m: his drawn body raised by it while he sits
+		bool at_pc = false;          // (1 Dec) his seat faces a computer's screen: he types there (the desk sit's own typing)
 	};
 	std::vector<Actor> actors;
 	std::vector<std::pair<int, int>> uniforms;   // walker -> body tag (2 police, 3 medical): the clothes of the job

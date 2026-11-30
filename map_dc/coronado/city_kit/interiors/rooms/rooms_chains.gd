@@ -3448,7 +3448,7 @@ func _courthouse(id := "ct_cc_b1") -> void:
 	r.prop("office_chair", 0.0, -9.15, 0.0)
 	r.prop("witness_box", 3.4, -7.4, -20.0)
 	r.prop("jury_box", 7.6, -4.6, -90.0)
-	r.prop("office_desk", -4.6, -7.0, 0.0); r.prop("office_chair", -4.6, -7.7, 0.0)
+	r.prop("office_desk", -4.6, -7.0, 180.0); r.prop("office_chair", -4.6, -7.7, 0.0)      # (1 Dec, Yasin: "do all the computers actually face the wrong way?" - its screen faced away from its chair: turned)
 	for tx: float in [-2.6, 2.6]:
 		r.prop("dining_table", tx, -4.0, 0.0)
 		for cx: float in [tx - 0.45, tx + 0.45]: r.prop("dining_chair", cx, -3.3, 180.0)
@@ -3461,7 +3461,7 @@ func _courthouse(id := "ct_cc_b1") -> void:
 	for jz: float in [-6.4, -5.0, -3.6]: r.prop("dining_chair", -12.4, jz, 90.0); r.prop("dining_chair", -10.4, jz, -90.0)
 	r.prop("dining_chair", -11.4, -7.2, 0.0); r.prop("bookcase", -10.3, -8.9, 0.0); r.prop("potted_plant", -12.9, 3.4)
 	r.prop("water_cooler", -12.9, -0.4, 90.0)
-	r.prop("office_desk", 11.4, -6.4, 0.0); r.prop("office_chair", 11.4, -7.1, 0.0)
+	r.prop("office_desk", 11.4, -6.4, 180.0); r.prop("office_chair", 11.4, -7.1, 0.0)      # (1 Dec: its screen to its chair, turned)
 	r.prop("bookcase", X1 - 0.25, -3.6, -90.0); r.prop("bookcase", X1 - 0.25, -1.8, -90.0)
 	r.prop("lounge_chair", 10.6, 1.6, 180.0); r.prop("side_table", 11.6, 1.6); r.prop("potted_plant", 12.9, 3.4); r.prop("filing_cabinet", 12.9, -9.2, 0.0)
 	for lp: Vector2 in [Vector2(0.0, -6.0), Vector2(0.0, 0.8), Vector2(-4.0, -3.0), Vector2(4.0, -3.0), Vector2(0.0, 6.8), Vector2(-8.0, 6.8), Vector2(8.0, 6.8), Vector2(-11.4, -4.0), Vector2(11.4, -4.0)]:
@@ -3518,7 +3518,7 @@ func _founders(id := "fh_un_ne") -> void:
 		for sz: float in [st.y - 0.45, st.y + 0.45]: r.prop("dining_chair", st.x - 0.75, sz, 90.0); r.prop("dining_chair", st.x + 0.75, sz, -90.0)
 	r.prop("bookcase", X0 + 0.25, -7.6, 90.0); r.prop("bookcase", X0 + 0.25, 2.2, 90.0); r.prop("potted_plant", -10.5, -8.2)
 	for od: Vector2 in [Vector2(12.4, -6.8), Vector2(12.4, -3.0)]:
-		r.prop("office_desk", od.x, od.y, 0.0); r.prop("office_chair", od.x, od.y - 0.7, 0.0)
+		r.prop("office_desk", od.x, od.y, 180.0); r.prop("office_chair", od.x, od.y - 0.7, 0.0)      # (1 Dec: its screen to its chair, turned)
 	r.prop("bookcase", X1 - 0.25, 0.6, -90.0); r.prop("filing_cabinet", 14.8, -8.2, 0.0); r.prop("filing_cabinet", 14.2, -8.2, 0.0)
 	r.prop("side_chair", 12.4, -5.6, 180.0); r.prop("side_chair", 12.4, -1.8, 180.0); r.prop("potted_plant", 10.5, 2.4)
 	for lp: Vector2 in [Vector2(0.0, 5.8), Vector2(-8.0, 5.8), Vector2(8.0, 5.8), Vector2(-4.0, -2.0), Vector2(4.0, -2.0), Vector2(0.0, -6.0), Vector2(-12.8, -2.0), Vector2(12.8, -3.0)]:
@@ -3701,7 +3701,7 @@ func _home(id := "home_n1") -> void:
 	r.prop("frame_print_medium", 3.8, -1.4 + 0.08, 0.0, 1.55)
 	r.prop("indoor_bin", 1.55, -1.15)
 	# ======== STUDY (back left, its two windows): the desk under the back window, the bookcases, the word board
-	r.prop("office_desk", -4.0, ZB + 0.39, 180.0)
+	r.prop("office_desk", -4.0, ZB + 0.39, 0.0)      # (1 Dec, Yasin: its screen faced the wall, away from the chair: turned)
 	r.prop("office_chair", -4.0, -4.0, 180.0)
 	r.prop("globe_desktop", -3.5, ZB + 0.3, 0.0, 0.76)
 	r.prop("books_stack", -4.6, ZB + 0.35, 10.0, 0.76)

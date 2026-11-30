@@ -155,6 +155,9 @@ void CityRooms::finish(int i) {
 	if (!rm.col.is_empty() && rl->exists(rm.col)) {
 		Ref<Resource> cd = rl->load_threaded_get_status(rm.col) != ResourceLoader::THREAD_LOAD_INVALID_RESOURCE ? rl->load_threaded_get(rm.col) : rl->load(rm.col);
 		if (cd.is_valid()) rm.col_faces = cd->get("data");
+		// (1 Dec, Yasin: "people sink into the floor") the bake lays a hand-made room's floor at 0.0, under a floor drawn up
+		// to 1.2 m higher (the police front desk 0.30): its floor at the drawn height goes in with the rest
+		if (rm.col_faces.size() >= 3) rm.col_faces.append_array(drawn_floor_faces(root));
 		if (rm.col_faces.size() >= 3) {
 			StaticBody3D *body = memnew(StaticBody3D); body->set_name("room_col"); body->set_collision_layer(1); body->set_collision_mask(0);
 			root->add_child(body); rm.body = (uint64_t)body->get_instance_id();
@@ -166,14 +169,40 @@ void CityRooms::finish(int i) {
 	set_open(rm, true);
 }
 
-void CityRooms::awake_rooms(std::vector<std::pair<String, Transform3D>> &r_out) const {
+void CityRooms::awake_rooms(std::vector<std::pair<String, Transform3D>> &r_out, std::vector<uint64_t> *r_node) const {
 	for (const Room &rm : rooms) {
 		if (rm.state != 2) continue;
 		Node3D *root = Object::cast_to<Node3D>(ObjectDB::get_instance(ObjectID(rm.node)));
 		if (!root || !root->is_inside_tree()) continue;
 		const String nm = (rm.raw.is_empty() ? rm.scn : rm.raw).get_file().get_basename();
 		r_out.push_back({ nm, root->get_global_transform() });
+		if (r_node) r_node->push_back(rm.node);
 	}
+}
+
+float CityRooms::drawn_floor(Node3D *p_root) {
+	if (!p_root) return 0.02f;
+	if (p_root->has_meta("floor_y")) return (float)(double)p_root->get_meta("floor_y");
+	MeshInstance3D *sh = Object::cast_to<MeshInstance3D>(p_root->get_node_or_null(NodePath("shell")));
+	if (sh && sh->get_mesh().is_valid()) return sh->get_transform().xform(sh->get_aabb()).position.y;
+	return 0.02f;
+}
+
+PackedVector3Array CityRooms::drawn_floor_faces(Node3D *p_root) {
+	PackedVector3Array out;
+	if (!p_root || p_root->has_meta("floor_y")) return out;
+	const float y = drawn_floor(p_root);
+	if (y <= 0.05f) return out;
+	const Array fl = p_root->get_meta("floors", Array());
+	for (int k = 0; k < fl.size(); k++) {
+		const Array f = fl[k];
+		if (f.size() < 4) continue;
+		const float x0 = (float)(double)f[0], z0 = (float)(double)f[1], x1 = (float)(double)f[2], z1 = (float)(double)f[3];
+		const Vector3 a(x0, y, z0), b(x1, y, z0), c(x1, y, z1), d(x0, y, z1);
+		out.push_back(a); out.push_back(b); out.push_back(c);
+		out.push_back(a); out.push_back(c); out.push_back(d);
+	}
+	return out;
 }
 
 void CityRooms::sleep(int i) {
@@ -536,6 +565,8 @@ Dictionary CityRooms::get_state() const {
 }
 
 void CityRooms::_bind_methods() {
+	ClassDB::bind_static_method("CityRooms", D_METHOD("drawn_floor", "root"), &CityRooms::drawn_floor);
+	ClassDB::bind_static_method("CityRooms", D_METHOD("drawn_floor_faces", "root"), &CityRooms::drawn_floor_faces);
 	ClassDB::bind_method(D_METHOD("set_stream", "stream"), &CityRooms::set_stream);
 	ClassDB::bind_method(D_METHOD("_on_cell_in", "key"), &CityRooms::_on_cell_in);
 	ClassDB::bind_method(D_METHOD("_on_cell_out", "key"), &CityRooms::_on_cell_out);
