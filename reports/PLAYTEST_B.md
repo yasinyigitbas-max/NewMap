@@ -158,8 +158,10 @@ seeds). The raw outputs are beside it (`console_B_*`, `godot_B_*`).
 - Console crowd test A-M: the same as before my changes (H fails before and after, the old "player stands in a file"
   line; the parks merge's). Two regressions found on the way and fixed (two people set down on one spot beside a door;
   a group's people counted inside each other once they went in separately).
-- Not run: `test_rounds.gd`, `test_crowd_tiers`, `test_crowd_game`, `test_shop_life` (they need the traversal sync and
-  the whole project imported). The player hash bench: see below.
+- **The player hash** (`tests/game/bench_drive_cost.gd -- --nopeople --traffic=0 --hash`, Linux build, the whole project
+  imported): 129 of 129 BENCH_HASH lines identical, before and after. (Both builds crash at the engine's teardown after
+  "BENCH done", the same before and after.)
+- Not run: `test_rounds.gd`, `test_crowd_tiers`, `test_crowd_game`, `test_shop_life`.
 
 ### What these checks cannot see, and what is left
 
