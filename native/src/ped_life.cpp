@@ -17,7 +17,7 @@ void Crowd::life_roll(int i, float h) {
 		const int gx = (int)std::floor(x[i] * 0.5f), gz = (int)std::floor(z[i] * 0.5f);
 		for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
 			for (int j = g_head[grid_ix(gx + a, gz + b)]; j >= 0; j = g_next[j]) {
-				if (j == i || !alive[j] || act[j] != A_BEG) continue;
+				if (j == i || !alive[j] || (act[j] != A_BEG && act[j] != A_PERFORM)) continue;   // (30 Nov: a performer too)
 				const float dx = x[j] - x[i], dz = z[j] - z[i];
 				if (dx * dx + dz * dz > 2.2f * 2.2f || dx * hx[i] + dz * hz[i] < 0.2f) continue;
 				state[i] = ST_PAUSE; pause_t[i] = 1.8f; act[i] = A_GIVE; v[i] = 0.0f; meet_cd[i] = 40.0f;
@@ -44,6 +44,22 @@ void Crowd::life_roll(int i, float h) {
 		}
 		return;
 	}
+	// (30 Nov, jobs) a performer within 10 m ahead: some stop and watch him a while (each decides once a minute)
+	if (!perf_rows.empty() && job[i] == JOB_NONE && rain < 0.3f) {
+		watch_cd[i] -= h;
+		if (watch_cd[i] <= 0.0f) {
+			for (int j : perf_rows) {
+				if (!alive[j] || act[j] != A_PERFORM) continue;
+				const float dx = x[j] - x[i], dz = z[j] - z[i], d2 = dx * dx + dz * dz;
+				if (d2 > 10.0f * 10.0f || d2 < 2.2f * 2.2f || dx * hx[i] + dz * hz[i] < 0.0f) continue;
+				watch_cd[i] = 60.0f;
+				if (rnd_of(i) >= cfg.watch_share) break;
+				state[i] = ST_PAUSE; pause_t[i] = 8.0f + 17.0f * rnd_of(i); act[i] = A_WATCH; v[i] = 0.0f; st.watched++;
+				flags[i] |= F_FACE; face_yaw[i] = std::atan2(dx, dz);
+				return;
+			}
+		}
+	}
 	// every 18-50 s a roll: a phone call where he stands, or a look into a shop window
 	roll_t[i] -= h;
 	const float r0 = cfg.local ? cfg.roll_min : 18.0f, r1 = cfg.local ? cfg.roll_max - cfg.roll_min : 32.0f;   // (30 Nov, cfg.local: more often)
@@ -53,7 +69,7 @@ void Crowd::life_roll(int i, float h) {
 	if (rem < 6.0f || S.len - rem < 6.0f || tier[i] == TIER_FAR) return;
 	const float r = rnd_of(i);
 	if (cfg.local) {   // (30 Nov, cfg.local) a local lingers more: a call standing, a call walking, a shop window, a look round
-		if (goal[i] == -3 && !role[i]) {   // a wanderer gone past his home ground, walking away from it: he looks round and turns back
+		if (goal[i] == -3 && !role[i] && job[i] == JOB_NONE) {   // a wanderer gone past his home ground, walking away from it: he looks round and turns back
 			const float hx_ = home_x[i] - x[i], hz_ = home_z[i] - z[i], hd = std::sqrt(hx_ * hx_ + hz_ * hz_);
 			if ((hd > roam_r[i] && hx_ * hx[i] + hz_ * hz[i] < -0.3f * hd) || r > 0.90f) {   // (... and one roll in ten anyway: he forgot something)
 				state[i] = ST_PAUSE; pause_t[i] = 1.5f + 3.0f * rnd_of(i); act[i] = A_WAIT; v[i] = 0.0f; st.lingers++;

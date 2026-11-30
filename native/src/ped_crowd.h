@@ -69,7 +69,14 @@ enum { A_NONE = 0, A_SIT = 1, A_LIE_BACK = 2, A_LIE_FRONT = 3, A_PHONE = 4, A_WI
 	A_CHEER = 24,    // he has won a fight: his arms go up
 	A_NOD = 25,      // a nod (yes, goodbye)
 	A_NO = 26,       // a shake of the head, a hand waved off (he will not talk)
-	A_COUNT = 27 };
+	A_RUMMAGE = 27,  // (30 Nov, a job) a hobo goes through a bin
+	A_PERFORM = 28,  // (30 Nov, a job) a street performer performs at his spot
+	A_WATCH = 29,    // (30 Nov) a passer-by stops and watches a performer
+	A_COUNT = 30 };
+// (30 Nov, cfg.local + cfg.jobs) people with a day's round: a hobo goes from bin to bin by day and sits on a bench by
+// night; a street performer performs a few minutes at a spot and moves on to another; a courier carries a box from door
+// to door, then leaves. Their decisions are made only when one errand ends (Crowd::job_next): nothing a step.
+enum { JOB_NONE = 0, JOB_HOBO = 1, JOB_PERFORMER = 2, JOB_COURIER = 3, JOB_N = 4 };
 enum { PK_NONE = 0, PK_COUPLE = 1, PK_FRIENDS = 2, PK_FAMILY = 3, PK_SAILORS = 4, PK_JOGGER = 5, PK_COUNT = 6 };
 enum { TIER_FULL = 0, TIER_MID = 1, TIER_FAR = 2 };
 enum { E_SPAWN = 1, E_DESPAWN = 2, E_ARRIVE = 3, E_NEED_GOAL = 4, E_WAIT_CROSS = 5, E_LOOK_CROSS = 6, E_BUMP = 7,
@@ -134,6 +141,12 @@ struct Config {
 	float pass_dv = 0.10f;        // passes somebody this much slower (m/s; the old: 0.22)
 	float roll_min = 12.0f, roll_max = 32.0f;   // seconds between a lone walker's rolls for a call, a window, a look round (the old: 18-50)
 	float linger_spawn = 0.12f;   // of the lone people who appear on a pavement, this share stands a while first
+	// (30 Nov) people with a day's round (needs cfg.local and the work spots, add_spots): at most so many of each at a time
+	// round the camera; of the lone newcomers this share is offered a round that has room
+	bool jobs = true;
+	int job_cap[JOB_N] = { 0, 2, 2, 3 };
+	float job_chance = 0.3f;
+	float watch_share = 0.35f;    // of the lone walkers who pass within 10 m of a performer, this share stops to watch
 };
 
 struct Stats {
@@ -142,6 +155,7 @@ struct Stats {
 	int parties = 0, meetings = 0, fights = 0, coins = 0, lines_said = 0, circles = 0, ducks = 0, fled = 0, stared = 0, dodges = 0, lookouts = 0, bumps = 0, sheltered = 0;
 	int taken_stuck = 0, taken_extra = 0, settled = 0;
 	int errands = 0, wanders = 0, far_goals = 0, lingers = 0;   // (cfg.local) choices made
+	int jobs = 0, rummaged = 0, performed = 0, delivered = 0, watched = 0, hobo_nights = 0;   // (30 Nov) the rounds
 	double step_us = 0.0;
 };
 
@@ -214,6 +228,15 @@ public:
 	uint8_t role[MAX_PEDS];
 	int8_t wander_n[MAX_PEDS];
 	float home_x[MAX_PEDS], home_z[MAX_PEDS], roam_r[MAX_PEDS], lane[MAX_PEDS];
+	// (30 Nov) his round (JOB_*), how many stops are left (a courier), the last spot he worked at, a passer-by's pause
+	// before he may stop for a performer again
+	uint8_t job[MAX_PEDS];
+	int8_t job_n[MAX_PEDS];
+	int32_t job_last[MAX_PEDS];
+	float watch_cd[MAX_PEDS];
+	int job_count[JOB_N] = { 0, 0, 0, 0 };
+	int n_base_places = -1;                    // places from places.bin; the work spots follow them (-1: no spots added)
+	std::vector<int32_t> job_spots[2];         // the work spots: [0] bins, [1] performers' spots (numbers in places)
 	int32_t mate[MAX_PEDS];                     // whom it met (the other's id) while the meeting lasts, else 0
 	float act_t[MAX_PEDS], stay_t[MAX_PEDS], roll_t[MAX_PEDS], meet_cd[MAX_PEDS], flee_t[MAX_PEDS], say_cd[MAX_PEDS], bump_cd[MAX_PEDS], lookout_cd[MAX_PEDS];
 	float face_yaw[MAX_PEDS];
@@ -353,9 +376,18 @@ private:
 	void pick_goal(int i);
 	void pick_goal_local(int i);   // (30 Nov, cfg.local) a local's choice: an errand near by, or a block or two of wandering
 	bool near_errand(int i);
+	void job_next(int i);          // (30 Nov) one with a round: his next stop by the hour (pick_goal sends him here)
+	bool job_go(int i, int kind, float dmin, float dmax);
+	void job_offer(int i);         // a lone newcomer may take a round that has room
+	void job_end(int i);
+	bool job_hours(int j) const;
+	std::vector<int32_t> perf_rows;   // performers performing now (rebuilt every population pass)
 	void leave_line(int i);
 	void arrive(int i);
 	bool settle(int p);   // (29 Nov) somebody already at place p, as if he had come and arrived
+public:
+	void add_spots(const PlaceData &p);   // (30 Nov) the work spots (spots.bin) after the places; once
+private:
 	void stay_step(int i, float h);
 	bool rising(int i, float h);
 	void fight_begins(int i);

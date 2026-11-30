@@ -32,7 +32,7 @@ namespace godot {
 
 namespace {
 
-enum { R_BENCH = 0, R_BUS_SIGN = 1, R_PICNIC = 2, R_PATIO = 3, R_BEACH = 4, R_PLAY = 5, R_HOME = 6, R_BBQ = 7, R_BOX = 8 };
+enum { R_BENCH = 0, R_BUS_SIGN = 1, R_PICNIC = 2, R_PATIO = 3, R_BEACH = 4, R_PLAY = 5, R_HOME = 6, R_BBQ = 7, R_BOX = 8, R_BIN = 9 };
 
 struct Rec {   // one thing of a piece, in the piece's own frame
 	int type = 0;
@@ -88,6 +88,7 @@ int type_of(const String &kit) {
 	if (kit.begins_with("bbq_")) return R_BBQ;
 	if (kit.begins_with("beach_umbrella") || kit.begins_with("lifeguard_tower")) return R_BEACH;
 	if (kit.begins_with("play_structure") || kit.begins_with("bandstand")) return R_PLAY;
+	if (kit.begins_with("trash_receptacle") || kit.begins_with("trash_cart") || kit.begins_with("dumpster")) return R_BIN;   // (30 Nov: spots.bin)
 	return -1;
 }
 
@@ -111,6 +112,7 @@ uint32_t hash2(float x, float z) {
 PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_layout, const String &p_pieces_dir, const String &p_rooms) {
 	PackedStringArray rep;
 	data = pc::PlaceData();
+	spots = pc::PlaceData();
 	const PackedByteArray bytes = FileAccess::get_file_as_bytes(p_streets);
 	sg::StreetData d;
 	if (bytes.size() < 16 || !d.load(bytes.ptr(), (size_t)bytes.size())) { rep.push_back("PLACES ERROR no streets file: run make_streets.gd first"); return rep; }
@@ -140,6 +142,24 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 		data.places.push_back(p);
 		n_kind[kind]++;
 		return (int)data.places.size() - 1;
+	};
+
+	// (30 Nov) a work spot (spots.bin): tied to the pavement nearest (wx, wz) within max_d, never a place nobody walks to
+	int spot_left_out = 0;
+	auto add_spot = [&](int kind, float wx, float wz, float max_d, float tx, float ty, float tz, float yaw, bool to_pavement) -> int {
+		float u = 0, dist = 0, ax = 0, az = 0, ay = 0;
+		const int seg = cw->nearest_walk(wx, wz, max_d, u, dist, ax, az, ay);
+		if (seg < 0) { spot_left_out++; return -1; }
+		pc::Place p;
+		p.kind = (uint8_t)kind; p.zone = (uint8_t)cw->segs[seg].zone; p.pose = pc::POSE_STAND;
+		p.x = tx; p.y = ty; p.z = tz; p.yaw = yaw; p.seg = seg; p.u = u; p.ax = ax; p.az = az;
+		if (to_pavement) {   // (a bin: the person stands between it and the pavement, 0.6 m from it, facing it)
+			const float dx = ax - wx, dz = az - wz, dl = std::sqrt(dx * dx + dz * dz);
+			if (dl > 0.7f) { p.x = wx + dx / dl * 0.6f; p.z = wz + dz / dl * 0.6f; } else { p.x = ax; p.z = az; }
+			p.y = ay; p.yaw = std::atan2(wx - p.x, wz - p.z);
+		}
+		spots.places.push_back(p);
+		return (int)spots.places.size() - 1;
 	};
 
 	// ---- the pieces: their props and buildings, each piece read once
@@ -266,6 +286,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 					}
 				} break;
 				case R_PATIO: patios.push_back(o); patio_xf.push_back(w); break;
+				case R_BIN: add_spot(pc::PL_BIN, o.x, o.z, 10.0f, o.x, o.y, o.z, 0.0f, true); break;   // (30 Nov: spots.bin)
 				case R_BBQ: bbqs.push_back(w); break;
 				case R_BOX: boxes.emplace_back(w, r.box); break;
 				case R_BEACH: {   // two places on the sand beside it
@@ -382,8 +403,37 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 		if (lit && busy && hash2(nx, nz) % 4u == 0u) add(pc::PL_NIGHT, nx, nz, 3.0f, nx, -999.0f, nz, 0.0f, pc::POSE_STAND, 0, -1);
 	}
 
+	// (30 Nov) the street performers' spots: on wide (half width 0.9 m or more) pavements of busy streets and the
+	// promenade, one every 70 m, on the side farther from the road's lanes (the building's or the sea wall's), facing
+	// across the pavement
+	{
+		int n_stage = 0;
+		for (int k = 0; k < (int)cw->segs.size(); k++) {
+			const pc::Seg &S = cw->segs[k];
+			if (S.np < 2 || S.kind != 0 || (S.zone != 2 && S.zone != 3) || S.hw < 0.9f || S.len < 24.0f) continue;
+			for (float su = 12.0f; su < S.len - 12.0f; su += 70.0f) {
+				const float lat = S.hw - 0.45f;
+				float bx[2], bz[2], by = 0, tx_ = 0, tz_ = 0, cx = 0, cz = 0;
+				int h = 0;
+				cw->at(S, su, lat, h, bx[0], by, bz[0], tx_, tz_);
+				cw->at(S, su, -lat, h, bx[1], by, bz[1], tx_, tz_);
+				cw->at(S, su, 0.0f, h, cx, by, cz, tx_, tz_);
+				float road[2] = { 1.0e9f, 1.0e9f };
+				for (int q = 0; q < (int)d.lane_pts.size() / 3; q++) {
+					const float lx = d.lane_pts[(size_t)q * 3], lz = d.lane_pts[(size_t)q * 3 + 2];
+					if (std::fabs(lx - cx) > 30.0f || std::fabs(lz - cz) > 30.0f) continue;
+					for (int sd = 0; sd < 2; sd++) road[sd] = std::min(road[sd], (lx - bx[sd]) * (lx - bx[sd]) + (lz - bz[sd]) * (lz - bz[sd]));
+				}
+				const int sd = road[0] >= road[1] ? 0 : 1;
+				if (add_spot(pc::PL_STAGE, cx, cz, 3.0f, bx[sd], by, bz[sd], std::atan2(cx - bx[sd], cz - bz[sd]), false) >= 0) n_stage++;
+			}
+		}
+		int n_bin = 0;
+		for (const pc::Place &p : spots.places) if (p.kind == pc::PL_BIN) n_bin++;
+		rep.push_back(vformat("PLACES work spots (spots.bin): %d at litter bins, carts and dumpsters, %d street performers' spots; %d left out (no pavement within 10 m)", n_bin, n_stage, spot_left_out));
+	}
 	rep.push_back(vformat("PLACES read %d pieces placed (%d different, %d not found), %d shop doors", n_inst, (int)pieces.size(), n_missing, n_rooms));
-	static const char *const KN[pc::PL_KINDS] = { "home doors", "shop doors", "beach places", "park places", "gates", "bus stops", "bench seats", "cafe seats", "beggars' spots", "night corners", "spots to swim at" };
+	static const char *const KN[pc::PL_KINDS] = { "home doors", "shop doors", "beach places", "park places", "gates", "bus stops", "bench seats", "cafe seats", "beggars' spots", "night corners", "spots to swim at", "bins", "performers' spots" };
 	String line = "PLACES found:";
 	int total = 0;
 	for (int k = 0; k < pc::PL_KINDS; k++) { line += vformat(" %d %s,", n_kind[k], KN[k]); total += n_kind[k]; }
@@ -487,6 +537,17 @@ PackedStringArray PeoplePlaces::add_swim(const String &p_places, const String &p
 	return rep;
 }
 
+bool PeoplePlaces::save_spots(const String &p_path) {
+	std::vector<uint8_t> o;
+	spots.save(o);
+	Ref<FileAccess> f = FileAccess::open(p_path, FileAccess::WRITE);
+	if (f.is_null()) return false;
+	PackedByteArray b; b.resize((int64_t)o.size());
+	std::memcpy(b.ptrw(), o.data(), o.size());
+	f->store_buffer(b);
+	return true;
+}
+
 bool PeoplePlaces::save(const String &p_path) {
 	std::vector<uint8_t> o;
 	data.save(o);
@@ -503,6 +564,7 @@ int PeoplePlaces::count() const { return (int)data.places.size(); }
 void PeoplePlaces::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("build", "streets_bin", "layout_json", "pieces_dir", "rooms_json"), &PeoplePlaces::build);
 	ClassDB::bind_method(D_METHOD("save", "path"), &PeoplePlaces::save);
+	ClassDB::bind_method(D_METHOD("save_spots", "path"), &PeoplePlaces::save_spots);
 	ClassDB::bind_method(D_METHOD("add_swim", "places", "sea_png", "sea_json"), &PeoplePlaces::add_swim);
 	ClassDB::bind_method(D_METHOD("count"), &PeoplePlaces::count);
 	ClassDB::bind_method(D_METHOD("walk_points", "streets_bin", "step"), &PeoplePlaces::walk_points);

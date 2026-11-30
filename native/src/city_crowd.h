@@ -52,6 +52,8 @@ private:
 	bool ready = false, gfx = false;
 	String streets_path = "res://map_dc/coronado/city_kit/traffic/streets.bin";
 	String places_path = "res://map_dc/coronado/city_kit/traffic/places.bin";
+	String spots_path = "res://map_dc/coronado/city_kit/traffic/spots.bin";   // (30 Nov) the work spots (bins, performers' spots): added once the street life is on
+	pc::PlaceData spots_d;
 	String people_dir = "res://characters/rocketbox/";
 	// the sea: its depth map and its surface's height
 	String sea_path = "res://tools/city/look/sea_map.png";

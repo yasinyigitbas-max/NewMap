@@ -56,6 +56,7 @@ uint32_t CityCrowd::cast_ctx(int i) const {
 	const int g = crowd->goal[i];
 	const int gk = g >= 0 && g < (int)crowd->places.size() ? (int)crowd->places[g].kind : -1;
 	if (crowd->flags[i] & pc::F_RESIDENT) return 1u << (gk == pc::PL_NIGHT ? C_NIGHT : C_BEG);
+	if (crowd->job[i] == pc::JOB_HOBO) return 1u << C_BEG;   // (30 Nov) a hobo with his round of the bins: a beggar's body
 	if (crowd->pkind[i] == pc::PK_SAILORS) return 1u << C_NAVY;
 	if (gk == pc::PL_BEACH || gk == pc::PL_SWIM) return 1u << C_BEACH;
 	const int s = crowd->seg[i];

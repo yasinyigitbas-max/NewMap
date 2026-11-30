@@ -129,6 +129,11 @@ bool CityCrowd::load() {
 		for (const std::string &nm : pd.names) place_names.push_back(String::utf8(nm.c_str()));
 	}
 	else UtilityFunctions::push_warning("CityCrowd: no places (", places_path, "): people only walk about. Run tools/city/traffic/make_places.gd");
+	{   // (30 Nov) the work spots: read now, given to the brain only when the street life is turned on (step_brain)
+		const PackedByteArray sbs = FileAccess::get_file_as_bytes(spots_path);
+		spots_d = pc::PlaceData();
+		if (!(sbs.size() >= 12 && spots_d.load(sbs.ptr(), (size_t)sbs.size()))) spots_d = pc::PlaceData();
+	}
 	ready = true;
 	return true;
 }
@@ -357,6 +362,8 @@ void CityCrowd::step_brain(double p_delta) {
 		static const bool LOCAL_ARG = OS::get_singleton()->get_cmdline_user_args().has(String("--localpeds"));
 		static const StringName LOCAL_META("local_peds");
 		crowd->cfg.local = has_meta(LOCAL_META) ? (bool)get_meta(LOCAL_META) : LOCAL_ARG;
+		// (30 Nov) people with a day's round (hobos at bins, street performers, couriers): their spots join the places once
+		if (crowd->cfg.local && crowd->n_base_places < 0 && !spots_d.places.empty()) crowd->add_spots(spots_d);
 	}
 	crowd->set_time((float)hour, weekday, 6.5f, 19.0f);
 	crowd->set_rain((float)rain);
@@ -769,7 +776,7 @@ void CityCrowd::onlookers(int p_row, int p_most, float p_seconds, bool p_film, b
 }
 
 bool CityCrowd::carries(int i) const { return crowd->carry[i] || ((crowd->look[i] >> 20) & 7u) == 0u; }
-int CityCrowd::carry_kind(int i) const { return crowd->carry[i] ? 0 : (int)((crowd->look[i] >> 23) % 3u); }
+int CityCrowd::carry_kind(int i) const { return crowd->carry[i] == 2 ? 1 : (crowd->carry[i] ? 0 : (int)((crowd->look[i] >> 23) % 3u)); }   // (carry 2: a courier's box, 30 Nov)
 
 // The clips' lengths, once the first figure is made: how long the way into and out of an act is. The brain is told
 // how long getting up takes (so a walker stands up where he sat, and walks only then), and how long blows last.
@@ -899,6 +906,21 @@ void CityCrowd::clip_of(int i, float p_t, float p_v, StringName &r_clip, double 
 		case pc::A_DOOR: r_clip = GIVE; break;
 		case pc::A_WAVE: r_clip = WAVE; break;
 		case pc::A_WAIT: { const uint32_t w = (lk >> 9) % 3u; r_clip = w == 0u ? IDLE : (w == 1u ? ARMS : LOOK); } break;
+		case pc::A_RUMMAGE: {   // (30 Nov) a hobo at a bin: a reach in again and again (Interact), a look round between
+			const int beat = (int)(p_t / 2.6f);
+			if (beat % 4 == 3) r_clip = LOOK; else { r_clip = GIVE; r_hold = -2.0; r_token = 9200 + (beat & 255); }
+		} break;
+		case pc::A_PERFORM: {   // (30 Nov) a street performer. No instrument or dance clips yet: a showman who calls to the street, cheers, waves, points, celebrates, in turn
+			static const StringName SHOW[5] = { StringName("x/g_cheer"), TALK, WAVE, StringName("x/g_point"), CHEER };
+			const int beat = (int)(p_t / 4.0f) + (int)(lk % 5u);
+			r_clip = SHOW[beat % 5];
+			if (beat % 5 != 1) { r_hold = -2.0; r_token = 9300 + (beat & 255); }
+		} break;
+		case pc::A_WATCH: {   // (30 Nov) watching a performer: arms folded or looking on; now and then a cheer
+			const int beat = (int)(p_t / 5.0f);
+			if (beat % 4 == 2 && (lk & 1u)) { static const StringName CHEERS("x/g_cheer"); r_clip = CHEERS; r_hold = -2.0; r_token = 9400 + (beat & 255); }
+			else r_clip = ((lk >> 9) & 1u) ? ARMS : LOOK;
+		} break;
 		case pc::A_RISE:   // the way out of what it did, once
 			switch (crowd->rise_from[i]) {
 				case pc::A_SIT: case pc::A_DRINK: r_clip = SIT_OUT; break;

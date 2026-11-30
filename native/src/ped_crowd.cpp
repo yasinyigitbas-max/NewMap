@@ -96,6 +96,8 @@ void Crowd::reset(uint64_t seed) {
 	shop_look.assign(places.size() * SHOP_LOOKS, 0u); shop_look_n.assign(places.size(), 0);
 	if (place_off.size() != places.size()) place_off.assign(places.size(), 0);
 	circles_now = 0; conv_cd = 5.0f; conv_party = 0; conv_t = 0.0f;
+	for (int k = 0; k < JOB_N; k++) job_count[k] = 0;
+	perf_rows.clear();
 }
 
 void Crowd::at(const Seg &S, float p_u, float p_ls, int &r_hint, float &r_x, float &r_y, float &r_z, float &r_tx, float &r_tz) const {
@@ -365,6 +367,7 @@ int Crowd::new_row(int k, float su, int d, float sl, uint32_t p_look) {
 		// took the last occupant's flag; a crowd reset and run again with the same seed came out different. Cleared here
 		// under cfg.local only, so the old logic stays exactly as it was)
 		if (cfg.local) left_far[i] = 0;
+		job[i] = JOB_NONE; job_n[i] = 0; job_last[i] = -1; watch_cd[i] = 0.0f;
 	}
 	party[i] = 0; leader[i] = -1; pkind[i] = PK_NONE; slot[i] = 0; psize[i] = 1; abreast[i] = 0; trail_at[i] = 0; trail_d[i] = 0.0f;
 	for (int q = 0; q < TRAIL_N; q++) { trail[i][q][0] = sx; trail[i][q][1] = sy; trail[i][q][2] = sz; }
@@ -379,6 +382,7 @@ int Crowd::new_row(int k, float su, int d, float sl, uint32_t p_look) {
 
 void Crowd::kill(int i, int reason) {
 	if (!alive[i]) return;
+	if (job[i] != JOB_NONE) { job_count[job[i]]--; job[i] = JOB_NONE; }
 	grid_out(i);
 	free_place(i);
 	if (party[i]) leave_party(i);
@@ -462,6 +466,10 @@ void Crowd::population(double clock) {
 	if (walkers > target + 8 && extra >= 0) { kill(extra, 4); st.taken_extra++; walkers--; }
 	walkers_last = walkers;
 	while (hi > 0 && !alive[hi - 1]) hi--;
+	if (cfg.local && cfg.jobs) {   // (30 Nov) the performers performing now: the passers-by look for them
+		perf_rows.clear();
+		if (job_count[JOB_PERFORMER] > 0) for (int i = 0; i < hi; i++) if (alive[i] && job[i] == JOB_PERFORMER && act[i] == A_PERFORM) perf_rows.push_back(i);
+	}
 	// who is missing appears: about half out of a door, the rest on a pavement at the far edge or out of sight
 	const int tries = filling ? 6000 : 60;
 	for (int t = 0; t < tries && walkers < target && !cand.empty(); t++) {
@@ -515,6 +523,7 @@ void Crowd::population(double clock) {
 		if (cfg.local && psize[i] <= 1 && pkind[i] != PK_JOGGER && rnd() < cfg.linger_spawn) {   // (30 Nov, cfg.local) he stands a while first: a call, a look round
 			state[i] = ST_PAUSE; pause_t[i] = 4.0f + 14.0f * rnd(); act[i] = rnd() < 0.5f ? A_PHONE : A_WAIT; v[i] = 0.0f; st.lingers++;
 		}
+		else if (cfg.local && cfg.jobs && n_base_places >= 0 && psize[i] <= 1 && pkind[i] != PK_JOGGER) job_offer(i);   // (30 Nov) a round
 	}
 }
 

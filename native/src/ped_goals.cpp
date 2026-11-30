@@ -147,6 +147,7 @@ bool Crowd::plan(int i, int to_seg, float to_u) {
 // Where to? A kind of place by the hour and the weather, then one of that kind 120-520 m off that is open and free;
 // failing that a spot on some pavement that far off.
 void Crowd::pick_goal(int i) {
+	if (job[i] != JOB_NONE) { job_next(i); return; }   // (30 Nov: one with a round)
 	if (cfg.local && !role[i] && pkind[i] != PK_JOGGER) { pick_goal_local(i); return; }   // (30 Nov, cfg.local: a local)
 	if (cfg.local) st.far_goals++;
 	goal[i] = -3;   // (if nothing is found: it wanders to the next corner and chooses again there)
@@ -267,6 +268,98 @@ bool Crowd::near_errand(int i) {
 	return true;
 }
 
+// (30 Nov) The hours of a round: a hobo goes through the bins 7-22 in the dry (else his bench); a performer 10-21 in the
+// dry; a courier 8-19, not on Sunday.
+bool Crowd::job_hours(int j) const {
+	const float hh = std::fmod(std::max(hour, 0.0f), 24.0f);
+	if (j == JOB_HOBO) return hh >= 7.0f && hh < 22.0f && rain < 0.5f;
+	if (j == JOB_PERFORMER) return hh >= 10.0f && hh < 21.0f && rain < 0.3f;
+	if (j == JOB_COURIER) return hh >= 8.0f && hh < 19.0f && weekday != 6;
+	return false;
+}
+
+// (30 Nov) The work spots, after the places (spots.bin): kept apart from every list the others choose from, so nothing
+// of the old logic or of the locals changes; only the people with a round go there.
+void Crowd::add_spots(const PlaceData &p) {
+	if (n_base_places >= 0) return;
+	n_base_places = (int)places.size();
+	job_spots[0].clear(); job_spots[1].clear();
+	for (const Place &q : p.places) {
+		if (q.seg < 0 || q.seg >= (int)segs.size() || segs[q.seg].np < 2 || segs[q.seg].kind != 0 || (q.kind != PL_BIN && q.kind != PL_STAGE)) continue;
+		job_spots[q.kind == PL_BIN ? 0 : 1].push_back((int32_t)places.size());
+		places.push_back(q);
+	}
+	occ.resize(places.size(), -1); inside.resize(places.size(), 0); place_off.resize(places.size(), 0); swim_of.resize(places.size(), -1);
+	shop_look.resize(places.size() * SHOP_LOOKS, 0u); shop_look_n.resize(places.size(), 0);
+}
+
+// (30 Nov) A lone newcomer may take a round that has room and is in its hours (and has spots).
+void Crowd::job_offer(int i) {
+	const float r = rnd();
+	const int j = r < 0.34f ? JOB_HOBO : (r < 0.67f ? JOB_PERFORMER : JOB_COURIER);
+	if (job_count[j] >= cfg.job_cap[j] || !job_hours(j) || rnd() > cfg.job_chance) return;
+	if ((j == JOB_HOBO && job_spots[0].empty()) || (j == JOB_PERFORMER && job_spots[1].empty())) return;
+	job[i] = (uint8_t)j; job_count[j]++; role[i] = 0; st.jobs++;
+	home_x[i] = x[i]; home_z[i] = z[i]; roam_r[i] = 250.0f;
+	if (j == JOB_COURIER) { job_n[i] = (int8_t)(3 + std::min((int)(rnd() * 4.0f), 3)); carry[i] = 2; }   // (3-6 parcels; 2 = a box: CityCrowd::carry_kind)
+	goal[i] = -1;
+}
+
+void Crowd::job_end(int i) {
+	if (job[i] == JOB_NONE) return;
+	job_count[job[i]]--; job[i] = JOB_NONE;
+	carry[i] = 0; role[i] = 1;   // (his round is done: he goes far, and is gone once out of the ring)
+}
+
+// (30 Nov) A spot of `kind` dmin..dmax m from him, free, not the last one he worked at; the way there planned.
+bool Crowd::job_go(int i, int kind, float dmin, float dmax) {
+	static thread_local std::vector<int32_t> cp;
+	cp.clear();
+	auto take = [&](int p) {
+		const Place &P = places[p];
+		if (P.kind != kind || p == job_last[i] || place_off[p] || (kind != PL_HOME && occ[p] != -1)) return;
+		if (!cell_ok.empty() && (segs[P.seg].cell < 0 || !cell_ok[segs[P.seg].cell])) return;
+		const float dx = P.ax - x[i], dz = P.az - z[i], d2 = dx * dx + dz * dz;
+		if (d2 < dmin * dmin || d2 > dmax * dmax || cp.size() >= 128) return;
+		cp.push_back(p);
+	};
+	if (kind == PL_BIN || kind == PL_STAGE) for (int p : job_spots[kind == PL_BIN ? 0 : 1]) take(p);
+	else {
+		const int cx0 = (int)std::floor(x[i] / 100.0f) + 32, cz0 = (int)std::floor(z[i] / 100.0f) + 32;
+		for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) {
+			const int cx = cx0 + a, cz = cz0 + b;
+			if (cx < 0 || cz < 0 || cx >= 64 || cz >= 64) continue;
+			for (int p : place_grid[cz * 64 + cx]) take(p);
+		}
+	}
+	if (cp.empty()) return false;
+	const int p = cp[std::min((int)(rnd_of(i) * (float)cp.size()), (int)cp.size() - 1)];
+	const Place &P = places[p];
+	if (!plan(i, P.seg, P.u)) return false;
+	goal[i] = p; goal_seg[i] = P.seg; goal_u[i] = P.u; enter_goal[i] = 0; stay_t[i] = 0.0f; job_last[i] = p;
+	if (kind != PL_HOME) occ[p] = id[i];
+	return true;
+}
+
+// (30 Nov) One with a round chooses his next stop, by the hour. Nothing found: a block's wandering, then again.
+void Crowd::job_next(int i) {
+	goal[i] = -3; goal_seg[i] = -1; route_n[i] = 0; wander_n[i] = 1;
+	const int j = job[i];
+	if (j == JOB_HOBO) {
+		if (job_hours(j)) job_go(i, PL_BIN, 12.0f, 160.0f);
+		else if (!job_go(i, PL_BENCH, 0.0f, 150.0f)) wander_n[i] = 2;
+		return;
+	}
+	if (j == JOB_PERFORMER) {
+		if (job_hours(j)) { job_go(i, PL_STAGE, 40.0f, 300.0f); return; }
+	} else if (j == JOB_COURIER) {
+		if (job_n[i] > 0 && job_hours(j)) { if (job_go(i, PL_HOME, 15.0f, 110.0f)) job_n[i]--; return; }
+	}
+	job_end(i);   // (out of his hours, or his parcels are all delivered)
+	goal[i] = -1; wander_n[i] = 0;
+	pick_goal(i);
+}
+
 void Crowd::free_place(int i) {
 	if (goal[i] >= 0 && goal[i] < (int)occ.size() && occ[goal[i]] == id[i]) occ[goal[i]] = -1;
 }
@@ -315,10 +408,14 @@ void Crowd::arrive(int i) {
 		case PL_BUS: act[i] = A_WAIT; s = 240.0f; st.bus_waits++; break;
 		case PL_SWIM: act[i] = A_NONE; s = 25.0f + rnd_of(i) * 45.0f; break;   // (in the sea: what it looks like is the game's, by how deep the water is)
 		case PL_SHOP: act[i] = A_SHELTER; s = 900.0f; break;   // (at a shop's front without going in: out of the rain)
+		case PL_BIN: act[i] = A_RUMMAGE; s = 12.0f + 25.0f * rnd_of(i); st.rummaged++; break;      // (30 Nov, jobs) through the bin
+		case PL_STAGE: act[i] = A_PERFORM; s = 240.0f + 180.0f * rnd_of(i); st.performed++; break;   // (30 Nov, jobs) a few minutes' show
 		default: act[i] = A_NONE; s = 5.0f + rnd_of(i) * 20.0f; break;
 	}
 	// (in the rain nobody sits or lies down even for a moment: he comes, sees the wet seat, and turns back)
 	if (wet && (act[i] == A_SIT || act[i] == A_GSIT || act[i] == A_LIE_BACK || act[i] == A_LIE_FRONT || act[i] == A_DRINK)) act[i] = A_NONE;
+	if (job[i] == JOB_COURIER && P.kind == PL_HOME) { act[i] = A_DOOR; s = 2.5f + 2.0f * rnd_of(i); st.delivered++; }   // (30 Nov) the parcel handed over at the door
+	if (job[i] == JOB_HOBO && P.kind == PL_BENCH) { s = 600.0f + 600.0f * rnd_of(i); st.hobo_nights++; }             // (30 Nov) a hobo's night on a bench
 	if (!told) stay_t[i] = s;
 }
 
@@ -370,6 +467,8 @@ void Crowd::stay_step(int i, float h) {
 	}
 	if (rain > 0.5f && (act[i] == A_SIT || act[i] == A_GSIT || act[i] == A_LIE_BACK || act[i] == A_LIE_FRONT || act[i] == A_DRINK)) stay_t[i] = 0.0f;   // nobody sits in the rain
 	if (act[i] == A_SHELTER && rain < 0.3f) stay_t[i] = 0.0f;
+	if (act[i] == A_PERFORM && !job_hours(JOB_PERFORMER)) stay_t[i] = 0.0f;   // (30 Nov) the show ends at its hour or in the rain
+	if (job[i] == JOB_HOBO && act[i] == A_SIT && job_hours(JOB_HOBO)) stay_t[i] = std::min(stay_t[i], 1.0f);   // (morning: up and to the bins)
 	if (place_off[g] || flee_t[i] > 0.0f) stay_t[i] = 0.0f;
 	if (stay_t[i] > 0.0f) return;
 	if (rising(i, h)) return;   // (getting up takes a moment)
