@@ -15,6 +15,9 @@
 //      through a door (gone), hold and release, hide, hand to a body and back;
 //   J. a bus at a stop: the people waiting board, the ones it brings get off.
 //   (K. places nobody walks to.) L. (30 Nov) the street life of cfg.local: the same checks, the same seed the same crowd.
+//   N-S. (30 Nov, play test R11, package B) tests/crowd_test_b.h: no turning on the spot, no standing in doorways, nobody
+//      appearing or vanishing in view, reactions to a jet and to the player running, groups that stand talk, people look
+//      at the player. Alone: CROWD_ONLY=B bash native/tests/run_crowd_test.sh [seed]
 //   M. (30 Nov) the rounds (hobos, sweepers, performers, couriers, postmen, lifeguards, gardeners, parents, mechanics,
 //      workers, vendors, guards, attendants, tourists, goers) at their hours, from spots.bin.
 // How it LOOKS is not tested here, and these cars do not brake: the traffic's own cars are not in this test.
@@ -117,6 +120,16 @@ static bool read_file(const char *path, std::vector<uint8_t> &bytes) {
 	return true;
 }
 
+#include "crowd_test_b.h"
+
+static void run_b(Crowd *c, const PlaceData &pd, uint64_t seed) {
+	std::vector<uint8_t> sbytes;
+	PlaceData sd;
+	const bool have = read_file("../map_dc/coronado/city_kit/traffic/spots.bin", sbytes) && sd.load(sbytes.data(), sbytes.size());
+	if (!have) check(false, "N. no spots.bin: run tools/city/traffic/make_spots.gd");
+	crowd_b::run(c, pd, sd, have, seed);
+}
+
 int main(int argc, char **argv) {
 	const uint64_t seed = argc > 1 ? (uint64_t)std::atoll(argv[1]) : 20261119ull;
 	std::vector<uint8_t> bytes, pbytes;
@@ -128,6 +141,12 @@ int main(int argc, char **argv) {
 	PlaceData pd;
 	if (!read_file("../map_dc/coronado/city_kit/traffic/places.bin", pbytes) || !pd.load(pbytes.data(), pbytes.size())) { std::printf("CROWD ERROR no places file: run tools/city/traffic/make_places.gd\nRESULT FAIL\n"); return 1; }
 	c->set_places(pd);
+	if (const char *only = std::getenv("CROWD_ONLY")) if (only[0] == 'B') {
+		run_b(c, pd, seed);
+		std::printf("RESULT %s\n", fails == 0 ? "PASS" : "FAIL");
+		delete c;
+		return fails == 0 ? 0 : 1;
+	}
 
 	int n_walk = 0, n_cross = 0, n_lit = 0;
 	for (const Seg &S : c->segs) { if (S.np < 2) continue; if (S.kind == 0) n_walk++; else { n_cross++; if (S.phase >= 0 && S.node >= 0) n_lit++; } }
@@ -653,6 +672,8 @@ int main(int argc, char **argv) {
 			c->set_places(pd);
 		}
 	}
+
+	run_b(c, pd, seed);   // (N-S: tests/crowd_test_b.h)
 
 	std::printf("RESULT %s\n", fails == 0 ? "PASS" : "FAIL");
 	delete c;
