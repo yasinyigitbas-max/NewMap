@@ -362,7 +362,10 @@ void CityCrowd::trav_people_update() {
 					*t0 = TravNb();
 					trav_swaps++;
 					// (the spares kept: at most TRAV_SPARE, the oldest put by goes)
-					static const size_t TRAV_SPARE = 32;
+					// (30 Nov: 48, was 32) one of every body of the far table (47 since 30 Nov) is made ahead and kept here; with 32
+					// the first 15 made were thrown away again, and a person of one of those bodies waited for a build (one every
+					// 2 s for the whole crowd) as his middle figure in front of the player, then snapped into his body
+					static const size_t TRAV_SPARE = 48;
 					while (trav_spare.size() > TRAV_SPARE) {
 						TravNb &o = trav_spare.front();
 						if (o.body) o.body->queue_free();
@@ -377,7 +380,10 @@ void CityCrowd::trav_people_update() {
 				}
 				// (a body made in play is a hitch: TravNpcCharacter's _ready took 90-190 ms on the cloud PC, 29 Nov. One of each
 				// is made ahead, below; a second of one body is made at most every 2 s, and meanwhile he is his middle figure)
-				if (!t0->body && trav_warm >= (int)far_ids.size() && own_clock - trav_last_build > 2.0) { trav_make(k, want); trav_last_build = own_clock; trav_builds_play++; }
+				// (30 Nov, the play test: "people still snap in and out of existance in front of us") a person with a role of his own
+				// (a round: the hobo at the bins, the patrol, the performer) is first: 0.5 s after the last build, not 2
+				const double build_gap = (i >= 0 && cast_of(i) >= 0) ? 0.5 : 2.0;
+				if (!t0->body && trav_warm >= (int)far_ids.size() && own_clock - trav_last_build > build_gap) { trav_make(k, want); trav_last_build = own_clock; trav_builds_play++; }
 			} else if (shown) trav_make(k);
 			t = k < (int)trav_pool.size() ? &trav_pool[(size_t)k] : nullptr;
 		}

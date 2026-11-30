@@ -60,3 +60,16 @@ far table was rebuilt with 47 bodies, the cards' list still has 24) - package F.
 - **E - traffic** (11, 29, 31): road works (go round in the other lane, honk, never vanish in view), brake lights on the car, cars that can hit the player. Owns: `native/src/city_traffic*`, `veh_*`, `tools/city/traffic/**` (not the crowd's files).
 - **F - integration (the perf-2x session, local)** (30, far cards): the map and minimap from the hand-made places; the far cards' list for the 47 bodies; merging A - G, the phone builds and the proof on the phone.
 - **G - stairs and ladders** (23): climbing stairs and ladders for the player and people. A traversal job: the study gate applies (`traversal_lab/study/README.md`).
+
+## The gate (tools/city/run/gate.sh, 30 Nov)
+Yasin: "can you make sure nothing else breaks anymore after these also go in? so far whatever we added we went on
+freefall in performance and bugs exploded everywhere". Every merge into perf-2x passes `bash tools/city/run/gate.sh
+--phone` first: the player's 129 movement hashes, every test of `tools/city/run/gate_tests.txt`, the export carrying every
+file the app needs, and on the Redmi the game's autoplay against `tools/city/run/gate_limits.txt` (memory, median frame,
+frames over 33 ms, no load or script errors, far cards on, the autoplay's own checks). **Each package adds its new
+checks to gate_tests.txt in its merge.** A branch that fails the gate or makes a number worse is not merged.
+
+First run on perf-2x itself (30 Nov afternoon): test_rounds FAIL (fixed: a body for each of the 47 kinds kept ready, a
+person with a role built first) and **test_ragdoll FAIL (4)**: joints past the study's limits in bump_jog_back and
+knockout (ankle_up 32.2 > 31.0 ...), the knocked-out body's feet 0.08 m under the floor, and the player running into
+somebody gives no fall. The ragdoll code is package A's: to be fixed in A before its merge.

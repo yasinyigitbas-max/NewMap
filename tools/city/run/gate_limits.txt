@@ -1,0 +1,5 @@
+# THE GATE's limits on the Redmi Note 11T Pro+ (tools/city/run/gate.sh --phone), from build R11 (30 Nov) with a small
+# margin: nothing merged may make them worse. Lower them as the work brings the numbers down (memory: Yasin's ~1 GB goal).
+mem_mb 2250
+median_ms 19.0
+over33_pct 8.0

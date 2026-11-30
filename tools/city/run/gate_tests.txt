@@ -1,0 +1,10 @@
+# THE GATE's tests (tools/city/run/gate.sh): path [headless|render]. Each must print RESULT PASS (or VARIANTS PASS).
+# A package adds its new checks here in the same merge (reports/PLAYTEST_R11.md: proof for every problem).
+tests/city/check_export_deps.gd headless
+tests/people/test_shop_staff.gd headless
+tests/people/test_shop_life.gd headless
+tests/people/test_shops.gd headless
+tests/people/test_ragdoll.gd headless
+tests/people/test_rounds.gd headless
+tests/city/test_rooms.gd render
+tests/city_kit/test_shader_variants.gd render
