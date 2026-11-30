@@ -201,7 +201,7 @@ void CityAmbience::_process(double p_delta) {
 	next_heli -= p_delta * rate; next_jet -= p_delta * rate;
 	Ref<AudioStream> s;
 	if (next_heli <= 0.0) { next_heli = 360.0 + 360.0 * rnd(); s = heli_s; }
-	else if (next_jet <= 0.0) { next_jet = 900.0 + 900.0 * rnd(); s = jet_s[rnd() < 0.5f ? 0 : 1]; }
+	else if (next_jet <= 0.0) { next_jet = 900.0 + 900.0 * rnd(); s = jet_s[rnd() < 0.5f ? 0 : 1]; if (sky_jets) s = Ref<AudioStream>(); }   // (30 Nov: CitySky's jets are real ones, with their roar)
 	if (s.is_valid()) {
 		const float a = rnd() * 6.2831853f, alt = s == heli_s ? 120.0f : 450.0f, half = s == heli_s ? 700.0f : 2000.0f;
 		const Vector3 dir(std::cos(a), 0.0f, std::sin(a));

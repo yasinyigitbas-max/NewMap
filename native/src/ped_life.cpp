@@ -168,6 +168,20 @@ void Crowd::scare(float p_x, float p_z, float p_radius, float p_seconds) {
 	}
 }
 
+// (30 Nov, CitySky) A jet low overhead: of the people walking within p_r of (p_x, p_z) a bit under half stop for 2.5-4.5 s
+// and look the way it went (A_STARE: a start, then arms folded or looking on). Who they are decides it, as with a scare.
+void Crowd::look_up(float p_x, float p_z, float p_r, float p_dx, float p_dz) {
+	const float yaw = std::atan2(p_dx, p_dz);
+	for (int i = 0; i < hi; i++) {
+		if (!alive[i] || mode[i] != M_LINE || state[i] != ST_WALK || (flags[i] & (F_SCRIPT | F_HIDDEN)) || flee_t[i] > 0.0f) continue;
+		const float dx = x[i] - p_x, dz = z[i] - p_z;
+		if (dx * dx + dz * dz > p_r * p_r || hash32(look[i] ^ 0xA11CE5u) % 100u >= 45u) continue;
+		state[i] = ST_PAUSE; pause_t[i] = 2.5f + 2.0f * rnd_of(i); act[i] = A_STARE; act_t[i] = 0.0f; v[i] = 0.0f; pass[i] = 0;
+		flags[i] |= F_FACE; face_yaw[i] = yaw;
+		st.stared++;
+	}
+}
+
 void Crowd::danger_step(float h) {
 	for (size_t k = 0; k < scares.size();) {
 		scares[k].t -= h;

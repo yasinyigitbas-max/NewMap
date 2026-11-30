@@ -54,6 +54,7 @@ private:
 	String places_path = "res://map_dc/coronado/city_kit/traffic/places.bin";
 	String spots_path = "res://map_dc/coronado/city_kit/traffic/spots.bin";   // (30 Nov) the work spots (bins, performers' spots): added once the street life is on
 	pc::PlaceData spots_d;
+	String rounds_off_s;   // (30 Nov) the rounds switched off, as last read
 	void job_sexes();   // (30 Nov) which sexes the cast has for each round (crowd->cfg.job_sex)
 	Dictionary place_round(const Vector3 &p_at, const String &p_round);   // (30 Nov) one with a round at work at the spot of his nearest p_at: {id, at}; {} none (needs local_peds)
 	uint32_t job_ctx(int i) const;   // (30 Nov) the cast's context of one with a round (0: none)
@@ -430,6 +431,7 @@ public:
 	double get_density() const { return density; }
 	void set_hour(double p_h) { hour = p_h; }
 	double get_hour() const { return hour; }
+	void sky_look_up(float p_x, float p_z, float p_r, float p_dx, float p_dz) { if (crowd) crowd->look_up(p_x, p_z, p_r, p_dx, p_dz); }   // (30 Nov: CitySky's low jet)
 	void set_clock_rate(double p_r) { clock_rate = p_r; }
 	double get_clock_rate() const { return clock_rate; }
 	void set_weekday(int p_d) { weekday = p_d; }

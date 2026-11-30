@@ -161,6 +161,7 @@ struct Config {
 	// (30 Nov) people with a day's round (needs cfg.local and the work spots, add_spots): at most so many of each at a time
 	// round the camera; of the lone newcomers this share is offered a round that has room
 	bool jobs = true;
+	uint32_t jobs_off = 0;        // (30 Nov, Yasin: "make your suggestions as on off switches") rounds switched off: bit JOB_* (crowd meta rounds_off / --rounds-off=a,b)
 	float job_chance = 0.3f;      // of the lone people who appear on a pavement, this share is offered a round with room
 	float job_found_rate = 0.15f; // a second: the chance a round found at work is set down (out of view) while it has room
 	uint8_t job_sex[JOB_N] = { 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 };   // the bodies the cast has for each round: bit 0 men, bit 1 women (CityCrowd sets it)
@@ -324,6 +325,7 @@ public:
 	bool hide(int p_id, bool p_on);
 	bool to_body(int p_id, bool p_on, float p_x, float p_z);       // a physical body has it (on), or gives it back at that place (off)
 	void scare(float p_x, float p_z, float p_radius, float p_seconds);
+	void look_up(float p_x, float p_z, float p_r, float p_dx, float p_dz);   // (30 Nov) a jet low overhead: people near stop a moment and look after it
 	void bus_at(int p_place, bool p_on, float p_door_x, float p_door_z, int p_get_off);
 	bool fight(int p_a, int p_b);                                   // (the game) two people come to blows where they stand
 	void conv_end() { conv_line = 99; }                            // the game: this conversation has no more lines

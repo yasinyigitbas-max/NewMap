@@ -365,7 +365,7 @@ void Crowd::job_offer(int i) {
 	int can[JOB_N], n = 0;
 	for (int j = 1; j < JOB_N; j++) {
 		const JobDef &J = JOBS[j];
-		if (J.found || job_count[j] >= J.cap || (!job_hours(j) && j != JOB_HOBO)) continue;   // (a hobo at any hour: at night he makes for a bench)
+		if (J.found || ((cfg.jobs_off >> j) & 1u) || job_count[j] >= J.cap || (!job_hours(j) && j != JOB_HOBO)) continue;   // (a hobo at any hour: at night he makes for a bench)
 		if (j != JOB_GOER && spots_of[J.kind].empty() && J.kind >= PL_BIN) continue;
 		can[n++] = j;
 	}
@@ -387,7 +387,7 @@ void Crowd::job_offer(int i) {
 void Crowd::job_found() {
 	for (int j = 1; j < JOB_N; j++) {
 		const JobDef &J = JOBS[j];
-		if (!J.found || job_count[j] >= J.cap || !job_hours(j) || rnd() > cfg.job_found_rate) continue;
+		if (!J.found || ((cfg.jobs_off >> j) & 1u) || job_count[j] >= J.cap || !job_hours(j) || rnd() > cfg.job_found_rate) continue;
 		const std::vector<int32_t> &L = spots_of[J.kind];
 		if (L.empty()) continue;
 		const int n = (int)L.size(), k0 = std::min((int)(rnd() * (float)n), n - 1);

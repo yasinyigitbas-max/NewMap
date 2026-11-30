@@ -35,6 +35,7 @@ private:
 	AudioStreamPlayer3D *gull = nullptr, *fly = nullptr;
 	Ref<AudioStream> gull_s[5], jet_s[2], heli_s;
 	float wind_ms = 3.0f;
+	bool sky_jets = false;   // (30 Nov) CitySky flies real jets with their own roar: none of ours then
 	float master_db = 0.0f;
 	bool muted = false;
 	uint32_t rng = 0x2545f491u;
@@ -58,6 +59,7 @@ protected:
 	static void _bind_methods();
 public:
 	void set_crowd(Object *p_crowd) { crowd_id = p_crowd ? (uint64_t)p_crowd->get_instance_id() : 0; }
+	void set_sky_jets(bool p_on) { sky_jets = p_on; }
 	void set_wind(double p_ms) { wind_ms = (float)p_ms; }
 	void set_muted(bool p_m) { muted = p_m; }
 	void set_master_db(double p_db) { master_db = (float)p_db; }

@@ -292,6 +292,18 @@ func _ready() -> void:
 			# (30 Nov) --localpeds: where people go, the street life (CityCrowd, cfg.local in native/src/ped_crowd.h; off = the
 			# old goals 120-520 m away); reports/CROWD BEHAVIOUR.md
 			if "--localpeds" in all_args: people.set_meta(&"local_peds", true)
+			# (30 Nov) the sky: the zeppelins with the shops' ads looping round the island (silent) and the Navy jet passing low
+			# or high now and then (loud), C++ CitySky (native/src/city_sky.h). On in the game; --nosky leaves it out, --sky
+			# puts it into a measuring run
+			if ClassDB.class_exists(&"CitySky") and (game != null or "--sky" in all_args) and not ("--nosky" in all_args):
+				var sky: Node = ClassDB.instantiate(&"CitySky"); sky.name = "Sky"; sky.call(&"set_crowd", people); add_child(sky)
+				# (each part on its own: --nozeppelins, --nojets, --noliners)
+				if "--nozeppelins" in all_args: sky.set(&"zeppelins", false)
+				if "--nojets" in all_args: sky.set(&"jets", false)
+				if "--noliners" in all_args: sky.set(&"liners", false)
+			# (30 Nov) the rounds one by one: --rounds-off=dancer,mime (or all); names in native/src/ped_goals.cpp Crowd::JOBS
+			for a6: String in all_args:
+				if a6.begins_with("--rounds-off="): people.set_meta(&"rounds_off", a6.trim_prefix("--rounds-off="))
 			if String(opt.midsplit) != "":
 				var ms := String(opt.midsplit).split(",")
 				if ms.size() == 2: people.set(&"mid_split", Vector2(float(ms[0]), float(ms[1])))

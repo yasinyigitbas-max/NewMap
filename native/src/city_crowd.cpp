@@ -364,6 +364,24 @@ void CityCrowd::step_brain(double p_delta) {
 		crowd->cfg.local = has_meta(LOCAL_META) ? (bool)get_meta(LOCAL_META) : LOCAL_ARG;
 		// (30 Nov) people with a day's round (hobos at bins, street performers, couriers): their spots join the places once
 		if (crowd->cfg.local && crowd->n_base_places < 0 && !spots_d.places.empty()) { crowd->add_spots(spots_d); job_sexes(); }
+		// (30 Nov) any round switched off by name: the crowd meta rounds_off ("dancer,mime", "all") or the user arg
+		// --rounds-off=dancer,mime (rig.gd copies it to the meta, also on the phone)
+		static const StringName OFF_META("rounds_off");
+		String off;
+		if (has_meta(OFF_META)) off = get_meta(OFF_META);
+		else { static String arg; static bool read = false; if (!read) { read = true; for (const String &a : OS::get_singleton()->get_cmdline_user_args()) if (a.begins_with("--rounds-off=")) arg = a.substr(13); } off = arg; }
+		if (off != rounds_off_s) {
+			rounds_off_s = off;
+			uint32_t m = 0;
+			const PackedStringArray parts = off.split(",", false);
+			for (const String &p : parts) {
+				if (p.strip_edges() == "all") m = 0xFFFFFFFFu;
+				const int j = pc::Crowd::job_of_name(p.strip_edges().utf8().get_data());
+				if (j > 0) m |= 1u << j;
+				if (p.strip_edges() == "goer") m |= 1u << pc::JOB_GOER;
+			}
+			crowd->cfg.jobs_off = m;
+		}
 	}
 	crowd->set_time((float)hour, weekday, 6.5f, 19.0f);
 	crowd->set_rain((float)rain);
