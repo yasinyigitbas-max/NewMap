@@ -67,12 +67,25 @@ struct ReactBody {
 	float planted_slide = 0.0f;
 	Vector3 foot_was[2]; bool foot_was_on[2] = { false, false };
 	float t = 0.0f;              // seconds since it took over
+	// the take-over: the clip's own turns of the upper bones between the parts, kept at first and let go over OFF_LEN s
+	// (NOT in the study: mine)
+	static constexpr float OFF_LEN = 0.5f;
+	std::vector<Quaternion> off; std::vector<Basis> took_g; float off_w = 0.0f; bool want_off = false;
+	bool is_leg(int b) const;
+	void age(float p_dt);          // the time since the take-over: the offsets let go
 	int falls = 0;
 
 	// build the balancing body from this body's skeleton (as it stands now: its rest, its place); false if a bone is missing
 	bool map(Node3D *p_body, Skeleton3D *p_sk, float p_skill);
-	// it takes over from the pose the new body shows now, with its speed
-	void take_over(const Vector3 &p_vel);
+	// THE LOCAL FRAME (30 Nov): the balancing body works in a frame of its own whose origin is where it took over. Its
+	// small position steps (8 a frame) in 32-bit floats lost their precision 670 m out in the city (0.06 mm a step): a
+	// replay of the same take-over stood near the origin and fell there from standing still (scratch test, 30 Nov).
+	Vector3 O;
+	Vector3 foot_w(int s) const { return Vector3(P.foot[s].p.x, P.foot[s].p.y, P.foot[s].p.z) + O; }
+	float ground_w() const { return P.gd + (float)O.y; }
+	void set_ground_w(float y) { P.gd = y - (float)O.y; }
+	// it takes over from the pose the new body shows now, with its speed, on the ground at p_ground (world)
+	void take_over(const Vector3 &p_vel, float p_ground);
 	// the bones follow the balancing body
 	void write();
 	// what the balancing body's parts are now (world): its turn from standing, its centre

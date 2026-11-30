@@ -967,7 +967,10 @@ void CityCrowd::near_update(double p_delta, double p_alpha) {
 		nb.push_cd = std::max(0.0f, nb.push_cd - (float)p_delta);
 		if (nb.walker < 0) continue;
 		const int i = crowd->find(nb.walker);
-		const bool busy = nb.ped->get_mode() != CityPed::MODE_ANIM;   // (staggering, down or getting up: it stays this person's)
+		bool busy = nb.ped->get_mode() != CityPed::MODE_ANIM;   // (staggering, down or getting up: it stays this person's)
+#ifdef TRAV_IN_GAME
+		if (!busy && react_on) { TravNb *rt = react_trav_of(nb.walker); busy = rt && react_has(rt->body); }   // (30 Nov: his ragdoll or get-up has him)
+#endif
 		bool drop = i < 0;
 		if (!drop && !busy) {
 			const float dx = crowd->x[i] - cp.x, dz = crowd->z[i] - cp.z;

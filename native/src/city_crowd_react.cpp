@@ -141,13 +141,27 @@ int CityCrowd::react_touch(TravNb &t, int p_i, const Vector3 &p_player_v, const 
 	Vector3 fwd = -t.body->get_global_transform().basis.get_column(2); fwd.y = 0; fwd.normalize();
 	const Vector3 left = Vector3(0, 1, 0).cross(fwd);
 	tc.side = (float)(-n).dot(left); tc.front = (float)(-n).dot(fwd);
-	pr::Result res = pr::grade(tc, pr::PERSON_MASS, 1.0f);
+	// his mass, as the balancing body built from his skeleton has it (72 kg at 1.77 m, as the square of his height):
+	// graded for 72 kg, a 54 kg woman was given a third more than she could take
+	float mass = pr::PERSON_MASS;
+	{
+		trav_frame(t);
+		if (t.msk) {
+			const int ht = t.msk->find_bone("mixamorig_HeadTop_End"), te = t.msk->find_bone("mixamorig_LeftToe_End");
+			if (ht >= 0 && te >= 0) {
+				const Transform3D W = t.msk->get_global_transform();
+				const float h = (float)(W.xform(t.msk->get_bone_global_rest(ht).origin).y - W.xform(t.msk->get_bone_global_rest(te).origin).y);
+				if (h > 1.0f && h < 2.3f) mass = 72.0f * (h / 1.77f) * (h / 1.77f);
+			}
+		}
+	}
+	pr::Result res = pr::grade(tc, mass, 1.0f);
 	if (p_J >= 0.0f) {   // a blow of a given impulse (a fight's last blow, a test)
 		tc.closing = 1.0f;
-		res = pr::grade(tc, pr::PERSON_MASS, 1.0f);
+		res = pr::grade(tc, mass, 1.0f);
 		const float k = p_J / std::max(res.J, 1e-4f);
 		res.J *= k; res.J_given *= k; res.dv_person *= k; res.dv_player = 0.0f; res.player_staggered = false;
-		const float j72 = res.J;
+		const float j72 = res.J * pr::PERSON_MASS / mass;
 		res.grade = j72 < pr::BRUSH_J ? pr::G_BRUSH : (j72 < pr::FALL_J ? pr::G_STAGGER : pr::G_FALL);
 	}
 	if (res.grade == pr::G_NONE) return 0;
@@ -156,7 +170,7 @@ int CityCrowd::react_touch(TravNb &t, int p_i, const Vector3 &p_player_v, const 
 	if (r.mode == 2 || r.mode == 3) return 0;
 	r.walker = crowd->id[p_i]; r.cd = TOUCH_CD; r.why = p_why; r.grade = res.grade;
 	react_n[res.grade]++;
-	if (p_why == 1 || p_why == 4) react_player_hit(n, res.dv_player, res.player_staggered);
+	if (p_why == 1) react_player_hit(n, res.dv_player, res.player_staggered);   // (a poke of the tests' does not move the player)
 	bool rag = res.grade >= pr::G_STAGGER;
 	if (rag) {
 		int free_slot = -1;
@@ -216,7 +230,7 @@ void CityCrowd::react_start_rag(React &r, TravNb &t, int p_i, const Vector3 &p_i
 	const Vector3 bp = t.body->get_global_position();
 	Ref<PhysicsRayQueryParameters3D> q = PhysicsRayQueryParameters3D::create(bp + Vector3(0, 1.0f, 0), bp - Vector3(0, 2.0f, 0), 1);
 	const Dictionary h = TRAV_RAY(this, q);
-	rb.P.gn = vd::V3{ 0, 1, 0 }; rb.P.gd = h.is_empty() ? (float)bp.y : (float)((Vector3)h["position"]).y;
+	const float ground = h.is_empty() ? (float)bp.y : (float)((Vector3)h["position"]).y;
 	Vector3 v = t.body->get("hvel"); v.y = 0;
 	// the body stands still while this has him: no movement, no animation, no fitting of feet or hands (as the pose
 	// copy does it); what was on is put on again afterwards
@@ -230,7 +244,11 @@ void CityCrowd::react_start_rag(React &r, TravNb &t, int p_i, const Vector3 &p_i
 	r.mod->lean_f = r.mod->lean_s = r.mod->twist = r.mod->look_yaw = r.mod->look_pitch = 0.0f; r.mod->blend_w = 0.0f;
 	r.lf = r.lfv = r.ls = r.lsv = r.tw = r.twv = 0.0f; r.look_t = 0.0f;
 	t.body->set_process_mode(Node::PROCESS_MODE_DISABLED);
-	rb.take_over(v);
+	// a stagger starts from the push alone: his own walk he stops himself (the study: "A walk stops in under two steps,
+	// with the front leg stiffened and the rear foot left planted"); the balancing body is a standing balance and, given
+	// his 1.4 m/s as well, stepped forward three times and gave up (traced 30 Nov). A fall keeps his speed: it carries him.
+	if (!p_down) v = Vector3();
+	rb.take_over(v, ground);
 	r.worst_jump = std::max(r.worst_jump, rb.jump_at_start);
 	// the push: on the part nearest where it struck, over a fifth of a second (ped_test.cpp: "a test shove must last")
 	int part = pb::B_CHEST; float best = 1e9f;
@@ -260,8 +278,7 @@ void CityCrowd::react_end(React &r, TravNb *t, bool p_handback) {
 	Vector3 at = t->body->get_global_position();
 	float face = t->body->get_rotation().y;
 	if (rb) {
-		const Vector3 f0 = Vector3(rb->P.foot[0].p.x, rb->P.foot[0].p.y, rb->P.foot[0].p.z), f1 = Vector3(rb->P.foot[1].p.x, rb->P.foot[1].p.y, rb->P.foot[1].p.z);
-		at = (f0 + f1) * 0.5f; at.y = rb->P.gd;
+		at = (rb->foot_w(0) + rb->foot_w(1)) * 0.5f; at.y = rb->ground_w();
 		face = std::atan2(-std::sin(rb->heading()), -std::cos(rb->heading()));   // (the new body faces its -Z)
 	}
 	t->body->set_rotation(Vector3(0, face, 0));
@@ -355,13 +372,14 @@ void CityCrowd::react_physics(double p_dt) {
 			ReactBody *rb = r.rag >= 0 ? rag_pool[r.rag] : nullptr;
 			if (!rb || !t || !t->body || !rb->ok) { r.mode = 0; r.rag = -1; continue; }
 			n_rag++;
+			struct RagClock { double &acc; int64_t t0; ~RagClock() { acc += (double)((int64_t)Time::get_singleton()->get_ticks_usec() - t0); } } rag_clock{ react_rag_us, (int64_t)Time::get_singleton()->get_ticks_usec() };
 			pb::Person &P = rb->P;
 			// the ground under the pelvis (the world's only, one ray), the cars near as boxes, the push over its ticks
 			{
 				const Vector3 p = rb->pelvis();
 				Ref<PhysicsRayQueryParameters3D> q = PhysicsRayQueryParameters3D::create(p + Vector3(0, 0.12f, 0), p - Vector3(0, 3.0f, 0), 1);
 				const Dictionary h = TRAV_RAY(this, q);
-				if (!h.is_empty()) { const float gy = (float)((Vector3)h["position"]).y; if (gy <= (float)p.y + 0.05f) P.gd = gy; }
+				if (!h.is_empty()) { const float gy = (float)((Vector3)h["position"]).y; if (gy <= (float)p.y + 0.05f) rb->set_ground_w(gy); }
 			}
 			{
 				int nbx = 0;
@@ -371,9 +389,9 @@ void CityCrowd::react_physics(double p_dt) {
 					const float dx = q[0] - (float)p.x, dz = q[1] - (float)p.z;
 					if (dx * dx + dz * dz > 81.0f) continue;
 					const float hl = q[3], hw = q[4], fx = std::sin(q[2]), fz = std::cos(q[2]);
-					pb::Box &b0 = P.box[nbx++]; b0.c = vd::V3{ q[0], P.gd + 0.535f, q[1] }; b0.half = vd::V3{ hw, 0.315f, hl }; b0.yaw = q[2]; b0.v = vd::V3{ q[5], 0, q[6] }; b0.yaw_rate = 0;
+					pb::Box &b0 = P.box[nbx++]; b0.c = vd::V3{ q[0] - (float)rb->O.x, P.gd + 0.535f, q[1] - (float)rb->O.z }; b0.half = vd::V3{ hw, 0.315f, hl }; b0.yaw = q[2]; b0.v = vd::V3{ q[5], 0, q[6] }; b0.yaw_rate = 0;
 					const float off = -0.175f * hl;
-					pb::Box &b1 = P.box[nbx++]; b1.c = vd::V3{ q[0] + fx * off, P.gd + 1.15f, q[1] + fz * off }; b1.half = vd::V3{ hw * 0.9f, 0.3f, 0.375f * hl }; b1.yaw = q[2]; b1.v = vd::V3{ q[5], 0, q[6] }; b1.yaw_rate = 0;
+					pb::Box &b1 = P.box[nbx++]; b1.c = vd::V3{ q[0] + fx * off - (float)rb->O.x, P.gd + 1.15f, q[1] + fz * off - (float)rb->O.z }; b1.half = vd::V3{ hw * 0.9f, 0.3f, 0.375f * hl }; b1.yaw = q[2]; b1.v = vd::V3{ q[5], 0, q[6] }; b1.yaw_rate = 0;
 				}
 				P.n_box = nbx;
 			}
@@ -387,7 +405,8 @@ void CityCrowd::react_physics(double p_dt) {
 			if (was == pb::ST_BALANCE && P.state != pb::ST_BALANCE) { r.falls++; r.hard = true; }
 			// the body follows his pelvis (where he is drawn from), then the bones are written
 			const Vector3 pel = rb->pelvis();
-			t->body->set_global_position(Vector3(pel.x, P.gd, pel.z));
+			t->body->set_global_position(Vector3(pel.x, rb->ground_w(), pel.z));
+			rb->age(dt);
 			rb->write();
 			r.worst_slide = std::max(r.worst_slide, rb->planted_slide);
 			if (r.walker >= 0) crowd->to_body(r.walker, true, (float)pel.x, (float)pel.z);
@@ -429,7 +448,7 @@ void CityCrowd::react_physics(double p_dt) {
 				// his lying pose is what the take blends out of
 				if (r.mod && t->msk) { r.mod->snap(t->msk); r.blend = BLEND_GETUP; r.mod->blend_w = 1.0f; }
 				react_end(r, t, false);
-				const Vector3 at(pel.x, P.gd, pel.z);
+				const Vector3 at(pel.x, rb->ground_w(), pel.z);
 				t->body->set_rotation(Vector3(0, yaw, 0));
 				t->body->call("place", at + Vector3(0, 0.02f, 0));
 				r.move->at = at; r.move->yaw = yaw; r.move->slide = Vector3(); r.move->exit = Vector3();
@@ -458,6 +477,7 @@ void CityCrowd::react_physics(double p_dt) {
 		}
 	}
 	react_rag_most = std::max(react_rag_most, (float)n_rag);
+	react_rag_body_ticks += n_rag;
 	if (n_rag > 0) react_rag_ticks++;
 	react_ticks++;
 	react_us += (double)((int64_t)Time::get_singleton()->get_ticks_usec() - t0);
@@ -506,6 +526,11 @@ Dictionary CityCrowd::react_state(int p_walker) {
 		const pb::Person &P = rag_pool[r->rag]->P;
 		d["state"] = P.state; d["steps"] = P.steps; d["tilt_deg"] = P.tilt * 57.2958f; d["face_up"] = P.face_up;
 		d["pelvis"] = rag_pool[r->rag]->pelvis();
+		const vd::V3 c = P.com(), cv = P.com_v(), cop = P.pressing_at();
+		const Vector3 O = rag_pool[r->rag]->O;
+		d["com"] = Vector3(c.x, c.y, c.z) + O; d["com_v"] = Vector3(cv.x, cv.y, cv.z); d["cop"] = Vector3(cop.x, cop.y, cop.z) + O;
+		d["foot0"] = rag_pool[r->rag]->foot_w(0); d["foot1"] = rag_pool[r->rag]->foot_w(1);
+		d["planted"] = (P.foot[0].planted ? 1 : 0) + (P.foot[1].planted ? 2 : 0); d["gd"] = rag_pool[r->rag]->ground_w(); d["strength"] = P.strength;
 	}
 	const int i = crowd->find(p_walker);
 	d["walker_mode"] = i >= 0 ? (int)crowd->mode[i] : -1;
@@ -523,6 +548,8 @@ Dictionary CityCrowd::react_stats() const {
 	d["ticks"] = react_ticks; d["ragdoll_ticks"] = react_rag_ticks; d["ragdolls_most"] = react_rag_most;
 	d["us_total"] = react_us;
 	d["ms_a_tick"] = react_ticks > 0 ? react_us / 1000.0 / (double)react_ticks : 0.0;
+	d["ragdoll_body_ticks"] = react_rag_body_ticks;
+	d["ms_a_ragdoll_tick"] = react_rag_body_ticks > 0 ? react_rag_us / 1000.0 / (double)react_rag_body_ticks : 0.0;   // one ragdoll's tick: its ray, its boxes, its body, its bones
 	return d;
 }
 

@@ -261,7 +261,7 @@ void CityCrowd::_physics_process(double p_delta) {
 			bool keep = true;
 #ifdef TRAV_IN_GAME
 			bool by_rag = false;
-			if (react_on && crowd->mode[i] == pc::M_BODY) by_rag = react_capsule(crowd->id[i], at, keep);   // (30 Nov: his ragdoll's pelvis)
+			if (react_on) by_rag = react_capsule(crowd->id[i], at, keep);   // (30 Nov, active_rag: on the new body he is drawn as, his ragdoll's pelvis while it has him; lying, none)
 			if (by_rag) {} else
 #endif
 			if (crowd->mode[i] == pc::M_BODY) {   // on his body: where it is, while it stands (lying, nothing to bump)

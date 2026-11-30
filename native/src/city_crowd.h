@@ -276,6 +276,7 @@ private:
 	int react_player_slowed = 0, react_player_staggered = 0, react_no_rag = 0, react_car_falls = 0;
 	double react_us = 0.0; int react_ticks = 0, react_rag_ticks = 0;   // its own cost (wall clock), and ticks with a ragdoll running
 	float react_rag_most = 0;
+	double react_rag_us = 0.0; int react_rag_body_ticks = 0;   // the ragdolls' own time, and ragdoll-ticks run
 	React *react_of(class CharacterBody3D *p_body, bool p_make);
 	void react_physics(double p_dt);                 // every physics tick: touches, springs, ragdolls, the get-up
 	bool react_has(class CharacterBody3D *p_body) const;   // the ragdoll or the get-up has this body: the crowd leaves it alone

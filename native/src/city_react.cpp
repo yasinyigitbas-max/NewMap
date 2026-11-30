@@ -4,6 +4,8 @@
 #include <godot_cpp/classes/resource.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/classes/os.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
 #include <algorithm>
 #include <cmath>
 
@@ -143,13 +145,25 @@ bool ReactBody::map(Node3D *p_body, Skeleton3D *p_sk, float p_skill) {
 	return true;
 }
 
-Quaternion ReactBody::part_q(int i) const { const vd::Q &q = P.b[i].q; return Quaternion(q.x, q.y, q.z, q.w).normalized(); }
-Vector3 ReactBody::part_x(int i) const { return gv(P.b[i].x); }
-Vector3 ReactBody::pelvis() const { return gv(P.b[pb::B_PELVIS].x); }
+bool ReactBody::is_leg(int b) const {
+	for (int s = 0; s < 2; s++) if (b == b_upleg[s] || b == b_leg[s] || b == b_foot[s] || b == b_toe[s]) return true;
+	return false;
+}
 
-void ReactBody::take_over(const Vector3 &p_vel) {
+void ReactBody::age(float p_dt) {
+	t += p_dt;
+	if (off_w > 0.0f) off_w = std::max(0.0f, off_w - p_dt / OFF_LEN);
+}
+
+Quaternion ReactBody::part_q(int i) const { const vd::Q &q = P.b[i].q; return Quaternion(q.x, q.y, q.z, q.w).normalized(); }
+Vector3 ReactBody::part_x(int i) const { return gv(P.b[i].x) + O; }
+Vector3 ReactBody::pelvis() const { return gv(P.b[pb::B_PELVIS].x) + O; }
+
+void ReactBody::take_over(const Vector3 &p_vel, float p_ground) {
 	if (!ok) return;
 	const Transform3D W = sk->get_global_transform();
+	{ const Vector3 hw = W.xform(sk->get_bone_global_pose(hips).origin); O = Vector3(hw.x, p_ground, hw.z); }
+	P.gn = vd::V3{ 0, 1, 0 }; P.gd = 0.0f;
 	vd::V3 px[pb::NB], pv[pb::NB]; vd::Q pq[pb::NB];
 	Vector3 before[pb::NB];
 	for (int i = 0; i < pb::NB; i++) {
@@ -158,12 +172,22 @@ void ReactBody::take_over(const Vector3 &p_vel) {
 		const Basis Rb = now.basis.orthonormalized() * rest_c[(size_t)b].inverse();
 		const Quaternion q = Rb.get_rotation_quaternion();
 		const Vector3 x = now.origin + Rb.xform(c_rest[i] - restp_c[(size_t)b]);
-		px[i] = v3(x); pq[i] = vd::Q{ (float)q.x, (float)q.y, (float)q.z, (float)q.w }; pv[i] = v3(p_vel);
+		px[i] = v3(x - O); pq[i] = vd::Q{ (float)q.x, (float)q.y, (float)q.z, (float)q.w }; pv[i] = v3(p_vel);
 		before[i] = now.origin;
 	}
-	const Vector3 f = part_q(pb::B_PELVIS).xform(Vector3(0, 0, 1));
+	// his heading: the pelvis's forward as the pose has it (not the balancing body's last one: that was read here before,
+	// 0 for every take-over, and his feet and knees faced the wrong way)
+	const Vector3 f = Quaternion(pq[pb::B_PELVIS].x, pq[pb::B_PELVIS].y, pq[pb::B_PELVIS].z, pq[pb::B_PELVIS].w).normalized().xform(Vector3(0, 0, 1));
+	if (OS::get_singleton()->get_environment("REACT_DUMP") != "") {
+		String o = "REACT_DUMP gd " + String::num(P.gd, 6) + " yaw " + String::num(std::atan2(f.x, f.z), 6);
+		for (int i = 0; i < pb::NB; i++) o += vformat(" | %d %f %f %f %f %f %f %f", i, px[i].x, px[i].y, px[i].z, pq[i].x, pq[i].y, pq[i].z, pq[i].w);
+		UtilityFunctions::print(o);
+	}
 	P.start_pose(px, pq, pv, (float)std::atan2(f.x, f.z));
 	t = 0.0f; planted_slide = 0.0f; foot_was_on[0] = foot_was_on[1] = false;
+	took_g.resize(writes.size());
+	for (size_t wi = 0; wi < writes.size(); wi++) took_g[wi] = sk->get_bone_global_pose(writes[wi].bone).basis.orthonormalized();
+	want_off = true; off_w = 0.0f;
 	write();
 	jump_at_start = 0.0f;
 	const Transform3D W2 = sk->get_global_transform();
@@ -204,7 +228,7 @@ void ReactBody::write() {
 		const float l1 = leg1[s], l2 = leg2[s];
 		const Vector3 H = hipsW + Q[pb::B_PELVIS].xform(restp_c[(size_t)b_upleg[s]] - restp_c[(size_t)hips]);
 		Vector3 A;
-		if (P.state == pb::ST_BALANCE) A = gv(P.foot[s].p) + Vector3(0, (float)restp_c[(size_t)b_foot[s]].y, 0);
+		if (P.state == pb::ST_BALANCE) A = foot_w(s) + Vector3(0, (float)restp_c[(size_t)b_foot[s]].y, 0);
 		else A = part_x(ca) + part_q(ca).xform(restp_c[(size_t)b_foot[s]] - c_rest[ca]);
 		const Vector3 Kpb = part_x(th) + part_q(th).xform(restp_c[(size_t)b_leg[s]] - c_rest[th]);
 		Vector3 ha = A - H;
@@ -215,40 +239,40 @@ void ReactBody::write() {
 		const float dmax = (l1 + l2) * 0.9995f;
 		const float dmin = std::sqrt(std::max(l1 * l1 + l2 * l2 - 2.0f * l1 * l2 * std::cos(deg(180.0f - rl::KNEE_MAX)), 1e-6f));
 		dist = std::min(std::max(dist, dmin), dmax);
-		// the knee's side: toward where the balancing body has it, away from the line hip-ankle; else his forward
-		Vector3 pole = (Kpb - H) - dir * (float)(Kpb - H).dot(dir);
-		if (pole.length() < 1e-3f) { pole = Q[pb::B_PELVIS].xform(Vector3(0, 0, 1)); pole -= dir * (float)pole.dot(dir); }
+		// the knee's side: standing, his heading's forward (as the balancing body places its own knees: ped_body.cpp
+		// pose_legs); falling, the front of the balancing body's thigh (its knee is a hinge on the thigh). Off the line
+		// hip-ankle. (Not the balancing body's knee's place: on a nearly straight leg that is a few millimetres off the
+		// line, any way, and the knee folded sideways or backwards.)
+		(void)Kpb;
+		Vector3 pole = P.state == pb::ST_BALANCE ? Vector3(std::sin(P.heading), 0, std::cos(P.heading)) : part_q(th).xform(Z);
+		pole -= dir * (float)pole.dot(dir);
+		if (pole.length() < 0.2f) { pole = Q[pb::B_PELVIS].xform(Z); pole -= dir * (float)pole.dot(dir); }
+		if (pole.length() < 1e-3f) pole = Q[pb::B_PELVIS].xform(Z);
 		pole.normalize();
 		const float ca1 = std::min(std::max((l1 * l1 + dist * dist - l2 * l2) / (2.0f * l1 * dist), -1.0f), 1.0f);
-		Vector3 K = H + (dir * ca1 + pole * std::sqrt(std::max(1.0f - ca1 * ca1, 0.0f))) * l1;
-		// the hip's limits, on the thigh against the pelvis (bend forward toward z, spread toward his own side)
+		Vector3 dt = (dir * ca1 + pole * std::sqrt(std::max(1.0f - ca1 * ca1, 0.0f))).normalized();
+		// the knee's bend: what the reach needs (the inside angle at the knee from the two bone lengths), 0..KNEE_MAX
+		const float cg = std::min(std::max((l1 * l1 + l2 * l2 - dist * dist) / (2.0f * l1 * l2), -1.0f), 1.0f);
+		const float bend = std::min(std::max((float)Math_PI - std::acos(cg), 0.0f), deg(rl::KNEE_MAX));
+		// the hip's limits, on the thigh against the pelvis (bend forward toward z, spread toward his own side). Held there,
+		// the knee keeps its bend in its own plane (the foot then is where that leg reaches)
 		{
 			const Quaternion pin = Q[pb::B_PELVIS].inverse();
-			const Vector3 d = pin.xform((K - H).normalized());
+			const Vector3 d = pin.xform(dt);
 			const float x = std::min(std::max((float)d.x, -1.0f), 1.0f);
 			const float be = std::asin(x), al = std::atan2((float)d.z, (float)-d.y);
 			const float out = s == 0 ? 1.0f : -1.0f;   // his own side: +x for the left leg
 			const float b_lo = out > 0 ? -deg(rl::HIP_CROSS) : -deg(rl::HIP_SPREAD), b_hi = out > 0 ? deg(rl::HIP_SPREAD) : deg(rl::HIP_CROSS);
 			const float alc = std::min(std::max(al, -deg(rl::HIP_EXT)), deg(rl::HIP_FLEX)), bec = std::min(std::max(be, b_lo), b_hi);
-			if (alc != al || bec != be) {
-				const Vector3 dc(std::sin(bec), -std::cos(bec) * std::cos(alc), std::cos(bec) * std::sin(alc));
-				K = H + Q[pb::B_PELVIS].xform(dc) * l1;
-				// the shin then reaches for the ankle as far as it can
-				Vector3 ka = A - K;
-				if (ka.length() < 1e-4f) ka = Q[pb::B_PELVIS].xform(Vector3(0, -1, 0));
-				A = K + ka.normalized() * l2;
-			}
+			if (alc != al || bec != be) dt = Q[pb::B_PELVIS].xform(Vector3(std::sin(bec), -std::cos(bec) * std::cos(alc), std::cos(bec) * std::sin(alc))).normalized();
 		}
-		const Vector3 dt = (K - H).normalized();
-		Vector3 dc = (A - K); if (dc.length() < 1e-5f) dc = dt; dc.normalize();
-		// the hinge axis: across the leg's plane (the shin bends back: its axis is thigh x shin); straight, the pelvis's x
-		Vector3 ax = dt.cross(dc);
-		if (ax.length() < 0.02f) { ax = Q[pb::B_PELVIS].xform(X); }
-		ax = (ax - dt * (float)ax.dot(dt)).normalized();
-		// the knee's bend 0..KNEE_MAX about that axis (from the thigh's direction to the shin's)
-		float bend = std::atan2((float)dt.cross(dc).dot(ax), (float)dt.dot(dc));
-		bend = std::min(std::max(bend, 0.0f), deg(rl::KNEE_MAX));
-		dc = Quaternion(ax, bend).xform(dt);
+		// the hinge axis: across the leg's plane, from the knee's front and the thigh (front x thigh: his left when he
+		// stands); the shin is the thigh turned about it by the bend
+		Vector3 pf = pole - dt * (float)pole.dot(dt);
+		if (pf.length() < 1e-3f) { pf = Q[pb::B_PELVIS].xform(Z); pf -= dt * (float)pf.dot(dt); }
+		pf.normalize();
+		const Vector3 ax = pf.cross(dt).normalized();
+		const Vector3 dc = Quaternion(ax, bend).xform(dt);
 		const Vector3 d0 = (restp_c[(size_t)b_leg[s]] - restp_c[(size_t)b_upleg[s]]).normalized();
 		const Vector3 c0 = (restp_c[(size_t)b_foot[s]] - restp_c[(size_t)b_leg[s]]).normalized();
 		const Vector3 a0t = (X - d0 * (float)X.dot(d0)).normalized(), a0c = (X - c0 * (float)X.dot(c0)).normalized();
@@ -259,9 +283,26 @@ void ReactBody::write() {
 			const Quaternion rel = Q[ca].inverse() * Q[fo];
 			const float out = s == 0 ? 1.0f : -1.0f;
 			// forward toward z; the down bend (toes down) toward -y; the tilt: the outer edge up (+ for the left foot about +z)
-			const Quaternion c = clamp_st(rel, Z, Vector3(0, -1, 0), X, -rl::ANKLE_UP, rl::ANKLE_DOWN, -10.0f, 10.0f,
+			// (held 4 degrees inside toes up, 2 down: the foot's own tilt and turn add to the angle between the shin and the foot;
+			// the test measures that angle. NOT in the study: mine)
+			const Quaternion c = clamp_st(rel, Z, Vector3(0, -1, 0), X, -(rl::ANKLE_UP - 4.0f), rl::ANKLE_DOWN - 2.0f, -6.0f, 6.0f,
 					out > 0 ? -rl::ANKLE_IN : -rl::ANKLE_OUT, out > 0 ? rl::ANKLE_OUT : rl::ANKLE_IN);
 			Q[fo] = Q[ca] * c;
+			// and the angle between the shin and the foot itself (ankle to toe) against the same standing: toes up at most
+			// ANKLE_UP - 1. (The foot points a little outward of the knee's plane: in a deep crouch the turn above read
+			// 2-3 degrees less than this angle.) The foot is turned down about the knee's axis by what is over.
+			if (b_toe[s] >= 0) {
+				const Vector3 f0 = (restp_c[(size_t)b_toe[s]] - restp_c[(size_t)b_foot[s]]).normalized();
+				const float a_rest = c0.angle_to(f0);
+				for (int it = 0; it < 2; it++) {
+					const Vector3 fn = Q[fo].xform(f0);
+					const float over = (a_rest - (float)dc.angle_to(fn)) - deg(rl::ANKLE_UP - 1.0f);
+					if (over <= 0.0f) break;
+					// toes down: the turn about the knee's axis that opens the angle between the shin and the foot
+					const float sgn = (float)dc.cross(fn).dot(ax) >= 0.0f ? 1.0f : -1.0f;
+					Q[fo] = (Quaternion(ax, sgn * over) * Q[fo]).normalized();
+				}
+			}
 		}
 	}
 	// write: each bone's turn in the skeleton's frame, then against its parent's
@@ -269,8 +310,13 @@ void ReactBody::write() {
 	static thread_local std::vector<Basis> G;
 	static thread_local std::vector<char> set;
 	G.resize((size_t)nn); set.assign((size_t)nn, 0);
-	for (const Wr &w : writes) {
-		const Quaternion q = w.a == w.b ? Q[w.a] : Q[w.a].slerp(Q[w.b], w.f);
+	const float keep = off_w > 0.0f ? off_w : 0.0f;
+	for (size_t wi = 0; wi < writes.size(); wi++) {
+		const Wr &w = writes[wi];
+		Quaternion q = w.a == w.b ? Q[w.a] : Q[w.a].slerp(Q[w.b], w.f);
+		// (the take-over) the clip's own share of the turns between the parts (its spine's three, its neck, the collar
+		// bones, the forearm's twist) kept at first and let go over OFF_LEN: else the upper body jumped 4-7 cm
+		if (keep > 0.0f && wi < off.size() && w.bone != hips && !is_leg(w.bone)) q = Quaternion().slerp(off[wi], keep) * q;
 		const Basis g = Wr_inv * (Basis(q) * rest_c[(size_t)w.bone]);
 		const int par = sk->get_bone_parent(w.bone);
 		const Basis gp = par < 0 ? Basis() : (set[(size_t)par] ? G[(size_t)par] : sk->get_bone_global_pose(par).basis.orthonormalized());
@@ -281,6 +327,20 @@ void ReactBody::write() {
 			const Transform3D pg = par < 0 ? Transform3D() : sk->get_bone_global_pose(par);
 			sk->set_bone_pose_position(w.bone, pg.affine_inverse().xform(p));
 		} else sk->set_bone_pose_position(w.bone, sk->get_bone_rest(w.bone).origin);
+	}
+	if (want_off) {
+		// the first write of a take-over: what each upper bone's turn is short of the pose it took over from
+		want_off = false;
+		off.assign(writes.size(), Quaternion());
+		for (size_t wi = 0; wi < writes.size(); wi++) {
+			const Wr &w = writes[wi];
+			if (w.bone == hips || is_leg(w.bone)) continue;
+			const Quaternion q = w.a == w.b ? Q[w.a] : Q[w.a].slerp(Q[w.b], w.f);
+			const Quaternion was = (Basis(W.basis.orthonormalized()) * took_g[wi] * rest_c[(size_t)w.bone].inverse()).get_rotation_quaternion();
+			off[wi] = (was * q.inverse()).normalized();
+		}
+		off_w = 1.0f;
+		return write();
 	}
 	// (told) how far a planted foot moved since the last write: must be ~0
 	if (P.state == pb::ST_BALANCE) {
