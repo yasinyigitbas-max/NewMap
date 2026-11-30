@@ -10,7 +10,7 @@ extends RefCounted
 ##   --hours=6,7.5,12   the running day's look at these hours (look job 2.1): <view>_h0600.jpg ...
 ##   --savemap                          also save the look's small sky map (look job 5) beside each picture
 ##   --fullsize                         keep the window's size (e.g. 2460 x 1080 to judge the upscaler) instead of 1640 x 720
-## With --upscale=1 the file names end in _sgsr, with --glow=0 (and the look) in _glow0.
+## With --upscale=1 the file names end in _sgsr, with --glow=0 (and the look) in _glow0, --reflect=0 _refl0, --skylite=1 _lite.
 ## [name, x, z, yaw, pitch]: street level, eye 1.6 m over the road.
 const VIEWS := [
 	["centre", -6.0, -560.0, 0.0, 4.0],           # Amber Ave (west lane; the median has palms), looking north through 7th St (0, -600)
@@ -74,7 +74,7 @@ static func run(rig: Node, folder: String, args: PackedStringArray) -> void:
 			var img := vp.get_texture().get_image()
 			if not full and img.get_size() != SIZE: img.resize(SIZE.x, SIZE.y, Image.INTERPOLATE_LANCZOS)
 			img.convert(Image.FORMAT_RGB8)
-			var sfx := ("_sgsr" if int(rig.opt.upscale) == 1 else "") + ("_glow0" if int(rig.opt.glow) == 0 and lk != "0" else "") + ("_blobs" if int(rig.opt.blobs) == 1 else "") + ("_wet" if float(rig.opt.wet) > 0.0 else "") + ("_sky0" if int(rig.opt.celestial) == 0 else "") + ("_sea0" if int(rig.opt.sea) == 0 and lk != "0" else "") + ("_" + String(rig.opt.weather) if String(rig.opt.weather) != "" else "") + ("_air" if int(rig.opt.air) == 1 else "") + ("_shadow0" if int(rig.opt.shadowtune) == 0 else "") + (("_cars" if int(rig.opt.carenv) == 1 else "_cars_env0") if int(rig.opt.cars) == 1 else "")
+			var sfx := ("_sgsr" if int(rig.opt.upscale) == 1 else "") + ("_glow0" if int(rig.opt.glow) == 0 and lk != "0" else "") + ("_blobs" if int(rig.opt.blobs) == 1 else "") + ("_wet" if float(rig.opt.wet) > 0.0 else "") + ("_sky0" if int(rig.opt.celestial) == 0 else "") + ("_sea0" if int(rig.opt.sea) == 0 and lk != "0" else "") + ("_" + String(rig.opt.weather) if String(rig.opt.weather) != "" else "") + ("_air" if int(rig.opt.air) == 1 else "") + ("_shadow0" if int(rig.opt.shadowtune) == 0 else "") + (("_cars" if int(rig.opt.carenv) == 1 else "_cars_env0") if int(rig.opt.cars) == 1 else "") + ("_refl0" if int(rig.opt.reflect) == 0 else "") + (("_lite" if int(rig.opt.skysheen) != 0 else "_lite_nosheen") if int(rig.opt.skylite) == 1 else "")
 			var path := dir.path_join("%s_%s%s.jpg" % [v[0], c[0], sfx])
 			img.save_jpg(path, 0.9)
 			if "--savemap" in args and rig.look: rig.look.sky_map.get_texture().get_image().save_png(path.get_basename() + "_skymap.png")

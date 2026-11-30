@@ -33,6 +33,11 @@ namespace godot {
 
 static const char *RT_SH = "res://map_dc/coronado/city_kit/shaders/rt/";
 static const char *TIER_SHADERS[5] = { "rt_bldg", "rt_prop_", "rt_foliage_", "rt_far_cut", "rt_far_solid" };
+// (30 Nov, reports/SKY REFLECTION.md) the shaders that know CK_SKY_LITE (shaders/rt/rt_sky_lite.gdshaderinc): all the
+// lit city shaders of the bake (rt_far_ takes rt_far_cut, rt_far_solid and rt_far_ground), and the kit's wear decals
+static const char *LITE_SHADERS[6] = { "rt_bldg", "rt_prop_", "rt_foliage_", "rt_far_", "rt_ground", "wear_decal" };
+static const char *LITE_EXTRA[1] = { "res://map_dc/coronado/city_kit/materials/wear_decal.tres" };
+static bool begins_any(const String &f, const char *const *pre, int n) { for (int i = 0; i < n; i++) if (f.begins_with(pre[i])) return true; return false; }
 static const int ADD_KEEP = 4096, REAP_BATCH = 24;
 static uint64_t usec() { return Time::get_singleton()->get_ticks_usec(); }
 static uint64_t msec() { return Time::get_singleton()->get_ticks_msec(); }
@@ -58,6 +63,7 @@ void CityStream::_ready() {
 	ResourceLoader *rl = ResourceLoader::get_singleton();
 	const Array kp = manifest.get("keep", Array());
 	for (int i = 0; i < kp.size(); i++) { const String p = kp[i]; if (rl->exists(p)) keep.push_back(rl->load(p)); }
+	for (const char *p : LITE_EXTRA) if (rl->exists(p)) lite_extra.push_back(rl->load(p));      // (sky lite: held like the bake's own)
 	map_img = Image::create_empty(MAP, MAP, false, Image::FORMAT_R8); map_img->fill(Color(0, 0, 0));
 	map_tex = ImageTexture::create_from_image(map_img);
 	RenderingServer::get_singleton()->global_shader_parameter_set("ck_cells_loaded", map_tex);
@@ -105,26 +111,54 @@ void CityStream::set_tiers(bool p_on, double p_band, double p_arrive) {
 	if (p_band >= 0.0) tier_band = std::min(std::max(p_band, 0.0), 8.0);
 	if (p_arrive >= 0.0) arrive_s = std::max(p_arrive, 0.0);
 	RenderingServer::get_singleton()->global_shader_parameter_set("ck_tier_band", tier_band);
-	int n = 0;
-	for (int i = 0; i < keep.size(); i++) {
-		Ref<ShaderMaterial> m = keep[i];
-		if (m.is_null()) continue;
-		const uint64_t id = (uint64_t)m->get_instance_id();
-		if (!sh_plain.has(id)) {
-			Ref<Shader> s = m->get_shader();
-			if (s.is_null() || !s->get_path().begins_with(RT_SH)) continue;
-			const String f = s->get_path().get_file(); bool hit = false;
-			for (const char *pre : TIER_SHADERS) hit = hit || f.begins_with(pre);
-			if (!hit) continue;
-			sh_plain[id] = s;
-		}
-		const Ref<Shader> plain = sh_plain[id];
-		PackedStringArray d; d.push_back("CK_TIERS");
-		m->set_shader(p_on ? shader_variant(plain, d) : plain);
-		n++;
-	}
-	stats["tier_materials"] = n;
+	apply_variants();
 	if (!p_on) { for (const KeyValue<int, uint64_t> &kv : ramping) set_texel(kv.key, 1.0f); ramping.clear(); flush_map(); }
+}
+
+// (30 Nov, reports/SKY REFLECTION.md) the city's lit shaders without the engine's sky reflection read (CK_SKY_LITE:
+// their own ambient, a sheen from look.gd's sky colours, the soft sky on glass). Needs the look (its globals).
+void CityStream::set_sky_lite(bool p_on) {
+	sky_lite = p_on;
+	apply_variants();
+}
+
+PackedStringArray CityStream::defines_for(const Ref<Shader> &p_plain) const {
+	PackedStringArray d;
+	if (p_plain.is_null()) return d;
+	const String f = p_plain->get_path().get_file();
+	if (tiers && p_plain->get_path().begins_with(RT_SH) && begins_any(f, TIER_SHADERS, 5)) d.push_back("CK_TIERS");
+	if (sky_lite && begins_any(f, LITE_SHADERS, 6)) d.push_back("CK_SKY_LITE");
+	return d;
+}
+
+// every held material (the bake's own, and lite_extra) gets the shader its switches ask for: the baked one, or its
+// variant with the defines of CK_TIERS / CK_SKY_LITE. Materials of other shaders are not touched.
+int CityStream::apply_variants() {
+	int nt = 0, nl = 0;
+	for (int pass = 0; pass < 2; pass++) {
+		const Array &list = pass == 0 ? keep : lite_extra;
+		for (int i = 0; i < list.size(); i++) {
+			Ref<ShaderMaterial> m = list[i];
+			if (m.is_null()) continue;
+			const uint64_t id = (uint64_t)m->get_instance_id();
+			if (!sh_plain.has(id)) {
+				Ref<Shader> s = m->get_shader();
+				if (s.is_null()) continue;
+				const String f = s->get_path().get_file();
+				const bool tier_ok = s->get_path().begins_with(RT_SH) && begins_any(f, TIER_SHADERS, 5);
+				if (!tier_ok && !begins_any(f, LITE_SHADERS, 6)) continue;
+				sh_plain[id] = s;
+			}
+			const Ref<Shader> plain = sh_plain[id];
+			const PackedStringArray d = defines_for(plain);
+			m->set_shader(d.is_empty() ? plain : shader_variant(plain, d));
+			if (d.has("CK_TIERS")) nt++;
+			if (d.has("CK_SKY_LITE")) nl++;
+		}
+	}
+	stats["tier_materials"] = nt;
+	stats["lite_materials"] = nl;
+	return nt + nl;
 }
 
 Ref<Shader> CityStream::shader_variant(const Ref<Shader> &p_plain, const PackedStringArray &p_defines) {
@@ -134,7 +168,11 @@ Ref<Shader> CityStream::shader_variant(const Ref<Shader> &p_plain, const PackedS
 		String head = "shader_type spatial;";
 		for (int i = 0; i < p_defines.size(); i++) head += "\n#define " + p_defines[i];
 		Ref<Shader> sh; sh.instantiate();
-		sh->set_code(p_plain->get_code().replace("#include \"", String("#include \"") + RT_SH).replace("shader_type spatial;", head));
+		// a relative #include is relative to the baked shader's folder, which a copy made here does not have: it gets that
+		// folder; an include that is already a res:// path stays as it is (30 Nov: before, it became RT_SH + "res://...",
+		// so a variant of a shader with one, rt_bldg's rt_city_light since 28 Nov, did not compile)
+		const String dir = p_plain->get_path().get_base_dir() + "/";
+		sh->set_code(p_plain->get_code().replace("#include \"res://", "#include \"\x01").replace("#include \"", String("#include \"") + dir).replace("#include \"\x01", "#include \"res://").replace("shader_type spatial;", head));
 		sh_variants[key] = sh;
 	}
 	return sh_variants[key];
@@ -671,6 +709,9 @@ void CityStream::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_player", "player"), &CityStream::set_player);
 	ClassDB::bind_method(D_METHOD("set_tiers", "on", "band", "arrive"), &CityStream::set_tiers, DEFVAL(-1.0), DEFVAL(-1.0));
 	ClassDB::bind_method(D_METHOD("shader_variant", "plain", "defines"), &CityStream::shader_variant);
+	ClassDB::bind_method(D_METHOD("set_sky_lite", "on"), &CityStream::set_sky_lite);
+	ClassDB::bind_method(D_METHOD("defines_for", "plain"), &CityStream::defines_for);
+	ClassDB::bind_method(D_METHOD("apply_variants"), &CityStream::apply_variants);
 	ClassDB::bind_method(D_METHOD("baked_shader", "material"), &CityStream::baked_shader);
 	ClassDB::bind_method(D_METHOD("set_far_ground", "on"), &CityStream::set_far_ground);
 	ClassDB::bind_method(D_METHOD("get_far_ground"), &CityStream::get_far_ground);
@@ -731,6 +772,7 @@ void CityStream::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_col_background", "v"), &CityStream::set_col_background); ClassDB::bind_method(D_METHOD("get_col_background"), &CityStream::get_col_background); ADD_PROPERTY(PropertyInfo(Variant::BOOL, "col_background"), "set_col_background", "get_col_background");
 	ClassDB::bind_method(D_METHOD("set_prepare_boost", "v"), &CityStream::set_prepare_boost); ClassDB::bind_method(D_METHOD("get_prepare_boost"), &CityStream::get_prepare_boost); ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "prepare_boost"), "set_prepare_boost", "get_prepare_boost");
 	ClassDB::bind_method(D_METHOD("set_tiers_on", "v"), &CityStream::set_tiers_on); ClassDB::bind_method(D_METHOD("get_tiers"), &CityStream::get_tiers); ADD_PROPERTY(PropertyInfo(Variant::BOOL, "tiers"), "set_tiers_on", "get_tiers");
+	ClassDB::bind_method(D_METHOD("set_sky_lite_on", "v"), &CityStream::set_sky_lite_on); ClassDB::bind_method(D_METHOD("get_sky_lite"), &CityStream::get_sky_lite); ADD_PROPERTY(PropertyInfo(Variant::BOOL, "sky_lite"), "set_sky_lite_on", "get_sky_lite");
 	ClassDB::bind_method(D_METHOD("set_near_m", "v"), &CityStream::set_near_m); ClassDB::bind_method(D_METHOD("get_near_m"), &CityStream::get_near_m); ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "near_m"), "set_near_m", "get_near_m");
 	ClassDB::bind_method(D_METHOD("set_tier_band", "v"), &CityStream::set_tier_band); ClassDB::bind_method(D_METHOD("get_tier_band"), &CityStream::get_tier_band); ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "tier_band"), "set_tier_band", "get_tier_band");
 	ClassDB::bind_method(D_METHOD("set_arrive_s", "v"), &CityStream::set_arrive_s); ClassDB::bind_method(D_METHOD("get_arrive_s"), &CityStream::get_arrive_s); ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "arrive_s"), "set_arrive_s", "get_arrive_s");

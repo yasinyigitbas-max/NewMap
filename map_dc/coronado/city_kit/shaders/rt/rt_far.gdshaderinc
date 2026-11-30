@@ -7,6 +7,10 @@
 // NO HOLE: ck_cells_loaded (64 x 64, written by city_stream.gd) says which cells are in the scene. While an object's
 // cell is NOT in, its far version shows at every distance; the near / mid versions take over only once they exist.
 // CK_TIERS (rt_tier.gdshaderinc): the take-over sweeps out from the camera while a cell arrives, and fades.
+#ifdef CK_SKY_LITE
+render_mode ambient_light_disabled;      // (sky lite: no engine ambient / reflection read; rt_sky_lite.gdshaderinc adds them back)
+#endif
+#include "res://map_dc/coronado/city_kit/shaders/rt/rt_sky_lite.gdshaderinc"
 #ifdef RT_CUT
 uniform sampler2DArray albedo_arr : source_color, filter_linear_mipmap, repeat_disable;     // the plant pages; UV2.y = page
 #else
@@ -87,5 +91,8 @@ void fragment() {
 #ifdef RT_CUT
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = scissor;
+#endif
+#ifdef CK_SKY_LITE
+	EMISSION += ck_lite_light(ALBEDO, ROUGHNESS, METALLIC, 0.3, AO, NORMAL, VIEW, INV_VIEW_MATRIX);      // (sky lite: the engine's ambient, the sky's sheen)
 #endif
 }

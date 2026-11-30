@@ -139,6 +139,8 @@ public:
 	double ready_col_m = 70.0; bool probe = false; double urgent_m = 90.0;
 	double col_range = 100.0; bool col_background = true; double prepare_boost = 4.0;
 	bool tiers = false; double tier_band = 8.0, arrive_s = 0.5; bool far_ground = true;
+	bool sky_lite = false;      // (30 Nov, reports/SKY REFLECTION.md) the city's shaders without the engine's sky reflection read: CK_SKY_LITE
+	Array lite_extra;            // materials outside the bake's own that take CK_SKY_LITE too (the kit's wear decals)
 
 
 	// accessors for the properties (bound in _bind_methods)
@@ -167,6 +169,7 @@ public:
 	void set_col_background(bool v) { col_background = v; } bool get_col_background() const { return col_background; }
 	void set_prepare_boost(double v) { prepare_boost = v; } double get_prepare_boost() const { return prepare_boost; }
 	void set_tiers_on(bool v) { tiers = v; } bool get_tiers() const { return tiers; }   // (the property; set_tiers(on, band, arrive) swaps the shaders)
+	void set_sky_lite_on(bool v) { sky_lite = v; } bool get_sky_lite() const { return sky_lite; }   // (the property, before the node is in the tree; set_sky_lite(on) swaps the shaders)
 	void set_tier_band(double v) { tier_band = v; } double get_tier_band() const { return tier_band; }
 	void set_arrive_s(double v) { arrive_s = v; } double get_arrive_s() const { return arrive_s; }
 	bool get_far_ground() const { return far_ground; }
@@ -180,6 +183,9 @@ public:
 	void set_player(Object *p_player) { player_id = p_player ? (uint64_t)p_player->get_instance_id() : 0; }
 	uint64_t get_player_id() const { return player_id; }      // (CityRooms: the doors open for the player, not the camera)
 	void set_tiers(bool p_on, double p_band = -1.0, double p_arrive = -1.0);
+	void set_sky_lite(bool p_on);
+	int apply_variants();      // every held material gets the shader its switches ask for (CK_TIERS, CK_SKY_LITE): the count
+	PackedStringArray defines_for(const Ref<Shader> &p_plain) const;      // the active switches' defines for a baked shader
 	Ref<Shader> shader_variant(const Ref<Shader> &p_plain, const PackedStringArray &p_defines);
 	Ref<Shader> baked_shader(const Ref<ShaderMaterial> &p_m) const;
 	void set_far_ground(bool p_on);

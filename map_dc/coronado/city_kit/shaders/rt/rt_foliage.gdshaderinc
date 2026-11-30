@@ -7,7 +7,11 @@
 // The plant atlases (and the two prop pages with cut-out panels) are layers of runtime_tex/arr_fol_*.png: one material
 // for every plant of a batch. Per plant: page, wind amount (0 = stiff: fences), normal map or not.
 //   RT_MERGED: CUSTOM0 (half floats) = xyz the foot, w = page * 16 + (wind + 2 * normal map) * 2;   MultiMesh: INSTANCE_CUSTOM = (page, wind, normal map, -)
+#ifdef CK_SKY_LITE
+render_mode ambient_light_disabled;      // (sky lite: no engine ambient / reflection read; rt_sky_lite.gdshaderinc adds them back)
+#endif
 #include "res://map_dc/coronado/city_kit/shaders/rt/rt_tier.gdshaderinc"
+#include "res://map_dc/coronado/city_kit/shaders/rt/rt_sky_lite.gdshaderinc"
 #include "res://map_dc/coronado/city_kit/shaders/rt/rt_city_light.gdshaderinc"
 uniform sampler2DArray albedo_arr : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2DArray normal_arr : hint_normal, filter_linear_mipmap, repeat_disable;
@@ -83,5 +87,8 @@ void fragment() {
 	ALPHA = clamp(t.a * (1.0 + lod * 0.3), 0.0, 1.0);
 	ALPHA_SCISSOR_THRESHOLD = scissor;
 #endif
+#endif
+#ifdef CK_SKY_LITE
+	EMISSION += ck_lite_light(ALBEDO, ROUGHNESS, METALLIC, 0.5, AO, NORMAL, VIEW, INV_VIEW_MATRIX);      // (sky lite: the engine's ambient, the sky's sheen)
 #endif
 }

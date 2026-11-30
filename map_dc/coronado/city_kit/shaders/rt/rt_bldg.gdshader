@@ -11,6 +11,9 @@
 //    a little different per window. ck_look_sky_top / ck_look_sky_horizon: the day sky's colours.
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+#ifdef CK_SKY_LITE
+render_mode ambient_light_disabled;      // (sky lite: no engine ambient / reflection read; rt_sky_lite.gdshaderinc adds them back)
+#endif
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;      // (anisotropic, 28 Nov night: as albedo_tex; relief does not shimmer at grazing angles)
 uniform sampler2D orm_tex : filter_linear_mipmap, repeat_enable;
@@ -42,6 +45,7 @@ global uniform float ck_night;
 // [ck_win.x, ck_win.y) of the camera; the bake sets near 0-60 m, mid 60-220 m, and node ranges a little wider
 #include "rt_tier.gdshaderinc"
 #include "res://map_dc/coronado/city_kit/shaders/rt/rt_city_light.gdshaderinc"
+#include "rt_sky_lite.gdshaderinc"
 instance uniform vec3 ck_pivot = vec3(0.0);
 instance uniform vec2 ck_win = vec2(0.0, 1.0e6);
 #ifdef CK_TIERS
@@ -222,5 +226,8 @@ void fragment() {
 		}
 	}
 	EMISSION = emi + ck_bounce;
+#endif
+#ifdef CK_SKY_LITE
+	EMISSION += ck_lite_light(ALBEDO, ROUGHNESS, METALLIC, 0.5, AO, NORMAL, VIEW, INV_VIEW_MATRIX);      // (sky lite: the engine's ambient, the sky's sheen)
 #endif
 }
