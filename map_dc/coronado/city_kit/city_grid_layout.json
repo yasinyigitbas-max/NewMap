@@ -6855,6 +6855,16 @@
    "from": "grow_uw"
   },
   {
+   "piece": "x_civic_park_life",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "from": "playtest R11 package D, 30 Nov: the civic band's empty spaces filled"
+  },
+  {
    "piece": "n_w_c3",
    "pos": [
     -391.0,
