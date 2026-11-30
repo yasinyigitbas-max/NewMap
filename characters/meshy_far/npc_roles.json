@@ -8,7 +8,8 @@
    "busy",
    "promenade",
    "main",
-   "park"
+   "park",
+   "job_parent"
   ],
   "from": 0,
   "to": 24
@@ -20,7 +21,8 @@
    "busy",
    "main",
    "ordinary",
-   "job_office"
+   "job_office",
+   "job_parent"
   ],
   "from": 7,
   "to": 20
@@ -49,7 +51,8 @@
   "where": [
    "busy",
    "ordinary",
-   "job_vendor"
+   "job_vendor",
+   "job_staff"
   ],
   "from": 7,
   "to": 22
@@ -60,7 +63,8 @@
   "where": [
    "busy",
    "ordinary",
-   "job_vendor"
+   "job_vendor",
+   "job_staff"
   ],
   "from": 7,
   "to": 22
@@ -107,7 +111,8 @@
    "park",
    "promenade",
    "busy",
-   "job_elderly"
+   "job_elderly",
+   "job_parent"
   ],
   "from": 7,
   "to": 20
@@ -172,7 +177,8 @@
   "role": "beggar",
   "female": false,
   "where": [
-   "beggar"
+   "beggar",
+   "job_beggar"
   ],
   "from": 0,
   "to": 24
@@ -181,7 +187,8 @@
   "role": "hobo",
   "female": false,
   "where": [
-   "beggar"
+   "beggar",
+   "job_hobo"
   ],
   "from": 0,
   "to": 24
@@ -331,7 +338,8 @@
   "role": "cook",
   "female": false,
   "where": [
-   "busy"
+   "busy",
+   "job_staff"
   ],
   "from": 8,
   "to": 23
@@ -341,7 +349,8 @@
   "female": true,
   "where": [
    "busy",
-   "promenade"
+   "promenade",
+   "job_staff"
   ],
   "from": 8,
   "to": 24
@@ -350,7 +359,8 @@
   "role": "bartender",
   "female": false,
   "where": [
-   "busy"
+   "busy",
+   "job_staff"
   ],
   "from": 16,
   "to": 3
@@ -394,7 +404,8 @@
   "female": false,
   "where": [
    "ordinary",
-   "main"
+   "main",
+   "job_rough"
   ],
   "from": 0,
   "to": 24
@@ -426,7 +437,8 @@
    "main",
    "ordinary",
    "busy",
-   "quiet"
+   "quiet",
+   "job_rough"
   ],
   "from": 0,
   "to": 24
@@ -452,7 +464,8 @@
    "ordinary",
    "promenade",
    "park",
-   "job_student"
+   "job_student",
+   "job_parent"
   ],
   "from": 0,
   "to": 24

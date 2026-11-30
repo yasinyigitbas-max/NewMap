@@ -36,6 +36,15 @@ const ROUNDS := {
 	"missionary": ["Idle_Talking_Loop", "x/g_ask", "Counter_Show", "x/g_point"],
 	"patrol": ["Idle_LookAround_Loop", "Idle_FoldArms_Loop", "Idle_Loop"],
 }
+# (30 Nov night, Yasin: "match the correct routines with the correct looks") the cast's tag each round's body must carry
+# (characters/meshy_far/npc_roles.json, made by tools/city/traffic/make_npc_roles.py)
+const LOOK := { "hobo": "job_hobo", "beggar": "job_beggar", "sweeper": "job_sweeper", "windows": "job_sweeper", "dancer": "job_dancer",
+	"mime": "job_mime", "courier": "job_courier", "postman": "job_courier", "lifeguard": "job_lifeguard", "gardener": "job_elderly",
+	"parent": "job_parent", "mechanic": "job_mechanic", "attendant": "job_mechanic", "worker": "job_worker", "lineman": "job_worker",
+	"sewer": "job_worker", "painter": "job_worker", "grounds": "job_worker", "vendor": "job_vendor", "guard": "job_guard",
+	"tourist": "job_tourist", "ranter": "job_rough", "smoker": "job_staff", "flyer": "job_student", "missionary": "job_office",
+	"patrol": "police" }
+var roles := {}
 const HOUR := { "gardener": 8.5, "windows": 9.0, "lineman": 11.5 }      # (his hours: 7-10 and 17-20; everybody else is at work at 11:30 on a Wednesday)
 
 var crowd: Node
@@ -49,6 +58,7 @@ var t := 0.0
 var t0 := 0.0
 var fails := 0
 var played := {}
+var drawn := {}      # (30 Nov night) the body models drawn for him: they must be his cast's body (Yasin: "match the correct routines with the correct looks")
 
 func _initialize() -> void:
 	if not ClassDB.class_exists(&"CityCrowd"):
@@ -58,10 +68,12 @@ func _initialize() -> void:
 	crowd.set_meta(&"local_peds", true)
 	if crowd.has_method(&"set_weekday"): crowd.call(&"set_weekday", 2)
 	root.add_child(crowd)
+	if ResourceLoader.exists("res://traversal/character/library.res"): crowd.call(&"set_trav_people", true)      # (the new bodies, as in the game)
 	cam = Camera3D.new(); cam.position = Vector3(0, 40, -620); cam.rotation_degrees = Vector3(-90, 0, 0); root.add_child(cam); cam.current = true
 	floor_ = StaticBody3D.new(); var cs := CollisionShape3D.new(); var sh := BoxShape3D.new()
 	sh.size = Vector3(400, 2, 400); cs.shape = sh; floor_.add_child(cs); root.add_child(floor_)
 	names = ROUNDS.keys()
+	roles = JSON.parse_string(FileAccess.get_file_as_string("res://characters/meshy_far/npc_roles.json"))
 
 func _check(ok: bool, what: String) -> void:
 	if not ok: fails += 1
@@ -81,7 +93,7 @@ func _physics_process(delta: float) -> bool:
 		crowd.set(&"hour", float(HOUR.get(nm, 11.5)))
 		var d: Dictionary = crowd.call(&"place_round", Vector3(0, 0, -600), nm)
 		if d.is_empty(): _check(false, "%s: no spot of his round with room" % nm); k += 1; return false
-		who = int(d.id); at = d.at; t0 = t; played = {}
+		who = int(d.id); at = d.at; t0 = t; played = {}; drawn = {}
 		# (the camera a few metres off him, looking at him; the floor under him for the bodies' feet)
 		cam.position = at + Vector3(0, 3.0, 7.0); cam.look_at(at + Vector3(0, 1.0, 0)); floor_.position = Vector3(at.x, at.y - 1.0, at.z)
 		return false
@@ -89,6 +101,8 @@ func _physics_process(delta: float) -> bool:
 		if int(nb.walker) != who: continue
 		var c := String(nb.clip).trim_prefix("ual/")
 		if c != "": played[c] = int(played.get(c, 0)) + 1
+		var m := String(nb.get("model", ""))
+		if m != "": drawn[m] = int(drawn.get(m, 0)) + 1
 	if t - t0 < 6.0: return false
 	var want: Array = ROUNDS[nm]
 	var good := 0
@@ -98,6 +112,13 @@ func _physics_process(delta: float) -> bool:
 		else: bad.append(c)
 	var cast := String(crowd.call(&"get_cast_of", who)) if crowd.has_method(&"get_cast_of") else "?"
 	_check(good > 0, "%s at (%.0f, %.0f), body %s, played %s%s" % [nm, at.x, at.z, cast, str(played.keys()), ("; not his: " + ", ".join(bad)) if not bad.is_empty() else ""])
+	# his body as drawn: the cast's, and nobody else's, after the first second (a body set down may show the place's own for a moment)
+	var wrong := PackedStringArray()
+	for m: String in drawn:
+		if m != cast: wrong.append("%s x%d" % [m, int(drawn[m])])
+	_check(drawn.has(cast) and wrong.is_empty(), "%s is drawn in his round's body %s (drawn: %s)" % [nm, cast, str(drawn)])
+	var role: Dictionary = roles.get(cast, {})
+	_check(String(LOOK.get(nm, "")) in Array(role.get("where", [])), "%s has a body of his round: %s (%s)" % [nm, String(role.get("role", "?")), cast])
 	crowd.call(&"remove_walker", who)
 	who = -1; k += 1
 	return false

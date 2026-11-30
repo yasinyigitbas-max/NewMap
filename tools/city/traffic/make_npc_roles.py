@@ -82,8 +82,18 @@ JOBTAGS = {
     'security_guard': ['job_guard'], 'tourist': ['job_tourist'], 'street_dancer': ['job_dancer'], 'mime': ['job_mime'],
     'student_hijab': ['job_student'], 'skater': ['job_student'], 'hipster': ['job_student'],
     'businessman': ['job_office'], 'businesswoman': ['job_office'], 'black_woman_office': ['job_office'],
-    'elderly_man': ['job_elderly'], 'elderly_woman': ['job_elderly'], 'elderly_woman_slim': ['job_elderly'],
+    'elderly_man': ['job_elderly'], 'elderly_woman': ['job_elderly', 'job_parent'], 'elderly_woman_slim': ['job_elderly'],
+    # (30 Nov night, Yasin: "match the correct routines with the correct looks") the rounds that took anybody of the street
+    'hobo': ['job_hobo'], 'beggar': ['job_beggar'],
+    'cook': ['job_staff'], 'waitress': ['job_staff'], 'bartender': ['job_staff'],
+    'young_black_man': ['job_parent'],
+    'biker': ['job_rough'], 'gang_member_man': ['job_rough'],
 }
+# (roles in two lists: their tags added up)
+JOBTAGS['shop_clerk_woman'] = JOBTAGS['shop_clerk_woman'] + ['job_staff']
+JOBTAGS['shop_clerk_man'] = JOBTAGS['shop_clerk_man'] + ['job_staff']
+JOBTAGS['black_woman_office'] = JOBTAGS['black_woman_office'] + ['job_parent']
+JOBTAGS['hipster'] = JOBTAGS['hipster'] + ['job_parent']
 for _r, _t in JOBTAGS.items():
     _w, _h0, _h1 = ROLES[_r]
     ROLES[_r] = (_w + _t, _h0, _h1)   # (its hours as before; out of them the cast takes it anyway for its round: CityCrowd::cast_of's second pass)

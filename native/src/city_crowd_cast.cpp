@@ -18,10 +18,10 @@ namespace {
 const char *const CTX[] = { "quiet", "ordinary", "busy", "promenade", "main", "beach", "park", "beggar", "night_corner", "police", "medical", "navy",
 	// (30 Nov) the rounds' bodies (tools/city/traffic/make_npc_roles.py)
 	"job_sweeper", "job_courier", "job_lifeguard", "job_mechanic", "job_worker", "job_vendor", "job_guard", "job_tourist", "job_dancer", "job_mime",
-	"job_student", "job_office", "job_elderly" };
+	"job_student", "job_office", "job_elderly", "job_staff", "job_parent", "job_rough", "job_hobo", "job_beggar" };
 enum { C_BEACH = 5, C_PARK = 6, C_BEG = 7, C_NIGHT = 8, C_POLICE = 9, C_MEDICAL = 10, C_NAVY = 11,
 	C_SWEEPER = 12, C_COURIER = 13, C_LIFEGUARD = 14, C_MECHANIC = 15, C_WORKER = 16, C_VENDOR = 17, C_GUARD = 18, C_TOURIST = 19, C_DANCER = 20, C_MIME = 21,
-	C_STUDENT = 22, C_OFFICE = 23, C_ELDERLY = 24, C_N = 25 };
+	C_STUDENT = 22, C_OFFICE = 23, C_ELDERLY = 24, C_STAFF = 25, C_PARENT = 26, C_ROUGH = 27, C_HOBO = 28, C_BEGGAR = 29, C_N = 30 };
 const uint32_t STREETS = 0x1Fu;
 bool in_hours(float h, float from, float to) {
 	if (to - from >= 24.0f) return true;
@@ -78,14 +78,15 @@ uint32_t CityCrowd::job_ctx(int i) const {
 	const int s = crowd->seg[r];
 	const uint32_t zone = s >= 0 && s < (int)crowd->segs.size() ? 1u << std::min(std::max((int)crowd->segs[s].zone, 0), 4) : 1u << 1;
 	switch (crowd->job[r]) {
-		case pc::JOB_HOBO: case pc::JOB_BEGGAR: return 1u << C_BEG;
+		case pc::JOB_HOBO: return 1u << C_HOBO;
+		case pc::JOB_BEGGAR: return 1u << C_BEGGAR;
 		case pc::JOB_SWEEPER: return 1u << C_SWEEPER;
 		case pc::JOB_DANCER: return 1u << C_DANCER;
 		case pc::JOB_MIME: return 1u << C_MIME;
 		case pc::JOB_COURIER: case pc::JOB_POSTMAN: return 1u << C_COURIER;
 		case pc::JOB_LIFEGUARD: return 1u << C_LIFEGUARD;
-		case pc::JOB_GARDENER: return (1u << C_ELDERLY) | zone;
-		case pc::JOB_PARENT: return zone;
+		case pc::JOB_GARDENER: return 1u << C_ELDERLY;
+		case pc::JOB_PARENT: return 1u << C_PARENT;
 		case pc::JOB_MECHANIC: case pc::JOB_ATTENDANT: return 1u << C_MECHANIC;
 		case pc::JOB_WORKER: return 1u << C_WORKER;
 		case pc::JOB_VENDOR: return 1u << C_VENDOR;
@@ -95,12 +96,15 @@ uint32_t CityCrowd::job_ctx(int i) const {
 		case pc::JOB_MEDIC: return 1u << C_MEDICAL;
 		case pc::JOB_PATROL: return 1u << C_POLICE;
 		case pc::JOB_WINDOWS: return 1u << C_SWEEPER;
-		case pc::JOB_SMOKER: return 1u << C_VENDOR | zone;
-		case pc::JOB_MISSIONARY: case pc::JOB_RANTER: case pc::JOB_FLYER: return zone;
+		case pc::JOB_SMOKER: return 1u << C_STAFF;
+		case pc::JOB_MISSIONARY: return 1u << C_OFFICE;
+		case pc::JOB_FLYER: return 1u << C_STUDENT;
+		case pc::JOB_RANTER: return 1u << C_ROUGH;
 		case pc::JOB_GOER: {
-			static const uint32_t G[4] = { (1u << C_ELDERLY), (1u << C_STUDENT), (1u << C_OFFICE), (1u << C_WORKER) };
+			static const uint32_t G[4] = { (1u << C_ELDERLY) | (1u << C_OFFICE) | (1u << C_PARENT), (1u << C_STUDENT), (1u << C_OFFICE), (1u << C_WORKER) };   // (church: the old, the office people, the parents)
 			const int g = std::min(std::max((int)crowd->job_n[r], 0), 3);
-			return g == 0 ? (G[0] | zone) : G[g];
+			(void)zone;
+			return G[g];
 		}
 		default: return 0;
 	}
@@ -115,7 +119,14 @@ void CityCrowd::job_sexes() {
 		static const uint32_t ZONES = 0x1Fu;
 		uint32_t ctx = 0;
 		switch (j) {
-			case pc::JOB_HOBO: case pc::JOB_BEGGAR: ctx = 1u << C_BEG; break;
+			case pc::JOB_HOBO: ctx = 1u << C_HOBO; break;
+			case pc::JOB_BEGGAR: ctx = 1u << C_BEGGAR; break;
+			case pc::JOB_GARDENER: ctx = 1u << C_ELDERLY; break;
+			case pc::JOB_PARENT: ctx = 1u << C_PARENT; break;
+			case pc::JOB_SMOKER: ctx = 1u << C_STAFF; break;
+			case pc::JOB_MISSIONARY: ctx = 1u << C_OFFICE; break;
+			case pc::JOB_FLYER: ctx = 1u << C_STUDENT; break;
+			case pc::JOB_RANTER: ctx = 1u << C_ROUGH; break;
 			case pc::JOB_SWEEPER: ctx = 1u << C_SWEEPER; break;
 			case pc::JOB_DANCER: ctx = 1u << C_DANCER; break;
 			case pc::JOB_MIME: ctx = 1u << C_MIME; break;
@@ -130,7 +141,6 @@ void CityCrowd::job_sexes() {
 			case pc::JOB_MEDIC: ctx = 1u << C_MEDICAL; break;
 			case pc::JOB_PATROL: ctx = 1u << C_POLICE; break;
 			case pc::JOB_WINDOWS: ctx = 1u << C_SWEEPER; break;
-			case pc::JOB_RANTER: crowd->cfg.job_sex[j] = 1; continue;   // (a man)
 			default: ctx = ZONES; break;
 		}
 		uint8_t m = 0;
@@ -196,7 +206,7 @@ void CityCrowd::cast_stats(Dictionary &d) {
 		const uint32_t ctx = cast_ctx(i);
 		if (c.female != (int)((crowd->look[i] >> 3) & 1u)) wrong_sex++;
 		if ((ctx & (1u << C_BEACH)) && !(c.where & (1u << C_BEACH))) wrong_beach++;
-		if ((c.where & KEPT) && !(c.where & ~KEPT & STREETS) && !(ctx & c.where & KEPT)) wrong_kept++;
+		if ((c.where & KEPT) && !(c.where & ~KEPT & STREETS) && !(ctx & c.where)) wrong_kept++;   // (30 Nov night: a round's own tag, a hobo's, counts as his place)
 	}
 	d["cast_walkers"] = cast_n; d["cast_roles"] = roles;
 	d["cast_wrong_sex"] = wrong_sex; d["cast_wrong_beach"] = wrong_beach; d["cast_wrong_kept"] = wrong_kept;

@@ -138,6 +138,10 @@ int CityCrowd::far_body_of(int i) const {
 	// (29 Nov, merge of the parks session's cast into the middle tier) his cast's body (by where he is and the hour,
 	// city_crowd_cast.cpp) when the roles table has one: his card, middle figure and full body are then all that person
 	const int cr = const_cast<CityCrowd *>(this)->cast_of(i);
+	if (cr >= 0 && cr < (int)cast_roles.size() && cast_roles[(size_t)cr].far < 0) {   // (30 Nov night) the cast loaded before the far table: its body's place in the table, now
+		CastRole &c = const_cast<CityCrowd *>(this)->cast_roles[(size_t)cr];
+		for (size_t f = 0; f < far_ids.size(); f++) if (far_ids[f] == c.id) { c.far = (int)f; break; }
+	}
 	if (cr >= 0 && cr < (int)cast_roles.size() && cast_roles[(size_t)cr].far >= 0) return cast_roles[(size_t)cr].far;
 	if (body < 0 || body >= (int)far_map.size()) return -1;
 	return far_map[(size_t)body];

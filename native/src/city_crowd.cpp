@@ -1812,9 +1812,14 @@ Dictionary CityCrowd::place_round(const Vector3 &p_at, const String &p_round) {
 
 Array CityCrowd::near_bodies() const {
 	Array out;
-	for (const Near &nb : near_pool) {
+	for (size_t nk = 0; nk < near_pool.size(); nk++) {
+		const Near &nb = near_pool[nk];
 		if (nb.walker < 0) continue;
 		Dictionary d;
+		// (30 Nov night) whose body is drawn there: the new body's model (npc_NN), "" when the place shows none of its own
+		// (only a body that follows this walker: for one physics tick after a hand-over the place's body still follows the one before)
+		d["model"] = nk < trav_pool.size() && trav_pool[nk].body && trav_pool[nk].body->is_visible() && trav_pool[nk].walker == nb.walker ? trav_pool[nk].model : String();
+		d["far_new"] = far_new;
 		d["walker"] = nb.walker; d["woman"] = nb.female != 0; d["clip"] = String(nb.ped->current_clip()); d["in_physical_body"] = nb.in_body; d["shown_s"] = nb.act_t; d["figure_mode"] = (int)nb.ped->get_mode(); d["body_id"] = nb.ped->get_body(); d["at"] = nb.ped->body_at(); d["body"] = nb.ped->get_state();
 		const bool planted = nb.plant && nb.plant->is_active();   // (as drawn: after the foot plant, read inside it)
 		d["foot_l"] = planted ? nb.plant->foot_w[0] : nb.ped->bone_world("Bip01_L_Foot"); d["foot_r"] = planted ? nb.plant->foot_w[1] : nb.ped->bone_world("Bip01_R_Foot");
