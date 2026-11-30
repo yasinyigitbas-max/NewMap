@@ -1,6 +1,7 @@
 // See city_react.h. The active ragdoll on the new bodies (30 Nov 2026, reports/RAGDOLL STUDY.md).
 #ifdef TRAV_IN_GAME
 #include "city_react.h"
+#include "perf_marks.h"
 #include <godot_cpp/classes/resource.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -377,6 +378,7 @@ static void turn_global(Skeleton3D *sk, int b, const Quaternion &r) {
 void ReactMod::_process_modification_with_delta(double p_delta) {
 	Skeleton3D *sk = get_skeleton();
 	if (!sk || !busy()) return;
+	pm::Scope _pm(pm::REACT_MOD);
 	if (blend_w > 0.0f && (int)from_rot.size() == sk->get_bone_count()) {
 		const float k = 1.0f - std::min(blend_w, 1.0f);
 		for (int b = 0; b < (int)from_rot.size(); b++) sk->set_bone_pose_rotation(b, from_rot[(size_t)b].slerp(sk->get_bone_pose_rotation(b), k));

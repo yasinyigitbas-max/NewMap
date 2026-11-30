@@ -18,6 +18,7 @@
 #include "ped_react.h"
 #include "city_player.h"
 #include "trav_probe.h"
+#include "perf_marks.h"
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/mesh_instance3d.hpp>
 #include <godot_cpp/classes/os.hpp>
@@ -289,6 +290,7 @@ void CityCrowd::react_end(React &r, TravNb *t, bool p_handback) {
 }
 
 void CityCrowd::react_physics(double p_dt) {
+	pm::Scope _pm(pm::CROWD_REACT);   // (the slow-frame marks: inside crowd_phys)
 	const int64_t t0 = (int64_t)Time::get_singleton()->get_ticks_usec();
 	const float dt = (float)p_dt;
 	// records of bodies that are gone

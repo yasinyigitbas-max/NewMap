@@ -43,9 +43,16 @@ const LIM := {
 	"hip_spread": 55.0, "hip_cross": 33.0, "spine": 100.1, "neck": 93.5, "ankle": 62.0, "ankle_up": 31.0,
 }
 
+var shots := ""        # (--shots=DIR, in a window) a picture every SHOT_EVERY s of each case, from his side
+const SHOT_EVERY := 0.25
+const SHOT_N := 24
+var shot_k := 0
+var shot_t := 0.0
+
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="): only = a.substr(7)
+		if a.begins_with("--shots="): shots = a.substr(8)
 		if a == "--trace": trace = true
 	if not ClassDB.class_exists(&"CityCrowd") or not ClassDB.class_exists(&"TravBody") or not ClassDB.class_exists(&"ReactMod"):
 		print("RAGDOLL ERROR the native module is not built with the traversal classes and the reactions"); print("RESULT FAIL"); quit(1); return
@@ -173,7 +180,14 @@ func _physics_process(delta: float) -> bool:
 	# the camera over the player's shoulder: the crowd gives its full bodies to the people nearest the camera
 	if ptb:
 		var cam := root.get_viewport().get_camera_3d()
-		if cam: cam.global_position = ptb.global_position + Vector3(0, 2.2, 3.0); cam.look_at(ptb.global_position + Vector3(0, 1.0, 0))
+		if cam and shots != "" and step == 4 and cur.has("body") and cur.has("side"):
+			var bb: Node3D = cur.body
+			var mid: Vector3 = bb.global_position if not String(cur.kind).begins_with("player") else (bb.global_position + ptb.global_position) * 0.5
+			if not cur.has("cam_at"): cur.cam_at = mid
+			cur.cam_at = (cur.cam_at as Vector3).lerp(mid, 0.06)
+			var ca: Vector3 = cur.cam_at
+			cam.global_position = ca + (cur.side as Vector3) * 4.2 + Vector3(0, 1.35, 0); cam.look_at(ca + Vector3(0, 0.85, 0))
+		elif cam: cam.global_position = ptb.global_position + Vector3(0, 2.2, 3.0); cam.look_at(ptb.global_position + Vector3(0, 1.0, 0))
 	match step:
 		0:
 			if t < 6.0: return false
@@ -185,6 +199,15 @@ func _physics_process(delta: float) -> bool:
 			var fl := StaticBody3D.new(); var cs := CollisionShape3D.new(); var sh := BoxShape3D.new()
 			sh.size = Vector3(800, 2, 800); cs.shape = sh; fl.add_child(cs); fl.position = Vector3(spot.x, spot.y - 1.0, spot.z); root.add_child(fl)
 			player = ClassDB.instantiate(&"CityPlayer"); player.position = spot + Vector3(1.5, 0.05, 0); root.add_child(player)
+			if shots != "":
+				DirAccess.make_dir_recursive_absolute(shots)
+				var mi := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(800, 800); mi.mesh = pm
+				var fm := StandardMaterial3D.new(); fm.albedo_color = Color(0.46, 0.45, 0.42); fm.roughness = 0.95; mi.material_override = fm
+				mi.position = Vector3(spot.x, spot.y + 0.002, spot.z); root.add_child(mi)
+				var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-50, 35, 0); sun.light_energy = 1.3; sun.shadow_enabled = true; root.add_child(sun)
+				var we := WorldEnvironment.new(); var env := Environment.new(); env.background_mode = Environment.BG_COLOR; env.background_color = Color(0.62, 0.7, 0.8)
+				env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = Color(0.75, 0.78, 0.85); env.ambient_light_energy = 0.7
+				we.environment = env; root.add_child(we)
 			step = 1; t0 = t
 		1:
 			if t - t0 < 0.4: return false
@@ -210,6 +233,8 @@ func _physics_process(delta: float) -> bool:
 			_next_case()
 		4:
 			_follow(delta)
+		5:
+			if t - stress_t >= 3.0: _end()
 		99:
 			return true
 	return false
@@ -235,6 +260,8 @@ func _next_case() -> void:
 		"pv0": 0.0, "pv1": -1.0, "aimed": false }
 	worst = {}; worst_clip = {}
 	var fwd := -b.global_transform.basis.z; fwd.y = 0; fwd = fwd.normalized()
+	cur.side = fwd.cross(Vector3.UP).normalized()      # the camera stands at his right
+	shot_k = 0; shot_t = t
 	if c[1] == "poke":
 		var to_player := fwd.rotated(Vector3.UP, deg_to_rad(float(c[3])))   # where the player comes from
 		var n := -to_player                                                 # from the player to him
@@ -273,6 +300,7 @@ func _follow(delta: float) -> void:
 			var rs: Dictionary = crowd.call(&"react_state", w)
 			cur.grade = int(rs.get("grade", 0)) if int(rs.get("grade", 0)) > 0 else (3 if int(st.falls) > int(st0.falls) else (2 if int(st.staggers) > int(st0.staggers) else 1))
 			cur.pv_after_t = t + 0.05
+			shot_k = 0; shot_t = t - 0.3
 			player.call(&"set_move", Vector2.ZERO, false)
 			if int(st.player_slowed) == int(st0.player_slowed): cur.not_slowed = true
 		else:
@@ -284,6 +312,10 @@ func _follow(delta: float) -> void:
 			return
 	if cur.has("pv_after_t") and cur.pv1 < 0.0 and t >= cur.pv_after_t:
 		var hv2: Vector3 = ptb.get(&"hvel"); cur.pv1 = Vector2(hv2.x, hv2.z).length()
+	if shots != "" and shot_k < SHOT_N and t - shot_t >= SHOT_EVERY * shot_k and (not kind.begins_with("player") or cur.grade >= 0):
+		var img := root.get_texture().get_image()
+		if img: img.save_png("%s/%s_%02d.png" % [shots, cur.name, shot_k])
+		shot_k += 1
 	var st: Dictionary = crowd.call(&"react_state", w)
 	if not bool(st.get("shown", false)):
 		_check(false, "%s: he was no longer shown (left the near people) before he walked again" % cur.name); step = 3; t0 = t; return
@@ -308,7 +340,8 @@ func _follow(delta: float) -> void:
 	if mode == 0 and int(st.get("walker_mode", 7)) != 7 and not bool(st.get("in_move", false)):
 		if cur.back_t < 0.0: cur.back_t = t - t0
 	var limit := 16.0
-	if cur.back_t >= 0.0 and (t - t0) > cur.back_t + 1.0 or (t - t0) > limit:
+	var shots_done := shots == "" or shot_k >= SHOT_N
+	if cur.back_t >= 0.0 and (t - t0) > cur.back_t + 1.0 and shots_done or (t - t0) > limit:
 		_report()
 		step = 3; t0 = t
 
@@ -340,8 +373,29 @@ func _report() -> void:
 		print("RAGDOLL  INFO %s: the player staggered by it (his own hit take): %s; his top speed on the way %.2f m/s" % [nm, str(staggered), cur.get("pv_most", 0.0)])
 		if cur.grade == 3: _check(staggered, "%s: a fall of his making staggers the player too" % nm)
 
+var stress_t := -1.0
+var stress0 := {}
 func _end() -> void:
+	# THE STRESS (the phone budget): every person shown is hit hard at once; at most RAG_MAX of them get a ragdoll (the
+	# rest a brush); 3 s later the reactions' own time per physics tick with that many ragdolls running
+	if stress_t < 0.0 and only == "":
+		var n := 0
+		stress0 = crowd.call(&"react_stats")
+		for b in _bodies():
+			for p: Dictionary in crowd.call(&"people_near", b.global_position, 0.8):
+				var w := int(p.id)
+				if crowd.call(&"trav_body_of", w) == b:
+					var f := -(b as Node3D).global_transform.basis.z
+					if int(crowd.call(&"react_hit", w, -f * 140.0, true)) > 0: n += 1
+					break
+		print("RAGDOLL  INFO stress: %d people hit hard at once" % n)
+		stress_t = t; step = 5; return
 	var st: Dictionary = crowd.call(&"react_stats")
+	if stress_t >= 0.0:
+		var ticks := int(st.ragdoll_body_ticks) - int(stress0.ragdoll_body_ticks)
+		var us := float(st.us_total) - float(stress0.us_total)
+		var all_ticks := int(st.ticks) - int(stress0.ticks)
+		print("RAGDOLL  INFO stress: ragdolls at once at most %d; the reactions' own time %.4f ms a physics tick over %d ticks (%.2f ragdolls a tick on average)" % [int(st.ragdolls_most), us / 1000.0 / maxf(all_ticks, 1), all_ticks, float(ticks) / maxf(all_ticks, 1)])
 	print("RAGDOLL  INFO one ragdoll's physics tick (its ground ray, its car boxes, the balancing body, its bones): %.4f ms over %d ragdoll-ticks" % [float(st.ms_a_ragdoll_tick), int(st.ragdoll_body_ticks)])
 	print("RAGDOLL  INFO counts: brushes %d, staggers %d, falls %d, the player slowed %d, staggered %d, no ragdoll free %d; ragdolls at once at most %d; cost %.4f ms a physics tick (%d ticks, %d with a ragdoll running)" % [
 		st.brushes, st.staggers, st.falls, st.player_slowed, st.player_staggered, st.no_ragdoll_free, int(st.ragdolls_most), float(st.ms_a_tick), st.ticks, st.ragdoll_ticks])
