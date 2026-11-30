@@ -12,7 +12,7 @@ extends SceneTree
 ##    any sunk or in-the-air moment over 0.3 s, any moment on the ground, a change between bench and ground.
 ##  - PHONE (#7: "npcs on phone, texting or speaking have another phone floating around them as they move"): every drawn
 ##    frame, every phone mesh drawn: an old figure's (CityPed's phone of a call / a text, or of filming) while its figure
-##    is not drawn is a second phone; a new body's own phone farther than 0.15 m from both its hands is floating.
+##    is not drawn is a second phone; a new body's own phone farther than 0.15 m from both hands' fingers is floating.
 ##  - GROUND (#12, the beggar "sunk to the floor"): people down on the ground (a beggar, a ground sit): the lowest part
 ##    of him on the floor (hip joints 0.04-0.20 m over it).
 var crowd: Node3D
@@ -131,7 +131,8 @@ func _pre_draw() -> void:
 			var ph := sk.get_node_or_null(pn) as Node3D
 			if ph == null or not ph.is_visible_in_tree(): continue
 			phone_seen += 1
-			var d := minf(ph.global_position.distance_to(_bone(sk, "LeftHand")), ph.global_position.distance_to(_bone(sk, "RightHand")))
+			# (from the hand's fingers: the middle finger's root; a phone held in the fingers is a hand's length from the wrist)
+			var d := minf(ph.global_position.distance_to(_bone(sk, "LeftHandMiddle1")), ph.global_position.distance_to(_bone(sk, "RightHandMiddle1")))
 			if float(ch.get(&"_phone_w")) < 0.95: phone_raising += 1; continue      # (being raised or put away: the hand on its way; the traversal character's own, the player's too)
 			phone_worst = maxf(phone_worst, d)
 			if d > 0.15: phone_float += 1
@@ -293,7 +294,7 @@ func _physics_process(delta: float) -> bool:
 		8:
 			print("STREET  phones: %d drawn frames, new bodies' phones drawn %d times (%d of them being raised or put away, not judged), farthest from a hand when up %.3f m" % [phone_frames, phone_seen, phone_raising, phone_worst])
 			_check(phone_old == 0, "PHONE: frames with an old figure's phone drawn while its figure is not (a second phone): %d %s" % [phone_old, phone_old_where])
-			_check(phone_float == 0, "PHONE: a new body's phone, up, farther than 0.15 m from both its hands: %d times" % phone_float)
+			_check(phone_float == 0, "PHONE: a new body's phone, up, farther than 0.15 m from both hands' fingers: %d times" % phone_float)
 			step = 9
 		9:
 			print("RESULT %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))

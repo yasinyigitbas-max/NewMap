@@ -797,8 +797,18 @@ void CityCrowd::trav_lod(TravNb &t, const Vector3 &cam) {
 	}
 	const float lon = bands ? 10.0f : LOD_ON, loff = bands ? 12.0f : LOD_OFF;
 	const bool far = unseen || (t.lod_far ? d > lon : d > loff);
-	if (far == t.lod_far) return;
-	t.lod_far = far;
-	for (int j = 0; j < t.lod_n; j++) t.lod_mods[j]->set_active(!far);
+	// (30 Nov, play test R11 #7, package A: "npcs on phone ... have another phone floating around them") a phone up is
+	// drawn where the head and chest put it (TravCharacter::_place_phones); with his hands no longer fitted the clip's
+	// hands were up to 0.47 m from it. While he has it up, in view and within PHONE_HANDS_M m, his hands stay fitted.
+	static constexpr float PHONE_HANDS_M = 30.0f;      // (mine: a phone is a few pixels past it on the phone's screen)
+	const bool phone_hands = !unseen && d < PHONE_HANDS_M && (int)(int64_t)t.body->get("phone") != 0;
+	const bool far_hands = far && !phone_hands;
+	if (far == t.lod_far && far_hands == t.lod_far_hands) return;
+	t.lod_far = far; t.lod_far_hands = far_hands;
+	for (int j = 0; j < t.lod_n; j++) {
+		const String nm = t.lod_mods[j]->get_name();
+		const bool hand = nm == "HandPlace" || nm == "LeftArmIK" || nm == "RightArmIK" || nm == "HandHold" || nm == "FingerGrip";
+		t.lod_mods[j]->set_active(!(hand ? far_hands : far));
+	}
 }
 #endif

@@ -233,7 +233,7 @@ private:
 		TravMirror mir;
 		// the far detail (28 Nov night, CityCrowd::trav_lod): his feet's and hands' fitting, off beyond LOD_OFF m from the
 		// camera, on again within LOD_ON m
-		class SkeletonModifier3D *lod_mods[8] = {}; int lod_n = -1; bool lod_far = false;
+		class SkeletonModifier3D *lod_mods[8] = {}; int lod_n = -1; bool lod_far = false, lod_far_hands = false;      // (lod_far_hands: 30 Nov, package A)
 		// (29 Nov, reports/NPC BODY COST.md) how often his drawn pose is advanced: every tick near, every 2nd / 3rd far
 		class Node *lod_chr = nullptr; int lod_every = 1;
 		// (29 Nov night, perf-2x PERF_SHADOW) the body's meshes that cast a sun shadow, switched by his distance
