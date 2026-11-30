@@ -1,0 +1,100 @@
+GRID x -1802..1482 z -1779..721 step 0.25 (13137 x 10001)
+RASTER 4485741 triangles onto 13137 x 10001
+RASTER 5884939 triangles onto 13137 x 10001
+HOLES 35 enclosed patches with no ground, 491.5 m2 in all (each <= 400 m2)
+  hole 324.50 m2 at (27.5, 24.5) among 
+  hole 165.00 m2 at (-26.0, 42.0) among 
+  hole 0.06 m2 at (-363.8, -1687.8) among fl_m2_m9
+  hole 0.06 m2 at (-343.8, -1687.8) among fl_m2_m9
+  hole 0.06 m2 at (-341.8, -1687.8) among fl_m2_m9
+  hole 0.06 m2 at (-329.8, -1687.8) among fl_m2_m9
+  hole 0.06 m2 at (-327.8, -1687.8) among fl_m2_m9
+  hole 0.06 m2 at (-383.5, -1687.5) among fl_m2_m9
+  hole 0.06 m2 at (-363.5, -1687.5) among fl_m2_m9
+  hole 0.06 m2 at (-343.5, -1687.5) among fl_m2_m9
+  hole 0.06 m2 at (-341.5, -1687.5) among fl_m2_m9
+  hole 0.06 m2 at (-329.5, -1687.5) among fl_m2_m9
+  hole 0.06 m2 at (-327.5, -1687.5) among fl_m2_m9
+  hole 0.06 m2 at (-385.2, -1687.2) among fl_m2_m9
+  hole 0.06 m2 at (-383.2, -1687.2) among fl_m2_m9
+  hole 0.06 m2 at (-363.2, -1687.2) among fl_m2_m9
+  hole 0.06 m2 at (-343.2, -1687.2) among fl_m2_m9
+  hole 0.06 m2 at (-341.2, -1687.2) among fl_m2_m9
+  hole 0.06 m2 at (-329.2, -1687.2) among fl_m2_m9
+  hole 0.06 m2 at (-327.2, -1687.2) among fl_m2_m9
+  hole 0.06 m2 at (-321.2, -1687.2) among fl_m2_m9
+  hole 0.06 m2 at (-420.8, -1686.8) among fl_m3_m9
+  hole 0.06 m2 at (-404.8, -1686.8) among fl_m3_m9, fl_m2_m9
+  hole 0.06 m2 at (-400.8, -1686.8) among fl_m3_m9, fl_m2_m9
+  hole 0.06 m2 at (-388.8, -1686.8) among fl_m2_m9
+  hole 0.06 m2 at (-310.8, -1686.8) among fl_m2_m9
+  hole 0.06 m2 at (-420.5, -1686.5) among fl_m3_m9
+  hole 0.06 m2 at (-404.5, -1686.5) among fl_m3_m9, fl_m2_m9
+  hole 0.06 m2 at (-400.5, -1686.5) among fl_m3_m9, fl_m2_m9
+  hole 0.06 m2 at (-388.5, -1686.5) among fl_m2_m9
+  hole 0.06 m2 at (-310.5, -1686.5) among fl_m2_m9
+  hole 0.06 m2 at (-420.2, -1686.2) among fl_m3_m9
+  hole 0.06 m2 at (-404.2, -1686.2) among fl_m3_m9, fl_m2_m9
+  hole 0.06 m2 at (-400.2, -1686.2) among fl_m3_m9, fl_m2_m9
+  hole 0.06 m2 at (-310.2, -1686.2) among fl_m2_m9
+BARE 0.0 m2 of ground whose material has no texture; materials with none: []
+OVERLAP 1438 pairs of pieces with ground in the same place (>= 1 m2: 1269), 32286.2 m2 in all
+  overlap 1821.2 m2 g_se | n_w_s2c near (-522.5, -920.0)
+  overlap 1620.1 m2 v_nw | n_w_p1 near (-232.0, -632.0)
+  overlap 1620.1 m2 st_stadium | n_w_h1 near (-275.0, -274.0)
+  overlap 1217.6 m2 v_ne | n_w_p2 near (-168.0, -627.0)
+  overlap 1024.1 m2 v_se | n_w_q4 near (-120.0, -520.0)
+  overlap 733.6 m2 v_nw | n_w_q2 near (-232.0, -680.0)
+  overlap 592.3 m2 v_sw | n_w_q3 near (-223.5, -558.0)
+  overlap 202.8 m2 fl_m5_1 | fx_holes near (-914.9, 281.2)
+  overlap 182.8 m2 g_sw | n_w_q1 near (-670.0, -924.5)
+  overlap 156.8 m2 fl_m4_1 | fx_holes near (-699.8, 314.5)
+  overlap 156.6 m2 fl_m3_1 | fx_holes near (-499.8, 327.8)
+  overlap 156.4 m2 fl_m2_1 | fx_holes near (-299.9, 341.0)
+  overlap 156.0 m2 fl_m1_1 | fx_holes near (-99.8, 353.1)
+  overlap 154.3 m2 n_w_w0a | fx_holes near (-971.6, -1274.6)
+  overlap 154.0 m2 fl_1_1 | fx_holes near (300.5, 361.4)
+  overlap 152.0 m2 fl_0_1 | fx_holes near (100.2, 361.1)
+  overlap 134.6 m2 n_w_w7 | fx_holes near (-898.7, 187.8)
+  overlap 132.8 m2 fl_m5_m7 | fx_holes near (-968.2, -1288.1)
+  overlap 131.4 m2 fl_m5_0 | fx_holes near (-984.3, 93.7)
+  overlap 113.1 m2 n_eb_me | n_eb_se near (1186.4, -650.0)
+  overlap 108.2 m2 s_rg_nw_b124 | fx_holes near (-892.2, 191.2)
+  overlap 97.4 m2 n_eb_ne | n_eb_me near (1155.0, -800.0)
+  overlap 91.7 m2 s_rg_b159_1 | fx_holes near (-967.2, 263.3)
+  overlap 72.1 m2 n_eb_nw | n_eb_sw near (815.8, -800.0)
+  overlap 71.5 m2 s_rg_b159_2 | fx_holes near (-871.7, 301.2)
+  overlap 69.6 m2 fl_m2_m3 | fx_holes near (-304.2, -546.7)
+  overlap 69.6 m2 fl_m1_m3 | fx_holes near (-99.2, -546.7)
+  overlap 68.4 m2 n_w_c3 | fx_holes near (-305.3, -545.2)
+  overlap 68.2 m2 v_se | fx_holes near (-100.2, -545.4)
+  overlap 67.3 m2 n_ec_hill_n | n_ec_hill_s near (797.2, -250.0)
+  overlap 67.2 m2 n_ea_cape | n_ea_shore near (807.8, -1460.0)
+  overlap 66.9 m2 n_ec_dune_n | n_ec_dune_s near (1066.0, -250.0)
+  overlap 66.1 m2 n_eb_sw | n_ec_hill_n near (799.8, -500.0)
+  overlap 64.9 m2 fl_m5_m5 | fx_holes near (-984.6, -943.4)
+  overlap 63.8 m2 s_rg_se_b135_1 | fx_holes near (78.0, 359.5)
+  overlap 63.8 m2 s_rg_se_b135_2 | fx_holes near (180.8, 361.6)
+  overlap 62.5 m2 n_ec_hill_s | n_ec_dune_s near (932.0, -124.9)
+  overlap 62.5 m2 n_ec_dune_s | n_ec_beach_s near (1200.0, -124.9)
+  overlap 62.4 m2 n_ec_hill_n | n_ec_dune_n near (932.0, -375.0)
+  overlap 62.4 m2 n_ec_dune_n | n_ec_beach_n near (1200.0, -375.0)
+COLGAP 106160773 points with drawn ground and collision: 13419 with the collision > 2 cm under the drawn ground (largest 0.033 m), 175596 > 2 cm over it (largest 21.671 m), mean |d| 1.05 cm; 0.0 m2 of drawn ground with no ground collision under it
+  collision under the drawn ground: 148.8 m2 in n_w_c9
+  collision under the drawn ground: 114.5 m2 in n_w_s2b
+  collision under the drawn ground: 108.9 m2 in n_w_g1
+  collision under the drawn ground: 80.2 m2 in n_w_c5
+  collision under the drawn ground: 67.0 m2 in a_nw
+  collision under the drawn ground: 51.8 m2 in n_w_c8
+  collision under the drawn ground: 51.4 m2 in n_w_i2
+  collision under the drawn ground: 38.8 m2 in n_un_sw
+  collision under the drawn ground: 36.9 m2 in a_se
+  collision under the drawn ground: 24.9 m2 in f_ne
+  collision under the drawn ground: 24.5 m2 in a_sw
+  collision under the drawn ground: 22.5 m2 in g_sw
+  collision under the drawn ground: 19.7 m2 in a_ne
+  collision under the drawn ground: 16.9 m2 in f_nw
+  collision under the drawn ground: 16.9 m2 in g_v2_j4sw
+  collision under the drawn ground: 5.6 m2 in n_un_nw
+  collision under the drawn ground: 5.6 m2 in n_w_s1
+  collision under the drawn ground: 3.8 m2 in n_w_e4

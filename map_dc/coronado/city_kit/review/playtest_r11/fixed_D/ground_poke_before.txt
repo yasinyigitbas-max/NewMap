@@ -1,0 +1,78 @@
+HOLE 16 patches of 0.25 m2 or more, 123.7 m2 in all (all sizes: 139.8 m2)
+  hole 49.94 m2 at (518.2, 348.5) among s_rg_se_b161_w, fl_2_1
+  hole 35.19 m2 at (598.2, 200.8) among s_wf
+  hole 25.25 m2 at (589.5, 79.5) among s_rg_se_b136_w, fl_2_0
+  hole 5.38 m2 at (-620.0, -1385.5) among s_ar_b065_b, j_ar_g3, i_vb_w600_n1400_sw
+  hole 1.94 m2 at (685.5, -1396.0) among s_br_ramp_5, j_rg_nw_e660_n1400
+  hole 1.06 m2 at (-809.0, -1268.2) among s_rs_b001_b, g_v1_j4nw, fx_holes
+  hole 1.06 m2 at (-791.0, -1268.2) among s_rs_b001_b, g_v1_j4ne, fx_holes
+  hole 1.00 m2 at (-937.2, -1249.2) among s_rg_nw_b151_2, n_w_w0b, fx_holes
+  hole 0.62 m2 at (-611.0, -1414.5) among j_ar_g3, i_vb_w600_n1400_nw, fx_holes
+  hole 0.62 m2 at (-589.2, -1414.5) among j_ar_g3, i_vc_w600_n1400_ne, fx_holes
+  hole 0.31 m2 at (-936.0, -1531.8) among s_rg_nw_b162_2, i_va_w951_n1400_ne
+  hole 0.31 m2 at (-936.5, -1419.2) among j_rg_nw_w951_n1400, s_rg_nw_b162_3, i_va_w951_n1400_ne
+  hole 0.31 m2 at (-937.0, -1306.8) among s_rg_nw_b151_1, i_green_w951_n1400_se
+  hole 0.25 m2 at (-936.2, -1475.8) among s_rg_nw_b162_3, i_va_w951_n1400_ne
+  hole 0.25 m2 at (-936.8, -1363.2) among s_rg_nw_b151_1, i_green_w951_n1400_se
+  hole 0.25 m2 at (709.0, -1185.8) among s_br_appr_1, n_ea_south
+POKE 416 patches of 0.25 m2 or more, 458699.7 m2 in all (all sizes: 458738.7 m2)
+  poke 426411.62 m2 at (-1686.0, -499.8) among fl_m9_m3
+  poke 4019.38 m2 at (139.0, -841.2) among n_cc_b5_w
+  poke 3857.19 m2 at (-1419.8, 265.8) among fl_m8_1
+  poke 3162.81 m2 at (-1465.2, -552.2) among fl_m8_m3
+  poke 2673.50 m2 at (191.0, -49.5) among n_hs_b6_tenth
+  poke 2616.25 m2 at (-1455.2, -96.2) among fl_m8_m1
+  poke 2065.12 m2 at (-83.8, -833.5) among n_cc_b4_e
+  poke 1701.81 m2 at (93.2, -126.2) among n_hs_b6_hill
+  poke 1579.31 m2 at (-55.2, -124.8) among n_hs_b2_mews
+  poke 1268.50 m2 at (113.0, 102.0) among n_hs_b5_hill
+  poke 669.69 m2 at (45.0, -446.8) among n_cc_b3_am
+  poke 577.56 m2 at (617.2, 215.8) among f_sw
+  poke 577.50 m2 at (59.5, 307.2) among n_hs_b4_ocean
+  poke 493.69 m2 at (163.0, -374.0) among n_cc_b6
+  poke 490.69 m2 at (-137.8, -877.2) among n_cc_b4_e
+  poke 470.94 m2 at (-52.5, 304.2) among n_hs_b3_amber, n_hs_b3_motel
+  poke 388.12 m2 at (223.5, 20.2) among n_hs_b5_tenth
+  poke 361.00 m2 at (146.5, -79.5) among n_hs_b6_hill, n_hs_b6_garden
+  poke 331.81 m2 at (105.2, 175.5) among n_hs_b5_eleventh
+  poke 269.94 m2 at (-158.5, -829.8) among n_cc_b4_w
+  poke 249.69 m2 at (1060.0, 0.5) among n_ec_dune_s, fl_5_0
+  poke 212.81 m2 at (182.2, -308.5) among n_cc_b6
+  poke 203.19 m2 at (-55.0, 167.0) among n_hs_b1_eleventh
+  poke 200.75 m2 at (119.0, -102.2) among n_hs_b6_hill
+  poke 190.44 m2 at (170.5, 12.8) among n_hs_b5_tenth
+  poke 175.38 m2 at (-968.5, -1285.2) among n_w_w0a, fl_m5_m7, fx_holes
+  poke 171.94 m2 at (-78.8, 169.0) among n_hs_b1_eleventh
+  poke 130.25 m2 at (-151.8, 217.8) among n_hs_b3_cottages
+  poke 130.06 m2 at (-117.0, -896.2) among n_cc_b4_e
+  poke 116.88 m2 at (-304.2, -547.0) among n_w_c3, fl_m2_m3, fx_holes
+  poke 115.25 m2 at (229.2, 65.2) among n_hs_b5_school
+  poke 108.94 m2 at (118.2, -177.5) among n_hs_b6_ninth
+  poke 96.75 m2 at (119.5, -269.2) among n_cc_b6
+  poke 82.94 m2 at (39.0, -895.0) among n_cc_b5_w
+  poke 76.69 m2 at (208.0, -307.5) among n_cc_b6
+  poke 73.38 m2 at (-95.8, -550.2) among n_w_c4, fl_m1_m3
+  poke 68.94 m2 at (601.2, 67.8) among s_rg_se_b136_w, fl_2_0, fl_3_0
+  poke 66.19 m2 at (-93.5, 291.8) among n_hs_b3_motel
+  poke 63.25 m2 at (235.2, 280.2) among n_hs_b4_cottages
+  poke 63.06 m2 at (235.2, 297.0) among n_hs_b4_cottages
+  poke 62.12 m2 at (96.8, -184.0) among n_hs_b6_ninth
+  poke 61.69 m2 at (118.5, -241.0) among n_cc_b6
+  poke 60.62 m2 at (235.5, 263.5) among n_hs_b4_cottages
+  poke 57.25 m2 at (137.0, -896.8) among n_cc_b5_w
+  poke 53.44 m2 at (140.8, -305.5) among n_cc_b6
+  poke 51.12 m2 at (-38.0, -895.8) among n_cc_b4_e
+  poke 46.50 m2 at (119.8, -72.0) among n_hs_b6_hill
+  poke 40.31 m2 at (224.5, -95.0) among n_hs_b6_garden
+  poke 39.19 m2 at (131.5, 214.5) among n_hs_b4_eleventh
+  poke 34.44 m2 at (236.8, 241.5) among n_hs_b4_cottages
+  poke 33.06 m2 at (-980.2, 89.5) among n_w_w7, fl_m5_0
+  poke 27.12 m2 at (19.8, -893.8) among n_cc_b5_w
+  poke 26.75 m2 at (-982.8, -951.5) among s_rg_nw_b153_1, n_w_w2b, fl_m5_m5, fx_holes
+  poke 26.75 m2 at (89.5, -56.8) among n_hs_b6_hill
+  poke 26.56 m2 at (-771.0, -1636.5) among fl_m4_m9
+  poke 26.56 m2 at (234.8, -50.0) among n_hs_b6_tenth
+  poke 26.56 m2 at (-88.5, 213.0) among n_hs_b3_dingbats
+  poke 24.44 m2 at (-99.8, -543.8) among v_se, fl_m1_m3, fx_holes
+  poke 24.12 m2 at (-519.5, -1664.8) among fl_m3_m9
+  poke 24.12 m2 at (-148.2, 235.8) among n_hs_b3_cottages

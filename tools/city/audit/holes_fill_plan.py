@@ -76,9 +76,15 @@ def main():
             for dj in (-1, 0, 1):
                 for di in (-1, 0, 1):
                     q = flab[min(max(fj + dj, 0), fnz - 1), min(max(fi + di, 0), fnx - 1)]
-                    if q and q not in border: want.add(int(q))
+                    if q: want.add(int(q))
         if not want: continue
         hole = np.isin(flab, list(want))
+        # (a crack on the fine grid can join the patch to the open land at the window's edge: only the patch's own
+        # box, 1 m round it, is filled then)
+        bz0 = int((z0 + cj.min() * st - 1.0 - wz0) / FINE); bz1 = int((z0 + cj.max() * st + 1.0 - wz0) / FINE) + 1
+        bx0 = int((x0 + ci.min() * st - 1.0 - wx0) / FINE); bx1 = int((x0 + ci.max() * st + 1.0 - wx0) / FINE) + 1
+        box = np.zeros_like(hole); box[max(0, bz0):bz1, max(0, bx0):bx1] = True
+        hole &= box
         todo = set(zip(*[a.tolist() for a in np.nonzero(hole)]))
         wy = {}; wm = {}
         while todo:
