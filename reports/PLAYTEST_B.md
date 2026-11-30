@@ -112,4 +112,67 @@ person standing for good.
 
 ## Part 2: what was built and the checks
 
-(filled in as each step lands)
+Everything in the crowd is under the street life (`cfg.local`, crowd meta `local_peds`), which the game has on; the
+old crowd (switch off) runs exactly as before. Nothing was switched off.
+
+### Per problem
+
+| # | What was changed | Check | Before | After |
+|---|---|---|---|---|
+| 1 turning s w n e | The full body faces its walker's motion, so the walker must not jiggle: a held walker makes ONE side step (kept side, at most one in 6 s), then waits; no creeping under 0.3 m/s (he walks or he stands); sideways speed at most 0.4 of his pace; a lean for somebody coming is kept 0.8 s (it flickered every step: a 7 cm zig-zag); no stop in the middle of a narrow pavement; somebody standing in the way is gone round on the far side; after a turn back he does not turn straight round again for an errand behind him; a group stands where it is round its stopped leader instead of walking round to his front | console N: the full body modelled as `city_crowd_trav.cpp` moves it; a full circle in 5 s while moving under 0.6 m | 348-361 people (3 seeds) | 39-46 people: **still FAILS** |
+| 2 copies | The cast gives each the fitting body LEAST USED within 50 m (ties by his own hash as before); never his own group's body; a round's companion (tourist's partner, second missionary) is one of the street's people | Godot `test_playtest_b.gd` 1 | 6 groups of one body; copy pairs within 25 m in view: 57 | 0 groups; 27 pairs (measured) |
+| 4 standing still, no talk | A group standing talks (its people chat whatever the leader stopped for); people standing within 3 m of the player look at him after a second (2-4 s, then 15 s not again) | console S | 1 of 4 turned to the player | 4 of 4 |
+| 9 behind the counter | A conservative filter: browse spots more than 0.2 m on the clerk's side of the till line and within 1.6 m across are not used | measured only | | **not proven**: `room_people.json` has no counter box, a line through the till is not where a counter ends (in the test cafe the way in from the door crosses it). The right fix is in `tools/city/rooms/room_people.gd` (package C): drop shelves behind the counter and write the counter's box. |
+| 12 beggar in the cinema | A stop at a door he does not go through stands BESIDE it (1.4 m out, 1.3 m aside): beggars, guards, smokers, window cleaners, people out of the rain; a smoker goes back in through the door itself | console O | (part of O) | (part of O) |
+| 17 five at a door | Going in at a door somebody is in: he waits beside it, facing it, and goes when it is free; a group goes in one by one through the door (they vanished a metre short of it) | console O | 54-69 people standing in a doorway over 3 s, 4-26 knots of 3 | 0-1 people, 0 knots (seed 1 still has one: **not fully clean**) |
+| 19 clerks | The clerk waves and greets ("hello": CityTalk) whoever comes in; at the counter, a word first (both talk, 1.6 s), then the pay; a thank-you after it | Godot 3 | 0 greetings, 0 words, 3 sales | greeted 4 of 5, 4 words for 4 sales |
+| 20 who appears where | The doc's table (Part 1, rule 1) mostly exists already (rounds by place and hour, gritty streets, landmark beggars); new: stops at doors outside the building, companions from the street, least-used body | O, Godot 1 | | (no single check: see 2, 12, 17) |
+| 28 popping | Nobody set down or taken away within 72 m in view (a cell that unloads keeps its people while seen; settled people, rounds found at work, the stuck and the extra the same) | console P | 48-52 appeared, 15-21 vanished in view | 0 and 0 |
+| 32 no reactions | `Crowd::hear` (horn, crash, shot, jet, fall): a low jet is looked at by nearly everybody within 150 m (walkers stop, people standing, sitting, at work or in a group turn to it; some flinch, film, say "whoa"); an alarm (crash, shot, fight) is now also heard 2.5 x farther than its fright; a horn: a glance, a third stop a second (`CityCrowd.hear(at, radius, 0)`, for package E's horns). The player running at people: they step aside from 11 m, look at him, one in three complains | console Q, R; Godot 2 | jet: 10-18 of ~110 (console), 14 of 109 (Godot); runner: 9-10 of 19-23 clear | jet: all (console), 106 of 113 (Godot); runner: 16-21 of 14-23 clear |
+
+Picture: `map_dc/coronado/city_kit/review/playtest_r11/fixed_B/checks_before_after.png` (the console checks N-R, three
+seeds). The raw outputs are beside it (`console_B_*`, `godot_B_*`).
+
+### Files
+
+- Package B's own: `native/src/ped_crowd.cpp/.h`, `ped_goals.cpp`, `city_crowd.cpp/.h` (`hear` bound, alarm heard
+  farther, `glance` in `people_near`), `city_crowd_cast.cpp`.
+- Not in any package's list, changed a little: `ped_life.cpp` (hear, look_up, the player noticed, a runner, no stop in
+  a narrow pavement's middle), `ped_party.cpp` (groups talk, stand where they are, make way for a runner),
+  `ped_inl.h` (one constant).
+- **Package A's file, changed:** `city_shops.cpp/.h`: the clerk's greeting, the word before the pay, the thanks, the browse
+  filter, two counters in `stats()`. The staff spot and anything about sitting or bodies are untouched.
+- Tests: `native/tests/crowd_test_b.h` (console N-S, in `crowd_test.cpp`; alone: `CROWD_ONLY=B`), `tests/people/test_playtest_b.gd`,
+  `tests/people/playtest_b_chart.py`.
+
+### Cost
+
+- The crowd's step, PC (console, the game setting, 2 x 8 minutes a seed): before 0.0123-0.0138 ms (Monday 9:12) and
+  0.021-0.027 ms (Wednesday noon) on average; after 0.0128-0.0167 and 0.021-0.025 ms. The same within the noise.
+- The cast now looks at the people near once per walker (once more when he has chosen where he goes): about 200
+  distance checks a walker, a few walkers a second.
+- Not measured: the game's main thread on the Redmi. The phone run is the integrating session's.
+
+### Old checks
+
+- Console crowd test A-M: the same as before my changes (H fails before and after, the old "player stands in a file"
+  line; the parks merge's). Two regressions found on the way and fixed (two people set down on one spot beside a door;
+  a group's people counted inside each other once they went in separately).
+- Not run: `test_rounds.gd`, `test_crowd_tiers`, `test_crowd_game`, `test_shop_life` (they need the traversal sync and
+  the whole project imported). The player hash bench: see below.
+
+### What these checks cannot see, and what is left
+
+- **Check N still fails**: 39-46 people in 16 minutes still turn a full circle in 5 s (from ~350). What is left: creeping
+  queues, groups turning back with their leader, people coming back out of a door into others. The body model is mine
+  (`city_crowd_trav.cpp` moves the body; I copied its rule). The rest is the body's side (package A): a standing body
+  never turns to face anything (its yaw is set only while it walks), so a person who "turns to look at the player" or at
+  the jet does so only on the middle figures; on the 8 full bodies he does not, until A makes the standing body turn.
+- **Copies in view**: a busy street's roles have 14 bodies a sex and 40 people can be in view: copies cannot be 0 until
+  there are more bodies (Yasin / package F). Groups of one body are gone.
+- **Behind the counter (9)**: not fixed with proof (above); package C's tool.
+- Rain, someone falling: the old reactions plus the alarm heard farther; no new check.
+- Nothing seen on a phone or in the city: the console has no drawing, the Godot test runs headless on a bare floor.
+
+Yasin, to look at in the game: walk a busy pavement at 9-10 in the morning near offices and banks (doors, the 9:12
+office crowd), stand by a group, run along a crowded pavement, wait for a low jet, buy a coffee.
