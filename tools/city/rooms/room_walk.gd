@@ -13,8 +13,8 @@ extends SceneTree
 ##
 ## For each place and each of its entrances:
 ##   in      he is set down 2.5 m outside the door on the ground and walks in through it to 1.5 m inside
-##   reach   from there he walks to every counter / ticket office / desk (the customer's side: a free spot within 0.9 m
-##           of the side the customer stands at) and to the middle of every floor area of the room; a path is planned on
+##   reach   from there he walks to every counter / ticket office / desk (the customer's side: where a customer stands,
+##           0.75 m out from its face, within 0.5 m) and to the middle of every floor area of the room; a path is planned on
 ##           a 0.2 m grid of spots where his capsule fits (ground under it, no step over 0.35 m), and then he WALKS it:
 ##           "no path" = there is no free way for a 0.25 m body; "blocked" = there is one, and his body still stopped
 ##   out     from the room he walks out through the same door to 2.5 m outside
@@ -39,7 +39,7 @@ const NEAR_PIECES := 40.0      # pieces whose extent comes within this of the bu
 const BOUNDS := "user://room_walk/piece_bounds.json"      # each layout row's extent in the world (made once: most pieces stand at the origin in world coordinates)
 const CELL := 0.2
 const BODY_R := 0.27           # the body's 0.25 m and a little (the narrowest way there is)
-const KEEP_R := 0.34           # the way a person picks: 0.1 m clear of the furniture (used when there is such a way)
+const KEEP_R := 0.45           # the way a person picks: 0.2 m clear of the furniture (used when there is such a way; the traversal body vaults furniture close ahead of it)
 const STEP := 0.35
 const COAST := 0.9      # the body's walk carries him about this far once the stick is let go (measured, bk_m_ne trace)
 ## the service points a customer must reach, and the side he stands at: +1 = the prop's +Z side, -1 its -Z side
@@ -178,8 +178,9 @@ func _place(r: Dictionary) -> void:
 			for i in mm.instance_count:
 				var xf: Transform3D = (mmi as Node3D).transform * mm.get_instance_transform(i)
 				var side := float(SERVICE[base])
-				var face := Vector3(ab.get_center().x, 0.0, (ab.end.z if side > 0 else ab.position.z) + side * 0.35)
-				targets.append(["%s#%d" % [base.trim_prefix("prop_"), i], xf * face, 0.9])
+				# (where a customer stands: 0.75 m out from the face, within 0.5 m of it)
+				var face := Vector3(ab.get_center().x, 0.0, (ab.end.z if side > 0 else ab.position.z) + side * 0.75)
+				targets.append(["%s#%d" % [base.trim_prefix("prop_"), i], xf * face, 0.5])
 	for k in floors.size():
 		var f: Array = floors[k]
 		targets.append(["floor#%d" % k, Vector3((float(f[0]) + float(f[2])) * 0.5, 0.0, (float(f[1]) + float(f[3])) * 0.5), 1.6])
@@ -334,7 +335,14 @@ func _walk(pts: Array, tol: float, run := false) -> Array:
 			var here := body.global_position
 			var dv := Vector2(goal.x - here.x, goal.z - here.z)
 			var dist := dv.length()
-			if dist < (maxf(tol, 0.0 if run else COAST) if last else 0.45): break      # (the last, walking: let go a coast's length before it)
+			if not last and dist < 0.3: break
+			if last and dist < (tol if run else 0.3):
+				# (the last: he is steered onto the spot until he stands - a player brakes by pulling the stick toward
+				# where he wants to stand; let go a coast's length early and the walk carried him off the way, into the
+				# furniture, which the automatic vault then climbs)
+				if run or (body.get(&"hvel") as Vector3).length() < 0.3: break
+				if dist < 0.12:
+					pl.call(&"set_move", Vector2.ZERO, false); await physics_frame; continue
 			if dist < best - 0.05: best = dist; since = 0.0
 			since += 1.0 / 60.0; t += 1.0 / 60.0
 			if since > 3.0 or t > 60.0:
@@ -432,8 +440,7 @@ func _path1(g: Dictionary, from: Vector3, goal: Vector3, reach: float) -> Array:
 	var keys: Array = [end]
 	while keys.back() != start: keys.append(came[keys.back()])
 	keys.reverse()
-	# every 2nd spot, and the last (the body follows the line between them)
+	# every spot (0.2 m apart: the body follows the planned way, it does not cut the corners round furniture)
 	var out: Array = []
-	for i in keys.size():
-		if i % 2 == 0 or i == keys.size() - 1: out.append(g[keys[i]])
+	for i in keys.size(): out.append(g[keys[i]])
 	return out
