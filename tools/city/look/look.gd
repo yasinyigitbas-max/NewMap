@@ -195,9 +195,12 @@ static func sky_lite_domes(p: Dictionary) -> PackedVector3Array:
 		hi += pw * (maxf(d.y, 0.0) ** 2 * k); lo += pw * ((1.0 - d.y * d.y) * 0.25 * k); dn += pw * (maxf(-d.y, 0.0) ** 2 * k)
 	return PackedVector3Array([hi, lo, dn])
 
+static var _lite_added := {}
+## set a shader global, adding it first when the project does not have it (global_shader_parameter_get_list() is
+## empty outside the editor: the project's [shader_globals] are asked through ProjectSettings, as above)
 static func _set_global(n: StringName, type: int, v: Variant) -> void:
-	if RenderingServer.global_shader_parameter_get_list().has(n): RenderingServer.global_shader_parameter_set(n, v)
-	else: RenderingServer.global_shader_parameter_add(n, type, v)
+	if ProjectSettings.has_setting("shader_globals/" + String(n)) or _lite_added.has(n): RenderingServer.global_shader_parameter_set(n, v)
+	else: RenderingServer.global_shader_parameter_add(n, type, v); _lite_added[n] = true
 
 var env: Environment
 var sun: DirectionalLight3D

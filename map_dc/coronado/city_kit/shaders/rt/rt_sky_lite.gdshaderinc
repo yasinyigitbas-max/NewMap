@@ -6,13 +6,13 @@
 //   EMISSION += ck_lite_light(ALBEDO, ROUGHNESS, METALLIC, 0.5, AO, NORMAL, VIEW, INV_VIEW_MATRIX);
 //  - the ambient light: the engine's plain colour (look.gd: ambient_light_source COLOR) x AO x albedo x (1 - metal),
 //    as the engine does it (ck_sky_amb = that colour in linear x energy; look.gd sets it with the environment's);
-//  - the sky's sheen on texels of roughness 0.3 and more (walls, roofs, asphalt, leaves, rough metal): the engine's
+//  - the sky's sheen on texels of roughness 0.4 and more (walls, roofs, asphalt, leaves, rough metal): the engine's
 //    own terms (reflection vector bent by roughness, horizon, specular occlusion, Lazarov's Fresnel fit), with the
 //    blurred sky taken from three colours look.gd works out from the hour's sky (ck_sky_hi straight up, ck_sky_lo at
 //    the horizon, ck_sky_dn below it): NO texture read;
-//  - on smooth texels (glass, polished metal, roughness under 0.3): one read of the look's soft sky (ck_sky_soft,
+//  - on smooth texels (glass, polished metal, roughness under 0.4): one read of the look's soft sky (ck_sky_soft,
 //    32 x 32 upper half sphere, blurred about as much as the engine's map at glass's roughness), faded into the three
-//    colours between roughness 0.1 and 0.3. Clouds and the sun's glow stay in the windows.
+//    colours between roughness 0.15 and 0.4. Clouds and the sun's glow stay in the windows.
 // ck_sky_lite (global): 1 = all of the above; 0 = the ambient only (no sheen, no read): the A/B of the sheen's cost.
 // Per lit pixel: ~30 arithmetic steps and no texture read, plus one read of a 4 KB texture on smooth texels; the
 // engine's way was one filtered read of its radiance map (and its own ~45 steps) on every lit pixel.
@@ -42,9 +42,10 @@ vec3 ck_lite_light(vec3 albedo, float rough, float metal, float spec, float ao, 
 	vec3 rw = mat3(inv_view) * r;
 	float ry = rw.y * inversesqrt(max(dot(rw, rw), 1.0e-6));
 	vec3 sky = ry >= 0.0 ? mix(ck_sky_lo, ck_sky_hi, ry) : mix(ck_sky_lo, ck_sky_dn, -ry);
-	if (rough < 0.3) {
+	if (rough < 0.4) {
 		vec3 s = textureLod(ck_sky_soft, ck_hemi_oct(vec3(rw.x, max(rw.y, 0.0), rw.z)), 0.0).rgb;
-		sky = mix(s, sky, smoothstep(0.1, 0.3, rough));
+		s = mix(s, sky, smoothstep(0.0, 0.15, -ry));      // under the horizon the engine's map is plain: the colours, not the horizon's streaks
+		sky = mix(s, sky, smoothstep(0.15, 0.4, rough));
 	}
 	// the engine's specular occlusion: from the brightness of the ambient light (dark corners reflect less)
 	float so = min(dot(amb, vec3(0.3, 0.59, 0.11)) * 8.0, 1.0);

@@ -1,0 +1,13 @@
+CALIB day grey  lite-engine mean/abs %:  -0.5/ 1.4  -0.5/ 1.3  -0.4/ 1.0  -0.1/ 1.5  +0.1/ 1.2  -0.0/ 0.5  -0.0/ 0.2 | reflection share %:   28   27   26   24   21   17   14
+CALIB day dark  lite-engine mean/abs %:  -1.6/ 4.6  -1.7/ 4.1  -1.2/ 3.4  +0.2/ 5.9  +1.0/ 5.5  +0.4/ 2.9  -0.1/ 1.3 | reflection share %:   86   85   85   83   81   77   71
+CALIB day metal lite-engine mean/abs %:  -2.1/ 5.6  -2.1/ 5.0  -1.6/ 4.3  +0.7/ 7.8  +1.9/ 7.8  +1.1/ 4.6  +0.1/ 2.3 | reflection share %:  100  100  100  100  100  100  100
+CALIB golden grey  lite-engine mean/abs %:  -1.1/ 1.7  -1.1/ 1.6  -1.1/ 1.5  -1.2/ 2.5  -1.1/ 2.1  -1.0/ 1.3  -0.8/ 0.9 | reflection share %:   31   31   29   28   24   20   16
+CALIB golden dark  lite-engine mean/abs %:  -2.9/ 4.7  -3.1/ 4.7  -3.1/ 4.6  -3.2/ 8.0  -3.4/ 7.7  -4.0/ 5.4  -4.3/ 4.8 | reflection share %:   87   87   87   86   83   80   75
+CALIB golden metal lite-engine mean/abs %:  -3.5/ 5.6  -3.8/ 5.6  -3.8/ 5.5  -3.7/10.2  -4.0/10.1  -5.3/ 7.3  -6.5/ 7.0 | reflection share %:  100  100  100  100  100  100  100
+CALIB night grey  lite-engine mean/abs %:  +0.1/ 0.4  +0.1/ 0.3  +0.1/ 0.3  +0.2/ 0.3  +0.2/ 0.2  +0.2/ 0.2  +0.1/ 0.1 | reflection share %:    2    2    2    2    2    1    1
+CALIB night dark  lite-engine mean/abs %:  +1.2/ 4.7  +1.1/ 4.1  +1.3/ 3.3  +2.8/ 3.8  +3.3/ 3.4  +2.7/ 2.7  +2.1/ 2.1 | reflection share %:   26   26   25   23   20   16   13
+CALIB night metal lite-engine mean/abs %:  +4.8/18.7  +4.4/16.7  +5.6/14.1 +13.6/18.2 +18.6/18.9 +18.3/18.3 +18.2/18.2 | reflection share %:  100  100  100  100  100  100  100
+CALIB overcast grey  lite-engine mean/abs %:  -0.3/ 0.8  -0.3/ 0.7  -0.3/ 0.5  -0.4/ 0.6  -0.3/ 0.4  -0.3/ 0.3  -0.2/ 0.2 | reflection share %:   16   15   14   13   11    9    7
+CALIB overcast dark  lite-engine mean/abs %:  -1.3/ 4.0  -1.5/ 3.5  -1.7/ 2.3  -2.1/ 3.4  -2.4/ 3.0  -2.3/ 2.3  -1.9/ 1.9 | reflection share %:   75   74   73   71   67   61   54
+CALIB overcast metal lite-engine mean/abs %:  -1.9/ 5.7  -2.1/ 5.0  -2.4/ 3.3  -3.3/ 5.1  -4.1/ 5.1  -4.4/ 4.4  -4.5/ 4.5 | reflection share %:  100  100  100  100  100  100  100
+CALIB done /tmp/claude-0/-home-user-NewMap/855135f3-1e4f-5bca-b2c7-715ad51f6999/scratchpad/calib
