@@ -318,3 +318,20 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | The edge, visit 3 | Zib: mx/Typing, Type_To_Sit, Sitting_Disbelief, Sitting_talking | |
 | A bird is hit | | bird (the turn) |
 | Six horror games | mx/Old_Man_Walk and Walking_Backwards for the bird-headed line; mx/Sleeping_Idle | KM_Cant_Move_Bed |
+
+### Love (`ROMANCE.md`)
+| Cut | Who | Clips | New |
+|---|---|---|---|
+| L1-1 After Hours | {F} | lab Opening_Door_Inwards (locking it), mx/Telling_A_Secret, Pointing_back_thumb | |
+| L1-2 Not Past the Buoys | {F}, you, a gull | mx/Sitting_Idle_2 (both, side by side), Sitting_talking | KM_Hug, bird |
+| L2-1 Lights Off | Dani / Danny, Ivan asleep | mx/Sleeping_Idle (Ivan), Pointing, Cocky_Head_Turn | |
+| L2-2 Mine | Dani / Danny, you | car seats (IK), mx/Sitting_talking, Kiss or Fist_Pump | |
+| L3-1 Civilian Clothes | Hale | mx/Seated_table_Idle, Looking (at the door), Sitting_talking | |
+| L3-2 Special Projects | Hale, you | mx/Telling_A_Secret, Hands_Forward_Gesture (the photo), Disappointed, Kiss | |
+| L4-1 Read It Back | Gina / Gino | mx/Seated_table_Idle, Tender_Placement (the ledger), Sitting_Disapproval | |
+| L4-2 The Last Ferry | Gina / Gino, you | mx/Walk_With_Briefcase (the bag), Standing_Greeting, Disappointed | KM_Hug |
+| (dates, any) | the four | eat out: the seated talk set; cinema: Sitting_Idle; billiards: the pool take; gifts: ual/Counter_Give, mx/Thankful, Excited, Disappointed; the door: mx/Kiss | KM_Hold_Hands_Walk, a pool take |
+
+Two more takes for section 5 (26 in all): **KM_Hold_Hands_Walk** (*a person walks slowly with one arm held out
+low to the side as if holding someone's hand*) and **KM_Pool_Shot** (*a person leans low over a table and pushes
+one arm forward sharply*), the cue attached afterwards.

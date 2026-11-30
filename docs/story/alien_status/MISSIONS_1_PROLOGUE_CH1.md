@@ -345,6 +345,7 @@ horror games).
 - **PLAY: the swim.** To the line and back. (You can keep going. Nine times in ten, see OPEN_WORLD.md.)
   **{F}:** *"I have to go. See you soon!"* `(old)` *"What a day! A job, a flatmate and a new friend."* `(old)`
 
+**Love:** {F} is the first of four people you can fall for (`ROMANCE.md`). At the buoys, a look that lasts a second too long, and a line you can say or not: *"I like you."* (It can wait.)
 **Carries:** *Can I have, I'd like, Would you like*; sizes and prices; small talk; *can*; road words at speed.
 **Gold:** ordered before the man behind sighed; nothing spilled; first to the sand.
 **Opens:** F at the beach; bike races.
@@ -396,6 +397,7 @@ H. **Length:** 20 min.
   work tomorrow."* `(old)` **YOU:** *"OK. Good night! See you at home."* `(old)` Through the landing window, on
   the gutter, a pigeon.
 
+**Love:** two more of the four. **Dani / Danny Cruz** takes the darts off {H} (*"Wrong way, rookie"*) and beats you both, then leaves a number on a beer mat. **Lt. Kate / Nate Hale** of the Shore Patrol comes for the sailors: after the talk, Hale thanks you and asks your name (*"Alien? ...Right."*); after the fight, Hale is the torch in the gardens, finds you behind the shed, and looks the other way: *"I didn't see you. Go."*
 **Carries:** the past (*took, went, met, answered, got*); *let's*; numbers (darts); calming lines.
 **Gold:** either: no fight and the gold line; or five sailors down and home with no arrest.
 **Opens:** the Gull Tavern darts league; the **baseball bat** (if you fought: the bartender's, and he does not ask

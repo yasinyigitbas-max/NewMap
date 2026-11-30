@@ -130,6 +130,7 @@ Amber.
     Chalk on a board: A to G. You leave it on a chair.
 - *A few hours later...* `(old)` You ride home with a job.
 
+**Love:** {F}'s call is the second job. If you are dating, {F} drives you there.
 **Carries:** *why didn't you*; *I was, I stayed*; *going to*; reading names and places; catching one detail.
 **Gold:** the right library first; at the desk before twelve; three books in ten minutes.
 **Opens:** library shifts and the book bike.
@@ -335,6 +336,7 @@ when you sleep on day 19.
   at exactly the same speed. A card: **CMDR. D. RHODES. SPECIAL PROJECTS.** Reyes, at his door, watching him
   go, slowly: *"Be careful. He is not my office."*
 
+**Love:** Lt. Hale stands behind Rhodes in the corner and does not look at you once. Outside, Hale's car is parked next to your bike, and there is a note under your seat: *"Careful."*
 **Carries:** telling your week (the scramble, for a human); *why didn't you*; hearing what you cannot yet follow.
 **Gold:** five true things, three ticks.
 

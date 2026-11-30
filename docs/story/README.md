@@ -22,6 +22,11 @@ the hospital drive) kept in its order, set in the new map's real places, and reb
   open world), and shouting an order at gunpoint works (*Drop it! Get down!*). Orla pays in wet dollars from the
   sea. Goo's words stay. No character creator: two premade heroes, and Sal misreads ALIEN on the file as Alan or
   Ellen.
+- **Love (30 Nov, Yasin: "Add at least 3 love interests into the story for both genders"):** four people to fall
+  for, each as a woman and a man ({F}, Dani / Danny Cruz, Lt. Kate / Nate Hale, Gina / Gino Marlow); dates both
+  ways, yes and no, eating out, the cinema, billiards, gifts both ways. `alien_status/ROMANCE.md`.
+- **The script** (30 Nov): the prologue and chapter 1 beat by beat, every line with its ElevenLabs tags:
+  `alien_status/script/`.
 - **New:** chapters 3 and 4, made from what the old story left open (the officer's tests, the rent, Grace, Ivan, the
   locked room, the aliens' return), and three new people: Commander Rhodes, Vince Marlow and Walter Finch.
 - **Places:** every room named is in `docs/INDOORS.md`. Three sets come from the old game (camp, interrogation

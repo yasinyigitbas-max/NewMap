@@ -253,7 +253,14 @@ slightly wrong. Goo eats. The game saves. A clean Report fills Goo's charge, and
   Some of them are lying.
 All in OPEN_WORLD.md, and each one turns up inside a story mission first.
 
-### 4.12 The clock
+### 4.12 Love
+Four people to fall for, each written as a woman and a man, so both heroes have all four (who catches your eye is
+a choice at the start): **{F}** the friend, **Dani / Danny Cruz** the racer, **Lt. Kate / Nate Hale** the Navy
+officer, **Gina / Gino Marlow** the loan shark's kid. You take them out and they take you out; either side can
+say no; dinner, the cinema, billiards, darts, races, the beach; gifts both ways; one mission each, and a place in
+the last fight and in the courtroom. `ROMANCE.md`.
+
+### 4.13 The clock
 - The gate is **Day 10** (old title card). Check-ins on days **20, 30, 40**. The calendar moves with the story and
   with sleep. You cannot lose by wandering.
 - **Rent** is $400 every ten days from day 24 (the old *"the rent is in two weeks"*).
@@ -309,6 +316,15 @@ only one telling you the truth. *"They don't blink. Count them. They don't blink
 **VINCE MARLOW, "Uncle Vince" (new).** Owner of Payday Loans 4U in the gritty edge, and of the car pound next to
 it. Lends to people who cannot read what they sign. Friendly, a hand on your shoulder, a pen already out: *"Sign
 here, here and here."* His men carry bats, then pistols and sawn-offs. Chapter 3's villain.
+
+**DANI / DANNY CRUZ (new).** Mechanic on the night shift at Big Al's Tires with Ivan. Wins the Gull's darts
+every Friday, races on Sundays. Loud, fearless, funny. Dale wrecked their last car. A love interest.
+
+**LT. KATE / NATE HALE (new).** Navy Shore Patrol, then Rhodes's aide. Dry, by the book, and slowly not. Lets
+you go in the back gardens of 10th St on your first Friday. A love interest.
+
+**GINA / GINO MARLOW (new).** Vince's only child. Keeps his two sets of books. Sharp, sarcastic, scared of him,
+wants out. A love interest.
 
 **COMMANDER RHODES (new).** Navy, "Special Projects". Clean, friendly, quiet. Talks in fast idioms and smiles
 while you are lost. *"Slowly, please"* does not work on him. He wants the ship. He offers your papers for it. His
@@ -428,9 +444,9 @@ only where the old game did.
    The buoy line. **The sky wall** (a painted horizon, a ladder, a door) and **backstage** (a corridor, a control
    room): two small sets. **Big Bang Firearms:** the counter, the gun wall, the till and a short range at the
    back (2.5).
-2. **People.** The two premade heroes (Alan and Ellen: both brunette, she is tattooed). Orla, Zib, Goo. Rhodes and
+2. **People.** The two premade heroes (Alan and Ellen: both brunette, both tattooed). Orla, Zib, Goo. Rhodes and
    the men in white. Vince and his men. Finch. Grace, Ivan and the camp
-   four in street clothes.
+   four in street clothes. The four love interests, each as a woman and a man (eight bodies).
 3. **Creatures.** Birds as real animated models that perch, turn their heads and follow (today they are sound
    only, to be confirmed). A shark (a fin, and one bite).
 4. **Vehicles.** The housemate's car. Sal's taxi with a second brake. White Navy vans (the van, repainted). The
@@ -441,6 +457,8 @@ only where the old game did.
    molotov throw and its fire; buying guns and ammo at the Big Bang counter; taking a weapon off a person;
    **orders at gunpoint** (*Drop it! Get down! Hands up! Stop! Get out! Go!*) with their reactions (drop the
    weapon, lie down, hands up, freeze, leave the car, drive) and the wrong-word gags. Stars four and five.
+   **Love** (`ROMANCE.md`): asking and being asked, yes and no, dates (eating out with the menu and the bill, the cinema, billiards on the kit's pool table), gifts both ways, the hidden heart, the
+   jealous scene.
    Busted / wasted with Orla's line. Races with a co-driver's calls. The six bird horror games. The sea's
    one-in-ten. The calendar.
 6. **Old systems this needs ported** (already on `docs/GAME_PORT_BOARD.md`): money and ATMs (10), jobs and the job

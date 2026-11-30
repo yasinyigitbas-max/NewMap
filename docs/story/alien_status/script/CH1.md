@@ -378,6 +378,11 @@ Pointing_Forward, Looking, No).
 A pause. The waves.
 1.3-056  {F}  [shrugging, uneasy] Everybody says sharks.
 On the nearest buoy sits a gull. It does not move with the waves.
+{F} is still looking at the hero when the hero looks back. A second too long. A choice, once, and no timer:
+1.3-056a  YOU  [shy] I like you.
+1.3-056b  {F}  [surprised, then smiling] Oh. [short pause, laughs softly] Yeah? [short pause] Me too. [teasing] But you have to catch me first!
+(Or say nothing; {F} only grins and runs into the sea. Either way {F} can be asked out from tonight:
+`../ROMANCE.md`.)
 
 ### 1.3.08  PLAY  The swim
 To the line and back (canoe-paddle stroke until KM_Swim_Crawl is baked). The hero can keep going past the buoys
@@ -385,6 +390,8 @@ To the line and back (canoe-paddle stroke until KM_Swim_Crawl is baked). The her
 1.3-057  {F}  [from the beach, if the hero goes past] Hey! HEY! [scared] Come back!
 On the sand:
 1.3-058  {F}  [checking the time] I have to go. See you soon! `(old)`
+{F} writes a number on the back of the hero's hand with a pen from a pocket.
+1.3-058a  {F}  [easy] Call me. [short pause] If you want. [walking off backwards] Or don't! [laughs] But call me.
 1.3-059  ALAN / ELLEN  [lying in the sand, happy] What a day! A job, a flatmate and a new friend. `(old)`
 
 ---
@@ -443,6 +450,17 @@ He reads the release paper. He reads it again. He looks up.
 1.4-027  YOU  Two hundred and seventy-six. (any number: the player says the real sum)
 1.4-028  {H}  [checking on a napkin] ...Correct! You're a robot.
 1.4-029  {H}  [checking] ...No! [laughs] Wrong! Drink!
+A hand takes the darts out of {H}'s hand from behind: DANI / DANNY CRUZ, oil on their hands, a beer in the other.
+1.4-029a  DANI / DANNY  [amused, cocky] Wrong way, rookie. [short pause] You're holding it like a pencil.
+1.4-029b  {H}  [annoyed, laughing] Hey! [to the hero] Ugh. Dani wins every Friday. / Ugh. Danny wins every Friday.
+1.4-029c  DANI / DANNY  [throwing, three thuds] Every Friday. [short pause, to the hero] Your turn. What's left?
+1.4-029d  YOU  (the number)
+1.4-029e  DANI / DANNY  [impressed, quick] Fast. [short pause] You fast at everything? [grins]
+Beat Dani at one leg (the player's real darts) and:
+1.4-029f  DANI / DANNY  [mock outrage] No. No way. [laughing] Rematch. Next Friday. You and me.
+Lose and:
+1.4-029g  DANI / DANNY  [laughing, kind] Next Friday, rookie. Practise.
+Either way, a beer mat slides across the table with a number on it and *BIG AL'S, NIGHTS* (`../ROMANCE.md`).
 
 {F} comes in with wet hair:
 1.4-030  {F}  [surprised, happy] Hey! What a surprise! Hello again! `(old)`
@@ -472,6 +490,14 @@ And the one that ends it at once:
 1.4-042  YOU  [smiling] It's on me.
 1.4-043  SAILOR 1  [huge grin, arm round the hero] It's on you? [shouting to the bar] It's on my BUDDY here! [laughs] I love this guy! / I love this girl!
 (A gold line, used: *"It's on me."*)
+The door. Two Shore Patrol officers in white with armbands. In front, LT. HALE (Kate with Alan, Nate with Ellen:
+the version follows *who catches your eye*), clipboard, a look round the room that misses nothing.
+1.4-043a  HALE  [dry, loud enough] Evening. [short pause] Petty Officer Brandt. [deadpan] You're wet.
+1.4-043b  SAILOR 1  [suddenly sober, standing straight] Ma'am! / Sir! [short pause, pointing at the hero] My buddy bought me a drink, ma'am! / sir!
+1.4-043c  HALE  [to the hero, curious] Did they. [short pause] Thank you. [short pause] That's usually my job. Name?
+The hero holds out the release paper. Hale reads it. Reads it again.
+1.4-043d  HALE  [straight face] "Alien." [short pause] ...Right. [handing it back, the smallest smile] Welcome to Coronado, Alien. Stay out of trouble.
+They take the sailors out. At the door, Hale looks back once.
 
 **Fight.** Three sailors, then two more from the pool table. Fists first. The bartender's baseball bat is under
 the bar: vault the bar for it (Vault_1_Hand). Chairs break. {H} gets up on a table with a tray and hits anything
@@ -494,6 +520,13 @@ A hundred and fifty metres to the hero's own back gate with torches behind: fenc
 line, a drop into the alley, the garage. Wait in the dark until the stars go out.
 1.4-052  POLICE  [shouting, torch] Police! Stop! [short pause] Stop right there!
 1.4-053  POLICE  [panting, giving up] ...Lost 'em. [into a radio] Suspect on foot, heading... [sighs] ...somewhere.
+Behind the last shed, a second torch: white uniform, an armband. LT. HALE, Shore Patrol, here for the sailors,
+finds the hero crouched in the dark. The torch stays on the hero's face. A long second.
+1.4-053a  HALE  [quiet, dry] Shore Patrol. [short pause] You put three of my sailors on the floor.
+1.4-053b  YOU  [whispers] Sorry.
+1.4-053c  HALE  [a breath of a laugh] They had it coming. [the torch goes down] I didn't see you. [short pause] Go.
+1.4-053d  HALE  [as the hero goes, almost to themself] ...Not bad.
+(Hale's name is on the armband in the torchlight: the hero knows it, Hale does not know the hero's. Yet.)
 (POLICE: the GUARD's voice actor, a different read; he is not in this scene.)
 
 ### 1.4.09  CUT 1.4-5  Good Night (15 s)

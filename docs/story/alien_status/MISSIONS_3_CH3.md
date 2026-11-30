@@ -90,6 +90,7 @@ car race.
   was on Uncle Sam."* **Sal:** *"Ha! You remember!"* **YOU:** *"This one is on me."* `(old gold line)` He takes
   one dollar.
 
+**Love:** Dani / Danny is at the finish line of the taxi race, and gives you the Sunday races (*"You drive like Sal. That's not a compliment."*).
 **Carries:** *turn left at, the second on the right, behind, in front of, between, straight on*; calls at speed.
 **Gold:** no marks on the test; first to the hotel without touching the other cab.
 **Opens:** Coronado Cab; taxi races; **"Come here!"** (calls your car or bike).
@@ -131,6 +132,7 @@ car race.
   PICKUP. A
   WHITE VAN. A BLUE TAXI.** He taps the board, then the garage, then rubs his fingers together.
 
+**Love:** the fourth: **Gina / Gino Marlow**, Vince's kid, behind the glass at the pound office, who slides your forms back under it with one line circled: *"Don't sign anything he gives you."* Dani's car is in the pound too.
 **Carries:** *wait, go, up, down, over, under, behind, quiet*; colours and vehicles; reading a form.
 **Gold:** never seen before the clamp; nobody's car scratched but theirs.
 **Opens:** the **sawn-off shotgun**; Ivan's list; night races; the vacant lot fights; *Call Ivan*.
@@ -243,6 +245,7 @@ teach a class.
   and tomorrow there are six of them at the house. One way or the other the story needs your name on that paper,
   and gets it.
 
+**Love:** before you sign, {F} (if together) or Gina / Gino (if met) tells you what clause nine means. You can still sign.
 **Carries:** food, numbers, *how many / how much*, *first ... then ... finally*; small print.
 **Gold:** no plate sent back; both minigames flawless.
 **Opens:** kitchen shifts (and the chef's **knife**, after your first shift: OPEN_WORLD.md); **$** on the map.
@@ -371,6 +374,7 @@ through a car park.
   **Ivan**, watching him go, the longest sentence he has ever said: *"We go. In his house. We take paper. All
   paper."*
 
+**Love:** Dani / Danny rides with you and calls the road; Dale is the one who took their last car (L2).
 **Carries:** a co-driver's calls at speed; being cheated in fast English.
 **Gold:** first, and Dale's shotgun taken without a shot fired.
 **Opens:** the **shotgun**; night races on every route.
@@ -411,6 +415,7 @@ drive the papers to a lawyer.
   his mouth. Nothing comes. Cut to your kitchen: {H} holding one sheet of paper over the cooker flame, and
   watching it go.
 
+**Love:** with Gina / Gino together, the roof door is unlocked and the code is on a sticky note. Or betray them: one line in Vince's office, and he forgives you a week's rent. They never speak to you again.
 **Carries:** numbers heard and kept; *it means nothing: it isn't legal*.
 **Gold:** the safe from memory; no pistol shot lands on you; the box at the lawyer's inside three minutes.
 **Opens:** every debt on the island gone; Vince's pound gives cars back for nothing; the vacant lot is Ivan's.
@@ -447,6 +452,7 @@ drive the papers to a lawyer.
     yes, you begin it alone, and 4.2 is how you put it right.)
   He leaves you the bill.
 
+**Love:** Hale drives Rhodes to the cafe and waits outside in the rain.
 **Carries:** *have to*; saying no; fast speech, most of it understood; small print, again.
 **Gold:** *"No."*
 

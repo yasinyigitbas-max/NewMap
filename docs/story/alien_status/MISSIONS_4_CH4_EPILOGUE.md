@@ -44,6 +44,7 @@ already searching.
   off the wall. **{H}**, at the attic door, to you: *"That door is their room. It's locked. Please don't go in,
   OK?"* `(old, turned round)`
 
+**Love:** in the search, Hale's van goes past your house twice and does not stop.
 **Carries:** *there is / there are* with a reason; orders under pressure; introducing people.
 **Gold:** the bay first time; home before the sun; no stars.
 
@@ -183,6 +184,7 @@ to you.
   Down."* The ship slows. It heard that. It begins to turn. **YOU:** *"Up."* It knows your voice. Cloud. Then no
   cloud. The island is a small bright shape on a black sea with a bridge like a thread. Zib's clock: **DAY 39.**
 
+**Love:** your partner is at the fuel dock: {F} with a flare gun from the lifeguard tower, Dani / Danny in Ivan's tow truck, Hale on the Navy radio sending the helicopters the wrong way, Gina / Gino with Vince's men, bought with Vince's money.
 **Carries:** the first ten words you learned, as fast as you can say them; directions; staying calm with an
 officer.
 **Gold:** nobody on your side knocked down at the dock; under the bridge without a touch; never in a
@@ -246,6 +248,7 @@ Aid; Coronado County Courthouse. **Giver:** O. **Length:** 15 min.
   Sam?"* **YOU:** *"No. This one is on me."* `(old gold line)` On the courthouse roof, as the taxi pulls out,
   every bird on the island, in rows.
 
+**Love:** your partner is in the courtroom and stands up when you do. Hale, if together, testifies against Rhodes, and is out of the Navy for it.
 **Carries:** everything. The only test in the game, and the player wrote the questions.
 **Gold:** a full bench.
 
@@ -267,3 +270,5 @@ Aid; Coronado County Courthouse. **Giver:** O. **Length:** 15 min.
 - The island is open. Your old job, the one you told Sal about on day ten, no longer says *"Not yet."*
 - And the birds are still there. And the buoys. Whatever you chose, the Report still comes every night, and
   nobody has told you who else is watching it. For that, you have to swim (OPEN_WORLD.md, *The edge*).
+
+**Love:** your partner is at the kitchen table. Pizza or tacos?

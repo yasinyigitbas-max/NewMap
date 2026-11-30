@@ -252,6 +252,7 @@ door in careful English from somebody very far away who has been watching, and h
 - **{H}.** Dinner most nights: *pizza or tacos?* The sofa talk `(old: "Do you like music?")`. Dance Night. After
   2.5, the weekly report is something you write together.
 - **{F}.** The beach, the bikes, the board on Sundays, the Book Club.
+- **Love.** {F}, Dani / Danny Cruz, Lt. Kate / Nate Hale and Gina / Gino Marlow: you ask them out and they ask you; yes and no both ways; dinner, the cinema, billiards, darts, races, the beach; gifts given and received; one mission each. All in `ROMANCE.md`.
 - **Sal.** Fares, races, the radio (the old five stations; he argues with *City Talk*), and a phone call
   whenever anything happens on the island.
 - **Ivan.** The list, the Ring, the Lot. He rings with one word (*"Help."* *"Food?"* *"Car."*).
