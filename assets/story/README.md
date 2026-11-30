@@ -95,3 +95,25 @@ The usual view is a dorsal fin circling and going under; it is seen whole only i
   blotchier than in the game.
 - Limits: the splash is plain (a crown of droplets and a foam ring, 60 triangles); no underwater view was made (the
   game has none); no blood or bubbles; the swimmer's own animation (struggle) is not part of this.
+
+## 3. Goo (`goo/`): the green jelly
+| | |
+|---|---|
+| files | `goo.glb` / `goo.tscn` (cat size, 0.42 m wide), `goo_low.glb` / `goo_small.tscn` (spoon size = x0.15), `goo_tank.glb` + `goo_tank_demo.tscn` |
+| triangles | **760** near (the blob 440 + five small Goos 64 each, hidden inside it until the split); **264** low; tank 132 (frame) + 8 (glass) |
+| bones | 12: root, body, top, front, back, left, right (the soft body), mini_1-5 (the five small Goos) |
+| shape keys | 2: `tank_low` (a 3 cm layer on the tank floor), `tank_full` (the tank's inside) |
+| draw calls | Goo 1; the tank 2 (opaque frame + alpha glass) |
+| textures | `goo_color.png` 256 RGBA (greens, two eyes; alpha marks the eyes) + `goo_noise.png` 128 (bubbles, cloud) ~0.1 MB together |
+| shader | `goo.gdshader`: **opaque** (no sorting, no overdraw) but reads as see-through: Fresnel rim glow, bubbles "inside" from the noise at two depths with a little view parallax, a sharp wet highlight, a surface wobble in the vertex shader (instance uniform `wobble_amp`, no CPU). 3 texture reads a pixel |
+| clips | `idle` (2 s loop, wobble), `squash_stretch` (0.9 s), `hop` (1.1 s, 0.4 m root motion), `split` (2 s: the big Goo shrinks away as five small ones come out round it), `merge` (the reverse), `small_five` (loop, the five bobbing), `flow_under_door` (3.3 s: flat as a 2 cm sheet, 1.1 m under a door, back up on the other side), `fill_tank` (3 s: drops in, spreads on the floor, rises to fill the tank: bones + shape keys) |
+
+- Sizes: cat size is the model; the story's spoon-sized Goo is the same scene at x0.15 (`goo_small.tscn` uses the
+  264-triangle `goo_low`). Bubble size follows `bubble_scale` (per metre), so scale the material's value with Goo.
+- After `split`, the game can swap the one Goo for five `goo_small` scenes; the clip ends with the five where they stand.
+- The tank fits the cat-size Goo (inside 0.50 x 0.30 x 0.32 m); `fill_tank` is made for Goo standing in the tank's
+  middle. The glass is alpha-blended (4 faces): seen through, it costs its pixels twice.
+- Pictures: `goo/preview/goo_clips.png` (every clip, the door with a 2 cm gap, the tank, low and spoon size).
+- Limits: the five small Goos are part of the one mesh (they cannot walk off on their own: swap to separate scenes
+  for that); the split is a shrink-and-grow, not a real tear; while the tank fills, Goo's eyes slide to the front
+  face; the jelly is not really transparent (things behind Goo do not show through).

@@ -166,7 +166,7 @@ def object_from(name, m, arm=None, mat_name=None, smooth=True):
     return ob
 
 
-def export_glb(path, objs, anim):
+def export_glb(path, objs, anim, **extra):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.select_set(True)
@@ -179,6 +179,7 @@ def export_glb(path, objs, anim):
                   export_frame_step=1, export_anim_single_armature=True)
     else:
         kw.update(export_animations=False, export_skins=False)
+    kw.update(extra)
     bpy.ops.export_scene.gltf(**kw)
     print('WROTE', path)
 
