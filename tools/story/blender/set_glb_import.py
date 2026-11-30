@@ -16,7 +16,11 @@ def setp(k, v):
     global s
     s, n = re.subn(r'^%s=.*$' % re.escape(k), '%s=%s' % (k, v), s, flags=re.M)
     assert n == 1, k
-for k, v in (('meshes/generate_lods', 'false'), ('meshes/ensure_tangents', 'false'), ('meshes/create_shadow_meshes', 'false')):
+# animation/remove_immutable_tracks=false: a track that does not change in a clip (the bird's folded wings in perch_idle,
+# the puddle's size in puddle_loop) must stay in the clip; without it the AnimationMixer fills the bone from its cache
+# of the first clip it played (seen 30 Nov: the puddle showed melt's first frame while playing puddle_loop).
+for k, v in (('meshes/generate_lods', 'false'), ('meshes/ensure_tangents', 'false'), ('meshes/create_shadow_meshes', 'false'),
+             ('animation/remove_immutable_tracks', 'false')):
     setp(k, v)
 sub = {}
 if mats:

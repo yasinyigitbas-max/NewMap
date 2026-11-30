@@ -14,6 +14,7 @@ python3 tools/story/blender/set_glb_import.py $D/goo_tank.glb.import tank_frame=
 sed -i 's/^compress\/mode=.*/compress\/mode=2/; s/^mipmaps\/generate=.*/mipmaps\/generate=true/' $D/goo_color.png.import $D/goo_noise.png.import
 rm -f "$GP"/.godot/imported/goo*.glb-*
 godot --headless --path "$GP" --import 2>&1 | grep -E "^ERROR" || true
+python3 tools/story/build/write_inherited.py $D/goo_small.tscn res://$D/goo_low.glb goo_small 0.15
 xvfb-run -a godot --path "$GP" --rendering-method mobile --rendering-driver vulkan --resolution 64x64 -s res://tools/story/build/goo_scenes.gd 2>&1 | grep -E "GOO_SCENES|SCRIPT ERROR" || true
 xvfb-run -a godot --path "$GP" --rendering-method mobile --rendering-driver vulkan --resolution 320x320 \
   -s res://tools/story/preview/goo_sheet.gd -- --out=res://$D/preview 2>&1 | grep -E "^SHEET|SCRIPT ERROR" || true

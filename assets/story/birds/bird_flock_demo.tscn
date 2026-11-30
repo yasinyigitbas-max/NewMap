@@ -34,12 +34,12 @@ height = 16.0
 radial_segments = 4
 rings = 1
 
-[node name="bird_flock_demo" type="Node3D" unique_id=1320435409]
+[node name="bird_flock_demo" type="Node3D" unique_id=872986902]
 
-[node name="flock" type="MultiMeshInstance3D" parent="." unique_id=1730982277]
+[node name="flock" type="MultiMeshInstance3D" parent="." unique_id=1983624055]
 cast_shadow = 0
 multimesh = SubResource("MultiMesh_glnjo")
 
-[node name="demo_wire" type="MeshInstance3D" parent="." unique_id=1500056016]
+[node name="demo_wire" type="MeshInstance3D" parent="." unique_id=1969636668]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 8, 5.995, 0)
 mesh = SubResource("CylinderMesh_g4ji1")

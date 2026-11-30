@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/story/puddle/puddle.glb" id="1_c4quo"]
+[ext_resource type="PackedScene" path="res://assets/story/puddle/hat_cap.glb" id="2_gwj01"]
+
+[sub_resource type="Animation" id="Animation_lcmdy"]
+length = 0.1
+tracks/0/type = "animation"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("puddle/AnimationPlayer")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"clips": PackedStringArray("puddle_idle"),
+"times": PackedFloat32Array(0)
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_h8tvo"]
+_data = {
+&"puddle_idle": SubResource("Animation_lcmdy")
+}
+
+[node name="puddle_hat_demo" type="Node3D" unique_id=1427190813]
+
+[node name="puddle" type="Node3D" parent="." unique_id=761325286 instance=ExtResource("1_c4quo")]
+
+[node name="hat_socket" type="BoneAttachment3D" parent="." unique_id=1510977325]
+bone_name = "hat"
+bone_idx = 8
+use_external_skeleton = true
+external_skeleton = NodePath("../puddle/puddle_rig/Skeleton3D")
+
+[node name="hat" type="Node3D" parent="hat_socket" unique_id=713663594 instance=ExtResource("2_gwj01")]
+
+[node name="start" type="AnimationPlayer" parent="." unique_id=1552133708]
+libraries/ = SubResource("AnimationLibrary_h8tvo")
+autoplay = &"puddle_idle"

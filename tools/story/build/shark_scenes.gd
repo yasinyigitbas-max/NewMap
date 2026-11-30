@@ -1,5 +1,4 @@
 ## Writes the shark scenes (art only, no game code):
-##  - shark.tscn: the rigged shark (+ its wake), the glb's AnimationPlayer playing fin_circle by default;
 ##  - shark_fin_circle_demo.tscn: the fin circling (radius 6 m, 14 s a lap) - a pivot turned by an AnimationPlayer;
 ##  - splash.tscn: the splash with its own clip "burst" (grows, fades);
 ##  - shark_lunge_demo.tscn: one AnimationPlayer "lunge" that starts the shark's lunge and the two splashes on cue.
@@ -12,14 +11,12 @@ func _own(n: Node, owner: Node) -> void:
 	for c in n.get_children():
 		c.owner = owner
 
-func _shark(root: Node, clip: String) -> Node3D:
+func _shark(parent: Node, owner: Node) -> Node3D:
+	# no editable children: packing them copies the glb's mesh, skin and clips into the scene (~170 KB). The demos'
+	# own AnimationPlayers start the shark's clips with animation tracks instead.
 	var s := (load(DIR + "shark.glb") as PackedScene).instantiate() as Node3D
 	s.name = "shark"
-	root.add_child(s); s.owner = root
-	root.set_editable_instance(s, true)
-	var ap := s.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	ap.autoplay = clip
-	(s.find_child("shark_wake", true, false) as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(s); s.owner = owner
 	return s
 
 func _save(root: Node, path: String) -> void:
@@ -28,28 +25,24 @@ func _save(root: Node, path: String) -> void:
 	root.free()
 
 func _init() -> void:
-	# shark.tscn
-	var r := Node3D.new(); r.name = "shark_root"
-	_shark(r, "fin_circle")
-	_save(r, DIR + "shark.tscn")
 	# fin circle demo
-	r = Node3D.new(); r.name = "shark_fin_circle_demo"
+	var r := Node3D.new(); r.name = "shark_fin_circle_demo"
 	var pivot := Node3D.new(); pivot.name = "orbit"; r.add_child(pivot); pivot.owner = r
-	var s := _shark(pivot, "fin_circle"); s.owner = r; r.set_editable_instance(s, true)
+	var s := _shark(pivot, r)
 	s.position = Vector3(6, 0, 0)
 	var ap := AnimationPlayer.new(); ap.name = "circle"; r.add_child(ap); ap.owner = r
 	var lib := AnimationLibrary.new()
 	var a := Animation.new(); a.length = 14.0; a.loop_mode = Animation.LOOP_LINEAR
 	var t := a.add_track(Animation.TYPE_VALUE); a.track_set_path(t, NodePath("orbit:rotation:y"))
 	a.track_insert_key(t, 0.0, 0.0); a.track_insert_key(t, 14.0, -TAU)
+	t = a.add_track(Animation.TYPE_ANIMATION); a.track_set_path(t, NodePath("orbit/shark/AnimationPlayer"))
+	a.animation_track_insert_key(t, 0.0, "fin_circle")
 	lib.add_animation("circle", a); ap.add_animation_library("", lib); ap.autoplay = "circle"
 	_save(r, DIR + "shark_fin_circle_demo.tscn")
 	# splash.tscn
 	r = Node3D.new(); r.name = "splash"
 	var sp := (load(DIR + "splash.glb") as PackedScene).instantiate() as Node3D
-	sp.name = "splash_mesh"; r.add_child(sp); sp.owner = r; r.set_editable_instance(sp, true)
-	var mi := sp.find_child("splash", true, false) as GeometryInstance3D
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sp.name = "splash_mesh"; r.add_child(sp); sp.owner = r      # alpha-blended: it casts no shadow anyway
 	sp.scale = Vector3(0.01, 0.01, 0.01)
 	ap = AnimationPlayer.new(); ap.name = "AnimationPlayer"; r.add_child(ap); ap.owner = r
 	lib = AnimationLibrary.new()
@@ -68,7 +61,7 @@ func _init() -> void:
 	_save(r, DIR + "splash.tscn")
 	# lunge demo: the shark under the swimmer's spot (the origin), two splashes
 	r = Node3D.new(); r.name = "shark_lunge_demo"
-	s = _shark(r, "")
+	s = _shark(r, r)
 	for nm: String in ["splash_in", "splash_out"]:
 		var spl := (load(DIR + "splash.tscn") as PackedScene).instantiate() as Node3D
 		spl.name = nm; r.add_child(spl); spl.owner = r

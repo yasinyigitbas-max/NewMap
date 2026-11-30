@@ -1,27 +1,13 @@
 ## Writes the bird scenes from the imported glbs (no game code: they are only art the game can instance):
-##  - bird_gull.tscn, bird_pigeon.tscn, bird_crow.tscn: the skinned bird, its skin and size set;
+##  (bird_gull / bird_pigeon / bird_crow.tscn are written by write_inherited.py: run_birds.sh)
 ##  - bird_flock_demo.tscn: 30 far birds in ONE MultiMesh draw (18 gulls wheeling, 12 pigeons on a wire) + a wire.
 ##   xvfb-run -a godot --path <project> --rendering-driver vulkan -s res://tools/story/build/bird_scenes.gd (a real renderer:
 ##   MultiMesh data saves EMPTY under --headless)
 extends SceneTree
 
 const DIR := "res://assets/story/birds/"
-const SKINS := [["gull", 1.6], ["pigeon", 1.0], ["crow", 1.35]]
 
 func _init() -> void:
-	for k in 3:
-		var root := Node3D.new(); root.name = "bird_" + SKINS[k][0]
-		var inst := (load(DIR + "bird_near.glb") as PackedScene).instantiate() as Node3D
-		inst.name = "bird"
-		root.add_child(inst); inst.owner = root
-		root.set_editable_instance(inst, true)
-		inst.scale = Vector3.ONE * float(SKINS[k][1])
-		var mi := inst.find_child("bird", true, false) as MeshInstance3D
-		mi.set_instance_shader_parameter("skin", float(k))
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		var ps := PackedScene.new(); ps.pack(root)
-		ResourceSaver.save(ps, DIR + "bird_%s.tscn" % SKINS[k][0])
-		root.free()
 	# ---- the flock demo ----
 	var far := (load(DIR + "bird_far.glb") as PackedScene).instantiate()
 	var fmi := far.find_child("bird_far", true, false) as MeshInstance3D

@@ -13,7 +13,7 @@ func _initialize() -> void:
 
 func at(n: Node, clip: String, t: float) -> void:
 	var ap := n.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	ap.play(clip); ap.seek(t, true); ap.pause()
+	ap.play(clip); ap.seek(maxf(t, 0.001), true); ap.pause()     # a seek to 0 right after play() does not update
 
 func box(size: Vector3, pos: Vector3, col: Color) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = size; mi.mesh = bm; mi.position = pos

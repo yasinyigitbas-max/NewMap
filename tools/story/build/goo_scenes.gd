@@ -1,31 +1,20 @@
-## Goo's scenes (art only): goo.tscn (idle by default), goo_small.tscn (goo_low at spoon size), goo_tank_demo.tscn
-## (the tank with Goo filling it). Run with a real renderer (xvfb + vulkan).
+## Goo's scenes (art only): goo_tank_demo.tscn (the tank, Goo in it, an AnimationPlayer that starts fill_tank).
+## goo_small.tscn is written by write_inherited.py (run_goo.sh). Run with a real renderer (xvfb + vulkan).
 extends SceneTree
 
 const DIR := "res://assets/story/goo/"
 
-func _goo(root: Node, glb: String, clip: String) -> Node3D:
-	var g := (load(DIR + glb) as PackedScene).instantiate() as Node3D
-	g.name = "goo"
-	root.add_child(g); g.owner = root
-	root.set_editable_instance(g, true)
-	(g.find_child("AnimationPlayer", true, false) as AnimationPlayer).autoplay = clip
-	return g
-
-func _save(root: Node, path: String) -> void:
-	var ps := PackedScene.new(); ps.pack(root); ResourceSaver.save(ps, path); root.free()
-
 func _init() -> void:
-	var r := Node3D.new(); r.name = "goo_root"
-	_goo(r, "goo.glb", "idle")
-	_save(r, DIR + "goo.tscn")
-	r = Node3D.new(); r.name = "goo_small"
-	var g := _goo(r, "goo_low.glb", "idle"); g.scale = Vector3.ONE * 0.15
-	_save(r, DIR + "goo_small.tscn")
-	r = Node3D.new(); r.name = "goo_tank_demo"
+	var r := Node3D.new(); r.name = "goo_tank_demo"
 	var t := (load(DIR + "goo_tank.glb") as PackedScene).instantiate() as Node3D
 	t.name = "tank"; r.add_child(t); t.owner = r
-	_goo(r, "goo.glb", "fill_tank")
-	_save(r, DIR + "goo_tank_demo.tscn")
+	var g := (load(DIR + "goo.glb") as PackedScene).instantiate() as Node3D
+	g.name = "goo"; r.add_child(g); g.owner = r
+	var ap := AnimationPlayer.new(); ap.name = "start"; r.add_child(ap); ap.owner = r
+	var lib := AnimationLibrary.new(); var a := Animation.new(); a.length = 3.0
+	var k := a.add_track(Animation.TYPE_ANIMATION); a.track_set_path(k, NodePath("goo/AnimationPlayer"))
+	a.animation_track_insert_key(k, 0.0, "fill_tank")
+	lib.add_animation("fill_tank", a); ap.add_animation_library("", lib); ap.autoplay = "fill_tank"
+	var ps := PackedScene.new(); ps.pack(r); ResourceSaver.save(ps, DIR + "goo_tank_demo.tscn"); r.free()
 	print("GOO_SCENES done")
 	quit()

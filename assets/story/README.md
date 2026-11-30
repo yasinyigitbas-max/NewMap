@@ -65,16 +65,14 @@ They are everywhere (the aliens' cameras), so the near bird is very cheap and th
 - Not done / limits: feathers are painted, not modelled (291 triangles); the far bird has fixed normals (lighting does
   not follow the flapping); no separate gull wing shape (same mesh, scaled); the shadow of a near bird was not seen
   (no shadows in the cloud pictures).
-- Found while making it: **Godot's glTF import drops a one-frame spike and position keys under ~5 mm** even with the
-  optimizer off; small moves (the blink) are made with bone scale held for 3 frames. Per-clip import settings were
-  not used: Godot expands them into ~1 MB of defaults in the `.import` file.
+- Godot import traps met here: see the end of this file.
 
 ## 2. Shark (`shark/`)
 The usual view is a dorsal fin circling and going under; it is seen whole only in the lunge.
 
 | | |
 |---|---|
-| files | `shark.glb` (rig, body, wake, clips), `shark.tscn`, `shark_fin_circle_demo.tscn` (fin circling r = 6 m, 14 s a lap), `shark_lunge_demo.tscn` (the lunge + two splashes on cue), `splash.glb` / `splash.tscn`, `shark_fin_far.glb` |
+| files | `shark.glb` (rig, body, wake, clips), `shark_fin_circle_demo.tscn` (fin circling r = 6 m, 14 s a lap), `shark_lunge_demo.tscn` (the lunge + two splashes on cue), `splash.glb` / `splash.tscn`, `shark_fin_far.glb` |
 | triangles | body + fins + jaw + teeth **356**; wake 48; far fin **18**; splash 60 |
 | bones | 11: root, spine0-2, tail, head, jaw, pec_L/R, `bite` (socket: parent the swimmer here with a BoneAttachment3D), `wake` |
 | draw calls | shark 2 (opaque body; the wake is alpha-blended); a splash 1; far fin 1 |
@@ -99,7 +97,7 @@ The usual view is a dorsal fin circling and going under; it is seen whole only i
 ## 3. Goo (`goo/`): the green jelly
 | | |
 |---|---|
-| files | `goo.glb` / `goo.tscn` (cat size, 0.42 m wide), `goo_low.glb` / `goo_small.tscn` (spoon size = x0.15), `goo_tank.glb` + `goo_tank_demo.tscn` |
+| files | `goo.glb` (cat size, 0.42 m wide), `goo_low.glb` / `goo_small.tscn` (spoon size = x0.15), `goo_tank.glb` + `goo_tank_demo.tscn` |
 | triangles | **760** near (the blob 440 + five small Goos 64 each, hidden inside it until the split); **264** low; tank 132 (frame) + 8 (glass) |
 | bones | 12: root, body, top, front, back, left, right (the soft body), mini_1-5 (the five small Goos) |
 | shape keys | 2: `tank_low` (a 3 cm layer on the tank floor), `tank_full` (the tank's inside) |
@@ -117,3 +115,34 @@ The usual view is a dorsal fin circling and going under; it is seen whole only i
 - Limits: the five small Goos are part of the one mesh (they cannot walk off on their own: swap to separate scenes
   for that); the split is a shrink-and-grow, not a real tear; while the tank fills, Goo's eyes slide to the front
   face; the jelly is not really transparent (things behind Goo do not show through).
+
+## 4. The puddle (`puddle/`): a person melted by the Puddler
+| | |
+|---|---|
+| files | `puddle.glb` (rig, clips), `puddle_hat_demo.tscn` (the cap riding it), `hat_cap.glb`, `hat_fedora.glb` |
+| triangles | puddle **308**; cap 110; fedora 176 |
+| bones | 9: root, centre, lobe_0-5 (the uneven edge creeps), `hat` (socket for the person's hat) |
+| draw calls | 1 (+1 a hat) |
+| material | `puddle_mat.tres`: Goo's shader (same textures) with the ripple on and less glow; `hat_mat.tres` (StandardMaterial3D, `hat.png` 128 px, both hats) |
+| clips | `melt` (1.5 s: spreads out from the person's feet while their own KM_Melt plays; the hat bone comes down from head height to the puddle), `puddle_idle` (4 s loop: the edge creeps, the hat rocks on the ripples), `reform` (1.5 s: draws in and heaps up into a mound while KM_Reform plays; the hat bone goes back up) |
+
+- The ripple is in the shader (rings running out from the middle, vertex shader, no CPU); the hat rides bone `hat`
+  (use a BoneAttachment3D; the demo uses one with an external skeleton).
+- The two hats are there for the gag (a person's hat staying on top); if the Meshy people's hats are part of their
+  meshes, the game needs separate hat props like these.
+- Pictures: `puddle/preview/puddle.png` (melt with a capsule standing in for the person, the puddle with the cap,
+  reform, the hats).
+- Limits: the person's melt itself is their clip, not this; the puddle is bright Goo-green.
+
+## Traps met while making these (they matter when the art goes into the game)
+- **Godot's glTF import drops a one-frame spike and position keys under ~5 mm** even with the optimizer off (the bird's
+  blink vanished): small moves are made with bone scale held for a few frames.
+- **`animation/remove_immutable_tracks` must be off** (set in every story `.import`): a track that does not change in
+  a clip (folded wings in `perch_idle`, the puddle's size in `puddle_idle`) is otherwise dropped, and the
+  AnimationMixer then fills the bone from the first clip it played.
+- **Godot strips `_loop` from clip names** (and sets the clip to loop): `perch_idle_loop` is `perch_idle` in the game.
+- **Packing an instanced glb with editable children copies the whole mesh, skin and clips into the `.tscn`** (~240 KB
+  each). The scenes here are tiny inherited scenes (`tools/story/build/write_inherited.py`) or demos that start the
+  glb's clips with AnimationPlayer animation tracks.
+- **MultiMesh data saves empty under `--headless`**: scenes with a MultiMesh are built with xvfb + Vulkan.
+- Per-clip import settings were not used: Godot expands them into ~1 MB of defaults in the `.import` file.

@@ -29,7 +29,7 @@ func sea() -> MeshInstance3D:
 
 func clip_at(n: Node, player: String, clip: String, t: float) -> void:
 	var ap := n.find_child(player, true, false) as AnimationPlayer
-	ap.play(clip); ap.seek(t, true); ap.pause()
+	ap.play(clip); ap.seek(maxf(t, 0.001), true); ap.pause()     # a seek to 0 right after play() does not update
 
 func _run() -> void:
 	S = L.new(self, Color(0.78, 0.85, 0.91))
