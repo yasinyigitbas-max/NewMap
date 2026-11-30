@@ -19,7 +19,7 @@ extends RefCounted
 ##   --fov=56              the camera's field of view (the rig's is the driving camera's 74; on foot the game uses 56)
 ##   --png                 lossless .png instead of .jpg (to measure small differences between two runs)
 ## With --bldglod=0|1 (the building LOD switch) the file names end in _bldglod0 / _bldglod1.
-## With --upscale=1 the file names end in _sgsr, with --glow=0 (and the look) in _glow0.
+## With --upscale=1 the file names end in _sgsr, with --glow=0 (and the look) in _glow0, --reflect=0 _refl0, --skylite=1 _lite.
 ## [name, x, z, yaw, pitch]: street level, eye 1.6 m over the road.
 const VIEWS := [
 	["centre", -6.0, -560.0, 0.0, 4.0],           # Amber Ave (west lane; the median has palms), looking north through 7th St (0, -600)
@@ -115,7 +115,7 @@ static func _shoot(rig: Node, conds: Array, vname: String, dir: String, hold: in
 		var img := vp.get_texture().get_image()
 		if not full and img.get_size() != SIZE: img.resize(SIZE.x, SIZE.y, Image.INTERPOLATE_LANCZOS)
 		img.convert(Image.FORMAT_RGB8)
-		var sfx := ("_sgsr" if int(rig.opt.upscale) == 1 else "") + ("_glow0" if int(rig.opt.glow) == 0 and lk != "0" else "") + ("_blobs" if int(rig.opt.blobs) == 1 else "") + ("_wet" if float(rig.opt.wet) > 0.0 else "") + ("_sky0" if int(rig.opt.celestial) == 0 else "") + ("_sea0" if int(rig.opt.sea) == 0 and lk != "0" else "") + ("_" + String(rig.opt.weather) if String(rig.opt.weather) != "" else "") + ("_air" if int(rig.opt.air) == 1 else "") + ("_shadow0" if int(rig.opt.shadowtune) == 0 else "") + (("_cars" if int(rig.opt.carenv) == 1 else "_cars_env0") if int(rig.opt.cars) == 1 else "") + ("_bldglod%d" % int(rig.opt.bldglod) if int(rig.opt.bldglod) >= 0 else "")
+		var sfx := ("_sgsr" if int(rig.opt.upscale) == 1 else "") + ("_glow0" if int(rig.opt.glow) == 0 and lk != "0" else "") + ("_blobs" if int(rig.opt.blobs) == 1 else "") + ("_wet" if float(rig.opt.wet) > 0.0 else "") + ("_sky0" if int(rig.opt.celestial) == 0 else "") + ("_sea0" if int(rig.opt.sea) == 0 and lk != "0" else "") + ("_" + String(rig.opt.weather) if String(rig.opt.weather) != "" else "") + ("_air" if int(rig.opt.air) == 1 else "") + ("_shadow0" if int(rig.opt.shadowtune) == 0 else "") + (("_cars" if int(rig.opt.carenv) == 1 else "_cars_env0") if int(rig.opt.cars) == 1 else "") + ("_refl0" if int(rig.opt.reflect) == 0 else "") + (("_lite" if int(rig.opt.skysheen) != 0 else "_lite_nosheen") if int(rig.opt.skylite) == 1 else "") + ("_bldglod%d" % int(rig.opt.bldglod) if int(rig.opt.bldglod) >= 0 else "")
 		var path := dir.path_join("%s_%s%s.%s" % [vname, c[0], sfx, "png" if "--png" in args else "jpg"])
 		if "--png" in args: img.save_png(path)
 		else: img.save_jpg(path, 0.9)

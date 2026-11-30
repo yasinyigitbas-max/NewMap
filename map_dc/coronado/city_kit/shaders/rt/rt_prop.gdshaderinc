@@ -7,7 +7,11 @@
 // otherwise: a MultiMesh. Origin = the instance transform, INSTANCE_CUSTOM = (wear, page, flags, -).
 // The kit's prop atlas pages are layers of one texture array (runtime_tex/arr_prop_*.png), so every prop of a batch
 // shares this material whatever page it is on. Per prop: page, and whether its kit material had a normal / ORM map.
+#ifdef CK_SKY_LITE
+render_mode ambient_light_disabled;      // (sky lite: no engine ambient / reflection read; rt_sky_lite.gdshaderinc adds them back)
+#endif
 #include "res://map_dc/coronado/city_kit/shaders/rt/rt_tier.gdshaderinc"
+#include "res://map_dc/coronado/city_kit/shaders/rt/rt_sky_lite.gdshaderinc"
 #include "res://map_dc/coronado/city_kit/shaders/rt/rt_city_light.gdshaderinc"
 uniform sampler2DArray albedo_arr : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2DArray normal_arr : hint_normal, filter_linear_mipmap, repeat_disable;
@@ -152,5 +156,8 @@ void fragment() {
 			EMISSION = lens * 1.6 * on;
 		}
 	}
+#endif
+#ifdef CK_SKY_LITE
+	EMISSION += ck_lite_light(ALBEDO, ROUGHNESS, METALLIC, 0.5, AO, NORMAL, VIEW, INV_VIEW_MATRIX);      // (sky lite: the engine's ambient, the sky's sheen)
 #endif
 }

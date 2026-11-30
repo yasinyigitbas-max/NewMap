@@ -3,7 +3,11 @@
 // COLOR = the surface's tint (asphalt, concrete, kerb, tactile yellow ... all as built).
 shader_type spatial;
 render_mode cull_back;
+#ifdef CK_SKY_LITE
+render_mode ambient_light_disabled;      // (sky lite: no engine ambient / reflection read; rt_sky_lite.gdshaderinc adds them back)
+#endif
 #include "res://map_dc/coronado/city_kit/shaders/rt/rt_city_light.gdshaderinc"
+#include "res://map_dc/coronado/city_kit/shaders/rt/rt_sky_lite.gdshaderinc"
 uniform sampler2DArray ground_arr : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 varying flat float v_layer;
 varying flat float v_rough;
@@ -42,4 +46,7 @@ void fragment() {
 		vec3 cl = ck_city_light_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, vec3(0.0, 1.0, 0.0), CAMERA_POSITION_WORLD);
 		AO = cl.x; ALBEDO *= ck_city_shade(cl.y, vec3(0.0, 1.0, 0.0));
 	}
+#ifdef CK_SKY_LITE
+	EMISSION += ck_lite_light(ALBEDO, ROUGHNESS, METALLIC, 0.5, AO, NORMAL, VIEW, INV_VIEW_MATRIX);      // (sky lite: the engine's ambient, the sky's sheen)
+#endif
 }

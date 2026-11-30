@@ -129,7 +129,7 @@ var game: Node = null           # the game's shell (CityGame) when it started th
 var _shot_cam: Camera3D
 var people: Node             # the C++ crowd (--people=N); null without it
 var all_args: PackedStringArray = []      # the user args and the args file together (_ready)
-var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0, "perf": 0, "fxaa": 1, "midsplit": "", "shadowmap": 0, "carcull": 0, "lodpx": 0.0, "shadowdist": 0.0, "occ": 1, "bldglod": -1, "bldglodm": "", "runtime": ""}
+var opt := {"car": "", "walk": "", "walkshot": "", "walkcrowd": 0, "water": 0.0, "at": "", "people": 0, "hour": 12.5, "traffic": 0, "parked": 1, "density": 1.0, "carshadows": 1, "carbodies": 1, "look": "1", "cycle": 0.0, "clock": 7.0, "celestial": 1, "sea": 1, "weather": "", "air": 0, "cars": 0, "carenv": 1, "shadowtune": 1, "bloom": 0, "upscale": -1, "sharp": 0.2, "glow": 1, "blobs": 0, "citylight": 1.0, "ground": 1.0, "pdensity": 1.0, "wet": 0.0, "reflect": 1, "shots": "", "plan": "default", "scale": 0.0, "quit": false, "lead": 2.0, "maxcells": 30, "loading": 2, "bodies": 6, "coltris": 1200, "colms": 2.0, "loader": 0, "gpureserve": 192, "lights": 26, "nowarm": false, "nocol": false, "hide": false, "probe": false, "tiers": false, "band": 8.0, "arrive": 0.5, "nofarground": false, "census": "both", "views": "", "censussecs": 2.0, "warmnight": true, "colrange": 100.0, "boost": 4.0, "rooms": 1, "maxfps": 0, "physhz": 0, "near": 100.0, "perf": 0, "fxaa": 1, "midsplit": "", "shadowmap": 0, "carcull": 0, "lodpx": 0.0, "shadowdist": 0.0, "occ": 1, "bldglod": -1, "bldglodm": "", "runtime": "", "skylite": 0, "skysheen": 1}
 var out_lines: PackedStringArray = []
 var own_drives: Array = []      # from --drive=...: used instead of the plan
 
@@ -174,7 +174,7 @@ func _ready() -> void:
 			var f := a.trim_prefix("--drive=").split("/")
 			if f.size() == 5: own_drives.append([f[0], f[1], float(f[2]) / 3.6, float(f[3]), float(f[4])])
 			else: push_warning("RIG: --drive needs NAME/ROUTE/SPEED_KMH/SECONDS/NIGHT, got: " + a)
-		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near", "perf", "fxaa", "midsplit", "shadowmap", "carcull", "lodpx", "shadowdist", "occ", "bldglod", "bldglodm", "runtime"]:
+		for k: String in ["car", "walk", "walkshot", "walkcrowd", "water", "at", "people", "hour", "traffic", "parked", "density", "carshadows", "carbodies", "plan", "scale", "lead", "maxcells", "loading", "bodies", "lights", "coltris", "loader", "gpureserve", "colms", "band", "arrive", "look", "cycle", "clock", "celestial", "sea", "weather", "air", "cars", "carenv", "shadowtune", "bloom", "glow", "blobs", "citylight", "ground", "pdensity", "wet", "upscale", "sharp", "reflect", "shots", "census", "views", "censussecs", "colrange", "boost", "rooms", "maxfps", "physhz", "near", "perf", "fxaa", "midsplit", "shadowmap", "carcull", "lodpx", "shadowdist", "occ", "bldglod", "bldglodm", "runtime", "skylite", "skysheen"]:
 			if a.begins_with("--%s=" % k):
 				var v := a.trim_prefix("--%s=" % k)
 				opt[k] = v if k in ["car", "walk", "walkshot", "at", "plan", "shots", "look", "weather", "census", "views", "midsplit", "bldglodm", "runtime"] else (float(v) if k in ["water", "citylight", "ground", "pdensity", "density", "scale", "lead", "colms", "band", "arrive", "sharp", "wet", "cycle", "clock", "censussecs", "colrange", "boost", "near", "lodpx", "shadowdist"] else int(v))
@@ -269,6 +269,12 @@ func _ready() -> void:
 	if String(opt.runtime) != "": st.runtime_dir = "res://map_dc/coronado/city_kit/runtime_%s/" % String(opt.runtime)
 	st.lead_seconds = float(opt.lead); st.max_cells = int(opt.maxcells); st.max_loading = int(opt.loading); st.bodies_per_frame = int(opt.bodies); st.body_tris_per_frame = int(opt.coltris); st.loader_mode = int(opt.loader); st.gpu_reserve_mb = int(opt.gpureserve); st.col_ms_per_frame = float(opt.colms); st.attach_bodies = not opt.nocol; st.show_cells = not opt.hide; st.probe = opt.probe
 	st.col_range = float(opt.colrange); st.prepare_boost = float(opt.boost); st.col_background = not ("--colnobg" in args)
+	# (30 Nov, reports/SKY REFLECTION.md) --skylite=1: the city's lit shaders without the engine's sky reflection read
+	# (CK_SKY_LITE, shaders/rt/rt_sky_lite.gdshaderinc); it needs the look's globals, so never without the look.
+	# --skysheen=0 (with it): the ambient only, no sheen and no soft-sky read (the A/B of the sheen's own cost)
+	if look == null: opt.skylite = 0
+	st.sky_lite = int(opt.skylite) == 1
+	RenderingServer.global_shader_parameter_set(&"ck_sky_lite", 1.0 if int(opt.skysheen) != 0 else 0.0)
 	st.tiers = opt.tiers; st.tier_band = float(opt.band); st.arrive_s = float(opt.arrive); st.far_ground = not opt.nofarground; st.rooms = int(opt.rooms) != 0; st.near_m = float(opt.near); add_child(st)      # --rooms=0: no walk-in rooms (B14 A/B)
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	RenderingServer.frame_pre_draw.connect(func() -> void: _t_pre = Time.get_ticks_usec())
@@ -367,7 +373,7 @@ func _night(v: float) -> void:
 
 func _run() -> void:
 	var R := RenderingServer
-	_say("start engine=%s device=%s gpu=%s screen=%s scale=%.2f look=%s bloom=%d upscale=%d sharp=%.2f reflect=%d plan=%s lead=%.1f maxcells=%d loading=%d bodies=%d lights=%d loader=%d coltris=%d cells_baked=%d tiers=%s band=%.1f arrive=%.2f far_ground=%s tier_materials=%d bldglod=%.0f bldglodm=%s" % [Engine.get_version_info().string, OS.get_model_name(), R.get_video_adapter_name(), str(DisplayServer.window_get_size()), float(opt.scale), String(opt.look), int(opt.bloom), int(opt.upscale), float(opt.sharp), int(opt.reflect), opt.plan, float(opt.lead), int(opt.maxcells), int(opt.loading), int(opt.bodies), int(opt.lights), int(opt.loader), int(opt.coltris), st.cells.size(), str(opt.tiers), float(opt.band), float(opt.arrive), str(not opt.nofarground), int(st.stats.get("tier_materials", 0)), bldg_lod, String(opt.bldglodm) if String(opt.bldglodm) != "" else "default"])
+	_say("start engine=%s device=%s gpu=%s screen=%s scale=%.2f look=%s bloom=%d upscale=%d sharp=%.2f reflect=%d plan=%s lead=%.1f maxcells=%d loading=%d bodies=%d lights=%d loader=%d coltris=%d cells_baked=%d tiers=%s band=%.1f arrive=%.2f far_ground=%s tier_materials=%d bldglod=%.0f bldglodm=%s skylite=%d lite_materials=%d skysheen=%d" % [Engine.get_version_info().string, OS.get_model_name(), R.get_video_adapter_name(), str(DisplayServer.window_get_size()), float(opt.scale), String(opt.look), int(opt.bloom), int(opt.upscale), float(opt.sharp), int(opt.reflect), opt.plan, float(opt.lead), int(opt.maxcells), int(opt.loading), int(opt.bodies), int(opt.lights), int(opt.loader), int(opt.coltris), st.cells.size(), str(opt.tiers), float(opt.band), float(opt.arrive), str(not opt.nofarground), int(st.stats.get("tier_materials", 0)), bldg_lod, String(opt.bldglodm) if String(opt.bldglodm) != "" else "default", int(opt.skylite), int(st.stats.get("lite_materials", 0)), int(opt.skysheen)])
 	# The native module (traffic and people in C++, docs/TRAFFIC_PEOPLE_PORT.md; built by native/build.sh, not in git).
 	# Asked through ClassDB by name: this script must still load in a checkout that has not built it. No script fall-back.
 	if ClassDB.class_exists(&"CityNative"):
@@ -735,7 +741,23 @@ func _drive(seg: Array) -> void:
 	_say("  objects %s all=%d nodes=%d orphan_nodes=%d resources=%d | streamer: cells in=%d, bodies waiting=%d, nodes leaving=%d" % [name, int(Performance.get_monitor(Performance.OBJECT_COUNT)), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)), st.loaded_count(), st.pending_count(), st.leaving_count()])
 	if traffic: _say("  traffic %s %s" % [name, String(traffic.call(&"report"))])
 	if people: _say("  people %s %s | %s" % [name, String(people.call(&"report")), str(people.call(&"stats"))])
-	_say("  mem %s static_mb=%.0f video_mb=%.0f tex_mb=%.0f buf_mb=%.0f" % [name, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, R.get_rendering_info(R.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, R.get_rendering_info(R.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, R.get_rendering_info(R.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0])
+	_say("  " + mem_line(name))
+
+## (30 Nov, memory; Yasin: "Give me a detailed list of where that memory goes") one line: Godot's own counts (static = the
+## engine's CPU allocations; video / textures / buffers = what it asked the GPU for), the Vulkan allocator's totals (with
+## its blocks' unused room) and the process as the kernel sees it (/proc/self/status: resident, anonymous, file-backed)
+func mem_line(name: String) -> String:
+	var R := RenderingServer
+	var rd := R.get_rendering_device()
+	var vk := ""
+	if rd: vk = " vk_total_mb=%.0f vk_tex_mb=%.0f vk_buf_mb=%.0f" % [rd.get_memory_usage(RenderingDevice.MEMORY_TOTAL) / 1048576.0, rd.get_memory_usage(RenderingDevice.MEMORY_TEXTURES) / 1048576.0, rd.get_memory_usage(RenderingDevice.MEMORY_BUFFERS) / 1048576.0]
+	var proc := ""
+	var f := FileAccess.open("/proc/self/status", FileAccess.READ)
+	if f:
+		for ln in f.get_as_text().split("\n"):
+			if ln.begins_with("VmRSS") or ln.begins_with("RssAnon") or ln.begins_with("RssFile") or ln.begins_with("VmSwap"):
+				var p := ln.split(":"); proc += " %s_mb=%.0f" % [p[0].strip_edges(), float(p[1].strip_edges().split(" ")[0]) / 1024.0]
+	return "mem %s static_mb=%.0f static_peak_mb=%.0f video_mb=%.0f tex_mb=%.0f buf_mb=%.0f%s%s" % [name, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC_MAX) / 1048576.0, R.get_rendering_info(R.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, R.get_rendering_info(R.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, R.get_rendering_info(R.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, vk, proc]
 
 ## --plan=shots (19 Nov, the tiers): pictures from the phone at set distances, to compare the tier settings. A building
 ## on 7th St at distances round the two switches (60 m, 220 m), and the street ahead (the far ground beyond the loaded
@@ -828,7 +850,7 @@ const CENSUS_DAY := ["baseline", "hide_plants", "hide_props_near", "hide_props_m
 	"hide_ground", "hide_wear", "hide_far", "hide_far_ground", "hide_misc", "hide_rooms", "shadows_off", "shadow_map_2048", "shadow_map_1024",
 	"fxaa_off", "scale_0.50", "scale_0.67", "scale_0.85", "scale_1.00", "cheap_bldg_mid", "cheap_bldg_all", "bldg_lod_on", "bldg_lod_off", "cheap_props_mid",
 	"cheap_plants_mid", "plants_opaque", "look_parts_off", "look_contact_off", "look_windows_off", "look_glass_off", "look_detail_off",
-	"look_signs_off", "look_propmaps_off", "look_between_off", "baseline", "sky_reflection_off", "baseline"]      # (the reflection last: switching it back on left the GPU slower until the next teleport, phone 19 Nov)
+	"look_signs_off", "look_propmaps_off", "look_between_off", "baseline", "sky_sheen_off", "sky_lite_flip", "baseline", "sky_reflection_off", "baseline"]      # (the reflection last: switching it back on left the GPU slower until the next teleport, phone 19 Nov)
 const CENSUS_NIGHT := ["baseline", "lights_0", "lights_1", "window_glow_off", "look_windows_off", "look_signs_off", "hide_glow", "bldg_lod_on", "bldg_lod_off", "baseline"]
 ## the look pack's parts that have a global switch (docs/LOOK_OVERVIEW.md); 1 = on (the default), 0 = off
 const LOOK_PARTS := ["contact", "windows", "glass", "detail", "signs", "propmaps", "between"]
@@ -906,7 +928,8 @@ func _census_prop_mats(kind: String) -> Array:
 
 func _census_swap_shader(mats: Array, defines: Array) -> void:
 	for m: ShaderMaterial in mats:
-		var was := m.shader; m.shader = st.shader_variant(st.baked_shader(m), defines)
+		var plain: Shader = st.baked_shader(m)
+		var was := m.shader; m.shader = st.shader_variant(plain, defines + Array(st.defines_for(plain)))      # (the run's CK_TIERS / CK_SKY_LITE stay)
 		_cz_undo.append(func() -> void: m.shader = was)
 
 func _census_cheap_bldg(tiers: Array) -> void:
@@ -915,7 +938,7 @@ func _census_cheap_bldg(tiers: Array) -> void:
 			var mi := n as MeshInstance3D; var was := mi.get_surface_override_material(0) as ShaderMaterial
 			if was == null or not st.baked_shader(was).resource_path.ends_with("rt_bldg.gdshader"): continue
 			if not _cz_mat_cache.has(was):
-				var c := was.duplicate() as ShaderMaterial; c.shader = st.shader_variant(st.baked_shader(was), ["CK_CHEAP"]); _cz_mat_cache[was] = c
+				var c := was.duplicate() as ShaderMaterial; c.shader = st.shader_variant(st.baked_shader(was), ["CK_CHEAP"] + Array(st.defines_for(st.baked_shader(was)))); _cz_mat_cache[was] = c
 			mi.set_surface_override_material(0, _cz_mat_cache[was])
 			_cz_undo.append(func() -> void: mi.set_surface_override_material(0, was))
 
@@ -932,6 +955,11 @@ func _census_apply(state: String) -> void:
 		R.directional_shadow_atlas_set_size(sz, true); _cz_undo.append(func() -> void: R.directional_shadow_atlas_set_size(was, true))
 	elif state == "fxaa_off":
 		var vp := get_viewport(); vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED; _cz_undo.append(func() -> void: vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA)
+	elif state == "sky_sheen_off":      # (30 Nov) with --skylite=1: the lite shaders' sheen and soft-sky read off (the ambient stays); without it nothing changes
+		R.global_shader_parameter_set(&"ck_sky_lite", 0.0); _cz_undo.append(func() -> void: R.global_shader_parameter_set(&"ck_sky_lite", 1.0 if int(opt.skysheen) != 0 else 0.0))
+	elif state == "sky_lite_flip":      # (30 Nov) the city's shaders to the other sky-lite way (--skylite=0 run: the saving of the lite way; =1: the cost of the engine's)
+		if look != null:
+			var was_l: bool = st.sky_lite; st.set_sky_lite(not was_l); _cz_undo.append(func() -> void: st.set_sky_lite(was_l))
 	elif state == "sky_reflection_off":
 		var was2 := env.reflected_light_source; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED; _cz_undo.append(func() -> void: env.reflected_light_source = was2)
 	elif state.begins_with("scale_"):
@@ -989,10 +1017,11 @@ func _census_frames(secs: float, p: Vector3) -> Dictionary:
 
 func _census_state(view: String, state: String, p: Vector3, base: float, secs: float) -> float:
 	_census_apply(state)
-	for i in 2: await _census_frames(0.25, p)      # settle: the new state's first frames (a shader built for the first time) are not counted
+	for i in (8 if state == "sky_lite_flip" else 2): await _census_frames(0.25, p)      # settle: the new state's first frames (a shader built for the first time) are not counted (2 s for a whole new set of city shaders)
 	var r: Dictionary = await _census_frames(secs, p)
 	_census_undo()
 	var save := base - float(r.gpu) if base > 0.0 else 0.0
+	if state == "sky_lite_flip": state = "sky_lite_off" if st.sky_lite else "sky_lite_on"      # (named after what it measured: the flip is undone by now)
 	_say("census %s %s gpu_ms med=%.2f p95=%.2f saves=%.2f | draw_cpu_ms med=%.2f | draws=%d tris=%dk frames=%d" % [view, state, float(r.gpu), float(r.gpu95), save, float(r.cpu), int(r.draws), int(r.tris) / 1000, int(r.frames)])
 	return float(r.gpu)
 
@@ -1019,7 +1048,7 @@ func _census() -> void:
 	var which := String(opt.census); var secs := float(opt.censussecs)
 	if look == null:      # the whole look off (--look=0): its shader parts off too, so the city draws as before the look
 		for part: String in LOOK_PARTS: RenderingServer.global_shader_parameter_set(StringName("ck_look_" + part), 0.0)
-	_say("census look=%s glow=%s reflect=%s" % [String(opt.look), str(opt.get("glow", "?")), str(opt.get("reflect", "?"))])
+	_say("census look=%s glow=%s reflect=%s skylite=%d skysheen=%d" % [String(opt.look), str(opt.get("glow", "?")), str(opt.get("reflect", "?")), int(opt.skylite), int(opt.skysheen)])
 	var only: PackedStringArray = String(opt.views).split(",", false)
 	for v: Array in CENSUS_VIEWS:
 		if not only.is_empty() and not (String(v[0]) in only): continue

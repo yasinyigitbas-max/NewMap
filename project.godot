@@ -195,3 +195,38 @@ ck_tier_band={
 "type": "float",
 "value": 0.0
 }
+; sky lite (30 Nov, reports/SKY REFLECTION.md; shaders/rt/rt_sky_lite.gdshaderinc): what the city's CK_SKY_LITE shaders take in
+; the place of the engine's ambient and sky reflection. look.gd sets them at every time-of-day change (the engine's
+; ambient in linear x energy; the blurred sky up / level / down; the soft sky for glass); ck_sky_lite 0 = no sheen
+ck_sky_amb={
+"type": "vec3",
+"value": Vector3(0.255, 0.294, 0.347)
+}
+ck_sky_hi={
+"type": "vec3",
+"value": Vector3(0.2, 0.25, 0.32)
+}
+ck_sky_lo={
+"type": "vec3",
+"value": Vector3(0.4, 0.4, 0.38)
+}
+ck_sky_dn={
+"type": "vec3",
+"value": Vector3(0.6, 0.57, 0.46)
+}
+ck_sky_sunc={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+ck_sky_sund={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+ck_sky_lite={
+"type": "float",
+"value": 1.0
+}
+ck_sky_soft={
+"type": "sampler2D",
+"value": ""
+}

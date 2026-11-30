@@ -137,7 +137,72 @@ static var PRESETS := {
 @export var cycle_step := 0.5                       ## seconds between two updates of the sky (and its reflection maps)
 @export_range(0.0, 1.0) var grade := 1.0           ## strength of the colour grade (the lookup table); 0 = none
 @export_range(0.0, 1.0) var city_light := 1.0      ## look uplift (28 Nov): the baked sky / far-shadow maps (rt_city_light); 0 = off
+@export var lite_gain := 1.0                        ## sky lite (30 Nov): the city shaders' sheen x this (1 = the calibrated match with the engine's map)
 const CITY_LIGHT_DIR := "res://map_dc/coronado/city_kit/runtime/far/"
+
+## SKY LITE (30 Nov 2026, reports/SKY REFLECTION.md). With the streamer's sky_lite (rig --skylite=1) the city's shaders
+## (shaders/rt/rt_sky_lite.gdshaderinc, CK_SKY_LITE) read no engine reflection map: they add the engine's ambient light
+## themselves (ck_sky_amb) and the sky's faint sheen from three colours of the blurred sky (ck_sky_hi straight up, ck_sky_lo
+## at the horizon, ck_sky_dn below it), and their glass and polished metal read the soft sky (ck_sky_soft, sky_soft.gdshader).
+## The three colours: the hour's sky as sky_common.gdshaderinc draws it - its colour run, the clouds by their cover (the
+## noise texture's own statistics below), the sun's and the moon's glow - averaged over a cos^2 lobe (about the engine's
+## map at roughness 0.7), by height in 12 bands of 7.5 degrees. ~200 steps of arithmetic once per time-of-day change.
+const LITE_Y := [0.0653, 0.1947, 0.3208, 0.4413, 0.5544, 0.6579, 0.7502, 0.8297, 0.8950, 0.9449, 0.9787, 0.9957]      # sin(height) of each band
+const LITE_W_UP := [0.0022, 0.0151, 0.0387, 0.0690, 0.1006, 0.1280, 0.1458, 0.1502, 0.1391, 0.1126, 0.0733, 0.0254]   # the up lobe's share of each band
+const LITE_W_LO := [0.0973, 0.0924, 0.0832, 0.0707, 0.0564, 0.0418, 0.0282, 0.0170, 0.0086, 0.0034, 0.0008, 0.0001]   # a level lobe's (the other half: below the horizon)
+## the clouds' mean cover, and how much of it is their darker middles, for edge = 1 - cloud_cover = 0, 0.1 .. 1 with
+## cloud_soft 0.18 and 0.24 (Python over sky_noise.png, the shape and the detail read independently)
+const LITE_M18 := [0.990, 0.937, 0.795, 0.577, 0.368, 0.216, 0.118, 0.052, 0.012, 0.001, 0.0]
+const LITE_Q18 := [0.741, 0.576, 0.444, 0.364, 0.307, 0.238, 0.146, 0.059, 0.013, 0.0, 0.0]
+const LITE_M24 := [0.977, 0.899, 0.730, 0.512, 0.320, 0.185, 0.097, 0.039, 0.008, 0.0, 0.0]
+const LITE_Q24 := [0.750, 0.598, 0.480, 0.407, 0.350, 0.274, 0.170, 0.072, 0.016, 0.0, 0.0]
+const LITE_PARAMS := ["zenith", "middle", "haze", "cloud_lit", "cloud_dark", "cloud_cover", "cloud_alpha", "cloud_low", "cloud_soft", "sun_col", "sun_dir", "sun_scatter", "sun_halo", "sun_disc", "disc_cos", "sun_glare", "moon_dir", "moon_amount"]
+
+static func _lin3(c: Variant) -> Vector3:
+	var k: Color = c if c is Color else (Color((c as Vector3).x, (c as Vector3).y, (c as Vector3).z) if c is Vector3 else Color(0, 0, 0))
+	k = k.srgb_to_linear()
+	return Vector3(k.r, k.g, k.b)
+
+static func _tab(t: Array, e: float) -> float:
+	var x := clampf(e, 0.0, 1.0) * 10.0; var i := mini(int(x), 9)
+	return lerpf(float(t[i]), float(t[i + 1]), x - float(i))
+
+## the blurred sky [up, level, down, the sun's glow (x its lobe's weight), towards the sun] (linear) for the sky shader's parameters p (LITE_PARAMS, as set on the sky material)
+static func sky_lite_domes(p: Dictionary) -> PackedVector3Array:
+	var haze := _lin3(p.haze); var mid := _lin3(p.middle); var zen := _lin3(p.zenith)
+	var edge := 1.0 - float(p.cloud_cover); var ks := clampf((float(p.cloud_soft) - 0.18) / 0.06, 0.0, 1.0)
+	var m := lerpf(_tab(LITE_M18, edge), _tab(LITE_M24, edge), ks) * float(p.cloud_alpha)
+	var cc := _lin3(p.cloud_lit).lerp(_lin3(p.cloud_dark), lerpf(_tab(LITE_Q18, edge), _tab(LITE_Q24, edge), ks))
+	var low := float(p.cloud_low)
+	var hi := Vector3.ZERO; var lo := haze * 0.5      # (a level lobe's lower half sees under the horizon: the haze)
+	for i in 12:
+		var y: float = LITE_Y[i]
+		var col := haze.lerp(mid.lerp(zen, smoothstep(0.0, 0.8, y)), 1.0 - exp(-y * 6.0))
+		col = col.lerp(cc, m * smoothstep(0.015, low, y))
+		hi += col * float(LITE_W_UP[i]); lo += col * float(LITE_W_LO[i])
+	var dn := haze
+	var sun_k := Vector3.ZERO
+	# the sun's and the moon's glow, small next to the lobe: their whole light x the lobe in their direction (1 / its
+	# integral 2 pi / 3; a level lobe averaged round the compass: cos^2(height) / 4)
+	for j in 2:
+		var d: Vector3 = ((p.sun_dir if j == 0 else p.moon_dir) as Vector3).normalized(); var k := 3.0 / TAU
+		var cl := m * smoothstep(0.015, low, d.y) if d.y > 0.0 else 0.0      # the clouds in front of it
+		var pw: Vector3
+		if j == 0:      # the sun: its wide scatter (sd^8), and above the horizon its halo, glare and disc
+			var up_k := smoothstep(-0.06, 0.03, d.y)
+			pw = _lin3(p.sun_col) * (float(p.sun_scatter) * TAU / 9.0 * (1.0 + 0.5 * cl) + up_k * (1.0 - cl) * (float(p.sun_halo) * TAU / 65.0 + float(p.sun_glare) * TAU / 1800.0 + float(p.sun_disc) * TAU * maxf(1.0 - float(p.disc_cos) - 0.000125, 0.0)))
+		else:      # the moon (its default colour): its halo and disc (sky_common: 0.12 x exp(-700 x), ~2 x a 1.1 degree disc)
+			pw = Vector3(0.71, 0.77, 0.93) * float(p.moon_amount) * (1.0 - cl) * 0.0035
+		if j == 0: sun_k = pw * k; continue      # the sun by its direction, in the shader (ck_sky_sun): a street facing away from it gets none of its glow
+		hi += pw * (maxf(d.y, 0.0) ** 2 * k); lo += pw * ((1.0 - d.y * d.y) * 0.25 * k); dn += pw * (maxf(-d.y, 0.0) ** 2 * k)
+	return PackedVector3Array([hi, lo, dn, sun_k, ((p.sun_dir as Vector3).normalized())])
+
+static var _lite_added := {}
+## set a shader global, adding it first when the project does not have it (global_shader_parameter_get_list() is
+## empty outside the editor: the project's [shader_globals] are asked through ProjectSettings, as above)
+static func _set_global(n: StringName, type: int, v: Variant) -> void:
+	if ProjectSettings.has_setting("shader_globals/" + String(n)) or _lite_added.has(n): RenderingServer.global_shader_parameter_set(n, v)
+	else: RenderingServer.global_shader_parameter_add(n, type, v); _lite_added[n] = true
 
 var env: Environment
 var sun: DirectionalLight3D
@@ -155,6 +220,9 @@ static var _map_added := false
 var sky_map: SubViewport        # look job 5: the sky as a 128 x 64 panorama for reflections (global ck_sky_map)
 var _map_mat: ShaderMaterial
 var car_map: SubViewport        # queue 2 job 6: the sky map in the car shader's layout (env_pano)
+var sky_soft: SubViewport       # sky lite (30 Nov): the sky map blurred, for the city's glass (global ck_sky_soft)
+var _soft_due := 0              # frames until the soft sky is drawn (one after the sky map, so it reads the new one)
+var lite_domes := PackedVector3Array()      # sky lite: the last [up, level, down] sent to the shaders (for the calibration)
 static var _refl_added := false
 var _luts := {}
 
@@ -193,6 +261,12 @@ func _ready() -> void:
 		RenderingServer.global_shader_parameter_add(&"ck_sky_map", RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D, sky_map.get_texture())
 		RenderingServer.global_shader_parameter_add(&"ck_wet", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, wet); _map_added = true
 	else: RenderingServer.global_shader_parameter_set(&"ck_sky_map", sky_map.get_texture())
+	# sky lite (30 Nov): the soft sky for the city's glass, 32 x 32 (project.godot [shader_globals] ck_sky_soft)
+	sky_soft = SubViewport.new(); sky_soft.size = Vector2i(32, 32); sky_soft.use_hdr_2d = true; sky_soft.transparent_bg = false
+	sky_soft.render_target_update_mode = SubViewport.UPDATE_ONCE; sky_soft.disable_3d = true
+	var srect := ColorRect.new(); srect.size = Vector2(32, 32); var smat := ShaderMaterial.new(); smat.shader = load("res://tools/city/look/sky_soft.gdshader")
+	srect.material = smat; sky_soft.add_child(srect); add_child(sky_soft)
+	_set_global(&"ck_sky_soft", RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D, sky_soft.get_texture())
 	if sea:      # one draw, built once; C++ CitySea (native/src/city_sea.*), drawn after the city (20 Nov: 13 ms at the waterfront)
 		var sea_mi: Node = ClassDB.instantiate(&"CitySea"); sea_mi.call(&"build"); add_child(sea_mi)
 	if air: add_child(Air.build())      # one draw, nothing per frame
@@ -257,7 +331,9 @@ var _wet_mat: ShaderMaterial
 func _wet_ground(cell: Node) -> void:
 	for g: Node in cell.find_children("*", "GeometryInstance3D", true, false):
 		var gi := g as GeometryInstance3D; var sm := gi.material_override as ShaderMaterial
-		if sm == null or sm.shader == null or not sm.shader.resource_path.ends_with("rt_ground.gdshader"): continue
+		if sm == null or sm.shader == null: continue
+		var bsh: Shader = _stream.call(&"baked_shader", sm) if _stream and _stream.has_method(&"baked_shader") else sm.shader      # (sky lite: the shader may be a CK_SKY_LITE variant, made at run time without a path)
+		if bsh == null or not bsh.resource_path.ends_with("rt_ground.gdshader"): continue
 		if _wet_mat == null:
 			_wet_mat = ShaderMaterial.new(); _wet_mat.shader = load("res://tools/city/look/demo_wet_ground.gdshader")
 			_wet_mat.set_shader_parameter(&"ground_arr", sm.get_shader_parameter(&"ground_arr")); _wet_mat.set_shader_parameter(&"puddle_tex", load(NOISE_PATH))
@@ -287,6 +363,9 @@ func _park(cell: Node) -> void:
 		holder.add_child(mi)
 
 func _process(dt: float) -> void:
+	if _soft_due > 0:      # sky lite: the soft sky, drawn the frame after the sky map (which it reads)
+		_soft_due -= 1
+		if _soft_due == 0 and sky_soft: sky_soft.render_target_update_mode = SubViewport.UPDATE_ONCE
 	if cycle > 0.0:      # the running day: the clock moves every frame, the look follows every `cycle_step` seconds
 		hour = fposmod(hour + 24.0 * dt / cycle, 24.0); _cycle_t += dt
 		if _map_seen > 0 and _map_seen < 39:      # the redraw asked for in the last step: what did it cost?
@@ -417,6 +496,17 @@ func _apply(t0: Dictionary) -> void:
 		m.set_shader_parameter(&"sun_scatter", sun.light_energy * env.fog_sun_scatter)      # the fog's own sun glow, so sky and fog agree
 	sky_map.render_target_update_mode = SubViewport.UPDATE_ONCE
 	if car_map: car_map.render_target_update_mode = SubViewport.UPDATE_ONCE
+	# sky lite (30 Nov): what the city's shaders take in the place of the engine's ambient and reflection map
+	# (rt_sky_lite.gdshaderinc; read only by the CK_SKY_LITE variants): the ambient exactly as the engine sends it
+	# (linear colour x energy), the blurred sky from the sky material's own numbers, the soft sky one frame later
+	var ac := env.ambient_light_color.srgb_to_linear() * env.ambient_light_energy
+	_set_global(&"ck_sky_amb", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(ac.r, ac.g, ac.b))
+	var lp := {}
+	for k: String in LITE_PARAMS: lp[k] = sky_mat.get_shader_parameter(k)
+	lite_domes = sky_lite_domes(lp)
+	for i in 4: _set_global([&"ck_sky_hi", &"ck_sky_lo", &"ck_sky_dn", &"ck_sky_sunc"][i], RenderingServer.GLOBAL_VAR_TYPE_VEC3, lite_domes[i] * lite_gain)
+	_set_global(&"ck_sky_sund", RenderingServer.GLOBAL_VAR_TYPE_VEC3, lite_domes[4])
+	_soft_due = 2
 	var gl := Vector3(env.ambient_light_color.r, env.ambient_light_color.g, env.ambient_light_color.b) * env.ambient_light_energy + Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * sun.light_energy * maxf(light_v.y, 0.0) * 0.6
 	_map_mat.set_shader_parameter(&"ground_col", gl * 0.11)      # asphalt-dark street under the horizon of the sky map
 	# the building session's glass (claude/look-buildings, rt_bldg.gdshader) reflects a two-colour sky: keep it this sky

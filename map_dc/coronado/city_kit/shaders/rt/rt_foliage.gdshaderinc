@@ -13,7 +13,11 @@
 // square is mirror-tiled over the crown, projected three ways in the tree's rest space (so it does not swim in the
 // wind), the picture's gaps darker (depth), the vertex colour its occlusion. Its material draws before the cards
 // (render_priority), so the cards' pixels behind it fail the depth test before they are shaded.
+#ifdef CK_SKY_LITE
+render_mode ambient_light_disabled;      // (sky lite: no engine ambient / reflection read; rt_sky_lite.gdshaderinc adds them back)
+#endif
 #include "res://map_dc/coronado/city_kit/shaders/rt/rt_tier.gdshaderinc"
+#include "res://map_dc/coronado/city_kit/shaders/rt/rt_sky_lite.gdshaderinc"
 #include "res://map_dc/coronado/city_kit/shaders/rt/rt_city_light.gdshaderinc"
 uniform sampler2DArray albedo_arr : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2DArray normal_arr : hint_normal, filter_linear_mipmap, repeat_disable;
@@ -128,5 +132,8 @@ void fragment() {
 	ALPHA_SCISSOR_THRESHOLD = scissor;
 #endif
 #endif
+#endif
+#ifdef CK_SKY_LITE
+	EMISSION += ck_lite_light(ALBEDO, ROUGHNESS, METALLIC, 0.5, AO, NORMAL, VIEW, INV_VIEW_MATRIX);      // (sky lite: the engine's ambient, the sky's sheen)
 #endif
 }

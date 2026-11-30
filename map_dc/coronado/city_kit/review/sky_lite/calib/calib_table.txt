@@ -1,0 +1,28 @@
+CALIB day grey  lite-engine mean/abs %:  -0.6/ 1.5  -0.6/ 1.3  -0.4/ 1.1  +0.3/ 1.6  +0.8/ 1.5  +0.9/ 1.2  +0.9/ 1.0 | reflection share %:   28   27   26   24   21   17   14
+CALIB day dark  lite-engine mean/abs %:  -1.8/ 4.7  -1.8/ 4.2  -1.2/ 3.6  +1.5/ 6.0  +3.8/ 6.6  +4.5/ 5.9  +5.6/ 6.2 | reflection share %:   86   85   85   83   81   77   71
+CALIB day metal lite-engine mean/abs %:  -2.2/ 5.8  -2.2/ 5.2  -1.4/ 4.4  +2.3/ 7.8  +5.5/ 9.1  +6.8/ 8.5  +9.1/ 9.7 | reflection share %:  100  100  100  100  100  100  100
+CALIB golden grey  lite-engine mean/abs %:  -0.9/ 1.6  -0.9/ 1.5  -0.7/ 1.4  -0.3/ 2.0  +0.3/ 1.4  +0.6/ 1.1  +1.0/ 1.2 | reflection share %:   31   31   29   28   24   20   16
+CALIB golden dark  lite-engine mean/abs %:  -2.6/ 4.6  -2.6/ 4.3  -2.2/ 4.1  -0.4/ 6.5  +1.5/ 5.3  +2.6/ 4.3  +5.1/ 5.6 | reflection share %:   87   87   87   86   83   80   75
+CALIB golden metal lite-engine mean/abs %:  -3.3/ 5.5  -3.3/ 5.1  -2.6/ 4.9  -0.1/ 8.2  +2.4/ 7.0  +3.8/ 5.7  +7.2/ 7.7 | reflection share %:  100  100  100  100  100  100  100
+CALIB night grey  lite-engine mean/abs %:  +0.0/ 0.4  +0.0/ 0.4  +0.0/ 0.3  +0.1/ 0.3  +0.1/ 0.2  +0.1/ 0.1  +0.1/ 0.1 | reflection share %:    2    2    2    2    2    1    1
+CALIB night dark  lite-engine mean/abs %:  +0.2/ 5.1  +0.1/ 4.6  +0.2/ 3.7  +1.4/ 4.0  +1.7/ 2.8  +1.3/ 1.5  +1.0/ 1.0 | reflection share %:   26   26   25   23   20   16   13
+CALIB night metal lite-engine mean/abs %:  +0.7/20.7  +0.0/18.7  +0.6/16.1  +6.7/19.1 +10.4/16.1  +9.9/11.2  +9.6/ 9.7 | reflection share %:  100  100  100  100  100  100  100
+CALIB overcast grey  lite-engine mean/abs %:  -0.3/ 0.8  -0.3/ 0.7  -0.3/ 0.5  -0.4/ 0.6  -0.3/ 0.4  -0.3/ 0.3  -0.2/ 0.2 | reflection share %:   16   15   14   13   11    9    7
+CALIB overcast dark  lite-engine mean/abs %:  -1.3/ 4.0  -1.5/ 3.6  -1.7/ 2.3  -2.1/ 3.4  -2.3/ 3.0  -2.1/ 2.2  -1.7/ 1.7 | reflection share %:   75   74   73   71   67   61   54
+CALIB overcast metal lite-engine mean/abs %:  -1.9/ 5.8  -2.1/ 5.1  -2.4/ 3.3  -3.2/ 5.1  -3.9/ 5.0  -4.2/ 4.2  -4.1/ 4.1 | reflection share %:  100  100  100  100  100  100  100
+CALIB day wall rough=0.6 lite-engine +0.5 % | reflection share 30 %
+CALIB day ground rough=0.6 lite-engine +14.8 % | reflection share 91 %
+CALIB golden wall rough=0.6 lite-engine -0.3 % | reflection share 33 %
+CALIB golden ground rough=0.6 lite-engine +9.3 % | reflection share 91 %
+CALIB night wall rough=0.6 lite-engine +0.4 % | reflection share 3 %
+CALIB night ground rough=0.6 lite-engine +18.5 % | reflection share 30 %
+CALIB overcast wall rough=0.6 lite-engine -0.6 % | reflection share 18 %
+CALIB overcast ground rough=0.6 lite-engine -7.7 % | reflection share 87 %
+CALIB day wall rough=0.9 lite-engine +0.4 % | reflection share 14 %
+CALIB day ground rough=0.9 lite-engine +10.4 % | reflection share 68 %
+CALIB golden wall rough=0.9 lite-engine +0.2 % | reflection share 15 %
+CALIB golden ground rough=0.9 lite-engine -4.4 % | reflection share 67 %
+CALIB night wall rough=0.9 lite-engine +0.0 % | reflection share 1 %
+CALIB night ground rough=0.9 lite-engine +3.0 % | reflection share 5 %
+CALIB overcast wall rough=0.9 lite-engine -0.1 % | reflection share 7 %
+CALIB overcast ground rough=0.9 lite-engine -8.7 % | reflection share 60 %
