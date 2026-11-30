@@ -30,7 +30,7 @@ PLANNED = [
 ]
 KIND_COL = {"chain": (210, 40, 40), "learning": (30, 100, 200), "service": (30, 140, 70), "hero": (130, 50, 170)}
 LEARN = {"school", "library", "community", "driving_school"}
-SERV = {"police", "clinic", "pawn", "tattoo", "bar", "hotel", "motel_office"}
+SERV = {"police", "clinic", "pawn", "tattoo", "bar", "hotel", "motel_office", "home"}
 ZONES = [("City Centre", "n_cc_"), ("High Street", "n_hs_"), ("Apartments", "n_apt_"), ("Commercial Strip", "m_"),
          ("Gritty Edge", "g_"), ("Industrial", "i_"), ("Hospital", "n_hp_"), ("Waterfront", "n_wf_"), ("University", "n_un_"),
          ("Crown Hill", "n_fw_"), ("Civic Square", "v_"), ("Ferry Landing", "n_ferry"), ("Downtown", "b_"), ("Stadium", "st_")]

@@ -113,7 +113,7 @@ func box(key: String, c: Vector3, size: Vector3) -> void:
 	var h := size * 0.5
 	_boxes.append([c.x, c.y, c.z, size.x, size.y, size.z, key])      # for the indoor checker's "unheld" rule
 	# (29 Nov: a "wall_<look>" material is a wall too: a partition painted another colour)
-	if (key == "wall" or key.begins_with("wall_")) and c.y - h.y <= floor_y + 0.1: _solids.append([c.x - h.x, c.z - h.z, c.x + h.x, c.z + h.z])
+	if (key == "wall" or key.begins_with("wall_")) and c.y - h.y <= floor_y + 0.1: _solids.append([c.x - h.x, c.z - h.z, c.x + h.x, c.z + h.z, c.y + h.y])      # (30 Nov: its top too - the bake's collision)
 	var x0 := c.x - h.x; var x1 := c.x + h.x; var y0 := c.y - h.y; var y1 := c.y + h.y; var z0 := c.z - h.z; var z1 := c.z + h.z
 	wall(key, "x", x1, z0, z1, y0, y1, 1.0); wall(key, "x", x0, z0, z1, y0, y1, -1.0)
 	wall(key, "z", z1, x0, x1, y0, y1, 1.0); wall(key, "z", z0, x0, x1, y0, y1, -1.0)
@@ -430,6 +430,9 @@ var opaque := false
 ## shop door is (a motel guest room's own door off the court). NOTE the bake opens only shop and civic doors today
 ## (bake_runtime.gd ROOM_OPEN / ROOM_DOORS): a room with an entry here needs O_apt_door added there for these.
 var entry: Array = []
+## (30 Nov) extra collision the bake adds to the room's (the outline's box, the partitions, a block per piece of
+## furniture): [cx, cy, cz, sx, sy, sz] boxes - a stair's steps, an upper floor, its railings, its walls (meta "walk_boxes")
+var walk_boxes: Array = []
 ## (29 Nov, Yasin: "what's that triangle shape in the room? It's in every other room too") sunlight came in through
 ## past the building's shell and drew a bright L on the floor (the room's shell casts no shadow). Every outer wall and
 ## every entrance gets a seal: a box at the room's wall that casts the sun's shadow and is never drawn (shadows only).
@@ -608,7 +611,7 @@ func build() -> Node3D:
 			gn.add_child(mmi); inst.free()
 	var wm := dec.build()
 	if wm: wm.name = "wear"; root.add_child(wm)
-	root.set_meta(&"floors", _floors); root.set_meta(&"solids", _solids); root.set_meta(&"entrances", _doors); root.set_meta(&"cut", _cut); root.set_meta(&"openings", _openings); root.set_meta(&"boxes", _boxes)
+	root.set_meta(&"floors", _floors); root.set_meta(&"solids", _solids); root.set_meta(&"entrances", _doors); root.set_meta(&"walk_boxes", walk_boxes); root.set_meta(&"cut", _cut); root.set_meta(&"openings", _openings); root.set_meta(&"boxes", _boxes)
 	# the room is drawn exactly as long as its building shows the near tier (0-62 m, the tier with the openings cut);
 	# past that the building's mid tier paints its windows shut again and the room is not needed. Lights fade out
 	# over the last 12 m so nothing pops.

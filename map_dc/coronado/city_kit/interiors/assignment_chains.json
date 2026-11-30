@@ -1503,6 +1503,32 @@
    "source": "heroes 29 Nov",
    "built": "am_un_nw",
    "hero": true
+  },
+  {
+   "id": "home_n1",
+   "piece": "n_hs_b6_tenth",
+   "label": "n1",
+   "model": "houses/tudor_brick",
+   "pos": [
+    154.1,
+    9.9,
+    -21.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -0.2,
+   "door_w": 1.0,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "home",
+   "name": "Home",
+   "style": "green",
+   "signs": [],
+   "why": "the player's home (player_home.json), remade by hand 30 Nov (Yasin: 'Completely remake it')",
+   "source": "home 30 Nov",
+   "built": "home_n1"
   }
  ]
 }

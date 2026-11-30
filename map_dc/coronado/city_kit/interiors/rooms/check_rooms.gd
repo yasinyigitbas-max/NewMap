@@ -160,7 +160,12 @@ func _run() -> void:
 	for f: String in rooms:
 		cur_locked = locked.has((DIR + f).trim_prefix("res://"))
 		var inst: Node3D = (load(DIR + f) as PackedScene).instantiate()
-		_room(f.get_basename(), inst)
+		# (30 Nov) a room on more than one floor (the player's home: the ground floor and the attic over it) records its
+		# "levels": each is checked as a room of its own - its props by height, its floors, partitions and way in
+		var lv: Array = inst.get_meta(&"levels", [])
+		if lv.is_empty(): _room(f.get_basename(), inst)
+		else:
+			for L: Dictionary in lv: _room(f.get_basename() + "@" + String(L.name), inst, L)
 		inst.free()
 	# the table: what kinds, how many, where
 	var kk: Array = by_kind.keys(); kk.sort()
@@ -234,11 +239,12 @@ func _shell(root: Node3D) -> Array:
 				out.append([xf * vv[ii[k] if ii.size() > 0 else k], xf * vv[ii[k + 1] if ii.size() > 0 else k + 1], xf * vv[ii[k + 2] if ii.size() > 0 else k + 2], what])
 	return out
 
-func _room(name: String, root: Node3D) -> void:
-	root.name = name
-	var floors: Array = root.get_meta(&"floors", [])
-	var solids: Array = root.get_meta(&"solids", [])
-	var doors: Array = root.get_meta(&"entrances", [])
+func _room(name: String, root: Node3D, lvl: Dictionary = {}) -> void:
+	root.name = name.get_slice("@", 0)
+	var floors: Array = lvl.get("floors", root.get_meta(&"floors", []))
+	var solids: Array = lvl.get("solids", root.get_meta(&"solids", []))
+	var doors: Array = lvl.get("doors", root.get_meta(&"entrances", []))
+	var yr := Vector2(float(lvl.get("y0", -INF)), float(lvl.get("y1", INF)))      # (a level: what stands between these heights)
 	var props: Array = []      # [base, center Vector2, half Vector2, angle, lift]
 	var pn := root.get_node_or_null("Props")
 	if pn == null: return
@@ -252,6 +258,7 @@ func _room(name: String, root: Node3D) -> void:
 		if base.begins_with("plant_"): fp = Vector2(minf(fp.x, 0.6), minf(fp.y, 0.6))   # pots: the pot, not the leaves
 		for i in mm.instance_count:
 			var t := mm.get_instance_transform(i)
+			if t.origin.y < yr.x or t.origin.y >= yr.y: continue
 			var ang := atan2(t.basis.z.x, t.basis.z.z)
 			props.append([base, Vector2(t.origin.x, t.origin.z), fp * 0.5, ang, t.origin.y])
 	var ground: Array = []
@@ -303,7 +310,7 @@ func _room(name: String, root: Node3D) -> void:
 	var ops := _openings(name, root, miny)
 	_wall_items(name, root, props, miny, shell, floors, solids, ops)
 	_review(name, props, ground, miny, floors, solids, ops)
-	_unheld(name, root, props, miny, floors, solids, shell)
+	_unheld(name, root, props, miny, floors, solids, shell, yr)
 	_ceiling_all(name, props, miny, shell)
 	# pot: indoors a plant stands in a pot - a garden plant (no pot in its model) cannot grow out of the floor
 	for g2: Array in ground:
@@ -508,9 +515,9 @@ func _wall_items(name: String, root: Node3D, props: Array, miny: float, shell: A
 ## unheld: every box of the room's own build must be held by something. Held = on the floor, or against a wall or
 ## partition (a side within 3 cm of one, or beyond the floor's edge), or up at the ceiling, or on a prop's top; and
 ## whatever touches a held box is held too (a shelf board on its bracket).
-func _unheld(name: String, root: Node3D, props: Array, miny: float, floors: Array, solids: Array, shell: Array) -> void:
+func _unheld(name: String, root: Node3D, props: Array, miny: float, floors: Array, solids: Array, shell: Array, yr := Vector2(-INF, INF)) -> void:
 	if not root.has_meta(&"boxes"): no_boxes += 1; return
-	var boxes: Array = root.get_meta(&"boxes", [])
+	var boxes: Array = (root.get_meta(&"boxes", []) as Array).filter(func(b: Array) -> bool: return float(b[1]) - float(b[4]) * 0.5 >= yr.x and float(b[1]) - float(b[4]) * 0.5 < yr.y)      # (by its bottom: what it stands on or hangs into)
 	if boxes.is_empty() or floors.is_empty(): return
 	var held := PackedByteArray(); held.resize(boxes.size())
 	var bb: Array = []
@@ -521,16 +528,20 @@ func _unheld(name: String, root: Node3D, props: Array, miny: float, floors: Arra
 		var ok := c.y - h.y <= miny + 0.03      # on the floor
 		if not ok:      # up at the ceiling: the highest face of the room over its middle
 			var top := -INF
+			var lowest := yr.y < INF      # (30 Nov) a level of a two-floor room: the nearest face over it is its ceiling
 			for t: Array in shell:
 				if int(t[3]) != 0: continue
 				var ta: Vector3 = t[0]; var tb: Vector3 = t[1]; var tc: Vector3 = t[2]
 				var ty := (ta.y + tb.y + tc.y) / 3.0
-				if ty <= top or ty < c.y + h.y - 0.001: continue
+				if ty < c.y + h.y - 0.001: continue
+				if lowest and top > -INF and ty >= top: continue
+				if not lowest and ty <= top: continue
 				var nn := (tb - ta).cross(tc - ta)
 				if nn.length_squared() < 1e-10 or absf(nn.normalized().y) < 0.9: continue
 				if Geometry2D.point_is_inside_triangle(Vector2(c.x, c.z), Vector2(ta.x, ta.z), Vector2(tb.x, tb.z), Vector2(tc.x, tc.z)): top = ty
 			# its own top face is the lowest candidate; anything within 3 cm above it means it reaches the ceiling
-			ok = top > -INF and top - (c.y + h.y) <= 0.03 and top > miny + 1.8 and _is_room_top(shell, Vector2(c.x, c.z), top)
+			# (30 Nov) on a level of a room of two floors its ceiling is the floor over it, not the room's top
+			ok = top > -INF and top - (c.y + h.y) <= 0.03 and top > miny + 1.8 and (yr.y < INF or _is_room_top(shell, Vector2(c.x, c.z), top))
 		if not ok:      # against a wall or partition
 			for q: Vector2 in [Vector2(c.x - h.x, c.z), Vector2(c.x + h.x, c.z), Vector2(c.x, c.z - h.z), Vector2(c.x, c.z + h.z)]:
 				if not _on_floor(q, floors, []) or _wall_dist(q, floors, solids) <= 0.03: ok = true; break

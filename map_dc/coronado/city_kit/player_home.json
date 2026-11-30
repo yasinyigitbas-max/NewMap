@@ -3,8 +3,9 @@
   "marker": "home",
   "piece": "n_hs_b6_tenth",
   "lot": "n1",
-  "building": "houses/tudor_brick_player",
-  "note": "Front-door world XZ for HudMap / CityCrowd. House origin (154.1, cv) with cv = FRONT_V - near.bbox.max.z = -15.2 - 5.85 = -21.05; door local (-0.20, 4.15).",
+  "building": "houses/tudor_brick",
+  "note": "Front-door world XZ for HudMap / CityCrowd. House origin (154.1, cv) with cv = FRONT_V - near.bbox.max.z = -15.2 - 5.85 = -21.05; door local (-0.20, 4.15). 30 Nov: the inside is the hand-made room interiors/rooms/home_n1.scn (rooms_chains.gd _home), the plain tudor_brick; tudor_brick_player and its furniture.json are no longer used.",
   "x": 153.9,
-  "z": -16.9
+  "z": -16.9,
+  "room": "home_n1"
 }

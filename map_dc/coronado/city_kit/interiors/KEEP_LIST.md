@@ -130,6 +130,18 @@ Built 29 Nov, drafts, check_rooms 0, the staff in uniform (test_shop_staff PASS 
 - Each place has its A1 words board (brand_art.py heroes()); the new uniforms: theatre, ferry, museum, cityhall, court,
   university, artmuseum. The map of every walk-in place: review/walkin_map.png (tools/city/rooms/walkin_map.py).
 
+## The player's home (30 Nov, Yasin: "Completely remake it"; "Unlock and work")
+home_n1: 10th St, n_hs_b6_tenth lot n1, the plain houses/tudor_brick, two floors.
+- Ground: HALL (the bench for the shoes with the key rack over it, coat hooks, mirror, the stair), LIVING (sofa facing the
+  TV, the reading chair in the bay with its lamp, bookcase), KITCHEN-DINER (fridge, sink under the side window, stove; the
+  table by the front window; sideboard), STUDY (back left: the desk under the back window, bookcases, the word board),
+  BATHROOM (tub under the high window, basin and mirror, toilet), UTILITY (washer and dryer, pantry, ironing board).
+- Attic (a 16-step stair; the floor at 3.72, knee walls 1.3 m, the collar at 6.4): BEDROOM (the bed's head on the gable
+  under the ridge, nightstands and lamps, dresser and mirror, an armchair), GUEST ROOM, the LANDING round the stairwell.
+- The kit variant tudor_brick_player and its furniture.json are no longer used (assets/: left as they are).
+- The bake gives the stair, the attic floor, its railings and walls collision (meta walk_boxes), and every room's
+  partitions (meta solids) - to be seen in the game at the next bake.
+
 ## For the city roll-out (Yasin 29 Nov: "I want these cheap extras too when the time comes to roll out to the city")
 - Closed shops: a painted "fake room" in the window (an interior-mapping shader on the storefront glass: a room seen
   in depth, no room drawn), or, on a few, "For Lease" / "Closed" signs. They then read as real shops, not dead boxes.
