@@ -41,6 +41,8 @@ func _run() -> void:
 				var fit: SkeletonModifier3D = BodyFit.new(); sk.add_child(fit); fit.call(&"bind", sk)
 			var arms: SkeletonModifier3D = ArmOpen.new(); arms.set(&"open_deg", 9.0 if who == 0 else open_her)
 			(m.get_node("Skeleton3D") as Skeleton3D).add_child(arms)
+			if who == 1 and "--clear" in OS.get_cmdline_user_args() and ClassDB.class_exists(&"TravBodyClear"):
+				var bc: SkeletonModifier3D = ClassDB.instantiate(&"TravBodyClear"); (m.get_node("Skeleton3D") as Skeleton3D).add_child(bc); bc.call(&"bind", m.get_node("Skeleton3D"))
 			figs.append([m, ap])
 	var cam := Camera3D.new(); world.add_child(cam); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = 2.25
 	cam.position = Vector3(0, 1.35, 8.0); cam.look_at(Vector3(0, 0.92, 0)); cam.make_current()
