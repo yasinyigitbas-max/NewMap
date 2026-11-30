@@ -13,7 +13,20 @@ namespace pc {
 
 enum { PL_HOME = 0, PL_SHOP = 1, PL_BEACH = 2, PL_PARK = 3, PL_GATE = 4, PL_BUS = 5, PL_BENCH = 6, PL_CAFE = 7, PL_BEG = 8, PL_NIGHT = 9,
 	PL_SWIM = 10,   // a spot in the sea off a place on the beach (its `name` is that beach place's number): there one swims
-	PL_KINDS = 11 };
+	// (30 Nov, spots.bin, not in places.bin: the work spots of people with a day's round, Crowd::add_spots)
+	PL_BIN = 11,    // in front of a litter bin, a trash cart or a dumpster, facing it (a hobo rummages there)
+	PL_STAGE = 12,  // a street performer's spot: the building side of a wide busy pavement, facing the pavement
+	PL_MAIL = 13,   // in front of a mailbox (a postman)
+	PL_TOWER = 14,  // beside a lifeguard tower, facing the sea
+	PL_HOSE = 15,   // by a garden hose reel, facing the yard
+	PL_PLAY = 16,   // a few steps from a playground's swings or climbing frame, facing them
+	PL_WORK = 17,   // a work building's door or front: sub = W_* (a church, a school, a repair shop ...)
+	PL_POLE = 18,   // (30 Nov night) at the foot of an electric pole, facing it (a lineman)
+	PL_MANHOLE = 19,   // beside a manhole cover in the street, on its pavement's side, facing it (a sewer crew)
+	PL_KERB = 20,   // at a crossing's kerb, facing the road (a kerb painter)
+	PL_KINDS = 21 };
+// (30 Nov) the work buildings of PL_WORK spots (Place::sub)
+enum { W_CHURCH = 0, W_SCHOOL = 1, W_REPAIR = 2, W_WAREHOUSE = 3, W_KIOSK = 4, W_LANDMARK = 5, W_GAS = 6, W_BEG = 7, W_HOSPITAL = 8, W_N = 9 };   // (W_BEG: a beggar's place by a landmark's or a church's door)
 enum { POSE_STAND = 0, POSE_SIT = 1, POSE_LIE = 2 };
 
 // the shops' kinds, in the order of the interiors' list (assignment_all.json "kinds")

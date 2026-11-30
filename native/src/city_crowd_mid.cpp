@@ -89,6 +89,8 @@ bool CityCrowd::load_mid() {
 	mat_mid->set_shader_parameter("split_band", Vector2((float)mid_split0, (float)mid_split1));
 	mat_mid2 = mat_mid->duplicate();
 	mat_mid2->set_shader_parameter("low_level", true);
+	mid_mask = Ref<Texture2DArray>();
+	dye_apply();      // (30 Nov: the clothes' tables)
 	// the two meshes: as many corners as the largest body has, near and far level (positions come from the table)
 	auto corners_mesh = [](int p_n) {
 		PackedVector3Array v, nn; PackedVector2Array uv;
@@ -138,6 +140,10 @@ int CityCrowd::far_body_of(int i) const {
 	// (29 Nov, merge of the parks session's cast into the middle tier) his cast's body (by where he is and the hour,
 	// city_crowd_cast.cpp) when the roles table has one: his card, middle figure and full body are then all that person
 	const int cr = const_cast<CityCrowd *>(this)->cast_of(i);
+	if (cr >= 0 && cr < (int)cast_roles.size() && cast_roles[(size_t)cr].far < 0) {   // (30 Nov night) the cast loaded before the far table: its body's place in the table, now
+		CastRole &c = const_cast<CityCrowd *>(this)->cast_roles[(size_t)cr];
+		for (size_t f = 0; f < far_ids.size(); f++) if (far_ids[f] == c.id) { c.far = (int)f; break; }
+	}
 	if (cr >= 0 && cr < (int)cast_roles.size() && cast_roles[(size_t)cr].far >= 0) return cast_roles[(size_t)cr].far;
 	if (body < 0 || body >= (int)far_map.size()) return -1;
 	return far_map[(size_t)body];
@@ -160,12 +166,12 @@ void CityCrowd::perf_read(Camera3D *p_cam) {
 	}
 }
 
-void CityCrowd::mid_put(float *r, const Transform3D &p_xf, int p_body, float p_frame, int p_start, int p_len, float p_op) const {
+void CityCrowd::mid_put(float *r, const Transform3D &p_xf, int p_body, float p_frame, int p_start, int p_len, float p_op, int p_dye) const {
 	const Basis &b = p_xf.basis;
 	r[0] = b.rows[0].x; r[1] = b.rows[0].y; r[2] = b.rows[0].z; r[3] = p_xf.origin.x;
 	r[4] = b.rows[1].x; r[5] = b.rows[1].y; r[6] = b.rows[1].z; r[7] = p_xf.origin.y;
 	r[8] = b.rows[2].x; r[9] = b.rows[2].y; r[10] = b.rows[2].z; r[11] = p_xf.origin.z;
-	r[12] = (float)p_body; r[13] = p_frame; r[14] = (float)(p_start + 128 * std::max(p_len, 1)); r[15] = p_op;
+	r[12] = (float)(p_body + 64 * p_dye); r[13] = p_frame;   // (30 Nov: + 64 * his clothes' code, mid_person.gdshader) r[14] = (float)(p_start + 128 * std::max(p_len, 1)); r[15] = p_op;
 }
 
 float CityCrowd::mid_phase_of(int p_body, Skeleton3D *p_sk, int p_lf, int p_rf, bool p_jog) const {
@@ -196,7 +202,9 @@ void CityCrowd::mid_walker(int i, const Vector3 &p_at, float p_yaw, int p_pose, 
 		R.ph -= std::floor(R.ph);
 	}
 	R.last = p_at; R.has_last = true;
-	const int mb = [&]() { const int fb = far_body_of(i); return fb >= 0 && fb < (int)mid_of_far.size() ? mid_of_far[(size_t)fb] : -1; }();
+	const int fb_i = far_body_of(i);
+	const int mb = fb_i >= 0 && fb_i < (int)mid_of_far.size() ? mid_of_far[(size_t)fb_i] : -1;
+	const int dye = clothes_dye && fb_i >= 0 && fb_i < (int)far_dye_mode.size() ? dye_code(i, far_dye_mode[(size_t)fb_i]) : 0;   // (30 Nov)
 	// what he shows: a loop and where in it, or a still pose
 	int clip = 2;
 	switch (p_pose) {
@@ -224,8 +232,8 @@ void CityCrowd::mid_walker(int i, const Vector3 &p_at, float p_yaw, int p_pose, 
 		}
 		const float fr = std::min(frame, (float)(start + len) - 0.001f);
 		bool any = false;
-		if (lv_near && n_mid < MID_MAX) { mid_put(mid_buf.ptrw() + (size_t)n_mid * ROW, xf, mb, fr, start, len, std::min(op, 1.0f)); n_mid++; any = true; }
-		if (lv_far && n_mid2 < MID_MAX) { mid_put(mid_buf2.ptrw() + (size_t)n_mid2 * ROW, xf, mb, fr, start, len, std::min(op, 1.0f)); n_mid2++; mid2_drawn++; any = true; }
+		if (lv_near && n_mid < MID_MAX) { mid_put(mid_buf.ptrw() + (size_t)n_mid * ROW, xf, mb, fr, start, len, std::min(op, 1.0f), dye); n_mid++; any = true; }
+		if (lv_far && n_mid2 < MID_MAX) { mid_put(mid_buf2.ptrw() + (size_t)n_mid2 * ROW, xf, mb, fr, start, len, std::min(op, 1.0f), dye); n_mid2++; mid2_drawn++; any = true; }
 		if (!any) return;
 		mid_drawn++;
 		mid_within_10 += p_d2 < 100.0f; mid_within_24 += p_d2 < 576.0f;
@@ -287,6 +295,10 @@ bool CityCrowd::load_imp() {
 	mat_imp->set_shader_parameter("layer_px", Vector2i((int)lay[0], (int)lay[1]));
 	mat_imp->set_shader_parameter("cols", (int)m.get("cols", 10));
 	mat_imp->set_shader_parameter("fade_band", Vector2((float)mid_in, (float)mid_out));
+	{   // (30 Nov) the cards' clothes masks (make_people_imp.gd --mask), if made: the cards re-dyed as the bodies are
+		const String mp = imp_dir + String("imp_mask.png");
+		if (rl->exists(mp)) { Ref<Resource> mk = rl->load(mp); if (mk.is_valid() && Object::cast_to<TextureLayered>(mk.ptr())) mat_imp->set_shader_parameter("mask_arr", mk); }
+	}
 	{   // one quad, 1 m across and 2 m up from the feet (the shader turns it)
 		PackedVector3Array v; v.push_back(Vector3(-0.5f, 0, 0)); v.push_back(Vector3(0.5f, 0, 0)); v.push_back(Vector3(0.5f, 2, 0)); v.push_back(Vector3(-0.5f, 2, 0));
 		PackedVector3Array nn; for (int k = 0; k < 4; k++) nn.push_back(Vector3(0, 0, 1));

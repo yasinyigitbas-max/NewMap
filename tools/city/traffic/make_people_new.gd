@@ -62,7 +62,7 @@ func _run() -> void:
 			for c in corners:
 				var o := ((d * block_rows + blk * corner_h) * W + c) * 4
 				var s := (blk * corners + c) * 3
-				px[o] = data[s]; px[o + 1] = data[s + 1]; px[o + 2] = data[s + 2]; px[o + 3] = 2.0 if blk == 2 * POSES else 1.0
+				px[o] = data[s]; px[o + 1] = data[s + 1]; px[o + 2] = data[s + 2]; px[o + 3] = 2.0 + float((b[6] as PackedInt32Array)[c]) if blk == 2 * POSES else 1.0
 	var img := Image.create_from_data(W, H, false, Image.FORMAT_RGBAF, px.to_byte_array())
 	img.convert(Image.FORMAT_RGBAH)
 	var f := FileAccess.open_compressed(OUT + "far_poses.bin", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
@@ -176,12 +176,20 @@ func _pose_body(id: String, lib: AnimationLibrary, fem: bool) -> Array:
 	# the picture under every vertex merged into it (each read at its own place, in the full-size picture), in linear
 	# light; the shader draws it as is (the 4th value 2 marks such a block: rb_person.gdshader). The layer is unused.
 	var ou := 2 * POSES * corners * 3
+	var codes := PackedInt32Array(); codes.resize(corners)
 	var mat0 := mi.get_active_material(0)
 	var full: Image = null
 	if mat0 is BaseMaterial3D and (mat0 as BaseMaterial3D).albedo_texture:
 		full = (mat0 as BaseMaterial3D).albedo_texture.get_image()
 		if full.is_compressed(): full.decompress()
 		full.convert(Image.FORMAT_RGBA8)
+	# (30 Nov, Yasin: clothes of many colours) each kept corner's share of the top and of the bottoms, from the body's
+	# clothes mask (tools/people/make_clothes_masks.py): the colour block's 4th value is 2 + top (0..15) + 16 * bottoms
+	# (0..15), so the far figure is re-dyed as the full body is (rb_person.gdshader). No mask: 2, as before.
+	var cm: Image = null
+	var cmp := ProjectSettings.globalize_path("res://characters/meshy_clothes/%s_clothes.png" % id)
+	if FileAccess.file_exists(cmp): cm = Image.load_from_file(cmp); cm.convert(Image.FORMAT_RGBA8)
+	var csum := {}      # rep vertex -> [top, bottoms]
 	var sum := {}      # rep vertex -> [r, g, b, n] in linear light
 	for v in V.size():
 		var r := VMAP[v]
@@ -191,10 +199,16 @@ func _pose_body(id: String, lib: AnimationLibrary, fem: bool) -> Array:
 			col = full.get_pixel(clampi(int(fposmod(uv.x, 1.0) * full.get_width()), 0, full.get_width() - 1), clampi(int(fposmod(uv.y, 1.0) * full.get_height()), 0, full.get_height() - 1)).srgb_to_linear()
 		if not sum.has(r): sum[r] = [0.0, 0.0, 0.0, 0]
 		var a: Array = sum[r]; a[0] += col.r; a[1] += col.g; a[2] += col.b; a[3] += 1
+		if cm:
+			var mc := cm.get_pixel(clampi(int(fposmod(UV[v].x, 1.0) * cm.get_width()), 0, cm.get_width() - 1), clampi(int(fposmod(UV[v].y, 1.0) * cm.get_height()), 0, cm.get_height() - 1))
+			if not csum.has(r): csum[r] = [0.0, 0.0]
+			var q: Array = csum[r]; q[0] += mc.g; q[1] += mc.b
 	for c in corners:
 		var a: Array = sum.get(IX[c], [0.2, 0.2, 0.2, 1])
 		var nn := maxf(float(a[3]), 1.0)
 		data[ou + c * 3] = a[0] / nn; data[ou + c * 3 + 1] = a[1] / nn; data[ou + c * 3 + 2] = a[2] / nn
+		var q: Array = csum.get(IX[c], [0.0, 0.0])
+		codes[c] = clampi(roundi(float(q[0]) / nn * 15.0), 0, 15) + 16 * clampi(roundi(float(q[1]) / nn * 15.0), 0, 15)
 	# its picture, small
 	var pic := Image.create(TEX, TEX, false, Image.FORMAT_RGBA8); pic.fill(Color(0.5, 0.5, 0.5))
 	var mat := mi.get_active_material(0)
@@ -203,7 +217,7 @@ func _pose_body(id: String, lib: AnimationLibrary, fem: bool) -> Array:
 		if src.is_compressed(): src.decompress()
 		src.convert(Image.FORMAT_RGBA8); src.resize(TEX, TEX, Image.INTERPOLATE_LANCZOS); pic = src
 	root_n.queue_free()
-	return [id, fem, corners, height, data, pic]
+	return [id, fem, corners, height, data, pic, codes]
 
 ## [the kept triangles' vertex indices, every vertex -> the vertex it was merged into]
 func _cluster(V: PackedVector3Array, UV: PackedVector2Array, I0: PackedInt32Array) -> Array:

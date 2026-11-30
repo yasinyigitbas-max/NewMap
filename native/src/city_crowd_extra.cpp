@@ -19,6 +19,9 @@
 #include <godot_cpp/classes/physics_server3d.hpp>
 #include <godot_cpp/classes/rendering_server.hpp>
 #include <godot_cpp/classes/standard_material3d.hpp>
+#include <godot_cpp/classes/shader.hpp>
+#include <godot_cpp/classes/shader_material.hpp>
+#include <godot_cpp/classes/texture2d.hpp>
 #include <godot_cpp/classes/viewport.hpp>
 #include <godot_cpp/classes/world3d.hpp>
 #include <godot_cpp/variant/packed_color_array.hpp>
@@ -80,6 +83,56 @@ Ref<ArrayMesh> towel_mesh() {
 	return m;
 }
 
+// (30 Nov) a beggar's cardboard sign: 0.6 x 0.3 m, facing +z, its uv the whole card (the shader picks the atlas cell)
+Ref<ArrayMesh> sign_mesh() {
+	PackedVector3Array v, n; PackedVector2Array uv; PackedInt32Array ix;
+	const float hw = 0.30f, hh = 0.15f;
+	v.push_back(Vector3(-hw, -hh, 0)); v.push_back(Vector3(hw, -hh, 0)); v.push_back(Vector3(hw, hh, 0)); v.push_back(Vector3(-hw, hh, 0));
+	uv.push_back(Vector2(0, 1)); uv.push_back(Vector2(1, 1)); uv.push_back(Vector2(1, 0)); uv.push_back(Vector2(0, 0));   // (read from in front of him: +x is the reader's right)
+	for (int k = 0; k < 4; k++) n.push_back(Vector3(0, 0, 1));
+	const int q[6] = { 0, 1, 2, 0, 2, 3 };
+	for (int k = 0; k < 6; k++) ix.push_back(q[k]);
+	Array arr; arr.resize(Mesh::ARRAY_MAX);
+	arr[Mesh::ARRAY_VERTEX] = v; arr[Mesh::ARRAY_NORMAL] = n; arr[Mesh::ARRAY_TEX_UV] = uv; arr[Mesh::ARRAY_INDEX] = ix;
+	Ref<ArrayMesh> m; m.instantiate();
+	m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
+	return m;
+}
+
+// (30 Nov night) a traffic cone: eight sides, 0.7 m, a square foot (orange; the colour from the batch)
+Ref<ArrayMesh> cone_mesh() {
+	PackedVector3Array v, n; PackedInt32Array ix;
+	const float rb = 0.17f, ht = 0.70f, foot = 0.22f;
+	v.push_back(Vector3(0, ht, 0)); n.push_back(Vector3(0, 1, 0));
+	for (int k = 0; k < 8; k++) { const float a = (float)k * 0.7853982f; v.push_back(Vector3(std::sin(a) * rb, 0.04f, std::cos(a) * rb)); n.push_back(Vector3(std::sin(a), 0.3f, std::cos(a)).normalized()); }
+	for (int k = 0; k < 8; k++) { ix.push_back(0); ix.push_back(1 + (k + 1) % 8); ix.push_back(1 + k); }
+	const int f0 = (int)v.size();
+	v.push_back(Vector3(-foot, 0.04f, -foot)); v.push_back(Vector3(foot, 0.04f, -foot)); v.push_back(Vector3(foot, 0.04f, foot)); v.push_back(Vector3(-foot, 0.04f, foot));
+	for (int k = 0; k < 4; k++) n.push_back(Vector3(0, 1, 0));
+	const int q[6] = { 0, 2, 1, 0, 3, 2 };
+	for (int k = 0; k < 6; k++) ix.push_back(f0 + q[k]);
+	Array arr; arr.resize(Mesh::ARRAY_MAX);
+	arr[Mesh::ARRAY_VERTEX] = v; arr[Mesh::ARRAY_NORMAL] = n; arr[Mesh::ARRAY_INDEX] = ix;
+	Ref<ArrayMesh> m; m.instantiate();
+	m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
+	return m;
+}
+
+const char *const SIGN_SHADER = R"(shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+uniform sampler2D atlas : source_color, filter_linear_mipmap;
+varying float cell;
+void vertex() { cell = INSTANCE_CUSTOM.x; }
+void fragment() {
+	float c = floor(cell + 0.5);
+	vec2 at = vec2(mod(c, 2.0), floor(c / 2.0));
+	vec2 uv = (at + UV) * vec2(0.5, 0.25);
+	vec3 col = texture(atlas, uv).rgb;
+	ALBEDO = col;
+	ROUGHNESS = 0.95;
+}
+)";
+
 void put(float *r, float x, float y, float z, float yaw, float s, const float *col) {
 	const float c = std::cos(yaw) * s, sn = std::sin(yaw) * s;
 	r[0] = c; r[1] = 0.0f; r[2] = sn; r[3] = x;
@@ -110,6 +163,41 @@ void CityCrowd::make_extras() {
 		rs->instance_set_visible(prop_inst[k], false);
 		prop_buf[k].resize((int64_t)(k ? 128 : 512) * XROW);
 		prop_shown[k] = 0;
+	}
+	{   // (30 Nov) the beggars' signs: one batch with a line of the atlas each (INSTANCE_CUSTOM.x)
+		const String tex = "res://assets/people/signs/beggar_signs.png";
+		if (ResourceLoader::get_singleton()->exists(tex)) {
+			Ref<Shader> sh; sh.instantiate(); sh->set_code(SIGN_SHADER);
+			Ref<ShaderMaterial> sm; sm.instantiate(); sm->set_shader(sh);
+			sm->set_shader_parameter("atlas", ResourceLoader::get_singleton()->load(tex));
+			mat_sign = sm;
+			mesh_sign = sign_mesh();
+			sign_mm = rs->multimesh_create();
+			rs->multimesh_allocate_data(sign_mm, 64, RenderingServer::MULTIMESH_TRANSFORM_3D, false, true);
+			rs->multimesh_set_mesh(sign_mm, mesh_sign->get_rid());
+			rs->multimesh_set_visible_instances(sign_mm, 0);
+			sign_inst = rs->instance_create2(sign_mm, get_world_3d()->get_scenario());
+			rs->instance_set_custom_aabb(sign_inst, AABB(Vector3(-4000, -200, -4000), Vector3(8000, 600, 8000)));
+			rs->instance_geometry_set_material_override(sign_inst, mat_sign->get_rid());
+			rs->instance_geometry_set_cast_shadows_setting(sign_inst, RenderingServer::SHADOW_CASTING_SETTING_OFF);
+			rs->instance_set_visible(sign_inst, false);
+			sign_buf.resize(64 * 16);
+			sign_shown = 0;
+		}
+	}
+	{   // (30 Nov night) the cones
+		mesh_cone = cone_mesh();
+		cone_mm = rs->multimesh_create();
+		rs->multimesh_allocate_data(cone_mm, 64, RenderingServer::MULTIMESH_TRANSFORM_3D, true, false);
+		rs->multimesh_set_mesh(cone_mm, mesh_cone->get_rid());
+		rs->multimesh_set_visible_instances(cone_mm, 0);
+		cone_inst = rs->instance_create2(cone_mm, get_world_3d()->get_scenario());
+		rs->instance_set_custom_aabb(cone_inst, AABB(Vector3(-4000, -200, -4000), Vector3(8000, 600, 8000)));
+		rs->instance_geometry_set_material_override(cone_inst, mat_prop->get_rid());
+		rs->instance_geometry_set_cast_shadows_setting(cone_inst, RenderingServer::SHADOW_CASTING_SETTING_OFF);
+		rs->instance_set_visible(cone_inst, false);
+		cone_buf.resize(64 * XROW);
+		cone_shown = 0;
 	}
 	// the capsules round the player: made once, moved afterwards (their layer is 6: the player's body looks at it)
 	PhysicsServer3D *ps = PhysicsServer3D::get_singleton();
@@ -151,6 +239,12 @@ void CityCrowd::free_extras() {
 	RenderingServer *rs = RenderingServer::get_singleton();
 	PhysicsServer3D *ps = PhysicsServer3D::get_singleton();
 	for (int k = 0; k < 2; k++) { if (prop_inst[k].is_valid()) rs->free_rid(prop_inst[k]); if (prop_mm[k].is_valid()) rs->free_rid(prop_mm[k]); prop_inst[k] = RID(); prop_mm[k] = RID(); murmur[k] = nullptr; }
+	if (sign_inst.is_valid()) rs->free_rid(sign_inst);
+	if (cone_inst.is_valid()) rs->free_rid(cone_inst);
+	if (cone_mm.is_valid()) rs->free_rid(cone_mm);
+	cone_inst = RID(); cone_mm = RID();
+	if (sign_mm.is_valid()) rs->free_rid(sign_mm);
+	sign_inst = RID(); sign_mm = RID();
 	for (int k = 0; k < CAPSULES; k++) { ps->free_rid(cap_body[k]); ps->free_rid(cap_shape[k]); }
 	extras = false;
 }
@@ -160,7 +254,10 @@ void CityCrowd::extras_update(double p_alpha) {
 	if (!extras) return;
 	RenderingServer *rs = RenderingServer::get_singleton();
 	float *wu = prop_buf[0].ptrw(), *wt = prop_buf[1].ptrw();
-	int nu = 0, ntw = 0;
+	float *ws = sign_mm.is_valid() ? sign_buf.ptrw() : nullptr;
+	int nu = 0, ntw = 0, nsg = 0, ncn = 0;
+	float *wc = cone_mm.is_valid() ? cone_buf.ptrw() : nullptr;
+	static const float ORANGE[3] = { 0.95f, 0.38f, 0.06f };
 	const bool wet = rain > 0.5;
 	const float alpha = (float)p_alpha;
 	Vector3 talk[2]; float talk_d[2] = { 1.0e9f, 1.0e9f };
@@ -182,6 +279,26 @@ void CityCrowd::extras_update(double p_alpha) {
 			const float cy = std::cos(crowd->yaw[i]), sy = std::sin(crowd->yaw[i]);
 			put(wt + (size_t)(ntw++) * XROW, x + lie_c.x * cy + lie_c.z * sy, y, z - lie_c.x * sy + lie_c.z * cy, yw, 1.0f, TOWEL[(crowd->look[i] >> 16) % 6u]);
 		}
+		// (30 Nov) a beggar sitting with his hand out: his sign stands propped up in front of him, leaning back, its line
+		// fixed by who he is (Yasin: "some funny posters in beggars hands")
+		if (ws && act == pc::A_BEG && crowd->mode[i] == pc::M_STAY && nsg < 64) {
+			const float yw = crowd->yaw[i], cy = std::cos(yw), sy = std::sin(yw);
+			const Basis b = Basis(Vector3(0, 1, 0), yw) * Basis(Vector3(1, 0, 0), -0.26f);
+			const Vector3 at(x + sy * 0.48f, y + 0.30f, z + cy * 0.48f);
+			float *r = ws + (size_t)(nsg++) * 16;
+			r[0] = b.rows[0][0]; r[1] = b.rows[0][1]; r[2] = b.rows[0][2]; r[3] = at.x;
+			r[4] = b.rows[1][0]; r[5] = b.rows[1][1]; r[6] = b.rows[1][2]; r[7] = at.y;
+			r[8] = b.rows[2][0]; r[9] = b.rows[2][1]; r[10] = b.rows[2][2]; r[11] = at.z;
+			r[12] = (float)((crowd->look[i] >> 5) % 8u); r[13] = r[14] = r[15] = 0.0f;
+		}
+		// (30 Nov night) a sewer crew at an open manhole: four cones round it (the manhole is 0.55 m in front of him)
+		if (wc && crowd->job[i] == pc::JOB_SEWER && crowd->mode[i] == pc::M_STAY && act == pc::A_WORK && ncn + 4 <= 64) {
+			const float fy = crowd->yaw[i], mx = x + std::sin(fy) * 0.55f, mz = z + std::cos(fy) * 0.55f;
+			for (int c = 0; c < 4; c++) {
+				const float a = fy + 0.785398f + (float)c * 1.5707963f;
+				put(wc + (size_t)(ncn++) * XROW, mx + std::sin(a) * 1.5f, y, mz + std::cos(a) * 1.5f, a, 1.0f, ORANGE);
+			}
+		}
 		// where a group stands and talks (its leader), the nearest two
 		if (crowd->leader[i] == i && crowd->psize[i] >= 2 && (act == pc::A_CHAT || act == pc::A_TALK)) {
 			const float d2 = (float)Vector3(x, y, z).distance_squared_to(ear);
@@ -189,6 +306,14 @@ void CityCrowd::extras_update(double p_alpha) {
 			if (k == 0) { talk[1] = talk[0]; talk_d[1] = talk_d[0]; }
 			if (k >= 0) { talk[k] = Vector3(x, y + 1.5f, z); talk_d[k] = d2; }
 		}
+	}
+	if (wc) {
+		if (ncn > 0) rs->multimesh_set_buffer(cone_mm, cone_buf);
+		if (ncn != cone_shown) { rs->multimesh_set_visible_instances(cone_mm, ncn); rs->instance_set_visible(cone_inst, ncn > 0); cone_shown = ncn; }
+	}
+	if (ws) {
+		if (nsg > 0) rs->multimesh_set_buffer(sign_mm, sign_buf);
+		if (nsg != sign_shown) { rs->multimesh_set_visible_instances(sign_mm, nsg); rs->instance_set_visible(sign_inst, nsg > 0); sign_shown = nsg; }
 	}
 	const int counts[2] = { nu, ntw };
 	for (int k = 0; k < 2; k++) {

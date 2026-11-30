@@ -64,6 +64,11 @@ void CityCrowd::set_trav_people(bool p_on) {
 // (29 Nov, the middle tier) the new body a walker IS: the far table's body of his (the middle tier draws the same one), so
 // that the full body that takes over from his middle figure is the same person. "" when there is no far table.
 String CityCrowd::trav_model_for(int i) const {
+	// (30 Nov night, Yasin: "match the correct routines with the correct looks") his cast's own body (npc_NN), whether or
+	// not the far figures' table is loaded: before, it came only through that table, and a cast loaded before the table
+	// (the rounds' job_sexes) left every role without its body: the near body was then the pool place's, anybody's
+	const int cr = i >= 0 ? const_cast<CityCrowd *>(this)->cast_of(i) : -1;
+	if (cr >= 0 && cr < (int)cast_roles.size() && !cast_roles[(size_t)cr].id.is_empty()) return cast_roles[(size_t)cr].id;
 	const int fb = i >= 0 ? far_body_of(i) : -1;
 	return fb >= 0 && fb < (int)far_ids.size() ? far_ids[(size_t)fb] : String();
 }
@@ -343,7 +348,7 @@ void CityCrowd::trav_people_update() {
 			}
 			// (29 Nov) his own body: the one his middle and far figures are. A place whose body is another person's puts it
 			// by (a spare, kept made) and takes a spare of his, or makes one; until it is set down he is his middle figure.
-			if (shown && far_new) {
+			if (shown && (far_new || (i >= 0 && !trav_model_for(i).is_empty()))) {   // (30 Nov night: his own body also without the far table)
 				const String want = trav_model_for(i);
 				if ((int)trav_pool.size() <= k) trav_pool.resize((size_t)k + 1);
 				TravNb *t0 = &trav_pool[(size_t)k];
@@ -461,6 +466,7 @@ void CityCrowd::trav_people_update() {
 			if (!t->body->is_visible()) t->body->set_visible(true);
 			trav_old_pause(*t, nb.ped, false, frames_t);      // (his pose is read now: up to date first)
 			t->mir.set(t->body, nb.ped, nb.ped->skeleton(), true);
+			trav_dye(*t, nb.walker);
 			if (t->mir.on && seat_act && t->seat_dy != 0.0f) t->body->set_global_position(t->body->get_global_position() + Vector3(0, t->seat_dy, 0));
 			if (t->mir.on) { nb.ped->set_drawn(false); if (nb.phone) nb.phone->set_visible(false); if (nb.phone2) nb.phone2->set_visible(false); if (sb) sb->posed = true; }      // (tests: staff_posed)
 			else { t->body->set_visible(false); nb.ped->set_drawn(false); }
@@ -503,6 +509,7 @@ void CityCrowd::trav_people_update() {
 		}
 		t->body->set_visible(true);
 		nb.ped->set_drawn(false);
+		trav_dye(*t, nb.walker);      // (30 Nov) his clothes' colours (city_crowd_dye.cpp)
 		trav_old_pause(*t, nb.ped, true, frames_t);
 		if (nb.phone) nb.phone->set_visible(false);
 		if (nb.phone2) nb.phone2->set_visible(false);

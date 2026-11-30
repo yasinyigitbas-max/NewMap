@@ -283,7 +283,8 @@ reusing a street piece puts that bench in front of somebody else's door (the val
   and ui/fonts, then an import, or the checker dies on missing textures.
 - **Seawalls / promenades follow the shoreline** (Yasin on the ferry plan): offset the smoothed water line inland,
   never a straight quay across a curving coast.
-- **Godot writes .uid files on import:** commit them (the stop hook asks).
+- **Godot writes .uid and .import files on import:** commit the `.uid` files; `.import` stubs are ignored by git (30 Nov,
+  see .gitignore: `.import` stubs are ignored (one that carries settings the asset needs: `git add -f`), `.uid` files are committed).
 
 ## Lessons 18 Nov (audit, runtime bake): read docs/AUDIT_PERF_LIFE_18NOV.md and docs/RUNTIME_BAKE.md
 - **Measure, then change:** `tools/city/audit/` (census.gd per piece, probe.gd street views with each group hidden in

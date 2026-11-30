@@ -13,6 +13,7 @@ class PeoplePlaces : public RefCounted {
 	GDCLASS(PeoplePlaces, RefCounted)
 
 	pc::PlaceData data;
+	pc::PlaceData spots;   // (30 Nov) the work spots (PL_BIN, PL_STAGE): spots.bin, apart from places.bin
 
 protected:
 	static void _bind_methods();
@@ -24,6 +25,7 @@ public:
 	// Works on the places it holds (after build), or on a places.bin given (then save it again).
 	PackedStringArray add_swim(const String &p_places, const String &p_sea_png, const String &p_sea_json);
 	bool save(const String &p_path);
+	bool save_spots(const String &p_path);   // (30 Nov) the work spots found by build (tools/city/traffic/make_spots.gd)
 	int count() const;
 	// (29 Nov) for tools/city/traffic/check_places.gd: the pavements' line points of streets.bin, one every p_step metres
 	PackedVector3Array walk_points(const String &p_streets, float p_step) const;

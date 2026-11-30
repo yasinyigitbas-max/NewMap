@@ -129,6 +129,11 @@ bool CityCrowd::load() {
 		for (const std::string &nm : pd.names) place_names.push_back(String::utf8(nm.c_str()));
 	}
 	else UtilityFunctions::push_warning("CityCrowd: no places (", places_path, "): people only walk about. Run tools/city/traffic/make_places.gd");
+	{   // (30 Nov) the work spots: read now, given to the brain only when the street life is turned on (step_brain)
+		const PackedByteArray sbs = FileAccess::get_file_as_bytes(spots_path);
+		spots_d = pc::PlaceData();
+		if (!(sbs.size() >= 12 && spots_d.load(sbs.ptr(), (size_t)sbs.size()))) spots_d = pc::PlaceData();
+	}
 	ready = true;
 	return true;
 }
@@ -357,6 +362,31 @@ void CityCrowd::step_brain(double p_delta) {
 		static const bool LOCAL_ARG = OS::get_singleton()->get_cmdline_user_args().has(String("--localpeds"));
 		static const StringName LOCAL_META("local_peds");
 		crowd->cfg.local = has_meta(LOCAL_META) ? (bool)get_meta(LOCAL_META) : LOCAL_ARG;
+		// (30 Nov) people with a day's round (hobos at bins, street performers, couriers): their spots join the places once
+		if (crowd->cfg.local && crowd->n_base_places < 0 && !spots_d.places.empty()) { crowd->add_spots(spots_d); job_sexes(); }
+		// (30 Nov) any round switched off by name: the crowd meta rounds_off ("dancer,mime", "all") or the user arg
+		// --rounds-off=dancer,mime (rig.gd copies it to the meta, also on the phone)
+		static const StringName OFF_META("rounds_off");
+		String off;
+		if (has_meta(OFF_META)) off = get_meta(OFF_META);
+		else { static String arg; static bool read = false; if (!read) { read = true; for (const String &a : OS::get_singleton()->get_cmdline_user_args()) if (a.begins_with("--rounds-off=")) arg = a.substr(13); } off = arg; }
+		{   // (30 Nov) clothes of many colours (city_crowd_dye.cpp): the crowd meta clothes_dye or the user arg --clothesdye
+			static const bool DYE_ARG = OS::get_singleton()->get_cmdline_user_args().has(String("--clothesdye"));
+			static const StringName DYE_META("clothes_dye");
+			set_clothes_dye(has_meta(DYE_META) ? (bool)get_meta(DYE_META) : DYE_ARG);
+		}
+		if (off != rounds_off_s) {
+			rounds_off_s = off;
+			uint32_t m = 0;
+			const PackedStringArray parts = off.split(",", false);
+			for (const String &p : parts) {
+				if (p.strip_edges() == "all") m = 0xFFFFFFFFu;
+				const int j = pc::Crowd::job_of_name(p.strip_edges().utf8().get_data());
+				if (j > 0) m |= 1u << j;
+				if (p.strip_edges() == "goer") m |= 1u << pc::JOB_GOER;
+			}
+			crowd->cfg.jobs_off = m;
+		}
 	}
 	{   // (30 Nov) the graded reactions and the active ragdoll on the new bodies (city_crowd_react.cpp): the crowd meta
 		// active_rag (rig.gd sets it from --activerag) or the user arg --activerag; off: the old shove, as before
@@ -438,6 +468,17 @@ void CityCrowd::step_brain(double p_delta) {
 			const float dx = crowd->x[i] - cx, dz = crowd->z[i] - cz;
 			if (dx * dx + dz * dz > 160.0f * 160.0f) continue;
 			const pc::Seg &S = crowd->segs[crowd->seg[i]];
+			if (crowd->job[i] == pc::JOB_SEWER && crowd->mode[i] != pc::M_LINE) {   // (30 Nov night) a sewer crew in the street
+				if (crowd->mode[i] == pc::M_STAY && crowd->act[i] == pc::A_WORK) {   // the coned-off manhole (cones 1.5 m round it): a box the cars stop at
+					const float fy = crowd->yaw[i], mx = crowd->x[i] + std::sin(fy) * 0.55f, mz = crowd->z[i] + std::cos(fy) * 0.55f;
+					const float b[tc::DYN_STRIDE] = { mx, crowd->y[i], mz, fy, 1.75f, 1.75f, 0.0f, 0.0f, (float)tc::DYN_OTHER, (float)(400000 + crowd->id[i]), (float)tc::DF_ON_ROAD };
+					dyn.insert(dyn.end(), b, b + tc::DYN_STRIDE);
+				} else {   // on his way out to it or back: a man in the road
+					const float b[tc::DYN_STRIDE] = { crowd->x[i], crowd->y[i], crowd->z[i], crowd->yaw[i], 0.25f, 0.25f, crowd->hx[i] * crowd->v[i], crowd->hz[i] * crowd->v[i], (float)tc::DYN_PED, (float)(300000 + crowd->id[i]), (float)tc::DF_ON_ROAD };
+					dyn.insert(dyn.end(), b, b + tc::DYN_STRIDE);
+				}
+				continue;
+			}
 			const bool road = crowd->on_road(i) || crowd->mode[i] == pc::M_DODGE || crowd->mode[i] == pc::M_BODY;
 			const bool waits = !road && crowd->mode[i] == pc::M_LINE && S.kind == 1 && S.phase < 0 && crowd->state[i] == pc::ST_WAIT;
 			if (!road && !waits) continue;
@@ -585,7 +626,8 @@ void CityCrowd::draw(double p_alpha) {
 					if (cp < 8 && mr) cp = std::min((int)(mr->ph * 8.0f), 7);
 					float *q = imp_buf.ptrw() + (size_t)n_imp * ROW;
 					q[0] = 1; q[1] = 0; q[2] = 0; q[3] = x; q[4] = 0; q[5] = 1; q[6] = 0; q[7] = r[7]; q[8] = 0; q[9] = 0; q[10] = 1; q[11] = z;
-					q[12] = (float)fb; q[13] = (float)cp; q[14] = yaw; q[15] = 0.0f;
+					q[12] = (float)fb; q[13] = (float)cp; q[14] = yaw;
+					q[15] = clothes_dye && fb < (int)far_dye_mode.size() ? (float)dye_code(i, far_dye_mode[(size_t)fb]) : 0.0f;   // (30 Nov: his clothes, imp_person.gdshader)
 					n_imp++; imp_drawn++; imp_within_24 += q2 < 576.0f;
 					continue;
 				}
@@ -775,7 +817,7 @@ void CityCrowd::onlookers(int p_row, int p_most, float p_seconds, bool p_film, b
 }
 
 bool CityCrowd::carries(int i) const { return crowd->carry[i] || ((crowd->look[i] >> 20) & 7u) == 0u; }
-int CityCrowd::carry_kind(int i) const { return crowd->carry[i] ? 0 : (int)((crowd->look[i] >> 23) % 3u); }
+int CityCrowd::carry_kind(int i) const { return crowd->carry[i] == 2 ? 1 : (crowd->carry[i] ? 0 : (int)((crowd->look[i] >> 23) % 3u)); }   // (carry 2: a courier's box, 30 Nov)
 
 // The clips' lengths, once the first figure is made: how long the way into and out of an act is. The brain is told
 // how long getting up takes (so a walker stands up where he sat, and walks only then), and how long blows last.
@@ -905,6 +947,71 @@ void CityCrowd::clip_of(int i, float p_t, float p_v, StringName &r_clip, double 
 		case pc::A_DOOR: r_clip = GIVE; break;
 		case pc::A_WAVE: r_clip = WAVE; break;
 		case pc::A_WAIT: { const uint32_t w = (lk >> 9) % 3u; r_clip = w == 0u ? IDLE : (w == 1u ? ARMS : LOOK); } break;
+		case pc::A_WORK: case pc::A_PERFORM: {   // (30 Nov) one with a round at work: his round's clips in turn, one every `beat` s
+			// (a clip with hold -2 plays once and stays on its last frame; its token starts it again at the next turn). All of
+			// them are in the crowd's library already (tools/city/traffic/make_anims.gd: the Quaternius packs, the Mixamo picks).
+			struct Turn { const char *clip; bool once; };
+			static const Turn HOBO[4] = { { "ual/Chest_Open", true }, { "ual/Interact", true }, { "ual/Idle_LookAround_Loop", false }, { "ual/PickUp_Kneeling", true } };
+			static const Turn SWEEP[3] = { { "ual/Chest_Open", true }, { "ual/PickUp_Table", true }, { "ual/Interact", true } };
+			static const Turn DANCE[7] = { { "ual/Dance_Loop", false }, { "ual/Dance_Loop", false }, { "ual/BackFlip", true }, { "ual/Dance_Loop", false }, { "ual/KipUp", true }, { "ual/Dance_Loop", false }, { "ual/Celebration", true } };
+			static const Turn MIME[6] = { { "ual/Surprise", true }, { "ual/Counter_Show", true }, { "ual/Idle_Rock", true }, { "ual/Idle_Paper", true }, { "ual/Idle_Scissors", true }, { "ual/Idle_No_Loop", false } };
+			static const Turn POST[1] = { { "ual/Interact", true } };
+			static const Turn GUARD[4] = { { "ual/Idle_Rail_Loop", false }, { "ual/Idle_Rail_Loop", false }, { "ual/Idle_Rail_Call", true }, { "ual/Idle_LookAround_Loop", false } };
+			static const Turn WATER[1] = { { "ual/Farm_Watering", false } };
+			static const Turn PARENT[3] = { { "ual/Idle_FoldArms_Loop", false }, { "ual/Idle_LookAround_Loop", false }, { "ual/Idle_Loop", false } };
+			static const Turn FIX[5] = { { "ual/Fixing_Kneeling", false }, { "ual/Fixing_Kneeling", false }, { "ual/PickUp_Kneeling", true }, { "ual/Interact", true }, { "x/wait_smoke", false } };
+			static const Turn CARRY[2] = { { "ual/PickUp_Table", true }, { "ual/Interact", true } };
+			static const Turn SELL[4] = { { "x/seller", false }, { "ual/Counter_Idle_Loop", false }, { "ual/Counter_Show", true }, { "ual/Counter_Give", true } };
+			static const Turn SECURITY[3] = { { "ual/Idle_FoldArms_Loop", false }, { "ual/Idle_LookAround_Loop", false }, { "ual/Idle_Loop", false } };
+			static const Turn ATTEND[3] = { { "ual/Interact", true }, { "ual/Idle_FoldArms_Loop", false }, { "ual/Idle_LookAround_Loop", false } };
+			static const Turn PHOTO[3] = { { "ual/Idle_Lantern_Loop", false }, { "x/g_point", true }, { "ual/Idle_LookAround_Loop", false } };
+			// (30 Nov night)
+			static const Turn POLE[5] = { { "ual/Idle_LookAround_Loop", false }, { "ual/Fixing_Kneeling", false }, { "ual/Interact", true }, { "ual/Idle_Rail_Call", true }, { "ual/PickUp_Kneeling", true } };
+			static const Turn SEWER[4] = { { "ual/Fixing_Kneeling", false }, { "ual/Fixing_Kneeling", false }, { "ual/PickUp_Kneeling", true }, { "ual/Crouch_Idle_Loop", false } };
+			static const Turn PAINT[3] = { { "ual/Fixing_Kneeling", false }, { "ual/Fixing_Kneeling", false }, { "ual/PickUp_Kneeling", true } };
+			static const Turn LAWN[4] = { { "ual/Farm_Watering", false }, { "ual/Farm_PlantSeed", true }, { "ual/Farm_Harvest", true }, { "ual/Farm_ScatteringSeeds", true } };
+			static const Turn PREACH[4] = { { "ual/Idle_Talking_Loop", false }, { "x/g_ask", true }, { "ual/Counter_Show", true }, { "x/g_point", true } };
+			static const Turn RANT[5] = { { "ual/Counter_Angry", true }, { "x/g_angry", true }, { "x/g_point", true }, { "ual/Idle_No_Loop", false }, { "ual/Idle_Talking_Loop", false } };
+			static const Turn WIPE[3] = { { "ual/Interact", true }, { "ual/Interact", true }, { "ual/Idle_LookAround_Loop", false } };
+			static const Turn SMOKE[2] = { { "x/wait_smoke", false }, { "x/wait_bored", false } };
+			static const Turn HAND[3] = { { "ual/Counter_Give", true }, { "ual/Counter_Show", true }, { "x/seller", false } };
+			static const Turn BEAT[3] = { { "ual/Idle_LookAround_Loop", false }, { "ual/Idle_FoldArms_Loop", false }, { "ual/Idle_Loop", false } };
+			const Turn *T = POST; int n = 1; float beat = 3.0f;
+			switch (crowd->job[i]) {
+				case pc::JOB_HOBO: T = HOBO; n = 4; beat = 2.6f; break;
+				case pc::JOB_SWEEPER: T = SWEEP; n = 3; beat = 2.2f; break;
+				case pc::JOB_DANCER: T = DANCE; n = 7; beat = 4.0f; break;
+				case pc::JOB_MIME: T = MIME; n = 6; beat = 3.5f; break;
+				case pc::JOB_LIFEGUARD: T = GUARD; n = 4; beat = 7.0f; break;
+				case pc::JOB_GARDENER: T = WATER; n = 1; beat = 30.0f; break;
+				case pc::JOB_PARENT: T = PARENT; n = 3; beat = 8.0f; break;
+				case pc::JOB_MECHANIC: case pc::JOB_ATTENDANT: if (crowd->job[i] == pc::JOB_ATTENDANT) { T = ATTEND; n = 3; beat = 6.0f; } else { T = FIX; n = 5; beat = 9.0f; } break;
+				case pc::JOB_WORKER: T = CARRY; n = 2; beat = 2.5f; break;
+				case pc::JOB_VENDOR: T = SELL; n = 4; beat = 5.0f; break;
+				case pc::JOB_GUARD: T = SECURITY; n = 3; beat = 9.0f; break;
+				case pc::JOB_TOURIST: T = PHOTO; n = 3; beat = 5.0f; break;
+				case pc::JOB_LINEMAN: T = POLE; n = 5; beat = 8.0f; break;
+				case pc::JOB_SEWER: T = SEWER; n = 4; beat = 9.0f; break;
+				case pc::JOB_PAINTER: T = PAINT; n = 3; beat = 7.0f; break;
+				case pc::JOB_GROUNDS: T = LAWN; n = 4; beat = 6.0f; break;
+				case pc::JOB_MISSIONARY: T = PREACH; n = 4; beat = 4.0f; break;
+				case pc::JOB_RANTER: T = RANT; n = 5; beat = 3.0f; break;
+				case pc::JOB_WINDOWS: T = WIPE; n = 3; beat = 2.4f; break;
+				case pc::JOB_SMOKER: T = SMOKE; n = 2; beat = 20.0f; break;
+				case pc::JOB_FLYER: T = HAND; n = 3; beat = 3.5f; break;
+				case pc::JOB_PATROL: T = BEAT; n = 3; beat = 6.0f; break;
+				default: break;
+			}
+			const int turn = (int)(p_t / beat) + (int)(lk % (uint32_t)n);
+			const Turn &tn = T[turn % n];
+			r_clip = StringName(tn.clip);
+			if (tn.once) { r_hold = -2.0; r_token = 9200 + (turn & 1023); }
+		} break;
+		case pc::A_WATCH: {   // (30 Nov) watching a performer: arms folded or looking on; now and then a cheer
+			const int beat = (int)(p_t / 5.0f);
+			if (beat % 4 == 2 && (lk & 1u)) { static const StringName CHEERS("x/g_cheer"); r_clip = CHEERS; r_hold = -2.0; r_token = 9400 + (beat & 255); }
+			else r_clip = ((lk >> 9) & 1u) ? ARMS : LOOK;
+		} break;
 		case pc::A_RISE:   // the way out of what it did, once
 			switch (crowd->rise_from[i]) {
 				case pc::A_SIT: case pc::A_DRINK: r_clip = SIT_OUT; break;
@@ -1659,7 +1766,7 @@ Array CityCrowd::people_near(const Vector3 &p_at, double p_radius) const {
 		if (dx * dx + dz * dz > (float)(p_radius * p_radius)) continue;
 		Dictionary d;
 		d["id"] = crowd->id[i]; d["at"] = Vector3(crowd->x[i], crowd->y[i], crowd->z[i]); d["yaw"] = crowd->yaw[i]; d["speed"] = crowd->v[i];
-		d["mode"] = (int)crowd->mode[i]; d["act"] = (int)crowd->act[i]; d["state"] = (int)crowd->state[i]; d["party"] = crowd->party[i]; d["goal"] = crowd->goal[i];
+		d["mode"] = (int)crowd->mode[i]; d["act"] = (int)crowd->act[i]; d["state"] = (int)crowd->state[i]; d["party"] = crowd->party[i]; d["goal"] = crowd->goal[i]; d["round"] = (int)crowd->job[i]; d["round_name"] = String(pc::Crowd::JOBS[crowd->job[i] < pc::JOB_N ? crowd->job[i] : 0].name);   // (30 Nov: his round, JOB_*)
 		out.push_back(d);
 	}
 	return out;
@@ -1706,11 +1813,32 @@ float CityCrowd::sea_depth(float p_x, float p_z) const {
 	return (q[0] * (1.0f - ax) + q[1] * ax) * (1.0f - az) + (q[sea_w] * (1.0f - ax) + q[sea_w + 1] * ax) * az;
 }
 
+// (30 Nov) The game's and the tests' hook for the rounds: one with round p_round ("hobo", "sweeper", "dancer", "mime",
+// "courier", "postman", "lifeguard", "gardener", "parent", "mechanic", "worker", "vendor", "guard", "attendant",
+// "tourist") set down at work at the free spot of his round nearest p_at (within 6 km). Needs the street life on
+// (local_peds), which adds the spots. {} when none.
+Dictionary CityCrowd::place_round(const Vector3 &p_at, const String &p_round) {
+	Dictionary d;
+	if (!crowd) return d;
+	if (crowd->n_base_places < 0 && !spots_d.places.empty()) { crowd->add_spots(spots_d); job_sexes(); }
+	const int j = pc::Crowd::job_of_name(p_round.utf8().get_data());
+	const int w = j > 0 ? crowd->job_place(j, p_at.x, p_at.z, 6000.0f) : -1;
+	const int i = w >= 0 ? crowd->find(w) : -1;
+	if (i < 0) return d;
+	d["id"] = w; d["at"] = Vector3(crowd->x[i], crowd->y[i], crowd->z[i]); d["act"] = (int)crowd->act[i];
+	return d;
+}
+
 Array CityCrowd::near_bodies() const {
 	Array out;
-	for (const Near &nb : near_pool) {
+	for (size_t nk = 0; nk < near_pool.size(); nk++) {
+		const Near &nb = near_pool[nk];
 		if (nb.walker < 0) continue;
 		Dictionary d;
+		// (30 Nov night) whose body is drawn there: the new body's model (npc_NN), "" when the place shows none of its own
+		// (only a body that follows this walker: for one physics tick after a hand-over the place's body still follows the one before)
+		d["model"] = nk < trav_pool.size() && trav_pool[nk].body && trav_pool[nk].body->is_visible() && trav_pool[nk].walker == nb.walker ? trav_pool[nk].model : String();
+		d["far_new"] = far_new;
 		d["walker"] = nb.walker; d["woman"] = nb.female != 0; d["clip"] = String(nb.ped->current_clip()); d["in_physical_body"] = nb.in_body; d["shown_s"] = nb.act_t; d["figure_mode"] = (int)nb.ped->get_mode(); d["body_id"] = nb.ped->get_body(); d["at"] = nb.ped->body_at(); d["body"] = nb.ped->get_state();
 		const bool planted = nb.plant && nb.plant->is_active();   // (as drawn: after the foot plant, read inside it)
 		d["foot_l"] = planted ? nb.plant->foot_w[0] : nb.ped->bone_world("Bip01_L_Foot"); d["foot_r"] = planted ? nb.plant->foot_w[1] : nb.ped->bone_world("Bip01_R_Foot");
@@ -2013,7 +2141,7 @@ Dictionary CityCrowd::stats() const {
 	d["bodies"] = (int)bodies.size(); d["drawn"] = shown;
 	int nn = 0, nbdy = 0;
 	for (const Near &nb : near_pool) { if (nb.walker >= 0) nn++; if (nb.in_body) nbdy++; }
-	d["near_bodies"] = nn; d["near_pool"] = (int)near_pool.size(); d["in_physical_body"] = nbdy; d["umbrellas"] = prop_shown[0]; d["towels"] = prop_shown[1];
+	d["near_bodies"] = nn; d["near_pool"] = (int)near_pool.size(); d["in_physical_body"] = nbdy; d["umbrellas"] = prop_shown[0]; d["towels"] = prop_shown[1]; d["signs"] = sign_shown; d["cones"] = cone_shown;
 	d["alarms_player_hit"] = alarms[1]; d["alarms_car_hit"] = alarms[2]; d["alarms_bike_down"] = alarms[3]; d["alarms_npc_fight"] = alarms[4]; d["cars_hit_people"] = cars_hit_people;
 	d["helpers_sent"] = helpers_sent; d["helpers_knelt"] = helpers_knelt; d["steps_in"] = steps_in; d["actors"] = (int)actors.size(); d["downs"] = (int)downs.size();
 	d["cowering"] = cowering; d["shots_heard"] = shots_heard; d["drivers_robbed"] = drivers_robbed; d["hijacked_joined"] = hijacked_joined; d["alarms_shot"] = alarms[5]; d["alarms_mugging"] = alarms[6]; d["alarms_car_taken"] = alarms[7];
@@ -2082,6 +2210,9 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_near_max", "n"), &CityCrowd::set_near_max);
 #ifdef TRAV_IN_GAME
 	ClassDB::bind_method(D_METHOD("set_trav_people", "on"), &CityCrowd::set_trav_people);
+	ClassDB::bind_method(D_METHOD("set_clothes_dye", "on"), &CityCrowd::set_clothes_dye);
+	ClassDB::bind_method(D_METHOD("get_clothes_dye"), &CityCrowd::get_clothes_dye);
+	ClassDB::bind_method(D_METHOD("get_dye_code", "id"), &CityCrowd::get_dye_code);
 	ClassDB::bind_method(D_METHOD("get_trav_people"), &CityCrowd::get_trav_people);
 #endif
 	ClassDB::bind_method(D_METHOD("get_near_max"), &CityCrowd::get_near_max);
@@ -2131,6 +2262,7 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("place_info", "place"), &CityCrowd::place_info);
 	ClassDB::bind_method(D_METHOD("fight", "a", "b"), &CityCrowd::fight);
 	ClassDB::bind_method(D_METHOD("near_bodies"), &CityCrowd::near_bodies);
+	ClassDB::bind_method(D_METHOD("place_round", "at", "round"), &CityCrowd::place_round);
 	ClassDB::bind_method(D_METHOD("sea_depth", "x", "z"), &CityCrowd::sea_depth);
 	ClassDB::bind_method(D_METHOD("place_from_file", "number_in_places_bin"), &CityCrowd::place_from_file);
 	ClassDB::bind_method(D_METHOD("swim_spot_of", "beach_place"), &CityCrowd::swim_spot_of);

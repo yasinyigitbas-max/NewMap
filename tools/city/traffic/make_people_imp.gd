@@ -11,6 +11,9 @@ extends SceneTree
 ## 1 m across, 2 m along the body).
 ## Windowed (it renders):  xvfb-run -a godot --path . --rendering-method mobile -s res://tools/city/traffic/make_people_imp.gd
 ## then godot --headless --path . --import. Every number here is mine.
+## (30 Nov, Yasin: "color variations in their clothes") with -- --mask it renders the same cards from the bodies' clothes
+## masks instead (characters/meshy_clothes/<id>_clothes.png, tools/people/make_clothes_masks.py: G the top, B the
+## bottoms) into characters/meshy_imp/imp_mask.png (imp_albedo.png is not touched); the crowd re-dyes the cards with it.
 const NPC := "res://traversal/npc/"
 const LIB := "res://traversal/character/library.res"
 const FAR_META := "res://characters/meshy_far/rb_meta.json"
@@ -24,6 +27,7 @@ const SS := 4      # rendered at 4x and shrunk (soft edges)
 func _init() -> void: _run.call_deferred()
 
 func _run() -> void:
+	var mask_mode := "--mask" in OS.get_cmdline_user_args()
 	var lib: AnimationLibrary = load(LIB)
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FAR_META)).get("donors", {})
 	var ids: Array = meta.keys()
@@ -60,6 +64,13 @@ func _run() -> void:
 		# unlit: the card holds the picture's own colours; the game's shader lights it
 		for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 			var m := mi.get_active_material(0)
+			if mask_mode:      # (the clothes mask as the picture, unlit: the card holds the mask's own values)
+				var cm := Image.load_from_file(ProjectSettings.globalize_path("res://characters/meshy_clothes/%s_clothes.png" % id)) if FileAccess.file_exists("res://characters/meshy_clothes/%s_clothes.png" % id) else Image.create(8, 8, false, Image.FORMAT_RGB8)
+				var u := StandardMaterial3D.new()
+				u.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				u.albedo_texture = ImageTexture.create_from_image(cm)
+				mi.material_override = u
+				continue
 			if m is BaseMaterial3D:
 				var u := (m as BaseMaterial3D).duplicate() as BaseMaterial3D
 				u.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -93,6 +104,17 @@ func _run() -> void:
 		stack.append(layer)
 		print("IMP ", id, " done")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	if mask_mode:      # (RGB, compressed without alpha: half the memory of the pictures)
+		var tm := Image.create(LW, LH * stack.size(), false, Image.FORMAT_RGB8)
+		for i in stack.size():
+			var l := stack[i]; l.convert(Image.FORMAT_RGB8)
+			tm.blit_rect(l, Rect2i(0, 0, LW, LH), Vector2i(0, LH * i))
+		tm.save_png(ProjectSettings.globalize_path(OUT + "imp_mask.png"))
+		var mi2 := FileAccess.open(OUT + "imp_mask.png.import", FileAccess.WRITE)
+		mi2.store_string('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[deps]\n\nsource_file="%s"\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=1\nslices/vertical=%d\n' % [OUT + "imp_mask.png", stack.size()])
+		mi2.close()
+		print("IMP_MASK %d bodies -> %simp_mask.png" % [stack.size(), OUT])
+		quit(0); return
 	var tall := Image.create(LW, LH * stack.size(), false, Image.FORMAT_RGBA8)
 	for i in stack.size(): tall.blit_rect(stack[i], Rect2i(0, 0, LW, LH), Vector2i(0, LH * i))
 	tall.save_png(ProjectSettings.globalize_path(OUT + "imp_albedo.png"))

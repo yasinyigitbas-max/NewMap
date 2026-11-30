@@ -17,7 +17,7 @@ void Crowd::life_roll(int i, float h) {
 		const int gx = (int)std::floor(x[i] * 0.5f), gz = (int)std::floor(z[i] * 0.5f);
 		for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
 			for (int j = g_head[grid_ix(gx + a, gz + b)]; j >= 0; j = g_next[j]) {
-				if (j == i || !alive[j] || act[j] != A_BEG) continue;
+				if (j == i || !alive[j] || (act[j] != A_BEG && act[j] != A_PERFORM && !(act[j] == A_WORK && job[j] == JOB_VENDOR))) continue;   // (30 Nov: a performer, a kiosk too)
 				const float dx = x[j] - x[i], dz = z[j] - z[i];
 				if (dx * dx + dz * dz > 2.2f * 2.2f || dx * hx[i] + dz * hz[i] < 0.2f) continue;
 				state[i] = ST_PAUSE; pause_t[i] = 1.8f; act[i] = A_GIVE; v[i] = 0.0f; meet_cd[i] = 40.0f;
@@ -44,6 +44,33 @@ void Crowd::life_roll(int i, float h) {
 		}
 		return;
 	}
+	// (30 Nov, jobs) a performer within 10 m ahead: some stop and watch him a while (each decides once a minute)
+	if (!perf_rows.empty() && job[i] == JOB_NONE && rain < 0.3f) {
+		watch_cd[i] -= h;
+		if (watch_cd[i] <= 0.0f) {
+			for (int j : perf_rows) {
+				if (!alive[j] || mode[j] != M_STAY) continue;
+				const int call = job_call(job[j]);
+				const float dx = x[j] - x[i], dz = z[j] - z[i], d2 = dx * dx + dz * dz;
+				const float reach = call == CALL_ASK ? 4.0f : 10.0f;
+				if (d2 > reach * reach || d2 < 1.6f * 1.6f || dx * hx[i] + dz * hz[i] < 0.0f) continue;
+				watch_cd[i] = 60.0f;
+				const float r = rnd_of(i);
+				if (call == CALL_SHOW) {   // a show: some stop and watch
+					if (r >= cfg.watch_share) break;
+					state[i] = ST_PAUSE; pause_t[i] = 8.0f + 17.0f * rnd_of(i); act[i] = A_WATCH; st.watched++;
+				} else if (call == CALL_ASK) {   // a missionary, a flyer: most shake their head and walk on, a few nod
+					if (r >= 0.6f) break;
+					state[i] = ST_PAUSE; pause_t[i] = 1.4f + 0.8f * rnd_of(i); act[i] = r < 0.12f ? A_NOD : A_NO;
+				} else {   // a ranter: a few argue back, a few film him, the rest walk on
+					if (r >= 0.25f) break;
+					state[i] = ST_PAUSE; pause_t[i] = 4.0f + 6.0f * rnd_of(i); act[i] = r < 0.12f ? A_ARGUE : A_FILM;
+				}
+				v[i] = 0.0f; flags[i] |= F_FACE; face_yaw[i] = std::atan2(dx, dz);
+				return;
+			}
+		}
+	}
 	// every 18-50 s a roll: a phone call where he stands, or a look into a shop window
 	roll_t[i] -= h;
 	const float r0 = cfg.local ? cfg.roll_min : 18.0f, r1 = cfg.local ? cfg.roll_max - cfg.roll_min : 32.0f;   // (30 Nov, cfg.local: more often)
@@ -53,7 +80,7 @@ void Crowd::life_roll(int i, float h) {
 	if (rem < 6.0f || S.len - rem < 6.0f || tier[i] == TIER_FAR) return;
 	const float r = rnd_of(i);
 	if (cfg.local) {   // (30 Nov, cfg.local) a local lingers more: a call standing, a call walking, a shop window, a look round
-		if (goal[i] == -3 && !role[i]) {   // a wanderer gone past his home ground, walking away from it: he looks round and turns back
+		if (goal[i] == -3 && !role[i] && job[i] == JOB_NONE) {   // a wanderer gone past his home ground, walking away from it: he looks round and turns back
 			const float hx_ = home_x[i] - x[i], hz_ = home_z[i] - z[i], hd = std::sqrt(hx_ * hx_ + hz_ * hz_);
 			if ((hd > roam_r[i] && hx_ * hx[i] + hz_ * hz[i] < -0.3f * hd) || r > 0.90f) {   // (... and one roll in ten anyway: he forgot something)
 				state[i] = ST_PAUSE; pause_t[i] = 1.5f + 3.0f * rnd_of(i); act[i] = A_WAIT; v[i] = 0.0f; st.lingers++;
@@ -149,6 +176,20 @@ void Crowd::scare(float p_x, float p_z, float p_radius, float p_seconds) {
 		}
 		st.fled++;
 		if (roll % 10u == 0u) event(E_SCREAM, id[i], 0, dd);
+	}
+}
+
+// (30 Nov, CitySky) A jet low overhead: of the people walking within p_r of (p_x, p_z) a bit under half stop for 2.5-4.5 s
+// and look the way it went (A_STARE: a start, then arms folded or looking on). Who they are decides it, as with a scare.
+void Crowd::look_up(float p_x, float p_z, float p_r, float p_dx, float p_dz) {
+	const float yaw = std::atan2(p_dx, p_dz);
+	for (int i = 0; i < hi; i++) {
+		if (!alive[i] || mode[i] != M_LINE || state[i] != ST_WALK || (flags[i] & (F_SCRIPT | F_HIDDEN)) || flee_t[i] > 0.0f) continue;
+		const float dx = x[i] - p_x, dz = z[i] - p_z;
+		if (dx * dx + dz * dz > p_r * p_r || hash32(look[i] ^ 0xA11CE5u) % 100u >= 45u) continue;
+		state[i] = ST_PAUSE; pause_t[i] = 2.5f + 2.0f * rnd_of(i); act[i] = A_STARE; act_t[i] = 0.0f; v[i] = 0.0f; pass[i] = 0;
+		flags[i] |= F_FACE; face_yaw[i] = yaw;
+		st.stared++;
 	}
 }
 

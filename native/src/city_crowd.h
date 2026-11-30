@@ -18,6 +18,8 @@
 #include "ped_crowd.h"
 #include "street_build.h"
 
+#include <godot_cpp/classes/texture2d_array.hpp>
+#include <godot_cpp/classes/shader.hpp>
 #include <godot_cpp/classes/image_texture.hpp>
 #include <godot_cpp/classes/material.hpp>
 #include <godot_cpp/classes/mesh.hpp>
@@ -52,6 +54,30 @@ private:
 	bool ready = false, gfx = false;
 	String streets_path = "res://map_dc/coronado/city_kit/traffic/streets.bin";
 	String places_path = "res://map_dc/coronado/city_kit/traffic/places.bin";
+	String spots_path = "res://map_dc/coronado/city_kit/traffic/spots.bin";   // (30 Nov) the work spots (bins, performers' spots): added once the street life is on
+	pc::PlaceData spots_d;
+	String rounds_off_s;   // (30 Nov) the rounds switched off, as last read
+	// (30 Nov, Yasin: "Make sure the npcs other than who need to wear uniforms have color variations in their clothes")
+	// CLOTHES OF MANY COLOURS (city_crowd_dye.cpp): everybody not in a uniform wears his body's clothes re-dyed in his own
+	// colours (3 in 4 people; the 4th wears them as made), the same on every tier. The crowd meta clothes_dye or the user
+	// arg --clothesdye switches it on (off: every body as made, as before).
+	bool clothes_dye = false;
+	struct ClothesOf { int mode = 0; float tl = 0.5f, bl = 0.5f; };   // mode 0 kept (a uniform), 1 the casual colours, 2 the suits'
+	std::vector<String> clothes_ids; std::vector<ClothesOf> clothes_of;   // (characters/meshy_clothes/clothes.json)
+	bool clothes_read = false;
+	std::vector<int> far_dye_mode;      // per far body: its mode (0 when clothes_dye is off)
+	Ref<Texture2DArray> mid_mask;
+	Ref<Shader> dye_shader;      // (the full bodies' dye material's shader, made once)
+	void clothes_load();
+	const ClothesOf *clothes_find(const String &p_id) const;
+	int dye_code(int i, int p_mode) const;      // 0: his own clothes; else top + 24 * bottoms + 384 * mode
+	void dye_apply();                           // the tiers' tables, after a table is loaded or the switch is changed
+	void set_clothes_dye(bool p_on) { if (clothes_dye != p_on) { clothes_dye = p_on; dye_apply(); } }
+	bool get_clothes_dye() const { return clothes_dye; }
+	int get_dye_code(int p_id);                 // (tests) a walker's clothes' code, his body's as drawn near ({} -1: no such walker)
+	void job_sexes();   // (30 Nov) which sexes the cast has for each round (crowd->cfg.job_sex)
+	Dictionary place_round(const Vector3 &p_at, const String &p_round);   // (30 Nov) one with a round at work at the spot of his nearest p_at: {id, at}; {} none (needs local_peds)
+	uint32_t job_ctx(int i) const;   // (30 Nov) the cast's context of one with a round (0: none)
 	String people_dir = "res://characters/rocketbox/";
 	// the sea: its depth map and its surface's height
 	String sea_path = "res://tools/city/look/sea_map.png";
@@ -140,7 +166,7 @@ private:
 	double draw_dt = 1.0 / 60.0;
 	bool load_mid();
 	// one instance: the body's frame, which body, the frame (fraction: towards the loop's next), the loop, how much shown
-	void mid_put(float *r, const Transform3D &p_xf, int p_body, float p_frame, int p_start, int p_len, float p_op) const;
+	void mid_put(float *r, const Transform3D &p_xf, int p_body, float p_frame, int p_start, int p_len, float p_op, int p_dye = 0) const;
 	// which frame of the walk (or jog) a full body's feet are in now (its left foot minus its right, skeleton space)
 	float mid_phase_of(int p_body, class Skeleton3D *p_sk, int p_lf, int p_rf, bool p_jog) const;
 	// a walker of the middle tier: drawn into mid_buf at n_mid; p_slot the pool place whose full body is his (-1 none),
@@ -218,7 +244,10 @@ private:
 		class AnimationPlayer *old_anim = nullptr; class Node *old_anim_of = nullptr; bool old_paused = false; double old_paused_t = 0.0; int old_anim_mode = 0;
 		// a seat for the pose copy's sitting (28 Nov, Yasin: sitting people "either disabled looking or sinking in the
 		// furniture"): looked at once per walker: is there a seat where the old figure sits, and how far off its height is
-		int seat_chk = -1; bool seat_ok = true; float seat_dy = 0.0f; };
+		int seat_chk = -1; bool seat_ok = true; float seat_dy = 0.0f;
+		// (30 Nov) his clothes' dye: the body's mesh, its dye material, the code it shows (-1 none yet)
+		class MeshInstance3D *dye_mi = nullptr; Ref<ShaderMaterial> dye_mat; int dye_shown = -1; };
+	void trav_dye(TravNb &t, int p_walker_id);      // (city_crowd_dye.cpp)
 	void trav_lod(TravNb &t, const Vector3 &cam);
 	void trav_old_pause(TravNb &t, class CityPed *ped, bool p_pause, double p_frames_t);      // (city_crowd_trav.cpp)      // the pose copy (an act the new bodies have no take for): trav_mirror.h
 	std::vector<TravNb> trav_pool;
@@ -310,6 +339,17 @@ private:
 	RID prop_mm[2], prop_inst[2];
 	PackedFloat32Array prop_buf[2];
 	int prop_shown[2] = { 0, 0 };
+	// (30 Nov) the beggars' cardboard signs: one batch, a line of the atlas each (assets/people/signs/beggar_signs.png)
+	RID sign_mm, sign_inst;
+	Ref<Mesh> mesh_sign;
+	Ref<Material> mat_sign;
+	PackedFloat32Array sign_buf;
+	int sign_shown = 0;
+	// (30 Nov night) the traffic cones round a sewer crew's open manhole: one batch
+	RID cone_mm, cone_inst;
+	Ref<Mesh> mesh_cone;
+	PackedFloat32Array cone_buf;
+	int cone_shown = 0;
 	AudioStreamPlayer3D *murmur[2] = { nullptr, nullptr };
 	Vector3 lie_c;              // a lying figure's middle, in its own frame, and the way it lies (for the towel under it)
 	float lie_yaw = 0.0f;
@@ -472,6 +512,7 @@ public:
 	double get_density() const { return density; }
 	void set_hour(double p_h) { hour = p_h; }
 	double get_hour() const { return hour; }
+	void sky_look_up(float p_x, float p_z, float p_r, float p_dx, float p_dz) { if (crowd) crowd->look_up(p_x, p_z, p_r, p_dx, p_dz); }   // (30 Nov: CitySky's low jet)
 	void set_clock_rate(double p_r) { clock_rate = p_r; }
 	double get_clock_rate() const { return clock_rate; }
 	void set_weekday(int p_d) { weekday = p_d; }
