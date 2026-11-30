@@ -102,25 +102,19 @@ def main():
     sizes = np.bincount(lab.ravel())
     touch = np.zeros(len(sizes), bool)
     for e in (lab[0, :], lab[-1, :], lab[:, 0], lab[:, -1]): touch[np.unique(e)] = True
-    holes = []
-    for k in range(1, len(sizes)):
-        a = sizes[k] * cell
-        if touch[k] or a > MAX_HOLE: continue
-        jj, ii = np.nonzero(lab == k) if a > 50 else (None, None)
-        holes.append(k)
-    hole_mask = np.isin(lab, holes) if holes else np.zeros_like(has)
-    hj, hi = np.nonzero(hole_mask)
+    small = (sizes * cell <= MAX_HOLE) & ~touch
+    small[0] = False
+    hole_mask = small[lab]
     hole_list = []
-    if len(hj):
+    if hole_mask.any():
+        hj, hi = np.nonzero(hole_mask)
         hl = lab[hj, hi]
-        for k in np.unique(hl):
-            sel = hl == k
-            cx = x0 + hi[sel].mean() * st; cz = z0 + hj[sel].mean() * st
-            # the rows round it
-            jm, im = int(hj[sel].mean()), int(hi[sel].mean())
+        cnt = np.bincount(hl); sx = np.bincount(hl, hi); sz = np.bincount(hl, hj)
+        for k in np.nonzero(cnt)[0]:
+            im, jm = int(sx[k] / cnt[k]), int(sz[k] / cnt[k])
             win = R[max(0, jm - 20):jm + 20, max(0, im - 20):im + 20]
             rows = sorted(set(int(r) for r in np.unique(win) if r >= 0))
-            hole_list.append({'x': round(cx, 1), 'z': round(cz, 1), 'm2': round(float(sel.sum() * cell), 2), 'around': [pieces[r]['piece'] for r in rows][:6]})
+            hole_list.append({'x': round(x0 + im * st, 1), 'z': round(z0 + jm * st, 1), 'm2': round(float(cnt[k] * cell), 2), 'around': [pieces[r]['piece'] for r in rows][:6]})
     hole_list.sort(key=lambda h: -h['m2'])
     res['holes'] = hole_list
     print('HOLES %d enclosed patches with no ground, %.1f m2 in all (each <= %.0f m2)' % (len(hole_list), sum(h['m2'] for h in hole_list), MAX_HOLE))
@@ -140,13 +134,17 @@ def main():
     ov = has & (R2 >= 0) & (R2 != R)
     pairs = {}
     if ov.any():
-        a = R[ov]; b = R2[ov]
+        jj, ii = np.nonzero(ov)
+        a = R[jj, ii]; b = R2[jj, ii]
         key = np.minimum(a, b).astype(np.int64) * 100000 + np.maximum(a, b)
-        for k, c in zip(*np.unique(key, return_counts=True)):
+        uk, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+        sx = np.bincount(inv, ii); sz = np.bincount(inv, jj)
+        for n, k in enumerate(uk):
             pa, pb = pieces[int(k // 100000)]['piece'], pieces[int(k % 100000)]['piece']
             if pa == pb: continue
-            jj, ii = np.nonzero(ov & (np.minimum(R, R2) == k // 100000) & (np.maximum(R, R2) == k % 100000))
-            pairs['%s | %s' % (pa, pb)] = {'m2': round(float(c * cell), 1), 'x': round(float(x0 + ii.mean() * st), 1), 'z': round(float(z0 + jj.mean() * st), 1)}
+            nm = '%s | %s' % (pa, pb)
+            if nm in pairs: nm += ' #%d' % n
+            pairs[nm] = {'m2': round(float(cnt[n] * cell), 1), 'x': round(float(x0 + sx[n] / cnt[n] * st), 1), 'z': round(float(z0 + sz[n] / cnt[n] * st), 1)}
     res['overlaps'] = pairs
     big = {k: v for k, v in pairs.items() if v['m2'] >= 1.0}
     print('OVERLAP %d pairs of pieces with ground in the same place (>= 1 m2: %d), %.1f m2 in all' % (len(pairs), len(big), sum(v['m2'] for v in pairs.values())))
