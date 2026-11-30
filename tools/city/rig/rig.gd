@@ -752,8 +752,44 @@ func _drive(seg: Array) -> void:
 ## engine's CPU allocations; video / textures / buffers = what it asked the GPU for), the Vulkan allocator's totals (with
 ## its blocks' unused room) and the process as the kernel sees it (/proc/self/status: resident, anonymous, file-backed)
 ## (30 Nov, memory) every texture the GPU holds, by folder and the 30 biggest (RenderingServer.texture_debug_usage)
+## (texture_debug_usage is bound in debug engines only - the phone's export engine is a release one: a direct call there
+## is a parse error that took the whole rig down, build R2. There: every texture the drawn materials and the global
+## shader values hold, its size from width x height (x layers) at 1 byte a texel (ETC2 / ASTC 4x4) and its mipmaps (x 1.33):
+## an estimate of the same list)
+static func tex_walk(root: Node) -> Array:
+	var seen := {}; var out: Array = []
+	var add := func(t: Variant) -> void:
+		if not (t is Texture): return
+		var tx := t as Texture
+		if seen.has(tx.get_rid().get_id()): return
+		seen[tx.get_rid().get_id()] = true
+		var w := 0; var h := 0; var d := 1
+		if tx is Texture2D: w = (tx as Texture2D).get_width(); h = (tx as Texture2D).get_height()
+		elif tx is TextureLayered: w = (tx as TextureLayered).get_width(); h = (tx as TextureLayered).get_height(); d = (tx as TextureLayered).get_layers()
+		elif tx is Texture3D: w = (tx as Texture3D).get_width(); h = (tx as Texture3D).get_height(); d = (tx as Texture3D).get_depth()
+		out.append({"path": tx.resource_path, "width": w, "height": h, "depth": d, "format": -1, "bytes": int(float(w * h * d) * 1.33)})
+	var mat_tex := func(m: Material) -> void:
+		if m == null: return
+		if m is ShaderMaterial and (m as ShaderMaterial).shader:
+			for u: Dictionary in (m as ShaderMaterial).shader.get_shader_uniform_list(): add.call((m as ShaderMaterial).get_shader_parameter(u.name))
+		elif m is BaseMaterial3D:
+			for pr: Dictionary in m.get_property_list(): if int(pr.type) == TYPE_OBJECT: add.call(m.get(pr.name))
+	for n in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		mat_tex.call(g.material_override); mat_tex.call(g.material_overlay)
+		var mesh: Mesh = null
+		if g is MeshInstance3D:
+			mesh = (g as MeshInstance3D).mesh
+			for s in (g as MeshInstance3D).get_surface_override_material_count(): mat_tex.call((g as MeshInstance3D).get_surface_override_material(s))
+		elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh: mesh = (g as MultiMeshInstance3D).multimesh.mesh
+		if mesh: for s2 in mesh.get_surface_count(): mat_tex.call(mesh.surface_get_material(s2))
+	if OS.is_debug_build():      # (the global values can be read back in debug engines only)
+		for gp: StringName in RenderingServer.global_shader_parameter_get_list(): add.call(RenderingServer.global_shader_parameter_get(gp))
+	return out
+
 func tex_list(name: String) -> void:
-	var by_dir := {}; var all: Array = RenderingServer.texture_debug_usage()
+	var by_dir := {}
+	var all: Array = RenderingServer.call(&"texture_debug_usage") if RenderingServer.has_method(&"texture_debug_usage") else tex_walk(get_tree().root)
 	all.sort_custom(func(a, b) -> bool: return int(a.bytes) > int(b.bytes))
 	var total := 0
 	for t: Dictionary in all:
