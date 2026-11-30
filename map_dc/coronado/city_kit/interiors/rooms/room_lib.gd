@@ -219,6 +219,12 @@ func window(axis: String, wall_at: float, plane: float, s0: float, s1: float, y0
 ## light over 2.3 m (the painted door panel's transom becomes real glass). The doorway itself stays open (preview);
 ## the game's sliding leaf goes in the lower part.
 func door(axis: String, wall_at: float, plane: float, s0: float, s1: float, y0: float, y1: float, style := "shop") -> void:
+	if kit_door != "" and axis == "z":      # (the building's own door, hinged: see kit_door)
+		_reveal(axis, wall_at, plane, s0, s1, y0, y1)
+		_kit_leaf(plane, signf(plane - wall_at), s0, s1, y0, y1)
+		_seals.append([axis, wall_at, s0, s1, y0, y1])
+		_slab(axis, wall_at, plane, s0, s1, y0)
+		return
 	if not _mats.has("frame_metal"): plain("frame_metal", Color(0.16, 0.15, 0.14), 0.35)
 	if not _mats.has("door"): mat("door", "Wood058", 1.0, Color(0.55, 0.42, 0.3))
 	var ty := y0 + 2.3
@@ -510,6 +516,52 @@ func _leaves(axis: String, plane: float, out: float, s0: float, s1: float, y0: f
 		node.set_meta(&"open_sign", sgn)
 		node.set_meta(&"out_dir", Vector3(0, 0, out) if axis == "z" else Vector3(out, 0, 0))
 		root.add_child(node)
+
+## (30 Nov, Yasin: "why does our house door is a commercial building door? it should be the wooden door that already
+## comes with the house model") kit_door = the building model's kit folder (houses/tudor_brick): an entrance's leaf is
+## then the model's OWN painted door - its triangles in the doorway, cut from its near mesh with their UVs and its
+## material - hung on a hinge at the doorway's left jamb, drawn both sides, swinging as the other leaves do (door_swing.gd,
+## CityRooms). No metal frame: the model's own frame round the doorway stays (the bake cuts only the door's panel).
+var kit_door := ""
+func _kit_leaf(plane: float, out: float, s0: float, s1: float, y0: float, y1: float) -> void:
+	var near: Node = (load(K._tier_file(K._bdir(kit_door), "near")) as PackedScene).instantiate()
+	var mi := K._first_mesh(near)
+	var mid := (s0 + s1) * 0.5; var hw := (s1 - s0) * 0.5 + 0.05
+	var zl := plane - out * 0.02      # (the leaf 2 cm inside the facade: clear of what the cut leaves of the frame)
+	var hinge := Vector3(s0, y0, zl)
+	var am := ArrayMesh.new()
+	for si in mi.mesh.get_surface_count():
+		var a := mi.mesh.surface_get_arrays(si)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array()
+		for k in range(0, idx.size(), 3):
+			var p0 := mi.transform * v[idx[k]]; var p1 := mi.transform * v[idx[k + 1]]; var p2 := mi.transform * v[idx[k + 2]]
+			var c := (p0 + p1 + p2) / 3.0
+			var n := (p1 - p0).cross(p2 - p0)
+			if n.length() < 1e-8: continue
+			n = n.normalized()
+			if absf(c.x - mid) > hw or c.y < y0 - 0.05 or c.y > y1 + 0.05 or absf(c.z - plane) > 0.3 or absf(n.z) < 0.7: continue
+			var tri := [p0, p1, p2]; var tu := [uv[idx[k]], uv[idx[k + 1]], uv[idx[k + 2]]]
+			for side: int in [0, 1]:      # its own face, and the same picture on the back, 4 cm in
+				var order := [0, 1, 2] if side == 0 else [0, 2, 1]
+				for o: int in order:
+					var q: Vector3 = tri[o]
+					V.append(Vector3(q.x, q.y, zl - (0.0 if side == 0 else out * 0.04)) - hinge)
+					N.append(Vector3(0, 0, out if side == 0 else -out)); U.append(tu[o])
+		if V.is_empty(): continue
+		var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_TEX_UV] = U
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr); am.surface_set_material(am.get_surface_count() - 1, mi.mesh.surface_get_material(si))
+	near.free()
+	if am.get_surface_count() == 0: push_error("room kit door: no door in %s at %.2f" % [kit_door, mid]); return
+	var node := Node3D.new(); node.name = "DoorLeaf_%d_0" % int(s0 * 100); node.position = hinge
+	node.set_meta(&"hinge_axis", "z"); node.set_meta(&"swing", 1.0)
+	var leaf := MeshInstance3D.new(); leaf.name = "leaf"; leaf.mesh = am; node.add_child(leaf)
+	node.set_script(SWING)
+	node.set_meta(&"mid", Vector3((s1 - s0) * 0.5, (y1 - y0) * 0.5, 0))
+	node.set_meta(&"open_sign", -out)
+	node.set_meta(&"out_dir", Vector3(0, 0, out))
+	root.add_child(node)
 
 ## a box into a leaf's own surfaces (both windings: leaves are seen from both sides)
 func _leaf_box(st: Dictionary, m: String, c: Vector3, size: Vector3) -> void:

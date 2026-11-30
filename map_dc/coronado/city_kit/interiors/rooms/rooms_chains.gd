@@ -610,7 +610,7 @@ func _burger_kong() -> void:
 	# (30 Nov, R11 "prop in front of staff door, game wide"): the line stood across the back door (x -2.3 .. -1.3): now either side of it; the wall shelf
 	# was in front of the shut side door (z -5.1 .. -4.1): moved up the wall
 	r.prop("kitchen_line", -4.4, ZB + 0.45, 0.0); r.prop("kitchen_line", 0.0, ZB + 0.45, 0.0)
-	r.prop("steam_table", 0.9, -3.5, 0.0)
+	r.prop("steam_table", 0.5, -3.5, 0.0)      # (30 Nov, the room walker: 0.4 m left, so the staff can turn into the kitchen past the counter's end)
 	r.prop("drinks_fridge", 2.7, ZB + 0.42, 0.0)
 	r.prop("wall_shelf", X1 - 0.18, -3.3, -90.0)
 	r.prop("storage_cabinet", X0 + 0.27, -4.0, 90.0)
@@ -3661,7 +3661,8 @@ func _art_museum(id := "am_un_nw") -> void:
 	r.prop("waiting_bench", -7.4, -4.6, 90.0); r.prop("waiting_bench", 7.4, -4.6, -90.0); r.prop("potted_plant", -10.9, -6.5); r.prop("potted_plant", 10.9, -6.5)
 	for sn: Vector2 in [Vector2(-10.6, -3.6), Vector2(-10.6, -1.3), Vector2(-10.6, 1.3), Vector2(-10.6, 3.6), Vector2(10.6, -3.6), Vector2(10.6, -1.3), Vector2(10.6, 1.3), Vector2(10.6, 3.6)]: r.prop("stanchion", sn.x, sn.y)
 	for pp2: Vector2 in [Vector2(-5.4, -6.0), Vector2(5.4, -6.0)]: r.prop("display_plinth", pp2.x, pp2.y); r.prop("sculpture_organic", pp2.x, pp2.y, 0.0, 1.05)
-	r.prop("glass_display_case", -5.0, 5.6, 0.0); r.prop("glass_display_case", 5.0, 5.6, 0.0); r.prop("brochure_rack", -2.4, 4.4, 0.0); r.prop("potted_plant", -10.9, 6.3); r.prop("potted_plant", 10.9, 6.3)
+	r.prop("glass_display_case", -5.0, 5.6, 180.0); r.prop("glass_display_case", 5.0, 5.6, 180.0);      # (30 Nov, the room walker: they faced the front wall, 0.95 m from it: turned to face the room)
+	r.prop("brochure_rack", -2.4, 4.4, 0.0); r.prop("potted_plant", -10.9, 6.3); r.prop("potted_plant", 10.9, 6.3)
 	for lp: Vector2 in [Vector2(0.0, 0.0), Vector2(0.0, -4.6), Vector2(-7.4, -3.0), Vector2(-7.4, 2.0), Vector2(7.4, -3.0), Vector2(7.4, 2.0)]:
 		r.pendant(lp.x, lp.y, H, 0.0, Color(1.0, 0.97, 0.92), 0.9, 6.0, true)
 	_daylight(r, 0.0, F + 1.7, ZF - 0.8, 0.5, 6.0)
@@ -3725,7 +3726,9 @@ func _home(id := "home_n1") -> void:
 	for cr: Array in [[X0, ZB, SX0, ZF], [SX1, ZB, X1, ZF], [SX0, ZB, SX1, SZ1], [SX0, 0.6, SX1, ZF], [BX0, ZF, BX1, BZ]]:
 		r.flat("ceil", float(cr[0]), float(cr[1]), float(cr[2]), float(cr[3]), H, false)
 	var hb: Dictionary = r.openings(c, {"back": ZB, "left": X0, "right": X1}, [X0, ZB, X1, ZF], {"back": true, "left": true, "right": true})
+	r.kit_door = "houses/tudor_brick"      # (30 Nov, Yasin: "it should be the wooden door that already comes with the house model")
 	var hf: Dictionary = r.openings(c, {"front": ZF}, [BX1, ZB, X1, ZF], {"front": true})
+	r.kit_door = ""
 	var hw: Dictionary = r.openings(c, {"front": BZ}, [BX0, ZB, BX1, BZ], {"front": true})
 	r.wall("wall", "z", ZB, X0, X1, F, H, 1.0, hb.back)
 	r.wall("wall", "x", X0, ZB, ZF, F, H, 1.0, hb.left)
