@@ -83,4 +83,15 @@ pose from the character file it is given (`custom_fbx`), so for her:
 
 ## Which clips already look as good on her as on him (30 Nov, frames; through the fit, not her own clips)
 
-See the report `reports/FEMALE HERO player_f1.md`.
+See the report `reports/FEMALE HERO player_f1.md`, "How she plays his clips". In short: idle, walk, run, starts,
+stops, turns, stairs, slopes, crouch, sitting, the car, the door, the fight and carrying already look right through the
+fit; the hand places on ledges (vault, climb, hang), the phone grip, the rifle aim and her walking pace need her own
+clips. Her own clips do not change her shape: keep her body clearance on after the Mixamo pass (it keeps her forearms
+out of her waist and hips; Mixamo fits bone lengths, not body volume).
+
+## The swim clips
+
+The three swim takes (SW_Tread, SW_Breast, SW_To_Edge) came from Meshy's animation library, not Mixamo. If Mixamo's
+library has a front crawl or treading take ("Swimming", "Treading Water" were not confirmed: mixamo.com could not be
+read from the cloud), download them for both bodies too and put them in the Drive folder; they can replace or join
+the Meshy ones.
