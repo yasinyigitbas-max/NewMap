@@ -125,6 +125,7 @@ Ave); the stadium's fan plazas and Stadium Walk; Union Plaza and C Avenue (4.2's
 | A karaoke microphone, darts, a pool cue | the bars | props (the cue is made) |
 | The buoy line, the shark, the birds, Goo, the puddle, the ship | everywhere | being made (`claude/story-art`) |
 | A sea wall boarding point and a small boat on 1st St, by Harbor Freight Station | P2 (the landing) | a climbable stretch of the sea wall and a small open boat (a prop that moves on a path); the camp's boat that ties up at the Ferry Landing (P5) |
+| A computer on the study desk at home | 1.2 (the CV) | a prop (the room has the desk) |
 | The love interests' bodies (eight) | ROMANCE.md | Meshy, not ordered yet |
 
 ### Found while rewiring each scene (30 Nov)

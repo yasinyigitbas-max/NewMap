@@ -6,10 +6,18 @@ emotions to voices but to do that it requires emotions in square paranthesis wri
 | File | What |
 |---|---|
 | `P_PROLOGUE.md` | P1 to P5: the ink, the run through the docks, the camp, the file, the taxi |
+| `CLIPS_P_CH1.md` | every clip the two need: Batch 4 to bake, Mixamo to download, Kimodo takes to order |
 | `CH1.md` | Chapter 1, *Make Yourself at Home*: 1.1 to 1.6 and W1 |
 
 The mission files (`../MISSIONS_*.md`) say what happens. These files say it beat by beat, with every line that is
 spoken, who says it, and how.
+
+## The screenplay (30 Nov)
+Each beat has: a slug line (**INT. / EXT. PLACE. TIME.** with its room or piece id), what we see (light, colours, what
+moves, what we hear, the bird in the frame), **Camera.** (the shots of a cut), **Animation.** (a table: who, does,
+clip, and **From**: HAVE / B4 / MIX / KIM / CODE / ART / PROP, see `CLIPS_P_CH1.md`), **Play.** (what the player
+does, in a PLAY beat), then the lines, with the action between them in italics and its clip in round brackets.
+The camp yard, the interrogation room and the inside of the ship are written out as build specs.
 
 ## How to read a beat
 
