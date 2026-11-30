@@ -269,6 +269,17 @@ private:
 	RID prop_mm[2], prop_inst[2];
 	PackedFloat32Array prop_buf[2];
 	int prop_shown[2] = { 0, 0 };
+	// (30 Nov) the beggars' cardboard signs: one batch, a line of the atlas each (assets/people/signs/beggar_signs.png)
+	RID sign_mm, sign_inst;
+	Ref<Mesh> mesh_sign;
+	Ref<Material> mat_sign;
+	PackedFloat32Array sign_buf;
+	int sign_shown = 0;
+	// (30 Nov night) the traffic cones round a sewer crew's open manhole: one batch
+	RID cone_mm, cone_inst;
+	Ref<Mesh> mesh_cone;
+	PackedFloat32Array cone_buf;
+	int cone_shown = 0;
 	AudioStreamPlayer3D *murmur[2] = { nullptr, nullptr };
 	Vector3 lie_c;              // a lying figure's middle, in its own frame, and the way it lies (for the towel under it)
 	float lie_yaw = 0.0f;

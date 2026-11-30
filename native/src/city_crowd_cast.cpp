@@ -78,7 +78,7 @@ uint32_t CityCrowd::job_ctx(int i) const {
 	const int s = crowd->seg[r];
 	const uint32_t zone = s >= 0 && s < (int)crowd->segs.size() ? 1u << std::min(std::max((int)crowd->segs[s].zone, 0), 4) : 1u << 1;
 	switch (crowd->job[r]) {
-		case pc::JOB_HOBO: return 1u << C_BEG;
+		case pc::JOB_HOBO: case pc::JOB_BEGGAR: return 1u << C_BEG;
 		case pc::JOB_SWEEPER: return 1u << C_SWEEPER;
 		case pc::JOB_DANCER: return 1u << C_DANCER;
 		case pc::JOB_MIME: return 1u << C_MIME;
@@ -91,6 +91,12 @@ uint32_t CityCrowd::job_ctx(int i) const {
 		case pc::JOB_VENDOR: return 1u << C_VENDOR;
 		case pc::JOB_GUARD: return 1u << C_GUARD;
 		case pc::JOB_TOURIST: return 1u << C_TOURIST;
+		case pc::JOB_LINEMAN: case pc::JOB_SEWER: case pc::JOB_PAINTER: case pc::JOB_GROUNDS: return 1u << C_WORKER;
+		case pc::JOB_MEDIC: return 1u << C_MEDICAL;
+		case pc::JOB_PATROL: return 1u << C_POLICE;
+		case pc::JOB_WINDOWS: return 1u << C_SWEEPER;
+		case pc::JOB_SMOKER: return 1u << C_VENDOR | zone;
+		case pc::JOB_MISSIONARY: case pc::JOB_RANTER: case pc::JOB_FLYER: return zone;
 		case pc::JOB_GOER: {
 			static const uint32_t G[4] = { (1u << C_ELDERLY), (1u << C_STUDENT), (1u << C_OFFICE), (1u << C_WORKER) };
 			const int g = std::min(std::max((int)crowd->job_n[r], 0), 3);
@@ -109,7 +115,7 @@ void CityCrowd::job_sexes() {
 		static const uint32_t ZONES = 0x1Fu;
 		uint32_t ctx = 0;
 		switch (j) {
-			case pc::JOB_HOBO: ctx = 1u << C_BEG; break;
+			case pc::JOB_HOBO: case pc::JOB_BEGGAR: ctx = 1u << C_BEG; break;
 			case pc::JOB_SWEEPER: ctx = 1u << C_SWEEPER; break;
 			case pc::JOB_DANCER: ctx = 1u << C_DANCER; break;
 			case pc::JOB_MIME: ctx = 1u << C_MIME; break;
@@ -120,11 +126,16 @@ void CityCrowd::job_sexes() {
 			case pc::JOB_VENDOR: ctx = 1u << C_VENDOR; break;
 			case pc::JOB_GUARD: ctx = 1u << C_GUARD; break;
 			case pc::JOB_TOURIST: ctx = 1u << C_TOURIST; break;
+			case pc::JOB_LINEMAN: case pc::JOB_SEWER: case pc::JOB_PAINTER: case pc::JOB_GROUNDS: ctx = 1u << C_WORKER; break;
+			case pc::JOB_MEDIC: ctx = 1u << C_MEDICAL; break;
+			case pc::JOB_PATROL: ctx = 1u << C_POLICE; break;
+			case pc::JOB_WINDOWS: ctx = 1u << C_SWEEPER; break;
+			case pc::JOB_RANTER: crowd->cfg.job_sex[j] = 1; continue;   // (a man)
 			default: ctx = ZONES; break;
 		}
 		uint8_t m = 0;
 		for (const CastRole &c : cast_roles) if (c.where & ctx) m |= c.female ? 2 : 1;
-		crowd->cfg.job_sex[j] = m ? m : 3;
+		crowd->cfg.job_sex[j] = m == 1 || m == 2 ? m : 0;
 	}
 }
 

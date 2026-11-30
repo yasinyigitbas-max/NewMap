@@ -24,8 +24,19 @@ const ROUNDS := {
 	"guard": ["Idle_FoldArms_Loop", "Idle_LookAround_Loop", "Idle_Loop"],
 	"attendant": ["Interact", "Idle_FoldArms_Loop", "Idle_LookAround_Loop"],
 	"tourist": ["Idle_Lantern_Loop", "x/g_point", "Idle_LookAround_Loop"],
+	"beggar": ["GroundSit_Idle_Loop", "GroundSit_Ask_Loop", "GroundSit_Thanks_Loop", "GroundSit_Enter"],
+	"lineman": ["Idle_LookAround_Loop", "Fixing_Kneeling", "Interact", "Idle_Rail_Call", "PickUp_Kneeling"],
+	"sewer": ["Fixing_Kneeling", "PickUp_Kneeling", "Crouch_Idle_Loop"],
+	"painter": ["Fixing_Kneeling", "PickUp_Kneeling"],
+	"grounds": ["Farm_Watering", "Farm_PlantSeed", "Farm_Harvest", "Farm_ScatteringSeeds"],
+	"ranter": ["Counter_Angry", "x/g_angry", "x/g_point", "Idle_No_Loop", "Idle_Talking_Loop"],
+	"windows": ["Interact", "Idle_LookAround_Loop"],
+	"smoker": ["x/wait_smoke", "x/wait_bored"],
+	"flyer": ["Counter_Give", "Counter_Show", "x/seller"],
+	"missionary": ["Idle_Talking_Loop", "x/g_ask", "Counter_Show", "x/g_point"],
+	"patrol": ["Idle_LookAround_Loop", "Idle_FoldArms_Loop", "Idle_Loop"],
 }
-const HOUR := { "gardener": 8.5 }      # (his hours: 7-10 and 17-20; everybody else is at work at 11:30 on a Wednesday)
+const HOUR := { "gardener": 8.5, "windows": 9.0, "lineman": 11.5 }      # (his hours: 7-10 and 17-20; everybody else is at work at 11:30 on a Wednesday)
 
 var crowd: Node
 var cam: Camera3D

@@ -49,13 +49,24 @@ void Crowd::life_roll(int i, float h) {
 		watch_cd[i] -= h;
 		if (watch_cd[i] <= 0.0f) {
 			for (int j : perf_rows) {
-				if (!alive[j] || act[j] != A_PERFORM) continue;
+				if (!alive[j] || mode[j] != M_STAY) continue;
+				const int call = job_call(job[j]);
 				const float dx = x[j] - x[i], dz = z[j] - z[i], d2 = dx * dx + dz * dz;
-				if (d2 > 10.0f * 10.0f || d2 < 2.2f * 2.2f || dx * hx[i] + dz * hz[i] < 0.0f) continue;
+				const float reach = call == CALL_ASK ? 4.0f : 10.0f;
+				if (d2 > reach * reach || d2 < 1.6f * 1.6f || dx * hx[i] + dz * hz[i] < 0.0f) continue;
 				watch_cd[i] = 60.0f;
-				if (rnd_of(i) >= cfg.watch_share) break;
-				state[i] = ST_PAUSE; pause_t[i] = 8.0f + 17.0f * rnd_of(i); act[i] = A_WATCH; v[i] = 0.0f; st.watched++;
-				flags[i] |= F_FACE; face_yaw[i] = std::atan2(dx, dz);
+				const float r = rnd_of(i);
+				if (call == CALL_SHOW) {   // a show: some stop and watch
+					if (r >= cfg.watch_share) break;
+					state[i] = ST_PAUSE; pause_t[i] = 8.0f + 17.0f * rnd_of(i); act[i] = A_WATCH; st.watched++;
+				} else if (call == CALL_ASK) {   // a missionary, a flyer: most shake their head and walk on, a few nod
+					if (r >= 0.6f) break;
+					state[i] = ST_PAUSE; pause_t[i] = 1.4f + 0.8f * rnd_of(i); act[i] = r < 0.12f ? A_NOD : A_NO;
+				} else {   // a ranter: a few argue back, a few film him, the rest walk on
+					if (r >= 0.25f) break;
+					state[i] = ST_PAUSE; pause_t[i] = 4.0f + 6.0f * rnd_of(i); act[i] = r < 0.12f ? A_ARGUE : A_FILM;
+				}
+				v[i] = 0.0f; flags[i] |= F_FACE; face_yaw[i] = std::atan2(dx, dz);
 				return;
 			}
 		}

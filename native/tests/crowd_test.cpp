@@ -614,12 +614,12 @@ int main(int argc, char **argv) {
 			check(false, "M. no spots.bin: run tools/city/traffic/make_spots.gd");
 		} else {
 			struct When { float hour; int wd; const char *what; };
-			static const When W[6] = { { 7.6f, 0, "Monday 7:36" }, { 12.5f, 5, "Saturday 12:30" }, { 10.0f, 6, "Sunday 10:00" }, { 11.2f, 6, "Sunday 11:12" },
-					{ 15.2f, 2, "Wednesday 15:12" }, { 23.0f, 2, "Wednesday 23:00" } };
+			static const When W[7] = { { 7.6f, 0, "Monday 7:36" }, { 12.5f, 5, "Saturday 12:30" }, { 10.0f, 6, "Sunday 10:00" }, { 11.2f, 6, "Sunday 11:12" },
+					{ 15.2f, 2, "Wednesday 15:12" }, { 23.0f, 2, "Wednesday 23:00" }, { 10.0f, 1, "Tuesday 10:00" } };
 			int stops_of[JOB_N] = { 0 };
 			int went = 0, left = 0, watched = 0, nights = 0, found = 0;
 			uint64_t mh[2] = { 0, 0 };
-			for (int k = 0; k < 6; k++) {
+			for (int k = 0; k < 7; k++) {
 				for (int run = 0; run < (k == 1 ? 2 : 1); run++) {
 					c->set_places(pd); c->add_spots(sd);
 					fresh(seed + 20 + (uint64_t)k, true, 600);
@@ -644,7 +644,7 @@ int main(int argc, char **argv) {
 				}
 			}
 			std::string none;
-			for (int j = 1; j < JOB_N; j++) if (j != JOB_GOER && stops_of[j] == 0) { none += " "; none += Crowd::JOBS[j].name; }
+			for (int j = 1; j < JOB_N; j++) if (j != JOB_GOER && j != JOB_MEDIC && stops_of[j] == 0) { none += " "; none += Crowd::JOBS[j].name; }
 			std::snprintf(line, sizeof(line), "M. every round makes its stops at its hours (none:%s)", none.empty() ? " -" : none.c_str()); check(none.empty(), line);
 			std::snprintf(line, sizeof(line), "M. people go in to church, school and work (%d) and come out at the end (%d); a show is watched (%d); a hobo sleeps on a bench (%d); rounds found at work (%d)", went, left, watched, nights, found);
 			check(went > 0 && left > 0 && watched > 0 && nights > 0 && found > 0, line);

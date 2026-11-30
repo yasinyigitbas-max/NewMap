@@ -297,7 +297,33 @@ const JobDef Crowd::JOBS[JOB_N] = {
 	{ "attendant", PL_WORK, 1 << W_GAS, A_WORK, 6, 22, 0, 0, 0x7F, 1.1f, 0, 1, 50000, 50000, 1, 1, 0, 1 },
 	{ "tourist", PL_WORK, (1 << W_LANDMARK) | (1 << W_CHURCH), A_WORK, 9, 19, 0, 0, 0x7F, 0.3f, 30, 700, 20, 50, 4, 0, 0, 2 },   // landmark to landmark, photos
 	{ "goer", PL_WORK, 0, A_NONE, 0, 24, 0, 0, 0x7F, 1.1f, 0, 400, 0, 0, 1, 0, 0, 6 },   // to church, school, the office, the shift (goer_now)
+	{ "beggar", PL_WORK, 1 << W_BEG, A_BEG, 8, 20, 0, 0, 0x7F, 0.5f, 0, 1, 50000, 50000, 1, 1, 0, 2 },   // by a landmark's or a church's door, a hand out (Yasin: "beggars would try to stay around tourist attractions")
+	// (30 Nov night) Yasin: "utility workers on electric poles ... workers opening man holes and maintaining sewage, putting
+	// cones around ... governmental workers working on public lawn, some painting kerbs, nurses and doctors going in and
+	// out of the hospitals and clinics ... missionaries ... racist encounters"; and mine: window cleaners, smokers at the
+	// door, flyer handers, police on foot. Each one off by name: --rounds-off=lineman,sewer,...
+	{ "lineman", PL_POLE, 0, A_WORK, 8, 16, 0, 0, 0x1F, 0.5f, 20, 150, 60, 150, -1, 1, 0, 2 },        // pole to pole: looks it over, works at its foot, calls up
+	{ "sewer", PL_MANHOLE, 0, A_WORK, 8, 16, 0, 0, 0x1F, 0.5f, 30, 250, 180, 400, 2, 1, 0, 2 },        // cones round an open manhole, kneels at it
+	{ "painter", PL_KERB, 0, A_WORK, 8, 15, 0, 0, 0x1F, 0.3f, 6, 120, 40, 90, -1, 1, 0, 1 },           // repaints the kerbs at the crossings
+	{ "grounds", PL_PARK, 0, A_WORK, 7, 15, 0, 0, 0x1F, 0.3f, 10, 120, 60, 180, -1, 1, 0, 2 },         // the city's lawns: waters, plants, weeds
+	{ "medic", PL_WORK, 1 << W_HOSPITAL, A_NONE, 6, 22, 0, 0, 0x7F, 1.1f, 0, 600, 0, 0, 1, 0, 0, 2 },  // a nurse or a doctor to the hospital, and in
+	{ "missionary", PL_STAGE, 0, A_WORK, 10, 18, 0, 0, 0x3F, 0.5f, 40, 300, 60, 150, 4, 0, 0, 1 },     // two of them, stopping passers-by
+	{ "ranter", PL_STAGE, 0, A_WORK, 11, 19, 0, 0, 0x7F, 0.5f, 60, 300, 240, 480, 2, 1, 0, 1 },        // shouts at a busy corner that he wants no immigrants here
+	{ "windows", PL_SHOP, 0, A_WORK, 7, 11, 0, 0, 0x3F, 0.5f, 10, 200, 40, 90, 4, 0, 0, 1 },           // the shop fronts' windows in the morning
+	{ "smoker", PL_SHOP, 0, A_WORK, 9, 23, 0, 0, 0x7F, 0.5f, 0, 1, 120, 300, 1, 1, 0, 2 },              // outside a shop's or a bar's door, then back in
+	{ "flyer", PL_STAGE, 0, A_WORK, 10, 18, 0, 0, 0x3F, 0.5f, 40, 300, 600, 1200, 2, 1, 0, 1 },        // hands out flyers; most say no
+	{ "patrol", PL_STAGE, 0, A_WORK, 0, 24, 0, 0, 0x7F, 1.1f, 80, 400, 10, 30, 6, 0, 0, 1 },           // two police officers on foot, spot to spot
 };
+
+// (30 Nov night) how passers-by take him: a show (they stop and watch), a question (most shake their head), a rant
+int job_call(int j) {
+	switch (j) {
+		case JOB_DANCER: case JOB_MIME: return CALL_SHOW;
+		case JOB_MISSIONARY: case JOB_FLYER: return CALL_ASK;
+		case JOB_RANTER: return CALL_RANT;
+		default: return CALL_NONE;
+	}
+}
 
 // The goers' destinations at this hour (bits of GO_*): church on Sunday morning, school and offices on weekday
 // mornings, the warehouses' shift before seven.
@@ -322,10 +348,11 @@ bool Crowd::job_hours(int j) const {
 }
 
 // A work building's spot of the buildings asked for (PL_WORK); an office door (PL_SHOP, sub 1)
-bool Crowd::work_spot_ok(int p, uint8_t sub_mask) const {
+bool Crowd::work_spot_ok(int p, uint16_t sub_mask) const {
 	const Place &P = places[p];
 	if (P.kind == PL_WORK) return sub_mask == 0 || ((sub_mask >> P.sub) & 1u);
-	if (P.kind == PL_SHOP) return P.sub == 1;
+	if (P.kind == PL_SHOP) return sub_mask == 0 || P.sub == 1;   // (sub_mask 0: any shop door; the goers' offices: sub 1)
+	if (P.kind == PL_PARK) return P.pose == POSE_STAND && !P.only_there;   // (the lawns' standing spots a pavement reaches)
 	return true;
 }
 
@@ -335,7 +362,10 @@ void Crowd::add_spots(const PlaceData &p) {
 	if (n_base_places >= 0) return;
 	n_base_places = (int)places.size();
 	for (auto &v_ : spots_of) v_.clear();
-	for (int k = 0; k < n_base_places; k++) if (places[k].kind == PL_SHOP && places[k].sub == 1) spots_of[PL_SHOP].push_back(k);
+	for (int k = 0; k < n_base_places; k++) {   // (from places.bin: the shop and office doors, the lawns' standing spots)
+		if (places[k].kind == PL_SHOP) spots_of[PL_SHOP].push_back(k);
+		else if (places[k].kind == PL_PARK && places[k].pose == POSE_STAND && !places[k].only_there) spots_of[PL_PARK].push_back(k);
+	}
 	for (const Place &q : p.places) {
 		if (q.seg < 0 || q.seg >= (int)segs.size() || segs[q.seg].np < 2 || segs[q.seg].kind != 0 || q.kind < PL_BIN || q.kind >= PL_KINDS) continue;
 		spots_of[q.kind].push_back((int32_t)places.size());
@@ -353,7 +383,7 @@ void Crowd::job_set(int i, int j, int goer) {
 	job_n[i] = j == JOB_GOER ? (int8_t)goer : (int8_t)(J.stops < 0 ? 127 : J.stops);
 	carry[i] = j == JOB_WORKER ? 0 : J.carry;
 	const uint8_t sx = cfg.job_sex[j];
-	if (sx == 1) look[i] &= ~8u; else if (sx == 2) look[i] |= 8u;
+	if (sx == 1) look[i] &= ~8u; else if (sx == 2) look[i] |= 8u;   // (0 or 3: both)
 	if (j == JOB_SWEEPER) v0[i] = std::min(v0[i], 0.85f);   // (he pushes his cart slowly)
 	goal[i] = -1; route_n[i] = 0;
 }
@@ -371,6 +401,7 @@ void Crowd::job_offer(int i) {
 	}
 	if (n == 0) return;
 	const int j = can[std::min((int)(rnd() * (float)n), n - 1)];
+	if (j == JOB_HOBO && !gritty_at(x[i], z[i]) && rnd() > 0.2f) return;   // (a hobo is mostly one of the gritty streets' people)
 	int goer = 0;
 	if (j == JOB_GOER) {
 		const int m = goer_now();
@@ -380,6 +411,7 @@ void Crowd::job_offer(int i) {
 	}
 	job_set(i, j, goer);
 	if (j == JOB_TOURIST && cfg.parties && rnd() < 0.7f) make_party(i, rnd() < 0.5f ? PK_COUPLE : PK_FRIENDS);   // (tourists come in twos and threes)
+	if ((j == JOB_MISSIONARY || j == JOB_PATROL) && cfg.parties) make_party(i, PK_COUPLE);   // (missionaries and police on foot go two by two)
 }
 
 // Once a second: a round that is found at work (a lifeguard, a mechanic, a vendor, a performer mid-show ...) and has room
@@ -395,6 +427,7 @@ void Crowd::job_found() {
 			const int p = L[(k0 + q) % n];
 			const Place &P = places[p];
 			if (occ[p] != -1 || place_off[p] || !work_spot_ok(p, J.sub_mask)) continue;
+			if (P.kind == PL_STAGE && gritty_at(P.x, P.z)) continue;
 			if (!cell_ok.empty() && (segs[P.seg].cell < 0 || !cell_ok[segs[P.seg].cell])) continue;
 			if (!cfg.whole) {
 				const float dx = P.x - cam_x, dz = P.z - cam_z, d2 = dx * dx + dz * dz;
@@ -441,7 +474,7 @@ int Crowd::job_place(int p_job, float p_x, float p_z, float p_r) {
 		const float dx = P.x - p_x, dz = P.z - p_z, d2 = dx * dx + dz * dz;
 		if (d2 < bd && free_at(-1, P.x, P.z)) { bd = d2; best = p; }
 	};
-	if (J.kind >= PL_BIN) { for (int p : spots_of[J.kind]) look_at(p); }
+	if (J.kind >= PL_BIN || J.kind == PL_SHOP || J.kind == PL_PARK) { for (int p : spots_of[J.kind]) look_at(p); }
 	else for (int p = 0; p < n_base_places; p++) look_at(p);
 	if (best < 0) return -1;
 	const int i = job_put(p_job, best);
@@ -456,7 +489,7 @@ void Crowd::job_end(int i) {
 
 // A stop of `kind` (and of those buildings) dmin..dmax m from him, free, not the last one he worked at; the way there
 // planned. Homes, offices and the goers' doors are shared; every other spot is one person's.
-bool Crowd::job_go(int i, int kind, uint8_t sub_mask, float dmin, float dmax) {
+bool Crowd::job_go(int i, int kind, uint16_t sub_mask, float dmin, float dmax) {
 	static thread_local std::vector<int32_t> cp;
 	cp.clear();
 	const bool shared = kind == PL_HOME || kind == PL_SHOP || job[i] == JOB_GOER;
@@ -466,9 +499,10 @@ bool Crowd::job_go(int i, int kind, uint8_t sub_mask, float dmin, float dmax) {
 		if (!cell_ok.empty() && (segs[P.seg].cell < 0 || !cell_ok[segs[P.seg].cell])) return;
 		const float dx = P.ax - x[i], dz = P.az - z[i], d2 = dx * dx + dz * dz;
 		if (d2 < dmin * dmin || d2 > dmax * dmax || cp.size() >= 128) return;
+		if (P.kind == PL_STAGE && gritty_at(P.x, P.z)) return;   // (no show for tips in the gritty and industrial streets)
 		cp.push_back(p);
 	};
-	if (kind >= PL_BIN || kind == PL_SHOP) { for (int p : spots_of[kind]) take(p); }
+	if (kind >= PL_BIN || kind == PL_SHOP || kind == PL_PARK) { for (int p : spots_of[kind]) take(p); }
 	else {
 		const int r = std::max(1, (int)std::ceil(dmax / 100.0f));
 		const int cx0 = (int)std::floor(x[i] / 100.0f) + 32, cz0 = (int)std::floor(z[i] / 100.0f) + 32;
@@ -479,6 +513,11 @@ bool Crowd::job_go(int i, int kind, uint8_t sub_mask, float dmin, float dmax) {
 		}
 	}
 	if (cp.empty()) return false;
+	if (job[i] == JOB_HOBO) {   // (a hobo keeps to the gritty streets' bins where there are any in reach)
+		int ng = 0;
+		for (int q : cp) if (gritty_at(places[q].x, places[q].z)) cp[ng++] = q;
+		if (ng > 0) cp.resize(ng);
+	}
 	const int p = cp[std::min((int)(rnd_of(i) * (float)cp.size()), (int)cp.size() - 1)];
 	const Place &P = places[p];
 	if (!plan(i, P.seg, P.u)) return false;
@@ -500,11 +539,17 @@ void Crowd::job_next(int i) {
 		pick_goal(i);
 		return;
 	}
-	if (j == JOB_GOER) {   // to his church, school, office or warehouse, and in
-		static const uint8_t KIND[4] = { PL_WORK, PL_WORK, PL_SHOP, PL_WORK }, SUB[4] = { 1 << W_CHURCH, 1 << W_SCHOOL, 0, 1 << W_WAREHOUSE };
+	if (j == JOB_GOER) {   // to his church, school, office or warehouse, and in (an office: a shop door of sub 1)
+		static const uint8_t KIND[4] = { PL_WORK, PL_WORK, PL_SHOP, PL_WORK };
+		static const uint16_t SUB[4] = { 1 << W_CHURCH, 1 << W_SCHOOL, 0, 1 << W_WAREHOUSE };
 		const int g = std::min(std::max((int)job_n[i], 0), 3);
-		if (job_go(i, KIND[g], SUB[g], 0.0f, J.dmax)) enter_goal[i] = 1;
+		if (job_go(i, KIND[g], g == GO_OFFICE ? 2 : SUB[g], 0.0f, J.dmax)) enter_goal[i] = 1;
 		else if (rnd_of(i) < 0.3f) { job_end(i); goal[i] = -1; wander_n[i] = 0; }   // (none near: he is just a walker)
+		return;
+	}
+	if (j == JOB_MEDIC) {   // to the hospital's door, and in
+		if (job_go(i, PL_WORK, J.sub_mask, 0.0f, J.dmax)) enter_goal[i] = 1;
+		else if (rnd_of(i) < 0.3f) { job_end(i); goal[i] = -1; wander_n[i] = 0; }
 		return;
 	}
 	if (j == JOB_WORKER) {   // with a box: to a dumpster near; without: back to his warehouse's door
@@ -525,7 +570,8 @@ void Crowd::doors_out() {
 	if (wd && hh >= 14.75f && hh < 15.75f) work |= 1 << W_SCHOOL;
 	if (wd && hh >= 15.0f && hh < 15.6f) work |= 1 << W_WAREHOUSE;
 	if (wd && ((hh >= 12.0f && hh < 12.4f) || (hh >= 17.0f && hh < 18.5f))) office = true;
-	if (!work && !office) return;
+	const bool hospital = hh >= 6.0f && hh < 23.0f && !((cfg.jobs_off >> JOB_MEDIC) & 1u);   // (30 Nov night: patients and staff, all day, a few)
+	if (!work && !office && !hospital) return;
 	if (n_alive >= target + 12) return;
 	int budget = 4;   // (at most four a second come out: a whole school at once jammed its pavement, console test M)
 	auto out = [&](int p) {
@@ -550,7 +596,8 @@ void Crowd::doors_out() {
 		}
 	};
 	if (work) for (int p : spots_of[PL_WORK]) if ((work >> places[p].sub) & 1u) out(p);
-	if (office) for (int p : spots_of[PL_SHOP]) out(p);
+	if (office) for (int p : spots_of[PL_SHOP]) if (places[p].sub == 1) out(p);
+	if (hospital) for (int p : spots_of[PL_WORK]) if (places[p].sub == W_HOSPITAL && rnd() < 0.25f) out(p);
 }
 
 void Crowd::free_place(int i) {
@@ -681,6 +728,7 @@ void Crowd::stay_step(int i, float h) {
 		mode[i] = M_OFF; tx[i] = places[sw].x; tz[i] = places[sw].z; ty[i] = places[sw].y; tyaw[i] = places[sw].yaw;
 		return;
 	}
+	if (job[i] == JOB_SMOKER && P.kind == PL_SHOP) { act[i] = A_DOOR; enter_goal[i] = 1; stay_t[i] = 1.2f; return; }   // (30 Nov night: his cigarette done, back inside)
 	// up, and back to the pavement where it left it
 	act[i] = A_NONE; mode[i] = M_BACK; tx[i] = bx[i]; tz[i] = bz[i];
 	int hh = hint[i]; float ax, ay, az, sx, sz;

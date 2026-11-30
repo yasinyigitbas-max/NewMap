@@ -76,13 +76,20 @@ enum { A_NONE = 0, A_SIT = 1, A_LIE_BACK = 2, A_LIE_FRONT = 3, A_PHONE = 4, A_WI
 // (30 Nov, cfg.local + cfg.jobs) people with a day's round (Crowd::JOBS in ped_goals.cpp: their spots, hours, days, how
 // long at each, how many at a time). Their decisions are made only when one stop ends (Crowd::job_next): nothing a step.
 enum { JOB_NONE = 0, JOB_HOBO, JOB_SWEEPER, JOB_DANCER, JOB_MIME, JOB_COURIER, JOB_POSTMAN, JOB_LIFEGUARD, JOB_GARDENER, JOB_PARENT,
-	JOB_MECHANIC, JOB_WORKER, JOB_VENDOR, JOB_GUARD, JOB_ATTENDANT, JOB_TOURIST, JOB_GOER, JOB_N };
+	JOB_MECHANIC, JOB_WORKER, JOB_VENDOR, JOB_GUARD, JOB_ATTENDANT, JOB_TOURIST, JOB_GOER, JOB_BEGGAR,
+	// (30 Nov night) Yasin's list and mine
+	JOB_LINEMAN, JOB_SEWER, JOB_PAINTER, JOB_GROUNDS, JOB_MEDIC, JOB_MISSIONARY, JOB_RANTER, JOB_WINDOWS, JOB_SMOKER, JOB_FLYER, JOB_PATROL, JOB_N };
+// (30 Nov night) how passers-by take one with a round who calls to them (the shows: Crowd::life_roll)
+enum { CALL_NONE = 0, CALL_SHOW = 1, CALL_ASK = 2, CALL_RANT = 3 };
+int job_call(int j);
+// (30 Nov, Yasin: "hobos would be more in gritty area") the gritty and industrial streets (J Ave to G Ave, 3rd to 5th St)
+inline bool gritty_at(float p_x, float p_z) { return p_x > -1013.0f && p_x < -450.0f && p_z > -1450.0f && p_z < -850.0f; }
 // a goer's destination (job_n holds it): into the church, the school, the office, the warehouse at its hour
 enum { GO_CHURCH = 0, GO_SCHOOL = 1, GO_OFFICE = 2, GO_SHIFT = 3 };
 struct JobDef {
 	const char *name;
 	uint8_t kind;          // PL_* of his stops
-	uint8_t sub_mask;      // PL_WORK: which W_* buildings (bits); 0 = any
+	uint16_t sub_mask;     // PL_WORK: which W_* buildings (bits); 0 = any
 	uint8_t act;           // what he does there
 	float h0, h1, h2, h3;  // his hours: h0-h1, and h2-h3 too if h3 > h2
 	uint8_t days;          // weekdays he works (bit 0 = Monday)
@@ -164,7 +171,7 @@ struct Config {
 	uint32_t jobs_off = 0;        // (30 Nov, Yasin: "make your suggestions as on off switches") rounds switched off: bit JOB_* (crowd meta rounds_off / --rounds-off=a,b)
 	float job_chance = 0.3f;      // of the lone people who appear on a pavement, this share is offered a round with room
 	float job_found_rate = 0.15f; // a second: the chance a round found at work is set down (out of view) while it has room
-	uint8_t job_sex[JOB_N] = { 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 };   // the bodies the cast has for each round: bit 0 men, bit 1 women (CityCrowd sets it)
+	uint8_t job_sex[JOB_N] = {};   // the bodies the cast has for each round: 1 men only, 2 women only, else both (CityCrowd sets it)
 	float watch_share = 0.35f;    // of the lone walkers who pass within 10 m of a performer, this share stops to watch
 };
 
@@ -399,7 +406,7 @@ private:
 	void pick_goal_local(int i);   // (30 Nov, cfg.local) a local's choice: an errand near by, or a block or two of wandering
 	bool near_errand(int i);
 	void job_next(int i);          // (30 Nov) one with a round: his next stop by the hour (pick_goal sends him here)
-	bool job_go(int i, int kind, uint8_t sub_mask, float dmin, float dmax);
+	bool job_go(int i, int kind, uint16_t sub_mask, float dmin, float dmax);
 	void job_offer(int i);         // a lone newcomer may take a round that has room
 	void job_found();              // once a second: a round found at work, set down out of view
 	void job_set(int i, int j, int goer);
@@ -407,8 +414,9 @@ private:
 	void job_end(int i);
 	bool job_hours(int j) const;
 	int goer_now() const;          // the goers' destination at this hour (GO_*), -1 none
+	friend int job_call(int j);
 	void doors_out();              // once a second: people come out of church, school, offices, warehouses at their hour
-	bool work_spot_ok(int p, uint8_t sub_mask) const;
+	bool work_spot_ok(int p, uint16_t sub_mask) const;
 	std::vector<int32_t> perf_rows;   // performers performing now (rebuilt every population pass)
 	void leave_line(int i);
 	void arrive(int i);

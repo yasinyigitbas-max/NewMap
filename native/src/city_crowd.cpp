@@ -457,6 +457,17 @@ void CityCrowd::step_brain(double p_delta) {
 			const float dx = crowd->x[i] - cx, dz = crowd->z[i] - cz;
 			if (dx * dx + dz * dz > 160.0f * 160.0f) continue;
 			const pc::Seg &S = crowd->segs[crowd->seg[i]];
+			if (crowd->job[i] == pc::JOB_SEWER && crowd->mode[i] != pc::M_LINE) {   // (30 Nov night) a sewer crew in the street
+				if (crowd->mode[i] == pc::M_STAY && crowd->act[i] == pc::A_WORK) {   // the coned-off manhole (cones 1.5 m round it): a box the cars stop at
+					const float fy = crowd->yaw[i], mx = crowd->x[i] + std::sin(fy) * 0.55f, mz = crowd->z[i] + std::cos(fy) * 0.55f;
+					const float b[tc::DYN_STRIDE] = { mx, crowd->y[i], mz, fy, 1.75f, 1.75f, 0.0f, 0.0f, (float)tc::DYN_OTHER, (float)(400000 + crowd->id[i]), (float)tc::DF_ON_ROAD };
+					dyn.insert(dyn.end(), b, b + tc::DYN_STRIDE);
+				} else {   // on his way out to it or back: a man in the road
+					const float b[tc::DYN_STRIDE] = { crowd->x[i], crowd->y[i], crowd->z[i], crowd->yaw[i], 0.25f, 0.25f, crowd->hx[i] * crowd->v[i], crowd->hz[i] * crowd->v[i], (float)tc::DYN_PED, (float)(300000 + crowd->id[i]), (float)tc::DF_ON_ROAD };
+					dyn.insert(dyn.end(), b, b + tc::DYN_STRIDE);
+				}
+				continue;
+			}
 			const bool road = crowd->on_road(i) || crowd->mode[i] == pc::M_DODGE || crowd->mode[i] == pc::M_BODY;
 			const bool waits = !road && crowd->mode[i] == pc::M_LINE && S.kind == 1 && S.phase < 0 && crowd->state[i] == pc::ST_WAIT;
 			if (!road && !waits) continue;
@@ -942,6 +953,17 @@ void CityCrowd::clip_of(int i, float p_t, float p_v, StringName &r_clip, double 
 			static const Turn SECURITY[3] = { { "ual/Idle_FoldArms_Loop", false }, { "ual/Idle_LookAround_Loop", false }, { "ual/Idle_Loop", false } };
 			static const Turn ATTEND[3] = { { "ual/Interact", true }, { "ual/Idle_FoldArms_Loop", false }, { "ual/Idle_LookAround_Loop", false } };
 			static const Turn PHOTO[3] = { { "ual/Idle_Lantern_Loop", false }, { "x/g_point", true }, { "ual/Idle_LookAround_Loop", false } };
+			// (30 Nov night)
+			static const Turn POLE[5] = { { "ual/Idle_LookAround_Loop", false }, { "ual/Fixing_Kneeling", false }, { "ual/Interact", true }, { "ual/Idle_Rail_Call", true }, { "ual/PickUp_Kneeling", true } };
+			static const Turn SEWER[4] = { { "ual/Fixing_Kneeling", false }, { "ual/Fixing_Kneeling", false }, { "ual/PickUp_Kneeling", true }, { "ual/Crouch_Idle_Loop", false } };
+			static const Turn PAINT[3] = { { "ual/Fixing_Kneeling", false }, { "ual/Fixing_Kneeling", false }, { "ual/PickUp_Kneeling", true } };
+			static const Turn LAWN[4] = { { "ual/Farm_Watering", false }, { "ual/Farm_PlantSeed", true }, { "ual/Farm_Harvest", true }, { "ual/Farm_ScatteringSeeds", true } };
+			static const Turn PREACH[4] = { { "ual/Idle_Talking_Loop", false }, { "x/g_ask", true }, { "ual/Counter_Show", true }, { "x/g_point", true } };
+			static const Turn RANT[5] = { { "ual/Counter_Angry", true }, { "x/g_angry", true }, { "x/g_point", true }, { "ual/Idle_No_Loop", false }, { "ual/Idle_Talking_Loop", false } };
+			static const Turn WIPE[3] = { { "ual/Interact", true }, { "ual/Interact", true }, { "ual/Idle_LookAround_Loop", false } };
+			static const Turn SMOKE[2] = { { "x/wait_smoke", false }, { "x/wait_bored", false } };
+			static const Turn HAND[3] = { { "ual/Counter_Give", true }, { "ual/Counter_Show", true }, { "x/seller", false } };
+			static const Turn BEAT[3] = { { "ual/Idle_LookAround_Loop", false }, { "ual/Idle_FoldArms_Loop", false }, { "ual/Idle_Loop", false } };
 			const Turn *T = POST; int n = 1; float beat = 3.0f;
 			switch (crowd->job[i]) {
 				case pc::JOB_HOBO: T = HOBO; n = 4; beat = 2.6f; break;
@@ -956,6 +978,16 @@ void CityCrowd::clip_of(int i, float p_t, float p_v, StringName &r_clip, double 
 				case pc::JOB_VENDOR: T = SELL; n = 4; beat = 5.0f; break;
 				case pc::JOB_GUARD: T = SECURITY; n = 3; beat = 9.0f; break;
 				case pc::JOB_TOURIST: T = PHOTO; n = 3; beat = 5.0f; break;
+				case pc::JOB_LINEMAN: T = POLE; n = 5; beat = 8.0f; break;
+				case pc::JOB_SEWER: T = SEWER; n = 4; beat = 9.0f; break;
+				case pc::JOB_PAINTER: T = PAINT; n = 3; beat = 7.0f; break;
+				case pc::JOB_GROUNDS: T = LAWN; n = 4; beat = 6.0f; break;
+				case pc::JOB_MISSIONARY: T = PREACH; n = 4; beat = 4.0f; break;
+				case pc::JOB_RANTER: T = RANT; n = 5; beat = 3.0f; break;
+				case pc::JOB_WINDOWS: T = WIPE; n = 3; beat = 2.4f; break;
+				case pc::JOB_SMOKER: T = SMOKE; n = 2; beat = 20.0f; break;
+				case pc::JOB_FLYER: T = HAND; n = 3; beat = 3.5f; break;
+				case pc::JOB_PATROL: T = BEAT; n = 3; beat = 6.0f; break;
 				default: break;
 			}
 			const int turn = (int)(p_t / beat) + (int)(lk % (uint32_t)n);
@@ -2085,7 +2117,7 @@ Dictionary CityCrowd::stats() const {
 	d["bodies"] = (int)bodies.size(); d["drawn"] = shown;
 	int nn = 0, nbdy = 0;
 	for (const Near &nb : near_pool) { if (nb.walker >= 0) nn++; if (nb.in_body) nbdy++; }
-	d["near_bodies"] = nn; d["near_pool"] = (int)near_pool.size(); d["in_physical_body"] = nbdy; d["umbrellas"] = prop_shown[0]; d["towels"] = prop_shown[1];
+	d["near_bodies"] = nn; d["near_pool"] = (int)near_pool.size(); d["in_physical_body"] = nbdy; d["umbrellas"] = prop_shown[0]; d["towels"] = prop_shown[1]; d["signs"] = sign_shown; d["cones"] = cone_shown;
 	d["alarms_player_hit"] = alarms[1]; d["alarms_car_hit"] = alarms[2]; d["alarms_bike_down"] = alarms[3]; d["alarms_npc_fight"] = alarms[4]; d["cars_hit_people"] = cars_hit_people;
 	d["helpers_sent"] = helpers_sent; d["helpers_knelt"] = helpers_knelt; d["steps_in"] = steps_in; d["actors"] = (int)actors.size(); d["downs"] = (int)downs.size();
 	d["cowering"] = cowering; d["shots_heard"] = shots_heard; d["drivers_robbed"] = drivers_robbed; d["hijacked_joined"] = hijacked_joined; d["alarms_shot"] = alarms[5]; d["alarms_mugging"] = alarms[6]; d["alarms_car_taken"] = alarms[7];

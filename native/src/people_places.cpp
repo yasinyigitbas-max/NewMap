@@ -32,7 +32,7 @@ namespace godot {
 
 namespace {
 
-enum { R_BENCH = 0, R_BUS_SIGN = 1, R_PICNIC = 2, R_PATIO = 3, R_BEACH = 4, R_PLAY = 5, R_HOME = 6, R_BBQ = 7, R_BOX = 8, R_BIN = 9, R_MAIL = 10, R_TOWER = 11, R_HOSE = 12, R_PLAYS = 13, R_WORK = 14 };
+enum { R_BENCH = 0, R_BUS_SIGN = 1, R_PICNIC = 2, R_PATIO = 3, R_BEACH = 4, R_PLAY = 5, R_HOME = 6, R_BBQ = 7, R_BOX = 8, R_BIN = 9, R_MAIL = 10, R_TOWER = 11, R_HOSE = 12, R_PLAYS = 13, R_WORK = 14, R_POLE = 15, R_MANHOLE = 16 };
 
 struct Rec {   // one thing of a piece, in the piece's own frame
 	int type = 0;
@@ -99,6 +99,8 @@ int spot_of(const String &kit) {
 	if (kit.begins_with("lifeguard_tower")) return R_TOWER;
 	if (kit.begins_with("hose_reel")) return R_HOSE;
 	if (kit.begins_with("play_structure") || kit.begins_with("swing_set")) return R_PLAYS;
+	if (kit.begins_with("utility_pole")) return R_POLE;
+	if (kit.begins_with("manhole_cover")) return R_MANHOLE;
 	return -1;
 }
 
@@ -110,6 +112,7 @@ int work_of(const String &kit) {
 	if (kit.contains("ind_warehouse") || kit.contains("ind_factory")) return pc::W_WAREHOUSE;
 	if (kit.contains("com_kiosk")) return pc::W_KIOSK;
 	if (kit.contains("com_gas_station")) return pc::W_GAS;
+	if (kit.contains("hospital") || kit.contains("clinic")) return pc::W_HOSPITAL;
 	if (kit.contains("lmk_") || kit.contains("city_hall") || kit.contains("museum") || kit.contains("pub_stadium") || kit.contains("civ_library")) return pc::W_LANDMARK;
 	return -1;
 }
@@ -330,8 +333,13 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 				case R_TOWER: add_spot(pc::PL_TOWER, 0, o.x, o.z, o.y, 400.0f, 1, -1.8f, false, 0, 0, 0); break;
 				case R_HOSE: add_spot(pc::PL_HOSE, 0, o.x, o.z, o.y, 40.0f, 1, 1.6f, true, 0, 0, 0); break;
 				case R_PLAYS: add_spot(pc::PL_PLAY, 0, o.x, o.z, o.y, 80.0f, 1, 3.5f, false, 0, 0, 0); break;
+				case R_POLE: add_spot(pc::PL_POLE, 0, o.x, o.z, o.y, 15.0f, 1, 0.75f, false, 0, 0, 0); break;
+				// (a manhole in the street within 7 m of a pavement: the crew kneels on its pavement side, facing it; the cones
+				// round it are a box the traffic stops at: CityCrowd step)
+				case R_MANHOLE: add_spot(pc::PL_MANHOLE, 0, o.x, o.z, o.y, 7.0f, 1, 0.55f, false, 0, 0, 0); break;
 				case R_WORK: {
 					const int wk = r.people;
+					if (wk == pc::W_LANDMARK || wk == pc::W_CHURCH) add_spot(pc::PL_WORK, pc::W_BEG, o.x, o.z, o.y, 80.0f, 2, 0, true, 0, 0, 0);   // (30 Nov: a beggar's place by its door, facing the street)
 					if (wk == pc::W_LANDMARK) { add_spot(pc::PL_WORK, wk, o.x, o.z, o.y, 80.0f, 3, 0, false, 0, 0, 0); break; }   // (tourists: on the pavement, looking at it)
 					const bool out = wk == pc::W_KIOSK || wk == pc::W_GAS;   // (a vendor, an attendant: facing the street)
 					const int pi = add_spot(pc::PL_WORK, wk, o.x, o.z, o.y, 60.0f, 2, 0, out, 0, 0, 0);
@@ -482,15 +490,27 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 				if (add_spot(pc::PL_STAGE, 0, cx, cz, by, 3.0f, 0, 0, false, bx[sd], bz[sd], std::atan2(cx - bx[sd], cz - bz[sd])) >= 0) n_stage++;
 			}
 		}
+		// (30 Nov night) the kerbs: at each end of every crossing, a step back from the kerb, facing the road
+		for (int k = 0; k < (int)cw->segs.size(); k++) {
+			const pc::Seg &S = cw->segs[k];
+			if (S.np < 2 || S.kind != 1) continue;
+			for (int e = 0; e < 2; e++) {
+				const float u_ = e ? S.len - S.kb + 0.25f : S.ka - 0.25f;
+				float kx, ky, kz, tx_, tz_; int h = 0;
+				cw->at(S, u_, S.hw + 0.45f, h, kx, ky, kz, tx_, tz_);   // (on the kerb just beside the stripes, out of the way of those crossing)
+				const float yaw = e ? std::atan2(-tx_, -tz_) : std::atan2(tx_, tz_);
+				add_spot(pc::PL_KERB, 0, kx, kz, ky, 4.0f, 0, 0, false, kx, kz, yaw);
+			}
+		}
 		int nk[pc::PL_KINDS] = { 0 }, nw[pc::W_N] = { 0 };
 		for (const pc::Place &p : spots.places) { if (p.kind < pc::PL_KINDS) nk[p.kind]++; if (p.kind == pc::PL_WORK && p.sub < pc::W_N) nw[p.sub]++; }
-		rep.push_back(vformat("PLACES work spots (spots.bin): %d at litter bins, carts and dumpsters, %d street performers' spots, %d mailboxes, %d lifeguard towers, %d hose reels, %d playgrounds; %d left out (no pavement near)",
-				nk[pc::PL_BIN], n_stage, nk[pc::PL_MAIL], nk[pc::PL_TOWER], nk[pc::PL_HOSE], nk[pc::PL_PLAY], spot_left_out));
-		rep.push_back(vformat("PLACES work buildings (spots.bin): %d church doors, %d school doors, %d repair shop bays, %d warehouse doors and bays, %d kiosks, %d landmark views, %d gas stations",
-				nw[pc::W_CHURCH], nw[pc::W_SCHOOL], nw[pc::W_REPAIR], nw[pc::W_WAREHOUSE], nw[pc::W_KIOSK], nw[pc::W_LANDMARK], nw[pc::W_GAS]));
+		rep.push_back(vformat("PLACES work spots (spots.bin): %d at litter bins, carts and dumpsters, %d street performers' spots, %d mailboxes, %d lifeguard towers, %d hose reels, %d playgrounds, %d electric poles, %d manholes within 7 m of a pavement, %d kerbs; %d left out (no pavement near)",
+				nk[pc::PL_BIN], n_stage, nk[pc::PL_MAIL], nk[pc::PL_TOWER], nk[pc::PL_HOSE], nk[pc::PL_PLAY], nk[pc::PL_POLE], nk[pc::PL_MANHOLE], nk[pc::PL_KERB], spot_left_out));
+		rep.push_back(vformat("PLACES work buildings (spots.bin): %d church doors, %d school doors, %d repair shop bays, %d warehouse doors and bays, %d kiosks, %d landmark views, %d gas stations, %d beggars' places by landmarks and churches, %d hospital and clinic doors",
+				nw[pc::W_CHURCH], nw[pc::W_SCHOOL], nw[pc::W_REPAIR], nw[pc::W_WAREHOUSE], nw[pc::W_KIOSK], nw[pc::W_LANDMARK], nw[pc::W_GAS], nw[pc::W_BEG], nw[pc::W_HOSPITAL]));
 	}
 	rep.push_back(vformat("PLACES read %d pieces placed (%d different, %d not found), %d shop doors", n_inst, (int)pieces.size(), n_missing, n_rooms));
-	static const char *const KN[pc::PL_KINDS] = { "home doors", "shop doors", "beach places", "park places", "gates", "bus stops", "bench seats", "cafe seats", "beggars' spots", "night corners", "spots to swim at", "bins", "performers' spots", "mailboxes", "towers", "hose reels", "playgrounds", "work spots" };
+	static const char *const KN[pc::PL_KINDS] = { "home doors", "shop doors", "beach places", "park places", "gates", "bus stops", "bench seats", "cafe seats", "beggars' spots", "night corners", "spots to swim at", "bins", "performers' spots", "mailboxes", "towers", "hose reels", "playgrounds", "work spots", "poles", "manholes", "kerbs" };
 	String line = "PLACES found:";
 	int total = 0;
 	for (int k = 0; k < pc::PL_KINDS; k++) { line += vformat(" %d %s,", n_kind[k], KN[k]); total += n_kind[k]; }

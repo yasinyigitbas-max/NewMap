@@ -469,7 +469,9 @@ void Crowd::population(double clock) {
 	while (hi > 0 && !alive[hi - 1]) hi--;
 	if (cfg.local && cfg.jobs) {   // (30 Nov) the performers performing now: the passers-by look for them
 		perf_rows.clear();
-		if (job_count[JOB_DANCER] + job_count[JOB_MIME] > 0) for (int i = 0; i < hi; i++) if (alive[i] && act[i] == A_PERFORM && mode[i] == M_STAY) perf_rows.push_back(i);
+		bool any = false;
+		for (int j = 1; j < JOB_N; j++) if (job_call(j) != CALL_NONE && job_count[j] > 0) any = true;
+		if (any) for (int i = 0; i < hi; i++) if (alive[i] && mode[i] == M_STAY && (act[i] == A_PERFORM || act[i] == A_WORK) && job_call(job[i]) != CALL_NONE) perf_rows.push_back(i);
 	}
 	// who is missing appears: about half out of a door, the rest on a pavement at the far edge or out of sight
 	const int tries = filling ? 6000 : 60;
