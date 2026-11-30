@@ -24,14 +24,14 @@ Club's host.
 | `bk_m_ne`, `bk_m_nw` | Burger Kong | the strip (Crown Plaza) | Dates, strangers. |
 | `ci_wf_b1` | Casa del Mar Inn: the lobby and ROOM 1 | the waterfront | **The first job: room cleaner.** Lt. Hale's safe room. |
 | `ph_wf_b2w` | Pizza Hurt | the waterfront | **The first job: delivery rider** (the bike courier). |
-| `ph_ad5nw` | Pizza Hurt (the whole corner, the oven, the jukebox) | the strip (Adela Ave at 4th / 5th St) | **{H}'s work** (a cook; was Little Frenchy). 3.5's kitchen night. Dinner and a film with the Village Theatre. |
+| `ph_ad5nw` | Pizza Hurt (the whole corner, the oven, the jukebox) | the strip (Adela Ave at 4th / 5th St) | **{H}'s work** (a cook; was Little Frenchy). 3.5's kitchen night; L1 starts here at closing. Dinner and a film with the Village Theatre (not with {H}: *"I work here."*). |
 | `sd_b_nw` | Starducks (the flagship) | the main junction downtown | **The café** of 1.3 (was Trident Café). Where {F} first talks to you. |
 | `sd_cc_b5w`, `sd_g4nw` | Starducks | city centre; gritty edge | Coffee with Finch (he sits facing the window). Strangers. |
-| `pb_hs_b4` | The Crown & Anchor (pool, darts, karaoke, quiz night) | Amber Ave (the high street), south | **The bar** of 1.4, the darts league, Dani's Fridays, billiards. |
+| `pb_hs_b4` | The Crown & Anchor (pool, darts, karaoke, quiz night) | Amber Ave (the high street), south | **The bar** of 1.4 ({H}'s night), the darts league, Dani's Fridays (a rival), billiards, {H}'s karaoke, Hale's quiz night. |
 | `ac_cc_b2` | The Alley Cat (pool under its lamp, NO FIGHTING) | city centre | The rough bar: Ivan's bar, Vince's men off duty, a fight club in the open world. |
-| `lb_v_ne` | Crownado Public Library | the civic square | **The second job** (2.2). {F}'s desk. The Book Club. L1. |
+| `lb_v_ne` | Crownado Public Library | the civic square | **The second job** (2.2). {F}'s desk. The Book Club. F1 (a friend mission). |
 | `es_cc_b2` | Crownado English School | city centre | Grace's day job (she teaches here); Goo School's lessons have the same pictures on its walls. |
-| `ec_apt_b2` | Crownado English Club (pool table, eight TALK ABOUT tables) | B Ave at 6th St | **Grace's free night class** (was Christ Church Community Center): 3.4, 4.2's crew meets here. |
+| `ec_apt_b2` | Crownado English Club (pool table, eight TALK ABOUT tables) | B Ave at 6th St | **Grace's free night class** (was Christ Church Community Center): 3.4, 4.2's crew meets here. Dance Night on Fridays ({H}'s favourite; L1). |
 | `ds_ad5ne` | Crownado Driving School | the strip (Adela Ave at 4th / 5th St) | **The licence** (3.2): the theory as orders, the test drive. |
 | `il_ad5ne` | Iffy Lube (BAY 1, BAY 2, the waiting room) | the strip (Adela Ave at 4th / 5th St) | **Ivan's and Dani's night shift** (was Big Al's Tires). The respray that clears stars. Where cars are hidden (was the car wash). |
 | `kfp_ad5ne` | KFP | next door to Iffy Lube | The 2 a.m. bucket. |
@@ -48,7 +48,7 @@ Club's host.
 | `wg_hp_west` | Wallgreed's | by the hospital | **The pharmacy of 2.5** (was Island Pharmacy). |
 | `wg_fw_crest` | Wallgreed's | Hillcrest (not the Crest Lookout) | Strangers. |
 | `dd_b1_7th` | Drunkin' Donuts | Seventh | Hale's table; cops. |
-| `th_b1_be` | Taco Hell | the apartment band | {H}'s favourite (tacos!); late food. |
+| `th_b1_be` | Taco Hell | the apartment band | {H}'s favourite (tacos, no fish!); late food; L1's dinner. |
 | `sh_m_ne` | Shoal (the gas station and kiosk) | the strip | Fuel, a hold-up, the race meets of 3.9. |
 | `pf_un_se` | Planet Fitless (the campus Rec Center) | the university | **The gym club** (was Sweat Circuit). |
 | `er_hp`, `hm_hp_main` | Island Hospital: Emergency; INFORMATION, the Atrium Cafe, WARD 3 | the hospital | **2.4 and 2.5** (the drive and the doctor); Mei cleans here; wake up here when wasted. |
@@ -86,7 +86,7 @@ these outdoor spots; each was checked against the map data (piece ids; places as
 | The flats over 6 Seven | `apt_stucco3_cream`: balconies on the 9th St side only (none at the back); a back yard with a clothesline, a picnic table, a dumpster | 1.5's chase |
 | Hilltop Elementary | `n_hs_b5_school`, B Ave, about 100 m from home, with a gate (Ridgeview Elementary has none) | 2.2's book bike |
 | The Crest Lookout | `n_ea_shore`, about (941, -1130): a deck, **no car access**; cars stop on the ring road at the junction below (v -1200) | Finch's telescope on the deck, his van at the junction (W1, W3, W4) |
-| The town beach on the waterfront, Glorietta Bay | `f_sw`, about (600, 250): lifeguard towers, umbrellas, the boardwalk; the public pier `s_wf` next to it | 1.3, L1, the buoys (off `f_sw`), the fishing club on the pier |
+| The town beach on the waterfront, Glorietta Bay | `f_sw`, about (600, 250): lifeguard towers, umbrellas, the boardwalk; the public pier `s_wf` next to it | 1.3, F1, the buoys (off `f_sw`), the fishing club on the pier |
 | Amber Beach Plaza | `n_hs_b3_amber`, with its lookout house. **No lifeguard towers** at Amber's foot | 3.1's fight |
 | The construction site at Amber x 7th | `c_se`: fenced, a rolling gate, a site office of two stacked containers, k-rails, cones, a billboard. **No structure, no top deck** | 2.1's chase ends on the stacked containers; the foreman stranger |
 | The courthouse block's garage | a closed shell: **no inside, no decks**; only its alley C and the court green outside it | W2 (outside only). The campus garage likewise: outside only (4.2) |
@@ -120,21 +120,21 @@ Ave); the stadium's fan plazas and Stadium Walk; Union Plaza and C Avenue (4.2's
 | Mr. Dunn and Sam in 6 Seven (and in the other first-job places) | 1.2 to 2.2 | cast: the clerk's place taken by named people |
 | Named people in their rooms: {H} at Pizza Hurt, Ivan and Dani at Iffy Lube, Omar at KFP `kfp_ind_ne`, Lina at Motel 5½, Mei at the hospital, Grace at the English Club, Reyes at City Hall, Gina at the pawn shop, the bartender at the Crown & Anchor | everywhere | cast placed in rooms (the system exists: `staff_cast`) |
 | **The standard office** (decided 30 Nov: *"use a standard office for job interviews"*) | 1.2 the interview, 1.5 the pay, 2.2 the firing, and any boss's talk | **one room design, reused** behind a STAFF door in every workplace (6 Seven `ss_hs_b6`, Burger Kong `bk_hs_b2`, Casa del Mar `ci_wf_b1`, Pizza Hurt `ph_wf_b2w`, and others later): a desk with a computer and papers, the boss's chair and one for you, a filing cabinet, a window with its blind down, a staff noticeboard (RULES, the rota), a wall clock, a plant. |
-| A safe in the pawn shop's stock room | 3.10, L4 | a prop |
+| A safe in the pawn shop's stock room | 3.10, L3 | a prop |
 | A lab corner in Founders Hall (a tank for Goo, Navy screens) | 4.2 | props in the professors' office |
 | A karaoke microphone, darts, a pool cue | the bars | props (the cue is made) |
 | The buoy line, the shark, the birds, Goo, the puddle, the ship | everywhere | being made (`claude/story-art`) |
 | A sea wall boarding point and a small boat on 1st St, by Harbor Freight Station | P2 (the landing) | a climbable stretch of the sea wall and a small open boat (a prop that moves on a path); the camp's boat that ties up at the Ferry Landing (P5) |
 | A computer on the study desk at home | 1.2 (the CV) | a prop (the room has the desk) |
-| The love interests' bodies (eight) | ROMANCE.md | Meshy, not ordered yet |
+| The love interests' bodies (Hale and Marlow, four; {H}'s two are the named cast above) and the friends' ({F}, Dani / Danny: four) | ROMANCE.md, OPEN_WORLD.md People | Meshy, not ordered yet |
 
 ### Found while rewiring each scene (30 Nov)
 **Doors that are shut today and must open** (decided 30 Nov: *"doors can be opened and the hatch added"*)
 - Iffy Lube `il_ad5ne`: both roll-ups (BAY 1, BAY 2), and a bay with no car in it, so a car can drive in (2.7, 3.7, 3.9,
-  L2, the respray). A respray effect.
+  D1, the respray). A respray effect.
 - Old Gravy `og_cc_b2`: the back door (W2). 6 Seven `ss_cc_b1n`: the stock room's roll-up (W2).
 - Textbook Pawn & Loan `pw_j5sw`: a roof hatch into the stock room, a fire escape on the next building (3.10); a dial
-  on the wall safe; the shut second door (L4).
+  on the wall safe; the shut second door (L3).
 - Founders Hall `fh_un_ne`: front doors that can be chained from outside (4.2).
 
 **Props**

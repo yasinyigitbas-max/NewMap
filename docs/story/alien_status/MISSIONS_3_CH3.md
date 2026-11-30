@@ -101,7 +101,7 @@ car race.
   was on Uncle Sam."* **Sal:** *"Ha! You remember!"* **YOU:** *"This one is on me."* `(old gold line)` He takes
   one dollar.
 
-**Love:** Dani / Danny is at the finish line of the taxi race, and gives you the Sunday races (*"You drive like Sal. That's not a compliment."*).
+**Friends:** Dani / Danny is at the finish line of the taxi race, and gives you the Sunday races (*"You drive like Sal. That's not a compliment."*).
 **Carries:** *turn left at, the second on the right, behind, in front of, between, straight on*; calls at speed.
 **Gold:** the theory with no mistake; no marks on the test; first to the hotel without touching the other cab.
 **Opens:** Coronado Cab; taxi races; **"Come here!"** (calls your car or bike).
@@ -149,7 +149,7 @@ outdoors). **Giver:** I.
   WHITE VAN. A BLUE TAXI.** He taps the board, then the Iffy Lube badge on his overalls (BAY 1, BAY 2: cars come in,
   cars go out a new colour), then rubs his fingers together.
 
-**Love:** the fourth: **Gina / Gino Marlow**, Vince's kid, behind the grilles at Textbook Pawn & Loan (`pw_j5sw`; her father's shop, where you go to raise the money for
+**Love:** the third: **Gina / Gino Marlow**, Vince's kid, behind the grilles at Textbook Pawn & Loan (`pw_j5sw`; her father's shop, where you go to raise the money for
 Ivan's car), who slides your forms back under the grille with one line circled: *"Don't sign anything he gives you."* Dani's car is in the pound too.
 **Carries:** *wait, go, up, down, over, under, behind, quiet*; colours and vehicles; reading a form.
 **Gold:** never seen before the clamp; nobody's car scratched but theirs.
@@ -271,7 +271,12 @@ laundry, and teach a class.
   and tomorrow there are six of them at the house. One way or the other the story needs your name on that paper,
   and gets it.
 
-**Love:** before you sign, {F} (if together) or Gina / Gino (if met) tells you what clause nine means. You can still sign.
+**Love:** {H}'s night in chapter 3. If you forgave {H} (2.5), {H}'s good hand finds yours under the steam table while
+Vince counts the tips, and after the door shuts: *"We pay him together. Every Friday. Until it's gone."* From here
+the Friday rush is a weekly kitchen shift, and its tips go off {H}'s debt (3.10 ends it). If you ended it, {H} says
+nothing, washes the oven paddle, and walks home ten steps ahead of you. Either way, before you sign, Gina / Gino
+(if met) tells you what clause nine means, or {F} does (a friend reads your papers: `OPEN_WORLD.md`, People). You
+can still sign.
 **Carries:** food, numbers, *how many / how much*, *first ... then ... finally*; small print.
 **Gold:** no plate sent back; both minigames flawless.
 **Opens:** kitchen shifts (and the chef's **knife**, after your first shift: OPEN_WORLD.md); **$** on the map.
@@ -414,7 +419,7 @@ at night, from Iffy Lube (`il_ad5ne`: the forecourt, BAY 1 and BAY 2 with their 
   **Ivan**, watching him go, the longest sentence he has ever said: *"We go. In his house. We take paper. All
   paper."*
 
-**Love:** Dani / Danny rides with you and calls the road; Dale is the one who took their last car (L2).
+**Friends:** Dani / Danny rides with you and calls the road; Dale is the one who took their last car (D1, `OPEN_WORLD.md`, People).
 **Carries:** a co-driver's calls at speed; being cheated in fast English.
 **Gold:** first, and Dale's shotgun taken without a shot fired.
 **Opens:** the **shotgun**; night races on every route.

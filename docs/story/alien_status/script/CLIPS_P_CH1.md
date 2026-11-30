@@ -40,7 +40,7 @@ Kimodo prompt beside it is the fallback.
 | KM_Look_Up | a person stops and slowly tilts the head back to look straight up | the wire (W1-1) |
 | KM_Phone_Photo | a person raises both hands in front of the face as if holding up a phone and holds still | the five photographs (W1.04) |
 | KM_Tray_Walk | a person walks carefully holding both forearms flat in front at waist height | the tray (1.3.03), every waiter |
-| KM_Shy_Look_Away | a person looks down shyly and rubs the back of the neck with one hand | *"I like you."* (1.3), every love scene |
+| KM_Shy_Look_Away | a person looks down shyly and rubs the back of the neck with one hand | {H}'s *"I'm glad it's you."* on the stairs (1.4.09), every love scene |
 | KM_Swing_Wide | a person standing on a table swings one arm in wide flat arcs at people below | {H} with the tray in the fight (1.4.06) |
 | KM_Fall_Onto_Bed | a tired person falls forward face down onto a bed and lies still | every night's end (1.5) |
 | KM_Wash_Hands | a person stands at a sink and rubs both hands together under running water then shakes them dry | 1.5's rules, every kitchen job |

@@ -7,7 +7,7 @@ Version 2 (GTA rework). How to read a mission:
 - **PLAY** = you have the controls.
 - `(old)` after a line = word for word from the old game's `strings.csv`. `(old pattern)` = an old line with its
   blank filled in. `{NAME}` (the hero: Alan or Ellen, Sal's misreading in P5), `{AGE}` (the hero's own age),
-  `{H}` (the housemate: Emma or Jack), `{F}` (the friend: Mia or Leo).
+  `{H}` (the housemate, and one of the three love interests: Emma or Jack), `{F}` (the friend: Mia or Leo).
 - **YOU:** lines are said into the microphone (or typed, or tapped).
 - **Carries** = what the mission quietly practises. Never shown. **Gold** = the gold medal.
 
@@ -243,6 +243,9 @@ and the alleys behind it. **Giver:** H.
   At the door, a click, the hiss of a tape (the tape recorder is in there, with the forms), and a voice saying
   *"Can I have a large pepperoni pizza, please?"* It is yours.
 
+**Love:** {H} is the first of the three people you can fall for (`ROMANCE.md`), and the only one you live with.
+Dinner here is the first date, though nobody calls it that: tacos eaten with your hands, *"Quick test!"*, and
+*"Night night!"* through a locked door.
 **Carries:** *there is / there are*, rooms and things, *I like / I don't like*, *Can I have ...?*, your address.
 **Gold:** the courier straight to the door; the thief down in under a minute; you heard the tape.
 
@@ -376,7 +379,7 @@ the main junction downtown; 10th St and down to the waterfront, the town beach (
 - **PLAY: the swim.** To the line and back. (You can keep going. Nine times in ten, see OPEN_WORLD.md.)
   **{F}:** *"I have to go. See you soon!"* `(old)` *"What a day! A job, a flatmate and a new friend."* `(old)`
 
-**Love:** {F} is the first of four people you can fall for (`ROMANCE.md`). At the buoys, a look that lasts a second too long, and a line you can say or not: *"I like you."* (It can wait.)
+**Friends:** {F} is a friend, not a love interest (`OPEN_WORLD.md`, People). At the buoys, a bet: *"Last one to the buoys buys the next coffee."* On the sand, a number on the back of your hand: the surf on Saturday.
 **Carries:** *Can I have, I'd like, Would you like*; sizes and prices; small talk; *can*; road words at speed.
 **Gold:** ordered before the man behind sighed; nothing spilled; first to the sand.
 **Opens:** F at the beach; bike races.
@@ -431,7 +434,10 @@ of the hill rows up to 10th St. **Giver:** H. **Length:** 20 min.
   work tomorrow."* `(old)` **YOU:** *"OK. Good night! See you at home."* `(old)` Through the landing window, on
   the gutter, a pigeon.
 
-**Love:** two more of the four. **Dani / Danny Cruz** takes the darts off {H} (*"Wrong way, rookie"*) and beats you both, then leaves a number on a beer mat: *IFFY LUBE, NIGHTS*. **Lt. Kate / Nate Hale** of the Shore Patrol comes for the sailors: after the talk, Hale thanks you and asks your name (*"Alien? ...Right."*); after the fight, Hale is the torch in the gardens, finds you behind the shed, and looks the other way: *"I didn't see you. Go."*
+**Love:** {H}'s night. {H} throws a shirt at you, buys the round, stands on a table with a tray for you if it comes
+to that, and at the bottom of the stairs at midnight: *"I'm glad it's you. The new flatmate, I mean. Night night!"*
+After this night, 2.3 hurts.
+**Friends:** **Dani / Danny Cruz** takes the darts off {H} (*"Wrong way, rookie"*), beats you both, and leaves a beer mat: *IFFY LUBE, NIGHTS. CAR TROUBLE?* and a 301 crossed out: the rematch. A friendly rival, not a love interest (`OPEN_WORLD.md`, People). The sailors are walked out by two Shore Patrol officers (talk) or the police chase you up the gardens (fight).
 **Carries:** the past (*took, went, met, answered, got*); *let's*; numbers (darts); calming lines.
 **Gold:** either: no fight and the gold line; or five sailors down and home with no arrest.
 **Opens:** the Crown & Anchor darts league; the **baseball bat** (if you fought: the bartender's, and he does not ask

@@ -25,8 +25,9 @@ the hospital drive) kept in its order, set in the new map's real places, and reb
   open world), and shouting an order at gunpoint works (*Drop it! Get down!*). Orla pays in wet dollars from the
   sea. Goo's words stay. No character creator: two premade heroes, and Sal misreads ALIEN on the file as Alan or
   Ellen.
-- **Love (30 Nov, Yasin: "Add at least 3 love interests into the story for both genders"):** four people to fall
-  for, each as a woman and a man ({F}, Dani / Danny Cruz, Lt. Kate / Nate Hale, Gina / Gino Marlow); dates both
+- **Love (30 Nov, Yasin: "Add at least 3 love interests into the story for both genders", then "keep them at 3 at
+  most flatmate included"):** three love interests, the housemate one of them, each as a woman and a man ({H} the
+  housemate, Lt. Kate / Nate Hale, Gina / Gino Marlow); {F} and Dani / Danny Cruz stay as friends. Dates both
   ways, yes and no, eating out, the cinema, billiards, gifts both ways. `alien_status/ROMANCE.md`.
 - **The places** (30 Nov, Yasin: "rewire the story to the new indoor places and map"): indoors, only the 53
   hand-made rooms and home, each named by its room id; everything else outdoors. What is still to build is listed

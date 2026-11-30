@@ -203,7 +203,7 @@ to you.
   Down."* The ship slows. It heard that. It begins to turn. **YOU:** *"Up."* It knows your voice. Cloud. Then no
   cloud. The island is a small bright shape on a black sea with a bridge like a thread. Zib's clock: **DAY 39.**
 
-**Love:** your partner is at the fuel dock: {F} with a lifeguard's flare gun, Dani / Danny in Ivan's tow truck, Hale on the Navy radio sending the helicopters the wrong way, Gina / Gino with Vince's men, bought with Vince's money.
+**Love:** your partner is at the fuel dock. {H} is there anyway (the driver, the crowbar); together, {H} takes your hand at the checkpoint while the officer reads your arrests, and on the dock: *"Quick question! Are we going to die?"* Hale is on the Navy radio sending the helicopters the wrong way. Gina / Gino comes with Vince's men, bought with Vince's money. (The friends are there too, as friends: {F} with a lifeguard's flare gun, Dani / Danny in Ivan's tow truck.)
 **Carries:** the first ten words you learned, as fast as you can say them; directions; staying calm with an
 officer.
 **Gold:** nobody on your side knocked down at the dock; along the bridge ramps without a touch; never in a
@@ -251,8 +251,10 @@ Crownado County Courthouse (`ct_cc_b1`): the hall, the jury room, courtroom 1; t
   jelly. In a kitchen sink. It gave my man a lesson."* Somebody laughs. Then the room. His photographs: a scoreboard.
   A car park. A child in a hat on a beach. **Judge:** *"Thank you, Commander."*
 - **CUT 4.5-2 "The Last Report"** (60 s). **Reyes:** *"The host's reports, Your Honour. And one more thing."* He
-  reads your number of arrests. If it is large, the judge writes for some time. {H} stands up on the back bench.
-  *"Can I read the last one?"* It is your save file, in {H}'s words: *"Day 10. Likes pizza. Ran after a man for
+  reads your number of arrests. If it is large, the judge writes for some time. If you forgave {H} (2.5), {H}
+  stands up on the back bench and tells the truth about the reports first: *"I wrote those. They paid me ninety
+  dollars a week. I owed a man money. Everything in them is true."* Then: *"Can I read the last one?"* (If you
+  ended it, {H} stays sitting, and Reyes reads it himself.) It is your save file, in {H}'s words: *"Day 10. Likes pizza. Ran after a man for
   it. Day 11. Got a job. Day 13. Lost it. Day 14. Got another one. Drove me to hospital. Had no licence. Got
   one. Day 24. Paid the rent. Day 29. There is no more Vince. Washes the dishes. Now. English: five. This is my
   friend."* Then, one line each, whoever you earned: **Sal:** *"Not a sailor. Better."* **Ms. Bell:** *"On time.
@@ -270,7 +272,7 @@ Crownado County Courthouse (`ct_cc_b1`): the hall, the jury room, courtroom 1; t
   Sam?"* **YOU:** *"No. This one is on me."* `(old gold line)` On the courthouse roof, as the taxi pulls out,
   every bird on the island, in rows.
 
-**Love:** your partner is with the public in courtroom 1 and stands up when you do. Hale, if together, testifies against Rhodes, and is out of the Navy for it.
+**Love:** your partner is with the public in courtroom 1 and stands up when you do. {H}, forgiven, stands up first and tells the truth about the reports (4.5-2); together, the last report ends *"This is my friend."* crossed out, and under it, *"This is the person I love."* Ended, Reyes reads it, and *"This is my friend."* is crossed out and still readable. Hale, if together, testifies against Rhodes, and is out of the Navy for it.
 **Carries:** everything. The only test in the game, and the player wrote the questions.
 **Gold:** a full bench.
 
@@ -293,4 +295,5 @@ Crownado County Courthouse (`ct_cc_b1`): the hall, the jury room, courtroom 1; t
 - And the birds are still there. And the buoys. Whatever you chose, the Report still comes every night, and
   nobody has told you who else is watching it. For that, you have to swim (OPEN_WORLD.md, *The edge*).
 
-**Love:** your partner is at the kitchen table. Pizza or tacos?
+**Love:** your partner is at the kitchen table. Pizza or tacos? (With {H}, together, the question is the whole
+proposal: you live here already. With {H} ended, it is the first thing {H} has asked you at dinner since chapter 2.)

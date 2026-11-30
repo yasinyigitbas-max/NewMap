@@ -1,7 +1,7 @@
 # CHAPTER 1: MAKE YOURSELF AT HOME (days 10 to 12)
 
 Missions 1.1 to 1.6 and W1 (`../MISSIONS_1_PROLOGUE_CH1.md`). How to read it: `README.md`. Cuts and clips:
-`../CUTSCENES.md`, section 8. `{H}` = EMMA (Alan) / JACK (Ellen); `{F}` = MIA (Alan) / LEO (Ellen). A line given
+`../CUTSCENES.md`, section 8. `{H}` = EMMA / JACK (by *who catches your eye*; default Emma with Alan, Jack with Ellen); `{F}` = MIA (Alan) / LEO (Ellen). A line given
 to `{H}` is recorded by both EMMA and JACK, with the name inside it changed.
 
 (This part: 1.1 WELCOME HOME, 1.2 FINGERS CROSSED, W1 THEY DON'T BLINK. Home is the rebuilt house of `../PLACES.md`
@@ -1045,7 +1045,8 @@ not.
 
 **Camera.** Wide from the boardwalk: the bikes go down, {F} runs to the water. Over {F}'s shoulder, out to sea: the
 arm points, the line of orange floats, the swimmers in front of it. A slow push on the nearest buoy: it rocks, the
-gull stays level. Side on at the waterline, the hero and {F} in the low sun: {F} turns back, and the look lasts.
+gull stays level. Side on at the waterline, the hero and {F} in the low sun: {F} turns back with a grin, already
+running.
 
 **Animation.**
 | Who | Does | Clip | From |
@@ -1056,8 +1057,8 @@ gull stays level. Side on at the waterline, the hero and {F} in the low sun: {F}
 | {F} | shakes the head: not past them | mx/No | HAVE |
 | {F} | a shrug on "Everybody says sharks" | mx/Arm_Gesture | HAVE |
 | Hero | "Why?", one hand out | Talking (1) | B4 |
-| Hero | "I like you": looks down, rubs the back of the neck | KM_Shy_Look_Away: a person looks down shyly and rubs the back of the neck with one hand | KIM |
-| {F} | surprised, then a cocky turn of the head | ual/Surprise, mx/Cocky_Head_Turn | HAVE |
+| {F} | the bet: a grin, a cocky turn of the head | mx/Cocky_Head_Turn | HAVE |
+| Hero | "That's not fair!": laughing, one arm out | Arm Gesture | B4 |
 | {F} | turns and runs into the sea | mx/Turn_To_Running, crowd run | HAVE |
 | Swimmers | in the shallows | KM_Swim_Crawl (until then, canoe paddling) | KIM |
 | Gull | on the buoy, perfectly level while the buoy rocks; head on the hero | bird: perch idle, head turn | ART |
@@ -1069,13 +1070,12 @@ gull stays level. Side on at the waterline, the hero and {F} in the low sun: {F}
 *A pause. The waves.*
 1.3-056  {F}  [shrugging, uneasy] Everybody says sharks.
 *On the nearest buoy sits a gull. It does not move with the waves.*
-*{F} is still looking at the hero when the hero looks back. A second too long. A choice, once, and no timer:*
-1.3-056a  YOU  [shy] I like you.
-*The hero looks at the sand.* (KM_Shy_Look_Away)
-1.3-056b  {F}  [surprised, then smiling] Oh. [short pause, laughs softly] Yeah? [short pause] Me too. [teasing] But you have to catch me first!
-*{F} turns and runs into the waves.* (mx/Turn_To_Running)
-(Or say nothing; {F} only grins and runs into the sea. Either way {F} can be asked out from tonight:
-`../ROMANCE.md`.)
+*{F} looks at the hero, at the water, and back. A grin.* (mx/Cocky_Head_Turn)
+1.3-056c  {F}  [grinning] Last one to the buoys buys the next coffee.
+1.3-056d  YOU  [laughing] Hey! That's not fair!
+*{F} is already running into the waves.* (mx/Turn_To_Running)
+(A friend, not a love interest: `../OPEN_WORLD.md`, People. From tonight {F} rings about the surf, the library and
+the bikes.)
 
 ### 1.3.08  PLAY  The swim
 **EXT. THE TOWN BEACH AND THE BUOY LINE. AFTERNOON.** (`f_sw`)
@@ -1106,7 +1106,7 @@ buoys (nine times in ten: `../OPEN_WORLD.md`, the sea).
 *On the sand. {F} wrings out salty hair and taps a wrist.* (mx/Taunt)
 1.3-058  {F}  [checking the time] I have to go. See you soon! `(old)`
 *{F} takes the pen from behind an ear, takes the hero's hand, and writes a number on the back of it.* (KM_Write_Notebook)
-1.3-058a  {F}  [easy] Call me. [short pause] If you want. [walking off backwards] Or don't! [laughs] But call me.
+1.3-058a  {F}  [easy] My number. [short pause] The surf is good on Saturday. [walking off backwards] And somebody owes somebody a coffee! [laughs]
 *{F} walks off backwards up the beach, waves once, turns, and is gone past the lifeguard tower.* (Walking Backwards, mx/Waving)
 *The hero drops back into the warm sand, arms wide, and looks at the number on the hand against the sky.* (Knocked Out (1), Laying Idle)
 1.3-059  ALAN / ELLEN  [lying in the sand, happy] What a day! A job, a flatmate and a new friend. `(old)`
@@ -1271,7 +1271,7 @@ you drink (a sip of lemonade counts).
 of the fingers, gently, like taking a toy from a child. DANI / DANNY CRUZ: grey Iffy Lube overalls with the top
 half tied at the waist by its sleeves, a white vest, oil up to the wrists, a beer in the other hand. Nobody saw
 them come in. At the bar three regulars lift their glasses without turning round: they know. Dani steps to the
-line and does not look at the board. Dani looks at the hero. Three darts, three thuds, all in the top of the board.
+line and does not look at the board. Dani grins at the two of them. Three darts, three thuds, all in the top of the board.
 One oily fingerprint is left on the flight of the last one.
 
 **Camera** (a short scene inside the play, about 20 s). Close behind {H}: the oily hand comes into frame and takes
@@ -1282,7 +1282,7 @@ the board: three darts land one after the other; Dani's head never turns to it.
 |---|---|---|---|
 | Dani | reaches over {H}'s shoulder and takes the darts | ual/Interact | HAVE |
 | {H} | turns, annoyed, laughing | mx/Shove_Reaction, Talking | HAVE |
-| Dani | throws three, eyes on the hero, not the board | KM_Throw_Keys, mx/Cocky_Head_Turn | KIM, HAVE |
+| Dani | throws three, eyes on {H} and the hero, not the board | KM_Throw_Keys, mx/Cocky_Head_Turn | KIM, HAVE |
 | Dani | stands with the beer, waits for the sum | mx/Idle_Transition | HAVE |
 | Dani | after a loss: "No. No way." | mx/Stomping, Angry_Gesture (playful) | HAVE |
 | Dani | after a win: laughs, points at the hero | mx/Talking (finding something funny), Pointing | HAVE |
@@ -1298,13 +1298,14 @@ oil on their hands, a beer in the other.* (ual/Interact)
 *Three darts, three thuds. Dani never looks at the board.* (KM_Throw_Keys, mx/Cocky_Head_Turn)
 1.4-029c  DANI / DANNY  [smug] Every Friday. [short pause, to the hero] Your turn. What's left?
 1.4-029d  YOU  (the number)
-1.4-029e  DANI / DANNY  [impressed, quick] Fast. [short pause] You fast at everything? [grins]
+1.4-029e  DANI / DANNY  [impressed, quick] Fast. [short pause] You'd make good pit crew. [grins]
 Beat Dani at one leg (the player's real darts) and:
 1.4-029f  DANI / DANNY  [mock outrage] No. No way. [laughing] Rematch. Next Friday. You and me.
 Lose and:
 1.4-029g  DANI / DANNY  [laughing, kind] Next Friday, rookie. Practise.
-*Either way, a beer mat slides across the table with a number on it and IFFY LUBE, NIGHTS (`../ROMANCE.md`). Dani
-taps it three times with one oily finger and walks to the door.* (KM_Sign_Here; the beer mat PROP)
+*Either way, a beer mat slides across the table: IFFY LUBE, NIGHTS, and under it in pen, CAR TROUBLE? and a 301
+with a line through it: the rematch (`../OPEN_WORLD.md`, People). Dani taps it three times with one oily finger and
+walks to the door.* (KM_Sign_Here; the beer mat PROP)
 1.4-029h  DANI / DANNY  [at the door, not turning round, easy] Friday.
 *A thumb back over the shoulder. Gone. The pigeon on the step does not move for Dani either.* (mx/Pointing_back_thumb)
 
@@ -1382,40 +1383,25 @@ And the one that ends it at once:
 1.4-043  SAILOR 1  [huge grin, arm round the hero] It's on you? [shouting to the bar] It's on my BUDDY here! [laughs] I love this guy! / I love this girl!
 (A gold line, used: *"It's on me."*)
 
-**Lt. Hale** (talk route; a short scene inside the play, about 30 s). The front door. The pigeon on the step hops
+**Shore Patrol** (talk route; about 15 s inside the play, no lines). The front door. The pigeon on the step hops
 aside. Two Shore Patrol officers come in, in pressed whites with black SP armbands, and the room goes quiet one
-table at a time, until only the jukebox is left. In front, LT. HALE (Kate with Alan, Nate with Ellen: the version
-follows *who catches your eye*): a clipboard under one arm, the cap dead straight, the only clean thing in the
-room. One slow look round: the wet sailor, the cues, the bartender's hand under the bar, the hero. Hale picks
-Sailor 1's white cap up off the pool table on the way past and holds it out to him without looking at him.
+table at a time, until only the jukebox is left. They look round once, pick Sailor 1's white cap up off the pool
+table, and walk the three sailors out, a hand on each back. At the door Sailor 1 turns and waves to the hero with
+the cap: buddy.
 
-**Camera.** Wide from the back wall: the door opens and the two whites stand in it, the street dark behind. Over
-Sailor 1's shoulder: Hale walks the length of the pool table. Side on: Hale and the hero, the release paper between
-them. From the bar: they take the sailors out; at the door, Hale stops and turns back once.
+**Camera.** Wide from the back wall: the door opens and the two whites stand in it, the street dark behind. From
+the bar: they take the sailors out; Sailor 1's wave at the door.
 
 | Who | Does | Clip | From |
 |---|---|---|---|
-| Hale | walks in, clipboard under the arm, stops | crowd walk, mx/Standing_W_Briefcase_Idle | HAVE |
-| Hale | looks round the room | mx/Looking_Around_idle | HAVE |
-| Hale | holds the cap out to Sailor 1 | ual/Counter_Give | HAVE |
-| Second officer | at the door, hands behind the back | mx/Idle_Transition | HAVE |
-| Sailor 1 | snaps up straight, salutes, points at the hero | mx/Salute, Pointing | HAVE |
-| Hero | holds out the release paper | the arm by IK, the paper attached | CODE |
-| Hale | reads it, twice; hands it back | mx/Standing_W_Briefcase_Idle (the paper attached), ual/Counter_Give | HAVE |
-| Hale | the smallest nod | mx/Acknowledging | HAVE |
+| Two officers | walk in, stop, look round the room | crowd walk, mx/Looking_Around_idle | HAVE |
+| Sailor 1 | snaps up straight, salutes | mx/Salute | HAVE |
 | Officers | walk the sailors out, a hand on each back | mx/Restrain (light), crowd walk | HAVE |
-| Hale | at the door, turns the head back once | mx/Cocky_Head_Turn | HAVE |
+| Sailor 1 | at the door, waves the cap at the hero | mx/Waving | HAVE |
 | Pigeon | hops aside on the step | bird: hop | ART |
 
-*The door. Two Shore Patrol officers in white with armbands. In front, LT. HALE, clipboard, a look round the room
-that misses nothing. The jukebox plays on into the quiet.*
-1.4-043a  HALE  [dry, loud enough] Evening. [short pause] Petty Officer Brandt. [deadpan] You're wet.
-*Sailor 1 snaps up straight.* (mx/Salute)
-1.4-043b  SAILOR 1  [suddenly sober, standing straight] Ma'am! / Sir! [short pause, pointing at the hero] My buddy bought me a drink, ma'am! / sir!
-1.4-043c  HALE  [to the hero, curious] Did they. [short pause] Thank you. [short pause] That's usually my job. Name?
-*The hero holds out the release paper. Hale reads it. Reads it again.* (mx/Standing_W_Briefcase_Idle)
-1.4-043d  HALE  [straight face] "Alien." [short pause] ...Right. [softer, almost amused] Welcome to Coronado, Alien. Stay out of trouble.
-*They take the sailors out. At the door, Hale looks back once.* (mx/Cocky_Head_Turn)
+*The door. Two Shore Patrol officers in white with armbands. The jukebox plays on into the quiet. Sailor 1 snaps
+up straight, and the three of them are walked out. At the door, a wave with the cap.* (mx/Salute, Restrain, Waving)
 
 **Fight.** Three sailors, then two more off the bar stools. Fists first. The bartender's baseball bat is under the
 bar: vault the bar for it. Chairs break. {H} gets up on a middle table with a round tray and hits anything in
@@ -1491,9 +1477,6 @@ not fly.
 | Police (two) | run, look round, give up | mx/Look_Behind_Run, Looking, Wiping_Sweat; ual/Idle_Tired_Loop | HAVE |
 | Police | the torch, aimed like a pistol | the torch by IK | CODE |
 | Police | into the radio on the shoulder | mx/Talking_On_A_Cell_Phone (the radio) | HAVE |
-| Hale | walks slowly round the shed, the torch up | crowd walk, the torch by IK | HAVE, CODE |
-| Hale | stands over the hero; the torch goes down | mx/Looking, Acknowledging; the torch by IK | HAVE, CODE |
-| Hale | as the hero goes, turns the head | mx/Cocky_Head_Turn | HAVE |
 | Sheets | move on the line | cloth in the wind | CODE |
 | Crow | on the shed ridge, head follows the hero | bird: perch idle, head turn | ART |
 
@@ -1502,15 +1485,8 @@ the garage. Then hide in the dark until the two stars go out. Home with no arres
 
 1.4-052  POLICE  [shouting, torch] Police! Stop! [short pause] Stop right there!
 1.4-053  POLICE  [panting, giving up] ...Lost 'em. [short pause] [into a radio] Suspect on foot, heading... [sighs] ...somewhere.
-*Behind the last shed, a second torch: white uniform, an armband. LT. HALE, Shore Patrol, here for the sailors,
-finds the hero crouched in the dark. The torch stays on the hero's face. A long second. The crow on the shed roof
-above them does not move.* (crowd walk, mx/Looking; the torch CODE)
-1.4-053a  HALE  [quiet, dry] Shore Patrol. [short pause] You put three of my sailors on the floor.
-1.4-053b  YOU  [whispers] Sorry.
-1.4-053c  HALE  [a breath of a laugh] They had it coming. [short pause] I didn't see you. [short pause] Go.
-*The torch goes down to the grass. Click: it goes off. In the dark the armband still catches the kitchen light.* (mx/Acknowledging; the torch CODE)
-1.4-053d  HALE  [as the hero goes, almost to themself] ...Not bad.
-(Hale's name is on the armband in the torchlight: the hero knows it, Hale does not know the hero's. Yet.)
+*The torches swing away down the hill. Behind the last shed the hero waits in the dark until the stars go out. The
+crow on the shed roof does not move.* (lab Crouch_Cover_Idle)
 (POLICE: the GUARD's voice actor, a different read; he is not in this scene.)
 
 ### 1.4.09  CUT 1.4-5  Good Night (20 s)
@@ -1533,6 +1509,7 @@ pigeon on the gutter.
 | {H} | rolls the neck, grins, talks | mx/Neck_Stretching, Talking_3 | HAVE |
 | {H} | waves good night from the bottom stair | mx/Waving | HAVE |
 | {H} | "That. Was. AMAZING.": a small fist pump | mx/Fist_Pump | HAVE |
+| {H} | "I'm glad it's you": looks down, rubs the back of the neck, then bright again | KM_Shy_Look_Away: a person looks down shyly and rubs the back of the neck with one hand; mx/Waving | KIM, HAVE |
 | Hero | goes up the stairs | lab Ascending Stairs | HAVE |
 | Pigeon | on the gutter, head turned to the window | bird: perch idle, head turn | ART |
 
@@ -1544,6 +1521,12 @@ After the talk route, {H} adds, on the stairs:
 1.4-057  {H}  [impressed] "It's on me." [laughs] Where did you learn that?
 After the fight route:
 1.4-058  {H}  [whispering, gleeful] That. Was. AMAZING.
+Both routes, the hero halfway up the stairs:
+1.4-058a  {H}  [softer, from the bottom stair] Hey. [short pause] I'm glad it's you. [short pause] The new flatmate, I mean. [quickly, bright again] Night night!
+*{H} looks down and rubs the back of the neck, then waves it away.* (KM_Shy_Look_Away, mx/Waving)
+1.4-058b  YOU  [smiling] Night night.
+(The warmest start in the game, on purpose: {H} is one of the three love interests, and 2.3 is the night this is
+paid for. `../ROMANCE.md`.)
 *Through the landing window, on the gutter, a pigeon.*
 
 **After.** The bat (both routes): after a fight, the bartender never asks for it back. After the talk, it is
@@ -1564,13 +1547,13 @@ Reaction; Sitting talking; Sitting Thumbs Up; Hand Raising; Talking (1); Paddlin
 **KIM** (Kimodo takes):
 - `KM_Tray_Walk`: a person walks carefully holding both forearms flat in front at waist height. **NEW** (the tray
   in 1.3.03; also any waiter, any carried plate).
-- `KM_Shy_Look_Away`: a person looks down shyly and rubs the back of the neck with one hand. **NEW** (the hero's
-  *"I like you."*; reusable in every love scene).
+- `KM_Shy_Look_Away`: a person looks down shyly and rubs the back of the neck with one hand. **NEW** ({H}'s *"I'm
+  glad it's you."* on the stairs, 1.4.09; reusable in every love scene).
 - `KM_Swing_Wide`: a person standing on a table swings one arm in wide flat arcs at people below. **NEW** ({H} and
   the tray in the fight).
 - `KM_Throw_Keys`: a person tosses a small object underhand to someone a few steps away (the shirt; every dart).
 - `KM_Write_Notebook`: a small person holds one palm flat like a notebook and writes on it quickly with the other
-  hand ({F} writing on the hero's hand; {H} on a hand and a napkin; Dani's beer mat).
+  hand ({F} writing a number on the hero's hand; {H} on a hand and a napkin; Dani's beer mat).
 - `KM_Sign_Here`: a big friendly man leans over a table and taps it three times with one finger (Dani taps the beer
   mat).
 - `KM_Hands_Up`: a frightened person slowly raises both open hands above the head and stands still (*"Sorry!"*).

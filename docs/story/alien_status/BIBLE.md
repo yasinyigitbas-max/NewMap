@@ -21,7 +21,7 @@ Files:
 - `MISSIONS_1_PROLOGUE_CH1.md` ... `MISSIONS_4_CH4_EPILOGUE.md`: every story mission, with its cutscenes.
 - `OPEN_WORLD.md`: work, races, clubs, strangers, the birds, the sea, the nightly dream, things to find.
 - `CUTSCENES.md`: how cutscenes are made, the clips they use, the custom takes they need.
-- `ROMANCE.md`: the four love interests, dates, gifts, their missions.
+- `ROMANCE.md`: the three love interests (the housemate one of them), dates, gifts, their missions.
 - `PLACES.md`: where everything happens: the 53 rooms that open, home, the outdoors, what is still to build.
 
 ---
@@ -256,11 +256,14 @@ slightly wrong. Goo eats. The game saves. A clean Report fills Goo's charge, and
 All in OPEN_WORLD.md, and each one turns up inside a story mission first.
 
 ### 4.12 Love
-Four people to fall for, each written as a woman and a man, so both heroes have all four (who catches your eye is
-a choice at the start): **{F}** the friend, **Dani / Danny Cruz** the racer, **Lt. Kate / Nate Hale** the Navy
-officer, **Gina / Gino Marlow** the loan shark's kid. You take them out and they take you out; either side can
-say no; dinner, the cinema, billiards, darts, races, the beach; gifts both ways; one mission each, and a place in
-the last fight and in the courtroom. `ROMANCE.md`.
+Yasin, 30 Nov: "keep them at 3 at most flatmate included." Three people to fall for, each written as a woman and a
+man (who catches your eye is a choice at the start; the housemate follows it too): **{H}** the housemate,
+**Lt. Kate / Nate Hale** the Navy officer, **Gina / Gino Marlow** the loan shark's kid. {H}'s is the romance built
+on a lie: the warmest start in chapter 1, the reports behind the attic door in 2.3, and a choice that night
+(2.5): forgive {H} and pay Vince off together, or end it and stay housemates who do not talk at dinner. Hale is
+met in 2.6 and lets you go in 2.7. You take them out and they take you out; either side can say no; dinner, the
+cinema, billiards, darts, Dance Night, the beach; gifts both ways; one mission each, and a place in the last fight
+and in the courtroom. {F} and Dani / Danny Cruz are friends, not love interests. `ROMANCE.md`.
 
 ### 4.13 The clock
 - The release is **Day 10** (the old title card, now at the Ferry Landing). Check-ins on days **20, 30, 40**. The calendar moves with the story and
@@ -279,14 +282,17 @@ Zib read the file and still say ALIEN (and *"human"* to your face). `{NAME}` in 
 Ellen; `{AGE}` is the hero's own age. The job you had at home is still yours to say, in Sal's taxi (P5). Starts
 silent; other people talk about you in front of you. Ends by standing up in a courtroom and saying who they are.
 
-**THE HOUSEMATE: Emma (if you play Alan) or Jack (if you play Ellen).** Old rule. A cook at Pizza Hurt on the strip
+**THE HOUSEMATE: Emma or Jack,** by *who catches your eye* (the default is the old rule: Emma with Alan, Jack
+with Ellen). A cook at Pizza Hurt on the strip
 (`ph_ad5nw`, Adela Ave at 4th / 5th St), loves tacos (Taco Hell) and dancing, hates fish. *"Quick question!"* used to be a tic. Now it is a
 clue: the release office pays hosts $90 a week to write a report on you, and the forms and a tape recorder are in
 {H}'s locked room in the attic. The
-strange noise at night is your own voice played back. {H} does it because {H} owes Vince Marlow.
+strange noise at night is your own voice played back. {H} does it because {H} owes Vince Marlow. One of the three
+love interests: the warmest start in the game, and 2.3 is the night it is paid for.
 
 **THE FRIEND: Mia (with Alan) or Leo (with Ellen).** Old rule. Works at the Crownado Public Library (`lb_v_ne`),
-surfs; volunteers at Grace's night class. Wants nothing from you. Bikes, the beach, the second job.
+surfs; volunteers at Grace's night class. Wants nothing from you. Bikes, the beach, the second job. A friend, not a
+love interest: reads your papers for you.
 
 **GRACE.** The camp teacher; her voice is the phone lessons. *"In this world, you can talk to every person."*
 Teaches by day at the Crownado English School (`es_cc_b2`) and runs a free night class at the Crownado English
@@ -327,10 +333,12 @@ gritty edge, and of the car pound near it. Lends to people who cannot read what 
 here, here and here."* His men carry bats, then pistols and sawn-offs. Chapter 3's villain.
 
 **DANI / DANNY CRUZ (new).** Night mechanic at Iffy Lube on the strip (BAY 1 is theirs). Wins the Crown & Anchor's darts
-every Friday, races on Sundays. Loud, fearless, funny. Dale wrecked their last car. A love interest.
+every Friday, races on Sundays. Loud, fearless, funny. Dale wrecked their last car. A friend and a rival at the
+darts, not a love interest: the respray, the races, a co-driver.
 
-**LT. KATE / NATE HALE (new).** Navy Shore Patrol, then Rhodes's aide. Dry, by the book, and slowly not. Lets
-you go in the back gardens of 10th St on your first Friday. A love interest.
+**LT. KATE / NATE HALE (new).** Navy Shore Patrol, now Rhodes's aide. Dry, by the book, and slowly not. Met on
+day 20 behind Rhodes (2.6), the only one there who looks at you as a person; lets you go in the Tailgate Lot after
+the shoot-out (2.7): *"I didn't see you. Go."* A love interest.
 
 **GINA / GINO MARLOW (new).** Vince's only child. Works the counter of Textbook Pawn & Loan and keeps his two sets of books in its
 stock room. Sharp, sarcastic, scared of him,
@@ -468,7 +476,8 @@ only where the old game did.
    counter, gun wall and range are built (`bb_j4se`, `bb_ind_se`).
 2. **People.** The two premade heroes (Alan and Ellen: both brunette, both tattooed). Orla, Zib, Goo. Rhodes and
    the men in white. Vince and his men. Finch. Grace, Ivan and the camp
-   four in street clothes. The four love interests, each as a woman and a man (eight bodies).
+   four in street clothes. The three love interests, each as a woman and a man: {H} (Emma and Jack, needed from
+   1.1), Hale and Marlow (not needed until chapters 2 and 3). The two friends: {F} (Mia and Leo) and Dani / Danny.
 3. **Creatures.** Birds as real animated models that perch, turn their heads and follow (today they are sound
    only, to be confirmed). A shark (a fin, and one bite).
 4. **Vehicles.** The housemate's car. Sal's taxi with a second brake. White Navy vans (the van, repainted). The
@@ -480,7 +489,7 @@ only where the old game did.
    **orders at gunpoint** (*Drop it! Get down! Hands up! Stop! Get out! Go!*) with their reactions (drop the
    weapon, lie down, hands up, freeze, leave the car, drive) and the wrong-word gags. Stars four and five.
    **Love** (`ROMANCE.md`): asking and being asked, yes and no, dates (eating out with the menu and the bill, the cinema, billiards on the kit's pool table), gifts both ways, the hidden heart, the
-   jealous scene.
+   jealous scene, {H}'s forgive-or-end choice (2.5) and what it changes later.
    Busted / wasted with Orla's line. Races with a co-driver's calls. The six bird horror games. The sea's
    one-in-ten. The calendar.
 6. **Old systems this needs ported** (already on `docs/GAME_PORT_BOARD.md`): money and ATMs (10), jobs and the job

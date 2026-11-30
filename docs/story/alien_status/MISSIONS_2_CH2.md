@@ -139,7 +139,7 @@ then F. **Length:** 22 min.
     You leave it on a table.
 - *A few hours later...* `(old)` You ride home with a job.
 
-**Love:** {F}'s call is the second job. If you are dating, {F} drives you there.
+**Friends:** {F}'s call is the second job. A friend's favour, and the first of many.
 **Carries:** *why didn't you*; *I was, I stayed*; *going to*; reading names and places; catching one detail.
 **Gold:** the right door first; at the desk before twelve; three books in ten minutes.
 **Opens:** library shifts and the book bike.
@@ -216,6 +216,10 @@ stair; the hall and the kitchen-diner). **Giver:** Goo, then H. **Length:** 15 m
   I'm so stupid."* `(old)` **YOU:** *"It's OK. Let me see your hand."* `(old)` **{H}:** *"It really hurts... We
   need to go to the hospital. But I can't drive like this..."* `(old)`
 
+**Love:** if you were close to {H} (`ROMANCE.md`: the dinner, the bar, a date or two since), it hurts most. One
+more sheet is on the wall, and only then: *"Day 11. We went to the bar. Best night in a year. (Do not write this.)"*, the last line
+crossed out. The bar starts hotter, and {H} cannot look at you. Whether you forgive {H} is decided at the end of
+this same night, on the sofa (2.5-2).
 **Carries:** *you're always leaving, I'm trying, what are you doing?*
 **Gold:** every sheet read; the dishes washed without showing Goo; the bar out of the red for a minute.
 **Opens:** **"Open!"** {H}'s attic room.
@@ -261,6 +265,8 @@ stair; the hall and the kitchen-diner). **Giver:** Goo, then H. **Length:** 15 m
   your heads. **{H}:** *"Thank you for driving me. You're a good friend."* `(old)`
   *"The doctor can see you now."* `(old)` Through TRIAGE, to exam bay 2.
 
+**Love:** {H}'s high point, and it is not a date. One hand in a red towel, the other on your arm at every red
+light. At the check-in desk, if you were close, {H} does not let go of your sleeve.
 **Carries:** left, right, stop, slow down; *drank, hit, cut, was cooking*: telling what happened.
 **Gold:** {H}'s bar under half; no crash; no arrest (or the escort).
 
@@ -296,7 +302,13 @@ happens to the reports, and get a gun.
   shouldn't drink so much."* / *"You should drink some water."* `(old)` **{H}:** *"You're right. I should rest."*
   / *"You're right. I shouldn't drink so much. Never again."* / *"OK. I should drink some water."* `(old)`
   Then the locked room in the attic. **{H}:** *"They pay hosts. I write what you eat. What you say. I owe a man called
-  Vince. I needed it. I'm sorry."* The old question again: *"What should I do?"*
+  Vince. I needed it. I'm sorry."*
+  **Your choice** (`ROMANCE.md`), once, and no timer:
+  - **YOU:** *"I forgive you."* **{H}:** *"...Really?"* A laugh that is half a sob. From here {H} can be asked
+    out again, and you help pay Vince off in chapter 3 (3.5).
+  - **YOU:** *"We live here. That's all."* **{H}:** *"OK. ...OK."* Housemates who do not talk at dinner. {H}
+    stays in the story, and never asks you out again.
+  The old question again: *"What should I do?"*
   - **"You should stop."** {H} stops. The $90 is gone and Vince comes sooner.
   - **"You should write good things."** From now on you tell {H} what to write. You can lie. Lies can be checked.
   - **"You shouldn't tell them about the jelly."** A long silence. **{H}:** *"I... already did. It was funny!"*
@@ -319,6 +331,8 @@ happens to the reports, and get a gun.
   shrugs, and dries Orla's dollars on the till's counter with a hair dryer. Then through the door by the shooting
   line to the range behind the back wall: two lanes, ten shots at a paper man at the far end: aim, fire, reload.
 
+**Love:** the night of 2.3 ends here, on the sofa, with the choice: forgive {H}, or end it. Forgiven and together,
+{H}'s own mission (L1, `ROMANCE.md`) opens.
 **Carries:** *should / shouldn't*; *twice a day, with food*; remembering spoken instructions; *I'd like, this one
 or that one, how much*.
 **Gold:** the right box first time; all five things at home without {H} asking; eight of ten on the paper man.
@@ -363,7 +377,7 @@ square: INFORMATION, TAKE A NUMBER, the benches; Reyes's desk in the offices beh
   at exactly the same speed. A card: **CMDR. D. RHODES. SPECIAL PROJECTS.** Reyes, at his door, watching him
   go, slowly: *"Be careful. He is not my office."*
 
-**Love:** Lt. Hale stands behind Rhodes by the directory board and does not look at you once. Outside, Hale's car is parked next to your bike, and there is a note under your seat: *"Careful."*
+**Love:** the first meeting with **Lt. Kate / Nate Hale**, Navy Shore Patrol, now Rhodes's aide. Hale stands behind Rhodes by the directory board, a folder under one arm, and is the only one in the hall who looks at you as a person: when Goo is lost and Rhodes says it all again at the same speed, Hale says it over Rhodes's shoulder, slowly, for you: *"He wants. To ask you. Questions."* Rhodes does not notice. Outside, Hale's car is parked next to your bike, and there is a note under your seat: *"Careful."*
 **Carries:** telling your week (the scramble, for a human); *why didn't you*; hearing what you cannot yet follow.
 **Gold:** five true things, three ticks.
 
@@ -391,15 +405,21 @@ nobody. It starts as you leave 2.6. **Length:** 18 min.
     down!"* He lies flat on the tarmac with his hands spread, and stays there. Say the wrong one (*"Hands
     up!"* to a man already on the floor) and he waves at you.
   - **The van** coming down a row at you: shoot its tyres, or jump onto a car bonnet as it goes past.
-  - Eight of them in the end. Take their van, or any car in the rows, round the van across the way out and onto
-    the road. (Or aim at a driver at the way out: **YOU:** *"Get out!"*)
+  - Eight of them in the end. Then headlights: two more vans at the way out, and torches coming down the rows.
+- **CUT 2.7-2 "I Didn't See You"** (30 s). You are down between two parked cars, the pistol empty. A torch comes
+  round the end of the row: a white uniform, an armband, a folder traded for a sidearm. **Lt. Hale.** The torch
+  stays on your face. A long second. On the light pole above, a pigeon. **Hale**, quiet, dry: *"Eight of them.
+  With that."* **YOU:** *"Sorry."* **Hale:** *"Don't be."* The torch goes down to the tarmac. Click: off. *"I
+  didn't see you. Go."* Then, to the next row, loud: *"Clear here!"*
+- **PLAY: out.** Take their van, or any car in the rows, round the van across the way out and onto the road. (Or
+  aim at a driver at the way out: **YOU:** *"Get out!"*)
 - **PLAY: four stars.** The Navy's first proper chase: two vans and, for the first time, a helicopter's light on
   the road ahead of you. The game says one thing: **IFFY LUBE.** Down Adela to the strip (Adela Ave at 4th / 5th St), where the roll-up of
   **BAY 2** at **Iffy Lube** (`il_ad5ne`) is going up for a late customer. Drive in under BAY 2, between the tool
   chests and the tyre racks, and the door comes down behind you. The helicopter's light goes over the roof and
   on. The night man looks at your van, at you, and holds out a spray gun: five minutes later you roll out of BAY
   2 a different colour, and nobody.
-- **CUT 2.7-2 "No Hard Feelings"** (35 s). The Tailgate Lot, later. Eight men in white sit up among the parked cars,
+- **CUT 2.7-3 "No Hard Feelings"** (35 s). The Tailgate Lot, later. Eight men in white sit up among the parked cars,
   rubbing arms and heads, blinking, while an ambulance backs in under the lights. One is wearing another's shoes.
   One has a paper plate stuck to his head. On a light pole above them, a pigeon. Cut to your kitchen: the
   phone, face up on the table, ringing. **Rhodes**, fast, warm: *"No hard feelings, water under the bridge, boys
@@ -407,6 +427,8 @@ nobody. It starts as you leave 2.6. **Length:** 18 min.
   the sink: *"He is not angry. That is
   bad."*
 
+**Love:** Hale lets you go in the Tailgate Lot (2.7-2): the first rule broken for you. Rhodes never hears of it.
+From here Hale can be asked out (a note under your bike seat, a number, *"Not at the base."*).
 **Carries:** nothing new. It is a fight. (*"Drop it!"* and *"Get down!"*, shouted, about forty times.)
 **Gold:** never hit; out of the lot in three minutes; into BAY 2 on the first pass.
 **Opens:** orders at gunpoint (BIBLE.md 4.5); Iffy Lube's bays (hide a car, the respray that clears stars).

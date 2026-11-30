@@ -264,10 +264,32 @@ door in careful English from somebody very far away who has been watching, and h
 ## 11. People
 - **{H}.** Cooks at Pizza Hurt (`ph_ad5nw`) on the strip. Dinner most nights: *pizza or tacos?* The sofa talk
   `(old: "Do you like music?")`. Dance Night at the English Club. After 2.5, the weekly report is something you
-  write together.
-- **{F}.** The library desk (`lb_v_ne`), the beach, the bikes, the board on Sundays, the Book Club; helps Grace
-  at the welcome table of her night class.
-- **Love.** {F}, Dani / Danny Cruz, Lt. Kate / Nate Hale and Gina / Gino Marlow: you ask them out and they ask you; yes and no both ways; dinner (Pizza Hurt, Taco Hell, KFP, Drunkin' Donuts, the Hotel Bel's Crown Room), the Village Theatre, billiards and karaoke at the Crown & Anchor and the Alley Cat, the museums, the ferry, Black Anchor Tattoo, the range, Hotel Bel's room 101; gifts given and received; one mission each. All in `ROMANCE.md`.
+  write together. One of the three love interests (`ROMANCE.md`); forgiven or not after 2.3, still your housemate.
+- **Love.** Three people, the housemate one of them: {H}, Lt. Kate / Nate Hale and Gina / Gino Marlow. You ask them out and they ask you; yes and no both ways; dinner (Taco Hell, Pizza Hurt, Drunkin' Donuts, the Hotel Bel's Crown Room), the Village Theatre, billiards and karaoke at the Crown & Anchor and the Alley Cat, Dance Night, the museums, the ferry, Black Anchor Tattoo, the range, Hotel Bel's room 101; gifts given and received; one mission each. All in `ROMANCE.md`.
+- **{F}** (a friend, not a love interest). The library desk (`lb_v_ne`), the beach, the bikes, the surf on
+  Saturdays, the Book Club; helps Grace at the welcome table of her night class. **What a friend gives you:** {F}
+  reads your papers (any contract, form or letter in the game gets a line about what it really says; the clause in
+  3.9 is found a day early); a library card that opens the library after hours; the surfboard, and a lesson.
+  - **F1. LOW TIDE** (a friend mission; opens after 2.2; 12 min). **CUT F1-1 "After Hours"**: the Crownado Public Library at closing: {F}
+    locks the door from the inside and puts two torches on the desk. *"Do you want to see something?"* Through the
+    stacks (FICTION) in the dark, up the fire ladder to the roof, then down to the town beach (`f_sw`) at low tide:
+    the rock pools light up green when you put a hand in them (a bloom). {F} names the things in the pools; you
+    say them back. **CUT F1-2 "Where You Come From"**: the two of you sit in the sand (mx/Sitting_Idle_2). **{F}:** *"Tell me where you come
+    from."* The first time anyone in the game asks. Your answer is a line you build: three tiles, your own past.
+    On the nearest buoy, a gull, its eye green. {F} sees it too and does not say anything.
+- **Dani / Danny Cruz** (a friend, not a love interest). Night mechanic at Iffy Lube (`il_ad5ne`, BAY 1 is
+  theirs), on the night shift with Ivan. Wins the Crown & Anchor's darts every Friday (your rival there from 1.4),
+  races on Sundays (from 3.2), owes nobody. Their car is in Vince's pound too (3.3); Dale wrecked their last one in
+  the ring race (3.9, where Dani rides with you and calls the road). **What a friend gives you:** drive into BAY 1
+  and it is resprayed while you wait on the waiting-room sofa (two stars gone, once a day, free); a car from Ivan's
+  list now and then; a co-driver who calls the road in any race.
+  - **D1. GRAVEYARD SHIFT** (a friend mission; opens after 3.2; 15 min). **CUT D1-1 "Lights Off"**: Iffy Lube on the night shift: the
+    roll-ups shut, the waiting-room TV on with Ivan asleep on the sofa in front of it. In BAY 2 a car under a
+    cover. Dani pulls it off: no plates. *"Get in. Don't ask."* A night race nobody announced: from the strip onto
+    the dock roads, lights off, a police car that wakes up halfway. Dani calls the road (*"Left. Hard left.
+    Now!"*); you drive. Lose the police and back into BAY 2 before the roll-up comes down. **CUT D1-2 "Mine"**: KFP next door, the
+    corner booth, a bucket between you, oil on both of you. **Dani:** *"Dale took my last one. In the ring race. In
+    the small print."* The first you hear of what 3.9 really is. A fist bump over the bucket.
 - **Sal.** Fares, races, the radio (the old five stations; he argues with *City Talk*), and a phone call
   whenever anything happens on the island.
 - **Ivan.** The night shift at Iffy Lube (`il_ad5ne`), with Dani / Danny. The list, the Ring, the Lot. He rings

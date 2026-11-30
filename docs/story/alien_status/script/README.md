@@ -45,9 +45,11 @@ P2-012  GUARD   [shouting] Stop! Don't move!              <- line id, speaker, t
 - `(old)` after a line: the words are the old game's, word for word (the tags are not words). Do not change them.
 - **PLAY lines spoken by YOU** are said by the player into the microphone. The hero's take plays only when the
   player tapped or typed the line instead, so the scene still has a voice. In a CUT the hero's take always plays.
-- `{NAME}`: Alan or Ellen. `{H}`: Emma (with Alan) or Jack (with Ellen). `{F}`: Mia (with Alan) or Leo (with
-  Ellen). The four love interests (`../ROMANCE.md`) follow *who catches your eye*: `DANI / DANNY` and `HALE`
-  (Kate or Nate) are recorded in both versions. Every line with a name in it is recorded once for each.
+- `{NAME}`: Alan or Ellen. `{H}`: Emma or Jack, by *who catches your eye* (default Emma with Alan, Jack with Ellen). `{F}`: Mia (with Alan) or Leo (with
+  Ellen). The three love interests (`../ROMANCE.md`) are {H}, `HALE` (Kate or Nate) and `GINA / GINO`; Hale and
+  Marlow follow *who catches your eye* and are recorded in both versions, so does {H}. {F} and
+  `DANI / DANNY` are friends, not love interests, also recorded in both versions. Every line with a name in it is
+  recorded once for each.
 - **The heroes' ages:** Alan is 28, Ellen is 26 (both over 21: the old under-21 beer joke becomes the ALIEN ID
   joke in 1.4).
 - **SFX** lines are sounds, not voices. **WALLA** is crowd talk under a scene (recorded once, used everywhere).
@@ -71,9 +73,9 @@ The first sentence of each row is the ElevenLabs Voice Design prompt. Two voices
 | **OFFICER** (the file) | An American man of 55, flat, worn-out, a voice that has asked the same question all day. | Not unkind. Just done. |
 | **REYES** | A Mexican-American man of 45, calm and low, a little gravel. | Means every word. |
 | **SAL** | An Italian-American man of 50 from New York, very fast, very warm, loud. | Talks with his whole body. Drives like he talks. |
-| **EMMA** ({H} with Alan) | An American woman of 27, quick and bubbly, Californian. | Too friendly, too quick, hiding something. |
+| **EMMA** ({H} with Alan) | An American woman of 27, quick and bubbly, Californian. | Too friendly, too quick, hiding something. A love interest: warm first, then caught, then (if forgiven) brave. |
 | **JACK** ({H} with Ellen) | An American man of 28, quick and cheerful, Californian. | The same. |
-| **MIA** ({F} with Alan) | An American woman of 25, relaxed, a surfer's easy voice. | Wants nothing from you. |
+| **MIA** ({F} with Alan) | An American woman of 25, relaxed, a surfer's easy voice. | Wants nothing from you. A friend, never a flirt. |
 | **LEO** ({F} with Ellen) | An American man of 26, relaxed, a surfer's easy voice. | The same. |
 | **MR. DUNN** | An American man of 60, gruff, short sentences, a manager's voice. | Writes everything down. |
 | **SAM** | An American person of 22, friendly and nervous, a little high. | Glad you came. |
@@ -91,12 +93,11 @@ The first sentence of each row is the ElevenLabs Voice Design prompt. Two voices
 | **CUP MAN** (P5) | An American man of 60, hoarse and friendly. | |
 | **STRANGER** (1.2) | An American woman of 50, flustered. | |
 | **PHONE** (1.1, the order) | An American man of 30, bored, on a headset. | |
-| **MIA / LEO** in love scenes | the same voices as {F} above. | Easy, then shy, then brave. |
-| **DANI** | A Latina woman of 27, a quick, raspy, laughing voice, cocky and warm. | Teases. Never asks twice. |
+| **DANI** | A Latina woman of 27, a quick, raspy, laughing voice, cocky and warm. | Teases like a rival, not a flirt. A friend. (Chapter 1: 1.4.) |
 | **DANNY** | A Latino man of 28, a quick, raspy, laughing voice, cocky and warm. | The same. |
-| **KATE HALE** | An American woman of 30, a clear, dry, controlled officer's voice that almost smiles. | Rules first. Then you. |
+| **KATE HALE** | An American woman of 30, a clear, dry, controlled officer's voice that almost smiles. | Rules first. Then you. A love interest; not in chapter 1 (first lines in 2.6). |
 | **NATE HALE** | An American man of 31, a clear, dry, controlled officer's voice that almost smiles. | The same. |
-| **GINA** | An American woman of 26 from New Jersey, low, quick and sarcastic, scared underneath. | Bites first. |
+| **GINA** | An American woman of 26 from New Jersey, low, quick and sarcastic, scared underneath. | Bites first. A love interest; not in chapter 1 (first lines in 3.3). |
 | **GINO** | An American man of 27 from New Jersey, low, quick and sarcastic, scared underneath. | The same. |
 | **GOO** | A tiny, wet, bubbly, cheerful creature voice, high and gurgling. | One word in chapter 1: *"Blub."* |
 | Small parts, doubled by the actors above when they are not in the same scene | BUS DRIVER (the bartender, lighter), OWNER and MAN IN QUEUE (the courier, older), POLICE and WORKER (the guard), CYCLIST (Sam) | |

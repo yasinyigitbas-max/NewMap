@@ -214,7 +214,7 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 1.4-2 Not in That | {H} | mx/Sarcastic_Head_Nod, Arm_Gesture | KM_Throw_Keys (a shirt) |
 | 1.4-3 My Uniform | three sailors, bartender | mx/Shoulder_Hit_And_Fall (onto your table), Looking, Standing_Up_2, Threatening, Bartending | |
 | 1.4-4 Back Door | {H} | lab Open_Door_Outwards; mx/Yelling_Out, Pointing | |
-| 1.4-5 Good Night | {H}, you | mx/Neck_Stretching, Waving | |
+| 1.4-5 Good Night | {H}, you | mx/Neck_Stretching, Waving | KM_Shy_Look_Away ({H}: *"I'm glad it's you."*) |
 | 1.5-1 Beep | you, {H} | mx/Sleeping_Idle, Situp_To_Idle; mx/Talking_2 | |
 | 1.5-2 The Rules | Mr. Dunn, Sam | mx/Counting (four rules on four fingers), Standing_Greeting, Pointing | |
 | 1.5-3 Hey! | Sam, a thief | mx/Yelling_Out, Pointing_Forward, Running_Away_Scared | |
@@ -248,9 +248,10 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 | 2.5-2 What Should I Do? | {H}, you | mx/Sitting_talking, Sitting_Disbelief, Sitting_Disapproval, Thankful | |
 | 2.5-3 Not a Laser | Orla, Zib, you | ual/Counter_Give (the wet dollars); mx/Hands_Forward_Gesture; Zib: Pointing (a six-finger gun), Quick_Formal_Bow | |
 | 2.6-1 The Number | the waiting room, Lina, Rhodes | mx/Sitting_Idle, Sitting_Thumbs_Up (Lina), Seated_table_Idle (Rhodes, still) | |
-| 2.6-2 Keep an Eye Out | Reyes, Rhodes | mx/Standing_W_Briefcase_Idle, Cocky_Head_Turn, Hands_Forward_Gesture (the card) | KM_Stamp_Paper, KM_Glasses_Off |
+| 2.6-2 Keep an Eye Out | Reyes, Rhodes, Hale (behind him) | mx/Standing_W_Briefcase_Idle, Cocky_Head_Turn, Hands_Forward_Gesture (the card) | KM_Stamp_Paper, KM_Glasses_Off |
 | 2.7-1 Just a Word | four men in white, you (the stadium's Tailgate Lot) | traffic hook (two vans block); lab Exiting_Car; mx/Walk_With_Rifle, Hands_Forward_Gesture; you: lab Pistol_Idle | |
-| 2.7-2 No Hard Feelings | eight men in white | mx/Sitting_Idle_2, Getting_Up, Looking_Around_idle, Disappointed; traffic hook (an ambulance backs into the Tailgate Lot) | |
+| 2.7-2 I Didn't See You | Hale, you (between two parked cars) | lab Crouch_Cover_Idle; Hale: crowd walk, mx/Looking, Acknowledging; the torch by IK | |
+| 2.7-3 No Hard Feelings | eight men in white | mx/Sitting_Idle_2, Getting_Up, Looking_Around_idle, Disappointed; traffic hook (an ambulance backs into the Tailgate Lot) | |
 
 ### Chapter 3
 | Cut | Who | Clips | New |
@@ -325,15 +326,21 @@ One row each. Clips are the main ones; talk gestures (section 4, first row) are 
 ### Love (`ROMANCE.md`)
 | Cut | Who | Clips | New |
 |---|---|---|---|
-| L1-1 After Hours | {F} | lab Opening_Door_Inwards (locking it), mx/Telling_A_Secret, Pointing_back_thumb | |
-| L1-2 Not Past the Buoys | {F}, you, a gull | mx/Sitting_Idle_2 (both, side by side), Sitting_talking | KM_Hug, bird |
-| L2-1 Lights Off | Dani / Danny, Ivan asleep | mx/Sleeping_Idle (Ivan), Pointing, Cocky_Head_Turn | |
-| L2-2 Mine | Dani / Danny, you | car seats (IK), mx/Sitting_talking, Kiss or Fist_Pump | |
-| L3-1 Civilian Clothes | Hale | mx/Seated_table_Idle, Looking (at the door), Sitting_talking | |
-| L3-2 Special Projects | Hale, you | mx/Telling_A_Secret, Hands_Forward_Gesture (the photo), Disappointed, Kiss | |
-| L4-1 Read It Back | Gina / Gino | mx/Seated_table_Idle, Tender_Placement (the ledger), Sitting_Disapproval | |
-| L4-2 The Last Ferry | Gina / Gino, you | mx/Walk_With_Briefcase (the bag), Standing_Greeting, Disappointed | KM_Hug |
-| (dates, any) | the four | eat out: the seated talk set; cinema: Sitting_Idle; billiards: the pool take; gifts: ual/Counter_Give, mx/Thankful, Excited, Disappointed; the door: mx/Kiss | KM_Hold_Hands_Walk, a pool take |
+| L1-1 Two Tickets | {H} (Pizza Hurt at closing) | mx/Bartending (wiping down), Asking_Question, Talking_3 | |
+| L1-2 The Last Tape | {H}, you (the attic landing) | ual/Counter_Give (the shoebox, the tape), mx/Telling_A_Secret, Thankful | KM_Shy_Look_Away, KM_Hug |
+| L2-1 Civilian Clothes | Hale | mx/Seated_table_Idle, Looking (at the door), Sitting_talking | |
+| L2-2 Special Projects | Hale, you | mx/Telling_A_Secret, Hands_Forward_Gesture (the photo), Disappointed, Kiss | |
+| L3-1 Read It Back | Gina / Gino | mx/Seated_table_Idle, Tender_Placement (the ledger), Sitting_Disapproval | |
+| L3-2 The Last Ferry | Gina / Gino, you | mx/Walk_With_Briefcase (the bag), Standing_Greeting, Disappointed | KM_Hug |
+| (dates, any) | the three | eat out: the seated talk set; cinema: Sitting_Idle; billiards: the pool take; Dance Night: mx/Dancing, Dancing_2, Shuffling; gifts: ual/Counter_Give, mx/Thankful, Excited, Disappointed; the door: mx/Kiss | KM_Hold_Hands_Walk, a pool take |
+
+### Friends (`OPEN_WORLD.md`, People)
+| Cut | Who | Clips | New |
+|---|---|---|---|
+| F1-1 After Hours | {F} | lab Opening_Door_Inwards (locking it), mx/Telling_A_Secret, Pointing_back_thumb | |
+| F1-2 Where You Come From | {F}, you, a gull | mx/Sitting_Idle_2 (both, side by side), Sitting_talking | bird |
+| D1-1 Lights Off | Dani / Danny, Ivan asleep | mx/Sleeping_Idle (Ivan), Pointing, Cocky_Head_Turn | |
+| D1-2 Mine | Dani / Danny, you | the KFP booth: mx/Seated_table_Idle, Sitting_talking, Fist_Pump (the fist bump) | |
 
 Two more takes for section 5 (26 in all): **KM_Hold_Hands_Walk** (*a person walks slowly with one arm held out
 low to the side as if holding someone's hand*) and **KM_Pool_Shot** (*a person leans low over a table and pushes
