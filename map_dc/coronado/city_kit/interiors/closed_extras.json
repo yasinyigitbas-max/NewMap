@@ -1,0 +1,2557 @@
+{
+ "_doc": "The closed shops' extras (29 Nov, tools/city/rooms/closed_plan.py): per closed shop the fake room set seen in its windows (interiors/fake_rooms) and its sign (brands/closed). Read by interiors/rooms/closed_extras.gd.",
+ "rooms": {
+  "i_ne__machine_shop__0": {
+   "piece": "i_ne",
+   "label": "machine_shop",
+   "model": "ck/ck_svc_trade",
+   "pos": [
+    -784.799987792969,
+    2.15000009536743,
+    -1429.5
+   ],
+   "yaw": -90.0000025044782,
+   "door_along": -3.0,
+   "bay": [
+    -5.7,
+    0.0
+   ],
+   "name": "Abe's Tax Office",
+   "kind": "office",
+   "set": "office",
+   "sign": "closed",
+   "dim": 0.81,
+   "shift": -0.49
+  },
+  "i_nw__drivers_cafe__1": {
+   "piece": "i_nw",
+   "label": "drivers_cafe",
+   "model": "commercial/com_orange_corner",
+   "pos": [
+    -828.5,
+    2.15000009536743,
+    -1416.19995117188
+   ],
+   "yaw": 0.0,
+   "door_along": 1.08,
+   "bay": [
+    0.0,
+    5.7
+   ],
+   "name": "Ocean Travel",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.84,
+   "shift": 0.11
+  },
+  "i_se__auto_parts__1": {
+   "piece": "i_se",
+   "label": "auto_parts",
+   "model": "ck/ck_svc_trade",
+   "pos": [
+    -771.5,
+    2.15000009536743,
+    -1384.80004882812
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 3.0,
+   "bay": [
+    0.0,
+    5.7
+   ],
+   "name": "Vera's Tax Office",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.78,
+   "shift": -0.35
+  },
+  "i_sw__locksmith__1": {
+   "piece": "i_sw",
+   "label": "locksmith",
+   "model": "ck/ck_svc_pawn_fast",
+   "pos": [
+    -815.200012207031,
+    2.15000009536743,
+    -1315.5
+   ],
+   "yaw": 90.0000025044782,
+   "door_along": 1.2,
+   "bay": [
+    -0.1,
+    5.7
+   ],
+   "name": "Crown Insurance",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.9,
+   "shift": 0.09
+  },
+  "m_ne__insurance_office__0": {
+   "piece": "m_ne",
+   "label": "insurance_office",
+   "model": "commercial/com_realty",
+   "pos": [
+    516.200012207031,
+    4.15000009536743,
+    -1289.5
+   ],
+   "yaw": -90.0000025044782,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Anchor Credit Union",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.74,
+   "shift": -0.32
+  },
+  "m_ne__bank_pharmacy__0": {
+   "piece": "m_ne",
+   "label": "bank_pharmacy",
+   "model": "ck/ck_svc_bank_pharm",
+   "pos": [
+    515.200012207031,
+    4.15000009536743,
+    -1258.0
+   ],
+   "yaw": -90.0000025044782,
+   "door_along": 4.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Wagon Bank",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.9,
+   "shift": 0.4
+  },
+  "m_sw__check_cashing__0": {
+   "piece": "m_sw",
+   "label": "check_cashing",
+   "model": "commercial/com_realty",
+   "pos": [
+    483.799987792969,
+    4.15000009536743,
+    -1166.0
+   ],
+   "yaw": 90.0000025044782,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Palm Travel",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.86,
+   "shift": -0.19
+  },
+  "m_se__thrift_store__1": {
+   "piece": "m_se",
+   "label": "thrift_store",
+   "model": "commercial/com_boutique_row",
+   "pos": [
+    516.200012207031,
+    4.15000009536743,
+    -1141.0
+   ],
+   "yaw": -90.0000025044782,
+   "door_along": -1.92,
+   "bay": [
+    -3.0,
+    2.92
+   ],
+   "name": "Bougainvillea Laundry",
+   "kind": "cleaners",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.71,
+   "shift": 0.36
+  },
+  "m_sw__sea_breeze_motel__0": {
+   "piece": "m_sw",
+   "label": "sea_breeze_motel",
+   "model": "extras/ext_motel_crown",
+   "pos": [
+    429.0,
+    4.15000009536743,
+    -1133.5
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 16.3,
+   "bay": [
+    -20.7,
+    20.7
+   ],
+   "name": "Gus' Pizza",
+   "kind": "fast_food",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.71,
+   "shift": 0.02
+  },
+  "g_nw__pawn_laundry_row__0": {
+   "piece": "g_nw",
+   "label": "pawn_laundry_row",
+   "model": "ck/ck_grt_row3",
+   "pos": [
+    -622.0,
+    6.15000009536743,
+    -1017.70001220703
+   ],
+   "yaw": 0.0,
+   "door_along": -4.4,
+   "bay": [
+    -8.7,
+    1.6
+   ],
+   "name": "Crownado Vintage",
+   "kind": "jewelry",
+   "set": "clothes",
+   "sign": "closed",
+   "dim": 0.7,
+   "shift": -0.35
+  },
+  "g_nw__pawn_laundry_row__1": {
+   "piece": "g_nw",
+   "label": "pawn_laundry_row",
+   "model": "ck/ck_grt_row3",
+   "pos": [
+    -622.0,
+    6.15000009536743,
+    -1017.70001220703
+   ],
+   "yaw": 0.0,
+   "door_along": 7.6,
+   "bay": [
+    1.6,
+    8.7
+   ],
+   "name": "Island Laundry",
+   "kind": "cleaners",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.93,
+   "shift": 0.18
+  },
+  "g_sw__walkup_shops__0": {
+   "piece": "g_sw",
+   "label": "walkup_shops",
+   "model": "ck/ck_brk3_row2_fe",
+   "pos": [
+    -629.0,
+    6.15000009536743,
+    -981.299987792969
+   ],
+   "yaw": -179.999991348578,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Harbor Market",
+   "kind": "corner_shop",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.82,
+   "shift": 0.16
+  },
+  "g_sw__corner_liquor__0": {
+   "piece": "g_sw",
+   "label": "corner_liquor",
+   "model": "ck/ck_brk3_corner2",
+   "pos": [
+    -616.0,
+    6.15000009536743,
+    -981.299987792969
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 4.9,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "High Tide Bottles & Kitchen",
+   "kind": "corner_shop",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.81,
+   "shift": 0.28
+  },
+  "c_nw__twr_office__0": {
+   "piece": "c_nw",
+   "label": "twr_office",
+   "model": "urban/twr_office",
+   "pos": [
+    -26.0,
+    6.15000009536743,
+    -621.700012207031
+   ],
+   "yaw": 90.0000025044782,
+   "door_along": 0.0,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "name": "Coral Barbers",
+   "kind": "salon",
+   "set": "empty",
+   "sign": "for_lease",
+   "dim": 0.71,
+   "shift": -0.45
+  },
+  "v_ne__city_hall__0": {
+   "piece": "v_ne",
+   "label": "city_hall",
+   "model": "civic/civ_city_hall",
+   "pos": [
+    -120.0,
+    6.15000009536743,
+    -626.700012207031
+   ],
+   "yaw": 0.0,
+   "door_along": 0.0,
+   "bay": [
+    -12.7,
+    12.7
+   ],
+   "name": "City Hall Front Desk",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.97,
+   "shift": 0.1
+  },
+  "v_nw__rec_center__0": {
+   "piece": "v_nw",
+   "label": "rec_center",
+   "model": "civic/civ_rec_center",
+   "pos": [
+    -280.0,
+    6.15000009536743,
+    -622.200012207031
+   ],
+   "yaw": 0.0,
+   "door_along": 0.0,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "name": "Sweat Circuit Crownado",
+   "kind": "sport",
+   "set": "clothes",
+   "sign": "",
+   "dim": 0.74,
+   "shift": 0.02
+  },
+  "c_sw__mod_svc_row__1": {
+   "piece": "c_sw",
+   "label": "mod_svc_row",
+   "model": "modular/examples/mod_svc_row",
+   "pos": [
+    -38.0,
+    6.15000009536743,
+    -517.299987792969
+   ],
+   "yaw": -90.0000025044782,
+   "door_along": 4.6,
+   "bay": [
+    0.14,
+    5.7
+   ],
+   "name": "Breakwater Books",
+   "kind": "books",
+   "set": "shop",
+   "sign": "closed",
+   "dim": 0.86,
+   "shift": 0.0
+  },
+  "b_nw__com_realty__0": {
+   "piece": "b_nw",
+   "label": "com_realty",
+   "model": "commercial/com_realty",
+   "pos": [
+    -23.0,
+    4.15000009536743,
+    -93.6999969482422
+   ],
+   "yaw": 90.0000025044782,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Kelp Travel",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.92,
+   "shift": -0.18
+  },
+  "b_ne__com_orange_arcade_block__2": {
+   "piece": "b_ne",
+   "label": "com_orange_arcade_block",
+   "model": "commercial/com_orange_arcade_block",
+   "pos": [
+    24.5,
+    4.15000009536743,
+    -62.7000007629395
+   ],
+   "yaw": -90.0000025044782,
+   "door_along": 5.42,
+   "bay": [
+    0.0,
+    6.5
+   ],
+   "name": "Hank's Diner",
+   "kind": "restaurant",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.82,
+   "shift": -0.08
+  },
+  "r_n__craftsman_cedar__0": {
+   "piece": "r_n",
+   "label": "craftsman_cedar",
+   "model": "houses/craftsman_cedar",
+   "pos": [
+    61.5,
+    4.84278106689453,
+    -21.2000007629395
+   ],
+   "yaw": 0.0,
+   "door_along": -2.8,
+   "bay": [
+    -4.7,
+    4.7
+   ],
+   "name": "Harbor Threads",
+   "kind": "clothes",
+   "set": "clothes",
+   "sign": "",
+   "dim": 0.82,
+   "shift": 0.38
+  },
+  "r_s__tudor_stucco__0": {
+   "piece": "r_s",
+   "label": "tudor_stucco",
+   "model": "houses/tudor_stucco",
+   "pos": [
+    123.5,
+    9.18772506713867,
+    20.2999992370605
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 0.45,
+   "bay": [
+    -5.95,
+    5.95
+   ],
+   "name": "The Gull Tavern",
+   "kind": "bar",
+   "set": "empty",
+   "sign": "for_rent",
+   "dim": 0.82,
+   "shift": -0.34
+  },
+  "r_s__craftsman_sage__0": {
+   "piece": "r_s",
+   "label": "craftsman_sage",
+   "model": "houses/craftsman_sage",
+   "pos": [
+    91.1999969482422,
+    6.97934818267822,
+    21.4500007629395
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 2.8,
+   "bay": [
+    -4.7,
+    4.7
+   ],
+   "name": "Saltwater Realty",
+   "kind": "office",
+   "set": "office",
+   "sign": "closed",
+   "dim": 0.7,
+   "shift": -0.44
+  },
+  "b_se__civ_post_office__0": {
+   "piece": "b_se",
+   "label": "civ_post_office",
+   "model": "civic/civ_post_office",
+   "pos": [
+    27.5,
+    4.15000009536743,
+    24.7000007629395
+   ],
+   "yaw": -90.0000025044782,
+   "door_along": 0.0,
+   "bay": [
+    -10.7,
+    10.7
+   ],
+   "name": "Crownado Post Office",
+   "kind": "office",
+   "set": "empty",
+   "sign": "opening_soon",
+   "dim": 0.98,
+   "shift": 0.29
+  },
+  "b_sw__com_bistro__0": {
+   "piece": "b_sw",
+   "label": "com_bistro",
+   "model": "commercial/com_bistro",
+   "pos": [
+    -26.0,
+    4.15000009536743,
+    42.2000007629395
+   ],
+   "yaw": 90.0000025044782,
+   "door_along": 4.76,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Little Frenchy",
+   "kind": "restaurant",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.96,
+   "shift": 0.14
+  },
+  "b_se__com_cafe_seaside__0": {
+   "piece": "b_se",
+   "label": "com_cafe_seaside",
+   "model": "commercial/com_cafe_seaside",
+   "pos": [
+    23.0,
+    4.15000009536743,
+    92.6999969482422
+   ],
+   "yaw": -90.0000025044782,
+   "door_along": -1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Ines' Coffee Bar",
+   "kind": "cafe",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.7,
+   "shift": 0.48
+  },
+  "f_ne__apt_beach_condo__0": {
+   "piece": "f_ne",
+   "label": "apt_beach_condo",
+   "model": "apartments/apt_beach_condo",
+   "pos": [
+    552.299987792969,
+    1.5,
+    165.399993896484
+   ],
+   "yaw": 90.0000025044782,
+   "door_along": 0.0,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "name": "Marta's Boutique",
+   "kind": "clothes",
+   "set": "clothes",
+   "sign": "closed",
+   "dim": 0.96,
+   "shift": -0.26
+  },
+  "apt_b1_be__nail_salon__0": {
+   "piece": "n_apt_b1_be",
+   "label": "nail_salon",
+   "model": "commercial/com_realty",
+   "pos": [
+    475.299987792969,
+    6.15000009536743,
+    -781.299987792969
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Polished Nail Studio",
+   "kind": "nails",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.97,
+   "shift": -0.42
+  },
+  "apt_b1_7th__dry_cleaner__0": {
+   "piece": "n_apt_b1_7th",
+   "label": "dry_cleaner",
+   "model": "ck/ck_brk3_row2_fe",
+   "pos": [
+    360.299987792969,
+    6.15000009536743,
+    -618.700012207031
+   ],
+   "yaw": 0.0,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Seventh Street Cleaners",
+   "kind": "dry_cleaner",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.77,
+   "shift": 0.11
+  },
+  "apt_b1_7th__coffee_window__0": {
+   "piece": "n_apt_b1_7th",
+   "label": "coffee_window",
+   "model": "commercial/com_cafe_seaside",
+   "pos": [
+    468.799987792969,
+    6.15000009536743,
+    -618.700012207031
+   ],
+   "yaw": 0.0,
+   "door_along": -1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "The Coffee Window",
+   "kind": "coffee",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.9,
+   "shift": -0.22
+  },
+  "apt_b1_7th__launderette__0": {
+   "piece": "n_apt_b1_7th",
+   "label": "launderette",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    481.299987792969,
+    6.15000009536743,
+    -690.5
+   ],
+   "yaw": 90.0000025044782,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Adela Wash & Fold",
+   "kind": "laundromat",
+   "set": "shop",
+   "sign": "closed",
+   "dim": 0.85,
+   "shift": -0.4
+  },
+  "apt_b2_7th__corner_market__0": {
+   "piece": "n_apt_b2_7th",
+   "label": "corner_market",
+   "model": "ck/ck_brk3_corner2",
+   "pos": [
+    484.799987792969,
+    6.15000009536743,
+    -581.299987792969
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 4.9,
+   "bay": [
+    -1.2,
+    5.7
+   ],
+   "name": "Adela Corner Market",
+   "kind": "discount",
+   "set": "shop",
+   "sign": "closed",
+   "dim": 0.89,
+   "shift": -0.08
+  },
+  "apt_b2_be__bike_shop__0": {
+   "piece": "n_apt_b2_be",
+   "label": "bike_shop",
+   "model": "commercial/com_surf_shop",
+   "pos": [
+    486.299987792969,
+    6.15000009536743,
+    -418.700012207031
+   ],
+   "yaw": 0.0,
+   "door_along": -3.26,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "name": "Hill Street Bikes",
+   "kind": "bikes",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.84,
+   "shift": -0.36
+  },
+  "cc_b1_am__amber_bank__0": {
+   "piece": "n_cc_b1_am",
+   "label": "amber_bank",
+   "model": "urban/urb_brick_corner",
+   "pos": [
+    -24.0,
+    6.15,
+    -751.38
+   ],
+   "yaw": 90.0,
+   "door_along": 6.8,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "name": "Amber Savings Bank",
+   "kind": "bank",
+   "set": "office",
+   "sign": "closed",
+   "dim": 0.74,
+   "shift": 0.22
+  },
+  "cc_b1_west__cave_corner_flats__0": {
+   "piece": "n_cc_b1_west",
+   "label": "cave_corner_flats",
+   "model": "apartments/apt_stucco3_cream",
+   "pos": [
+    -180.38,
+    6.15,
+    -782.2
+   ],
+   "yaw": -180.0,
+   "door_along": 0.0,
+   "bay": [
+    -5.4,
+    5.4
+   ],
+   "name": "C Avenue Bakery",
+   "kind": "bakery",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.86,
+   "shift": 0.44
+  },
+  "cc_b1_court__law_office_n__0": {
+   "piece": "n_cc_b1_court",
+   "label": "law_office_n",
+   "model": "ck/ck_brk3_row2_fe",
+   "pos": [
+    -59.4,
+    6.15,
+    -733.35
+   ],
+   "yaw": -90.0,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Hale & Ortiz Attorneys",
+   "kind": "law",
+   "set": "empty",
+   "sign": "opening_soon",
+   "dim": 0.76,
+   "shift": 0.45
+  },
+  "cc_b1_court__law_office_s__0": {
+   "piece": "n_cc_b1_court",
+   "label": "law_office_s",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    -59.4,
+    6.15,
+    -720.97
+   ],
+   "yaw": -90.0,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Bayview Bail Bonds",
+   "kind": "bail",
+   "set": "office",
+   "sign": "",
+   "dim": 0.8,
+   "shift": 0.35
+  },
+  "cc_b1_court__legal_aid__0": {
+   "piece": "n_cc_b1_court",
+   "label": "legal_aid",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    -59.0,
+    6.15,
+    -691.4
+   ],
+   "yaw": -180.0,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Island Legal Aid",
+   "kind": "office",
+   "set": "empty",
+   "sign": "for_lease",
+   "dim": 0.95,
+   "shift": 0.03
+  },
+  "cc_b1_court__district_attorney__0": {
+   "piece": "n_cc_b1_court",
+   "label": "district_attorney",
+   "model": "modular/examples/mod_brk_row",
+   "pos": [
+    -82.0,
+    6.15,
+    -691.827
+   ],
+   "yaw": -180.0,
+   "door_along": 1.9,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "name": "District Attorney",
+   "kind": "law",
+   "set": "office",
+   "sign": "",
+   "dim": 0.86,
+   "shift": -0.42
+  },
+  "cc_b2_am__amber_e_shoes_fe__0": {
+   "piece": "n_cc_b2_am",
+   "label": "amber_e_shoes_fe",
+   "model": "ck/ck_brk3_row2_fe",
+   "pos": [
+    23.0,
+    6.15,
+    -708.68
+   ],
+   "yaw": -90.0,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Step Lively Shoes",
+   "kind": "shoes",
+   "set": "clothes",
+   "sign": "",
+   "dim": 0.73,
+   "shift": -0.43
+  },
+  "cc_b2_s__alleyc2s_architects__0": {
+   "piece": "n_cc_b2_s",
+   "label": "alleyc2s_architects",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    56.24,
+    6.15,
+    -731.4
+   ],
+   "yaw": -180.0,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Alcala Architects",
+   "kind": "law",
+   "set": "office",
+   "sign": "",
+   "dim": 0.9,
+   "shift": -0.14
+  },
+  "cc_b2_7th__seventh_insurance__0": {
+   "piece": "n_cc_b2_7th",
+   "label": "seventh_insurance",
+   "model": "urban/urb_brick_corner",
+   "pos": [
+    59.3,
+    6.15,
+    -618.923
+   ],
+   "yaw": 0.0,
+   "door_along": 6.8,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "name": "Pacific Insurance",
+   "kind": "law",
+   "set": "empty",
+   "sign": "for_rent",
+   "dim": 0.99,
+   "shift": -0.45
+  },
+  "cc_b3_am__amber_se_florist__0": {
+   "piece": "n_cc_b3_am",
+   "label": "amber_se_florist",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    23.0,
+    6.15,
+    -440.28
+   ],
+   "yaw": -90.0,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Bloom & Twig Flowers",
+   "kind": "souvenir",
+   "set": "clothes",
+   "sign": "",
+   "dim": 0.74,
+   "shift": 0.05
+  },
+  "cc_b3_arm__seventh_s_arcade__1": {
+   "piece": "n_cc_b3_arm",
+   "label": "seventh_s_arcade",
+   "model": "commercial/com_spanish_arcade_block",
+   "pos": [
+    95.49,
+    6.15,
+    -579.25
+   ],
+   "yaw": -180.0,
+   "door_along": 5.08,
+   "bay": [
+    1.0,
+    11.7
+   ],
+   "name": "Bay Travel",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.87,
+   "shift": -0.49
+  },
+  "cc_b3_arm__alleyd3_print__0": {
+   "piece": "n_cc_b3_arm",
+   "label": "alleyd3_print",
+   "model": "modular/examples/mod_svc_row",
+   "pos": [
+    64.34,
+    6.15,
+    -553.123
+   ],
+   "yaw": 0.0,
+   "door_along": -1.4,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Copy Corner",
+   "kind": "print",
+   "set": "office",
+   "sign": "",
+   "dim": 0.89,
+   "shift": -0.21
+  },
+  "cc_b3_main__eighth_records_fe__0": {
+   "piece": "n_cc_b3_main",
+   "label": "eighth_records_fe",
+   "model": "ck/ck_brk3_row2_fe",
+   "pos": [
+    108.64,
+    6.979,
+    -418.3
+   ],
+   "yaw": 0.0,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Groove Records",
+   "kind": "store",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.93,
+   "shift": 0.21
+  },
+  "cc_b4_e__amber_n_tea__0": {
+   "piece": "n_cc_b4_e",
+   "label": "amber_n_tea",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    -24.9,
+    6.475,
+    -834.863
+   ],
+   "yaw": 90.0,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Leaf & Kettle Tea",
+   "kind": "cafe",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.88,
+   "shift": -0.5
+  },
+  "cc_b4_e__l4n_joiner__0": {
+   "piece": "n_cc_b4_e",
+   "label": "l4n_joiner",
+   "model": "ck/ck_svc_trade",
+   "pos": [
+    -97.895,
+    8.33,
+    -889.8
+   ],
+   "yaw": 0.0,
+   "door_along": -3.0,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Hill Joinery",
+   "kind": "keys",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.73,
+   "shift": 0.43
+  },
+  "cc_b5_w__sixth_ne_brick_row__0": {
+   "piece": "n_cc_b5_w",
+   "label": "sixth_ne_brick_row",
+   "model": "urban/urb_brick_row",
+   "pos": [
+    77.973,
+    6.15,
+    -817.873
+   ],
+   "yaw": 0.0,
+   "door_along": -4.1,
+   "bay": [
+    -8.7,
+    -1.1
+   ],
+   "name": "Sole Sixth",
+   "kind": "shoes",
+   "set": "empty",
+   "sign": "for_lease",
+   "dim": 0.82,
+   "shift": 0.49
+  },
+  "cc_b5_w__sixth_ne_arcade__1": {
+   "piece": "n_cc_b5_w",
+   "label": "sixth_ne_arcade",
+   "model": "commercial/com_spanish_arcade_block",
+   "pos": [
+    112.083,
+    6.15,
+    -820.75
+   ],
+   "yaw": 0.0,
+   "door_along": 5.08,
+   "bay": [
+    1.0,
+    11.7
+   ],
+   "name": "Sunny Travel",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.89,
+   "shift": -0.47
+  },
+  "cc_b5_w__l5n_cabinetmaker__0": {
+   "piece": "n_cc_b5_w",
+   "label": "l5n_cabinetmaker",
+   "model": "ck/ck_svc_trade",
+   "pos": [
+    146.375,
+    7.54,
+    -889.8
+   ],
+   "yaw": 0.0,
+   "door_along": -3.0,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Lane Cabinetmakers",
+   "kind": "keys",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.79,
+   "shift": 0.07
+  },
+  "cc_b6__amber_s_bakery__0": {
+   "piece": "n_cc_b6",
+   "label": "amber_s_bakery",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    24.6,
+    6.15,
+    -341.86
+   ],
+   "yaw": -90.0,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Amber Bread Co",
+   "kind": "bakery",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.72,
+   "shift": 0.13
+  },
+  "ea_shore_scoops_0": {
+   "piece": "n_ea_shore",
+   "label": "scoops",
+   "model": "commercial/com_surf_shop",
+   "pos": [
+    970.5,
+    3.7409,
+    -1170.0
+   ],
+   "yaw": -90.0,
+   "door_along": -3.26,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "name": "Bridge Point Scoops",
+   "kind": "ice_cream",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.97,
+   "shift": -0.28
+  },
+  "eb_se_hire_0": {
+   "piece": "n_eb_se",
+   "label": "hire",
+   "model": "commercial/com_surf_shop",
+   "pos": [
+    1138.0,
+    3.0389,
+    -630.0
+   ],
+   "yaw": 90.0,
+   "door_along": -3.26,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "name": "Bayshore Paddle Hire",
+   "kind": "sport",
+   "set": "clothes",
+   "sign": "",
+   "dim": 0.71,
+   "shift": 0.15
+  },
+  "ec_dune_s_rentals_0": {
+   "piece": "n_ec_dune_s",
+   "label": "rentals",
+   "model": "commercial/com_surf_shop",
+   "pos": [
+    983.05,
+    1.358,
+    -24.0
+   ],
+   "yaw": 90.0,
+   "door_along": -3.26,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "name": "South Beach Rentals",
+   "kind": "sport",
+   "set": "empty",
+   "sign": "for_rent",
+   "dim": 0.95,
+   "shift": 0.47
+  },
+  "fe_b1e_shops_2": {
+   "piece": "n_fe_b1e",
+   "label": "shops",
+   "model": "commercial/com_orange_row",
+   "pos": [
+    397.0,
+    5.089,
+    -976.83
+   ],
+   "yaw": 180.0,
+   "door_along": 7.76,
+   "bay": [
+    2.92,
+    8.7
+   ],
+   "name": "Corner Cuts Barbers",
+   "kind": "salon",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.91,
+   "shift": 0.08
+  },
+  "fe_b2_cafe_0": {
+   "piece": "n_fe_b2",
+   "label": "cafe",
+   "model": "commercial/com_cafe_seaside",
+   "pos": [
+    630.0,
+    4.1953,
+    -972.0
+   ],
+   "yaw": 90.0,
+   "door_along": -1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Overlook Cafe",
+   "kind": "cafe",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.76,
+   "shift": 0.39
+  },
+  "fn_east_boutiques_1": {
+   "piece": "n_fn_east",
+   "label": "boutiques",
+   "model": "commercial/com_boutique_row",
+   "pos": [
+    286.0,
+    2.153382,
+    -1427.67
+   ],
+   "yaw": 0.0,
+   "door_along": -1.92,
+   "bay": [
+    -3.0,
+    2.92
+   ],
+   "name": "Ferry Landing Gifts",
+   "kind": "souvenir",
+   "set": "clothes",
+   "sign": "",
+   "dim": 0.89,
+   "shift": -0.49
+  },
+  "fn_east_realty_0": {
+   "piece": "n_fn_east",
+   "label": "realty",
+   "model": "commercial/com_realty",
+   "pos": [
+    352.0,
+    2.150975,
+    -1427.67
+   ],
+   "yaw": 0.0,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "North End Realty",
+   "kind": "realty",
+   "set": "office",
+   "sign": "",
+   "dim": 0.88,
+   "shift": -0.25
+  },
+  "fn_mid_icecream_0": {
+   "piece": "n_fn_mid",
+   "label": "icecream",
+   "model": "commercial/com_surf_shop",
+   "pos": [
+    35.0,
+    2.55328,
+    -1570.05
+   ],
+   "yaw": 180.0,
+   "door_along": -3.26,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "name": "Bay Scoops",
+   "kind": "ice_cream",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.72,
+   "shift": 0.2
+  },
+  "fn_west_deli_1": {
+   "piece": "n_fn_west",
+   "label": "deli",
+   "model": "commercial/com_orange_corner",
+   "pos": [
+    -30.0,
+    8.135275,
+    -1427.67
+   ],
+   "yaw": 0.0,
+   "door_along": 1.08,
+   "bay": [
+    0.0,
+    5.7
+   ],
+   "name": "Hilltop Flowers",
+   "kind": "store",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.94,
+   "shift": -0.22
+  },
+  "fw_slope_market_0": {
+   "piece": "n_fw_slope",
+   "label": "market",
+   "model": "commercial/com_orange_corner",
+   "pos": [
+    -370.0,
+    2.4682,
+    -1371.83
+   ],
+   "yaw": 180.0,
+   "door_along": -1.08,
+   "bay": [
+    -5.7,
+    0.0
+   ],
+   "name": "Hilltop Market",
+   "kind": "corner_shop",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.96,
+   "shift": -0.5
+  },
+  "grt_v1_g4ne_trade_corner_0": {
+   "piece": "g_v1_g4ne",
+   "label": "trade_corner",
+   "model": "ck/ck_svc_trade",
+   "pos": [
+    -583.5,
+    4.14979873597622,
+    -1222.79999923706
+   ],
+   "yaw": 0.0,
+   "door_along": -3.0,
+   "bay": [
+    -5.7,
+    0.0
+   ],
+   "name": "Payday Loans 4U",
+   "kind": "cash",
+   "set": "office",
+   "sign": "",
+   "dim": 0.71,
+   "shift": -0.43
+  },
+  "grt_v1_g4ne_tyre_shop_0": {
+   "piece": "g_v1_g4ne",
+   "label": "tyre_shop",
+   "model": "industrial/ind_repair",
+   "pos": [
+    -520.0,
+    4.14804808795452,
+    -1224.79999923706
+   ],
+   "yaw": 0.0,
+   "door_along": -6.5,
+   "bay": [
+    -8.7,
+    -2.2
+   ],
+   "name": "Big Al's Tires",
+   "kind": "tyres",
+   "set": "empty",
+   "sign": "for_rent",
+   "dim": 0.89,
+   "shift": 0.43
+  },
+  "grt_v1_j4nw_trade_corner_1": {
+   "piece": "g_v1_j4nw",
+   "label": "trade_corner",
+   "model": "ck/ck_svc_trade",
+   "pos": [
+    -816.5,
+    2.1499999910593,
+    -1222.79999923706
+   ],
+   "yaw": 0.0,
+   "door_along": 3.0,
+   "bay": [
+    0.0,
+    5.7
+   ],
+   "name": "Junction Auto Glass",
+   "kind": "parts",
+   "set": "shop",
+   "sign": "closed",
+   "dim": 0.9,
+   "shift": 0.34
+  },
+  "grt_v2_g4nw_row3_0": {
+   "piece": "g_v2_g4nw",
+   "label": "row3",
+   "model": "ck/ck_grt_row3",
+   "pos": [
+    -670.0,
+    3.68796598911285,
+    -1222.79999923706
+   ],
+   "yaw": 0.0,
+   "door_along": -4.4,
+   "bay": [
+    -8.7,
+    1.6
+   ],
+   "name": "Second Hand Rose",
+   "kind": "thrift",
+   "set": "clothes",
+   "sign": "",
+   "dim": 0.73,
+   "shift": 0.31
+  },
+  "grt_v2_j4se_corner_block_0": {
+   "piece": "g_v2_j4se",
+   "label": "corner_block",
+   "model": "ck/ck_brk3_corner2",
+   "pos": [
+    -783.799999237061,
+    2.14745877683163,
+    -1176.20000076294
+   ],
+   "yaw": 180.000005008956,
+   "door_along": 4.9,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Fourth St Liquor",
+   "kind": "liquor",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.81,
+   "shift": -0.4
+  },
+  "grt_v2_j4sw_corner_next_0": {
+   "piece": "g_v2_j4sw",
+   "label": "corner_next",
+   "model": "commercial/com_bakery",
+   "pos": [
+    -827.299999237061,
+    2.15033549070358,
+    -1176.20000076294
+   ],
+   "yaw": 180.000005008956,
+   "door_along": 3.26,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "name": "Panaderia La Esquina",
+   "kind": "panaderia",
+   "set": "cafe",
+   "sign": "closed",
+   "dim": 0.83,
+   "shift": -0.29
+  },
+  "grt_v2_j4sw_row3_0": {
+   "piece": "g_v2_j4sw",
+   "label": "row3",
+   "model": "ck/ck_grt_row3",
+   "pos": [
+    -870.0,
+    2.15180404484272,
+    -1177.20000076294
+   ],
+   "yaw": 180.000005008956,
+   "door_along": -4.4,
+   "bay": [
+    -8.7,
+    1.6
+   ],
+   "name": "Cell Fix & Unlock",
+   "kind": "phones",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.88,
+   "shift": -0.44
+  },
+  "grt_v2_j5ne_brick_row_1": {
+   "piece": "g_v2_j5ne",
+   "label": "brick_row",
+   "model": "urban/urb_brick_row",
+   "pos": [
+    -730.0,
+    5.52182459831238,
+    -1018.70000076294
+   ],
+   "yaw": 0.0,
+   "door_along": 1.9,
+   "bay": [
+    -2.46,
+    3.54
+   ],
+   "name": "Bubbles Coin Wash",
+   "kind": "laundry",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.76,
+   "shift": 0.32
+  },
+  "grt_v3_g4se_shop_two_0": {
+   "piece": "g_v3_g4se",
+   "label": "shop_two",
+   "model": "commercial/com_realty",
+   "pos": [
+    -574.200000762939,
+    4.15091529488564,
+    -1176.20000076294
+   ],
+   "yaw": 180.000005008956,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Botanica San Miguel",
+   "kind": "botanica",
+   "set": "clothes",
+   "sign": "",
+   "dim": 0.72,
+   "shift": 0.18
+  },
+  "hp_main_hospital_0": {
+   "piece": "n_hp_main",
+   "label": "hospital",
+   "model": "public/pub_hospital",
+   "pos": [
+    541.0,
+    2.1018,
+    -1482.46
+   ],
+   "yaw": 0.0,
+   "door_along": -2.2,
+   "bay": [
+    -17.7,
+    0.0
+   ],
+   "name": "Island Hospital Main Lobby",
+   "kind": "clinic",
+   "set": "office",
+   "sign": "",
+   "dim": 0.85,
+   "shift": 0.07
+  },
+  "hp_main_hospital_1": {
+   "piece": "n_hp_main",
+   "label": "hospital",
+   "model": "public/pub_hospital",
+   "pos": [
+    541.0,
+    2.1018,
+    -1482.46
+   ],
+   "yaw": 0.0,
+   "door_along": 2.2,
+   "bay": [
+    0.0,
+    17.7
+   ],
+   "name": "Atrium Cafe",
+   "kind": "cafe",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.88,
+   "shift": -0.18
+  },
+  "hp_west_tower_0": {
+   "piece": "n_hp_west",
+   "label": "tower",
+   "model": "urban/twr_office",
+   "pos": [
+    471.0,
+    2.1538,
+    -1432.0
+   ],
+   "yaw": 90.0,
+   "door_along": 0.0,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "name": "Bay Medical Plaza Urgent Care",
+   "kind": "clinic",
+   "set": "office",
+   "sign": "closed",
+   "dim": 0.95,
+   "shift": 0.42
+  },
+  "hs_b1_amber_cafe_0": {
+   "piece": "n_hs_b1_amber",
+   "label": "cafe",
+   "model": "commercial/com_cafe_seaside",
+   "pos": [
+    -23.0,
+    4.15,
+    166.7
+   ],
+   "yaw": 90.0,
+   "door_along": -1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Library Grounds Coffee",
+   "kind": "cafe",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.96,
+   "shift": -0.49
+  },
+  "hs_b2_amber_corner_0": {
+   "piece": "n_hs_b2_amber",
+   "label": "corner",
+   "model": "ck/ck_brk3_corner2",
+   "pos": [
+    -23.6,
+    6.15,
+    -183.5
+   ],
+   "yaw": 90.0,
+   "door_along": 4.9,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Ninth Street Books",
+   "kind": "books",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.77,
+   "shift": -0.31
+  },
+  "hs_b3_amber_realty_0": {
+   "piece": "n_hs_b3_amber",
+   "label": "realty",
+   "model": "commercial/com_realty",
+   "pos": [
+    -23.6,
+    3.2098,
+    265.14
+   ],
+   "yaw": 90.0,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Ocean Realty",
+   "kind": "realty",
+   "set": "empty",
+   "sign": "for_rent",
+   "dim": 0.82,
+   "shift": 0.11
+  },
+  "hs_b3_motel_condo_0": {
+   "piece": "n_hs_b3_motel",
+   "label": "condo",
+   "model": "apartments/apt_beach_condo",
+   "pos": [
+    -74.0,
+    2.1865,
+    296.8
+   ],
+   "yaw": 0.0,
+   "door_along": 0.0,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "name": "Beach Rentals",
+   "kind": "sport",
+   "set": "clothes",
+   "sign": "",
+   "dim": 0.94,
+   "shift": 0.35
+  },
+  "hs_b4_ocean_skate_0": {
+   "piece": "n_hs_b4_ocean",
+   "label": "skate",
+   "model": "public/pub_skate_shed",
+   "pos": [
+    128.0,
+    3.683,
+    273.5
+   ],
+   "yaw": 0.0,
+   "door_along": -3.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Ocean Park Skate",
+   "kind": "sport",
+   "set": "clothes",
+   "sign": "closed",
+   "dim": 0.76,
+   "shift": -0.21
+  },
+  "hs_b5_amber_post_0": {
+   "piece": "n_hs_b5_amber",
+   "label": "post",
+   "model": "civic/civ_post_office",
+   "pos": [
+    28.05,
+    4.15,
+    109.82
+   ],
+   "yaw": -90.0,
+   "door_along": 0.0,
+   "bay": [
+    -10.7,
+    10.7
+   ],
+   "name": "Coronado Post Office",
+   "kind": "bank",
+   "set": "empty",
+   "sign": "for_rent",
+   "dim": 0.94,
+   "shift": -0.2
+  },
+  "hs_b6_amber_bankph_0": {
+   "piece": "n_hs_b6_amber",
+   "label": "bankph",
+   "model": "ck/ck_svc_bank_pharm",
+   "pos": [
+    22.6,
+    6.0888,
+    -171.5
+   ],
+   "yaw": -90.0,
+   "door_along": 4.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Hill Savings",
+   "kind": "bank",
+   "set": "office",
+   "sign": "closed",
+   "dim": 0.86,
+   "shift": -0.28
+  },
+  "hs_b6_amber_corner_0": {
+   "piece": "n_hs_b6_amber",
+   "label": "corner",
+   "model": "ck/ck_brk3_corner2",
+   "pos": [
+    23.6,
+    5.2157,
+    -140.2
+   ],
+   "yaw": -90.0,
+   "door_along": 4.9,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Ninth Street Pharmacy",
+   "kind": "pharmacy",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.91,
+   "shift": -0.2
+  },
+  "ind_va_w800_n1600_sw__hfs_office__0": {
+   "piece": "i_va_w800_n1600_sw",
+   "label": "hfs_office",
+   "model": "ck/ck_brk3_corner2",
+   "pos": [
+    -829.0,
+    2.15000009536743,
+    -1576.58752441406
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 4.9,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Harbor Freight Station",
+   "kind": "freight_office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.9,
+   "shift": -0.11
+  },
+  "ind_va_w800_n1600_sw__reefer_repair__0": {
+   "piece": "i_va_w800_n1600_sw",
+   "label": "reefer_repair",
+   "model": "industrial/ind_repair",
+   "pos": [
+    -819.065612792969,
+    2.15000009536743,
+    -1559.5
+   ],
+   "yaw": 90.0000025044782,
+   "door_along": -6.5,
+   "bay": [
+    -8.7,
+    -2.6
+   ],
+   "name": "Cold Line Reefer Service",
+   "kind": "parts_counter",
+   "set": "empty",
+   "sign": "for_rent",
+   "dim": 0.85,
+   "shift": -0.22
+  },
+  "ind_vb_w800_n1600_se__public_works_office__1": {
+   "piece": "i_vb_w800_n1600_se",
+   "label": "public_works_office",
+   "model": "modular/examples/mod_brk_row",
+   "pos": [
+    -768.0,
+    2.15000009536743,
+    -1577.01452636719
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 1.9,
+   "bay": [
+    -2.46,
+    3.54
+   ],
+   "name": "Public Works Permits",
+   "kind": "permits",
+   "set": "office",
+   "sign": "",
+   "dim": 0.84,
+   "shift": -0.35
+  },
+  "ind_vc_w600_n1600_sw__dockside_fish_market__0": {
+   "piece": "i_vc_w600_n1600_sw",
+   "label": "dockside_fish_market",
+   "model": "commercial/com_bistro",
+   "pos": [
+    -629.0,
+    2.15000009536743,
+    -1577.01452636719
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 4.76,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Dockside Fish Market",
+   "kind": "fish_counter",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.74,
+   "shift": -0.24
+  },
+  "ind_vc_w600_n1600_sw__pacific_seafood_sales__0": {
+   "piece": "i_vc_w600_n1600_sw",
+   "label": "pacific_seafood_sales",
+   "model": "commercial/com_realty",
+   "pos": [
+    -640.0,
+    2.15000009536743,
+    -1577.01452636719
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Pacific Seafood Co.",
+   "kind": "sales_office",
+   "set": "office",
+   "sign": "closed",
+   "dim": 0.91,
+   "shift": 0.48
+  },
+  "ind_va_w600_n1600_se__bay_boatworks_office__0": {
+   "piece": "i_va_w600_n1600_se",
+   "label": "bay_boatworks_office",
+   "model": "civic/civ_harbor_office",
+   "pos": [
+    -564.0,
+    2.15000009536743,
+    -1575.23754882812
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 0.0,
+   "bay": [
+    -7.7,
+    7.7
+   ],
+   "name": "Bay Boatworks",
+   "kind": "broker",
+   "set": "office",
+   "sign": "closed",
+   "dim": 0.97,
+   "shift": 0.0
+  },
+  "ind_vc_w600_n1400_ne__island_restaurant_supply__0": {
+   "piece": "i_vc_w600_n1400_ne",
+   "label": "island_restaurant_supply",
+   "model": "ck/ck_svc_trade",
+   "pos": [
+    -557.0,
+    2.15000009536743,
+    -1422.61254882812
+   ],
+   "yaw": 0.0,
+   "door_along": -3.0,
+   "bay": [
+    -5.7,
+    0.0
+   ],
+   "name": "Shift Linen & Uniforms",
+   "kind": "uniform",
+   "set": "empty",
+   "sign": "for_lease",
+   "dim": 0.89,
+   "shift": 0.01
+  },
+  "ind_vb_w600_n1400_sw__island_movers_office__0": {
+   "piece": "i_vb_w600_n1400_sw",
+   "label": "island_movers_office",
+   "model": "ck/ck_svc_bank_pharm",
+   "pos": [
+    -629.0,
+    2.17559909820557,
+    -1377.38745117188
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 4.6,
+   "bay": [
+    -2.0,
+    5.7
+   ],
+   "name": "Island Movers",
+   "kind": "sales_office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.92,
+   "shift": 0.29
+  },
+  "ind_vc_w600_n1400_se__brewery_taproom__0": {
+   "piece": "i_vc_w600_n1400_se",
+   "label": "brewery_taproom",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    -571.0,
+    2.19359827041626,
+    -1376.58752441406
+   ],
+   "yaw": -179.999991348578,
+   "door_along": -1.1,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "name": "Coronado Brewing Taproom",
+   "kind": "taproom",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.86,
+   "shift": 0.26
+  },
+  "res_books": {
+   "piece": "r_q_m400_0_se",
+   "label": "r_shop_books",
+   "model": "commercial/com_shallow_books",
+   "pos": [
+    -386.149993896484,
+    6.15000009536743,
+    14.6999998092651
+   ],
+   "yaw": -179.999991348578,
+   "door_along": -2.01,
+   "bay": [
+    -2.95,
+    2.95
+   ],
+   "name": "Hillside Books",
+   "kind": "books",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.96,
+   "shift": -0.16
+  },
+  "res_market": {
+   "piece": "r_q_m200_m1000_se",
+   "label": "r_shop_market",
+   "model": "commercial/com_bakery",
+   "pos": [
+    -184.899993896484,
+    8.14999961853027,
+    -981.299987792969
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 3.26,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "name": "Hilltop Market",
+   "kind": "corner_shop",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.73,
+   "shift": -0.5
+  },
+  "m_gr_ad5ne__tax_office__0": {
+   "piece": "m_gr_ad5ne",
+   "label": "tax_office",
+   "model": "commercial/com_realty",
+   "pos": [
+    516.2,
+    4.15,
+    -1094.0
+   ],
+   "yaw": -90.0,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Island Tax & Insurance",
+   "kind": "tax",
+   "set": "office",
+   "sign": "",
+   "dim": 0.94,
+   "shift": -0.05
+  },
+  "m_gr_ad5ne__bayside_express_wash__0": {
+   "piece": "m_gr_ad5ne",
+   "label": "bayside_express_wash",
+   "model": "services/svc_carwash",
+   "pos": [
+    624.0,
+    4.145,
+    -1052.0
+   ],
+   "yaw": 90.0,
+   "door_along": -10.5,
+   "bay": [
+    -12.8,
+    -7.4
+   ],
+   "name": "Bayside Express Wash",
+   "kind": "wash_office",
+   "set": "empty",
+   "sign": "for_lease",
+   "dim": 0.87,
+   "shift": -0.23
+  },
+  "m_gr_ad5ne__bridge_tire_pros__0": {
+   "piece": "m_gr_ad5ne",
+   "label": "bridge_tire_pros",
+   "model": "ck/ck_svc_trade",
+   "pos": [
+    612.0,
+    4.144,
+    -1091.0
+   ],
+   "yaw": 0.0,
+   "door_along": -3.0,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "name": "Bridge Tire Pros",
+   "kind": "tyre",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.71,
+   "shift": -0.28
+  },
+  "m_gr_e4s__bridge_motors_office__0": {
+   "piece": "m_gr_e4s",
+   "label": "bridge_motors_office",
+   "model": "commercial/com_shallow_books",
+   "pos": [
+    625.0,
+    4.15,
+    -1150.0
+   ],
+   "yaw": 90.0,
+   "door_along": -2.01,
+   "bay": [
+    -2.95,
+    2.95
+   ],
+   "name": "Bridge Motors",
+   "kind": "car_sales",
+   "set": "office",
+   "sign": "",
+   "dim": 0.99,
+   "shift": -0.47
+  },
+  "m_gr_ad5nw__adela_plaza_row__2": {
+   "piece": "m_gr_ad5nw",
+   "label": "adela_plaza_row",
+   "model": "commercial/com_boutique_row",
+   "pos": [
+    437.0,
+    4.161,
+    -1092.0
+   ],
+   "yaw": 0.0,
+   "door_along": 7.76,
+   "bay": [
+    3.0,
+    8.7
+   ],
+   "name": "Adela Family Dental",
+   "kind": "dentist",
+   "set": "empty",
+   "sign": "for_rent",
+   "dim": 0.99,
+   "shift": -0.22
+  },
+  "m_gr_ad5nw__community_credit_union__0": {
+   "piece": "m_gr_ad5nw",
+   "label": "community_credit_union",
+   "model": "commercial/com_bank",
+   "pos": [
+    471.0,
+    4.176,
+    -1031.0
+   ],
+   "yaw": 0.0,
+   "door_along": 0.0,
+   "bay": [
+    -6.7,
+    6.7
+   ],
+   "name": "Coronado Community Credit Union",
+   "kind": "bank",
+   "set": "office",
+   "sign": "",
+   "dim": 0.87,
+   "shift": 0.43
+  },
+  "m_gr_ad5nw__recycling_booth__0": {
+   "piece": "m_gr_ad5nw",
+   "label": "recycling_booth",
+   "model": "commercial/com_kiosk",
+   "pos": [
+    420.0,
+    4.286,
+    -1044.0
+   ],
+   "yaw": 90.0,
+   "door_along": 1.15,
+   "bay": [
+    -1.7,
+    1.7
+   ],
+   "name": "Bottle & Can Recycling",
+   "kind": "recycling",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.96,
+   "shift": -0.06
+  },
+  "m_gr_ad3sw__harbor_medical_plaza__0": {
+   "piece": "m_gr_ad3sw",
+   "label": "harbor_medical_plaza",
+   "model": "commercial/com_spanish_arcade_block",
+   "pos": [
+    440.0,
+    3.766,
+    -1317.5
+   ],
+   "yaw": -180.0,
+   "door_along": -5.08,
+   "bay": [
+    -12.0,
+    -1.0
+   ],
+   "name": "Bayside Urgent Care",
+   "kind": "clinic",
+   "set": "office",
+   "sign": "",
+   "dim": 0.76,
+   "shift": -0.09
+  },
+  "m_gr_ad3sw__harbor_medical_plaza__1": {
+   "piece": "m_gr_ad3sw",
+   "label": "harbor_medical_plaza",
+   "model": "commercial/com_spanish_arcade_block",
+   "pos": [
+    440.0,
+    3.766,
+    -1317.5
+   ],
+   "yaw": -180.0,
+   "door_along": 5.08,
+   "bay": [
+    -1.0,
+    12.0
+   ],
+   "name": "Strand Physical Therapy",
+   "kind": "physio",
+   "set": "office",
+   "sign": "closed",
+   "dim": 0.96,
+   "shift": 0.23
+  },
+  "m_gr_ad3sw__visitors_corner__1": {
+   "piece": "m_gr_ad3sw",
+   "label": "visitors_corner",
+   "model": "commercial/com_orange_corner",
+   "pos": [
+    476.0,
+    2.363,
+    -1373.0
+   ],
+   "yaw": -180.0,
+   "door_along": 1.08,
+   "bay": [
+    0.0,
+    5.7
+   ],
+   "name": "Get Well Flowers",
+   "kind": "florist",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.94,
+   "shift": -0.11
+  },
+  "un_ne__uni_library__0": {
+   "piece": "n_un_ne",
+   "label": "uni_library",
+   "model": "civic/civ_library",
+   "pos": [
+    -468.05,
+    6.238,
+    -666.0
+   ],
+   "yaw": -90.0,
+   "door_along": 0.0,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "name": "University Library",
+   "kind": "books",
+   "set": "empty",
+   "sign": "for_lease",
+   "dim": 0.72,
+   "shift": -0.3
+  },
+  "w_i1__marine_engines__0": {
+   "piece": "n_w_i1",
+   "label": "marine_engines",
+   "model": "industrial/ind_repair",
+   "pos": [
+    -434.0,
+    2.203,
+    -1471.8
+   ],
+   "yaw": 0.0,
+   "door_along": -6.5,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "name": "Bay Marine Engines",
+   "kind": "workshop",
+   "set": "empty",
+   "sign": "for_lease",
+   "dim": 0.86,
+   "shift": 0.21
+  },
+  "w_c1__post_office__0": {
+   "piece": "n_w_c1",
+   "label": "post_office",
+   "model": "civic/civ_post_office",
+   "pos": [
+    -291.0,
+    6.193,
+    -775.55
+   ],
+   "yaw": -180.0,
+   "door_along": 0.0,
+   "bay": [
+    -10.7,
+    10.7
+   ],
+   "name": "Coronado Post Office",
+   "kind": "store",
+   "set": "shop",
+   "sign": "closed",
+   "dim": 0.98,
+   "shift": -0.09
+  },
+  "w_c5__realty__0": {
+   "piece": "n_w_c5",
+   "label": "realty",
+   "model": "commercial/com_realty",
+   "pos": [
+    -27.173,
+    6.17,
+    -438.0
+   ],
+   "yaw": 90.0,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Ridge Realty",
+   "kind": "office",
+   "set": "office",
+   "sign": "closed",
+   "dim": 0.9,
+   "shift": -0.15
+  },
+  "w_s1__housing_office__0": {
+   "piece": "n_w_s1",
+   "label": "housing_office",
+   "model": "commercial/com_realty",
+   "pos": [
+    -620.0,
+    6.179,
+    -820.173
+   ],
+   "yaw": 0.0,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Student Housing Office",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.9,
+   "shift": -0.15
+  },
+  "w_s2b__quad_pub__0": {
+   "piece": "n_w_s2b",
+   "label": "quad_pub",
+   "model": "commercial/com_bar_crown",
+   "pos": [
+    -533.0,
+    6.164,
+    -819.95
+   ],
+   "yaw": 0.0,
+   "door_along": -3.26,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "name": "The Quad Pub",
+   "kind": "bar",
+   "set": "empty",
+   "sign": "opening_soon",
+   "dim": 0.94,
+   "shift": -0.02
+  },
+  "wfa_b1w__bay_bike_hire__0": {
+   "piece": "n_wf_b1w",
+   "label": "bay_bike_hire",
+   "model": "commercial/com_realty",
+   "pos": [
+    299.5,
+    5.8600001335144,
+    221.0
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Bay Bikes",
+   "kind": "rental",
+   "set": "office",
+   "sign": "",
+   "dim": 0.98,
+   "shift": 0.0
+  },
+  "wfa_b1m__dive_surf_row__0": {
+   "piece": "n_wf_b1m",
+   "label": "dive_surf_row",
+   "model": "commercial/com_boutique_row",
+   "pos": [
+    389.5,
+    3.17000007629395,
+    221.0
+   ],
+   "yaw": -179.999991348578,
+   "door_along": -4.08,
+   "bay": [
+    -8.7,
+    -3.0
+   ],
+   "name": "Deep Blue Dive",
+   "kind": "dive",
+   "set": "clothes",
+   "sign": "",
+   "dim": 0.81,
+   "shift": -0.13
+  },
+  "wfa_b1e__the_fish_house__0": {
+   "piece": "n_wf_b1e",
+   "label": "the_fish_house",
+   "model": "commercial/com_spanish_arcade_block",
+   "pos": [
+    419.0,
+    2.25,
+    221.0
+   ],
+   "yaw": -179.999991348578,
+   "door_along": -2.92,
+   "bay": [
+    -11.7,
+    1.0
+   ],
+   "name": "The Fish House",
+   "kind": "restaurant",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.8,
+   "shift": 0.32
+  },
+  "wfa_b1e__the_fish_house__1": {
+   "piece": "n_wf_b1e",
+   "label": "the_fish_house",
+   "model": "commercial/com_spanish_arcade_block",
+   "pos": [
+    419.0,
+    2.25,
+    221.0
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 5.08,
+   "bay": [
+    1.0,
+    11.7
+   ],
+   "name": "Pier Poke & Tacos",
+   "kind": "fast_food",
+   "set": "cafe",
+   "sign": "",
+   "dim": 0.92,
+   "shift": -0.24
+  },
+  "wfa_b1e__pier_bait_tackle__0": {
+   "piece": "n_wf_b1e",
+   "label": "pier_bait_tackle",
+   "model": "commercial/com_shallow_surf",
+   "pos": [
+    447.5,
+    1.66999995708466,
+    217.5
+   ],
+   "yaw": -179.999991348578,
+   "door_along": 3.26,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "name": "Pier Bait & Tackle",
+   "kind": "bait",
+   "set": "shop",
+   "sign": "closed",
+   "dim": 0.92,
+   "shift": 0.24
+  },
+  "wfa_b2w__shores_holiday_rentals__0": {
+   "piece": "n_wf_b2w",
+   "label": "shores_holiday_rentals",
+   "model": "commercial/com_realty",
+   "pos": [
+    278.0,
+    6.11999988555908,
+    179.0
+   ],
+   "yaw": 0.0,
+   "door_along": 1.76,
+   "bay": [
+    -2.7,
+    2.7
+   ],
+   "name": "Shores Holiday Rentals",
+   "kind": "office",
+   "set": "office",
+   "sign": "",
+   "dim": 0.94,
+   "shift": -0.5
+  },
+  "wfa_b2e__harbour_tours_kiosk__0": {
+   "piece": "n_wf_b2e",
+   "label": "harbour_tours_kiosk",
+   "model": "commercial/com_kiosk",
+   "pos": [
+    436.0,
+    1.85000002384186,
+    183.0
+   ],
+   "yaw": 0.0,
+   "door_along": 1.15,
+   "bay": [
+    -1.7,
+    1.7
+   ],
+   "name": "Harbour Tours",
+   "kind": "office",
+   "set": "office",
+   "sign": "closed",
+   "dim": 0.87,
+   "shift": 0.15
+  },
+  "wfa_b2e__harbour_boatworks__0": {
+   "piece": "n_wf_b2e",
+   "label": "harbour_boatworks",
+   "model": "industrial/ind_repair",
+   "pos": [
+    480.0,
+    2.0,
+    70.0
+   ],
+   "yaw": 90.0000025044782,
+   "door_along": -6.5,
+   "bay": [
+    -8.7,
+    -3.5
+   ],
+   "name": "Harbour Boatworks",
+   "kind": "boatworks",
+   "set": "shop",
+   "sign": "",
+   "dim": 0.91,
+   "shift": -0.5
+  }
+ }
+}

@@ -2031,6 +2031,9 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("is_actor", "walker"), &CityCrowd::is_actor);
 	ClassDB::bind_method(D_METHOD("actor_role", "walker"), &CityCrowd::actor_role);
 	ClassDB::bind_method(D_METHOD("actor_release", "walker"), &CityCrowd::actor_release);
+	ClassDB::bind_method(D_METHOD("set_actor_look", "walker", "npc", "tex", "female"), &CityCrowd::set_actor_look);
+	ClassDB::bind_method(D_METHOD("staff_bodies"), &CityCrowd::staff_bodies);
+	ClassDB::bind_method(D_METHOD("staff_posed"), &CityCrowd::staff_posed);
 	ClassDB::bind_method(D_METHOD("actor_free", "walker"), &CityCrowd::actor_free);
 	ClassDB::bind_method(D_METHOD("actor_seat", "walker", "floor_y", "yaw", "clip"), &CityCrowd::actor_seat);
 	ClassDB::bind_method(D_METHOD("talkable_actor", "walker"), &CityCrowd::talkable_actor);

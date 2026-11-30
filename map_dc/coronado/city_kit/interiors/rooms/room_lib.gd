@@ -9,6 +9,8 @@ extends RefCounted
 const K := preload("res://tools/city/pilot/kit_lib.gd")
 const TEX := "res://map_dc/coronado/shops/interior/assets/tex/"
 const INDOOR := "res://assets/coronado_kit/props/indoor/"
+const HOUSE_DIRS := ["res://assets/coronado_kit/props/house/furn/", "res://assets/coronado_kit/props/house/decor/", "res://assets/coronado_kit/props/house/rugs/",
+	"res://assets/coronado_kit/props/weapons/"]
 
 var root: Node3D
 var _mats := {}
@@ -110,7 +112,8 @@ func reveal_z(key: String, at: float, th: float, x0: float, x1: float, y0: float
 func box(key: String, c: Vector3, size: Vector3) -> void:
 	var h := size * 0.5
 	_boxes.append([c.x, c.y, c.z, size.x, size.y, size.z, key])      # for the indoor checker's "unheld" rule
-	if key == "wall" and c.y - h.y <= floor_y + 0.1: _solids.append([c.x - h.x, c.z - h.z, c.x + h.x, c.z + h.z])
+	# (29 Nov: a "wall_<look>" material is a wall too: a partition painted another colour)
+	if (key == "wall" or key.begins_with("wall_")) and c.y - h.y <= floor_y + 0.1: _solids.append([c.x - h.x, c.z - h.z, c.x + h.x, c.z + h.z])
 	var x0 := c.x - h.x; var x1 := c.x + h.x; var y0 := c.y - h.y; var y1 := c.y + h.y; var z0 := c.z - h.z; var z1 := c.z + h.z
 	wall(key, "x", x1, z0, z1, y0, y1, 1.0); wall(key, "x", x0, z0, z1, y0, y1, -1.0)
 	wall(key, "z", z1, x0, x1, y0, y1, 1.0); wall(key, "z", z0, x0, x1, y0, y1, -1.0)
@@ -121,6 +124,15 @@ func prop(base: String, x: float, z: float, yaw := 0.0, y := 0.0) -> void:
 	if not (base.begins_with("prop_") or base.begins_with("plant_") or base.begins_with("tree_") or base.begins_with("palm_")): base = "prop_" + base
 	if not _props.has(base): _props[base] = []
 	(_props[base] as Array).append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), Vector3(x, floor_y + y, z)))
+
+## (29 Nov) goods: small kit things placed with any rotation - a rifle standing in its rack, pistols lying in a glass
+## case - kept apart from the floor props (node "Goods", not "Props": the indoor checker's footprints and the bake's
+## furniture colliders are for furniture, and a pistol is not furniture)
+var _goods := {}            # base -> Array[Transform3D]
+func goods(base: String, xf: Transform3D) -> void:
+	if not (base.begins_with("prop_") or base.begins_with("plant_")): base = "prop_" + base
+	if not _goods.has(base): _goods[base] = []
+	(_goods[base] as Array).append(Transform3D(xf.basis, xf.origin + Vector3(0, floor_y, 0)))
 
 ## a ceiling light fixture: an emissive pendant shade (or flush panel) + a real omni light under it
 func pendant(x: float, z: float, ceil_y: float, drop := 0.9, col := Color(1.0, 0.82, 0.6), energy := 1.4, rng := 5.5, panel := false) -> void:
@@ -216,6 +228,7 @@ func door(axis: String, wall_at: float, plane: float, s0: float, s1: float, y0: 
 	if y1 - ty > 0.25: window(axis, wall_at, plane, s0, s1, ty, y1, "small", -1.0, -1.0, false)
 	else: bx.call(Vector3((s0 + s1) * 0.5, ty, fz), Vector3(s1 - s0, 0.08, 0.1))
 	_leaves(axis, plane, out, s0 + 0.08, s1 - 0.08, y0, ty, style)
+	_seals.append([axis, wall_at, s0, s1, y0, y1])
 	_slab(axis, wall_at, plane, s0, s1, y0)
 
 ## the ground at a door / storefront, level with what is around it (Yasin 18 Nov: "they should be level ... the same
@@ -262,8 +275,9 @@ func place(piece: String, label: String) -> void:
 ## and glass always match the panel the bake cuts - nothing typed by hand. walls = {"front": z, "back": z, "left": x,
 ## "right": x} (the room's inner wall faces). Returns the holes per wall for wall(). Entrance doors (shop / civic)
 ## get an open frame + leaves; other doors (back / side) a closed solid leaf; windows by their atlas type.
+## (29 Nov: O_apt_slider added - a room over a flat's slider had it cut with nothing built in it)
 const WIN_KIND := {"O_storefront": "storefront", "O_glass_plain": "storefront", "O_civic_win": "civic", "O_lancet": "civic",
-	"O_win_dh_white": "dh", "O_win_dh_div": "dh", "O_ribbon": "small", "O_small_white": "small", "O_small_dark": "small"}
+	"O_win_dh_white": "dh", "O_win_dh_div": "dh", "O_apt_slider": "dh", "O_ribbon": "small", "O_small_white": "small", "O_small_dark": "small"}
 ## bounds = [x0, z0, x1, z1] of the room (a bay of a row): only openings inside it are built (and cut); outer = the
 ## facades whose wall IS the building's outer wall (a party wall between two bays has no openings)
 func openings(contract: Dictionary, walls: Dictionary, bounds: Array = [], outer: Dictionary = {}) -> Dictionary:
@@ -282,7 +296,9 @@ func openings(contract: Dictionary, walls: Dictionary, bounds: Array = [], outer
 		var at: float = walls[fac]
 		var s0 := float(o.along) - float(o.w) * 0.5; var s1 := float(o.along) + float(o.w) * 0.5
 		var y0 := float(o.y0); var y1 := float(o.y1)
-		if reg == "O_shopdoor" or reg == "O_civic_door":
+		var as_entry := false      # (29 Nov) a painted unit door this room names as its own entrance (a motel room)
+		for en: Array in entry: if String(en[0]) == fac and absf(float(en[1]) - float(o.along)) < 0.05: as_entry = true
+		if reg == "O_shopdoor" or reg == "O_civic_door" or as_entry:
 			# the building's own pier stands in front of part of the painted door ("clear" in the contract): the door
 			# takes the clear part, a dark frame panel closes the doorway behind the pier
 			var c0 := s0; var c1 := s1
@@ -294,9 +310,23 @@ func openings(contract: Dictionary, walls: Dictionary, bounds: Array = [], outer
 			for bl: Array in [[s0, c0], [c1, s1]]:
 				if float(bl[1]) - float(bl[0]) < 0.02: continue
 				_closed_part(axis, at, float(o.plane), float(bl[0]), float(bl[1]), y0, y1)
+		elif (reg == "O_apt_door" or reg == "O_patio" or reg == "O_rollup") and opaque:
+			_cut.pop_back()      # (the facade keeps its painted door; inside, the door's leaf on the shut wall)
+			var inn := -signf(float(o.plane) - at)
+			if not _mats.has("door"): mat("door", "Wood058", 1.0, Color(0.55, 0.42, 0.3))
+			if not _mats.has("frame_metal"): plain("frame_metal", Color(0.16, 0.15, 0.14), 0.35)
+			var lk := "frame_metal" if reg == "O_rollup" else "door"
+			var cc := Vector3((s0 + s1) * 0.5, (y0 + y1) * 0.5, at + inn * 0.025)
+			if axis == "z": box(lk, cc, Vector3(s1 - s0, y1 - y0, 0.05))
+			else: box(lk, Vector3(cc.z, cc.y, cc.x), Vector3(0.05, y1 - y0, s1 - s0))
 		elif reg == "O_apt_door" or reg == "O_patio" or reg == "O_rollup":
 			(holes[fac] as Array).append([s0, s1, y0, y1])
 			solid_door(axis, at, s0, s1, y0, y1)
+		elif (reg.begins_with("O_win_") or WIN_KIND.has(reg)) and opaque:
+			_cut.pop_back()      # (not cut: the facade keeps its painted window)
+			var kind0: String = WIN_KIND.get(reg, "casement")
+			_openings.append([axis, at, s0, s1, y0, y1, "window"])
+			window_inside(axis, at, s0, s1, y0, y1, kind0, signf(float(o.plane) - at))
 		elif reg.begins_with("O_win_") or WIN_KIND.has(reg):
 			var kind: String = WIN_KIND.get(reg, "casement")
 			if kind == "storefront":
@@ -311,6 +341,56 @@ func openings(contract: Dictionary, walls: Dictionary, bounds: Array = [], outer
 				window(axis, at, float(o.plane), s0, s1, y0, y1, kind)
 	return holes
 
+## a window seen from inside an opaque room: the wall stays shut; on it, 1 cm proud, a frame by kind, a lit frosted
+## daylight pane, an inside board; storefronts get their tiled bulkhead and a transom bar, small windows half-drawn
+## blinds. out = the side the facade is on (+1 / -1 along the wall's axis).
+func window_inside(axis: String, at: float, s0: float, s1: float, y0: float, y1: float, kind: String, out: float) -> void:
+	if not _mats.has("day_pane"):
+		var g := StandardMaterial3D.new(); g.albedo_color = Color(0.62, 0.68, 0.72); g.roughness = 0.12; g.metallic_specular = 0.8
+		g.emission_enabled = true; g.emission = Color(0.78, 0.84, 0.9); g.emission_energy_multiplier = 0.32
+		_mats["day_pane"] = [g, 1.0]
+	if not _mats.has("frame_metal"): plain("frame_metal", Color(0.16, 0.15, 0.14), 0.35)
+	if not _mats.has("frame_white"): plain("frame_white", Color(0.9, 0.89, 0.85), 0.5)
+	if not _mats.has("bulkhead"): mat("bulkhead", "Tiles101", 1.0, Color(0.62, 0.3, 0.26))
+	if not _mats.has("blind"): _blind_mat()
+	var inn := -out      # into the room
+	var fm := "frame_metal" if kind == "storefront" else "frame_white"
+	var gy0 := y0; var gy1 := y1
+	var B := func(key: String, a0: float, a1: float, b0: float, b1: float, d0: float, d1: float) -> void:
+		# a box along the wall: a = along, b = height, d = distance into the room from the wall face
+		var c := Vector3((a0 + a1) * 0.5, (b0 + b1) * 0.5, at + inn * (d0 + d1) * 0.5)
+		var sz := Vector3(a1 - a0, b1 - b0, d1 - d0)
+		if axis == "z": box(key, c, sz)
+		else: box(key, Vector3(c.z, c.y, c.x), Vector3(sz.z, sz.y, sz.x))
+	if kind == "storefront":
+		gy0 = y0 + 0.55; gy1 = minf(y1 - 0.25, gy0 + 2.2)
+		B.call("bulkhead", s0, s1, y0 + 0.02, gy0, 0.0, 0.03)
+		B.call("frame_metal", s0, s1, gy1, gy1 + 0.08, 0.0, 0.05)
+	B.call("day_pane", s0 + 0.05, s1 - 0.05, gy0 + 0.04, gy1 - 0.04, 0.0, 0.012)
+	var fw := 0.07 if kind == "storefront" else 0.06
+	B.call(fm, s0, s0 + fw, gy0, gy1, 0.0, 0.05); B.call(fm, s1 - fw, s1, gy0, gy1, 0.0, 0.05)
+	B.call(fm, s0, s1, gy1 - fw, gy1, 0.0, 0.05); B.call(fm, s0, s1, gy0, gy0 + fw, 0.0, 0.05)
+	if kind == "storefront":      # mullions every ~1.5 m
+		var n := maxi(1, roundi((s1 - s0) / 1.5))
+		for k in range(1, n): var m := s0 + (s1 - s0) * k / n; B.call(fm, m - 0.035, m + 0.035, gy0, gy1, 0.0, 0.05)
+	else:
+		var mid := (s0 + s1) * 0.5
+		B.call(fm, mid - 0.025, mid + 0.025, gy0, gy1, 0.0, 0.04)      # the sash bar
+		B.call(fm, s0, s1, (gy0 + gy1) * 0.5 - 0.025, (gy0 + gy1) * 0.5 + 0.025, 0.0, 0.04)
+		B.call("blind", s0 + 0.06, s1 - 0.06, gy1 - (gy1 - gy0) * 0.45, gy1 - 0.06, 0.05, 0.065)      # blinds half down
+		B.call(fm, s0 - 0.04, s1 + 0.04, gy1 + 0.0, gy1 + 0.06, 0.0, 0.08)      # the blind's head rail
+	B.call("frame_white" if kind != "storefront" else "frame_metal", s0 - 0.05, s1 + 0.05, gy0 - 0.04, gy0, 0.0, 0.18 if kind != "storefront" else 0.3)      # the board
+
+func _blind_mat() -> void:
+	var im := Image.create(8, 64, false, Image.FORMAT_RGB8)
+	for y in 64:
+		var v := 0.93 if (y % 8) < 6 else 0.62
+		for x in 8: im.set_pixel(x, y, Color(v, v * 0.98, v * 0.94))
+	im.generate_mipmaps()
+	var m := StandardMaterial3D.new(); m.albedo_texture = ImageTexture.create_from_image(im); m.roughness = 0.7
+	m.uv1_scale = Vector3(1, 8, 1)
+	_mats["blind"] = [m, 1.0]
+
 ## the room's four walls with every ground-floor opening of its building inside the room (bay rooms: bounds + outer)
 func walls4(contract: Dictionary, X0: float, X1: float, ZB: float, ZF: float, F: float, H: float, outer: Dictionary = {}) -> void:
 	var holes: Dictionary = openings(contract, {"front": ZF, "back": ZB, "left": X0, "right": X1}, [X0, ZB, X1, ZF], outer)
@@ -318,6 +398,11 @@ func walls4(contract: Dictionary, X0: float, X1: float, ZB: float, ZF: float, F:
 	wall("wall", "z", ZB, X0, X1, F, H, 1.0, holes.back)
 	wall("wall", "x", X0, ZB, ZF, F, H, 1.0, holes.left)
 	wall("wall", "x", X1, ZB, ZF, F, H, -1.0, holes.right)
+	# the outer walls seal the room against the sun (see _seals): the shell casts no shadow of its own, so light that
+	# gets past the building's shell at its foot drew a bright L on the floor along the walls
+	for sw: Array in [["z", ZF, X0, X1], ["z", ZB, X0, X1], ["x", X0, ZB, ZF], ["x", X1, ZB, ZF]]:
+		_seals.append([sw[0], float(sw[1]), float(sw[2]), float(sw[3]), F - 0.3, H])
+	_seals.append(["y", H + 0.03, X0 - 0.1, X1 + 0.1, ZB - 0.1, ZF + 0.1])      # the ceiling (a seam high in the shell lets sun in)
 
 ## the part of a painted doorway the building's pier stands in front of: the room wall runs on behind it (no hole), and
 ## a dark metal panel fills the painted door's place at the frame plane, so the bake's cut shows a door frame, not a gap
@@ -335,6 +420,20 @@ func _closed_part(axis: String, wall_at: float, plane: float, s0: float, s1: flo
 ## a closed solid door leaf filling a hole in the room wall (back and side doors: staff, deliveries)
 ## every opening built in the room's walls, for the indoor checker's "cover" rule: [axis, at, s0, s1, y0, y1, kind]
 var _openings: Array = []
+## (29 Nov, Yasin: "those see thru windows are costing too much on a phone ... replace them all with their opaque window
+## variants"; "outside world won't be rendered in the shops anyway") opaque = true: only the doors are real openings
+## (cut at bake time, walked through: zero loading); every window stays the building's own painted window outside, and
+## inside the wall stays shut with a dressed window on it: frame, sill board, a soft lit daylight pane (frosted), blinds
+## on the small windows. Not in the "cut" list, so the bake leaves the facade untouched there.
+var opaque := false
+## (29 Nov) [[facade, along], ...]: residential doors (O_apt_door) this room uses as its entrance - built and cut as a
+## shop door is (a motel guest room's own door off the court). NOTE the bake opens only shop and civic doors today
+## (bake_runtime.gd ROOM_OPEN / ROOM_DOORS): a room with an entry here needs O_apt_door added there for these.
+var entry: Array = []
+## (29 Nov, Yasin: "what's that triangle shape in the room? It's in every other room too") sunlight came in through
+## past the building's shell and drew a bright L on the floor (the room's shell casts no shadow). Every outer wall and
+## every entrance gets a seal: a box at the room's wall that casts the sun's shadow and is never drawn (shadows only).
+var _seals: Array = []
 ## every box built in the room (partitions, shelves, bars, fittings): [cx, cy, cz, sx, sy, sz, material key], for the
 ## indoor checker's "unheld" rule (19 Nov, Yasin: "whats that thing flying there?")
 var _boxes: Array = []
@@ -471,6 +570,9 @@ func build() -> Node3D:
 	for base: String in _props:
 		var f := indoor_file(base)
 		if f == "": f = K.prop_file(base, "normal", "near")      # kit foliage / street props (potted plants ...)
+		if f == "":      # (29 Nov) the house set: furniture, decor, rugs (lounge chairs, sofas, lamps, frames ...)
+			for hd: String in HOUSE_DIRS:
+				if FileAccess.file_exists(hd + base + "_clean_near.glb"): f = hd + base + "_clean_near.glb"; break
 		if f == "": push_warning("room: no indoor prop " + base); print("ROOM missing prop ", base); continue
 		var inst: Node = (load(f) as PackedScene).instantiate()
 		var src := K._first_mesh(inst)
@@ -484,6 +586,26 @@ func build() -> Node3D:
 			var wm: Material = K.prop_wear_mat(src.mesh.surface_get_material(0), PROP_WEAR)
 			if wm != src.mesh.surface_get_material(0): mmi.material_override = wm
 		pn.add_child(mmi); inst.free()
+	if not _goods.is_empty():
+		var gn := Node3D.new(); gn.name = "Goods"; root.add_child(gn)
+		for base: String in _goods:
+			var f := indoor_file(base)
+			if f == "": f = K.prop_file(base, "normal", "near")
+			if f == "":
+				for hd: String in HOUSE_DIRS:
+					if FileAccess.file_exists(hd + base + "_clean_near.glb"): f = hd + base + "_clean_near.glb"; break
+			if f == "": print("ROOM missing goods ", base); continue
+			var inst: Node = (load(f) as PackedScene).instantiate()
+			var src := K._first_mesh(inst)
+			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = src.mesh
+			var ts: Array = _goods[base]; mm.instance_count = ts.size()
+			for i in ts.size(): mm.set_instance_transform(i, (ts[i] as Transform3D) * src.transform)
+			var mmi := MultiMeshInstance3D.new(); mmi.name = base; mmi.multimesh = mm
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if src.mesh.get_surface_count() == 1:
+				var wm2: Material = K.prop_wear_mat(src.mesh.surface_get_material(0), PROP_WEAR)
+				if wm2 != src.mesh.surface_get_material(0): mmi.material_override = wm2
+			gn.add_child(mmi); inst.free()
 	var wm := dec.build()
 	if wm: wm.name = "wear"; root.add_child(wm)
 	root.set_meta(&"floors", _floors); root.set_meta(&"solids", _solids); root.set_meta(&"entrances", _doors); root.set_meta(&"cut", _cut); root.set_meta(&"openings", _openings); root.set_meta(&"boxes", _boxes)
@@ -496,6 +618,24 @@ func build() -> Node3D:
 		l.distance_fade_enabled = true; l.distance_fade_begin = NEAR_END - 12.0; l.distance_fade_length = 12.0
 	var sm := _sign_mesh()
 	if sm: root.add_child(sm)
+	for pm: MeshInstance3D in _plate_meshes(): root.add_child(pm)
+	if not _seals.is_empty():
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for sl: Array in _seals:
+			var bm := BoxMesh.new()
+			if String(sl[0]) == "y":      # a horizontal seal: [y, height, x0, x1, z0, z1]
+				bm.size = Vector3(float(sl[3]) - float(sl[2]), 0.04, float(sl[5]) - float(sl[4]))
+				st.append_from(bm, 0, Transform3D(Basis(), Vector3((float(sl[2]) + float(sl[3])) * 0.5, float(sl[1]), (float(sl[4]) + float(sl[5])) * 0.5)))
+				continue
+			var a0 := float(sl[2]) - 0.1; var a1 := float(sl[3]) + 0.1; var y0 := float(sl[4]); var y1 := float(sl[5]) + 0.1
+			var c := Vector3((a0 + a1) * 0.5, (y0 + y1) * 0.5, float(sl[1]))
+			bm.size = Vector3(a1 - a0, y1 - y0, 0.04)
+			if String(sl[0]) == "x": c = Vector3(c.z, c.y, c.x); bm.size = Vector3(0.04, y1 - y0, a1 - a0)
+			st.append_from(bm, 0, Transform3D(Basis(), c))
+		var seal := MeshInstance3D.new(); seal.name = "LightSeal"; seal.mesh = st.commit()
+		seal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		seal.visibility_range_end = NEAR_END
+		root.add_child(seal)      # (brand art: after the near-tier loop, they keep their own ranges)
 	return root
 
 ## ------------------------------------------------------------------------------------------------- shop signs
@@ -589,6 +729,107 @@ func _sign_mesh() -> MeshInstance3D:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = SIGN_END; mi.visibility_range_end_margin = 5.0
 	return mi
+
+## ------------------------------------------------------------------------------------------------- brand art plates
+## (29 Nov, Yasin: "make the shops that we do keep parody places ... complete with their signs and stuff"; "design their
+## shop signs too, not only with texts but with logos") Pictures drawn once per chain (tools/city/rooms/brands/
+## brand_art.py -> interiors/brands/<chain>/*.png) put up as flat plates: a logo board over the building's own sign
+## board, a round blade sign over the door, menu boards, a mural, hanging signs, decals on the glass. All plates of a
+## room share ONE picture (an atlas, Basis-compressed, embedded in the room scene) and come out as two draws: the street
+## plates ("far": to SIGN_END, read from down the street) and the room's own (to the near tier's end). Alpha-tested,
+## so a round badge or a window decal shows the glass round it. A plate is one-sided unless "two" (a blade sign).
+var _plates: Array = []     # [png, centre, normal, w, h, far, two]
+## a picture plate at centre, facing normal (its front), w x h metres
+func plate(png: String, c: Vector3, n: Vector3, w: float, h: float, far := false, two := false) -> void:
+	_plates.append([png, c, n.normalized(), w, h, far, two])
+## the building's own sign board (room_contracts.json "signs") covered with a picture, 2 cm out
+func board_art(contract: Dictionary, facade: String, along: float, png: String) -> void:
+	for e: Dictionary in contract.get("signs", []):
+		if String(e.facade) == facade and absf(float(e.along) - along) < 0.15:
+			var n := _facade_n(facade)
+			var al := float(e.along); var pl := float(e.plane)
+			var fr := facade == "front" or facade == "back"
+			var c := Vector3(al if fr else pl, (float(e.y0) + float(e.y1)) * 0.5, pl if fr else al) + n * 0.025
+			plate(png, c, n, float(e.w) + 0.02, float(e.y1) - float(e.y0) + 0.02, true); return
+	push_error("room board_art: no board on %s at %.2f" % [facade, along]); print("ROOM no sign board ", facade, " ", along)
+## a round blade sign standing out from a facade on a bracket: the badge both sides, a dark bracket arm to the wall
+func blade(png: String, facade: String, plane: float, along: float, y: float, d := 0.9, out := 0.75) -> void:
+	var n := _facade_n(facade)
+	var fr := facade == "front" or facade == "back"
+	var base := Vector3(along if fr else plane, y, plane if fr else along)
+	var rt := (-n).cross(Vector3.UP)
+	var c := base + n * out
+	# the badge's faces look along the street (both ways): its normal is the facade's along direction
+	plate(png, c, rt, d, d, true, true)
+	plain("bracket", Color(0.08, 0.09, 0.08), 0.45)
+	var arm := base + n * (out * 0.5) + Vector3.UP * (d * 0.5 + 0.04)
+	if fr: box("bracket", arm, Vector3(0.04, 0.04, out))
+	else: box("bracket", arm, Vector3(out, 0.04, 0.04))
+	box("bracket", base + Vector3.UP * (d * 0.5 + 0.04) + n * 0.03, Vector3(0.18 if fr else 0.06, 0.24, 0.06 if fr else 0.18))
+func _facade_n(f: String) -> Vector3:
+	return Vector3(0, 0, 1) if f == "front" else (Vector3(0, 0, -1) if f == "back" else (Vector3(1, 0, 0) if f == "right" else Vector3(-1, 0, 0)))
+
+## the plates' two meshes over one atlas (shelf-packed, each picture scaled so the atlas stays within 2048 x 2048)
+func _plate_meshes() -> Array:
+	if _plates.is_empty(): return []
+	var imgs := {}
+	for p: Array in _plates:
+		if imgs.has(p[0]): continue
+		var im := Image.load_from_file(ProjectSettings.globalize_path(String(p[0])))
+		if im == null: push_error("room plate: no picture " + String(p[0])); continue
+		im.convert(Image.FORMAT_RGBA8); imgs[p[0]] = im
+	# scale: the pictures' total area to ~70 % of 2048^2
+	var area := 0.0
+	for k: String in imgs: area += float((imgs[k] as Image).get_width() * (imgs[k] as Image).get_height())
+	var sc := minf(1.0, sqrt(2048.0 * 2048.0 * 0.62 / maxf(area, 1.0)))
+	var keys := imgs.keys(); keys.sort_custom(func(a: String, b: String) -> bool: return (imgs[a] as Image).get_height() > (imgs[b] as Image).get_height())
+	var AW := 2048; var x := 0; var y := 0; var rowh := 0; var rects := {}
+	for k: String in keys:
+		var im: Image = imgs[k]
+		var w := maxi(8, int(im.get_width() * sc) / 4 * 4); var h := maxi(8, int(im.get_height() * sc) / 4 * 4)
+		im.resize(w, h, Image.INTERPOLATE_LANCZOS)
+		if x + w + 4 > AW: x = 0; y += rowh + 4; rowh = 0
+		rects[k] = Rect2i(x + 2, y + 2, w, h); x += w + 4; rowh = maxi(rowh, h)
+	var AH := mini(2048, nearest_po2(y + rowh + 4))
+	var atlas := Image.create(AW, AH, false, Image.FORMAT_RGBA8)
+	for k: String in keys:
+		var r: Rect2i = rects[k]
+		if r.end.y > AH: push_error("room plate: atlas full at " + k); continue
+		atlas.blit_rect(imgs[k], Rect2i(Vector2i.ZERO, r.size), r.position)
+		# bleed the picture's edge pixels one texel out (no dark seams from mipmaps)
+	atlas.generate_mipmaps()
+	var tex := PortableCompressedTexture2D.new(); tex.keep_compressed_buffer = true
+	tex.create_from_image(atlas, PortableCompressedTexture2D.COMPRESSION_MODE_BASIS_UNIVERSAL)
+	var m := StandardMaterial3D.new(); m.albedo_texture = tex; m.roughness = 0.65
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.5
+	m.emission_enabled = true; m.emission_texture = tex; m.emission_energy_multiplier = 0.25      # (signs and menus are lit)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var out: Array = []
+	for far: bool in [true, false]:
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var any := false
+		for p: Array in _plates:
+			if bool(p[5]) != far or not rects.has(p[0]): continue
+			any = true
+			var r: Rect2i = rects[p[0]]
+			var u0 := (r.position.x + 0.5) / float(AW); var u1 := (r.end.x - 0.5) / float(AW)
+			var v0 := (r.position.y + 0.5) / float(AH); var v1 := (r.end.y - 0.5) / float(AH)
+			var n: Vector3 = p[2]; var c: Vector3 = p[1]
+			var rt := (-n).cross(Vector3.UP).normalized()
+			var hw := float(p[3]) * 0.5; var hh := float(p[4]) * 0.5
+			var sides := [[n, rt, 0.0]]
+			if bool(p[6]): sides = [[n, rt, 0.004], [-n, -rt, 0.004]]
+			for sd: Array in sides:
+				var nn: Vector3 = sd[0]; var rr: Vector3 = sd[1]; var cc := c + nn * float(sd[2])
+				var tl := cc - rr * hw + Vector3.UP * hh; var tr := cc + rr * hw + Vector3.UP * hh
+				var br := cc + rr * hw - Vector3.UP * hh; var bl := cc - rr * hw - Vector3.UP * hh
+				for q: Array in [[tl, Vector2(u0, v0)], [tr, Vector2(u1, v0)], [br, Vector2(u1, v1)], [tl, Vector2(u0, v0)], [br, Vector2(u1, v1)], [bl, Vector2(u0, v1)]]:
+					st.set_normal(nn); st.set_uv(q[1]); st.add_vertex(q[0])
+		if not any: continue
+		var mi := MeshInstance3D.new(); mi.name = "BrandStreet" if far else "BrandRoom"; mi.mesh = st.commit(); mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = SIGN_END if far else NEAR_END; mi.visibility_range_end_margin = 5.0 if far else 2.0
+		out.append(mi)
+	return out
 
 func save(name: String) -> String:
 	var dir := "res://map_dc/coronado/city_kit/interiors/rooms/"

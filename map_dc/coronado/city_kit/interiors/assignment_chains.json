@@ -1,0 +1,1508 @@
+{
+ "_doc": "Hand-made parody chain rooms (KEEP_LIST.md, rooms/rooms_chains.gd). The bake prefers these over a building's built-in bays.",
+ "rooms": [
+  {
+   "id": "sd_b_nw",
+   "piece": "b_nw",
+   "label": "urb_brick_corner",
+   "model": "urban/urb_brick_corner",
+   "cell": "cell_-1_-1",
+   "pos": [
+    -24.0,
+    4.15000009536743,
+    -18.7000007629395
+   ],
+   "yaw": 90.0000025044782,
+   "door_index": 0,
+   "door_along": 6.8,
+   "door_w": 1.8,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "kind": "cafe",
+   "name": "Starducks",
+   "style": "green",
+   "why": "Starducks flagship (Yasin 29 Nov keep list: parody chains): the corner cafe at the main junction, first coffee on the way to work, people watch the crossing",
+   "source": "chains 29 Nov",
+   "built": "sd_b_nw",
+   "signs": [
+    {
+     "facade": "front",
+     "along": 0.0,
+     "w": 2.48
+    }
+   ],
+   "chain": "starducks"
+  },
+  {
+   "id": "ss_g4sw",
+   "piece": "g_v3_g4sw",
+   "label": "corner_shop",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    -616.200000762939,
+    4.14833003282547,
+    -1177.20000076294
+   ],
+   "yaw": 180.000005008956,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "corner_shop",
+   "name": "6 Seven",
+   "style": "red",
+   "font": "Nunito",
+   "built": "ss_g4sw",
+   "why": "6 Seven, the 24-hour store of the Gritty Edge (keep list: parody chains), in the old G Ave Mini Mart",
+   "signs": [
+    {
+     "facade": "front",
+     "along": -3.0,
+     "w": 5.2
+    }
+   ],
+   "chain": "6seven",
+   "source": "chains 29 Nov"
+  },
+  {
+   "id": "es_cc_b2",
+   "piece": "n_cc_b2_n",
+   "label": "sixth_e_dentist",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    164.83,
+    6.15,
+    -781.7
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": -1.1,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "kind": "school",
+   "name": "Crownado English School",
+   "style": "teal",
+   "signs": [
+    {
+     "facade": "front",
+     "along": -3.0,
+     "w": 2.4
+    }
+   ],
+   "source": "chains 29 Nov",
+   "built": "es_cc_b2",
+   "why": "the English school (keep list A: learning places), in the old Sixth Street Dental, City Centre"
+  },
+  {
+   "id": "bk_m_ne",
+   "piece": "m_ne",
+   "label": "burger_barn",
+   "model": "ck/mod_fastfood",
+   "cell": "cell_2_-7",
+   "pos": [
+    554.0,
+    4.15000009536743,
+    -1238.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -4.8,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "fast_food",
+   "name": "Burger Kong",
+   "style": "sun",
+   "why": "Burger Kong, the strip fast food (keep list: parody chains), the whole fast-food box of the old McDowell's",
+   "source": "chains 29 Nov",
+   "built": "bk_m_ne",
+   "signs": [],
+   "chain": "burgerkong"
+  },
+  {
+   "id": "bb_j4se",
+   "piece": "g_v2_j4se",
+   "label": "row_b",
+   "model": "ck/ck_svc_pawn_fast",
+   "pos": [
+    -733.0,
+    2.57087367773056,
+    -1177.20000076294
+   ],
+   "yaw": 180.000005008956,
+   "door_index": 1,
+   "door_along": -1.4,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "gun_shop",
+   "name": "Big Bang Firearms",
+   "style": "red",
+   "font": "Nunito",
+   "built": "bb_j4se",
+   "why": "Big Bang Firearms, the gun shop with an indoor range (Yasin 29 Nov), the whole pawn / fast-food row (row_b, the old Taco Shack)",
+   "signs": [
+    {
+     "facade": "front",
+     "along": 3.0,
+     "w": 4.0
+    }
+   ],
+   "chain": "bigbang",
+   "source": "chains 29 Nov"
+  },
+  {
+   "id": "pd_v_se",
+   "piece": "v_se",
+   "label": "police",
+   "model": "civic/civ_police",
+   "cell": "cell_-1_-3",
+   "pos": [
+    -168.399993896484,
+    6.15000009536743,
+    -577.799987792969
+   ],
+   "yaw": -179.999991348578,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -10.7,
+    10.7
+   ],
+   "kind": "police",
+   "name": "Crownado Police Front Desk",
+   "style": "green",
+   "why": "the police front desk (keep list B), hand-made 29 Nov",
+   "source": "chains 29 Nov",
+   "built": "pd_v_se",
+   "signs": [
+    {
+     "facade": "front",
+     "along": 0.0,
+     "w": 3.0
+    },
+    {
+     "facade": "front",
+     "along": -2.05,
+     "w": 0.5
+    }
+   ]
+  },
+  {
+   "id": "er_hp",
+   "piece": "n_hp_main",
+   "label": "er_wing",
+   "model": "extras/ext_hospital",
+   "pos": [
+    590.0,
+    2.0187,
+    -1483.57
+   ],
+   "yaw": 0.0,
+   "door_index": 1,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.2,
+    14.5
+   ],
+   "kind": "clinic",
+   "name": "Island Hospital Emergency",
+   "style": "green",
+   "font": "Overpass",
+   "built": "er_hp",
+   "why": "the hospital emergency department (keep list B), hand-made 29 Nov",
+   "signs": [],
+   "source": "chains 29 Nov"
+  },
+  {
+   "id": "kfp_ad5ne",
+   "piece": "m_gr_ad5ne",
+   "label": "chicken_drive",
+   "model": "ck/mod_fastfood",
+   "pos": [
+    526.0,
+    4.148,
+    -1030.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 1.2,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "fast_food",
+   "name": "KFP",
+   "style": "red",
+   "signs": [
+    {
+     "facade": "front",
+     "along": -3.0,
+     "w": 4.0
+    },
+    {
+     "facade": "front",
+     "along": 3.0,
+     "w": 4.0
+    }
+   ],
+   "source": "chains 29 Nov",
+   "built": "kfp_ad5ne",
+   "chain": "kfp",
+   "why": "KFP (keep list chains), the old Coop & Go Chicken"
+  },
+  {
+   "id": "ph_ad5nw",
+   "piece": "m_gr_ad5nw",
+   "label": "adela_plaza_corner",
+   "model": "commercial/com_orange_corner",
+   "pos": [
+    454.0,
+    4.158,
+    -1092.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -1.08,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "restaurant",
+   "name": "Pizza Hurt",
+   "style": "red",
+   "signs": [
+    {
+     "facade": "front",
+     "along": -3.0,
+     "w": 5.18
+    }
+   ],
+   "source": "chains 29 Nov",
+   "built": "ph_ad5nw",
+   "chain": "pizzahurt",
+   "why": "Pizza Hurt (keep list chains), the whole corner of the old Slice of the Strand"
+  },
+  {
+   "id": "wg_hp_west",
+   "piece": "n_hp_west",
+   "label": "pharmacy",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    427.0,
+    2.1506,
+    -1425.5
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "pharmacy",
+   "name": "Wallgreed's",
+   "style": "green",
+   "font": "Overpass",
+   "built": "wg_hp_west",
+   "why": "Wallgreed's (keep list chains), the old Island Pharmacy across from the hospital",
+   "signs": [
+    {
+     "facade": "front",
+     "along": -3.0,
+     "w": 5.2
+    }
+   ],
+   "chain": "wallgreeds",
+   "source": "chains 29 Nov"
+  },
+  {
+   "id": "wc_hs_b2",
+   "piece": "n_hs_b2_amber",
+   "label": "bank",
+   "model": "commercial/com_bank",
+   "pos": [
+    -23.6,
+    4.6124,
+    -125.69
+   ],
+   "yaw": 90.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -6.7,
+    6.7
+   ],
+   "kind": "bank",
+   "name": "Wells Cargo",
+   "style": "green",
+   "font": "Overpass",
+   "built": "wc_hs_b2",
+   "why": "Wells Cargo (keep list chains), the old Crownado Savings on High Street",
+   "signs": [],
+   "chain": "wellscargo",
+   "source": "chains 29 Nov"
+  },
+  {
+   "id": "il_ad5ne",
+   "piece": "m_gr_ad5ne",
+   "label": "quick_lube",
+   "model": "industrial/ind_repair",
+   "pos": [
+    579.0,
+    4.146,
+    -1091.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -6.5,
+   "door_w": 1.6,
+   "bay": [
+    -8.7,
+    -1.3
+   ],
+   "kind": "lube",
+   "name": "Iffy Lube",
+   "style": "sun",
+   "signs": [],
+   "source": "chains 29 Nov",
+   "built": "il_ad5ne",
+   "chain": "iffylube",
+   "why": "Iffy Lube (keep list chains), the old Ten Minute Lube on the strip, next to KFP"
+  },
+  {
+   "id": "m5_ad3se",
+   "piece": "m_gr_ad3se",
+   "label": "harbor_view_motel",
+   "model": "extras/motel_inn_court",
+   "pos": [
+    552.0,
+    2.405,
+    -1376.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 13.3,
+   "door_w": 1.4,
+   "bay": [
+    10.0,
+    17.7
+   ],
+   "kind": "motel_office",
+   "name": "Motel 5½",
+   "style": "navy",
+   "signs": [],
+   "source": "chains 29 Nov",
+   "built": "m5_ad3se",
+   "chain": "motel5",
+   "why": "Motel 5½ (keep list chains), the old Harbor View Motel office on the strip"
+  },
+  {
+   "id": "gc_apt_b1",
+   "piece": "n_apt_b1_bw",
+   "label": "barber",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    275.399993896484,
+    6.15000009536743,
+    -781.299987792969
+   ],
+   "yaw": -179.999991348578,
+   "door_index": 0,
+   "door_along": -1.1,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "kind": "barber",
+   "name": "Grate Clips",
+   "style": "navy",
+   "signs": [],
+   "why": "Grate Clips (keep list chains), the old Eighth Street Barbers under the flats",
+   "source": "chains 29 Nov",
+   "built": "gc_apt_b1",
+   "chain": "grateclips"
+  },
+  {
+   "id": "tj_cc_b6",
+   "piece": "n_cc_b6",
+   "label": "eighth_s_grocer_block",
+   "model": "apartments/apt_stucco3_peach",
+   "pos": [
+    198.0,
+    8.089,
+    -381.9
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.6,
+   "bay": [
+    -9.2,
+    9.2
+   ],
+   "kind": "grocery",
+   "name": "Trader José's",
+   "style": "green",
+   "signs": [],
+   "source": "chains 29 Nov",
+   "built": "tj_cc_b6",
+   "chain": "traderjoses",
+   "why": "Trader José's (keep list chains), the old Eighth St Grocer: the whole ground floor of the flats"
+  },
+  {
+   "id": "og_cc_b2",
+   "piece": "n_cc_b2_7th",
+   "label": "seventh_dept_store",
+   "model": "urban/urb_dept_store",
+   "pos": [
+    130.6,
+    6.15,
+    -624.2
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 15.4,
+   "door_w": 2.0,
+   "bay": [
+    -17.7,
+    17.7
+   ],
+   "kind": "clothes",
+   "name": "Old Gravy",
+   "style": "navy",
+   "signs": [],
+   "source": "chains 29 Nov",
+   "built": "og_cc_b2",
+   "chain": "oldgravy",
+   "why": "Old Gravy (keep list chains), the old Harbor & Main department store on Seventh"
+  },
+  {
+   "id": "pf_un_se",
+   "piece": "n_un_se",
+   "label": "uni_rec",
+   "model": "civic/civ_rec_center",
+   "pos": [
+    -540.0,
+    6.17,
+    -575.05
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "kind": "gym",
+   "name": "Planet Fitless",
+   "style": "teal",
+   "signs": [],
+   "source": "chains 29 Nov",
+   "built": "pf_un_se",
+   "chain": "planetfitless",
+   "why": "Planet Fitless (keep list chains): the campus Rec Center, the one gym building with a real entrance (Iron Tide Gym lost its room on 22 Nov)"
+  },
+  {
+   "id": "lb_v_ne",
+   "piece": "v_ne",
+   "label": "library",
+   "model": "civic/civ_library",
+   "cell": "cell_-1_-4",
+   "pos": [
+    -176.800003051758,
+    6.15000009536743,
+    -680.0
+   ],
+   "yaw": -90.0000025044782,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "kind": "library",
+   "name": "Crownado Public Library",
+   "style": "green",
+   "why": "the library (keep list A2, a learning place) on the civic square",
+   "source": "chains 29 Nov",
+   "built": "lb_v_ne",
+   "signs": [],
+   "chain": "library"
+  },
+  {
+   "id": "ec_apt_b2",
+   "piece": "n_apt_b2_bw",
+   "label": "community_room",
+   "model": "civic/civ_community_center",
+   "pos": [
+    275.0,
+    8.14999961853027,
+    -420.200012207031
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "kind": "community",
+   "name": "Crownado English Club",
+   "style": "green",
+   "signs": [],
+   "why": "the English Club (keep list A3, a learning place): the Glorietta Hill community room on club night",
+   "source": "chains 29 Nov",
+   "built": "ec_apt_b2",
+   "chain": "englishclub"
+  },
+  {
+   "id": "ds_ad5ne",
+   "piece": "m_gr_ad5ne",
+   "label": "crown_car_care_row",
+   "model": "commercial/com_orange_row",
+   "pos": [
+    556.0,
+    4.147,
+    -1092.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -4.08,
+   "door_w": 1.6,
+   "bay": [
+    -8.7,
+    3.0
+   ],
+   "kind": "driving_school",
+   "name": "Crownado Driving School",
+   "style": "red",
+   "signs": [],
+   "source": "chains 29 Nov",
+   "built": "ds_ad5ne",
+   "chain": "drivingschool",
+   "why": "the driving school (keep list A4, a learning place): the old Strand Auto Parts, next to Iffy Lube"
+  },
+  {
+   "id": "pw_j5sw",
+   "piece": "g_v3_j5sw",
+   "label": "corner_shop",
+   "model": "ck/mod_fastfood",
+   "pos": [
+    -816.200000762939,
+    4.15091450512409,
+    -982.299999237061
+   ],
+   "yaw": 180.000005008956,
+   "door_index": 1,
+   "door_along": 1.2,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "pawn",
+   "name": "Textbook Pawn & Loan",
+   "style": "sun",
+   "font": "Overpass",
+   "built": "pw_j5sw",
+   "why": "the pawn shop (keep list B7), the whole fast-food box on the gritty edge",
+   "signs": [],
+   "chain": "pawn",
+   "source": "one-off 29 Nov"
+  },
+  {
+   "id": "tt_j5ne",
+   "piece": "g_v2_j5ne",
+   "label": "corner_next",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    -771.200000762939,
+    4.22098413109779,
+    -1017.70000076294
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "tattoo",
+   "name": "Black Anchor Tattoo",
+   "style": "black",
+   "font": "Overpass",
+   "built": "tt_j5ne",
+   "why": "the tattoo parlour (keep list B8)",
+   "signs": [],
+   "chain": "tattoo",
+   "source": "one-off 29 Nov"
+  },
+  {
+   "id": "pb_hs_b4",
+   "piece": "n_hs_b4_amber",
+   "label": "pub",
+   "model": "commercial/com_bar_crown",
+   "pos": [
+    23.6,
+    3.3716,
+    261.34
+   ],
+   "yaw": -90.0,
+   "door_index": 0,
+   "door_along": -3.26,
+   "door_w": 1.6,
+   "bay": [
+    -4.2,
+    4.2
+   ],
+   "kind": "bar",
+   "name": "The Crown & Anchor",
+   "style": "red",
+   "font": "Overpass",
+   "built": "pb_hs_b4",
+   "why": "the pub (keep list B9): drinks, quiz, karaoke, pool",
+   "signs": [],
+   "chain": "pub",
+   "source": "one-off 29 Nov"
+  },
+  {
+   "id": "ac_cc_b2",
+   "piece": "n_cc_b2_n",
+   "label": "sixth_e_corner_bar",
+   "model": "ck/ck_brk3_corner2",
+   "pos": [
+    177.22,
+    6.15,
+    -781.7
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": 4.9,
+   "door_w": 1.6,
+   "bay": [
+    -1.8,
+    5.7
+   ],
+   "kind": "bar",
+   "name": "The Alley Cat",
+   "style": "black",
+   "signs": [],
+   "source": "one-off 29 Nov",
+   "built": "ac_cc_b2",
+   "chain": "divebar",
+   "why": "the dive bar (keep list B10): the rough side, pool"
+  },
+  {
+   "id": "ci_wf_b1",
+   "piece": "n_wf_b1w",
+   "label": "casa_del_mar_inn",
+   "model": "apartments/apt_spanish_revival",
+   "pos": [
+    272.0,
+    6.15000009536743,
+    219.0
+   ],
+   "yaw": -179.999991348578,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.6,
+    8.7
+   ],
+   "kind": "hotel",
+   "name": "Casa del Mar Inn",
+   "style": "sea",
+   "signs": [],
+   "source": "one-off 29 Nov",
+   "built": "ci_wf_b1",
+   "chain": "hotel",
+   "why": "the hotel lobby (keep list B11): a room for the night, on the waterfront; and ROOM 1 beside the lobby (29 Nov: \"build the hotel rooms\")"
+  },
+  {
+   "id": "sh_m_ne",
+   "piece": "m_ne",
+   "label": "crown_fuel",
+   "model": "commercial/com_gas_station",
+   "cell": "cell_2_-7",
+   "pos": [
+    524.0,
+    4.15000009536743,
+    -1236.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 3.76,
+   "door_w": 1.6,
+   "bay": [
+    -4.7,
+    4.7
+   ],
+   "kind": "gas",
+   "name": "Shoal",
+   "style": "red",
+   "why": "the Shoal gas station shop (keep list chains), the old Crown Fuel on the strip",
+   "source": "chains 29 Nov",
+   "built": "sh_m_ne",
+   "signs": [],
+   "chain": "shoal"
+  },
+  {
+   "id": "dd_b1_7th",
+   "piece": "n_apt_b1_7th",
+   "label": "corner_shops_7th",
+   "model": "commercial/com_boutique_row",
+   "pos": [
+    481.799987792969,
+    6.15000009536743,
+    -618.700012207031
+   ],
+   "yaw": 0.0,
+   "door_index": 2,
+   "door_along": 7.76,
+   "door_w": 1.6,
+   "bay": [
+    3.0,
+    8.7
+   ],
+   "kind": "donuts",
+   "name": "Drunkin' Donuts",
+   "style": "red",
+   "signs": [],
+   "why": "Drunkin' Donuts (keep list chains), the old Sunrise Donuts on Seventh",
+   "source": "chains 29 Nov",
+   "built": "dd_b1_7th",
+   "chain": "drunkin"
+  },
+  {
+   "id": "th_b1_be",
+   "piece": "n_apt_b1_be",
+   "label": "taqueria",
+   "model": "commercial/com_bistro",
+   "pos": [
+    484.799987792969,
+    6.15000009536743,
+    -781.299987792969
+   ],
+   "yaw": -179.999991348578,
+   "door_index": 0,
+   "door_along": 4.76,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "fast_food",
+   "name": "Taco Hell",
+   "style": "sun",
+   "signs": [],
+   "why": "Taco Hell (keep list chains), the old Taqueria La Esquina",
+   "source": "chains 29 Nov",
+   "built": "th_b1_be",
+   "chain": "tacohell"
+  },
+  {
+   "id": "sd_cc_b5w",
+   "piece": "n_cc_b5_w",
+   "label": "amber6ne_corner",
+   "model": "urban/urb_brick_corner",
+   "pos": [
+    25.5,
+    6.228,
+    -818.923
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 6.8,
+   "door_w": 1.8,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "kind": "cafe",
+   "name": "Starducks",
+   "style": "navy",
+   "signs": [],
+   "source": "branches 29 Nov",
+   "built": "sd_cc_b5w",
+   "chain": "starducks",
+   "why": "a branch of Starducks (the flagship's design: sd_b_nw), the old Coastal Credit Union"
+  },
+  {
+   "id": "sd_g4nw",
+   "piece": "g_v2_g4nw",
+   "label": "corner_block",
+   "model": "urban/urb_brick_corner",
+   "pos": [
+    -619.200000762939,
+    4.14874076843262,
+    -1224.79999923706
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 6.8,
+   "door_w": 1.8,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "kind": "cafe",
+   "name": "Starducks",
+   "style": "cream",
+   "font": "Nunito",
+   "built": "sd_g4nw",
+   "why": "a branch of Starducks (the flagship's design: sd_b_nw), the old Rosie's Diner",
+   "signs": [],
+   "chain": "starducks",
+   "source": "branches 29 Nov"
+  },
+  {
+   "id": "ss_cc_b1n",
+   "piece": "n_cc_b1_n",
+   "label": "alleyc_bike_repair",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    -68.5,
+    6.15,
+    -753.8
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "corner_shop",
+   "name": "6 Seven",
+   "style": "sea",
+   "signs": [],
+   "source": "branches 29 Nov",
+   "built": "ss_cc_b1n",
+   "chain": "6seven",
+   "why": "a branch of 6 Seven (the flagship's design: ss_g4sw), the old Spokes Bike Repair"
+  },
+  {
+   "id": "ss_ind_nw",
+   "piece": "i_vb_w600_n1400_nw",
+   "label": "truck_parts",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    -617.003112792969,
+    2.15000009536743,
+    -1434.5
+   ],
+   "yaw": 90.0000025044782,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "corner_shop",
+   "name": "6 Seven",
+   "style": "orange",
+   "why": "a branch of 6 Seven (the flagship's design: ss_g4sw), the old Bayline Truck Parts",
+   "source": "branches 29 Nov",
+   "built": "ss_ind_nw",
+   "signs": [],
+   "chain": "6seven"
+  },
+  {
+   "id": "wg_fw_crest",
+   "piece": "n_fw_crest",
+   "label": "salon",
+   "model": "ck/ck_svc_trade_1d",
+   "pos": [
+    -240.0,
+    9.9925,
+    -1174.0
+   ],
+   "yaw": 180.0,
+   "door_index": 0,
+   "door_along": -3.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "pharmacy",
+   "name": "Wallgreed's",
+   "style": "navy",
+   "font": "Overpass",
+   "built": "wg_fw_crest",
+   "why": "a branch of Wallgreed's (the flagship's design: wg_hp_west), the old Crest Cuts",
+   "signs": [],
+   "chain": "wallgreeds",
+   "source": "branches 29 Nov"
+  },
+  {
+   "id": "wc_c_sw",
+   "piece": "c_sw",
+   "label": "com_bank",
+   "model": "commercial/com_bank",
+   "cell": "cell_-1_-3",
+   "pos": [
+    -23.0,
+    6.15000009536743,
+    -517.299987792969
+   ],
+   "yaw": 90.0000025044782,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -6.7,
+    6.7
+   ],
+   "kind": "bank",
+   "name": "Wells Cargo",
+   "style": "navy",
+   "why": "a branch of Wells Cargo (the flagship's design: wc_hs_b2), the old Shore Bank",
+   "source": "branches 29 Nov",
+   "built": "wc_c_sw",
+   "signs": [],
+   "chain": "wellscargo"
+  },
+  {
+   "id": "gc_cc_b3m",
+   "piece": "n_cc_b3_main",
+   "label": "eighth_optician",
+   "model": "ck/ck_brk3_row2",
+   "pos": [
+    159.94,
+    7.695,
+    -418.3
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -1.1,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    2.2
+   ],
+   "kind": "barber",
+   "name": "Grate Clips",
+   "style": "teal",
+   "signs": [],
+   "source": "branches 29 Nov",
+   "built": "gc_cc_b3m",
+   "chain": "grateclips",
+   "why": "a branch of Grate Clips (the flagship's design: gc_apt_b1), the old Uphill Dental"
+  },
+  {
+   "id": "ph_wf_b2w",
+   "piece": "n_wf_b2w",
+   "label": "cove_deli_and_wine",
+   "model": "commercial/com_orange_corner",
+   "pos": [
+    325.5,
+    5.19999980926514,
+    179.0
+   ],
+   "yaw": 0.0,
+   "door_index": 1,
+   "door_along": 1.08,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "restaurant",
+   "name": "Pizza Hurt",
+   "style": "red",
+   "signs": [],
+   "source": "branches 29 Nov",
+   "built": "ph_wf_b2w",
+   "chain": "pizzahurt",
+   "why": "a branch of Pizza Hurt (the flagship's design: ph_ad5nw), the old Cove Wine & Cheese"
+  },
+  {
+   "id": "bb_ind_se",
+   "piece": "i_vb_w800_n1600_se",
+   "label": "workwear_store",
+   "model": "ck/ck_svc_pawn_fast",
+   "pos": [
+    -751.0,
+    2.15000009536743,
+    -1577.48754882812
+   ],
+   "yaw": -179.999991348578,
+   "door_index": 1,
+   "door_along": 1.2,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "gun_shop",
+   "name": "Big Bang Firearms",
+   "style": "orange",
+   "why": "a branch of Big Bang Firearms (the flagship's design: bb_j4se), the old Harbor Workwear",
+   "source": "branches 29 Nov",
+   "built": "bb_ind_se",
+   "signs": [],
+   "chain": "bigbang"
+  },
+  {
+   "id": "kfp_ind_ne",
+   "piece": "i_vc_w600_n1400_ne",
+   "label": "shift_canteen",
+   "model": "commercial/com_orange_corner",
+   "pos": [
+    -571.0,
+    2.15000009536743,
+    -1422.98547363281
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": -1.08,
+   "door_w": 1.6,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "fast_food",
+   "name": "KFP",
+   "style": "red",
+   "why": "KFP (keep list chains) fitted to the orange corner (Yasin 29 Nov: option A): the old Shift Canteen, fried chicken for the wholesale block and the truck services",
+   "source": "branches 29 Nov (option A)",
+   "built": "kfp_ind_ne",
+   "signs": [],
+   "chain": "kfp"
+  },
+  {
+   "id": "bk_hs_b2",
+   "piece": "n_hs_b2_amber",
+   "label": "stucco",
+   "model": "apartments/apt_stucco3_cream",
+   "pos": [
+    -22.6,
+    4.2013,
+    -107.92
+   ],
+   "yaw": 90.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.6,
+   "bay": [
+    -9.2,
+    9.2
+   ],
+   "kind": "fast_food",
+   "name": "Burger Kong",
+   "style": "red",
+   "built": "bk_hs_b2",
+   "why": "Burger Kong fitted to the cream stucco flats (option A): the old Rosa's Taqueria, the whole ground floor at the foot of the rise",
+   "signs": [],
+   "chain": "burgerkong",
+   "source": "branches 29 Nov (option A)"
+  },
+  {
+   "id": "bk_m_nw",
+   "piece": "m_nw",
+   "label": "crown_plaza",
+   "model": "commercial/com_strip_mall_l",
+   "cell": "cell_2_-7",
+   "pos": [
+    441.5,
+    4.15000009536743,
+    -1254.0
+   ],
+   "yaw": 0.0,
+   "door_index": 5,
+   "door_along": 13.29,
+   "door_w": 1.6,
+   "bay": [
+    5.995,
+    14.37
+   ],
+   "kind": "fast_food",
+   "name": "Burger Kong",
+   "style": "red",
+   "why": "Burger Kong fitted to a bay of the Crown Plaza strip mall (option A): the old Cove Kitchen",
+   "source": "branches 29 Nov (option A)",
+   "built": "bk_m_nw",
+   "signs": [],
+   "chain": "burgerkong"
+  },
+  {
+   "id": "ss_hs_b6",
+   "piece": "n_hs_b6_ninth",
+   "label": "a1",
+   "model": "apartments/apt_stucco3_cream",
+   "pos": [
+    90.5,
+    7.641,
+    -175.9
+   ],
+   "yaw": 180.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.6,
+   "bay": [
+    -9.2,
+    9.2
+   ],
+   "kind": "corner_shop",
+   "name": "6 Seven",
+   "style": "red",
+   "built": "ss_hs_b6",
+   "why": "6 Seven fitted to the cream stucco flats (option A): the old Hilltop Market, the hill's corner shop on 9th St",
+   "signs": [],
+   "chain": "6seven",
+   "source": "branches 29 Nov (option A)"
+  },
+  {
+   "id": "og_hs_b3",
+   "piece": "n_hs_b3_amber",
+   "label": "condo",
+   "model": "apartments/apt_beach_condo",
+   "pos": [
+    -22.1,
+    4.0021,
+    233.1
+   ],
+   "yaw": 90.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.6,
+   "bay": [
+    -8.7,
+    8.7
+   ],
+   "kind": "clothes",
+   "name": "Old Gravy",
+   "style": "navy",
+   "built": "og_hs_b3",
+   "why": "Old Gravy fitted to the beach condo (option A): the old Swim & Sun, a smaller branch under the condos",
+   "signs": [],
+   "chain": "oldgravy",
+   "source": "branches 29 Nov (option A)"
+  },
+  {
+   "id": "hb_hs_b4",
+   "piece": "n_hs_b4_amber",
+   "label": "hotel_bel",
+   "model": "landmarks/lmk_hotel_bel",
+   "pos": [
+    30.0,
+    2.3999999761581403,
+    301.5
+   ],
+   "yaw": -90.0000025044782,
+   "door_index": 0,
+   "door_along": -0.97,
+   "door_w": 2.2,
+   "bay": [
+    -19.07,
+    19.07
+   ],
+   "kind": "hotel",
+   "name": "Hotel Bel",
+   "style": "sea",
+   "signs": [],
+   "why": "the hero hotel on the beach (Yasin 29 Nov: 'indoors of hero locations too', 'build the hotel rooms'): the grand lobby, the Crown Room bar, the corridor of the east wing and guest room 101",
+   "source": "heroes 29 Nov",
+   "built": "hb_hs_b4",
+   "hero": true
+  },
+  {
+   "id": "m5_room",
+   "piece": "m_gr_ad3se",
+   "label": "harbor_view_motel",
+   "model": "extras/motel_inn_court",
+   "pos": [
+    552.0,
+    2.405673116445541,
+    -1376.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 1.5,
+   "door_w": 1.0,
+   "bay": [
+    0.75,
+    4.5
+   ],
+   "kind": "motel_room",
+   "name": "Motel 5½ Room 6",
+   "style": "navy",
+   "signs": [],
+   "why": "a Motel 5½ guest room (Yasin 29 Nov: 'build the hotel rooms'): the unit by the door at 1.5, the key from the office",
+   "source": "heroes 29 Nov",
+   "built": "m5_room",
+   "hero": true
+  },
+  {
+   "id": "hm_hp_main",
+   "piece": "n_hp_main",
+   "label": "hospital",
+   "model": "public/pub_hospital",
+   "pos": [
+    541.0,
+    2.1018,
+    -1482.46
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 2.2,
+   "door_w": 2.0,
+   "bay": [
+    -17.7,
+    17.7
+   ],
+   "kind": "clinic",
+   "name": "Island Hospital",
+   "style": "green",
+   "signs": [],
+   "why": "the hospital's main lobby and a ward (Yasin 29 Nov: 'hospital ward and main lobby')",
+   "source": "heroes 29 Nov",
+   "built": "hm_hp_main",
+   "hero": true
+  },
+  {
+   "id": "vt_b_ne",
+   "piece": "b_ne",
+   "label": "lmk_village_theatre",
+   "model": "landmarks/lmk_village_theatre",
+   "pos": [
+    28.0,
+    4.150000005960464,
+    -41.7000007629395
+   ],
+   "yaw": -90.0000025044782,
+   "door_index": 0,
+   "door_along": 1.75,
+   "door_w": 1.4,
+   "bay": [
+    -7.7,
+    7.7
+   ],
+   "kind": "theatre",
+   "name": "Village Theatre",
+   "style": "red",
+   "signs": [],
+   "why": "the Village Theatre (hero): the foyer with the box office and the popcorn, the auditorium and its stage",
+   "source": "heroes 29 Nov",
+   "built": "vt_b_ne",
+   "hero": true
+  },
+  {
+   "id": "rc_hs_b2",
+   "piece": "n_hs_b2_amber",
+   "label": "church",
+   "model": "landmarks/lmk_red_spire_church",
+   "pos": [
+    -32.0,
+    5.1314307451248204,
+    -140.740005493164
+   ],
+   "yaw": 90.00000250447818,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -5.7,
+    5.7
+   ],
+   "kind": "church",
+   "name": "Red Spire Church",
+   "style": "green",
+   "signs": [],
+   "why": "the Red Spire Church (hero): the nave, the pews, the altar under the east window",
+   "source": "heroes 29 Nov",
+   "built": "rc_hs_b2",
+   "hero": true
+  },
+  {
+   "id": "fl_ferry",
+   "piece": "n_ferry_landing",
+   "label": "terminal",
+   "model": "landmarks/lmk_ferry_landing",
+   "pos": [
+    350.0,
+    1.5,
+    -1739.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -9.7,
+    9.7
+   ],
+   "kind": "transit",
+   "name": "Crownado Ferry Landing",
+   "style": "sea",
+   "signs": [],
+   "why": "the Ferry Landing terminal (hero): the ticket hall, the departures board, the waiting benches",
+   "source": "heroes 29 Nov",
+   "built": "fl_ferry",
+   "hero": true
+  },
+  {
+   "id": "mm_ferry",
+   "piece": "n_ferry_landing",
+   "label": "museum",
+   "model": "public/pub_museum",
+   "pos": [
+    398.0,
+    1.8721250295639,
+    -1683.0
+   ],
+   "yaw": -90.0000025044782,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 2.0,
+   "bay": [
+    -13.7,
+    13.7
+   ],
+   "kind": "museum",
+   "name": "Crownado Maritime Museum",
+   "style": "sea",
+   "signs": [],
+   "why": "the maritime and naval air museum at the Ferry Landing (hero, the MUST museum)",
+   "source": "heroes 29 Nov",
+   "built": "mm_ferry",
+   "hero": true
+  },
+  {
+   "id": "ch_v_ne",
+   "piece": "v_ne",
+   "label": "city_hall",
+   "model": "civic/civ_city_hall",
+   "pos": [
+    -120.0,
+    6.15000009536743,
+    -626.700012207031
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -12.7,
+    12.7
+   ],
+   "kind": "office",
+   "name": "Crownado City Hall",
+   "style": "green",
+   "signs": [],
+   "why": "City Hall (hero): the front desk, the queue, the council chamber",
+   "source": "heroes 29 Nov",
+   "built": "ch_v_ne",
+   "hero": true
+  },
+  {
+   "id": "ct_cc_b1",
+   "piece": "n_cc_b1_court",
+   "label": "courthouse",
+   "model": "urban/urb_courthouse",
+   "pos": [
+    -75.0,
+    6.15,
+    -638.0
+   ],
+   "yaw": 0.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -13.7,
+    13.7
+   ],
+   "kind": "court",
+   "name": "Crownado County Courthouse",
+   "style": "green",
+   "signs": [],
+   "why": "the courthouse (hero, a MUST): the hall and courtroom 1",
+   "source": "heroes 29 Nov",
+   "built": "ct_cc_b1",
+   "hero": true
+  },
+  {
+   "id": "fh_un_ne",
+   "piece": "n_un_ne",
+   "label": "uni_hall",
+   "model": "public/pub_university",
+   "pos": [
+    -500.0,
+    6.38,
+    -736.7
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -15.7,
+    15.7
+   ],
+   "kind": "lecture",
+   "name": "Founders Hall",
+   "style": "navy",
+   "signs": [],
+   "why": "Founders Hall (hero, the university): the entrance hall and the big lecture hall",
+   "source": "heroes 29 Nov",
+   "built": "fh_un_ne",
+   "hero": true
+  },
+  {
+   "id": "am_un_nw",
+   "piece": "n_un_nw",
+   "label": "uni_museum",
+   "model": "civic/civ_museum",
+   "pos": [
+    -750.0,
+    6.238,
+    -760.55
+   ],
+   "yaw": -180.0,
+   "door_index": 0,
+   "door_along": 0.0,
+   "door_w": 1.8,
+   "bay": [
+    -11.7,
+    11.7
+   ],
+   "kind": "gallery",
+   "name": "University Art Museum",
+   "style": "navy",
+   "signs": [],
+   "why": "the University Art Museum (hero): two galleries",
+   "source": "heroes 29 Nov",
+   "built": "am_un_nw",
+   "hero": true
+  }
+ ]
+}
