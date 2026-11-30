@@ -8,3 +8,4 @@ tests/people/test_ragdoll.gd headless
 tests/people/test_rounds.gd headless
 tests/city/test_rooms.gd render
 tests/city_kit/test_shader_variants.gd render
+tests/game/test_stairs_ladders.gd headless
