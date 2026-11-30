@@ -1,0 +1,507 @@
+{
+ "alien_stopper": {
+  "file": "alien_stopper.glb",
+  "tris": 376,
+  "note": "freezes one person or car; a ring emitter with a teal core",
+  "size_m": [
+   0.104,
+   0.2,
+   0.232
+  ],
+  "grips": {
+   "hold": "pistol",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  },
+  "muzzle": [
+   0,
+   0.045,
+   0.16
+  ]
+ },
+ "alien_puddler": {
+  "file": "alien_puddler.glb",
+  "tris": 452,
+  "note": "turns a person into a green puddle (the \"laser\" that is not a laser): a glowing bulb on top",
+  "size_m": [
+   0.08,
+   0.236,
+   0.255
+  ],
+  "grips": {
+   "hold": "pistol",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  },
+  "muzzle": [
+   0,
+   0.05,
+   0.175
+  ]
+ },
+ "alien_lifter": {
+  "file": "alien_lifter.glb",
+  "tris": 268,
+  "note": "lifts a thing and throws it: a two-pronged wand, glow between the prongs",
+  "size_m": [
+   0.095,
+   0.065,
+   0.431
+  ],
+  "grips": {
+   "hold": "wand",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ],
+    "grip_l": [
+     0,
+     0,
+     -0.07
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  },
+  "muzzle": [
+   0,
+   0,
+   0.33
+  ]
+ },
+ "alien_hummer": {
+  "file": "alien_hummer.glb",
+  "tris": 530,
+  "note": "a push of sound: a horn that knocks people over and breaks glass; rings glow blue",
+  "size_m": [
+   0.18,
+   0.252,
+   0.244
+  ],
+  "grips": {
+   "hold": "pistol",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  },
+  "muzzle": [
+   0,
+   0.05,
+   0.2
+  ]
+ },
+ "alien_shrinker": {
+  "file": "alien_shrinker.glb",
+  "tris": 466,
+  "note": "shrinks a car or a person to toy size: a slim tube with stacked lens rings",
+  "size_m": [
+   0.066,
+   0.177,
+   0.33
+  ],
+  "grips": {
+   "hold": "pistol",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  },
+  "muzzle": [
+   0,
+   0.04,
+   0.24
+  ]
+ },
+ "alien_goo_bomb": {
+  "file": "alien_goo_bomb.glb",
+  "tris": 592,
+  "note": "thrown: a green ball in a white cage; where it lands use alien_goo_splat",
+  "size_m": [
+   0.094,
+   0.101,
+   0.094
+  ],
+  "grips": {
+   "hold": "throw",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  }
+ },
+ "alien_goo_splat": {
+  "file": "alien_goo_splat.glb",
+  "tris": 432,
+  "note": "the goo bomb on the road (2.4 m): feet and tyres stick; Goo's material (puddle_mat)",
+  "size_m": [
+   2.377,
+   0.07,
+   2.664
+  ]
+ },
+ "melee_frying_pan": {
+  "file": "melee_frying_pan.glb",
+  "tris": 244,
+  "note": "a cast-iron frying pan (the fuel-dock fight)",
+  "size_m": [
+   0.266,
+   0.052,
+   0.505
+  ],
+  "grips": {
+   "hold": "one_hand_melee",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  }
+ },
+ "melee_pool_cue": {
+  "file": "melee_pool_cue.glb",
+  "tris": 144,
+  "note": "a pool cue, 1.45 m (the bar fight); the kit has the pool table",
+  "size_m": [
+   0.032,
+   0.032,
+   1.46
+  ],
+  "grips": {
+   "hold": "two_hand_melee",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ],
+    "grip_l": [
+     0,
+     0,
+     0.45
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  }
+ },
+ "melee_wrench": {
+  "file": "melee_wrench.glb",
+  "tris": 156,
+  "note": "a 35 cm open-end spanner",
+  "size_m": [
+   0.013,
+   0.06,
+   0.392
+  ],
+  "grips": {
+   "hold": "one_hand_melee",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  }
+ },
+ "melee_tyre_iron": {
+  "file": "melee_tyre_iron.glb",
+  "tris": 120,
+  "note": "a bent tyre iron (lug wrench and pry end)",
+  "size_m": [
+   0.036,
+   0.104,
+   0.586
+  ],
+  "grips": {
+   "hold": "one_hand_melee",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  }
+ },
+ "navy_net_gun": {
+  "file": "navy_net_gun.glb",
+  "tris": 376,
+  "note": "Navy net launcher: a wide orange mouth with four weights; fires navy_net",
+  "size_m": [
+   0.13,
+   0.229,
+   0.772
+  ],
+  "grips": {
+   "hold": "rifle",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ],
+    "grip_l": [
+     0,
+     0.0,
+     -0.2
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  },
+  "muzzle": [
+   0,
+   0.05,
+   0.31
+  ]
+ },
+ "navy_stun_rifle": {
+  "file": "navy_stun_rifle.glb",
+  "tris": 408,
+  "note": "Navy stun rifle: white and yellow, blue coil rings at the muzzle",
+  "size_m": [
+   0.05,
+   0.219,
+   0.836
+  ],
+  "grips": {
+   "hold": "rifle",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ],
+    "grip_l": [
+     0,
+     0.0,
+     0.18
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  },
+  "muzzle": [
+   0,
+   0.06,
+   0.455
+  ]
+ },
+ "navy_net": {
+  "file": "navy_net.glb",
+  "tris": 264,
+  "note": "the net (2 x 2 m, a 7 x 7 grid you can bend over a person; cord cut out of the atlas)",
+  "size_m": [
+   2.052,
+   0.06,
+   2.06
+  ]
+ },
+ "finch_binoculars": {
+  "file": "finch_binoculars.glb",
+  "tris": 320,
+  "note": "Finch's binoculars (he never lowers them): hold at the face, front +Z",
+  "size_m": [
+   0.12,
+   0.051,
+   0.14
+  ],
+  "grips": {
+   "hold": "two_hand_face",
+   "points": {
+    "grip_r": [
+     0.034,
+     0,
+     0
+    ],
+    "grip_l": [
+     -0.034,
+     0,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  }
+ },
+ "finch_telescope": {
+  "file": "finch_telescope.glb",
+  "tris": 260,
+  "note": "Finch's brass telescope on a tripod (the van at the Crest Lookout); stands on its feet at y = 0",
+  "size_m": [
+   0.799,
+   1.438,
+   0.902
+  ]
+ },
+ "zib_notebook": {
+  "file": "zib_notebook.glb",
+  "tris": 48,
+  "note": "Zib's notebook (everything Zib writes down, slightly wrong) and its glowing pen",
+  "size_m": [
+   0.11,
+   0.016,
+   0.16
+  ],
+  "grips": {
+   "hold": "book",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  }
+ },
+ "feather_gull": {
+  "file": "feather_gull.glb",
+  "tris": 20,
+  "note": "a collectible feather (gull); lies flat, y up",
+  "size_m": [
+   0.029,
+   0.006,
+   0.18
+  ]
+ },
+ "feather_pigeon": {
+  "file": "feather_pigeon.glb",
+  "tris": 20,
+  "note": "a collectible feather (pigeon); lies flat, y up",
+  "size_m": [
+   0.029,
+   0.006,
+   0.18
+  ]
+ },
+ "feather_crow": {
+  "file": "feather_crow.glb",
+  "tris": 20,
+  "note": "a collectible feather (crow); lies flat, y up",
+  "size_m": [
+   0.029,
+   0.006,
+   0.18
+  ]
+ },
+ "feather_pelican": {
+  "file": "feather_pelican.glb",
+  "tris": 20,
+  "note": "a collectible feather (pelican); lies flat, y up",
+  "size_m": [
+   0.029,
+   0.006,
+   0.18
+  ]
+ },
+ "feather_hummingbird": {
+  "file": "feather_hummingbird.glb",
+  "tris": 20,
+  "note": "a collectible feather (hummingbird); lies flat, y up",
+  "size_m": [
+   0.013,
+   0.006,
+   0.065
+  ]
+ },
+ "feather_green": {
+  "file": "feather_green.glb",
+  "tris": 20,
+  "note": "a collectible feather (green): glows; lies flat, y up",
+  "size_m": [
+   0.029,
+   0.006,
+   0.18
+  ]
+ },
+ "prop_tape_recorder": {
+  "file": "prop_tape_recorder.glb",
+  "tris": 72,
+  "note": "the tape recorder in the locked attic (your own voice at night)",
+  "size_m": [
+   0.24,
+   0.072,
+   0.15
+  ]
+ },
+ "prop_stamp": {
+  "file": "prop_stamp.glb",
+  "tris": 172,
+  "note": "a rubber stamp (the release paper gets three)",
+  "size_m": [
+   0.057,
+   0.11,
+   0.06
+  ],
+  "grips": {
+   "hold": "small",
+   "points": {
+    "grip_r": [
+     0,
+     0.08,
+     0
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  }
+ },
+ "prop_clipboard": {
+  "file": "prop_clipboard.glb",
+  "tris": 36,
+  "note": "the host's forms on a clipboard (the attic studio); Vince's contract uses the same",
+  "size_m": [
+   0.23,
+   0.018,
+   0.32
+  ]
+ },
+ "prop_badge": {
+  "file": "prop_badge.glb",
+  "tris": 16,
+  "note": "the release badge on a lanyard (worn; Goo steals it in 2.1)",
+  "size_m": [
+   0.15,
+   0.443,
+   0.041
+  ]
+ },
+ "sky_wall": {
+  "file": "sky_wall.glb",
+  "tris": 792,
+  "size_m": [
+   40,
+   25,
+   1.2
+  ],
+  "note": "the painted horizon at the edge (40 m section, curved), a ladder, a landing and the CREW door with its wheel; two materials: sky_wall (shader paint) and story_props. The water line is y = 0; the face is z = 0 at the middle; the visitor comes from -Z."
+ }
+}

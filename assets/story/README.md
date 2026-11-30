@@ -162,6 +162,72 @@ The usual view is a dorsal fin circling and going under; it is seen whole only i
   ramp or opening door on the outside; the water curtain is a ring of falling foam (no spray particles); the interior
   door is a closed panel; the room is a stage set (it is not inside the hull's shape).
 
+## 6. Story props that were not in the kit (`props/`)
+Checked first against the kit (`assets/coronado_kit/`, 536 named models): it already has the bat, the knife, the
+crowbar, the golf club, pistols, rifle, shotguns and smg (`props/weapons`), buoys (`buoy_can`, `buoy_nun`,
+`buoy_mooring`), the taxi, the panel and delivery vans, the water tower, the pool table, books, the lifeguard tower,
+and the Navy gatehouse landmark. Made here, all on **one 512 atlas and one material** (`story_props_mat.tres`, glow
+from the atlas alpha; ~0.35 MB), one draw each, with a manifest like the kit's weapons (`manifest_story_props.json`:
+triangles, size, grip points, muzzle; hand props: Y up, business end +Z, origin = the right hand's grip):
+
+| prop | triangles | what |
+|---|---|---|
+| `alien_stopper` | 376 | freezes one person or car; a ring emitter with a teal core |
+| `alien_puddler` | 452 | turns a person into a green puddle (the "laser" that is not a laser): a glowing bulb on top |
+| `alien_lifter` | 268 | lifts a thing and throws it: a two-pronged wand, glow between the prongs |
+| `alien_hummer` | 530 | a push of sound: a horn that knocks people over and breaks glass; rings glow blue |
+| `alien_shrinker` | 466 | shrinks a car or a person to toy size: a slim tube with stacked lens rings |
+| `alien_goo_bomb` | 592 | thrown: a green ball in a white cage; where it lands use alien_goo_splat |
+| `alien_goo_splat` | 432 | the goo bomb on the road (2.4 m): feet and tyres stick; Goo's material (puddle_mat) |
+| `melee_frying_pan` | 244 | a cast-iron frying pan (the fuel-dock fight) |
+| `melee_pool_cue` | 144 | a pool cue, 1.45 m (the bar fight); the kit has the pool table |
+| `melee_wrench` | 156 | a 35 cm open-end spanner |
+| `melee_tyre_iron` | 120 | a bent tyre iron (lug wrench and pry end) |
+| `navy_net_gun` | 376 | Navy net launcher: a wide orange mouth with four weights; fires navy_net |
+| `navy_stun_rifle` | 408 | Navy stun rifle: white and yellow, blue coil rings at the muzzle |
+| `navy_net` | 264 | the net (2 x 2 m, a 7 x 7 grid you can bend over a person; cord cut out of the atlas) |
+| `finch_binoculars` | 320 | Finch's binoculars (he never lowers them): hold at the face, front +Z |
+| `finch_telescope` | 260 | Finch's brass telescope on a tripod (the van at the Crest Lookout); stands on its feet at y = 0 |
+| `zib_notebook` | 48 | Zib's notebook (everything Zib writes down, slightly wrong) and its glowing pen |
+| `feather_gull` | 20 | a collectible feather (gull); lies flat, y up |
+| `feather_pigeon` | 20 | a collectible feather (pigeon); lies flat, y up |
+| `feather_crow` | 20 | a collectible feather (crow); lies flat, y up |
+| `feather_pelican` | 20 | a collectible feather (pelican); lies flat, y up |
+| `feather_hummingbird` | 20 | a collectible feather (hummingbird); lies flat, y up |
+| `feather_green` | 20 | a collectible feather (green): glows; lies flat, y up |
+| `prop_tape_recorder` | 72 | the tape recorder in the locked attic (your own voice at night) |
+| `prop_stamp` | 172 | a rubber stamp (the release paper gets three) |
+| `prop_clipboard` | 36 | the host's forms on a clipboard (the attic studio); Vince's contract uses the same |
+| `prop_badge` | 16 | the release badge on a lanyard (worn; Goo steals it in 2.1) |
+| `sky_wall` | 792 | the painted horizon at the edge (40 m section, curved), a ladder, a landing and the CREW door with its wheel; two materials: sky_wall (shader paint) and story_props. The water line is y = 0; the face is z = 0 at the middle; the visitor comes from -Z. |
+
+- The goo-bomb splat uses Goo's puddle material; the net is cut out of the atlas (`story_net_mat.tres`, alpha scissor:
+  a cut-out, allowed because it is small and brief); the sky wall's paint is a shader with no texture
+  (`sky_wall.gdshader`) and its ladder, landing and door are on the props atlas.
+- The six feathers' kinds are my choice (gull, pigeon, crow, pelican, hummingbird and a glowing green one): the story
+  says "six kinds" without naming them.
+- Pictures: `props/preview/story_props.png` (every prop), `props/preview/sky_wall.png` (the wall on the sea, the door,
+  the sign, a gull on the ladder).
+- Limits: plain shapes with colour swatches (no baked high-poly detail like the kit's weapons); the sky wall is one
+  40 m section (the game repeats it round the island or keeps it in haze); the door does not open.
+
+## 7. Still missing (not made here; for Yasin)
+- **Sets:** the **backstage** corridor and control room (a wall of bird-view screens, the board of mission cards, one
+  chair: OPEN_WORLD 10) - the biggest one left; the camp, the interrogation room (to be ported from the old game);
+  the attic studio dressed as the report room (kit indoor props + the tape recorder and clipboard here); Finch's van
+  inside (the wall of photographs and string).
+- **Vehicles:** the housemate's car, Sal's taxi with a second brake (the kit taxi plus a pedal), white Navy vans
+  (a repaint of the kit's van), the book bike (a cargo bike with books), the ship as a flyable vehicle (the hull here
+  is the base; it needs collision and a pilot seat).
+- **Effects:** what each alien weapon does to the world (the freeze, the sound push, the shrink, the lift, the green
+  glow it leaves, the Hum meter), the green light in the bedroom (the ship's beam shader can do it), muzzle and hit
+  effects for the Navy guns, bubbles and blood for the shark (left out on purpose).
+- **Clothing:** the CREW jacket (worn, and lying on the chair): the character side (Meshy).
+- **Check in the kit:** that the kit buoys are orange (the story's buoy line); that the water tower can be climbed;
+  a wine glass for 2.3 (the kit's food-service sets were not searched item by item).
+- **UI pages** (BIBLE 10.7: forms, CV, release paper with three stamps, contract, car list, doctor's note, notebook
+  pages, episode board): UI work, not models.
+
 ## Traps met while making these (they matter when the art goes into the game)
 - **Godot's glTF import drops a one-frame spike and position keys under ~5 mm** even with the optimizer off (the bird's
   blink vanished): small moves are made with bone scale held for a few frames.
