@@ -130,6 +130,15 @@ Built 29 Nov, drafts, check_rooms 0, the staff in uniform (test_shop_staff PASS 
 - Each place has its A1 words board (brand_art.py heroes()); the new uniforms: theatre, ferry, museum, cityhall, court,
   university, artmuseum. The map of every walk-in place: review/walkin_map.png (tools/city/rooms/walkin_map.py).
 
+## The player's home (30 Nov, Yasin: "Completely remake it")
+home_n1: 10th St, n_hs_b6_tenth lot n1, the plain houses/tudor_brick. One storey, 11.4 x 8.9 m and the bay: HALL (bench,
+hooks, keys, mirror), LIVING (sofa facing the TV, the reading chair in the bay with its lamp, the bookcase), KITCHEN-DINER
+(fridge, sink under the side window, stove; the table by the front window), BEDROOM (the bed's head on the inner wall,
+nightstands and lamps, dresser and mirror), BATHROOM (tub under the high window, basin and mirror, toilet, washer),
+STUDY (the desk under the back window, bookcases, the word board, a reading chair). The kit variant tudor_brick_player and
+its furniture.json are no longer used (assets/: left as they are). An attic floor and a stair need the bake to give a
+room more than one floor of collision.
+
 ## For the city roll-out (Yasin 29 Nov: "I want these cheap extras too when the time comes to roll out to the city")
 - Closed shops: a painted "fake room" in the window (an interior-mapping shader on the storefront glass: a room seen
   in depth, no room drawn), or, on a few, "For Lease" / "Closed" signs. They then read as real shops, not dead boxes.
