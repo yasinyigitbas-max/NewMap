@@ -1,0 +1,15 @@
+RUNOVER trial 0: jumped in 4 m in front of car 18 at 10.0 m/s (36 km/h; he stood 0.0 m off the lane's middle, the car's middle came to 2.9 m of his): HIT at 10.2 m/s, he went down yes, carried 5.8 m, up again after 6.5 s; its nose stopped 5.2 m past his spot; its stopping distance 15-19 m
+RUNOVER trial 1: jumped in 8 m in front of car 26 at 9.9 m/s (36 km/h; he stood 0.0 m off the lane's middle, the car's middle came to 1.8 m of his): stopped -5.3 m short of him; its stopping distance 14-18 m
+RUNOVER trial 2: jumped in 11 m in front of car 24 at 9.5 m/s (34 km/h; he stood 0.0 m off the lane's middle, the car's middle came to 2.3 m of his): HIT at 9.3 m/s, he went down yes, carried 5.0 m, up again after 7.3 s; its nose stopped 4.8 m past his spot; its stopping distance 14-17 m
+RUNOVER trial 3: jumped in 14 m in front of car 30 at 10.3 m/s (37 km/h; he stood 0.0 m off the lane's middle, the car's middle came to 1.8 m of his): HIT at 9.3 m/s, he went down yes, carried 5.3 m, up again after 7.4 s; its nose stopped 5.3 m past his spot; its stopping distance 15-19 m
+RUNOVER trial 4: jumped in 17 m in front of car 36 at 11.0 m/s (40 km/h; he stood 0.0 m off the lane's middle, the car's middle came to 2.6 m of his): HIT at 8.6 m/s, he went down yes, carried 6.1 m, up again after 7.3 s; its nose stopped 3.7 m past his spot; its stopping distance 17-21 m
+RUNOVER trial 5: jumped in 20 m in front of car 32 at 10.2 m/s (37 km/h; he stood 0.0 m off the lane's middle, the car's middle came to 2.5 m of his): HIT at 9.8 m/s, he went down yes, carried 5.7 m, up again after 6.8 s; its nose stopped 5.2 m past his spot; its stopping distance 15-19 m
+RUNOVER trial 6: jumped in 24 m in front of car 35 at 9.4 m/s (34 km/h; he stood 0.0 m off the lane's middle, the car's middle came to 6.7 m of his): stopped 4.4 m short of him; its stopping distance 13-17 m
+RUNOVER trial 7: jumped in 30 m in front of car 55 at 10.2 m/s (37 km/h; he stood 0.0 m off the lane's middle, the car's middle came to 6.7 m of his): stopped 4.4 m short of him; its stopping distance 15-19 m
+RUNOVER trial 8: jumped in 40 m in front of car 51 at 10.9 m/s (39 km/h; he stood 0.0 m off the lane's middle, the car's middle came to 8.4 m of his): stopped 6.1 m short of him; its stopping distance 16-21 m
+RUNOVER 9 trials: 5 hits, 4 stops (hits by other cars than the one he jumped at: 0)
+RUNOVER   ok: enough trials (9)
+RUNOVER   ok: a car hits him when he jumps in too late for it to stop (5 hits)
+RUNOVER   ok: a car stops for him when he jumps in far enough ahead (4 stops)
+RUNOVER   FAIL: the outcome follows the stopping distance (reaction + braking): 8 m at 36 km/h: not hit (it should be: it needs 14 m)
+RESULT FAIL (1)

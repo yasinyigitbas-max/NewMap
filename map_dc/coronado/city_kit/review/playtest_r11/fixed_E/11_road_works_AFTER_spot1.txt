@@ -4,7 +4,7 @@ WORKS taken away in view by reason (0 far, 1 dead end, 2 stuck, 4 bus, 5 left th
 WORKS core: drivers who stopped to let one round 0
 WORKS core: honks 1, passes 10, horns played 1, taken away in view 0, taken away as stuck 0
 WORKS   ok: cars came up to the works in their lane (7 judged, 3 at least; 2 had to stop)
-WORKS   ok: every one of them went round through the other lane within 20 s of standing first in line at the works (7 of 7)
+WORKS   ok: every one of them went round through the other lane within 30 s of standing first in line at the works (7 of 7)
 WORKS   ok: a horn sounded when a driver was held up (the longest wait first in line 11 s; 1 horns, the core's honks 1)
 WORKS   ok: every honk of the drivers was heard: the horn set played where the car stands (1 of 1)
 WORKS   ok: no car vanished inside the camera's view (0; 0 parked in a kerb stall in view)
