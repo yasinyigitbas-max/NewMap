@@ -181,6 +181,7 @@ private:
 	std::vector<CastRole> cast_roles;
 	bool cast_loaded = false;
 	int32_t cast_row_id[1024]; int16_t cast_row[1024];   // (per crowd row: the walker it was decided for, and his role; pc::MAX_PEDS)
+	uint8_t cast_prov[1024] = {};   // (30 Nov, package B) 1 = cast before he chose where he goes: cast once more when he has
 	void cast_load();
 	uint32_t cast_ctx(int i) const;
 	int cast_of(int i);             // his role (cast_roles), or -1 (no table)
@@ -561,6 +562,9 @@ public:
 	Array near_bodies() const;     // (tests) every animated body: whose it is and which clip it plays
 	bool fight(int p_a, int p_b) { return crowd && crowd->fight(p_a, p_b); }
 	void scare(const Vector3 &p_at, double p_radius, double p_seconds);
+	// (30 Nov, play test R11 package B) a sound people hear (pc::Crowd::NOISE_*: 0 horn, 1 crash, 2 shot, 3 jet, 4 a fall):
+	// within p_radius they glance at it, some stop and look (reports/PLAYTEST_B.md, rules 4). Traffic's horns call this.
+	void hear(const Vector3 &p_at, double p_radius, int p_kind) { if (crowd && crowd->cfg.local) crowd->hear(p_at.x, p_at.z, (float)p_radius, p_kind); }
 	// ---- actors (see the private part): the game's hands on a walker
 	bool actor_take(int p_walker, int p_role);
 	int actor_place(const Vector3 &p_at, int p_tag, double p_yaw, int p_role);   // a new person in the clothes of tag (0 own)

@@ -1,0 +1,29 @@
+CROWD N-P. Monday 9:12 (the office people go in): the player walks pavement 1031 (218 m, zone 2) at (127, 8) to and fro for 8 minutes, the camera 3.5 m behind him
+CROWD     turns on the spot: walker 59 at 8 s, 0.15 m net in 5 s, his body turned 378 deg; mode 4 state 0 why 6 act 0 job 0 party 12 (leader row 55), held 0.0 s
+CROWD     turns on the spot: walker 59 at 10 s, 0.15 m net in 5 s, his body turned 369 deg; mode 4 state 0 why 6 act 0 job 0 party 12 (leader row 55), held 2.0 s
+CROWD     turns on the spot: walker 231 at 177 s, 0.32 m net in 5 s, his body turned 374 deg; mode 4 state 0 why 6 act 0 job 0 party 34 (leader row 15), held 0.0 s
+CROWD     turns on the spot: walker 231 at 178 s, 0.32 m net in 5 s, his body turned 390 deg; mode 4 state 0 why 6 act 0 job 0 party 34 (leader row 15), held 0.2 s
+CROWD     turns on the spot: walker 231 at 178 s, 0.32 m net in 5 s, his body turned 390 deg; mode 4 state 0 why 6 act 0 job 0 party 34 (leader row 15), held 0.4 s
+CROWD     turns on the spot: walker 231 at 178 s, 0.32 m net in 5 s, his body turned 390 deg; mode 4 state 0 why 6 act 0 job 0 party 34 (leader row 15), held 0.6 s
+CROWD     turns on the spot: walker 231 at 178 s, 0.32 m net in 5 s, his body turned 390 deg; mode 4 state 0 why 4 act 0 job 0 party 34 (leader row 15), held 1.0 s
+CROWD     turns on the spot: walker 231 at 179 s, 0.32 m net in 5 s, his body turned 390 deg; mode 4 state 0 why 4 act 0 job 0 party 34 (leader row 15), held 1.2 s
+CROWD     595 appeared, 129 out of a door, 7 went in, 491 left; turns on the spot so far 30 (people 12), doorway standers 0, door knots 0; the crowd's step 0.0151 ms on average (0.917 at worst)
+CROWD N-P. Wednesday 12:30: the player walks pavement 1031 (218 m, zone 2) at (127, 8) to and fro for 8 minutes, the camera 3.5 m behind him
+CROWD     750 appeared, 156 out of a door, 12 went in, 616 left; turns on the spot so far 116 (people 39), doorway standers 0, door knots 0; the crowd's step 0.0216 ms on average (0.807 at worst)
+CROWD     turners by what they were doing: mode 4 state 0 why 0 act 0: 34 (the first: walker 80 (Wed) at 271 s)
+CROWD     turners by what they were doing: mode 0 state 0 why 0 act 0: 22 (the first: walker 287 (Mon) at 293 s)
+CROWD     turners by what they were doing: mode 0 state 0 why 4 act 0: 18 (the first: walker 13 (Mon) at 280 s)
+CROWD     turners by what they were doing: mode 0 state 1 why 1 act 0: 8 (the first: walker 229 (Mon) at 276 s)
+CROWD     turners by what they were doing: mode 4 state 0 why 6 act 0: 7 (the first: walker 59 (Mon) at 7 s)
+CROWD     turners by what they were doing: mode 3 state 0 why 0 act 0: 6 (the first: walker 395 (Mon) at 310 s)
+CROWD     turners by what they were doing: mode 0 state 2 why 0 act 0: 5 (the first: walker 287 (Mon) at 293 s)
+CROWD     turners by what they were doing: mode 0 state 0 why 6 act 0: 4 (the first: walker 287 (Mon) at 294 s)
+CROWD   FAIL: N. no full body turns round on the spot (its walker moved under 0.6 m in 5 s, the body turned a full circle, 360 deg): 116 person-moments, 39 people, worst 736 deg
+CROWD   ok: O. nobody stands in a doorway over 3 s without going through (0 people, 0 s), no knot of 3 at a door for 5 s (0)
+CROWD   ok: P. nobody appears (0) or vanishes (0) within 70 m in view, nobody goes in short of a door (0); (44 appeared in view out of a door)
+CROWD   ok: Q. a low jet over the busy pavement: 108 of 108 people within 100 m react within 1.5 s (45 of them were walking, 63 standing, sitting, at work or in a group)
+CROWD     in the runner's way a metre before him: walker 17, 0.18 m off his line; mode 0 state 0 why 4 act 0, party 4 (leader row 16), 0.13 beside its line (half width 0.50), speed 0.00, held 0.7 s
+CROWD   ok: R. the player runs along it: of 20 people in his way 6 m ahead, 19 were clear of his line (0.45 m, or at the pavement's edge) a metre before him, 19 looked at him, 10 came within 0.6 m
+CROWD     four set down standing round the player: 4 of 4 turned to look at him within 3 s
+CROWD   ok: S. a group standing: its people do something (talk) 0 of 87 half-seconds idle; people standing within 3 m of the player 2 s or more: 5, 5 of them turned to look at him
+RESULT FAIL

@@ -77,6 +77,9 @@ uint32_t CityCrowd::job_ctx(int i) const {
 	const int r = (L >= 0 && L < crowd->hi && crowd->alive[L]) ? L : i;
 	const int s = crowd->seg[r];
 	const uint32_t zone = s >= 0 && s < (int)crowd->segs.size() ? 1u << std::min(std::max((int)crowd->segs[s].zone, 0), 4) : 1u << 1;
+	// (30 Nov, package B) a round's companion (the tourist's partner, the second missionary) is one of the street's people:
+	// the rounds have one body a sex, and a tourist couple were two of the same man (Yasin: "carbon copy npcs")
+	if (r != i && crowd->job[r] != pc::JOB_NONE && crowd->job[r] != pc::JOB_PATROL && crowd->job[r] != pc::JOB_GOER) return zone;
 	switch (crowd->job[r]) {
 		case pc::JOB_HOBO: return 1u << C_HOBO;
 		case pc::JOB_BEGGAR: return 1u << C_BEGGAR;
@@ -152,32 +155,60 @@ void CityCrowd::job_sexes() {
 int CityCrowd::cast_of(int i) {
 	if (!cast_loaded) cast_load();
 	if (cast_roles.empty() || !crowd || i < 0 || i >= 1024) return -1;
-	if (cast_row_id[i] == crowd->id[i]) return cast_row[i];
+	if (cast_row_id[i] == crowd->id[i] && !(cast_prov[i] && (crowd->goal[i] != -1 || (crowd->flags[i] & pc::F_RESIDENT)))) return cast_row[i];
 	const uint32_t h = crowd->look[i];
 	const int female = (h >> 3) & 1u;
 	const uint32_t ctx = cast_ctx(i);
 	const float hour = crowd->hour;
 	// the roles that fit: his sex, where he is, the hour; failing that, where he is at any hour (a beach at night);
 	// failing that, anybody of his sex who may walk a street (never a role kept for a place or a uniform)
-	int pick = -1;
-	for (int pass = 0; pass < 3 && pick < 0; pass++) {
+	// (30 Nov, play test R11 package B, Yasin: "carbon copy npcs everywhere there were more of that tourist and guy in
+	// different color variants all over that pavement") of the roles that fit, the one LEAST USED within 50 m of him (people
+	// already cast; his own group counts a hundred), ties in the order of his own hash (with nobody near: the same role as
+	// before). A round's companion (the tourist's partner, the second missionary) whose round has only that one body takes
+	// a body of the street instead (pass 3).
+	const float px = crowd->x[i], pz = crowd->z[i];
+	const int my_party = crowd->party[i];
+	auto near_use = [&](int k) {
 		int n = 0;
-		for (const CastRole &c : cast_roles) {
-			if (c.female != female) continue;
-			const bool fit = pass < 2 ? (c.where & ctx) != 0 : (c.where & STREETS) != 0;
-			if (fit && (pass > 0 || in_hours(hour, c.from, c.to))) n++;
+		for (int j = 0; j < crowd->hi && j < 1024; j++) {
+			if (j == i || !crowd->alive[j] || cast_row_id[j] != crowd->id[j] || cast_row[j] != k) continue;
+			if (my_party != 0 && crowd->party[j] == my_party) { n += 100; continue; }
+			const float dx = crowd->x[j] - px, dz = crowd->z[j] - pz;
+			if (dx * dx + dz * dz < 50.0f * 50.0f) n++;
 		}
+		return n;
+	};
+	const int L = crowd->leader[i];
+	const bool companion = L >= 0 && L != i && L < crowd->hi && crowd->job[L] != pc::JOB_NONE;
+	const int s_ = crowd->seg[i];
+	const uint32_t zone_ctx = s_ >= 0 && s_ < (int)crowd->segs.size() ? 1u << std::min(std::max((int)crowd->segs[s_].zone, 0), 4) : 1u << 1;
+	int pick = -1, best = 1 << 30;
+	for (int pass = 0; pass < 4; pass++) {
+		if (pass < 3 && pick >= 0) continue;
+		if (pass == 3 && !(companion && pick >= 0 && best / 64 >= 100)) break;
+		auto fits = [&](const CastRole &c) {
+			if (c.female != female) return false;
+			if (pass == 3) return (c.where & zone_ctx) != 0;
+			const bool f = pass < 2 ? (c.where & ctx) != 0 : (c.where & STREETS) != 0;
+			return f && (pass > 0 || in_hours(hour, c.from, c.to));
+		};
+		int n = 0;
+		for (const CastRole &c : cast_roles) if (fits(c)) n++;
 		if (n == 0) continue;
-		int want = (int)((h >> 4) % (uint32_t)n);
+		const int start = (int)((h >> 4) % (uint32_t)n);
+		int q = 0;
 		for (int k = 0; k < (int)cast_roles.size(); k++) {
-			const CastRole &c = cast_roles[k];
-			if (c.female != female) continue;
-			const bool fit = pass < 2 ? (c.where & ctx) != 0 : (c.where & STREETS) != 0;
-			if (!(fit && (pass > 0 || in_hours(hour, c.from, c.to)))) continue;
-			if (want-- == 0) { pick = k; break; }
+			if (!fits(cast_roles[k])) continue;
+			const int score = near_use(k) * 64 + (q - start + n) % n;   // (fewest near first; then his hash's order)
+			q++;
+			if (score < best) { best = score; pick = k; }
 		}
 	}
-	if (crowd->goal[i] != -1 || (crowd->flags[i] & pc::F_RESIDENT)) { cast_row_id[i] = crowd->id[i]; cast_row[i] = (int16_t)pick; }   // (not before he has chosen where he goes: one who appears and then makes for the beach is a beach goer)
+	// (not for good before he has chosen where he goes: one who appears and then makes for the beach is a beach goer;
+	// package B: kept meanwhile, so that the people cast near him see it, and cast once more when he has chosen)
+	cast_row_id[i] = crowd->id[i]; cast_row[i] = (int16_t)pick;
+	cast_prov[i] = (crowd->goal[i] != -1 || (crowd->flags[i] & pc::F_RESIDENT)) ? 0 : 1;
 	return pick;
 }
 

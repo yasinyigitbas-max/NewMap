@@ -720,17 +720,6 @@ void Crowd::walk_line(int i, float h, double clock) {
 		if (glance_t[i] > 0.0f) { glance_t[i] -= h; yaw[i] += clampf(wrap_pi(glance_yaw[i] - yaw[i]), -5.0f * h, 5.0f * h); }   // (package B: a look at the player, a jet, a horn)
 		else if (flags[i] & F_FACE) yaw[i] += clampf(wrap_pi(face_yaw[i] - yaw[i]), -5.0f * h, 5.0f * h);
 		float rs_;
-		if (cfg.local && S.kind == 0 && !(flags[i] & F_FACE) && S.hw < 1.3f && leader[i] < 0 && act[i] != A_FIGHT && act[i] != A_ARGUE) {
-			// (package B) stopped on a narrow pavement (a call, a look round): one step to his right edge, out of the others'
-			// way (he stood in the middle of a 1 m pavement and everybody behind him shuffled and turned back)
-			const float want = std::fabs(ls[i]) > 0.08f ? (ls[i] > 0.0f ? edge_off(S) : -edge_off(S)) : -edge_off(S) * (float)dir[i];   // (the edge he is nearer; in the middle his right)
-			if (std::fabs(want - ls[i]) > 0.02f) {
-				int hh = hint[i]; float qx, qy, qz, tx_, tz_;
-				const float nl = ls[i] + clampf(want - ls[i], -0.12f * h, 0.12f * h);   // (slowly: a quick step set the full body walking sideways and round)
-				at(S, u[i], nl, hh, qx, qy, qz, tx_, tz_);
-				if (free_at(i, qx, qz)) { ls[i] = nl; x[i] = qx; z[i] = qz; y[i] = qy; }
-			}
-		}
 		if (cfg.local && S.kind == 0 && runner_near(i, rs_)) {   // (package B) the player runs at him where he stands: a step out of his way
 			int hh = hint[i]; float ax, ay, az, tx_, tz_;
 			at(S, u[i], ls[i], hh, ax, ay, az, tx_, tz_);
@@ -938,7 +927,10 @@ void Crowd::walk_line(int i, float h, double clock) {
 	// (30 Nov, package B, cfg.local) he walks or he stands: no creeping at a few cm a second behind somebody. The full body
 	// sets off when its walker's point moves at 0.15 m/s and stops only when it is nearly still: a creep kept it walking
 	// round its walker's point (Yasin: "they kept turning s w n e without ever moving forward")
-	if (cfg.local && vd < 0.3f && S.kind == 0) vd = 0.0f;
+	if (cfg.local && vd < 0.3f && S.kind == 0) {
+		if (vd > 0.0f && lead_j >= 0 && lead_v < 0.1f && state[lead_j] != ST_WAIT && lead_gap >= 0.5f) blocked_t[i] += h;   // (held by one standing a little ahead: held all the same, so that he goes round or turns back in time)
+		vd = 0.0f;
+	}
 	// Right behind somebody who stands. If he waits at a kerb this one is going to as well, it queues behind him.
 	// Otherwise it is held as by any body in its way: it looks for a free place beside him (below).
 	bool queued = false;
@@ -957,9 +949,10 @@ void Crowd::walk_line(int i, float h, double clock) {
 	// (30 Nov, package B, cfg.local) sideways at 0.7 m/s only while he walks on or means to step aside (side_t); standing,
 	// his place across the pavement drifts slowly: the full body faces the way its walker's point moves, and a quick
 	// sideways shuffle on the spot turned it round and round (Yasin: "they kept turning s w n e")
-	float lat_v = (cfg.local && side_t[i] <= 0.0f && S.kind == 0) ? (v[i] < 0.25f ? 0.0f : std::min(0.7f, 0.15f + 0.5f * v[i])) : 0.7f;   // (sideways no faster than half his pace)
+	float lat_v = (cfg.local && side_t[i] <= 0.0f && S.kind == 0) ? (v[i] < 0.25f ? 0.0f : std::min(0.7f, 0.4f * v[i])) : 0.7f;   // (sideways no faster than 0.4 of his pace: creeping in a queue he swayed side to side)
 	float rs0_;
 	if (cfg.local && S.kind == 0 && runner_near(i, rs0_)) lat_v = 1.5f;   // (a quick step out of a runner's way)
+	if (cfg.local && S.kind == 0 && side_t[i] <= 0.0f && std::fabs(lat_goal - lt0) < 0.08f) lat_v = 0.0f;   // (package B: a few cm off his line he stays: following every small change made a zig-zag)
 	const float lt = clampf(lt0 + clampf(lat_goal - lt0, -lat_v * h, lat_v * h), -bound, bound);
 	float nu = u[i] + d * v[i] * h;
 	const float nl = lt * d;
@@ -1036,7 +1029,7 @@ void Crowd::walk_line(int i, float h, double clock) {
 	}
 	// (30 Nov, cfg.local) wedged for 20 s on a pavement with his held time starting again and again (between a group's
 	// seated leader and one of its people on a 1.5 m pavement, console test M): he turns round as one held 9 s does
-	if (cfg.local && still_t[i] > 20.0f && blocked_t[i] > 0.0f && S.kind == 0 && !hold_ && !queued && veto_what != 2) blocked_t[i] = 9.5f;
+	if (cfg.local && still_t[i] > 20.0f && (blocked_t[i] > 0.0f || wy == WHY_BLOCKED) && S.kind == 0 && !hold_ && !queued && veto_what != 2) blocked_t[i] = 9.5f;   // (package B: also one wedged among a group standing round its leader, whose held time never grew)
 	if (blocked_t[i] > 9.0f && S.kind == 0 && !hold_ && veto_what != 2) {
 		dir[i] = (int8_t)-d; nxt[i] = -1; pass[i] = 0; blocked_t[i] = 0.0f; side_t[i] = 0.0f; st.turned++; route_n[i] = 0; goal[i] = -1; side_sgn[i] = 0;
 		if (cfg.local && job[i] == JOB_NONE) { free_place(i); goal[i] = -3; wander_n[i] = 1; }   // (package B: he walks off this way for a pavement; an errand behind him turned him straight round again: 360 degrees on the spot)

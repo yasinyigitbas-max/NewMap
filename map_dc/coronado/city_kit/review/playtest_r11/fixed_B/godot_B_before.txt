@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: The separate rendering thread feature is experimental. Feel free to try it since it will eventually become a stable feature.
+However, bear in mind that at the moment it can lead to project crashes or instability.
+So, unless you want to test the engine, set the "rendering/driver/threads/thread_model" project setting to 'Safe'.
+     at: setup2 (main/main.cpp:3518)
+
+PLAYB  ok: a busy pavement to walk ((127.0, 9.37771, 8.451172))
+PLAYB  copies: 116 looks, most 39 people in view; 116 looks with a copy in view within 25 m; 57 different pairs (["npc_49", "npc_22", "npc_10", "npc_47", "npc_23", "npc_44", "npc_30", "npc_16"]); 6 pairs in one group (["npc_47", "npc_26", "npc_40", "npc_25"])
+PLAYB  FAIL: no group of two or more of the same body (6); copies in view within 25 m measured: 57 pairs in 116 of 116 looks
+PLAYB  the jet: passes 1 (low 1), nearest 168 m; the crowd's stared 14
+PLAYB  FAIL: a low jet: 14 of 109 people within 100 m looked at it (stopped and stared, flinched, filmed, or turned to it)
+PLAYB  ok: the cafe bi_hs_b1_amber_cafe_0 opens
+PLAYB  the cafe, 90 s: 5 customers in, 3 sales, 0 greetings, 0 words over the counter; 0 browse spots left out on the clerk's side; customers seen on the clerk's side 54 of 571 looks
+PLAYB  FAIL: the clerk greets who comes in (0 of 5)
+PLAYB  FAIL: the clerk has a word with each customer at his counter before the pay (0 words, 3 sales)
+PLAYB  FAIL: no customer on the clerk's side of the counter (54 of 571 looks)
+RESULT FAIL (5)

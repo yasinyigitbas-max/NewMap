@@ -798,6 +798,9 @@ void CityCrowd::alarm(const Vector3 &p_at, float p_radius, float p_seconds, int 
 	}
 	alarms_recent.push_back(Alarm{ p_at, own_clock });
 	crowd->scare(p_at.x, p_at.z, p_radius, p_seconds);
+	// (30 Nov, package B, Yasin: "they dont meaningfully react to anything around them") beyond the fright's reach it is
+	// heard: people farther off turn to it, some stop and look (a shot, a crash, a fall)
+	if (crowd->cfg.local) crowd->hear(p_at.x, p_at.z, p_radius * 2.5f, p_kind == 5 ? pc::Crowd::NOISE_SHOT : (p_kind == 2 || p_kind == 3 ? pc::Crowd::NOISE_CRASH : pc::Crowd::NOISE_FALL));
 	if (p_kind >= 0 && p_kind < 8) alarms[p_kind]++;
 	emit_signal("crowd_event", 18, -1, p_kind, 0.0);
 }
@@ -1767,6 +1770,7 @@ Array CityCrowd::people_near(const Vector3 &p_at, double p_radius) const {
 		Dictionary d;
 		d["id"] = crowd->id[i]; d["at"] = Vector3(crowd->x[i], crowd->y[i], crowd->z[i]); d["yaw"] = crowd->yaw[i]; d["speed"] = crowd->v[i];
 		d["mode"] = (int)crowd->mode[i]; d["act"] = (int)crowd->act[i]; d["state"] = (int)crowd->state[i]; d["party"] = crowd->party[i]; d["goal"] = crowd->goal[i]; d["round"] = (int)crowd->job[i]; d["round_name"] = String(pc::Crowd::JOBS[crowd->job[i] < pc::JOB_N ? crowd->job[i] : 0].name);   // (30 Nov: his round, JOB_*)
+		d["glance"] = crowd->glance_t[i];   // (package B: seconds left of a look at something: the player, a jet, a horn)
 		out.push_back(d);
 	}
 	return out;
@@ -2256,6 +2260,7 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("hide", "id", "on"), &CityCrowd::hide);
 	ClassDB::bind_method(D_METHOD("to_body", "id", "on", "at"), &CityCrowd::to_body);
 	ClassDB::bind_method(D_METHOD("scare", "at", "radius", "seconds"), &CityCrowd::scare);
+	ClassDB::bind_method(D_METHOD("hear", "at", "radius", "kind"), &CityCrowd::hear);
 	ClassDB::bind_method(D_METHOD("bus_at", "place", "on", "door", "get_off"), &CityCrowd::bus_at);
 	ClassDB::bind_method(D_METHOD("bench_off", "place", "off"), &CityCrowd::bench_off);
 	ClassDB::bind_method(D_METHOD("place_near", "at", "kind", "radius"), &CityCrowd::place_near);

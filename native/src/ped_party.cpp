@@ -177,7 +177,7 @@ void Crowd::follow(int i, float h) {
 	if (dd > 2.0f) lagf[L] = std::min(lagf[L], dd > 3.5f ? 0.0f : 0.5f);   // the leader slows for it, and waits
 	if (!cars.empty() && tier[i] == TIER_FULL && dodge(i, 0.0f)) return;   // a car comes at it: out of the way
 	ty[i] = gy;
-	if (dd < 0.12f || (cfg.local && dd < 0.35f && v[L] < 0.2f && v[i] < 0.3f)) {   // (package B: a leader standing or creeping: his people stand, no shuffling a few cm about)
+	if (dd < 0.12f || (cfg.local && dd < (gather ? 0.35f : 0.6f) && v[L] < (gather ? 0.2f : 0.5f) && v[i] < 0.3f)) {   // (package B: a leader standing or creeping: his people stand, no shuffling a few cm about)
 		v[i] = 0.0f; still_t[i] = 0.0f;
 		if (glance_t[i] > 0.0f) { glance_t[i] -= h; yaw[i] += clampf(wrap_pi(glance_yaw[i] - yaw[i]), -5.0f * h, 5.0f * h); }   // (package B: a look at the player, a jet)
 		else if (gather) yaw[i] += clampf(wrap_pi(std::atan2(x[L] - x[i], z[L] - z[i]) - yaw[i]), -5.0f * h, 5.0f * h);

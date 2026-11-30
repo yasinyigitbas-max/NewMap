@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: The separate rendering thread feature is experimental. Feel free to try it since it will eventually become a stable feature.
+However, bear in mind that at the moment it can lead to project crashes or instability.
+So, unless you want to test the engine, set the "rendering/driver/threads/thread_model" project setting to 'Safe'.
+     at: setup2 (main/main.cpp:3518)
+
+PLAYB  ok: a busy pavement to walk ((127.0, 9.37771, 8.451172))
+PLAYB  copies: 116 looks, most 44 people in view; 92 looks with a copy in view within 25 m; 27 different pairs (["npc_16", "npc_44", "npc_23", "npc_46", "npc_48", "npc_34", "npc_33", "npc_29"]); 0 pairs in one group ([])
+PLAYB  ok: no group of two or more of the same body (0); copies in view within 25 m measured: 27 pairs in 92 of 116 looks
+PLAYB  the jet: passes 1 (low 1), nearest 168 m; the crowd's stared 44
+PLAYB  ok: a low jet: 106 of 113 people within 100 m looked at it (stopped and stared, flinched, filmed, or turned to it)
+PLAYB  ok: the cafe bi_hs_b1_amber_cafe_0 opens
+PLAYB  the cafe, 90 s: 5 customers in, 4 sales, 4 greetings, 4 words over the counter; 0 browse spots left out on the clerk's side; customers seen on the clerk's side 72 of 560 looks
+PLAYB  ok: the clerk greets who comes in (4 of 5)
+PLAYB  ok: the clerk has a word with each customer at his counter before the pay (4 words, 4 sales)
+PLAYB  FAIL: no customer on the clerk's side of the counter (72 of 560 looks)
+RESULT FAIL (1)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.

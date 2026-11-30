@@ -34,6 +34,12 @@ const StringName &TAKE() { static const StringName s("ual/Interact"); return s; 
 const StringName &LOOK() { static const StringName s("ual/Idle_LookAround_Loop"); return s; }
 const StringName &IDLE() { static const StringName s("ual/Idle_Loop"); return s; }
 const StringName &NO() { static const StringName s("ual/Idle_No_Loop"); return s; }
+// (30 Nov, play test R11 package B, Yasin: "shop keepers dont interact with shoppers at all") the clerk greets who comes in,
+// talks with the one at his counter before the pay, and thanks him after it
+const StringName &WAVE() { static const StringName s("x/g_wave"); return s; }
+const StringName &TALKING() { static const StringName s("ual/Idle_Talking_Loop"); return s; }
+const StringName &THANKS() { static const StringName s("x/g_thanks"); return s; }
+const float TALK_S = 1.6f;   // (a word over the counter before the pay)
 // the pay: four moves, 1.4 s each: rung up, the money over, the goods over, taken
 const float STEP_S = 1.4f;
 } // namespace
@@ -70,7 +76,22 @@ CityShops::Spots CityShops::spots_of(const String &p_room) const {
 	sp.staff = v3(st); sp.staff_yaw = (float)(double)st[2];
 	sp.queue = v3(qu); sp.queue_yaw = (float)(double)qu[2];
 	sp.door_in = v3(di); sp.door_out = v3(dout);
-	for (int k = 0; k < br.size(); k++) { const Array b = br[k]; if (b.size() >= 3) { sp.browse.push_back(v3(b)); sp.browse_yaw.push_back((float)(double)b[2]); } }
+	// (30 Nov, package B, Yasin: "tourist behind the counter, they shouldnt be able to go there") a shelf on the clerk's
+	// side of the till (more than 0.2 m past the line through the middle of the counter, within 1.6 m of the till across)
+	// is the clerk's: no customer is sent there. (The counter's own box is not in room_people.json; this is the rule of
+	// reports/PLAYTEST_B.md, from the till and queue spots.)
+	const Vector3 s_at = v3(st), q_at = v3(qu), mid = (s_at + q_at) * 0.5f;
+	Vector3 ax = q_at - s_at; ax.y = 0.0f;
+	const float al = ax.length();
+	if (al > 1.0e-3f) ax /= al;
+	for (int k = 0; k < br.size(); k++) {
+		const Array b = br[k];
+		if (b.size() < 3) continue;
+		const Vector3 p = v3(b), r = p - mid;
+		const float along = r.x * ax.x + r.z * ax.z, across = std::fabs(r.x * ax.z - r.z * ax.x);
+		if (al > 1.0e-3f && along < -0.2f && across < 1.6f) { sp.behind++; continue; }
+		sp.browse.push_back(p); sp.browse_yaw.push_back((float)(double)b[2]);
+	}
 	const Array se = d.get("seats", Array());
 	for (int k = 0; k < se.size(); k++) { const Array b = se[k]; if (b.size() >= 3) { sp.seats.push_back(v3(b)); sp.seat_yaw.push_back((float)(double)b[2]); } }
 	sp.ok = true;
@@ -269,7 +290,8 @@ void CityShops::pay_update(Shop &s, double p_delta) {
 				g->add_money(-price);
 				if (CityHud *h = Object::cast_to<CityHud>(g->get_hud())) h->note(String("Bought ") + item + String("  -$") + String::num_int64(price), tr + String::utf8(" aldın"), 2.5);
 			}
-			cr->actor_stand(s.cashier, sy, C_IDLE(), -1.0, 0);
+			if (player) cr->actor_stand(s.cashier, sy, C_IDLE(), -1.0, 0);
+			else cr->actor_stand(s.cashier, sy, THANKS(), -2.0, 8301 + sales);   // (package B: a thank-you to the customer)
 			sales++;
 			for (Customer &c : s.cust) {
 				if (c.walker != s.pay_who) continue;
@@ -298,9 +320,18 @@ void CityShops::shop_update(Shop &s, double p_delta) {
 	if (s.next <= 0.0f && (int)s.cust.size() < MAX_CUSTOMERS) {
 		const Vector3 at = w(s, s.sp.door_out), in = w(s, s.sp.door_in);
 		const int c = cr->actor_place(at, 0, std::atan2(in.x - at.x, in.z - at.z), 10);
-		if (c >= 0) { Customer cu; cu.walker = c; cu.st = C_IN; s.cust.push_back(cu); cr->actor_go(c, in, 1.25, 0.3); customers_in++; }
+		if (c >= 0) {
+			Customer cu; cu.walker = c; cu.st = C_IN; s.cust.push_back(cu); cr->actor_go(c, in, 1.25, 0.3); customers_in++;
+			if (s.pay_who == -2 && s.greet_t <= 0.0f) {   // (package B) the clerk looks up at him and greets him (a wave, "hello")
+				const Vector3 cp = w(s, s.sp.staff);
+				cr->actor_stand(s.cashier, std::atan2(in.x - cp.x, in.z - cp.z), WAVE(), -2.0, 8201 + greets);
+				cr->emit_signal("crowd_event", 8, s.cashier, 0, 0.0);   // (pc::E_MEET with f 0: CityTalk's "greet")
+				s.greet_t = 2.2f; greets++;
+			}
+		}
 		s.next = 8.0f + 10.0f * rnd();
 	}
+	if (s.greet_t > 0.0f) { s.greet_t -= dt; if (s.greet_t <= 0.0f && s.pay_who == -2) cr->actor_stand(s.cashier, wyaw(s, s.sp.staff_yaw), C_IDLE(), -1.0, 0); }
 	for (Customer &c : s.cust) {
 		if (c.st == C_GONE) continue;
 		if (!cr->walker_alive(c.walker) || !cr->is_actor(c.walker)) { c.st = C_GONE; continue; }
@@ -340,7 +371,13 @@ void CityShops::shop_update(Shop &s, double p_delta) {
 				if (!taken) { cr->actor_go(c.walker, w(s, s.sp.queue), 1.0, 0.2); c.st = C_QUEUE; c.t = 0.0f; }
 			} break;
 			case C_QUEUE:   // at the counter: his turn when the cashier is free
-				if ((cr->actor_arrived(c.walker) || c.t > 15.0f) && s.pay_who == -2) {
+				if ((cr->actor_arrived(c.walker) || c.t > 15.0f) && s.pay_who == -2 && c.talk == 0) {
+					// (package B) a word over the counter first: the clerk turns to him and talks, he answers; then the pay
+					cr->actor_stand(c.walker, wyaw(s, s.sp.queue_yaw), TALKING(), -1.0, 0);
+					cr->actor_stand(s.cashier, wyaw(s, s.sp.staff_yaw), TALKING(), -1.0, 0);
+					cr->emit_signal("crowd_event", 8, s.cashier, c.walker, 0.0);   // ("hello": CityTalk's "greet")
+					c.talk = 1; c.t = 0.0f; s.greet_t = 0.0f; talks++;
+				} else if (c.talk == 1 && c.t > TALK_S) {
 					cr->actor_stand(c.walker, wyaw(s, s.sp.queue_yaw), IDLE(), -1.0, 0);
 					s.pay_who = c.walker; s.pay_t = 0.0f; s.pay_step = 0; c.st = C_PAY; c.t = 0.0f;
 				}
@@ -470,6 +507,8 @@ Array CityShops::shops_info() const {
 
 Dictionary CityShops::stats() const {
 	Dictionary d;
+	d["greets"] = greets; d["talks"] = talks;   // (package B: the clerk greeted a newcomer; a word over the counter before a pay)
+	{ int behind = 0; for (const Shop &q : shops) behind += q.sp.behind; d["browse_behind_dropped"] = behind; }
 	d["shops"] = (int)shops.size(); d["sales"] = sales; d["buys"] = buys; d["refused"] = refused; d["customers_in"] = customers_in; d["customers_out"] = customers_out; d["sat_down"] = sat_down; d["got_up"] = got_up; d["screens"] = screens; d["loaded"] = loaded; d["rooms_known"] = data.size();
 	return d;
 }

@@ -434,6 +434,20 @@ void Crowd::job_found() {
 				if (d2 > cfg.ring_out * cfg.ring_out || d2 < 15.0f * 15.0f || spawn_seen(P.x, P.z) || seen_at(P.x, P.z)) continue;
 			}
 			if (!free_at(-1, P.x, P.z)) continue;
+			if (cfg.local && door_place(P)) {   // (package B) he stands beside the door: that spot must be free (on either side)
+				float bx_, bz_, by_;
+				const uint32_t keep = look[0];
+				(void)keep;
+				const float ox = P.ax - P.x, oz = P.az - P.z, ol = std::sqrt(ox * ox + oz * oz);
+				bool any = false;
+				for (int sg = -1; sg <= 1 && !any; sg += 2) {
+					const float ux = ol > 0.3f ? ox / ol : std::sin(P.yaw), uz = ol > 0.3f ? oz / ol : std::cos(P.yaw);
+					const float out = std::min(1.4f, std::max(ol - 0.3f, 0.6f));
+					bx_ = P.x + ux * out + uz * 1.3f * (float)sg; bz_ = P.z + uz * out - ux * 1.3f * (float)sg; (void)by_;
+					any = free_at(-1, bx_, bz_);
+				}
+				if (!any) continue;
+			}
 			const int i = job_put(j, p);
 			if (i < 0) return;
 			stay_t[i] *= 0.3f + 0.7f * rnd();
@@ -453,7 +467,11 @@ int Crowd::job_put(int j, int p) {
 	if (P.kind != PL_HOME && P.kind != PL_SHOP) occ[p] = id[i];
 	if (job_n[i] > 0 && job_n[i] < 127) job_n[i]--;
 	tx[i] = P.x; tz[i] = P.z; ty[i] = P.y; tyaw[i] = P.yaw;
-	if (cfg.local && door_place(P)) beside_door(i, P, 1.4f, 1.3f, tx[i], tz[i], tyaw[i]);   // (package B: never in the doorway)
+	if (cfg.local && door_place(P)) {   // (package B: never in the doorway; beside it, on the side that is free)
+		beside_door(i, P, 1.4f, 1.3f, tx[i], tz[i], tyaw[i]);
+		if (!free_at(i, tx[i], tz[i])) { look[i] ^= 32u; beside_door(i, P, 1.4f, 1.3f, tx[i], tz[i], tyaw[i]); }
+		if (!free_at(i, tx[i], tz[i])) { kill(i, 2); return -1; }
+	}
 	move_row(i, tx[i], tz[i]); y[i] = py[i] = P.y; yaw[i] = pyaw[i] = tyaw[i];
 	if (j == JOB_WORKER) carry[i] = 2;
 	arrive(i);
@@ -751,6 +769,7 @@ void Crowd::stay_step(int i, float h) {
 				goal[j] = g; goal_seg[j] = goal_seg[i]; goal_u[j] = goal_u[i]; enter_goal[j] = 1; stay_t[j] = 0.0f; route_n[j] = 0;
 				mode[j] = M_OFF; state[j] = ST_WALK; act[j] = A_NONE; bx[j] = x[j]; bz[j] = z[j];
 				tx[j] = P.x; tz[j] = P.z; ty[j] = P.y; tyaw[j] = P.yaw; blocked_t[j] = 0.0f;
+				thin[j] = 1; thin_t[j] = 0.0f;   // (shoulder to shoulder with his people a moment ago: turned to squeeze through the door)
 				continue;
 			}
 			leader[j] = -1; party[j] = 0; st.went_in++; kill(j, 3);   // its people go in with it
