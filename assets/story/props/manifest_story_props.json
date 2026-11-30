@@ -23,7 +23,8 @@
    0,
    0.045,
    0.16
-  ]
+  ],
+  "story_use": "not used by the story; kept as world props"
  },
  "alien_puddler": {
   "file": "alien_puddler.glb",
@@ -49,7 +50,8 @@
    0,
    0.05,
    0.175
-  ]
+  ],
+  "story_use": "not used by the story; kept as world props"
  },
  "alien_lifter": {
   "file": "alien_lifter.glb",
@@ -80,7 +82,8 @@
    0,
    0,
    0.33
-  ]
+  ],
+  "story_use": "not used by the story; kept as world props"
  },
  "alien_hummer": {
   "file": "alien_hummer.glb",
@@ -106,7 +109,8 @@
    0,
    0.05,
    0.2
-  ]
+  ],
+  "story_use": "not used by the story; kept as world props"
  },
  "alien_shrinker": {
   "file": "alien_shrinker.glb",
@@ -132,7 +136,8 @@
    0,
    0.04,
    0.24
-  ]
+  ],
+  "story_use": "not used by the story; kept as world props"
  },
  "alien_goo_bomb": {
   "file": "alien_goo_bomb.glb",
@@ -153,7 +158,8 @@
     ]
    },
    "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
-  }
+  },
+  "story_use": "not used by the story; kept as world props"
  },
  "alien_goo_splat": {
   "file": "alien_goo_splat.glb",
@@ -163,7 +169,8 @@
    2.377,
    0.07,
    2.664
-  ]
+  ],
+  "story_use": "not used by the story; kept as world props"
  },
  "melee_frying_pan": {
   "file": "melee_frying_pan.glb",
@@ -184,7 +191,8 @@
     ]
    },
    "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
-  }
+  },
+  "story_use": "not used by the story; kept as world props"
  },
  "melee_pool_cue": {
   "file": "melee_pool_cue.glb",
@@ -210,7 +218,8 @@
     ]
    },
    "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
-  }
+  },
+  "story_use": "billiards cue (Crown & Anchor, Alley Cat, English Club pool tables); not a weapon"
  },
  "melee_wrench": {
   "file": "melee_wrench.glb",
@@ -231,7 +240,8 @@
     ]
    },
    "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
-  }
+  },
+  "story_use": "not used by the story; kept as world props"
  },
  "melee_tyre_iron": {
   "file": "melee_tyre_iron.glb",
@@ -252,7 +262,8 @@
     ]
    },
    "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
-  }
+  },
+  "story_use": "not used by the story; kept as world props"
  },
  "navy_net_gun": {
   "file": "navy_net_gun.glb",
@@ -283,7 +294,8 @@
    0,
    0.05,
    0.31
-  ]
+  ],
+  "story_use": "not used by the story; kept as world props"
  },
  "navy_stun_rifle": {
   "file": "navy_stun_rifle.glb",
@@ -314,7 +326,8 @@
    0,
    0.06,
    0.455
-  ]
+  ],
+  "story_use": "not used by the story; kept as world props"
  },
  "navy_net": {
   "file": "navy_net.glb",
@@ -324,7 +337,8 @@
    2.052,
    0.06,
    2.06
-  ]
+  ],
+  "story_use": "not used by the story; kept as world props"
  },
  "finch_binoculars": {
   "file": "finch_binoculars.glb",
@@ -503,5 +517,57 @@
    1.2
   ],
   "note": "the painted horizon at the edge (40 m section, curved), a ladder, a landing and the CREW door with its wheel; two materials: sky_wall (shader paint) and story_props. The water line is y = 0; the face is z = 0 at the middle; the visitor comes from -Z."
+ },
+ "bar_dart": {
+  "file": "bar_dart.glb",
+  "tris": 112,
+  "note": "a dart for the kit dartboard (Crown & Anchor, Alley Cat: ROMANCE.md darts); point +Z; set of three = 3 instances",
+  "size_m": [
+   0.034,
+   0.034,
+   0.136
+  ],
+  "grips": {
+   "hold": "throw",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     -0.02
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  },
+  "muzzle": [
+   0,
+   0,
+   0.032
+  ]
+ },
+ "bar_karaoke_mic": {
+  "file": "bar_karaoke_mic.glb",
+  "tris": 320,
+  "note": "a karaoke microphone (Crown & Anchor KARAOKE night: ROMANCE.md); head +Z; mx/Singing",
+  "size_m": [
+   0.056,
+   0.054,
+   0.329
+  ],
+  "grips": {
+   "hold": "mic",
+   "points": {
+    "grip_r": [
+     0,
+     0,
+     -0.09
+    ]
+   },
+   "space": "glTF / Godot local, metres, Y up, business end +Z, origin = grip_r"
+  },
+  "muzzle": [
+   0,
+   0,
+   0.027
+  ]
  }
 }

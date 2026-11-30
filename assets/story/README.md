@@ -14,7 +14,7 @@ here is made in Blender 5.3 by script (no hand edits, nothing downloaded), check
 | Goo | 760 / low 264; tank 140 | 1; tank 2 | 256 + 128 ~0.1 MB | one AnimationPlayer + skeleton (+ 2 shape keys while filling the tank) |
 | puddle | 308 (+ a hat 110-176) | 1 (+1) | Goo's + hat 128 | one AnimationPlayer + skeleton |
 | ship | hull 1,668 / 468 / 144; beam 48; water 128; interior 1,544 | hull 1 (+ beam, + water); interior 2 + 3 lights | 1024 ~1.3 MB (can be 512) + placeholder 512 ~0.34 MB | the demo's AnimationPlayer moves one node |
-| props | 14-592 each; sky wall 792 | 1 each | 512 ~0.34 MB for all 27 | none |
+| props | 14-592 each; sky wall 792 | 1 each | 512 ~0.34 MB for all 29 | none |
 
 All opaque except: the shark's wake and the splash, the ship's beam and water curtain, the tank glass (alpha-blended,
 small) and the net (cut-out). Nothing casts a shadow it should not (alpha materials do not; the flock is off).
@@ -178,6 +178,13 @@ The usual view is a dorsal fin circling and going under; it is seen whole only i
   door is a closed panel; the room is a stage set (it is not inside the hull's shape).
 
 ## 6. Story props that were not in the kit (`props/`)
+**Story change (Yasin, 30 Nov): "remove the alien weapons and only use the weapons existing in the game".** The
+alien weapons and the Earth weapons below that the story no longer names are kept (files untouched) but marked
+**not used by the story; kept as world props** here and in `manifest_story_props.json` (`story_use`). The story's
+weapons are the kit's own (`assets/coronado_kit/props/weapons/`): fists, bat, crowbar, golf club, knife, molotov,
+the pistols, sawn-off, shotgun, SMG, rifle. Rule from now on: an asset is made only when the current story on
+`story/alien-status` asks for it; anything else is listed for Yasin.
+
 Checked first against the kit (`assets/coronado_kit/`, 536 named models): it already has the bat, the knife, the
 crowbar, the golf club, pistols, rifle, shotguns and smg (`props/weapons`), buoys (`buoy_can`, `buoy_nun`,
 `buoy_mooring`), the taxi, the panel and delivery vans, the water tower, the pool table, books, the lifeguard tower,
@@ -187,20 +194,20 @@ triangles, size, grip points, muzzle; hand props: Y up, business end +Z, origin 
 
 | prop | triangles | what |
 |---|---|---|
-| `alien_stopper` | 376 | freezes one person or car; a ring emitter with a teal core |
-| `alien_puddler` | 452 | turns a person into a green puddle (the "laser" that is not a laser): a glowing bulb on top |
-| `alien_lifter` | 268 | lifts a thing and throws it: a two-pronged wand, glow between the prongs |
-| `alien_hummer` | 530 | a push of sound: a horn that knocks people over and breaks glass; rings glow blue |
-| `alien_shrinker` | 466 | shrinks a car or a person to toy size: a slim tube with stacked lens rings |
-| `alien_goo_bomb` | 592 | thrown: a green ball in a white cage; where it lands use alien_goo_splat |
-| `alien_goo_splat` | 432 | the goo bomb on the road (2.4 m): feet and tyres stick; Goo's material (puddle_mat) |
-| `melee_frying_pan` | 244 | a cast-iron frying pan (the fuel-dock fight) |
-| `melee_pool_cue` | 144 | a pool cue, 1.45 m (the bar fight); the kit has the pool table |
-| `melee_wrench` | 156 | a 35 cm open-end spanner |
-| `melee_tyre_iron` | 120 | a bent tyre iron (lug wrench and pry end) |
-| `navy_net_gun` | 376 | Navy net launcher: a wide orange mouth with four weights; fires navy_net |
-| `navy_stun_rifle` | 408 | Navy stun rifle: white and yellow, blue coil rings at the muzzle |
-| `navy_net` | 264 | the net (2 x 2 m, a 7 x 7 grid you can bend over a person; cord cut out of the atlas) |
+| `alien_stopper` | 376 | **Not used by the story; kept as world props.** freezes one person or car; a ring emitter with a teal core |
+| `alien_puddler` | 452 | **Not used by the story; kept as world props.** turns a person into a green puddle (the "laser" that is not a laser): a glowing bulb on top |
+| `alien_lifter` | 268 | **Not used by the story; kept as world props.** lifts a thing and throws it: a two-pronged wand, glow between the prongs |
+| `alien_hummer` | 530 | **Not used by the story; kept as world props.** a push of sound: a horn that knocks people over and breaks glass; rings glow blue |
+| `alien_shrinker` | 466 | **Not used by the story; kept as world props.** shrinks a car or a person to toy size: a slim tube with stacked lens rings |
+| `alien_goo_bomb` | 592 | **Not used by the story; kept as world props.** thrown: a green ball in a white cage; where it lands use alien_goo_splat |
+| `alien_goo_splat` | 432 | **Not used by the story; kept as world props.** the goo bomb on the road (2.4 m): feet and tyres stick; Goo's material (puddle_mat) |
+| `melee_frying_pan` | 244 | **Not used by the story; kept as world props.** a cast-iron frying pan (the fuel-dock fight) |
+| `melee_pool_cue` | 144 | **Billiards cue** (the pool tables in the Crown & Anchor, the Alley Cat and the English Club). Not a weapon. |
+| `melee_wrench` | 156 | **Not used by the story; kept as world props.** a 35 cm open-end spanner |
+| `melee_tyre_iron` | 120 | **Not used by the story; kept as world props.** a bent tyre iron (lug wrench and pry end) |
+| `navy_net_gun` | 376 | **Not used by the story; kept as world props.** Navy net launcher: a wide orange mouth with four weights; fires navy_net |
+| `navy_stun_rifle` | 408 | **Not used by the story; kept as world props.** Navy stun rifle: white and yellow, blue coil rings at the muzzle |
+| `navy_net` | 264 | **Not used by the story; kept as world props.** the net (2 x 2 m, a 7 x 7 grid you can bend over a person; cord cut out of the atlas) |
 | `finch_binoculars` | 320 | Finch's binoculars (he never lowers them): hold at the face, front +Z |
 | `finch_telescope` | 260 | Finch's brass telescope on a tripod (the van at the Crest Lookout); stands on its feet at y = 0 |
 | `zib_notebook` | 48 | Zib's notebook (everything Zib writes down, slightly wrong) and its glowing pen |
@@ -215,6 +222,8 @@ triangles, size, grip points, muzzle; hand props: Y up, business end +Z, origin 
 | `prop_clipboard` | 36 | the host's forms on a clipboard (the attic studio); Vince's contract uses the same |
 | `prop_badge` | 16 | the release badge on a lanyard (worn; Goo steals it in 2.1) |
 | `sky_wall` | 792 | the painted horizon at the edge (40 m section, curved), a ladder, a landing and the CREW door with its wheel; two materials: sky_wall (shader paint) and story_props. The water line is y = 0; the face is z = 0 at the middle; the visitor comes from -Z. |
+| `bar_dart` | 112 | a dart for the kit's dartboard (ROMANCE.md: darts at the Crown & Anchor and the Alley Cat); point +Z, three instances make a set |
+| `bar_karaoke_mic` | 320 | a karaoke microphone (ROMANCE.md: karaoke night at the Crown & Anchor; mx/Singing); head +Z |
 
 - The goo-bomb splat uses Goo's puddle material; the net is cut out of the atlas (`story_net_mat.tres`, alpha scissor:
   a cut-out, allowed because it is small and brief); the sky wall's paint is a shader with no texture
@@ -234,9 +243,8 @@ triangles, size, grip points, muzzle; hand props: Y up, business end +Z, origin 
 - **Vehicles:** the housemate's car, Sal's taxi with a second brake (the kit taxi plus a pedal), white Navy vans
   (a repaint of the kit's van), the book bike (a cargo bike with books), the ship as a flyable vehicle (the hull here
   is the base; it needs collision and a pilot seat).
-- **Effects:** what each alien weapon does to the world (the freeze, the sound push, the shrink, the lift, the green
-  glow it leaves, the Hum meter), the green light in the bedroom (the ship's beam shader can do it), muzzle and hit
-  effects for the Navy guns, bubbles and blood for the shark (left out on purpose).
+- **Effects:** the green light in the bedroom (the ship's beam shader can do it), bubbles and blood for the shark
+  (left out on purpose).
 - **Clothing:** the CREW jacket (worn, and lying on the chair): the character side (Meshy).
 - **Check in the kit:** that the kit buoys are orange (the story's buoy line); that the water tower can be climbed;
   a wine glass for 2.3 (the kit's food-service sets were not searched item by item).

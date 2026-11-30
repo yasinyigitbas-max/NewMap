@@ -373,8 +373,48 @@ def sky_wall():
     print('TRIS sky_wall', tri_count(wall))
 
 
-for fn in (stopper, puddler, lifter, hummer, shrinker, goo_bomb, goo_splat, frying_pan, pool_cue, wrench, tyre_iron, net_gun,
-           stun_rifle, net, binoculars, telescope, notebook, feathers, tape_recorder, stamp, clipboard, badge, sky_wall):
-    fn()
-json.dump(MANIFEST, open(os.path.join(OUT, 'manifest_story_props.json'), 'w'), indent=1)
+# ------------------------------------------------------------------ the bars (ROMANCE.md: darts, karaoke); the kit has the dartboard
+def dart():
+    m = M(512)
+    cyl(m, (0, 0, 0.0), (0, 0, 0.032), 0.0035, 0.0012, 6, S('steel'), caps=False)          # point, +Z
+    lathe(m, (0, 0, -0.045), Z, [(0.0, 0.0), (0.004, 0.003), (0.0055, 0.02), (0.006, 0.035), (0.0045, 0.045)], 8, S('brass'))
+    cyl(m, (0, 0, -0.075), (0, 0, -0.045), 0.0025, 0.0028, 6, S('black_plastic'), caps=False)
+    for a in (0, 90):
+        box(m, (0, 0, -0.088), (0.034, 0.0006, 0.032), S('rubber_red'), R=rot(roll=a))    # flights, a cross
+    save('bar_dart', m, note='a dart for the kit dartboard (Crown & Anchor, Alley Cat: ROMANCE.md darts); point +Z; set of three = 3 instances',
+         grips={'grip_r': [0, 0, -0.02]}, muzzle=[0, 0, 0.032], hold='throw')
+
+
+def karaoke_mic():
+    m = M(512)
+    lathe(m, (0, 0, -0.17), Z, [(0.0, 0.0), (0.011, 0.002), (0.013, 0.02), (0.016, 0.13), (0.020, 0.15), (0.024, 0.16)], 10, S('black_plastic'), cap0=True)
+    sphere(m, (0, 0, 0.0), 0.027, 10, 6, S('chrome'), squash=(1, 1, 1.05))
+    torus(m, (0, 0, -0.012), Z, 0.025, 0.003, 10, 4, S('gunmetal'))
+    cyl(m, (0, 0, -0.185), (0, -0.02, -0.30), 0.004, 0.004, 5, S('rubber'), caps=False)   # a stub of cable
+    save('bar_karaoke_mic', m, note='a karaoke microphone (Crown & Anchor KARAOKE night: ROMANCE.md); head +Z; mx/Singing',
+         grips={'grip_r': [0, 0, -0.09]}, muzzle=[0, 0, 0.027], hold='mic')
+
+
+# props the story no longer uses (Yasin 30 Nov: "only use the weapons existing in the game"): kept as world props
+NOT_IN_STORY = ['alien_stopper', 'alien_puddler', 'alien_lifter', 'alien_hummer', 'alien_shrinker', 'alien_goo_bomb', 'alien_goo_splat',
+                'navy_net_gun', 'navy_stun_rifle', 'navy_net', 'melee_frying_pan', 'melee_wrench', 'melee_tyre_iron']
+ALL = (stopper, puddler, lifter, hummer, shrinker, goo_bomb, goo_splat, frying_pan, pool_cue, wrench, tyre_iron, net_gun,
+       stun_rifle, net, binoculars, telescope, notebook, feathers, tape_recorder, stamp, clipboard, badge, sky_wall, dart, karaoke_mic)
+ONLY = [a[7:].split(',') for a in sys.argv if a.startswith('--only=')]
+mpath = os.path.join(OUT, 'manifest_story_props.json')
+if ONLY:                       # build just these functions, keep the rest of the manifest
+    old = json.load(open(mpath))
+    for fn in ALL:
+        if fn.__name__ in ONLY[0]:
+            fn()
+    old.update(MANIFEST); MANIFEST = old
+else:
+    for fn in ALL:
+        fn()
+for k in NOT_IN_STORY:
+    if k in MANIFEST:
+        MANIFEST[k]['story_use'] = 'not used by the story; kept as world props'
+if 'melee_pool_cue' in MANIFEST:
+    MANIFEST['melee_pool_cue']['story_use'] = 'billiards cue (Crown & Anchor, Alley Cat, English Club pool tables); not a weapon'
+json.dump(MANIFEST, open(mpath, 'w'), indent=1)
 print('PROPS', len(MANIFEST))
