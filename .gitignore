@@ -14,6 +14,7 @@ __pycache__/
 /map_dc/coronado/city_kit/runtime_tex/
 /map_dc/coronado/city_kit/runtime_nt/
 /map_dc/coronado/city_kit/runtime_crowns/
+/map_dc/coronado/city_kit/runtime_ab/
 
 # phone test rig: the Android build template (copied from the game project on the PC) and its outputs
 /android/
