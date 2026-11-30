@@ -210,6 +210,9 @@ func _ready() -> void:
 		# (30 Nov: the 2048 shadow map NOT a default: Yasin's S23 picture showed his own shadow on a van in big stair steps;
 		# its saving was within the noise. --shadowmap=2048 still measures it)
 		if not given.call("--carcull="): opt.carcull = 1
+		# (30 Nov, Yasin: "fold all the other cloud sessions work into the next build"; reports/BUILDING SHADER LOD.md: no
+		# difference seen by day, golden hour or night, its advice ON) the buildings' far path; --bldglod=0 for the A/B
+		if not given.call("--bldglod="): opt.bldglod = 1
 		for a2: String in all_args:      # (29 Nov, the measuring runs only) --gamepdensity=X: the people's density over whatever the defaults said
 			if a2.begins_with("--gamepdensity="): opt.pdensity = float(a2.trim_prefix("--gamepdensity="))
 		var ws: Vector3 = game.call(&"world_start")
