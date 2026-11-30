@@ -133,6 +133,13 @@ var cur_brk: Array = []      # this piece's breakables, world: [position, claime
 const NO_COL_PLANTS := ["plant_agave_americana", "plant_bird_of_paradise", "plant_potted_leafy", "plant_potted_succulent"]
 var cur_plants: PackedVector3Array = []      # this piece's small plants, world positions (their colliders are left out by place)
 var rooms_on := true          # --norooms: buildings stay closed (as before 20 Nov)
+# (30 Nov, Yasin: "connect everything and bake the world again with shop changes"; the roll-out of interiors/KEEP_LIST.md)
+# only the hand-made places open (interiors/assignment_chains.json: 53): every other shop closes - no generated room, no
+# built-in bay - and the closed shops of interiors/closed_extras.json get their fake room in the windows and their sign
+# (interiors/rooms/closed_extras.gd). --allrooms: every room as before
+var rooms_hand_only := true
+var closed_by_bld := {}       # "piece|label" -> [closed_extras.json entries]
+const CX := preload("res://map_dc/coronado/city_kit/interiors/rooms/closed_extras.gd")
 var rooms_idx := {}           # "piece|label" -> Array of room file names (interiors/rooms/<name>.scn)
 var room_meta_cache := {}     # room file name -> {"cut": [...], "centre": Vector3}
 var room_contracts := {}      # model -> contract (all interiors/room_contracts*.json)
@@ -770,6 +777,7 @@ func _rooms_load() -> void:
 		if f.ends_with(".scn"): files[f.get_basename()] = true
 	for f in DirAccess.get_files_at(ROOM_DIR):
 		if not (f.begins_with("assignment_") and f.ends_with(".json")): continue
+		if rooms_hand_only and f != "assignment_chains.json": continue      # (the roll-out: only the hand-made places)
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROOM_DIR + f))
 		var rows: Array = (d as Dictionary).get("rooms", []) if d is Dictionary else (d if d is Array else [])
 		for r: Variant in rows:
@@ -790,6 +798,15 @@ func _rooms_load() -> void:
 			var c: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROOM_DIR + f))
 			if c is Dictionary: (room_contracts as Dictionary).merge((c as Dictionary).get("models", {}), false)
 	room_regs = JSON.parse_string(FileAccess.get_file_as_string("res://assets/coronado_kit/textures/city_layout.json")).regions
+	if rooms_hand_only:      # (the closed shops' fake rooms and signs, by building)
+		var cp: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROOM_DIR + "closed_extras.json"))
+		if cp is Dictionary:
+			for cid: String in (cp as Dictionary).get("rooms", {}):
+				var ce: Dictionary = cp.rooms[cid]
+				var cbk := "%s|%s" % [String(ce.get("piece", "")), String(ce.get("label", ""))]
+				if not closed_by_bld.has(cbk): closed_by_bld[cbk] = []
+				(closed_by_bld[cbk] as Array).append(ce)
+		print("BAKE rooms: hand-made only (%d buildings), closed shops dressed in %d buildings" % [rooms_idx.size(), closed_by_bld.size()])
 	var sp: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://map_dc/coronado/city_kit/interiors/builtin/indoors_spec.json"))
 	if sp is Dictionary:
 		var by_kind := {}
@@ -1683,6 +1700,13 @@ func _build_cell(c: Vector2i) -> Dictionary:
 		var node := Node3D.new(); node.name = String(b.name); node.transform = b.xf
 		node.set_meta(&"kit", b.kit); node.set_meta(&"piece", b.piece); node.set_meta(&"label", b.label); bn.add_child(node)
 		if b.has("rooms"): node.set_meta(&"rooms", b.rooms)      # B14: CityRooms wakes them
+		elif rooms_hand_only and closed_by_bld.has("%s|%s" % [b.piece, b.label]):      # (the roll-out: a closed shop's windows)
+			for ce2: Dictionary in closed_by_bld["%s|%s" % [b.piece, b.label]]:
+				var cm := String(ce2.get("model", ""))
+				if not room_contracts.has(cm): stat["closed_no_contract"] = int(stat.get("closed_no_contract", 0)) + 1; continue
+				var dn: Node3D = CX.dress(ce2, room_contracts[cm])
+				if dn == null: continue
+				node.add_child(dn); stat["closed_dressed"] = int(stat.get("closed_dressed", 0)) + 1; counts.draw_nodes += dn.get_child_count()
 		var seed_v := float(absi(hash(b.name)) % 1000) * 0.137
 		for t: Dictionary in b.tiers:
 			var mi2 := MeshInstance3D.new(); mi2.name = String(t.name); mi2.mesh = _lib_mesh(t.mesh); mi2.transform = t.lxf
@@ -2342,6 +2366,7 @@ func _run() -> void:
 		if a == "--keepwells": well_fill = false
 		if a == "--nogapcol": gap_col = false
 		if a == "--norooms": rooms_on = false
+		if a == "--allrooms": rooms_hand_only = false
 		if a == "--nobreak": brk_on = false
 		if a == "--noocc": occ_on = false
 		if a.begins_with("--out="): out = a.trim_prefix("--out=")
