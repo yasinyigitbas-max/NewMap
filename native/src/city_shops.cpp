@@ -11,6 +11,16 @@
 #include "ped_crowd.h"
 
 #include <godot_cpp/classes/camera3d.hpp>
+#include <godot_cpp/classes/capsule_shape3d.hpp>
+#include <godot_cpp/classes/physics_direct_space_state3d.hpp>
+#include <godot_cpp/classes/physics_ray_query_parameters3d.hpp>
+#include <godot_cpp/classes/physics_shape_query_parameters3d.hpp>
+#include <godot_cpp/classes/world3d.hpp>
+#include <godot_cpp/classes/os.hpp>
+#include <godot_cpp/classes/mesh_instance3d.hpp>
+#include <godot_cpp/classes/multi_mesh_instance3d.hpp>
+#include <godot_cpp/classes/multi_mesh.hpp>
+#include <godot_cpp/classes/mesh.hpp>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/classes/json.hpp>
@@ -83,11 +93,194 @@ float CityShops::wyaw(const Shop &s, float p_yaw) const {
 	return std::atan2(f.x, f.z);
 }
 
-void CityShops::open_shop(const String &p_room, const Transform3D &p_xf) {
+// THE STAFF SPOT FREE OF FURNITURE (30 Nov, play test R11, reports/PLAYTEST_A.md; Yasin: "woman trapped inside prop",
+// the cinema's clerk inside its soda fountain; the police desk's officer stood inside an office chair). A room's staff
+// spot (traffic/room_people.json) was laid out before its furniture was last moved. When the shop opens, a body-sized
+// upright capsule is tried at the spot against the room's collision (the bake's box for each piece of furniture); if it
+// meets one, the nearest free place along his counter (a step back at a time, the counter still within STAFF_REACH m in
+// front of him: his clip leans on it), else the nearest free place on his side of it, on the room's floor, within
+// STAFF_SEARCH m, is his. STAFF_R: half a body's width; STAFF_BACK: room behind him at a seat's height for the lean of his idle clip (the police
+// desk's officer leaned into the office chair behind him). Every number here is mine.
+static constexpr float STAFF_WAIT = 3.0f, STAFF_SEARCH = 1.6f, STAFF_R = 0.2f, STAFF_BACK = 0.3f, STAFF_REACH = 1.0f;
+int CityShops::staff_spot(Shop &s) {
+	World3D *wd = get_viewport() ? get_viewport()->find_world_3d().ptr() : nullptr;
+	PhysicsDirectSpaceState3D *ss = wd ? wd->get_direct_space_state() : nullptr;
+	if (!ss) return 0;
+	const Vector3 st = w(s, s.sp.staff), q = w(s, s.sp.queue);
+	auto floor_at = [&](const Vector3 &p, float &r_y) {
+		Ref<PhysicsRayQueryParameters3D> rq = PhysicsRayQueryParameters3D::create(Vector3(p.x, s.floor_y + 0.3f, p.z), Vector3(p.x, s.floor_y - 0.5f, p.z), 1);
+		const Dictionary h = ss->intersect_ray(rq);
+		if (h.is_empty()) return false;
+		r_y = ((Vector3)h["position"]).y;
+		return true;
+	};
+	float fy = 0.0f;
+	if (!floor_at(st, fy)) return 0;      // (no floor under the spot: the room's collision is not there yet)
+	const Vector3 back_dir(std::sin(wyaw(s, s.sp.staff_yaw)), 0.0f, std::cos(wyaw(s, s.sp.staff_yaw)));      // (he faces it: behind him is -back_dir)
+	Ref<CapsuleShape3D> cap; cap.instantiate(); cap->set_radius(STAFF_R); cap->set_height(1.2f);
+	Ref<PhysicsShapeQueryParameters3D> pq; pq.instantiate(); pq->set_shape(cap); pq->set_collision_mask(1);
+	auto free_at = [&](const Vector3 &p) {
+		float y = 0.0f;
+		if (!floor_at(p, y) || std::fabs(y - fy) > 0.08f) return false;      // (on the room's own floor, not on a step or a prop)
+		pq->set_transform(Transform3D(Basis(), Vector3(p.x, y + 0.35f + 0.6f, p.z)));      // (from 0.35 m up: a rug, a low step is not furniture)
+		if (!ss->intersect_shape(pq, 1).is_empty()) return false;
+		Ref<PhysicsRayQueryParameters3D> bq = PhysicsRayQueryParameters3D::create(Vector3(p.x, y + 0.6f, p.z), Vector3(p.x, y + 0.6f, p.z) - back_dir * STAFF_BACK, 1);
+		return ss->intersect_ray(bq).is_empty();
+	};
+	// the counter in front of him: something within reach ahead at a counter's height (his clip leans on it)
+	const Vector3 fwd = back_dir;
+	auto counter_at = [&](const Vector3 &p) {
+		Ref<PhysicsRayQueryParameters3D> rq = PhysicsRayQueryParameters3D::create(Vector3(p.x, fy + 0.9f, p.z), Vector3(p.x, fy + 0.9f, p.z) + fwd * STAFF_REACH, 1);
+		return !ss->intersect_ray(rq).is_empty();
+	};
+	const bool had_counter = counter_at(st);
+	if (free_at(st)) { s.staff_moved = 0; return 1; }
+	Vector3 qd = q - st; qd.y = 0.0f;
+	const float qn = qd.length();
+	if (qn > 1e-3f) qd /= qn;
+	Vector3 best; float best_d = 1e9f;
+	// first along the counter (the same depth, then a step back at a time), with the counter still in front of him
+	const Vector3 side = fwd.cross(Vector3(0, 1, 0)).normalized();
+	for (int back = 0; back <= 3 && best_d > 1e8f; back++) {
+		for (int k = 1; k * 0.15f <= STAFF_SEARCH && best_d > 1e8f; k++) {
+			for (int sg = -1; sg <= 1; sg += 2) {
+				const Vector3 c = st + side * (float)(sg * k) * 0.15f - fwd * (float)back * 0.15f;
+				if (free_at(c) && (!had_counter || counter_at(c))) { best = c; best_d = c.distance_to(st); break; }
+			}
+		}
+	}
+	// else anywhere near on his side of it
+	for (int ring = 1; best_d > 1e8f && ring * 0.15f <= STAFF_SEARCH; ring++) {
+		const float r = ring * 0.15f;
+		for (int a = 0; a < 24; a++) {
+			const float an = (float)a * (6.2831853f / 24.0f);
+			const Vector3 c = st + Vector3(std::sin(an) * r, 0.0f, std::cos(an) * r);
+			if (qn > 1e-3f && (c - st).dot(qd) > 0.05f) continue;      // (not toward the customer: he stays behind his counter)
+			if (r < best_d && free_at(c)) { best = c; best_d = r; }
+		}
+	}
+	if (best_d > 1e8f) { s.staff_moved = -1; return 1; }
+	if (OS::get_singleton()->is_stdout_verbose()) UtilityFunctions::print("CityShops: ", s.room, " staff spot moved out of furniture by ", best.distance_to(st), " m (counter ahead before: ", had_counter, ", now: ", counter_at(best), ")");
+	s.sp.staff = s.xf.affine_inverse().xform(Vector3(best.x, st.y, best.z));
+	s.staff_moved = 1;
+	return 1;
+}
+
+// A SEAT'S REAL PLACE AND TOP (30 Nov, play test R11, reports/PLAYTEST_A.md; Yasin: "sunk in the bench ... sunk in the
+// chair. its a game wide issue", "sitting on nothing"). The room's collision is one box a piece of furniture (the bake),
+// as high as the chair's back: the seat's own top is not in it; and a room's seat spots (traffic/room_people.json) are
+// not always over a seat (the police desk's lie under the desk's edge: he sat on the desk). Looked at once a seat, before
+// anybody is sent to it: vertical lines against the triangles of the room's own meshes (the room's node: the parent of
+// its collision body "room_col") at the spot and in rings round it out to SEAT_SEARCH m; the first place whose highest
+// surface is a seat (SEAT_LO-SEAT_HI m over the foot of its piece of furniture: not a table, nothing over it) and is one also
+// 8 cm round it is the seat: the spot is moved there and the crowd sits him on its top (CityCrowd::trav_seat_top).
+static constexpr float SEAT_SEARCH = 0.5f, SEAT_LO = 0.3f, SEAT_HI = 0.72f;
+static bool tri_down(const Vector3 &o, const Vector3 &a, const Vector3 &b, const Vector3 &c, float &r_y) {
+	// a vertical line down through o (x, z) against the triangle: the height where it meets it
+	const float d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+	if (std::fabs(d) < 1e-9f) return false;
+	const float l1 = ((b.z - c.z) * (o.x - c.x) + (c.x - b.x) * (o.z - c.z)) / d;
+	const float l2 = ((c.z - a.z) * (o.x - c.x) + (a.x - c.x) * (o.z - c.z)) / d;
+	const float l3 = 1.0f - l1 - l2;
+	if (l1 < 0.0f || l2 < 0.0f || l3 < 0.0f) return false;
+	r_y = l1 * a.y + l2 * b.y + l3 * c.y;
+	return true;
+}
+int CityShops::seat_top(Shop &s, int p_seat, float &r_y) {
+	if (p_seat < 0 || p_seat >= (int)s.sp.seats.size()) return 2;
+	if ((int)s.seat_top.size() != (int)s.sp.seats.size()) { s.seat_top.assign(s.sp.seats.size(), 0.0f); s.seat_top_st.assign(s.sp.seats.size(), 0); }
+	if (s.seat_top_st[(size_t)p_seat] != 0) { r_y = s.seat_top[(size_t)p_seat]; return s.seat_top_st[(size_t)p_seat]; }
+	World3D *wd = get_viewport() ? get_viewport()->find_world_3d().ptr() : nullptr;
+	PhysicsDirectSpaceState3D *ss = wd ? wd->get_direct_space_state() : nullptr;
+	if (!ss) return 0;
+	const Vector3 at = w(s, s.sp.seats[(size_t)p_seat]);
+	Ref<PhysicsRayQueryParameters3D> rq = PhysicsRayQueryParameters3D::create(Vector3(at.x, s.floor_y + 1.6f, at.z), Vector3(at.x, s.floor_y - 0.5f, at.z), 1);
+	const Dictionary h = ss->intersect_ray(rq);
+	if (h.is_empty()) return 0;      // (the room's collision not there yet)
+	Node *col = Object::cast_to<Node>((Object *)h.get("collider", Variant()));
+	Node3D *room = col && String(col->get_name()) == String("room_col") ? Object::cast_to<Node3D>(col->get_parent()) : nullptr;
+	s.seat_top_st[(size_t)p_seat] = 3;
+	if (!room) return 3;      // (no room's node to measure: unknown, sat as before)
+	s.seat_top_st[(size_t)p_seat] = 2;
+	// the triangles near the spot, in the world, from the floor up to 2.6 m over the room's origin (23 of the 55 rooms draw
+	// their floor 0.2-1.3 m over it), each with the foot of its piece of furniture (its box's bottom: what it stands on)
+	const float R = SEAT_SEARCH + 0.2f, lo = s.floor_y + 0.1f, hi = s.floor_y + 2.6f;
+	std::vector<Vector3> tris; std::vector<float> foot;
+	auto take = [&](const Ref<Mesh> &m, const Transform3D &x) {
+		if (m.is_null()) return;
+		const AABB wb = x.xform(m->get_aabb());
+		if (at.x + R < wb.position.x || at.x - R > wb.position.x + wb.size.x || at.z + R < wb.position.z || at.z - R > wb.position.z + wb.size.z) return;
+		if (wb.position.y > hi || wb.position.y + wb.size.y < lo) return;
+		const PackedVector3Array f = m->get_faces();
+		const Vector3 *fp = f.ptr();
+		for (int64_t k = 0; k + 2 < f.size(); k += 3) {
+			const Vector3 a = x.xform(fp[k]), b = x.xform(fp[k + 1]), c = x.xform(fp[k + 2]);
+			if (std::max({ a.x, b.x, c.x }) < at.x - R || std::min({ a.x, b.x, c.x }) > at.x + R || std::max({ a.z, b.z, c.z }) < at.z - R || std::min({ a.z, b.z, c.z }) > at.z + R) continue;
+			if (std::max({ a.y, b.y, c.y }) < lo || std::min({ a.y, b.y, c.y }) > hi) continue;
+			tris.push_back(a); tris.push_back(b); tris.push_back(c); foot.push_back(wb.position.y);
+		}
+	};
+	// the room's furniture only (its node "Props"; merged for the phone into props_one / props_two, still under it): the
+	// shell has surfaces of its own over the floor (a plinth at 0.3 m was taken for a seat)
+	Node *props = room->get_node_or_null(NodePath("Props"));
+	if (!props) { s.seat_top_st[(size_t)p_seat] = 3; return 3; }
+	const TypedArray<Node> gs = props->find_children("*", "GeometryInstance3D", true, false);
+	for (int g = 0; g < gs.size(); g++) {
+		GeometryInstance3D *gi = Object::cast_to<GeometryInstance3D>((Object *)gs[g]);
+		if (!gi || !gi->is_visible_in_tree()) continue;      // (what is drawn: a hidden helper mesh is no seat)
+		if (MeshInstance3D *mi = Object::cast_to<MeshInstance3D>(gi)) take(mi->get_mesh(), mi->get_global_transform());
+		else if (MultiMeshInstance3D *mm = Object::cast_to<MultiMeshInstance3D>(gi)) {
+			Ref<MultiMesh> mmr = mm->get_multimesh();
+			if (mmr.is_null()) continue;
+			const Transform3D gx = mm->get_global_transform();
+			const int vis = mmr->get_visible_instance_count() < 0 ? mmr->get_instance_count() : mmr->get_visible_instance_count();
+			for (int i = 0; i < vis; i++) {
+				const Transform3D x = gx * mmr->get_instance_transform(i);
+				if (Vector2(x.origin.x - at.x, x.origin.z - at.z).length() < R + 1.5f) take(mmr->get_mesh(), x);
+			}
+		}
+	}
+	// the highest surface over a point, and the foot of what it belongs to; -1e9 none
+	auto top_at = [&](float x, float z, float &r_foot) {
+		float best = -1e9f, y;
+		const Vector3 o(x, 0.0f, z);
+		for (size_t k = 0; k + 2 < tris.size(); k += 3)
+			if (tri_down(o, tris[k], tris[k + 1], tris[k + 2], y) && y >= lo && y <= hi && y > best) { best = y; r_foot = foot[k / 3]; }
+		return best;
+	};
+	auto seat_at = [&](float x, float z, float &r_top) {
+		float ft = 0.0f, f2 = 0.0f;
+		r_top = top_at(x, z, ft);
+		if (r_top < ft + SEAT_LO || r_top > ft + SEAT_HI) return false;
+		static const float OFF[4][2] = { { 0.08f, 0.0f }, { -0.08f, 0.0f }, { 0.0f, 0.08f }, { 0.0f, -0.08f } };
+		for (const auto &o : OFF) { const float t2 = top_at(x + o[0], z + o[1], f2); if (std::fabs(t2 - r_top) > 0.06f) return false; }
+		return true;
+	};
+	float top = 0.0f;
+	Vector3 found; bool ok = false;
+	if (seat_at(at.x, at.z, top)) { found = at; ok = true; }
+	for (int ring = 1; !ok && ring * 0.1f <= SEAT_SEARCH + 1e-4f; ring++) {
+		const float r = ring * 0.1f;
+		float best_t = 0.0f; float best_d = 1e9f; Vector3 best_p;
+		for (int a = 0; a < 16; a++) {
+			const float an = (float)a * (6.2831853f / 16.0f);
+			const float x = at.x + std::sin(an) * r, z = at.z + std::cos(an) * r;
+			float t2;
+			if (seat_at(x, z, t2) && r < best_d) { best_d = r; best_p = Vector3(x, at.y, z); best_t = t2; }
+		}
+		if (best_d < 1e8f) { found = best_p; top = best_t; ok = true; }
+	}
+	if (!ok) return 2;
+	s.sp.seats[(size_t)p_seat] = s.xf.affine_inverse().xform(found);
+	s.seat_top[(size_t)p_seat] = top; s.seat_top_st[(size_t)p_seat] = 1;
+	r_y = top;
+	return 1;
+}
+
+void CityShops::place_cashier(Shop &s) {
 	CityCrowd *cr = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
 	if (!cr) return;
-	Shop s; s.room = p_room; s.xf = p_xf; s.sp = spots_of(p_room);
-	if (!s.sp.ok) return;
+	const String &p_room = s.room;
 	s.cashier = cr->actor_place(w(s, s.sp.staff), 0, wyaw(s, s.sp.staff_yaw), 9);
 	if (s.cashier < 0) return;
 	cr->actor_stand(s.cashier, wyaw(s, s.sp.staff_yaw), C_IDLE(), -1.0, 0);
@@ -106,20 +299,41 @@ void CityShops::open_shop(const String &p_room, const Transform3D &p_xf) {
 		const String tex = String("res://assets/people/uniforms/") + s.sp.chain + String("/") + npc + String("_basecolor.jpg");
 		if (ResourceLoader::get_singleton()->exists(tex)) cr->set_actor_look(s.cashier, npc, tex, her);
 	}
-	s.next = 1.0f + 4.0f * rnd();
+}
+
+void CityShops::open_shop(const String &p_room, const Transform3D &p_xf) {
+	CityCrowd *cr = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
+	if (!cr) return;
+	Shop s; s.room = p_room; s.xf = p_xf; s.sp = spots_of(p_room);
+	if (!s.sp.ok) return;
 	s.floor_y = p_xf.origin.y + 0.02f;   // (the room's floor: 2 cm over its piece's ground, the interiors' rule)
+	// (30 Nov, package A) the clerk is set down where no piece of furniture is (staff_spot); while the room's collision is
+	// not there yet he waits for it, at most STAFF_WAIT s, and is then set down at the room's own spot as before
+	if (staff_spot(s) == 0) s.staff_wait = STAFF_WAIT;
+	else { place_cashier(s); if (s.cashier < 0) return; }
+	s.next = 1.0f + 4.0f * rnd();
 	static const char *const SERVES[] = { "cafe", "restaurant", "bar", "bakery", "fast_food", "diner", "ice_cream", "taqueria", "canteen", "taproom", "panaderia", "coffee" };
 	for (const char *k : SERVES) if (s.sp.kind == k) s.serves = true;
 	// people already sitting: about a third of the seats (one at least where there are seats), four at most
 	s.seat_taken.assign(s.sp.seats.size(), 0);
 	shops.push_back(s);
-	Shop &sh = shops.back();
+	if (shops.back().staff_wait <= 0.0f) place_sitters(shops.back());      // (else once the room's collision is there: shop_update)
+}
+
+// people already sitting: about a third of the seats (one at least where there are seats), four at most; (30 Nov,
+// package A) each on a seat found in the room (seat_top: the spot moved onto it), none where no seat is
+void CityShops::place_sitters(Shop &sh) {
+	CityCrowd *cr = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
+	if (!cr) return;
 	const int want = std::min((int)sh.sp.seats.size() == 0 ? 0 : std::max(1, (int)sh.sp.seats.size() / 3), 4);
-	for (int k = 0; k < want; k++) {
+	for (int k = 0, tries = 0; k < want && tries < want + 8; tries++) {
 		const int st = free_seat(sh);
 		if (st < 0) break;
+		float top = 0.0f;
+		if (seat_top(sh, st, top) == 2) { sh.seat_taken[st] = 1; seat_tops_none++; continue; }      // (no seat there: nobody sits on nothing)
 		const int wk = cr->actor_place(w(sh, sh.sp.seats[st]), 0, wyaw(sh, sh.sp.seat_yaw[st]), CityCrowd::R_SITTER);
 		if (wk >= 0) seat(sh, wk, st, 30.0f + 90.0f * rnd(), true);
+		k++;
 	}
 }
 
@@ -273,7 +487,8 @@ void CityShops::pay_update(Shop &s, double p_delta) {
 			sales++;
 			for (Customer &c : s.cust) {
 				if (c.walker != s.pay_who) continue;
-				const int st = s.serves && rnd() < 0.6f ? free_seat(s) : -1;
+				int st = s.serves && rnd() < 0.6f ? free_seat(s) : -1;
+				if (st >= 0) { float top = 0.0f; if (seat_top(s, st, top) == 2) { s.seat_taken[st] = 1; seat_tops_none++; st = -1; } }      // (30 Nov, package A: only to a real seat)
 				if (st >= 0) {   // with what he bought, to a free seat a while
 					Sitter t; t.walker = c.walker; t.seat = st; t.st = S_GO; t.stay = 25.0f + 50.0f * rnd();
 					s.seat_taken[st] = 1; s.sit.push_back(t);
@@ -291,6 +506,11 @@ void CityShops::shop_update(Shop &s, double p_delta) {
 	CityCrowd *cr = Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id)));
 	if (!cr) return;
 	const float dt = (float)p_delta;
+	if (s.staff_wait > 0.0f) {      // (30 Nov, package A) his spot looked at once the room's collision is there
+		s.staff_wait -= dt;
+		if (staff_spot(s) == 1 || s.staff_wait <= 0.0f) { s.staff_wait = 0.0f; place_cashier(s); place_sitters(s); }
+		return;
+	}
 	if (s.cashier >= 0 && !cr->walker_alive(s.cashier)) s.cashier = -1;
 	if (s.cashier < 0) return;
 	// a new customer now and then, at the door
@@ -392,10 +612,23 @@ void CityShops::sit_update(Shop &s, double p_delta) {
 				if (cr->actor_arrived(t.walker) || t.t > 15.0f) { seat(s, t.walker, t.seat, t.stay, false); t.st = S_SIT; t.t = 0.0f; }
 				break;
 			case S_SIT:
+				if (!t.top_sent) {      // (30 Nov, package A) his seat's real top, once the room is there to measure
+					float top = 0.0f;
+					const int st = seat_top(s, t.seat, top);
+					if (st != 0) {
+						t.top_sent = true;
+#ifdef TRAV_IN_GAME
+						if (st == 1) { cr->trav_seat_top(t.walker, top); seat_tops_sent++; }
+#endif
+					}
+				}
 				if (t.t > t.stay) { cr->actor_stand(t.walker, wyaw(s, s.sp.seat_yaw[t.seat]), RISE, -2.0, 7301 + got_up); t.st = S_RISE; t.t = 0.0f; }
 				break;
 			case S_RISE:   // up out of the seat; then out of the door
 				if (t.t > 1.3f) {
+#ifdef TRAV_IN_GAME
+					cr->trav_seat_top(t.walker, -1e9f);
+#endif
 					if (a) a->seated = false;
 					s.seat_taken[t.seat] = 0;
 					cr->actor_go(t.walker, w(s, s.sp.door_in), 1.3, 0.35);
@@ -461,8 +694,8 @@ Array CityShops::shops_info() const {
 		d["staff"] = w(s, s.sp.staff); d["queue"] = w(s, s.sp.queue); d["door_out"] = w(s, s.sp.door_out);
 		Array cs; for (const Customer &c : s.cust) { Dictionary e; e["walker"] = c.walker; e["state"] = c.st; cs.push_back(e); }
 		d["customers"] = cs;
-		Array ss; for (const Sitter &t : s.sit) { Dictionary e; e["walker"] = t.walker; e["state"] = t.st; e["seat"] = t.seat; ss.push_back(e); }
-		d["sitters"] = ss; d["seats"] = (int)s.sp.seats.size(); d["serves"] = s.serves;
+		Array ss; for (const Sitter &t : s.sit) { Dictionary e; e["walker"] = t.walker; e["state"] = t.st; e["seat"] = t.seat; if (t.seat >= 0 && t.seat < (int)s.sp.seats.size()) e["at"] = w(s, s.sp.seats[(size_t)t.seat]); if (t.seat >= 0 && t.seat < (int)s.seat_top.size()) e["top"] = s.seat_top[(size_t)t.seat]; ss.push_back(e); }
+		d["sitters"] = ss; d["seats"] = (int)s.sp.seats.size(); d["serves"] = s.serves; d["staff_moved"] = s.staff_moved; d["seat_tops_sent"] = seat_tops_sent; d["seat_tops_none"] = seat_tops_none;
 		r.push_back(d);
 	}
 	return r;

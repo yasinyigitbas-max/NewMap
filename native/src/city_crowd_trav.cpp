@@ -38,6 +38,7 @@
 #include <godot_cpp/variant/utility_functions.hpp>
 #include <cmath>
 #include <algorithm>
+#include <unordered_map>
 
 using namespace godot;
 
@@ -269,6 +270,113 @@ void CityCrowd::trav_old_pause(TravNb &t, CityPed *ped, bool p_pause, double p_f
 	}
 }
 
+// THE POSE COPY ON THE REAL FLOOR AND ON THE SEAT (30 Nov, play test R11, reports/PLAYTEST_A.md; Yasin: "woman sunk in
+// the bench ... police officer sunk in the chair. its a game wide issue not one off", "the guy who is supposed to be on
+// foot at the counter is sitting on nothing", "he is sunk to the floor"). The copy puts the body where the OLD figure
+// stands (its walker's height: the path's, which in a room or by a step is not the floor) and the hips at the old hips'
+// height times the share of the two bodies' hip heights: a sitting pose made for a 0.45 m seat sat 0.1-0.4 m low on the
+// shorter new bodies, a standing one had its feet in the floor. Now, after each copied pose:
+//  - the floor under him is found (a ray, once per walker and every COPY_FLOOR_S s), and the lowest part of him that
+//    rests on something (an ankle, a toe, a knee, the seat of his trousers, his back, his head, a hand: each bone less
+//    its flesh) is put on it;
+//  - a sitter's hip joints are put at least the thigh's flesh over the seat's top (the seat measured by the seat ray
+//    below, or COPY_SEAT_H where the seat's collider is a box up to its back and its top cannot be measured).
+// Only while his own clip has him (not his physical body: knocked down, thrown). Every number here is mine.
+namespace {
+static constexpr float COPY_FLOOR_S = 0.5f;      // how often his floor is looked at again (s)
+static constexpr float COPY_SEAT_H = 0.45f;      // a seat's top over the floor when it cannot be measured (m): the kit's chairs and benches
+static constexpr float COPY_THIGH = 0.085f;      // the thigh's flesh under the hip joint, for a 1.75 m body (m)
+struct CopyGround {
+	int walker = -1; float floor_y = 0.0f; bool floor_ok = false; float again = 0.0f;
+	int b_foot[2] = { -1, -1 }, b_toe[2] = { -1, -1 }, b_knee[2] = { -1, -1 }, b_up[2] = { -1, -1 }, b_hand[2] = { -1, -1 }, b_hips = -1, b_spine = -1, b_head = -1;
+	float ankle = 0.07f, toe = 0.025f, k = 1.0f;      // the ankle's and toe's height over the sole at rest; the body's size against 1.75 m
+	Skeleton3D *sk = nullptr;
+	float last_dy = 0.0f;      // (tests) the last lift given
+};
+static std::unordered_map<uint64_t, CopyGround> copy_ground;
+static int copy_bone(Skeleton3D *sk, const char *n) {
+	int b = sk->find_bone(String("mixamorig_") + n);
+	if (b < 0) b = sk->find_bone(String("mixamorig:") + n);
+	return b;
+}
+}
+
+float CityCrowd::trav_copy_ground(TravNb &t, const Transform3D &p_at, bool p_seat, int p_walker, double p_dt) {
+	if (!t.body || !t.mir.on || !t.mir.sk) return 0.0f;
+	CopyGround &g = copy_ground[(uint64_t)t.body->get_instance_id()];
+	Skeleton3D *sk = t.mir.sk;
+	if (g.sk != sk) {
+		g = CopyGround(); g.sk = sk;
+		static const char *const SIDE[2] = { "Left", "Right" };
+		for (int s = 0; s < 2; s++) {
+			g.b_foot[s] = copy_bone(sk, (String(SIDE[s]) + "Foot").utf8().get_data());
+			g.b_toe[s] = copy_bone(sk, (String(SIDE[s]) + "ToeBase").utf8().get_data());
+			g.b_knee[s] = copy_bone(sk, (String(SIDE[s]) + "Leg").utf8().get_data());
+			g.b_up[s] = copy_bone(sk, (String(SIDE[s]) + "UpLeg").utf8().get_data());
+			g.b_hand[s] = copy_bone(sk, (String(SIDE[s]) + "Hand").utf8().get_data());
+		}
+		g.b_hips = copy_bone(sk, "Hips"); g.b_spine = copy_bone(sk, "Spine2"); g.b_head = copy_bone(sk, "Head");
+		// heights at rest in the body's frame (its origin is at the soles)
+		const Transform3D bs = t.body->get_global_transform().affine_inverse() * sk->get_global_transform();
+		const int top = copy_bone(sk, "HeadTop_End");
+		if (g.b_foot[0] >= 0) g.ankle = std::max(bs.xform(sk->get_bone_global_rest(g.b_foot[0]).origin).y, 0.03f);
+		if (g.b_toe[0] >= 0) g.toe = std::max(bs.xform(sk->get_bone_global_rest(g.b_toe[0]).origin).y, 0.01f);
+		if (top >= 0) { const float h = bs.xform(sk->get_bone_global_rest(top).origin).y; if (h > 1.0f && h < 2.3f) g.k = h / 1.75f; }
+	}
+	// his floor: straight down where his old figure stands, from under a seat's top for a sitter (else from 0.6 m up: a
+	// floor a step above the path is found; a table's top is not)
+	g.again -= (float)p_dt;
+	if (g.walker != p_walker || g.again <= 0.0f) {
+		g.walker = p_walker; g.again = COPY_FLOOR_S;
+		const float up = p_seat ? 0.22f : 0.6f;
+		Ref<PhysicsRayQueryParameters3D> q = PhysicsRayQueryParameters3D::create(p_at.origin + Vector3(0, up, 0), p_at.origin - Vector3(0, 1.0f, 0), 1);
+		const Dictionary h = TRAV_RAY(this, q);
+		g.floor_ok = !h.is_empty();
+		if (g.floor_ok) g.floor_y = ((Vector3)h["position"]).y;
+	}
+	if (!g.floor_ok) return 0.0f;      // (no floor known: as before, at his walker's height)
+	const Transform3D S = sk->get_global_transform();
+	auto y_of = [&](int b) { return b >= 0 ? S.xform(sk->get_bone_global_pose(b).origin).y : 1e9f; };
+	// the lowest part of him that rests on something, each bone less its flesh (mine: an adult's, times his size)
+	float low = 1e9f;
+	for (int s = 0; s < 2; s++) {
+		low = std::min(low, y_of(g.b_foot[s]) - g.ankle);
+		low = std::min(low, y_of(g.b_toe[s]) - g.toe);
+		low = std::min(low, y_of(g.b_knee[s]) - 0.06f * g.k);
+		low = std::min(low, y_of(g.b_up[s]) - COPY_THIGH * g.k);
+		low = std::min(low, y_of(g.b_hand[s]) - 0.03f * g.k);
+	}
+	low = std::min(low, y_of(g.b_hips) - 0.10f * g.k);
+	low = std::min(low, y_of(g.b_spine) - 0.12f * g.k);
+	low = std::min(low, y_of(g.b_head) - 0.10f * g.k);
+	if (low > 1e8f) return 0.0f;
+	float dy = g.floor_y - low;
+	if (p_seat && t.seat_ok) {
+		// his hip joints on the seat: never lower than its top and the thigh's flesh
+		const float seat_top = g.floor_y + (t.seat_dy > 0.0f ? t.seat_dy : COPY_SEAT_H);
+		const float joints = std::min(y_of(g.b_up[0]), y_of(g.b_up[1]));
+		if (joints < 1e8f) dy = std::max(dy, seat_top + COPY_THIGH * g.k - joints);
+	}
+	if (std::fabs(dy) > 1.5f) return 0.0f;      // (a floor this far off is not his: left as it was)
+	t.body->set_global_position(t.body->get_global_position() + Vector3(0, dy, 0));
+	g.last_dy = dy;
+	static const StringName COPY_DY("copy_dy");      // (tests: tests/people/test_bodies_on_things.gd reads what was done)
+	t.body->set_meta(COPY_DY, Vector4(dy, g.floor_y, low, p_at.origin.y));
+	return dy;
+}
+
+void CityCrowd::trav_copy_forget(Node *p_body) { if (p_body) copy_ground.erase((uint64_t)p_body->get_instance_id()); }
+
+// (30 Nov, package A) a shop's sitter: the real top of his seat, measured by CityShops from the room's own meshes (the
+// room's collision is one box a piece of furniture, up to the chair's back: its seat's top cannot be read from it)
+static std::unordered_map<int, float> seat_tops;
+void CityCrowd::trav_seat_top(int p_walker, float p_top) {
+	if (p_top < -1e8f) { seat_tops.erase(p_walker); return; }
+	seat_tops[p_walker] = p_top;
+	for (TravNb &t : trav_pool) if (t.walker == p_walker) t.seat_chk = -1;      // (looked at again with it)
+	for (StaffBody &sb : trav_staff) if (sb.t.walker == p_walker) sb.t.seat_chk = -1;
+}
+
 // every physics step (CityCrowd::_physics_process): each new body is led to where its old figure stands, sits where it sits (its own
 // take), or is given its pose (the pose copy)
 void CityCrowd::trav_people_update() {
@@ -427,13 +535,20 @@ void CityCrowd::trav_people_update() {
 		// (stand in front, sit back); a picnic table's, a cafe's or a yard's seat by the pose copy, set onto the seat's height.
 		if (seat_act && t->sit == 0 && t->seat_chk != nb.walker) {
 			t->seat_chk = nb.walker; t->seat_ok = true; t->seat_dy = 0.0f;
-			Ref<PhysicsRayQueryParameters3D> sq = PhysicsRayQueryParameters3D::create(at.origin + Vector3(0, 1.1f, 0), at.origin - Vector3(0, 0.3f, 0), 1);
+			const auto st = seat_tops.find(nb.walker);
+			if (st != seat_tops.end() && st->second - at.origin.y > 0.2f && st->second - at.origin.y < 2.2f) t->seat_dy = st->second - at.origin.y;      // (measured: no ray)
+			else {
+			Ref<PhysicsRayQueryParameters3D> sq = PhysicsRayQueryParameters3D::create(at.origin + Vector3(0, 1.6f, 0), at.origin - Vector3(0, 0.3f, 0), 1);
 			const Dictionary sh = TRAV_RAY(this, sq);
 			const float h = sh.is_empty() ? -1.0f : ((Vector3)sh["position"]).y - at.origin.y;
 			// (a bench's collider is its convex hull: straight down at the seat the ray meets the hull's slope up to the
 			// backrest, 0.8-0.9 m: still a seat, at its own height; only a hit at seat height moves him)
-			if (h >= 0.25f && h <= 0.7f) t->seat_dy = std::min(std::max(h - 0.45f, -0.2f), 0.2f);
-			else if (!(h > 0.7f && h <= 1.0f)) t->seat_ok = false;
+			// (30 Nov, play test R11, package A: seat_dy is now the seat's top over his feet, 0 = not measured. A room's
+			// chair, booth or cinema seat is a box up to its back (the bake: one box a piece of furniture), 0.9-1.4 m: a
+			// seat too, at COPY_SEAT_H. Before, a box over 1.0 m was "no seat" and he stood up inside the booth)
+			if (h >= 0.25f && h <= 0.7f) t->seat_dy = h;
+			else if (!(h > 0.7f && h <= 1.5f)) t->seat_ok = false;
+			}
 		}
 		bool street_bench = false;
 		{ const int g = crowd->goal[i]; if (g >= 0 && g < (int)crowd->places.size()) street_bench = crowd->places[g].kind == pc::PL_BENCH && crowd->places[g].sub != 2; }
@@ -467,7 +582,7 @@ void CityCrowd::trav_people_update() {
 			trav_old_pause(*t, nb.ped, false, frames_t);      // (his pose is read now: up to date first)
 			t->mir.set(t->body, nb.ped, nb.ped->skeleton(), true);
 			trav_dye(*t, nb.walker);
-			if (t->mir.on && seat_act && t->seat_dy != 0.0f) t->body->set_global_position(t->body->get_global_position() + Vector3(0, t->seat_dy, 0));
+			if (t->mir.on && own) trav_copy_ground(*t, at, seat_act, nb.walker, frames_t);      // (30 Nov, package A: on the floor, on the seat)
 			if (t->mir.on) { nb.ped->set_drawn(false); if (nb.phone) nb.phone->set_visible(false); if (nb.phone2) nb.phone2->set_visible(false); if (sb) sb->posed = true; }      // (tests: staff_posed)
 			else { t->body->set_visible(false); nb.ped->set_drawn(false); }
 			t->walker = nb.walker;

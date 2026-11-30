@@ -44,7 +44,7 @@ private:
 	bool loaded = false;
 	struct Customer { int walker = -1, st = C_IN; float t = 0.0f, look = 0.0f; int looks = 0, spot = -1; };
 	enum { S_SIT = 0, S_RISE = 1, S_LEAVE = 2, S_GO = 3, S_DONE = 4 };
-	struct Sitter { int walker = -1, seat = -1, st = S_SIT; float t = 0.0f, stay = 60.0f; };
+	struct Sitter { int walker = -1, seat = -1, st = S_SIT; float t = 0.0f, stay = 60.0f; bool top_sent = false; };
 	struct Shop {
 		String room; Transform3D xf; Spots sp;
 		int cashier = -1;
@@ -59,6 +59,9 @@ private:
 		bool serves = false;         // food or drink: a paying customer may sit down after
 		// the purchase screen: -3 in pay_who while it is open; what it chose
 		bool custom = false; String c_item, c_tr; int c_price = 0;
+		float staff_wait = 0.0f;     // (30 Nov, package A) the staff spot not yet looked at: the room's collision not there yet
+		std::vector<float> seat_top; std::vector<uint8_t> seat_top_st;   // (30 Nov, package A) each seat's real top (world y), measured from the room's meshes; 0 not yet, 1 found, 2 none
+		int staff_moved = 0;         // (tests) 0 the room's own spot, 1 moved out of a piece of furniture, -1 nowhere free found
 	};
 	std::vector<Shop> shops;
 	float scan_t = 0.0f;
@@ -73,6 +76,11 @@ private:
 	void sit_update(Shop &s, double p_delta);
 	int free_seat(const Shop &s) const;
 	void seat(Shop &s, int p_walker, int p_seat, float p_stay, bool p_placed);
+	int staff_spot(Shop &s);     // (30 Nov, package A) the staff spot free of furniture: 1 looked at, 0 not yet (no collision)
+	void place_cashier(Shop &s);
+	void place_sitters(Shop &s);
+	int seat_top(Shop &s, int p_seat, float &r_y);      // (30 Nov, package A) 0 not yet (no collision), 1 found, 2 none, 3 unknown (no room node)
+	int seat_tops_sent = 0, seat_tops_none = 0;
 	bool purchase_screen = false;
 	int buys = 0, sales = 0, refused = 0, customers_in = 0, customers_out = 0, sat_down = 0, got_up = 0, screens = 0;
 
