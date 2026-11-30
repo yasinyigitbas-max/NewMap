@@ -289,6 +289,8 @@ namespace {
 static constexpr float COPY_FLOOR_S = 0.5f;      // how often his floor is looked at again (s)
 static constexpr float COPY_SEAT_H = 0.45f;      // a seat's top over the floor when it cannot be measured (m): the kit's chairs and benches
 static constexpr float COPY_THIGH = 0.085f;      // the thigh's flesh under the hip joint, for a 1.75 m body (m)
+static constexpr float COPY_DOWN = 0.30f;        // the rest of him within this of his feet: he is down on the ground (m)
+static constexpr float COPY_FEET_IN = 0.15f;     // ... and his feet may go this far into the floor under him (m)
 struct CopyGround {
 	int walker = -1; float floor_y = 0.0f; bool floor_ok = false; float again = 0.0f;
 	int b_foot[2] = { -1, -1 }, b_toe[2] = { -1, -1 }, b_knee[2] = { -1, -1 }, b_up[2] = { -1, -1 }, b_hand[2] = { -1, -1 }, b_hips = -1, b_spine = -1, b_head = -1;
@@ -340,20 +342,25 @@ float CityCrowd::trav_copy_ground(TravNb &t, const Transform3D &p_at, bool p_sea
 	if (!g.floor_ok) return 0.0f;      // (no floor known: as before, at his walker's height)
 	const Transform3D S = sk->get_global_transform();
 	auto y_of = [&](int b) { return b >= 0 ? S.xform(sk->get_bone_global_pose(b).origin).y : 1e9f; };
-	// the lowest part of him that rests on something, each bone less its flesh (mine: an adult's, times his size)
-	float low = 1e9f;
+	// the lowest part of him that rests on something, each bone less its flesh (mine: an adult's, times his size). His feet
+	// apart from the rest: sitting on the ground cross-legged (the beggar) the copied legs, longer than the old figure's,
+	// reached under his seat and he sat on his ankles 0.2 m in the air. When the rest of him is down within COPY_DOWN of
+	// his feet, the rest of him is what rests (his feet at most COPY_FEET_IN into the floor); standing, his feet.
+	float low_f = 1e9f, low_b = 1e9f;
 	for (int s = 0; s < 2; s++) {
-		low = std::min(low, y_of(g.b_foot[s]) - g.ankle);
-		low = std::min(low, y_of(g.b_toe[s]) - g.toe);
-		low = std::min(low, y_of(g.b_knee[s]) - 0.06f * g.k);
-		low = std::min(low, y_of(g.b_up[s]) - COPY_THIGH * g.k);
-		low = std::min(low, y_of(g.b_hand[s]) - 0.03f * g.k);
+		low_f = std::min(low_f, y_of(g.b_foot[s]) - g.ankle);
+		low_f = std::min(low_f, y_of(g.b_toe[s]) - g.toe);
+		low_b = std::min(low_b, y_of(g.b_knee[s]) - 0.06f * g.k);
+		low_b = std::min(low_b, y_of(g.b_up[s]) - COPY_THIGH * g.k);
+		low_b = std::min(low_b, y_of(g.b_hand[s]) - 0.03f * g.k);
 	}
-	low = std::min(low, y_of(g.b_hips) - 0.10f * g.k);
-	low = std::min(low, y_of(g.b_spine) - 0.12f * g.k);
-	low = std::min(low, y_of(g.b_head) - 0.10f * g.k);
+	low_b = std::min(low_b, y_of(g.b_hips) - 0.10f * g.k);
+	low_b = std::min(low_b, y_of(g.b_spine) - 0.12f * g.k);
+	low_b = std::min(low_b, y_of(g.b_head) - 0.10f * g.k);
+	const float low = std::min(low_f, low_b);
 	if (low > 1e8f) return 0.0f;
 	float dy = g.floor_y - low;
+	if (!p_seat && low_b - low_f < COPY_DOWN) dy = std::max(g.floor_y - low_b, g.floor_y - COPY_FEET_IN - low_f);
 	if (p_seat && t.seat_ok) {
 		// his hip joints on the seat: never lower than its top and the thigh's flesh
 		const float seat_top = g.floor_y + (t.seat_dy > 0.0f ? t.seat_dy : COPY_SEAT_H);
@@ -568,7 +575,16 @@ void CityCrowd::trav_people_update() {
 				const Vector3 f = Vector3(at.basis.get_column(2).x, 0, at.basis.get_column(2).z).normalized();
 				t->seat->set_global_transform(Transform3D(Basis::looking_at(-f, Vector3(0, 1, 0)), Vector3(at.origin.x, b.y, at.origin.z)));
 				const Vector3 stand = inter ? (Vector3)inter->call("_seat_stand", t->seat) : at.origin;
-				if (b.distance_to(stand) < 2.3f) { t->seat->add_to_group("tl_seat"); trav_seat_busy = k; t->sit = 1; t->sit_t = 0.0f; }
+				// (30 Nov, play test R11 #3, package A: "kept sinking further into the furniture because it was looping") the
+				// seat's height was his feet's, whatever they were: a body a little low sat a little lower each time round. It
+				// is the ground where he stands to sit down; a body not on that ground is set down on it again first.
+				Ref<PhysicsRayQueryParameters3D> gq = PhysicsRayQueryParameters3D::create(stand + Vector3(0, 0.8f, 0), stand - Vector3(0, 1.0f, 0), 1);
+				const Dictionary gh = TRAV_RAY(this, gq);
+				if (!gh.is_empty() && std::fabs(((Vector3)gh["position"]).y - b.y) > 0.08f && b.distance_to(stand) < 1.0f) t->on = false;
+				else {
+					if (!gh.is_empty()) t->seat->set_global_position(Vector3(at.origin.x, ((Vector3)gh["position"]).y, at.origin.z));
+					if (b.distance_to(stand) < 2.3f) { t->seat->add_to_group("tl_seat"); trav_seat_busy = k; t->sit = 1; t->sit_t = 0.0f; }
+				}
 			}
 		}
 		if (!seat_act && t->sit == 0) t->sit_t = 0.0f;
