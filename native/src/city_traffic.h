@@ -96,6 +96,9 @@ private:
 		struct Order { int type, ticket; int32_t car; float ax, az, bx, bz; int side, model; };
 		std::vector<Order> orders;
 		std::vector<float> panics;   // x, z, r: drivers who heard shots there (CityCrowd::gunshot)
+		// (tests, PLAYTEST_E) a made-up car row driven straight at a set speed through the same snapshot and drawing as the
+		// real ones: model, start, heading, speed (m/s), braking
+		struct TestCar { bool on = false; int model = 2; float x = 0, y = 0, z = 0, yaw = 0, v = 0; bool brake = true; int serial = 0; } test_car;
 	} input;
 	enum { O_SPAWN = 1, O_DRIVE = 2, O_PULL = 3, O_RELEASE = 4 };
 	std::vector<std::pair<int, int>> order_done;   // (under mx) ticket, answer
@@ -196,7 +199,8 @@ private:
 	std::vector<float> gone_log;   // (under mx; tests) the last cars taken away: id, why, x, z
 	// (tests) the rows last drawn for one car (drawn_rows): its model's row and its lamps' row, 12 floats each
 	mutable int probe_id = -1;
-	float probe_car[12], probe_lamp[12];
+	int probe_model = -1;
+	float probe_car[12], probe_lamp[20];
 	bool probe_car_ok = false, probe_lamp_ok = false;
 	enum { FALLEN = 4 };
 	struct Fallen { RigidBody3D *body = nullptr; Ref<ShaderMaterial> mat; bool on = false; float t = 0.0f, slow = 0.0f; Vector3 rest_at; };
@@ -356,6 +360,9 @@ public:
 	// (tests) the rows drawn last frame for one car: its model's row and its lamps' row (the transforms), and where its
 	// tail and head lamps are on the model
 	Dictionary drawn_rows(int p_id) const;
+	// (tests) the made-up car row: set_test_car({model, at, yaw, speed, brake}) starts it (id TEST_CAR_ID), {} stops it
+	void set_test_car(const Dictionary &p_d);
+	enum { TEST_CAR_ID = 900000 };
 	double signal_clock() const { return now.clock; }
 	bool has_clock() const { return threaded; }
 	// One line for the test app's log: what was drawn and what it cost since the last call

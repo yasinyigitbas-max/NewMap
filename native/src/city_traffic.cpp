@@ -3,6 +3,7 @@
 #include <cstdlib>
 
 #include "car_models.h"
+#include "veh_lamps.h"
 #include "ped_places.h"
 #include "traffic_sim.h"
 
@@ -599,6 +600,7 @@ void CityTraffic::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("lane_ahead", "id", "ahead"), &CityTraffic::lane_ahead);
 	ClassDB::bind_method(D_METHOD("road_stats"), &CityTraffic::road_stats);
 	ClassDB::bind_method(D_METHOD("drawn_rows", "id"), &CityTraffic::drawn_rows);
+	ClassDB::bind_method(D_METHOD("set_test_car", "car"), &CityTraffic::set_test_car);
 	ClassDB::bind_method(D_METHOD("lane_points", "step"), &CityTraffic::lane_points);
 	ClassDB::bind_method(D_METHOD("lane_points_across", "step", "half", "across"), &CityTraffic::lane_points_across);
 	ClassDB::bind_method(D_METHOD("set_cyclists", "n"), &CityTraffic::set_cyclists);
@@ -655,13 +657,34 @@ Dictionary CityTraffic::road_stats() const {
 	return d;
 }
 
+void CityTraffic::set_test_car(const Dictionary &p_d) {
+	std::lock_guard<std::mutex> lock(mx);
+	Input::TestCar &q = input.test_car;
+	if (p_d.is_empty()) { q.on = false; return; }
+	const Vector3 at = p_d.get("at", Vector3());
+	q.on = true; q.model = std::min(std::max((int)p_d.get("model", 2), 0), cm::N_MODELS - 1);
+	q.x = at.x; q.y = at.y; q.z = at.z; q.yaw = (float)(double)p_d.get("yaw", 0.0); q.v = (float)(double)p_d.get("speed", 10.0);
+	q.brake = (bool)p_d.get("brake", true); q.serial++;
+}
+
 Dictionary CityTraffic::drawn_rows(int p_id) const {
 	Dictionary d;
 	probe_id = p_id;
 	auto xf = [](const float *r) { return Transform3D(Basis(Vector3(r[0], r[1], r[2]), Vector3(r[4], r[5], r[6]), Vector3(r[8], r[9], r[10])), Vector3(r[3], r[7], r[11])); };
-	d["car_ok"] = probe_car_ok; d["lamp_ok"] = probe_lamp_ok;
+	d["car_ok"] = probe_car_ok; d["lamp_ok"] = probe_lamp_ok; d["model"] = probe_model;
 	if (probe_car_ok) d["car"] = xf(probe_car);
 	if (probe_lamp_ok) d["lamp"] = xf(probe_lamp);
+	// where the model's own tail lamps are in the world this frame (its row: the drawn pose), and where the glows were
+	// drawn: the lamp mesh's rear squares through the lamp row, as traffic_lamps.gdshader places them
+	if (probe_car_ok && probe_model >= 0 && probe_model < vl::N) {
+		const Transform3D ct = xf(probe_car);
+		const float *tl = vl::LAMPS[probe_model].tail;
+		d["tail_model_l"] = ct.xform(Vector3(tl[0], tl[1], tl[2])); d["tail_model_r"] = ct.xform(Vector3(-tl[0], tl[1], tl[2]));
+	}
+	if (probe_lamp_ok) {   // (the glow squares' middles: x = +-custom.y, y = custom.z, z = custom.w in the row's frame)
+		const Transform3D lt = xf(probe_lamp);
+		d["tail_glow_l"] = lt.xform(Vector3(probe_lamp[17], probe_lamp[18], probe_lamp[19])); d["tail_glow_r"] = lt.xform(Vector3(-probe_lamp[17], probe_lamp[18], probe_lamp[19]));
+	}
 	return d;
 }
 } // namespace godot
