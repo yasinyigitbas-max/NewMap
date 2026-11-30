@@ -171,7 +171,11 @@ var gap_col := true          # --nogapcol: buildings get only their kit "col" sh
 var gap_cache := {}          # kit folder -> Array of [ConvexPolygonShape3D, Transform3D] (building space)
 var fill_cache := {}         # ground mesh key + its trees -> [Mesh, wells in the mesh's own frame]
 
-func _init() -> void: _run.call_deferred()
+## (30 Nov, package C) the room walker (tools/city/rooms/room_walk.gd) loads this script as a library to build a room's
+## collision with exactly the code below: Engine meta "bake_as_library" set, nothing runs on its own
+func _init() -> void:
+	if Engine.has_meta(&"bake_as_library"): return
+	_run.call_deferred()
 
 # ---------------------------------------------------------------- helpers
 func _cell_of(p: Vector3) -> Vector2i: return Vector2i(floori(p.x / CELL), floori(p.z / CELL))
@@ -1382,16 +1386,7 @@ func _building(b: Node3D, piece: String, inst_name: String) -> void:
 				_far_add(pivot, _mat_far("legacy" if lt.is_empty() else _lod_far_kind((lt.tex as Texture2D).resource_path)), mesh, mi.global_transform, pivot, 1.0e9, false, false, null, 0.0, ftint)
 				continue
 			rec.tiers.append({"name": String(mi.name), "mesh": mesh, "lxf": mi.transform, "mat": mt, "vb": mi.visibility_range_begin, "ve": mi.visibility_range_end, "vbm": mi.visibility_range_begin_margin, "vem": mi.visibility_range_end_margin, "shadow": mi.cast_shadow})
-		elif ch is StaticBody3D:
-			for cs in ch.get_children():
-				if not (cs is CollisionShape3D) or (cs as CollisionShape3D).shape == null: continue
-				var bsh: Shape3D = (cs as CollisionShape3D).shape
-				if bsh is ConcavePolygonShape3D:
-					for pc: Array in _split_concave(bsh): rec.col.append([pc[0], (cs as CollisionShape3D).transform * Transform3D(Basis(), pc[1]), (ch as StaticBody3D).collision_layer, (ch as StaticBody3D).collision_mask])
-				else: rec.col.append([bsh, (cs as CollisionShape3D).transform, (ch as StaticBody3D).collision_layer, (ch as StaticBody3D).collision_mask])
-	if gap_col and not rec.col.is_empty():      # B15: the parts the kit's col shell leaves out (stairs, columns, low walls)
-		var lay: int = int(rec.col[0][2]); var msk: int = int(rec.col[0][3])
-		for g: Array in _gap_hulls(String(rec.kit)): rec.col.append([g[0], g[1], lay, msk])
+	_bld_col(b, rec)
 	# (29 Nov, Yasin: the generated rooms go, hand-made ones replace them) a building with a hand-made room keeps it,
 	# even where its model carries built-in bays; the rest as before
 	var hand := rooms_on and rooms_idx.has("%s|%s" % [piece, String(rec.label)])
@@ -1400,6 +1395,21 @@ func _building(b: Node3D, piece: String, inst_name: String) -> void:
 	rec["pivot"] = pivot      # the far version's pivot: near and mid measure their distance to the same point (rt_tier)
 	if _cell_wanted(c): _cell(c).bld.append(rec)
 	else: stat.skipped_cell += 1
+
+## a building's collision (building frame): the kit's col shell in pieces, and B15's gap hulls (the parts the shell leaves
+## out: stairs, columns, low walls). (30 Nov: its own function, so the room walker builds the same collision)
+func _bld_col(b: Node3D, rec: Dictionary) -> void:
+	for ch in b.get_children():
+		if not (ch is StaticBody3D): continue
+		for cs in ch.get_children():
+			if not (cs is CollisionShape3D) or (cs as CollisionShape3D).shape == null: continue
+			var bsh: Shape3D = (cs as CollisionShape3D).shape
+			if bsh is ConcavePolygonShape3D:
+				for pc: Array in _split_concave(bsh): rec.col.append([pc[0], (cs as CollisionShape3D).transform * Transform3D(Basis(), pc[1]), (ch as StaticBody3D).collision_layer, (ch as StaticBody3D).collision_mask])
+			else: rec.col.append([bsh, (cs as CollisionShape3D).transform, (ch as StaticBody3D).collision_layer, (ch as StaticBody3D).collision_mask])
+	if gap_col and not rec.col.is_empty():      # B15: the parts the kit's col shell leaves out (stairs, columns, low walls)
+		var lay: int = int(rec.col[0][2]); var msk: int = int(rec.col[0][3])
+		for g: Array in _gap_hulls(String(rec.kit)): rec.col.append([g[0], g[1], lay, msk])
 
 func _body(body: StaticBody3D) -> void:
 	for cs in body.get_children():

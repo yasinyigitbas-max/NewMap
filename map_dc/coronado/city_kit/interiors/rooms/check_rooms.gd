@@ -57,6 +57,19 @@ extends SceneTree
 ##             build hangs in the air: a box (room_lib.box: bars, shelves, panels, fittings) that stands on no floor,
 ##             leans on no wall or partition, reaches no ceiling, sits on no prop and touches no other part that is
 ##             held. Needs the boxes room_lib records since 19 Nov (meta "boxes"): older rooms are counted, not tested.
+## 30 Nov, package C of reports/PLAYTEST_R11.md (Yasin, build R11: "night ferry poster is painted on what was supposed to
+## be a window", "wall built on a window ... game wide", "prop in front of staff door, game wide"). The openings: the
+## room's recorded ones (meta "openings"), its entrances, every ground-floor door and window of its building's contract
+## inside the room's floor outline (on the room's own wall: the floor outline's edge), and the doorways in its
+## partitions (a wall box over 1.7 m up with the partition standing on both sides of it: a header):
+##   poster    a picture plate on the room's own wall (room_lib.plate: posters, menus, notices) over a window or a door
+##             of that wall (the storefront pictures and brand decals out on the glass are not on the room's wall: not
+##             counted)
+##   cover     a wall the room builds (a partition, a wall box: room_lib.box with a "wall*" material) standing in a
+##             window or a door: within 0.35 m of its wall, across its width and height
+##   blockdoor a floor prop (taller than 0.3 m) standing within 0.9 m in front of a door that is not an entrance (a back
+##             or side door, a staff door, a doorway in a partition: both sides of it); the entrances keep their 1.4 m
+##             swing zone ("door")
 ## A LOCKED room (locked.json "files"): faults of the kinds added after it was locked (NEW_KINDS) are printed as NOTE
 ## and not counted: a locked room changes only with Yasin's word.
 ## Output like the city validator (tools/city/pilot/validate.gd): "CHECK <kind> room: ..." per problem, a table of
@@ -77,7 +90,7 @@ const WALL_MOUNT := ["prop_gallery_frame", "prop_menu_board", "prop_pegboard_wal
 const STORAGE := ["shelf", "gondola", "bookcase", "backbar"]
 ## kinds that did not exist when the hand-made rooms were locked
 const REVIEW_KINDS := ["repeat", "deco", "lone", "face", "seat", "outseat", "binshop", "sparse"]
-const NEW_KINDS := ["unheld", "behind", "ceiling", "window", "wallover", "doorway", "bare", "stack", "offwall", "repeat", "deco", "lone", "face", "seat", "outseat", "binshop", "sparse"]
+const NEW_KINDS := ["poster", "cover", "blockdoor", "unheld", "behind", "ceiling", "window", "wallover", "doorway", "bare", "stack", "offwall", "repeat", "deco", "lone", "face", "seat", "outseat", "binshop", "sparse"]
 const INTERIORS := "res://map_dc/coronado/city_kit/interiors/"
 ## the review's lists (from room_review.gd)
 const AGAINST_WALL := ["prop_filing_cabinet", "prop_wall_shelf", "prop_pegboard_wall", "prop_drinks_fridge", "prop_vending_soda",
@@ -311,6 +324,7 @@ func _room(name: String, root: Node3D, lvl: Dictionary = {}) -> void:
 	_wall_items(name, root, props, miny, shell, floors, solids, ops)
 	_review(name, props, ground, miny, floors, solids, ops)
 	_unheld(name, root, props, miny, floors, solids, shell, yr)
+	_covers(name, root, props, miny, floors)
 	_ceiling_all(name, props, miny, shell)
 	# pot: indoors a plant stands in a pot - a garden plant (no pot in its model) cannot grow out of the floor
 	for g2: Array in ground:
@@ -753,3 +767,134 @@ func _hit(ca: Vector2, ha: Vector2, aa: float, cb: Vector2, hb: Vector2, ab: flo
 	return true
 
 func _v(p: Vector2) -> String: return "(%.2f, %.2f)" % [p.x, p.y]
+
+## ------------------------------------------------------------------------------------------------- poster, cover, blockdoor
+## every door and window of the room on its own walls: [axis, at, s0, s1, y0, y1, kind, inward sign, what, entrance]
+func _room_openings(name: String, root: Node3D, floors: Array) -> Array:
+	var out: Array = []
+	var x0 := INF; var z0 := INF; var x1 := -INF; var z1 := -INF
+	for f: Array in floors:
+		x0 = minf(x0, float(f[0])); z0 = minf(z0, float(f[1])); x1 = maxf(x1, float(f[2])); z1 = maxf(z1, float(f[3]))
+	var inward_of := func(axis: String, at: float) -> float:
+		if axis == "z": return -1.0 if absf(at - z1) < absf(at - z0) else 1.0
+		return -1.0 if absf(at - x1) < absf(at - x0) else 1.0
+	var seen := {}
+	for d: Array in root.get_meta(&"entrances", []):
+		out.append([String(d[0]), float(d[1]), float(d[2]), float(d[3]), 0.0, 2.3, "door", -signf(float(d[4]) - float(d[1])), "entrance", true])
+		seen["%s%.1f" % [String(d[0]), (float(d[2]) + float(d[3])) * 0.5]] = true
+	for o: Array in root.get_meta(&"openings", []):
+		if o.size() < 7: continue
+		var k := "%s%.1f" % [String(o[0]), (float(o[2]) + float(o[3])) * 0.5]
+		var ent := seen.has(k) and String(o[6]) == "door"
+		if ent:
+			for e: Array in out:
+				if bool(e[9]) and String(e[0]) == String(o[0]) and absf((float(e[2]) + float(e[3])) * 0.5 - (float(o[2]) + float(o[3])) * 0.5) < 0.1: e[4] = float(o[4]); e[5] = float(o[5])
+			continue
+		out.append([String(o[0]), float(o[1]), float(o[2]), float(o[3]), float(o[4]), float(o[5]), String(o[6]), inward_of.call(String(o[0]), float(o[1])), "recorded", false])
+		seen[k + String(o[6])] = true
+	# the building's contract: its ground-floor doors and windows on the room's outline (the opaque rooms do not record
+	# their back and side doors: the facade keeps its painted door, the room shuts its wall behind a leaf)
+	var model := String((info.get(name.get_slice("@", 0), {}) as Dictionary).get("model", ""))
+	if contracts.has(model) and x0 < INF:
+		for o2: Variant in (contracts[model] as Dictionary).get("openings", []):
+			if not (o2 is Dictionary) or int((o2 as Dictionary).get("floor", 0)) != 0: continue
+			var od: Dictionary = o2
+			var fac := String(od.get("facade", ""))
+			var axis := "z" if fac in ["front", "back"] else "x"
+			var at := z1 if fac == "front" else (z0 if fac == "back" else (x1 if fac == "right" else x0))
+			var a := float(od.along); var w := float(od.w)
+			var lo := x0 if axis == "z" else z0; var hi := x1 if axis == "z" else z1
+			if a - w * 0.5 < lo - 0.05 or a + w * 0.5 > hi + 0.05: continue
+			if absf(float(od.plane) - at) > 1.0: continue      # (a wall further out than the room: another part of the building)
+			var reg := String(od.get("region", ""))
+			if reg == "O_rollup" and (contracts[model] as Dictionary).openings.any(func(q: Dictionary) -> bool: return String(q.region) != "O_rollup" and String(q.facade) == fac and absf(float(q.along) - a) < 0.05): continue
+			var kind := "door" if reg.contains("door") or reg in ["O_rollup", "O_patio"] else "window"
+			var k2 := "%s%.1f" % [axis, a]
+			if seen.has(k2) or seen.has(k2 + kind): continue
+			seen[k2 + kind] = true
+			out.append([axis, at, a - w * 0.5, a + w * 0.5, float(od.y0), float(od.y1), kind, inward_of.call(axis, at), "the building's %s %s" % [fac, reg], false])
+	return out
+
+## the doorways in the room's partitions: a wall box whose bottom is 1.7 - 2.6 m over the floor (a header), with the
+## partition standing on the floor at both of its ends: [axis, at, s0, s1, y0, y1]
+func _partition_doors(root: Node3D, miny: float) -> Array:
+	var out: Array = []
+	var bx: Array = root.get_meta(&"boxes", [])
+	for h: Array in bx:
+		if not String(h[6]).begins_with("wall"): continue
+		var bot := float(h[1]) - float(h[4]) * 0.5
+		if bot < miny + 1.7 or bot > miny + 2.6: continue
+		var along_x := float(h[3]) >= float(h[5])
+		var s0 := float(h[0]) - float(h[3]) * 0.5 if along_x else float(h[2]) - float(h[5]) * 0.5
+		var s1 := float(h[0]) + float(h[3]) * 0.5 if along_x else float(h[2]) + float(h[5]) * 0.5
+		if s1 - s0 < 0.6 or s1 - s0 > 3.0: continue
+		var at := float(h[2]) if along_x else float(h[0])
+		var ends := 0
+		for w: Array in bx:
+			if w == h or not String(w[6]).begins_with("wall") or float(w[1]) - float(w[4]) * 0.5 > miny + 0.1: continue
+			var wat := float(w[2]) if along_x else float(w[0])
+			var wt := float(w[5]) if along_x else float(w[3])
+			if absf(wat - at) > maxf(wt, 0.05): continue
+			var w0 := (float(w[0]) - float(w[3]) * 0.5) if along_x else (float(w[2]) - float(w[5]) * 0.5)
+			var w1 := (float(w[0]) + float(w[3]) * 0.5) if along_x else (float(w[2]) + float(w[5]) * 0.5)
+			if absf(w1 - s0) < 0.06 or absf(w0 - s1) < 0.06: ends += 1
+		if ends >= 1: out.append(["z" if along_x else "x", at, s0, s1, miny, bot])
+	return out
+
+func _covers(name: String, root: Node3D, props: Array, miny: float, floors: Array) -> void:
+	var ops := _room_openings(name, root, floors)
+	# poster: the room's picture plates over a window or door of their wall
+	var br := root.find_child("BrandRoom", true, false) as MeshInstance3D
+	if br and br.mesh:
+		var a := br.mesh.surface_get_arrays(0)
+		var vv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		for q in range(0, vv.size() - 5, 6):
+			var n := nn[q]
+			if absf(n.y) > 0.3: continue
+			var lo := vv[q]; var hi := vv[q]
+			for k in range(q, q + 6): lo = lo.min(vv[k]); hi = hi.max(vv[k])
+			var axis := "x" if absf(n.x) > absf(n.z) else "z"
+			var c := (lo + hi) * 0.5
+			for o: Array in ops:
+				if String(o[0]) != axis: continue
+				var pl := c.x if axis == "x" else c.z
+				if absf(pl - float(o[1])) > 0.12 or signf(n.x if axis == "x" else n.z) != float(o[7]): continue
+				var s0 := lo.z if axis == "x" else lo.x; var s1 := hi.z if axis == "x" else hi.x
+				var ov := minf(s1, float(o[3])) - maxf(s0, float(o[2])); var oy := minf(hi.y, float(o[5])) - maxf(lo.y, float(o[4]))
+				if ov > 0.05 and oy > 0.05:
+					_report(name, "poster", "a picture %.2f x %.2f m at (%.2f, %.2f, %.2f) is painted over a %s of its wall (%s, %.2f..%.2f along, %.2f..%.2f up)" % [s1 - s0, hi.y - lo.y, c.x, c.y, c.z, o[6], o[8], float(o[2]), float(o[3]), float(o[4]), float(o[5])])
+					break
+	# cover: a wall the room builds standing in a window or a door
+	for b: Array in root.get_meta(&"boxes", []):
+		if not String(b[6]).begins_with("wall"): continue
+		var bmin := Vector3(float(b[0]) - float(b[3]) * 0.5, float(b[1]) - float(b[4]) * 0.5, float(b[2]) - float(b[5]) * 0.5)
+		var bmax := Vector3(float(b[0]) + float(b[3]) * 0.5, float(b[1]) + float(b[4]) * 0.5, float(b[2]) + float(b[5]) * 0.5)
+		for o: Array in ops:
+			var axis := String(o[0]); var at := float(o[1]); var inw := float(o[7])
+			var d0 := (bmin.z if axis == "z" else bmin.x); var d1 := (bmax.z if axis == "z" else bmax.x)
+			var a0 := at + minf(0.0, inw * 0.35); var a1 := at + maxf(0.0, inw * 0.35)
+			if d1 <= a0 + 0.005 or d0 >= a1 - 0.005: continue
+			var s0 := (bmin.x if axis == "z" else bmin.z); var s1 := (bmax.x if axis == "z" else bmax.z)
+			var ov := minf(s1, float(o[3]) - 0.03) - maxf(s0, float(o[2]) + 0.03); var oy := minf(bmax.y, float(o[5]) - 0.03) - maxf(bmin.y, float(o[4]) + 0.03)
+			if ov > 0.02 and oy > 0.02:
+				_report(name, "cover", "a wall the room builds (%s, %.2f x %.2f x %.2f m at (%.2f, %.2f, %.2f)) stands in a %s (%s, %.2f..%.2f along its wall)" % [b[6], float(b[3]), float(b[4]), float(b[5]), float(b[0]), float(b[1]), float(b[2]), o[6], o[8], float(o[2]), float(o[3])])
+	# blockdoor: a floor prop in front of a door that is not an entrance, or of a partition's doorway (both sides)
+	var zones: Array = []      # [Rect2 in (x, z), what]
+	for o: Array in ops:
+		if String(o[6]) != "door" or bool(o[9]): continue
+		var at := float(o[1]); var inw := float(o[7])
+		var c0 := minf(at, at + inw * 0.9); var c1 := maxf(at, at + inw * 0.9)
+		var r := Rect2(Vector2(float(o[2]), c0), Vector2(float(o[3]) - float(o[2]), c1 - c0)) if String(o[0]) == "z" else Rect2(Vector2(c0, float(o[2])), Vector2(c1 - c0, float(o[3]) - float(o[2])))
+		zones.append([r, "the %s door (%s) at %.2f..%.2f" % [o[0], o[8], float(o[2]), float(o[3])]])
+	for pd: Array in _partition_doors(root, miny):
+		var at2 := float(pd[1])
+		var r2 := Rect2(Vector2(float(pd[2]), at2 - 0.9), Vector2(float(pd[3]) - float(pd[2]), 1.8)) if String(pd[0]) == "z" else Rect2(Vector2(at2 - 0.9, float(pd[2])), Vector2(1.8, float(pd[3]) - float(pd[2])))
+		zones.append([r2, "the doorway in a partition (%s %.2f, %.2f..%.2f)" % [pd[0], at2, float(pd[2]), float(pd[3])]])
+	for p: Array in props:
+		var bp := String(p[0])
+		if base_mounted(bp) or float(p[4]) - miny > 0.3 or float(tall.get(bp, 1.0)) < 0.3 or bp.contains("rug"): continue
+		for z: Array in zones:
+			var r3: Rect2 = z[0]
+			if _hit(p[1], (p[2] as Vector2) * 0.95, p[3], r3.get_center(), r3.size * 0.5, 0.0):
+				_report(name, "blockdoor", "%s at %s stands in front of %s" % [bp, _v(p[1]), z[1]]); break
+
