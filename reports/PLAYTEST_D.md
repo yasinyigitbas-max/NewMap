@@ -87,6 +87,14 @@ shadows; NOT the phone). Nothing here has been built into an APK or seen on the 
 
 ## 25. "humongous empty spaces with nothing in it" / "another huge empty space with only one bench in" (26, 27)
 
+**NOT DONE (30 Nov, after Yasin looked at the pictures: "what are these").** The overlay below adds small props to
+spaces of 1,000-3,700 m2; from eye height the pictures still read as empty (the dog run is still a gravel field with a
+bench, the lawn in front of the lot still empty, the lot's own asphalt still a bare strip; the cars are the preview's
+stand-in for the parked-car layer, not proven in the game). The shade sails render as bare poles and a dark sliver:
+not checked, do not use them until they are. What would fill them is a change of the spaces themselves (a smaller
+run, a smaller lot, a real feature on the lawn): waiting for Yasin's word. x_civic_park_life is NOT to be counted
+as the fix.
+
 - **Where:** next to shot 09's tennis courts (the civic heart): shot 27 is the civic park's DOG RUN (`n_w_c2`: 34 x 30 m
   of gravel in a cage, one bench); shot 26 looks across the park's empty east lawn at the SHARED LOT behind the fire
   station, post office and St. Andrew's (`n_w_c1`: 122 x 30 m of asphalt, no stall, no line, no car). Also the
