@@ -6983,17 +6983,7 @@
    ],
    "yaw": 0.0,
    "from": "grow_uw"
-  },
-  {
-   "piece": "n_w_p2",
-   "pos": [
-    -188.0,
-    0.0,
-    -642.0
-   ],
-   "yaw": 0.0,
-   "from": "grow_uw"
-  },
+  },
   {
    "piece": "n_w_s1",
    "pos": [
@@ -7023,17 +7013,7 @@
    ],
    "yaw": 0.0,
    "from": "grow_uw"
-  },
-  {
-   "piece": "n_w_s2c",
-   "pos": [
-    -545.0,
-    0.0,
-    -940.0
-   ],
-   "yaw": 0.0,
-   "from": "grow_uw"
-  },
+  },
   {
    "piece": "n_w_w3",
    "pos": [
@@ -7193,47 +7173,7 @@
    ],
    "yaw": 0.0,
    "from": "grow_uw"
-  },
-  {
-   "piece": "n_w_q1",
-   "pos": [
-    -678.0,
-    0.0,
-    -930.0
-   ],
-   "yaw": 0.0,
-   "from": "grow_uw"
-  },
-  {
-   "piece": "n_w_q2",
-   "pos": [
-    -244.0,
-    0.0,
-    -695.0
-   ],
-   "yaw": 0.0,
-   "from": "grow_uw"
-  },
-  {
-   "piece": "n_w_q3",
-   "pos": [
-    -238.0,
-    0.0,
-    -568.0
-   ],
-   "yaw": 0.0,
-   "from": "grow_uw"
-  },
-  {
-   "piece": "n_w_q4",
-   "pos": [
-    -134.0,
-    0.0,
-    -538.0
-   ],
-   "yaw": 0.0,
-   "from": "grow_uw"
-  },
+  },
   {
    "piece": "t_w_north",
    "pos": [

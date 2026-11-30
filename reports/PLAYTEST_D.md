@@ -159,3 +159,9 @@ whether a new prop or sign reads well from every side; the runtime bake of the w
 - layout `city_grid_layout.json`: + n_un_core, + fx_holes_d, + x_civic_park_life, - n_w_p1, - n_w_h1
 - tools: `tools/city/audit/ground_tris_dump.gd`, `ground_raster.c`, `ground_holes.py`, `ground_poke.py`,
   `holes_fill_plan.py`; `tools/city/pilot/remove_props.gd`; `tests/city_kit/test_room_floors.gd`
+
+## Last changes (30 Nov, Yasin: "remove them fast. remove for lease dressing on the library too")
+- The six other west-fill pieces built on the samples' kit parks taken out of city_grid_layout.json: n_w_s2c, n_w_p2,
+  n_w_q4, n_w_q2, n_w_q3, n_w_q1 (piece files untouched). Not re-measured or pictured after.
+- The University Library's FOR LEASE dressing removed: entry un_ne__uni_library__0 out of interiors/closed_extras.json
+  (package C's file, on Yasin's word). Its building stays closed, without the sign.

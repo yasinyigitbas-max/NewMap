@@ -2245,28 +2245,6 @@
    "dim": 0.94,
    "shift": -0.11
   },
-  "un_ne__uni_library__0": {
-   "piece": "n_un_ne",
-   "label": "uni_library",
-   "model": "civic/civ_library",
-   "pos": [
-    -468.05,
-    6.238,
-    -666.0
-   ],
-   "yaw": -90.0,
-   "door_along": 0.0,
-   "bay": [
-    -11.7,
-    11.7
-   ],
-   "name": "University Library",
-   "kind": "books",
-   "set": "empty",
-   "sign": "for_lease",
-   "dim": 0.72,
-   "shift": -0.3
-  },
   "w_i1__marine_engines__0": {
    "piece": "n_w_i1",
    "label": "marine_engines",
