@@ -15,7 +15,7 @@ switch, `--crowns`, off by default: without it the bake and every shader draw ex
   Mid tier: 4.6 -> 2.7 layers, triangles +46 % (1,542 -> 2,250; the opaque crown adds 80 triangles to each). Draws:
   about +5 % in the area baked here (the opaque part is a batch of its own per 64 m square: 5,317 -> 5,679 draw nodes).
 - **Look:** from the street (8 m, 35 m, 120 m), day, golden hour and night, the crown models are very close to the
-  kit's; the outline is kept (IoU 0.98-0.99 in every side view). **Worse:** standing under a tree and looking up, the
+  kit's; the outline is kept (IoU 0.97-0.99, worst view of 12). **Worse:** standing under a tree and looking up, the
   crown is denser and darker: most of the sky gaps through its middle are gone and the upper branches are hidden.
   The Torrey pines were tried and left out (their clumps filled into one blob). Palms, Norfolk pines and shrubs
   unchanged.
@@ -87,7 +87,7 @@ so both sides are the same frame.
   picture), far (120 m: the mid tier, crop 2x). `<tree>_golden_night.jpg`: near and under at golden hour and night.
   In the game's look (`look.gd`: sky, sun, haze, grade, 50 m shadow), one tree on a plain ground.
 - `all_trees_row.jpg`: all ten side by side from 45 m, day / golden / night.
-- `solid_shadow_<tree>.jpg`: day and golden near view with `--crownshadow=solid` (only the opaque part casts).
+- `solid_shadow.jpg`: four trees, the crown model with both parts casting (default) against `--crownshadow=solid`.
 - `city_*.jpg`: the baked city (16 cells round the apartments, civic and centre, baked twice: as now and with
   `--crowns`), `rt_shots.gd` from the same street spots; `*_crop.jpg` at 1:1 pixels; golden and night of three views.
 - `layers/<tree>_layers.png`: per pixel, how many cut-out layers are shaded (colour 1..10+; grey = opaque), side,
@@ -99,8 +99,9 @@ What I see in them:
 - **Under a tree looking up: worse.** Denser and darker: the sky gaps through the middle and the upper branches
   are gone (coral, ficus, jacaranda show it most; magnolia least). Jacaranda: fewer blue flowers in the middle.
 - The mid tier (60-220 m) and far: no difference I can see at the game's pixels.
-- `--crownshadow=solid`: the shadow keeps its size; its dappled edge goes (a smoother blob). Not recommended as
-  the default; it is there to measure.
+- `--crownshadow=solid`: **worse.** The shadow shrinks to a smooth ellipse (the solid crown sits inside the
+  leaves) and the crown itself is lit brighter (the cards no longer shade each other). Not for the game as it is;
+  it is there to measure what the cards' shadow pass costs.
 
 ## What to run on the phones (the PC session, "Latest game build")
 
