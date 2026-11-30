@@ -901,9 +901,12 @@ func _room_box(rn: Node3D, lo: Vector3, hi: Vector3) -> PackedVector3Array:
 	var fl: Array = rn.get_meta(&"floors", [])
 	if fl.is_empty(): return out
 	var x0 := 1e9; var z0 := 1e9; var x1 := -1e9; var z1 := -1e9
-	for f: Array in fl:
+	var fys := _room_floor_ys(rn, fl)
+	for fi in fl.size():
+		var f: Array = fl[fi]; var fy := float(fys[fi])
 		x0 = minf(x0, float(f[0])); z0 = minf(z0, float(f[1])); x1 = maxf(x1, float(f[2])); z1 = maxf(z1, float(f[3]))
-		quad.call(Vector3(float(f[0]), 0.0, float(f[1])), Vector3(float(f[2]), 0.0, float(f[1])), Vector3(float(f[2]), 0.0, float(f[3])), Vector3(float(f[0]), 0.0, float(f[3])))
+		quad.call(Vector3(float(f[0]), fy, float(f[1])), Vector3(float(f[2]), fy, float(f[1])), Vector3(float(f[2]), fy, float(f[3])), Vector3(float(f[0]), fy, float(f[3])))
+	out.append_array(_room_floor_tris(rn, fl, fys))
 	var y0 := 0.0; var y1 := maxf(hi.y, 2.6) if hi.y > -1e8 else 3.2
 	# the door gaps: [axis, wall at, from, to, top]
 	var gaps: Array = []
@@ -926,6 +929,68 @@ func _room_box(rn: Node3D, lo: Vector3, hi: Vector3) -> PackedVector3Array:
 			if float(c[2]) < y1: quad.call(pt.call(float(c[0]), float(c[2])), pt.call(float(c[1]), float(c[2])), pt.call(float(c[1]), y1), pt.call(float(c[0]), y1))      # over the door
 			s0 = maxf(s0, float(c[1]))
 		if float(w[3]) > s0: quad.call(pt.call(s0, y0), pt.call(float(w[3]), y0), pt.call(float(w[3]), y1), pt.call(s0, y1))
+	return out
+
+## (30 Nov, package D of reports/PLAYTEST_R11.md, Yasin: "characters feet sunk in the floor, ground collider too low",
+## shots 06 / 07 in the police front desk pd_v_se) a hand-made room draws its floor at room_lib's floor height + 2 cm
+## (R.new(id, F): F = 0.3 in the police, the city hall, the library, the rec centre, the courthouse ...), but its
+## collision floor was laid at 0: feet 32 cm in the floor. Each floor rectangle's height is read here from the room's own
+## shell (the up-facing triangles inside the rectangle and under 1.5 m: the lowest height that covers at least a quarter
+## of what the commonest height covers); a rectangle with no such triangle keeps 0 as before. Room frame.
+func _room_floor_ys(rn: Node3D, fl: Array) -> Array:
+	var ys: Array = []; ys.resize(fl.size()); ys.fill(0.0)
+	var sh := rn.get_node_or_null(^"shell") as MeshInstance3D
+	if sh == null or sh.mesh == null: return ys
+	var fs := sh.mesh.get_faces()
+	var sxf := _room_rel(sh, rn)
+	var area: Array = []
+	for i in fl.size(): area.append({})
+	for t in fs.size() / 3:
+		var a := sxf * fs[t * 3]; var b := sxf * fs[t * 3 + 1]; var c := sxf * fs[t * 3 + 2]
+		var nrm := (b - a).cross(c - a)
+		var ar := nrm.length() * 0.5
+		if ar < 1e-6 or absf(nrm.y) / (ar * 2.0) < 0.98: continue      # flat (either winding: the shell is built for Godot's)
+		var m := (a + b + c) / 3.0
+		if m.y > 1.5 or m.y < -0.5: continue
+		for i in fl.size():
+			var f: Array = fl[i]
+			if m.x < float(f[0]) - 0.01 or m.x > float(f[2]) + 0.01 or m.z < float(f[1]) - 0.01 or m.z > float(f[3]) + 0.01: continue
+			var key := snappedf(m.y, 0.005)
+			(area[i] as Dictionary)[key] = float((area[i] as Dictionary).get(key, 0.0)) + ar
+	for i in fl.size():
+		var best := 0.0; var by := 0.0
+		for k: float in (area[i] as Dictionary):
+			if float(area[i][k]) > best: best = float(area[i][k]); by = k
+		for k2: float in (area[i] as Dictionary):      # the lowest height with a quarter of that area: a floor laid 2 cm
+			if float(area[i][k2]) >= best * 0.25 and k2 < by: by = k2      # higher in part comes from _room_floor_tris
+		ys[i] = by
+		if absf(by) > 0.005: stat["rooms_floor_raised"] = int(stat.get("rooms_floor_raised", 0)) + 1
+	return ys
+
+## the room's DRAWN floor triangles as collision too, over the rectangle at its main height: the shell's flat triangles
+## inside a floor rectangle from 5 cm under its main height to 0.6 m over it (a floor laid 2 cm higher in one part, a
+## low platform or a step), never higher (counters, desks and shelves built into the shell stay out: their own boxes
+## or "solids" are their collision). Where the main-height quad and a drawn triangle overlap, the feet stand on the
+## higher, the one that is seen.
+func _room_floor_tris(rn: Node3D, fl: Array, ys: Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var sh := rn.get_node_or_null(^"shell") as MeshInstance3D
+	if sh == null or sh.mesh == null: return out
+	var fs := sh.mesh.get_faces()
+	var sxf := _room_rel(sh, rn)
+	for t in fs.size() / 3:
+		var a := sxf * fs[t * 3]; var b := sxf * fs[t * 3 + 1]; var c := sxf * fs[t * 3 + 2]
+		var nrm := (b - a).cross(c - a)
+		var ar := nrm.length() * 0.5
+		if ar < 1e-6 or absf(nrm.y) / (ar * 2.0) < 0.98: continue
+		var m := (a + b + c) / 3.0
+		for i in fl.size():
+			var f: Array = fl[i]
+			if m.x < float(f[0]) - 0.01 or m.x > float(f[2]) + 0.01 or m.z < float(f[1]) - 0.01 or m.z > float(f[3]) + 0.01: continue
+			if m.y < float(ys[i]) - 0.05 or m.y > float(ys[i]) + 0.6: continue
+			out.append(a); out.append(b); out.append(c)
+			stat["rooms_floor_tris"] = int(stat.get("rooms_floor_tris", 0)) + 1
+			break
 	return out
 
 ## an axis-aligned box's six faces (collision triangles; the room's collision is double-sided)

@@ -1151,11 +1151,6 @@
    "by": "Yasin",
    "date": "2026-11-19"
   },
-  "t_un_campus": {
-   "sha256": "010f9125e56c394ae432dc796e015bd367699dd72f41722c3b1a03a4c286b4d2",
-   "by": "Yasin",
-   "date": "2026-11-19"
-  },
   "n_hs_b2_ninth": {
    "sha256": "e92bf71286bb288ea006802d107c583810cc59f1481224b558a35bb875cf5266",
    "by": "Yasin",
@@ -3076,11 +3071,6 @@
    "by": "Yasin",
    "date": "2026-11-21"
   },
-  "n_un_nw": {
-   "sha256": "0160189308efc2d42a8c4af71b01f63cc0b91289bacb182a281205d93662792a",
-   "by": "Yasin",
-   "date": "2026-11-21"
-  },
   "n_un_sw": {
    "sha256": "74b05265283d477954698149dacc0fe5c194e9ac31a6c3b68b3afc233a4a745a",
    "by": "Yasin",
@@ -3153,11 +3143,6 @@
   },
   "n_fe_r1": {
    "sha256": "afc0daf00a7aa58adf6817839cd913ac395da6750752434e4423bd7362d3ccc9",
-   "by": "Yasin",
-   "date": "2026-11-21"
-  },
-  "n_un_ne": {
-   "sha256": "bb24bef4f030b74514fee605b1ecb453a98be39d9eb53de770d22790ad6d864b",
    "by": "Yasin",
    "date": "2026-11-21"
   },

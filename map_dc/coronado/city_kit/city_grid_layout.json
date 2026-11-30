@@ -6795,6 +6795,16 @@
    "from": "grow_un"
   },
   {
+   "piece": "n_un_core",
+   "pos": [
+    -600.0,
+    6.0,
+    -600.0
+   ],
+   "yaw": 0.0,
+   "from": "playtest R11 package D, 30 Nov: the university reads as one"
+  },
+  {
    "piece": "n_w_i1",
    "pos": [
     -500.0,
