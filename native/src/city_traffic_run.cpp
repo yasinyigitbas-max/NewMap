@@ -15,6 +15,7 @@
 #include <godot_cpp/classes/rigid_body3d.hpp>
 
 #include "car_models.h"
+#include "veh_lamps.h"
 #include "city_car.h"
 #include "engine_sound.h"
 #include "traffic_sim.h"
@@ -218,6 +219,22 @@ void CityTraffic::step_once(double p_clock) {
 		r.v = sim->v[i]; r.hl = sim->hl[i]; r.hw = sim->hw[i]; r.roll = sim->roll[i]; r.proll = sim->proll[i]; r.steer = steer_now[i];
 		r.tu = sim->tu[i]; r.span = std::max(1, (int)sim->span[i]);
 		r.stop = sim->bus_stop_tag(i);
+	}
+	{   // (tests) the made-up car: one step on at its speed, drawn like any other row
+		static thread_local int tc_serial = -1;
+		static thread_local float tcx = 0.0f, tcz = 0.0f, tpx = 0.0f, tpz = 0.0f;
+		const Input::TestCar &q = in.test_car;
+		if (q.on && s.n < MAX_ROWS) {
+			if (tc_serial != q.serial) { tc_serial = q.serial; tcx = tpx = q.x; tcz = tpz = q.z; }
+			tpx = tcx; tpz = tcz;
+			tcx += std::sin(q.yaw) * q.v * STEP_S; tcz += std::cos(q.yaw) * q.v * STEP_S;
+			Row &r = s.rows[s.n++];
+			r = Row();
+			r.id = TEST_CAR_ID; r.model = (uint8_t)q.model; r.colour = 1; r.kind = tc::K_SCRIPTED; r.flags = q.brake ? 1 : 0;
+			r.x = tcx; r.y = q.y; r.z = tcz; r.yaw = q.yaw; r.pitch = 0.0f; r.px = tpx; r.py = q.y; r.pz = tpz; r.pyaw = q.yaw; r.ppitch = 0.0f;
+			r.v = q.v; r.hl = cm::MODELS[q.model].half_len; r.hw = cm::MODELS[q.model].half_w; r.roll = r.proll = 0.0f; r.steer = r.psteer = 0.0f;
+			r.odo = r.podo = 0.0f; r.tu = sim->tick; r.span = 1; r.stop = -1;
+		} else tc_serial = -1;
 	}
 	std::vector<float> downs;
 	for (const tc::Sim::BikeDown &b : sim->bike_downs) {
@@ -695,15 +712,16 @@ void CityTraffic::_ready() {
 			}
 		}
 	}
-	// the lamp glows: four squares at the corners of a unit car (x = left / right, z = front / back), made here
+	// the lamp glows: a pair of small squares (left, right) about the origin; each row puts them on its model's own lamps
+	// (custom y, z, w: the lamp's x, y, z in the model's frame; UV2.x the side, +1 left, -1 right; traffic_lamps.gdshader)
 	{
 		PackedVector3Array v; PackedVector2Array uv, uv2; PackedInt32Array ix;
-		for (int q = 0; q < 4; q++) {
-			const float sx = (q & 1) ? 0.70f : -0.70f, sz = (q & 2) ? 1.01f : -1.01f, y = 0.47f, hx = 0.19f, hy = 0.075f;
+		for (int q = 0; q < 2; q++) {
+			const float hx = 0.17f, hy = 0.09f;
 			const int at = (int)v.size();
-			v.push_back(Vector3(sx - hx, y - hy, sz)); v.push_back(Vector3(sx + hx, y - hy, sz)); v.push_back(Vector3(sx + hx, y + hy, sz)); v.push_back(Vector3(sx - hx, y + hy, sz));
+			v.push_back(Vector3(-hx, -hy, 0.0f)); v.push_back(Vector3(hx, -hy, 0.0f)); v.push_back(Vector3(hx, hy, 0.0f)); v.push_back(Vector3(-hx, hy, 0.0f));
 			uv.push_back(Vector2(0, 0)); uv.push_back(Vector2(1, 0)); uv.push_back(Vector2(1, 1)); uv.push_back(Vector2(0, 1));
-			for (int k = 0; k < 4; k++) uv2.push_back(Vector2((q & 2) ? 1.0f : 0.0f, 0.0f));
+			for (int k = 0; k < 4; k++) uv2.push_back(Vector2(q == 0 ? 1.0f : -1.0f, 0.0f));
 			const int tri[6] = { 0, 1, 2, 0, 2, 3 };
 			for (int k = 0; k < 6; k++) ix.push_back(at + tri[k]);
 		}
@@ -1070,7 +1088,7 @@ void CityTraffic::_process(double p_delta) {
 					wb.n += 4;
 				}
 				lean_row(row, p[6]); b.n++; c_near++;
-				if (r.id == probe_id) { std::memcpy(probe_car, row, sizeof(probe_car)); probe_car_ok = true; }
+				if (r.id == probe_id) { std::memcpy(probe_car, row, sizeof(probe_car)); probe_car_ok = true; probe_model = r.model; }
 				// B6: over its last NEAR_BAND metres the near model fades out into the light model (complementary dither)
 				const float dn = std::sqrt(p[5]);
 				if (dn > (float)near_r - NEAR_BAND) {
@@ -1109,13 +1127,33 @@ void CityTraffic::_process(double p_delta) {
 					col, brake, 0.0f, lamps, 0.0f);
 			box_moving.n++; c_box++;
 		}
-		// its lamps: at night every car to lamps_r, by day a braking car's tail lights to 60 m
-		if ((lamps > 0.01f && p[5] < (float)(lamps_r * lamps_r)) || (brake > 0.5f && p[5] < 60.0f * 60.0f)) {
-			const cm::CarModel &m = cm::MODELS[r.model];
-			grow(lamps_b, lamps_b.n + 1);
-			put_row(lamps_b.buf.ptrw() + (size_t)lamps_b.n * ROW, p[0], p[1], p[2], p[3], p[4], m.half_w, m.height, m.half_len, PAINT[0], brake, 0.0f, lamps, 0.0f);
-			if (r.id == probe_id) { std::memcpy(probe_lamp, lamps_b.buf.ptr() + (size_t)lamps_b.n * ROW, sizeof(probe_lamp)); probe_lamp_ok = true; }
-			lamps_b.n++;
+		// its lamps: at night every car to lamps_r, by day a braking car's tail lights to 60 m. (PLAYTEST_R11 #29, Yasin: "cars
+		// stop lights arent on the models stop light, they trail behind at least half a meter as floating red dots") Each
+		// row is the car's drawn pose (the same as its model's row, leaned as it leans) and carries its MODEL's own lamp
+		// (native/src/veh_lamps.h, found on its mesh by tools/city/traffic/make_lamps.gd), 3 cm out from the lens; one row
+		// for the tail lamps, one for the head lamps. (The tail glows were made-up places of the box: 0.1-0.4 m off, behind
+		// the car. The head lamps stay exactly where they were, at the box's front: only the stop lights were pointed at.)
+		const bool tail_on = (lamps > 0.01f && p[5] < (float)(lamps_r * lamps_r)) || (brake > 0.5f && p[5] < 60.0f * 60.0f);
+		const bool head_on = lamps > 0.01f && p[5] < (float)(lamps_r * lamps_r);
+		if (tail_on || head_on) {
+			const vl::Lamps &lp = vl::LAMPS[std::min((int)r.model, vl::N - 1)];
+			grow(lamps_b, lamps_b.n + 2);
+			if (tail_on) {
+				float *lr = lamps_b.buf.ptrw() + (size_t)lamps_b.n * ROW;
+				put_row(lr, p[0], p[1], p[2], p[3], p[4], 1.0f, 1.0f, 1.0f, PAINT[0], lamps * 0.6f + brake * 1.6f, lp.tail[0], lp.tail[1], lp.tail[2] - 0.03f);
+				lean_row(lr, p[6]);
+				if (r.id == probe_id) { std::memcpy(probe_lamp, lr, sizeof(probe_lamp)); probe_lamp_ok = true; }
+				lamps_b.n++;
+			}
+			if (head_on) {
+				const cm::CarModel &m = cm::MODELS[r.model];
+				float *lr = lamps_b.buf.ptrw() + (size_t)lamps_b.n * ROW;
+				// (as before 30 Nov: the old glow's size, 0.19 x 0.075 of the box's half width and height, by the row's scale; its
+				// place 0.70, 0.47, 1.01 of the box, in the scaled row's units; not leaned)
+				const float sx = 0.19f * m.half_w / 0.17f, sy = 0.075f * m.height / 0.09f;
+				put_row(lr, p[0], p[1], p[2], p[3], p[4], sx, sy, 1.0f, PAINT[0], lamps * 1.5f, 0.70f * m.half_w / sx, 0.47f * m.height / sy, 1.01f * m.half_len);
+				lamps_b.n++;
+			}
 		}
 		if (bodies_on && p[5] < 70.0f * 70.0f) body_want.push_back(BodyWant{ p[5], p[0], p[1], p[2], p[3], p[4], (int)r.model, r.id, -1, r.v, r.steer, r.colour });
 	}
@@ -1146,7 +1184,7 @@ void CityTraffic::_process(double p_delta) {
 		}
 		if (box_moving.n == 0) { put_row(box_moving.buf.ptrw(), wp.x, wp.y - 1.0f, wp.z, 0, 0, 0.02f, 0.02f, 0.02f, PAINT[0], 0, 0, 1, 0); box_moving.n = 1; }
 		if (bike_b.n == 0) { put_row(bike_b.buf.ptrw(), wp.x, wp.y - 1.0f, wp.z, 0, 0, 0.02f, 0.02f, 0.02f, PAINT[0], 0, 0, 1, 0); bike_b.n = 1; }
-		if (lamps_b.n == 0) { put_row(lamps_b.buf.ptrw(), wp.x, wp.y - 1.0f, wp.z, 0, 0, 0.02f, 0.02f, 0.02f, PAINT[0], 1, 0, 1, 0); lamps_b.n = 1; }
+		if (lamps_b.n == 0) { put_row(lamps_b.buf.ptrw(), wp.x, wp.y - 1.0f, wp.z, 0, 0, 0.02f, 0.02f, 0.02f, PAINT[0], 1, 0.6f, 0.5f, -2.0f); lamps_b.n = 1; }
 	}
 	// ---- to the graphics card: a batch with rows this frame, or that had rows last frame; the parked far batch only when it changed
 	int batches = 0;

@@ -1,0 +1,40 @@
+LAMPS model 2 at  30 km/h: glow to lamp mean 0.263 m, worst 0.263 m over 37 frames
+LAMPS model 2 at  60 km/h: glow to lamp mean 0.263 m, worst 0.263 m over 39 frames
+LAMPS model 2 at 100 km/h: glow to lamp mean 0.263 m, worst 0.263 m over 39 frames
+LAMPS model 4 at  30 km/h: glow to lamp mean 0.163 m, worst 0.163 m over 39 frames
+LAMPS model 4 at  60 km/h: glow to lamp mean 0.163 m, worst 0.163 m over 39 frames
+LAMPS model 4 at 100 km/h: glow to lamp mean 0.163 m, worst 0.163 m over 39 frames
+LAMPS model 6 at  30 km/h: glow to lamp mean 0.102 m, worst 0.102 m over 39 frames
+LAMPS model 6 at  60 km/h: glow to lamp mean 0.102 m, worst 0.102 m over 39 frames
+LAMPS model 6 at 100 km/h: glow to lamp mean 0.102 m, worst 0.102 m over 39 frames
+LAMPS model 9 at  30 km/h: glow to lamp mean 0.203 m, worst 0.203 m over 39 frames
+LAMPS model 9 at  60 km/h: glow to lamp mean 0.203 m, worst 0.203 m over 39 frames
+LAMPS model 9 at 100 km/h: glow to lamp mean 0.203 m, worst 0.203 m over 39 frames
+LAMPS model 11 at  30 km/h: glow to lamp mean 0.193 m, worst 0.193 m over 39 frames
+LAMPS model 11 at  60 km/h: glow to lamp mean 0.193 m, worst 0.193 m over 39 frames
+LAMPS model 11 at 100 km/h: glow to lamp mean 0.193 m, worst 0.193 m over 39 frames
+LAMPS model 14 at  30 km/h: glow to lamp mean 0.378 m, worst 0.383 m over 39 frames
+LAMPS model 14 at  60 km/h: glow to lamp mean 0.383 m, worst 0.383 m over 39 frames
+LAMPS model 14 at 100 km/h: glow to lamp mean 0.383 m, worst 0.383 m over 39 frames
+LAMPS model 2  60 km/h: the glow 0.20 m behind, 0.16 m under, 0.05 m out of the lamp
+LAMPS model 2 100 km/h: the glow 0.20 m behind, 0.16 m under, 0.05 m out of the lamp
+LAMPS model 4  30 km/h: the glow 0.16 m behind, 0.00 m over, 0.01 m in of the lamp
+LAMPS model 4  60 km/h: the glow 0.16 m behind, 0.00 m over, 0.01 m in of the lamp
+LAMPS model 4 100 km/h: the glow 0.16 m behind, 0.00 m over, 0.01 m in of the lamp
+LAMPS model 6  30 km/h: the glow 0.06 m behind, 0.02 m under, 0.08 m out of the lamp
+LAMPS model 6  60 km/h: the glow 0.06 m behind, 0.02 m under, 0.08 m out of the lamp
+LAMPS model 6 100 km/h: the glow 0.06 m behind, 0.02 m under, 0.08 m out of the lamp
+LAMPS model 9  30 km/h: the glow 0.19 m behind, 0.02 m over, 0.07 m out of the lamp
+LAMPS model 9  60 km/h: the glow 0.19 m behind, 0.02 m over, 0.07 m out of the lamp
+LAMPS model 9 100 km/h: the glow 0.19 m behind, 0.02 m over, 0.07 m out of the lamp
+LAMPS model 11  30 km/h: the glow 0.06 m behind, 0.18 m over, 0.00 m in of the lamp
+LAMPS model 11  60 km/h: the glow 0.06 m behind, 0.18 m over, 0.00 m in of the lamp
+LAMPS model 11 100 km/h: the glow 0.06 m behind, 0.18 m over, 0.00 m in of the lamp
+LAMPS model 14  30 km/h: the glow 0.06 m behind, 0.18 m over, 0.00 m in of the lamp
+LAMPS model 14  60 km/h: the glow 0.21 m behind, 0.07 m under, 0.31 m out of the lamp
+LAMPS model 14 100 km/h: the glow 0.21 m behind, 0.07 m under, 0.31 m out of the lamp
+LAMPS   FAIL: at 30 km/h the red glow is on the model's own tail lamp: worst 0.38 m (0.06 at most)
+LAMPS   FAIL: at 60 km/h the red glow is on the model's own tail lamp: worst 0.38 m (0.06 at most)
+LAMPS   FAIL: at 100 km/h the red glow is on the model's own tail lamp: worst 0.38 m (0.06 at most)
+LAMPS   ok: the error does not grow with the speed (30 km/h 0.383 m, 100 km/h 0.383 m)
+RESULT FAIL (3)
