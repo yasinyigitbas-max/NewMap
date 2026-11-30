@@ -220,3 +220,19 @@ Measure with a no-traffic run of the SAME app in the SAME session. Numbers of 19
   the body sank and leaned). (4) Never hand a standing-balance body a walker's walking speed. (5) Measure planted feet
   on the DRAWN bones. (6) In a picture run the player's camera is current: keep your own and make it current each tick.
   (7) A replay of one take-over in the console (dump with env REACT_DUMP=1) settles a balance question in seconds.
+
+- Play test R11, package E (30 Nov, `reports/PLAYTEST_E.md`; tests `tests/traffic/test_road_works.gd`,
+  `test_brake_lamps.gd`, `test_run_over.gd`, `test_people_hits.gd`). Paid for: (1) the core's honk events were made
+  and thrown away (`sim->events.clear()`): nothing sounded; an event the game should hear must be handed over by
+  the step (as `honks_shared`). (2) A driver may only pass a blocker if he decided on the way up to it; one who stopped
+  close behind it could never pull out (0.35 m sideways a metre). Stop him where he still can, and on the way round
+  let him creep past the corner (the veto keeps the bodies apart). (3) Nose to nose with an oncoming car that stopped
+  for him, a passer that gave up his pass line stood for good: once beside the blocker he keeps it. (4) "In view" is
+  the camera's cone from `set_view`: every rule that takes a car away must ask it (the far ring took cars at 220-300 m
+  in view). (5) The lamp glows were never on the model's lamps (made-up box places): `tools/city/traffic/make_lamps.gd`
+  finds them on the mesh by the texture's colour and writes `native/src/veh_lamps.h`. A dark red lens is red too; a red
+  stripe across the car is not a lamp. (6) The move veto is what made the player un-hittable; the crowd's far people
+  have no body to take a blow, so the veto stays for them. A box id can be negative (the player is -3): never use a
+  negative id as "empty". (7) Test runs that move the player with `stand_at` while his body is still down leave the
+  drivers' box for him behind: wait until `road_stats().player_box` is where he stands. (8) In the cloud the game's
+  player is on the traversal body only after `bash tools/traversal/sync_to_game.sh` and an import.
