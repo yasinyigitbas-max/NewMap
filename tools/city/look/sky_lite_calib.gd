@@ -43,6 +43,24 @@ func _run() -> void:
 				m.set_shader_parameter(&"alb", ROWS[r][1]); m.set_shader_parameter(&"rough", ROUGH[c]); m.set_shader_parameter(&"metal", ROWS[r][2])
 				mats.append(m)
 			mi.material_override = mats[0]; root.add_child(mi); balls.append([mi, mats[0], mats[1], r, c])
+	if _arg("scene", "balls") == "wall":      # a street: a long wall on the left and the ground, seen at grazing angles (walls along a street)
+		for b: Array in balls: (b[0] as Node3D).visible = false
+		cam.position = Vector3(0, 1.6, 10); cam.look_at(Vector3(0, 1.6, -30))
+		for spec: Array in [[Vector3(-4, 6, -20), Vector3(0, 0, deg_to_rad(-90)), Vector2(12, 60), Color(0.55, 0.5, 0.45)], [Vector3(0, 0, -20), Vector3.ZERO, Vector2(30, 60), Color(0.1, 0.1, 0.1)]]:
+			var pm := PlaneMesh.new(); pm.size = spec[2]
+			var mi2 := MeshInstance3D.new(); mi2.mesh = pm; mi2.position = spec[0]; mi2.rotation = spec[1]
+			var mats2: Array = []
+			var bm := _arg("mat", "")      # --mat=res://.../lib/mat_bldg_*.tres: a baked city material on the wall (its own way and its CK_SKY_LITE variant)
+			if bm != "" and spec[3] != Color(0.1, 0.1, 0.1):
+				var src: ShaderMaterial = load(bm)
+				var lsh := Shader.new(); lsh.code = src.shader.code.replace("#include \"rt_", "#include \"res://map_dc/coronado/city_kit/shaders/rt/rt_").replace("shader_type spatial;", "shader_type spatial;\n#define CK_SKY_LITE")
+				var ml := src.duplicate() as ShaderMaterial; ml.shader = lsh
+				mats2 = [src, ml]
+				pm.size = Vector2(12, 60) / 4.0; mi2.scale = Vector3(4, 1, 4)
+			else:
+				for s2: Shader in [sh, lite]:
+					var m2 := ShaderMaterial.new(); m2.shader = s2; m2.set_shader_parameter(&"alb", spec[3]); m2.set_shader_parameter(&"rough", float(_arg("rough", "0.6"))); mats2.append(m2)
+			mi2.material_override = mats2[0]; root.add_child(mi2); balls.append([mi2, mats2[0], mats2[1], -1, -1])
 	for p: String in _arg("presets", "day,golden,night,overcast").split(","):
 		await _one(p)
 	print("CALIB done ", out)
@@ -70,7 +88,15 @@ func _one(p: String) -> void:
 	var dm: PackedVector3Array = look.lite_domes
 	print("CALIB %s%s domes hi=%s lo=%s dn=%s" % [p, "_" + look.weather if look.weather != "" else "", str(dm[0]), str(dm[1]), str(dm[2])])
 	var lines := []
-	for r in ROWS.size():
+	if _arg("scene", "balls") == "wall":
+		for reg: Array in [["wall", Rect2i(0, 120, 330, 330)], ["ground", Rect2i(380, 330, 360, 180)]]:
+			var sa := 0.0; var sb := 0.0; var sc := 0.0
+			var rr: Rect2i = reg[1]
+			for y in range(rr.position.y, rr.end.y):
+				for x in range(rr.position.x, rr.end.x):
+					sa += _lum(a.get_pixel(x, y)); sb += _lum(b.get_pixel(x, y)); sc += _lum(c.get_pixel(x, y))
+			lines.append("CALIB %s %s rough=%s lite-engine %+.1f %% | reflection share %.0f %%" % [p, reg[0], _arg("rough", "0.6"), 100.0 * (sb - sa) / sa, 100.0 * (sa - sc) / sa])
+	for r in (ROWS.size() if _arg("scene", "balls") == "balls" else 0):
 		var errs := []; var refl := []
 		for col in ROUGH.size():
 			var b0: Array = balls[r * ROUGH.size() + col]

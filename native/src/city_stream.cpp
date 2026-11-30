@@ -172,7 +172,7 @@ Ref<Shader> CityStream::shader_variant(const Ref<Shader> &p_plain, const PackedS
 		// folder; an include that is already a res:// path stays as it is (30 Nov: before, it became RT_SH + "res://...",
 		// so a variant of a shader with one, rt_bldg's rt_city_light since 28 Nov, did not compile)
 		const String dir = p_plain->get_path().get_base_dir() + "/";
-		sh->set_code(p_plain->get_code().replace("#include \"res://", "#include \"\x01").replace("#include \"", String("#include \"") + dir).replace("#include \"\x01", "#include \"res://").replace("shader_type spatial;", head));
+		sh->set_code(p_plain->get_code().replace("#include \"res://", "@@CK_ABS_INCLUDE@@").replace("#include \"", String("#include \"") + dir).replace("@@CK_ABS_INCLUDE@@", "#include \"res://").replace("shader_type spatial;", head));
 		sh_variants[key] = sh;
 	}
 	return sh_variants[key];
