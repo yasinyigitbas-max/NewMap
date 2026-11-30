@@ -15,6 +15,7 @@ here is made in Blender 5.3 by script (no hand edits, nothing downloaded), check
 | puddle | 308 (+ a hat 110-176) | 1 (+1) | Goo's + hat 128 | one AnimationPlayer + skeleton |
 | ship | hull 1,668 / 468 / 144; beam 48; water 128; interior 1,544 | hull 1 (+ beam, + water); interior 2 + 3 lights | 1024 ~1.3 MB (can be 512) + placeholder 512 ~0.34 MB | the demo's AnimationPlayer moves one node |
 | props | 14-592 each; sky wall 792 | 1 each | 512 ~0.34 MB for all 29 | none |
+| aircraft | zeppelin 1,244 / 564 / 264; jet 620 / 470 / 294 | 1 each | 1024 ~1.3 MB for all | the demos' AnimationPlayers move nodes |
 
 All opaque except: the shark's wake and the splash, the ship's beam and water curtain, the tank glass (alpha-blended,
 small) and the net (cut-out). Nothing casts a shadow it should not (alpha materials do not; the flock is off).
@@ -234,6 +235,24 @@ triangles, size, grip points, muzzle; hand props: Y up, business end +Z, origin 
   the sign, a gull on the ladder).
 - Limits: plain shapes with colour swatches (no baked high-poly detail like the kit's weapons); the sky wall is one
   40 m section (the game repeats it round the island or keeps it in haze); the door does not open.
+
+## 6b. Aircraft (`aircraft/`): zeppelins with ads and a Navy jet (Yasin, 30 Nov)
+| | |
+|---|---|
+| files | `zeppelin_starducks_near/mid/far.glb`, `zeppelin_burgerkong_near/mid/far.glb`, `jet_navy_near/mid/far.glb`; demos `zeppelins_demo.tscn` (three drifting round the island at 160-210 m, one AnimationPlayer, no script), `jet_flyby_demo.tscn` (a low pass at ~180 m/s, 8 s loop) |
+| zeppelin | 70 m long, 16.4 m across: **1,244 / 564 / 264** triangles (near / mid / far); the ad is a panel on both sides, readable from either |
+| jet | an original twin-tail design, 17 m, NAVY on the sides: **620 / 470 / 294** |
+| draw calls | 1 each (one material for all of them) |
+| texture | `aircraft_atlas.png` 1024 RGBA (envelope, both ads, gondola, fins, the jet's livery; alpha = glows: nav lights, burners): ~1.3 MB compressed |
+| shader | the ship's (`ship.gdshader`, one texture read), `aircraft_mat.tres` |
+
+- **The ads are the shops' own art:** drawn by the city's brand script (`tools/city/rooms/brands/brand_art.py`):
+  Starducks with `sd_board`, Burger Kong with the band's logo, colours and slogan laid out bigger for the panel
+  (`paint_aircraft.py`), so the sky matches the street signs.
+- Tiers: the game sets the ranges (seen from far away: near to ~300 m, mid to ~1,200 m, far beyond).
+- Pictures: `aircraft/preview/aircraft.png`.
+- Limits: the propellers are still blades (no spin; they are small at that distance); the jet has no landing gear,
+  pilot or weapons, and no afterburner flame (the nozzles glow); no sound.
 
 ## 7. Still missing (not made here; for Yasin)
 - **Sets:** the **backstage** corridor and control room (a wall of bird-view screens, the board of mission cards, one
