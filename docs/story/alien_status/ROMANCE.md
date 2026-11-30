@@ -239,8 +239,8 @@ together, after 3.11. **Length:** 12 min.
   in the booths; the car's passenger seat; ual/Counter_Give and Interact for gifts and tickets (Thankful, Excited,
   Disappointed for how they land); the cinema seats (Sitting_Idle); the waiting-room sofa at Iffy Lube; the
   tattoo station (the bed: Laying_Idle); the visitor's chair in WARD 3 (Sitting_Idle).
-- **Billiards:** the pool tables are already in the Crown & Anchor, the Alley Cat and the English Club. Needs a cue
-  prop and a lean-and-strike take (Mixamo's pool set from the PC, or **KM_Pool_Shot** without the cue: *a person
+- **Billiards:** the pool tables are already in the Crown & Anchor, the Alley Cat and the English Club. The cue is
+  made (`assets/story/props/melee_pool_cue.glb` on `claude/story-art`); still needed: a lean-and-strike take (Mixamo's pool set from the PC, or **KM_Pool_Shot** without the cue: *a person
   leans low over a table and pushes one arm forward sharply*).
 - **Darts:** the dartboards are already in both bars; the throw is KM_Throw_Keys with the dart attached.
 - **Karaoke:** a microphone prop and mx/Singing *(unused)*.

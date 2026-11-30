@@ -465,5 +465,10 @@ only where the old game did.
 6. **Old systems this needs ported** (already on `docs/GAME_PORT_BOARD.md`): money and ATMs (10), jobs and the job
    minigames (11), lessons for Goo School (12), captions and dialogue (13), the alien dream and other minigames
    (14). The old character creator (15) is not needed: two premade heroes instead.
-7. **UI pages.** The host's forms (printed from your save), the CV, the release paper with three stamps, Vince's
+7. **Props already made and not used as weapons** (`assets/story/props/` on `claude/story-art`, 30 Nov; Yasin: keep
+   them, "maybe we can place them in the world as props"): the pool cue is the billiards cue. As set dressing: the six
+   alien gadgets on the shelves of the ship's round room, the frying pan in the kitchens (home, the restaurants), the
+   wrench and the tyre iron on Iffy Lube's bench, the Navy net gun and net in the Maritime Museum's NAVAL AIR case
+   (*"Never used."*), the stun rifle in a white Navy van.
+8. **UI pages.** The host's forms (printed from your save), the CV, the release paper with three stamps, Vince's
    contract, Ivan's car list, the doctor's note, Zib's notebook, the backstage episode board.
