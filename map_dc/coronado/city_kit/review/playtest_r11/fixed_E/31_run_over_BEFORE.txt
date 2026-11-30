@@ -1,0 +1,13 @@
+RUNOVER trial 0: jumped in 4 m in front of car 12 at 10.0 m/s (36 km/h): stopped 0.3 m short of him; its stopping distance 15-19 m
+RUNOVER trial 1: jumped in 8 m in front of car 25 at 9.3 m/s (33 km/h): stopped 0.7 m short of him; its stopping distance 13-17 m
+RUNOVER trial 2: jumped in 12 m in front of car 41 at 11.8 m/s (43 km/h): stopped 0.9 m short of him; its stopping distance 18-23 m
+RUNOVER trial 3: jumped in 16 m in front of car 45 at 12.3 m/s (44 km/h): stopped 1.9 m short of him; its stopping distance 19-24 m
+RUNOVER trial 4: jumped in 24 m in front of car 50 at 9.1 m/s (33 km/h): stopped 5.6 m short of him; its stopping distance 13-16 m
+RUNOVER trial 5: jumped in 34 m in front of car 47 at 10.1 m/s (36 km/h): stopped 5.6 m short of him; its stopping distance 15-19 m
+RUNOVER trial 6: jumped in 46 m in front of car 56 at 13.7 m/s (49 km/h): stopped 6.2 m short of him; its stopping distance 23-28 m
+RUNOVER 7 trials: 0 hits, 7 stops
+RUNOVER   ok: enough trials (7)
+RUNOVER   FAIL: a car hits him when he jumps in too late for it to stop (0 hits)
+RUNOVER   ok: a car stops for him when he jumps in far enough ahead (7 stops)
+RUNOVER   FAIL: the outcome follows the stopping distance (reaction + braking): 4 m at 36 km/h: not hit (it should be: it needs 15 m); 8 m at 33 km/h: not hit (it should be: it needs 13 m); 12 m at 43 km/h: not hit (it should be: it needs 18 m); 16 m at 44 km/h: not hit (it should be: it needs 19 m)
+RESULT FAIL (2)

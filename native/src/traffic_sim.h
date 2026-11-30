@@ -115,7 +115,10 @@ struct Config {
 	float t_stop_wait[3] = { 1.4f, 0.9f, 0.5f }; // pause at a stop line, s
 	float t_honk[3] = { 8.0f, 5.0f, 2.5f };      // blocked this long -> honk, s
 	float t_gap[3] = { 2.5f, 1.5f, 0.8f };       // safety margin when taking a gap in crossing traffic, s
-	float ask_after_s = 8.0f;        // at a stop line or a give-way: waited this long -> it asks for a way through
+	// (PLAYTEST_E #31, Yasin: "traffic is hyper aware of the user, getting ran over is impossible even if i jump right in
+	// front of them at the last moment") a driver reacts to a person in his path only after this long: calm, normal, pushy
+	float t_react[3] = { 0.9f, 1.1f, 1.3f };
+		float ask_after_s = 8.0f;        // at a stop line or a give-way: waited this long -> it asks for a way through
 	int max_bikes = 0;               // cyclists round the camera (x hour_factor); 0 = none (rain, or the game says so)
 	float bike_v_lo = 4.0f, bike_v_hi = 6.5f;   // their own speeds, m/s
 	float dens_scale = 1.0f;         // the streets' own cars-per-metre x this (tests and measurements: more or fewer cars)
@@ -128,6 +131,7 @@ struct Stats {
 	int lane_changes = 0, passes = 0, reservations = 0, revoked = 0;
 	int asks = 0, let_through = 0, let_round = 0;   // (let_round, PLAYTEST_E: times a driver stopped to let a car round road works in his lane)   // times a waiting car asked for a way through; times another car held back for one
 	int buses_spawned = 0, bus_stops_served = 0, arrivals = 0, reroutes = 0;
+	int people_hit = 0;   // (PLAYTEST_E #31) times a moving car (over 0.8 m/s) touched a person
 	int despawn_in_view = 0, despawn_in_view_r[10] = { 0 };
 	float despawn_in_view_d = 1.0e9f;   // the nearest of them, m   // (PLAYTEST_E) cars taken away inside the camera's view cone, nearer than VIEW_KEEP_R (must stay 0)
 	int bikes_spawned = 0, bike_squeezes = 0, bikes_down = 0;   // cyclists put on the road; times a car went past one inside its lane
@@ -149,6 +153,7 @@ struct Track {
 	float v;        // speed along the path (negative = oncoming)
 	int16_t type, idx;
 	bool facing;    // a car heading towards this car
+	float la0 = 0.0f, lb0 = 0.0f;   // (a person: the lateral interval where he IS, before the guess of where he is going)
 };
 
 struct Window {
@@ -261,6 +266,12 @@ public:
 	mutable float clear_dbg[MAX_CARS][6];   // (tests) what pass_clear last refused for each car: kind (0 track, 1 parked box), type, id, gap, la, lb
 	int32_t let_for[MAX_CARS], let_for_seen[MAX_CARS];   // (PLAYTEST_E) the car waiting at road works in the oncoming lane this one stops for (-1 none)
 	float lead_dbg[MAX_CARS][6];   // (tests) the leader of the last update: type, its id, gap, la, lb, the line aimed for
+	// (PLAYTEST_E #31) the people each driver has in mind: who (the box's id), how long he has had him in his path, when
+	// last seen; and a car that hit somebody brakes as hard as it can and stands a while (s left)
+	static constexpr int32_t SEEN_NONE = -2147483647;   // (an empty slot: box ids are negative for the player and his car)
+	int32_t seen_id[MAX_CARS][4], seen_tick[MAX_CARS][4];
+	int seen_slot(int i, int32_t p_id, bool p_add);
+	float seen_t[MAX_CARS][4], hit_t[MAX_CARS];
 	float pass_dbg[MAX_CARS][5];   // (tests) the last pass looked at: sideways needed, room, gap, the pass's length, why not (1 too far sideways, 2 the junction, 3 not clear, 0 went)
 	float wait_t[MAX_CARS], blocked_t[MAX_CARS], honk_cd[MAX_CARS], crash_t[MAX_CARS], slow_t[MAX_CARS], lc_t[MAX_CARS];
 	float pass_lat[MAX_CARS], pass_rem[MAX_CARS], hard_cd[MAX_CARS];
@@ -435,7 +446,7 @@ public:
 	int try_reserve(int i, float de);
 	void revoke(int i);
 	void release_all(int i);
-	int blocked_by(int i, float bx, float by, float bz, float bfx, float bfz, float infl);
+	int blocked_by(int i, float bx, float by, float bz, float bfx, float bfz, float infl, bool people = true);   // (people false: a move into the player on foot is not refused: he is hit, PLAYTEST_E #31)
 	bool static_overlap(float bx, float by, float bz, float bfx, float bfz, float bhl, float bhw) const;
 	void update_car(int i, float h);
 	void commit_move(int i, float ds);

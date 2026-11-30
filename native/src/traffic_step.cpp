@@ -228,6 +228,7 @@ int Sim::gather_tracks(int i, const Window &w, float LA, Track *tr) const {
 			tr[nt++] = t;
 			continue;
 		}
+		t.la0 = t.la; t.lb0 = t.lb;
 		// where it will be when the car gets there (a pedestrian stepping off the kerb)
 		float tp = clampf((t.sa - hl[i]) / std::max(v[i], 1.0f), 0.3f, 2.5f);
 		if (vlat > 0.0f) t.lb += vlat * tp; else t.la += vlat * tp;
@@ -460,7 +461,7 @@ int Sim::try_reserve(int i, float de) {
 	return 0;
 }
 
-int Sim::blocked_by(int i, float bx, float by, float bz, float bfx, float bfz, float infl) {
+int Sim::blocked_by(int i, float bx, float by, float bz, float bfx, float bfz, float infl, bool people) {
 	float ahl = hl[i] + infl, ahw = hw[i] + infl;
 	for (int j = 0; j < hi; j++) {
 		if (!alive[j] || j == i) continue;
@@ -471,6 +472,10 @@ int Sim::blocked_by(int i, float bx, float by, float bz, float bfx, float bfz, f
 	if (static_overlap(bx, by, bz, bfx, bfz, ahl, ahw)) { veto_by[i] = -2; return 2; }
 	for (int d = 0; d < nd; d++) {
 		if (d_kind[d] == DYN_XWALK || (d_id[d] == -1 && kind[i] == K_SCRIPTED) || std::fabs(d_y[d] - by) > 2.5f) continue;
+		// (PLAYTEST_E #31) the move veto lets a car into the PLAYER on foot: he is hit (the crowd knocks him down, his body
+		// takes the blow). The crowd's people stay behind the veto as before: only its 12 near bodies can take a car's blow,
+		// a person farther out has no body, and a car would drive through him
+		if (!people && d_kind[d] == DYN_PLAYER) continue;
 		if (obb_overlap(bx, bz, bfx, bfz, ahl, ahw, d_x[d], d_z[d], d_fx[d], d_fz[d], d_hl[d], d_hw[d])) { veto_by[i] = -3; return 3; }
 	}
 	veto_by[i] = -1;
@@ -615,6 +620,20 @@ void Sim::commit_move(int i, float ds) {
 	if (man[i] == MAN_PASS) pass_rem[i] -= ds;
 }
 
+// (PLAYTEST_E #31) the slot of driver i's memory that holds person p_id (a box's id: the player is -3), or -1; with
+// p_add a new one for him (an empty slot, else the one seen longest ago), his clock at 0
+int Sim::seen_slot(int i, int32_t p_id, bool p_add) {
+	for (int q = 0; q < 4; q++) if (seen_id[i][q] == p_id) return q;
+	if (!p_add) return -1;
+	int q = 0;
+	for (int k = 0; k < 4; k++) {
+		if (seen_id[i][k] == SEEN_NONE) { q = k; break; }
+		if (seen_tick[i][k] < seen_tick[i][q]) q = k;
+	}
+	seen_id[i][q] = p_id; seen_t[i][q] = 0.0f; seen_tick[i][q] = tick;
+	return q;
+}
+
 void Sim::update_car(int i, float h) {
 	// ---- the pose shown right now becomes the "from" pose of the next interpolation span
 	{
@@ -653,7 +672,10 @@ void Sim::update_car(int i, float h) {
 	int touch = -1;
 	for (int d = 0; d < nd; d++) {
 		if (d_kind[d] == DYN_XWALK || (d_id[d] == -1 && kind[i] == K_SCRIPTED) || std::fabs(d_y[d] - y[i]) > 2.5f) continue;
-		if (obb_overlap(x[i], z[i], fx[i], fz[i], hl_ + 0.02f, hw_ + 0.02f, d_x[d], d_z[d], d_fx[d], d_fz[d], d_hl[d], d_hw[d])) { touch = d; break; }
+		// (PLAYTEST_E #31: the player on foot is knocked away by the crowd the moment a car is within 0.3 m of him
+		// (city_crowd.cpp, RUN OVER): the car counts the hit from as near, or it never knew and drove on through him)
+		const float m_ = (d_kind[d] == DYN_PLAYER && v_ > 0.8f) ? 0.35f : 0.02f;
+		if (obb_overlap(x[i], z[i], fx[i], fz[i], hl_ + m_, hw_ + m_, d_x[d], d_z[d], d_fx[d], d_fz[d], d_hl[d], d_hw[d])) { touch = d; break; }
 	}
 	if (touch >= 0 && kind[i] == K_BIKE && d_kind[touch] != DYN_PED && d_kind[touch] != DYN_PLAYER) {
 		const float hv2 = d_vx[touch] * d_vx[touch] + d_vz[touch] * d_vz[touch];
@@ -670,7 +692,20 @@ void Sim::update_car(int i, float h) {
 			return;
 		}
 	}
-	if (touch >= 0) {
+	// (PLAYTEST_E #31) a person the car has run into: no wall. The car brakes as hard as it can from the speed it has (the
+	// crowd's own code knocks him down and throws his body: city_crowd.cpp, city_crowd_react.cpp) and then stands a while
+	if (touch >= 0 && (d_kind[touch] == DYN_PED || d_kind[touch] == DYN_PLAYER)) {
+		if (!touching[i]) {
+			touching[i] = 1;
+			if (v_ > 0.8f) { st.people_hit++; event(E_CRASH, i, (float)d_id[touch]); }
+			hit_t[i] = 3.0f + 3.0f * rnd();
+			// (he knows whom he hit: no reaction time for that person from now on)
+			const int q = seen_slot(i, d_id[touch], true);
+			seen_t[i][q] = 9.0f; seen_tick[i][q] = tick;
+		}
+		hit_t[i] = std::max(hit_t[i], 1.5f);
+		touch = -1;
+	} else if (touch >= 0) {
 		if (!touching[i]) {
 			touching[i] = 1;
 			crash_t[i] = 3.0f + 3.0f * rnd();
@@ -694,7 +729,41 @@ void Sim::update_car(int i, float h) {
 	Window w;
 	build_window(i, LA, w);
 	Track tr[TRK_MAX];
-	const int nt = gather_tracks(i, w, LA, tr);
+	int nt = gather_tracks(i, w, LA, tr);
+	// ---- (PLAYTEST_E #31) people: a driver brakes for a person in his way only once he has had him in his way for his
+	// reaction time (cfg.t_react). The clock starts when the person IS on the carriageway ahead of him (any lane of the
+	// road, either way; not where the person may be going): a man who jumps from the kerb in front of the car at the last
+	// moment is hit; somebody already crossing the road is seen in time. (Before 30 Nov a driver saw a person the moment
+	// he moved, braked for where he would be, and a move into him was refused.)
+	{
+		const float trc = cfg.t_react[tp];
+		// the carriageway across his path: his lane, the lanes beside it, the lanes coming the other way (0.2 m of kerb)
+		float r_ext = p_hw[cp], l_ext = p_hw[cp];
+		if (conn[i] < 0) {
+			int n_ = 0;
+			for (int q = l_right[L]; q >= 0 && n_ < 4; q = l_right[q], n_++) r_ext += 2.0f * p_hw[q];
+			n_ = 0;
+			for (int q = l_left[L]; q >= 0 && n_ < 4; q = l_left[q], n_++) l_ext += 2.0f * p_hw[q];
+			const int o = l_opp[L];
+			if (o >= 0) { l_ext += 2.0f * p_hw[o]; n_ = 0; for (int q = l_right[o]; q >= 0 && n_ < 4; q = l_right[q], n_++) l_ext += 2.0f * p_hw[q]; }
+		} else { r_ext += 3.0f; l_ext += 6.0f; }   // (in a junction: its paths' width is not a lane's; the box of the junction)
+		r_ext += 0.2f; l_ext += 0.2f;
+		int keep = 0;
+		for (int k = 0; k < nt; k++) {
+			const Track &t = tr[k];
+			const bool person = t.type == TRK_DYN && (d_kind[t.idx] == DYN_PED || d_kind[t.idx] == DYN_PLAYER);
+			if (!person) { tr[keep++] = t; continue; }
+			const bool in_way = t.sb > -hl_ && t.lb0 > -r_ext && t.la0 < l_ext;
+			const int slot = seen_slot(i, d_id[t.idx], in_way);
+			if (slot >= 0) {
+				seen_tick[i][slot] = tick;
+				if (in_way || seen_t[i][slot] >= trc) seen_t[i][slot] += h;   // (once he has seen him, he keeps him in mind)
+				if (seen_t[i][slot] >= trc) tr[keep++] = t;
+			}
+		}
+		nt = keep;
+		for (int q = 0; q < 4; q++) if (seen_id[i][q] != SEEN_NONE && tick - seen_tick[i][q] > 60) seen_id[i][q] = SEEN_NONE;   // (out of sight 3 s: forgotten)
+	}
 
 	// ---- routed car with a goal (bus stop, CityRide kerb): distance from the car's centre to the goal point
 	float dg = BIG;
@@ -1113,6 +1182,11 @@ void Sim::update_car(int i, float h) {
 		}
 	}
 	if (vn > vsafe) vn = std::max(vsafe, v_ - cfg.b_emerg * h);
+	if (hit_t[i] > 0.0f) {   // (PLAYTEST_E #31) it hit somebody: as hard as it can, then it stands
+		vn = std::max(0.0f, std::min(vn, v_ - cfg.b_emerg * h));
+		emerg = v_ > 1.0f;
+		if (vn < 0.06f) { vn = 0.0f; hit_t[i] -= h; }
+	}
 	if (vn < 0.0f) vn = 0.0f;
 	if (vn < 0.06f && vn <= v_) vn = 0.0f;
 
@@ -1139,11 +1213,11 @@ void Sim::update_car(int i, float h) {
 	BodyRun br;
 	if (moved) {
 		br = body_run(nb, w, wb[i], smax[i], ds, vm, lat[i], nlat);
-		int hit = blocked_by(i, nb.x, y[i], nb.z, std::sin(nb.yaw), std::cos(nb.yaw), 0.06f);
+		int hit = blocked_by(i, nb.x, y[i], nb.z, std::sin(nb.yaw), std::cos(nb.yaw), 0.06f, false);
 		if (hit && std::fabs(nlat - lat[i]) > 1e-5f) {   // try again without moving the line
 			Body b2{ x[i], z[i], yaw[i], steer[i] };
 			const BodyRun r2 = body_run(b2, w, wb[i], smax[i], ds, vm, lat[i], lat[i]);
-			if (!blocked_by(i, b2.x, y[i], b2.z, std::sin(b2.yaw), std::cos(b2.yaw), 0.06f)) { hit = 0; nb = b2; br = r2; nlat = lat[i]; lv = 0.0f; }
+			if (!blocked_by(i, b2.x, y[i], b2.z, std::sin(b2.yaw), std::cos(b2.yaw), 0.06f, false)) { hit = 0; nb = b2; br = r2; nlat = lat[i]; lv = 0.0f; }
 		}
 		if (hit && vm < 3.0f) {   // crawling and something's corner is in the way: turn the wheel and creep round it
 			const float turns[4] = { 0.22f, -0.22f, 0.45f, -0.45f };
@@ -1156,7 +1230,7 @@ void Sim::update_car(int i, float h) {
 				win_project(w, b2.x, b2.z, 0.0f, r2.s_c, r2.lat_c);
 				// only round a corner, never off the road: its middle stays within the lane's own width + the room a pass may use
 				if (std::fabs(r2.lat_c) > std::max(amax, -amin) + 0.5f) continue;
-				if (blocked_by(i, b2.x, y[i], b2.z, std::sin(b2.yaw), std::cos(b2.yaw), 0.06f)) continue;
+				if (blocked_by(i, b2.x, y[i], b2.z, std::sin(b2.yaw), std::cos(b2.yaw), 0.06f, false)) continue;
 				r2.dyaw = dyw;
 				hit = 0; nb = b2; br = r2; nlat = lat[i]; lv = 0.0f; st.crawl_round++;
 				break;
@@ -1240,6 +1314,7 @@ void Sim::update_car(int i, float h) {
 	lead_id[i] = (lead >= 0 && tr[lead].type == TRK_CAR) ? id[tr[lead].idx] : -1;
 	if (vn > 0.5f) why[i] = W_NONE;
 	else if (at_goal) why[i] = W_GOAL;
+	else if (hit_t[i] > 0.0f) why[i] = W_CRASH;
 	else if (stop_let < 3.0f) why[i] = W_YIELD;   // (PLAYTEST_E: stopped to let a car round road works)
 	else if (stop_d < 3.0f && wj != W_NONE) why[i] = (uint8_t)wj;
 	else if (stop_d < 3.0f && nconn[i] >= 0 && !res) why[i] = l_ctl[L] == C_SIGNAL ? W_SIGNAL : (l_ctl[L] == C_STOP ? W_STOPSIGN : W_YIELD);
@@ -1273,6 +1348,8 @@ int Sim::place_car(int lane_, float s_, float speed, int model_, int temper_) {
 	steer[i] = latacc[i] = wait_t[i] = blocked_t[i] = honk_cd[i] = crash_t[i] = slow_t[i] = lc_t[i] = pass_lat[i] = pass_rem[i] = hard_cd[i] = 0.0f;
 	for (int q = 0; q < 5; q++) pass_dbg[i][q] = -1.0f;
 	let_for[i] = let_for_seen[i] = -1;
+	for (int q = 0; q < 4; q++) { seen_id[i][q] = SEEN_NONE; seen_tick[i][q] = 0; seen_t[i][q] = 0.0f; }
+	hit_t[i] = 0.0f;
 	for (int k = 0; k < MAX_HELD; k++) { h_conn[i][k] = -1; h_rem[i][k] = 0.0f; }
 	rt[i].clear(); rt_i[i] = 0; goal_ri[i] = -1; lead_id[i] = -1; chain_n[i] = 0; hold_[i] = 0; veto_by[i] = -1; route_of[i] = -1; next_stop[i] = -1; trip[i] = -1;
 	goal_s[i] = goal_lat[i] = dwell[i] = lc_stuck[i] = 0.0f; lc_need[i] = 0; arrived[i] = 0; pull[i] = 0; pull_d[i] = 45.0f; vdes[i] = 0.0f;
