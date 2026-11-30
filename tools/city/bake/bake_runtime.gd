@@ -1935,7 +1935,10 @@ const SHADOW_ERR := 0.01
 const SHADOW_FLAT := 0.04
 const SHADOW_SMALL_SIZE := 1.2
 var shadow_bld := "nearmid"
-var shadow_props := true
+# (30 Nov, memory) OFF by default now: the near props cast their own shadows instead of shadow-only copies (m*_sh_near).
+# Measured on the Redmi, build R3, the same build with both bakes (rig --runtime=ab): 2,171 -> 1,899 MB at 60 s (graphics
+# 1,413 -> 1,135), GPU walk 29.9 / 30.2 ms, drive 28.0 / 27.4 ms, the frames the same. --shadowprops: the copies as before
+var shadow_props := false
 var shadow_small := 0.0
 var shadow_plants := "near"   # --shadowplants=mid: the plants' mid models cast (their crowns are a little smaller)
 const SHADOW_SUB := 32.0     ## the shadow batches' squares (the visible batches stay 64 m)
@@ -2416,7 +2419,8 @@ func _run() -> void:
 		if a == "--nofarlod": far_lod = false; far_tile = CHUNK_FAR      # the far world exactly as before 28 Nov (1 km chunks, no LOD)
 		if a == "--farlodfence": far_lod_fence = true
 		if a.begins_with("--shadowbld="): shadow_bld = a.trim_prefix("--shadowbld=")
-		if a == "--noshadowprops": shadow_props = false
+		if a == "--noshadowprops": shadow_props = false      # (the default since 30 Nov)
+		if a == "--shadowprops": shadow_props = true
 		if a.begins_with("--shadowsub="): shadow_sub = float(a.trim_prefix("--shadowsub="))
 		if a.begins_with("--shadowhandover="): shadow_handover = float(a.trim_prefix("--shadowhandover="))
 		if a.begins_with("--shadowplants="): shadow_plants = a.trim_prefix("--shadowplants=")
