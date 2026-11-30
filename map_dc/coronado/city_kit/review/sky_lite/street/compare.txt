@@ -1,0 +1,13 @@
+picture            lite - engine, 0..255 per channel (positive = lite brighter)
+apartments_day     mean -0.91  mean|d| 1.49  pixels off >12/255:  0.1 %  p99 |d|   7.0
+apartments_golden  mean -1.30  mean|d| 1.83  pixels off >12/255:  0.1 %  p99 |d|   8.0
+apartments_night   mean -0.09  mean|d| 0.40  pixels off >12/255:  0.0 %  p99 |d|   3.0
+centre_day         mean -1.04  mean|d| 1.77  pixels off >12/255:  0.8 %  p99 |d|  11.0
+centre_golden      mean -1.49  mean|d| 2.34  pixels off >12/255:  1.2 %  p99 |d|  14.0
+centre_night       mean -0.10  mean|d| 0.60  pixels off >12/255:  0.3 %  p99 |d|   5.3
+gritty_day         mean -1.22  mean|d| 1.68  pixels off >12/255:  0.0 %  p99 |d|   7.0
+gritty_golden      mean -1.70  mean|d| 2.10  pixels off >12/255:  0.0 %  p99 |d|   7.7
+gritty_night       mean -0.10  mean|d| 0.39  pixels off >12/255:  0.0 %  p99 |d|   2.3
+waterfront_day     mean -1.30  mean|d| 2.36  pixels off >12/255:  0.9 %  p99 |d|  11.7
+waterfront_golden  mean -1.77  mean|d| 2.60  pixels off >12/255:  0.8 %  p99 |d|  10.7
+waterfront_night   mean -0.10  mean|d| 0.59  pixels off >12/255:  0.2 %  p99 |d|   4.7
