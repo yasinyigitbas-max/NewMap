@@ -95,6 +95,13 @@ var ground_lod := false
 # culled (frustum, occlusion) only whole: a 200 m one is never wholly out of the view or behind a building
 var ground_sub := 0.0
 var sub_mid := SUB_MID
+# (30 Nov, memory; Yasin: "Bring down the memory as much as possible too, without giving up on the visuals more than 10%")
+# the merged props were saved as plain floats, 40 bytes a vertex (tools/city/bake/cell_mem.gd: 37-48 MB of vertex data in a
+# dense cell); Godot's attribute compression (16-bit positions in the mesh's box, octahedral normals, half UVs) keeps them in
+# about 28. --novcompress: as before
+var vcompress := true
+# the shadow-only copies of the props (m*_sh_near) carried tangents the shadow pass never reads: --shadowtangents keeps them
+var shadow_tangents := false
 var shadow_tally := {}      # near merged prop name -> [copies, triangles each, size, kind] (shadow casters)
 var far_mix := {}           # far LOD: category -> [objects, triangles, coarsest]
 var far_tpl := {}            # far object template key -> [arrays (indexed, its own space), [[error, indices], ...]]
@@ -1583,7 +1590,7 @@ func _merge(items: Array, centre: Vector3, tangents: bool) -> ArrayMesh:
 	arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_TEX_UV] = UV; arr[Mesh.ARRAY_COLOR] = C; arr[Mesh.ARRAY_CUSTOM0] = CU; arr[Mesh.ARRAY_INDEX] = I
 	if tangents: arr[Mesh.ARRAY_TANGENT] = T
 	var am := ArrayMesh.new()
-	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_HALF << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, (Mesh.ARRAY_CUSTOM_RGBA_HALF << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES if vcompress else 0))
 	return am
 
 func _fill_v3(v: Vector3, n: int) -> PackedVector3Array:
@@ -1768,14 +1775,14 @@ func _build_cell(c: Vector2i) -> Dictionary:
 				var gcr := _centre_radius(gpts)
 				var gmat: Material = _mat_range_end(mb.mat, shadow_small) if small else mb.mat
 				var ms := MeshInstance3D.new(); ms.name = "m%d_sh_near" % k; k += 1      # ("m.._near": the census counts it with the near merged props)
-				ms.mesh = _merge(gi, gcr[0], mb.tangents); ms.position = gcr[0]; ms.material_override = gmat
+				ms.mesh = _merge(gi, gcr[0], mb.tangents and shadow_tangents); ms.position = gcr[0]; ms.material_override = gmat
 				_range(ms, "near", float(gcr[1]))
 				if small: ms.visibility_range_end = shadow_small + float(gcr[1]) + 1.0
 				ms.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 				pn.add_child(ms); counts.draw_nodes += 1
-				var wks := "%s|merged|%s|shadow" % [gmat.resource_path, str(mb.tangents)]
+				var wks := "%s|merged|%s|shadow" % [gmat.resource_path, str(mb.tangents and shadow_tangents)]
 				if not warm.has(wks):
-					var wsh := MeshInstance3D.new(); wsh.mesh = _merge([gi[0]], (gi[0][1] as Transform3D).origin, mb.tangents); wsh.material_override = gmat; wsh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON; warm[wks] = wsh
+					var wsh := MeshInstance3D.new(); wsh.mesh = _merge([gi[0]], (gi[0][1] as Transform3D).origin, mb.tangents and shadow_tangents); wsh.material_override = gmat; wsh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON; warm[wks] = wsh
 	for key2: Array in rec.inst:
 		var ib: Dictionary = rec.inst[key2]
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = ib.kind != "pass"; mm.mesh = _lib_mesh(ib.mesh, ib.kind == "pass" and ib.mat == null)
@@ -2369,6 +2376,8 @@ func _run() -> void:
 		if a == "--allrooms": rooms_hand_only = false
 		if a == "--nobreak": brk_on = false
 		if a == "--noocc": occ_on = false
+		if a == "--novcompress": vcompress = false
+		if a == "--shadowtangents": shadow_tangents = true
 		if a.begins_with("--out="): out = a.trim_prefix("--out=")
 		if a.begins_with("--area="):
 			var f := a.trim_prefix("--area=").split_floats(","); area = [f[0], f[1], f[2]]
