@@ -210,6 +210,9 @@ private:
 		class SkeletonModifier3D *lod_mods[8] = {}; int lod_n = -1; bool lod_far = false;
 		// (29 Nov, reports/NPC BODY COST.md) how often his drawn pose is advanced: every tick near, every 2nd / 3rd far
 		class Node *lod_chr = nullptr; int lod_every = 1;
+		// (29 Nov night, perf-2x PERF_SHADOW) the body's meshes that cast a sun shadow, switched by his distance
+		class GeometryInstance3D *lod_geo[6] = {}; int lod_geo_n = -1; bool lod_shadow = true;
+		bool lod_step = false; int lod_probe = 1;      // (perf-2x PERF_STEP) his body is stepped once per drawn frame (TravBody::step_frames)
 		// (29 Nov, reports/NPC BODY COST.md) his old figure's animation player, paused while he walks on his own (nothing
 		// reads or draws it then) and advanced by the time it missed when the pose copy needs it again
 		class AnimationPlayer *old_anim = nullptr; class Node *old_anim_of = nullptr; bool old_paused = false; double old_paused_t = 0.0; int old_anim_mode = 0;
@@ -233,6 +236,13 @@ private:
 	std::vector<TravNb> trav_spare;         // bodies made and not in use now (another walker of that body takes one)
 	int trav_builds = 0, trav_swaps = 0; double trav_build_ms_worst = 0.0, trav_build_ms_sum = 0.0;
 	bool trav_frame(TravNb &t);             // finds the model's root and skeleton once it is built
+	void trav_build(TravNb &t, const String &p_model, const String &p_name);      // a new body with its parts (trav_make's)
+	// the chains' clerks (set_actor_look): each his own body, dressed when its model is there
+	struct StaffBody { int walker = -1; String npc, tex; TravNb t; bool dressed = false, used = false, posed = false; };
+	std::vector<StaffBody> trav_staff;
+	void trav_dress(StaffBody &s);
+	void trav_staff_set(int p_walker, const String &p_npc, const String &p_tex);
+	void trav_staff_drop(int p_walker);
 	int trav_seat_busy = -1;
 	// the benches near the player as seats his own sitting take can use (the lab's group "tl_seat"): the nearest four
 	class Node3D *trav_bench[4] = { nullptr, nullptr, nullptr, nullptr }; int trav_bench_t = 0;
@@ -243,6 +253,12 @@ public:
 	bool get_trav_people() const { return trav_people; }
 private:
 #endif
+	// (29 Nov night, perf-2x) the crowd meta "perf" (the rig's --perf=N), read once a frame: which of the cheaper ways
+	// are on (0 = all off, as before). The camera's look along the ground and whether the frame rate is held at 35 or less.
+	enum { PERF_BANDS = 1, PERF_VIEW = 2, PERF_FRAME = 4, PERF_SHADOW = 8, PERF_TAKE_SEEN = 16, PERF_MID_CULL = 32, PERF_STEP = 64, PERF_PROBES = 128 };
+	int trav_perf = 0; bool trav_capped = false; Vector3 trav_cam_fwd = Vector3(0, 0, -1);
+	Plane perf_fr[6]; bool perf_fr_ok = false;      // (PERF_MID_CULL) the camera's frustum this frame
+	void perf_read(class Camera3D *p_cam);           // (city_crowd_mid.cpp) the above, once a frame
 	// the smaller things (city_crowd_extra.cpp): capsules round the player, umbrellas, towels, the murmur
 	enum { CAPSULES = 12 };
 	bool extras = false;
@@ -477,6 +493,13 @@ public:
 	bool is_actor(int p_walker) const;
 	int actor_role(int p_walker) const;
 	void actor_release(int p_walker);
+	// (29 Nov, Yasin: "do all of the uniforms and put them behind the counters") a chain's clerk: this actor is drawn as
+	// the new body p_npc (res://traversal/npc/<npc>.scn, the cast's shop clerks npc_09 / npc_10) of his own, not one of
+	// the shared pool, wearing the picture p_tex (assets/people/uniforms/<chain>/<npc>_basecolor.jpg) over its own
+	// clothes. p_female: npc_09 is a woman (her walker is made one, for her voice). Released with the actor.
+	bool set_actor_look(int p_walker, const String &p_npc, const String &p_tex, bool p_female);
+	int staff_bodies() const;      // (tests) how many clerks' own bodies stand dressed now
+	int staff_posed() const;       // (tests) how many of them move with the shop's clips now (Counter_*, Interact: the pose copy)
 	// let go as one of the crowd's own (even one the game placed): he walks back to the pavement and on with his day
 	void actor_free(int p_walker);
 	// seated on a chair: the floor's height kept (p_floor_y), a sitting clip

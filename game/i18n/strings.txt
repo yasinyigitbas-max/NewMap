@@ -65,6 +65,8 @@ settings.msaa,"Edge smoothing (MSAA)","Kenar yumuşatma (MSAA)"
 settings.msaa_auto,"Auto","Otomatik"
 settings.msaa_on,"2x","2x"
 settings.msaa_off,"Off","Kapalı"
+settings.fps,"Frame rate","Kare hızı"
+settings.fps_max,"Max","En yüksek"
 settings.touch_scale,Touch control size,Kontrol boyutu
 ui.prev,◀ Prev,◀ Önceki
 ui.next,Next ▶,Sonraki ▶

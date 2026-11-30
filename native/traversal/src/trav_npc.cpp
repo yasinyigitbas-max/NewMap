@@ -1,5 +1,6 @@
 // See trav_npc.h. Translated from traversal_lab/traversal/npc/body_fit.gd and npc_character.gd, line for line.
 #include "trav_npc.h"
+#include "trav_body.h"
 #include "trav_probe.h"
 
 #include <cmath>
@@ -219,7 +220,11 @@ void TravNpcCharacter::_pose_tick(double dt) {
 	if (tree == nullptr || skel == nullptr) {
 		return;
 	}
-	if (pose_every <= 1) {
+	// (perf-2x PERF_STEP) a body stepped once per drawn frame: his tree is always advanced here, by the steps' time
+	// (in its own physics mode the tree would still run every tick); pose_every then counts his steps, not ticks
+	const TravBody *stb = Object::cast_to<TravBody>(body);
+	const bool by_steps = stb && stb->step_frames;
+	if (pose_every <= 1 && !by_steps) {
 		if (_pose_manual) {
 			// back to every tick: what was not yet shown, and this tick, are advanced now (a node whose processing is
 			// switched on during the physics pass is first processed in the next one: SceneTree::_process_group)
@@ -242,7 +247,7 @@ void TravNpcCharacter::_pose_tick(double dt) {
 		_pose_n = 0;
 	}
 	_pose_acc += dt;
-	if (++_pose_n >= pose_every) {
+	if (++_pose_n >= (pose_every < 1 ? 1 : pose_every)) {
 		// the tree first (it sets the bones), then the skeleton's modifiers, with the time of the ticks together (a
 		// skeleton that is not advanced runs its modifiers with no time at all: FootPlace divides by it)
 		tree->advance(_pose_acc);
@@ -255,6 +260,19 @@ void TravNpcCharacter::_pose_tick(double dt) {
 }
 
 void TravNpcCharacter::_physics_process(double dt) {
+	// (perf-2x PERF_STEP) his body skipped this tick: so does he; its next step brings him the time
+	if (const TravBody *sb = Object::cast_to<TravBody>(body)) {
+		if (sb->step_frames) {
+			if (sb->step_skip) {
+				_step_acc += dt;
+				return;
+			}
+			dt += minf(_step_acc, 0.1);
+			_step_acc = 0.0;
+		} else {
+			_step_acc = 0.0;
+		}
+	}
 	TravCharacter::_physics_process(dt);
 	if (body == nullptr) {
 		return;

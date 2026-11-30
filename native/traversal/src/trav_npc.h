@@ -44,6 +44,7 @@ class TravNpcCharacter : public TravCharacter {
 	double _pose_acc = 0.0;
 	double _pose_dt = 0.0;
 	bool _pose_fresh = false;
+	double _step_acc = 0.0;      // (perf-2x PERF_STEP) the ticks his body skipped, given to its next step
 	void _pose_tick(double dt);
 
 protected:

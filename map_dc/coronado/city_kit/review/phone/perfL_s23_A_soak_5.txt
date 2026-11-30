@@ -1,0 +1,3 @@
+# phone rig run 'perfL_s23_A_soak_5'  2026-11-29T19:48Z  args: --autoplay
+# phone:  android  serial RFCW611ZNWL | battery temp 407 ->  (0.1 C) | exporter Godot_v4.7.2-coronado_ed_all3_win64_console.exe
+# commit 1aedf2abb | meminfo at 60 s:          Native Heap:   537588                         541060;            Graphics:  1741788                        1741792;           TOTAL PSS:  2526477            TOTAL RSS:  2420612       TOTAL SWAP PSS:   170838;

@@ -351,6 +351,13 @@ void CityCrowd::step_brain(double p_delta) {
 		crowd->cfg.old_spawn = OLD;
 		if (OLD) { crowd->cfg.ring_in = 40.0f; crowd->cfg.ring_out = 130.0f; crowd->cfg.despawn_r = 156.0f; crowd->cfg.view_r = 80.0f; }
 	}
+	{   // (30 Nov) where the people go: the street life of cfg.local (ped_crowd.h; Yasin: "they just migrate from place to
+		// place around us, in long lines") with the crowd meta local_peds (rig.gd sets it from --localpeds, also on the
+		// phone's args file) or the user arg --localpeds; off: the old goals, 120-520 m away
+		static const bool LOCAL_ARG = OS::get_singleton()->get_cmdline_user_args().has(String("--localpeds"));
+		static const StringName LOCAL_META("local_peds");
+		crowd->cfg.local = has_meta(LOCAL_META) ? (bool)get_meta(LOCAL_META) : LOCAL_ARG;
+	}
 	crowd->set_time((float)hour, weekday, 6.5f, 19.0f);
 	crowd->set_rain((float)rain);
 	if (cells_dirty) { crowd->set_cells(cells_all ? std::vector<uint8_t>() : cells); cells_dirty = false; }
@@ -962,6 +969,15 @@ void CityCrowd::near_update(double p_delta, double p_alpha) {
 		}
 		if (drop) { if (i >= 0 && nb.in_body) crowd->to_body(nb.walker, false, crowd->x[i], crowd->z[i]); nb.walker = -1; nb.in_body = false; nb.ped->set_visible(false); }
 	}
+	// (29 Nov night, perf-2x PERF_TAKE_SEEN) "nearer" counts somebody out of the view (outside 65 deg of where the camera
+	// looks, more than 3 m off) as twice as far: the bodies go to the people that are seen (out of the view, a full body is
+	// a shadow at most); who keeps a body is still by the real distance (keep2)
+	const bool take_seen = (trav_perf & PERF_TAKE_SEEN) != 0;
+	auto wd2 = [&](float dx, float dz) -> float {
+		const float d2 = dx * dx + dz * dz;
+		if (!take_seen || d2 < 9.0f) return d2;
+		return (dx * trav_cam_fwd.x + dz * trav_cam_fwd.z) < 0.415f * std::sqrt(d2) ? d2 * 4.0f : d2;
+	};
 	// A body goes to whoever is nearer. With every body taken, somebody who comes out of a door beside the camera would
 	// stay a far figure while a body is held 30 m away (seen 20 Nov: five people set down beside the player stood as far
 	// figures). So: when somebody without a body is clearly nearer than the farthest who has one, that one gives his up.
@@ -974,14 +990,14 @@ void CityCrowd::near_update(double p_delta, double p_alpha) {
 			if (nb.in_body || nb.ped->get_mode() != CityPed::MODE_ANIM) continue;
 			const int i = crowd->find(nb.walker);
 			if (i < 0) continue;
-			const float dx = crowd->x[i] - cp.x, dz = crowd->z[i] - cp.z, d2 = dx * dx + dz * dz;
+			const float dx = crowd->x[i] - cp.x, dz = crowd->z[i] - cp.z, d2 = wd2(dx, dz);      // (perf-2x: weighted by the view when PERF_TAKE_SEEN)
 			if (d2 > far_d) { far_d = d2; far_k = k; }
 		}
 		if (free_one || far_k < 0) continue;
 		float near_d = far_d;
 		for (int i = 0; i < crowd->hi; i++) {
 			if (!crowd->alive[i] || (crowd->flags[i] & pc::F_HIDDEN) || (int)((crowd->look[i] >> 3) & 1u) != kind || crowd->mode[i] == pc::M_BODY) continue;
-			const float dx = crowd->x[i] - cp.x, dz = crowd->z[i] - cp.z, d2 = dx * dx + dz * dz;
+			const float dx = crowd->x[i] - cp.x, dz = crowd->z[i] - cp.z, d2 = wd2(dx, dz);      // (perf-2x: weighted by the view when PERF_TAKE_SEEN)
 			if (d2 >= near_d) continue;
 			bool has = false;
 			for (const Near &o : near_pool) if (o.walker == crowd->id[i]) has = true;
@@ -1040,7 +1056,7 @@ void CityCrowd::near_update(double p_delta, double p_alpha) {
 		int best = -1; float bd = take2;
 		for (int i = 0; i < crowd->hi; i++) {
 			if (!crowd->alive[i] || (crowd->flags[i] & pc::F_HIDDEN) || (int)((crowd->look[i] >> 3) & 1u) != nb.female || crowd->mode[i] == pc::M_BODY) continue;
-			const float dx = crowd->x[i] - cp.x, dz = crowd->z[i] - cp.z, d2 = dx * dx + dz * dz;
+			const float dx = crowd->x[i] - cp.x, dz = crowd->z[i] - cp.z, d2 = wd2(dx, dz);      // (perf-2x: weighted by the view when PERF_TAKE_SEEN)
 			if (d2 >= bd) continue;
 			bool has = false;
 			for (const Near &o : near_pool) if (o.walker == crowd->id[i]) has = true;
@@ -1429,6 +1445,7 @@ void CityCrowd::_process(double p_delta) {
 #endif
 	if (!ready) return;
 	const int64_t t0 = usec_now();
+	{ Viewport *pv = get_viewport(); perf_read(pv ? pv->get_camera_3d() : nullptr); }      // (perf-2x: the crowd meta "perf", once a frame)
 	step_brain(p_delta);
 	actors_update(p_delta);
 	if (Viewport *wv = get_viewport()) if (Camera3D *wc = wv->get_camera_3d()) if (get_world_3d().is_valid()) way_floor.update(wc->get_global_position(), get_world_3d()->get_space());
@@ -2014,6 +2031,9 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("is_actor", "walker"), &CityCrowd::is_actor);
 	ClassDB::bind_method(D_METHOD("actor_role", "walker"), &CityCrowd::actor_role);
 	ClassDB::bind_method(D_METHOD("actor_release", "walker"), &CityCrowd::actor_release);
+	ClassDB::bind_method(D_METHOD("set_actor_look", "walker", "npc", "tex", "female"), &CityCrowd::set_actor_look);
+	ClassDB::bind_method(D_METHOD("staff_bodies"), &CityCrowd::staff_bodies);
+	ClassDB::bind_method(D_METHOD("staff_posed"), &CityCrowd::staff_posed);
 	ClassDB::bind_method(D_METHOD("actor_free", "walker"), &CityCrowd::actor_free);
 	ClassDB::bind_method(D_METHOD("actor_seat", "walker", "floor_y", "yaw", "clip"), &CityCrowd::actor_seat);
 	ClassDB::bind_method(D_METHOD("talkable_actor", "walker"), &CityCrowd::talkable_actor);

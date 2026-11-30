@@ -81,6 +81,20 @@ const FAR_LOD_STEPS := [0.03, 0.06, 0.12, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0]   ## a 
 var far_lod := true
 var far_tile := FAR_TILE
 var far_lod_fence := false   # --farlodfence: simplify the far fences too (a few single pixels of posts change)
+# (30 Nov, perf-2x) --fenceend=N: the far fences end at N m (default 500: their mark in the far lists stays 500); beyond
+# ~200 m a post is under a pixel at the phone's 0.67 render scale and only shimmers. --fencetile=N: the fences' own tiles
+# N m across (default: far_tile), so that a tile goes nearer to where its fences end
+var far_fence_end := 500.0
+var far_fence_tile := 0.0
+# (30 Nov, perf-2x) --groundlod: each cell's ground gets the engine's own simplified levels (ImporterMesh.generate_lods, as
+# the far world's objects): the engine draws a level only while its error is under a pixel, so a ground seen from 100 m
+# and more is drawn with a fraction of its triangles and looks the same. Off: as before
+var ground_lod := false
+# (30 Nov, perf-2x; Yasin: "we can batch in much smaller groups") --groundsub=N: each cell's ground in N m squares
+# (default 0: one mesh a cell, as before), --submid=N: the mid props merged per N m (default SUB_MID 200). A batch is
+# culled (frustum, occlusion) only whole: a 200 m one is never wholly out of the view or behind a building
+var ground_sub := 0.0
+var sub_mid := SUB_MID
 var shadow_tally := {}      # near merged prop name -> [copies, triangles each, size, kind] (shadow casters)
 var far_mix := {}           # far LOD: category -> [objects, triangles, coarsest]
 var far_tpl := {}            # far object template key -> [arrays (indexed, its own space), [[error, indices], ...]]
@@ -119,6 +133,13 @@ var cur_brk: Array = []      # this piece's breakables, world: [position, claime
 const NO_COL_PLANTS := ["plant_agave_americana", "plant_bird_of_paradise", "plant_potted_leafy", "plant_potted_succulent"]
 var cur_plants: PackedVector3Array = []      # this piece's small plants, world positions (their colliders are left out by place)
 var rooms_on := true          # --norooms: buildings stay closed (as before 20 Nov)
+# (30 Nov, Yasin: "connect everything and bake the world again with shop changes"; the roll-out of interiors/KEEP_LIST.md)
+# only the hand-made places open (interiors/assignment_chains.json: 53): every other shop closes - no generated room, no
+# built-in bay - and the closed shops of interiors/closed_extras.json get their fake room in the windows and their sign
+# (interiors/rooms/closed_extras.gd). --allrooms: every room as before
+var rooms_hand_only := true
+var closed_by_bld := {}       # "piece|label" -> [closed_extras.json entries]
+const CX := preload("res://map_dc/coronado/city_kit/interiors/rooms/closed_extras.gd")
 var rooms_idx := {}           # "piece|label" -> Array of room file names (interiors/rooms/<name>.scn)
 var room_meta_cache := {}     # room file name -> {"cut": [...], "centre": Vector3}
 var room_contracts := {}      # model -> contract (all interiors/room_contracts*.json)
@@ -756,6 +777,7 @@ func _rooms_load() -> void:
 		if f.ends_with(".scn"): files[f.get_basename()] = true
 	for f in DirAccess.get_files_at(ROOM_DIR):
 		if not (f.begins_with("assignment_") and f.ends_with(".json")): continue
+		if rooms_hand_only and f != "assignment_chains.json": continue      # (the roll-out: only the hand-made places)
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROOM_DIR + f))
 		var rows: Array = (d as Dictionary).get("rooms", []) if d is Dictionary else (d if d is Array else [])
 		for r: Variant in rows:
@@ -776,6 +798,15 @@ func _rooms_load() -> void:
 			var c: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROOM_DIR + f))
 			if c is Dictionary: (room_contracts as Dictionary).merge((c as Dictionary).get("models", {}), false)
 	room_regs = JSON.parse_string(FileAccess.get_file_as_string("res://assets/coronado_kit/textures/city_layout.json")).regions
+	if rooms_hand_only:      # (the closed shops' fake rooms and signs, by building)
+		var cp: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROOM_DIR + "closed_extras.json"))
+		if cp is Dictionary:
+			for cid: String in (cp as Dictionary).get("rooms", {}):
+				var ce: Dictionary = cp.rooms[cid]
+				var cbk := "%s|%s" % [String(ce.get("piece", "")), String(ce.get("label", ""))]
+				if not closed_by_bld.has(cbk): closed_by_bld[cbk] = []
+				(closed_by_bld[cbk] as Array).append(ce)
+		print("BAKE rooms: hand-made only (%d buildings), closed shops dressed in %d buildings" % [rooms_idx.size(), closed_by_bld.size()])
 	var sp: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://map_dc/coronado/city_kit/interiors/builtin/indoors_spec.json"))
 	if sp is Dictionary:
 		var by_kind := {}
@@ -1324,7 +1355,10 @@ func _building(b: Node3D, piece: String, inst_name: String) -> void:
 	if gap_col and not rec.col.is_empty():      # B15: the parts the kit's col shell leaves out (stairs, columns, low walls)
 		var lay: int = int(rec.col[0][2]); var msk: int = int(rec.col[0][3])
 		for g: Array in _gap_hulls(String(rec.kit)): rec.col.append([g[0], g[1], lay, msk])
-	if rooms_on and BL.has_builtin(String(rec.kit)): _builtin_building(rec, piece)      # (22 Nov: the model carries its interior)
+	# (29 Nov, Yasin: the generated rooms go, hand-made ones replace them) a building with a hand-made room keeps it,
+	# even where its model carries built-in bays; the rest as before
+	var hand := rooms_on and rooms_idx.has("%s|%s" % [piece, String(rec.label)])
+	if rooms_on and BL.has_builtin(String(rec.kit)) and not hand: _builtin_building(rec, piece)      # (22 Nov: the model carries its interior)
 	else: _room_building(rec, piece)      # B14: the rooms' openings cut, the rooms listed
 	rec["pivot"] = pivot      # the far version's pivot: near and mid measure their distance to the same point (rt_tier)
 	if _cell_wanted(c): _cell(c).bld.append(rec)
@@ -1441,7 +1475,7 @@ func _props(mmi: MultiMeshInstance3D) -> void:
 		if not lamp.is_empty():
 			var hp: Vector3 = xf * (lamp[0] as Vector3)
 			cell.lights.append([hp.x, hp.y, hp.z, float(lamp[1]), (lamp[2] as Color).r, (lamp[2] as Color).g, (lamp[2] as Color).b, int(lamp[3]), xf.origin.y])
-		var subsz := SUB_NEAR if tier == "near" else SUB_MID
+		var subsz := SUB_NEAR if tier == "near" else sub_mid      # (--submid)
 		var sub := Vector2i(floori(xf.origin.x / subsz), floori(xf.origin.z / subsz))
 		if kind == "pass":
 			var key := [mmi.get_instance_id(), tier, "pass"]
@@ -1472,6 +1506,7 @@ func _far_add(where: Vector3, matkey: String, mesh: Mesh, xf: Transform3D, pivot
 	# far LOD: the fences (81 % of the far world's triangles, 28 Nov) get tiles of their own that end where they end
 	# (500 m); props share the buildings' tiles; plants (2 % of it) stay in 1 km chunks: each tile is a draw
 	var ts := CHUNK_FAR if (not far_lod or matkey == "far_cut") else far_tile
+	if far_lod and end == 500.0 and far_fence_tile > 0.0 and matkey != "far_cut": ts = far_fence_tile      # (--fencetile)
 	var key := [Vector2i(floori(where.x / ts), floori(where.z / ts)), matkey]
 	if far_lod: key.append(end if end == 500.0 else 1.0e9)
 	if not far.has(key): far[key] = []
@@ -1607,11 +1642,37 @@ func _build_cell(c: Vector2i) -> Dictionary:
 		GUV.append_array(ga[Mesh.ARRAY_TEX_UV]); GU2.append_array(ga[Mesh.ARRAY_TEX_UV2]); GC.append_array(ga[Mesh.ARRAY_COLOR])
 		for ix: int in (ga[Mesh.ARRAY_INDEX] as PackedInt32Array): GI.append(ix + base)
 	if GV.size() > 0:
-		var garr := []; garr.resize(Mesh.ARRAY_MAX)
-		garr[Mesh.ARRAY_VERTEX] = GV; garr[Mesh.ARRAY_NORMAL] = GN; garr[Mesh.ARRAY_TEX_UV] = GUV; garr[Mesh.ARRAY_TEX_UV2] = GU2; garr[Mesh.ARRAY_COLOR] = GC; garr[Mesh.ARRAY_INDEX] = GI
-		var gam := ArrayMesh.new(); gam.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, garr)
-		var gmi := MeshInstance3D.new(); gmi.name = "ground"; gmi.mesh = gam; gmi.position = gc; gmi.material_override = _mat_ground()
-		gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; gn.add_child(gmi); counts.draw_nodes += 1
+		# (perf-2x --groundsub) the triangles by the square their centre is in; each square its own mesh of the vertices it
+		# uses, named ground, ground_1, ground_2 ... (StreetGraph reads every "ground*" as the joined ground)
+		var groups := {}
+		if ground_sub > 0.0:
+			for t in range(0, GI.size(), 3):
+				var cen: Vector3 = (GV[GI[t]] + GV[GI[t + 1]] + GV[GI[t + 2]]) / 3.0 + gc
+				var gk := Vector2i(floori(cen.x / ground_sub), floori(cen.z / ground_sub))
+				if not groups.has(gk): groups[gk] = PackedInt32Array()
+				var ga2: PackedInt32Array = groups[gk]; ga2.append(GI[t]); ga2.append(GI[t + 1]); ga2.append(GI[t + 2]); groups[gk] = ga2
+		else: groups[Vector2i.ZERO] = GI
+		var gkeys := groups.keys(); gkeys.sort()
+		var gnum := 0
+		for gk in gkeys:
+			var oi: PackedInt32Array = groups[gk]
+			var V2 := GV; var N2 := GN; var UV2a := GUV; var U22 := GU2; var C2 := GC; var I2 := oi
+			if ground_sub > 0.0:
+				var remap := {}; V2 = PackedVector3Array(); N2 = PackedVector3Array(); UV2a = PackedVector2Array(); U22 = PackedVector2Array(); C2 = PackedColorArray(); I2 = PackedInt32Array()
+				for ix: int in oi:
+					if not remap.has(ix):
+						remap[ix] = V2.size(); V2.append(GV[ix]); N2.append(GN[ix]); UV2a.append(GUV[ix]); U22.append(GU2[ix]); C2.append(GC[ix])
+					I2.append(remap[ix])
+			var garr := []; garr.resize(Mesh.ARRAY_MAX)
+			garr[Mesh.ARRAY_VERTEX] = V2; garr[Mesh.ARRAY_NORMAL] = N2; garr[Mesh.ARRAY_TEX_UV] = UV2a; garr[Mesh.ARRAY_TEX_UV2] = U22; garr[Mesh.ARRAY_COLOR] = C2; garr[Mesh.ARRAY_INDEX] = I2
+			var gam := ArrayMesh.new()
+			if ground_lod:      # (perf-2x --groundlod)
+				var gim := ImporterMesh.new(); gim.add_surface(Mesh.PRIMITIVE_TRIANGLES, garr); gim.generate_lods(25.0, 0.0, []); gam = gim.get_mesh()
+			else: gam.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, garr)
+			var gmi := MeshInstance3D.new(); gmi.name = "ground" if gnum == 0 else "ground_%d" % gnum; gmi.mesh = gam; gmi.position = gc; gmi.material_override = _mat_ground()
+			gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; gn.add_child(gmi); counts.draw_nodes += 1
+			gnum += 1
+		var gam: Mesh = (gn.get_node("ground") as MeshInstance3D).mesh      # (the warm-up's copy below)
 		if not warm.has("ground"):
 			var wg := MeshInstance3D.new(); wg.mesh = _lib_ground(rec.ground[0][0]) if _lib_ground(rec.ground[0][0]) else gam; wg.material_override = _mat_ground(); wg.scale = Vector3.ONE * 0.02; warm["ground"] = wg
 	# wear marks of every piece in the cell: one mesh (the shader fades each mark by its own distance)
@@ -1639,6 +1700,13 @@ func _build_cell(c: Vector2i) -> Dictionary:
 		var node := Node3D.new(); node.name = String(b.name); node.transform = b.xf
 		node.set_meta(&"kit", b.kit); node.set_meta(&"piece", b.piece); node.set_meta(&"label", b.label); bn.add_child(node)
 		if b.has("rooms"): node.set_meta(&"rooms", b.rooms)      # B14: CityRooms wakes them
+		elif rooms_hand_only and closed_by_bld.has("%s|%s" % [b.piece, b.label]):      # (the roll-out: a closed shop's windows)
+			for ce2: Dictionary in closed_by_bld["%s|%s" % [b.piece, b.label]]:
+				var cm := String(ce2.get("model", ""))
+				if not room_contracts.has(cm): stat["closed_no_contract"] = int(stat.get("closed_no_contract", 0)) + 1; continue
+				var dn: Node3D = CX.dress(ce2, room_contracts[cm])
+				if dn == null: continue
+				node.add_child(dn); stat["closed_dressed"] = int(stat.get("closed_dressed", 0)) + 1; counts.draw_nodes += dn.get_child_count()
 		var seed_v := float(absi(hash(b.name)) % 1000) * 0.137
 		for t: Dictionary in b.tiers:
 			var mi2 := MeshInstance3D.new(); mi2.name = String(t.name); mi2.mesh = _lib_mesh(t.mesh); mi2.transform = t.lxf
@@ -2018,7 +2086,7 @@ func _build_far() -> Dictionary:
 					for j: int in o:
 						var ix := idx[t + j]
 						V.append(v[ix]); N.append(nn[ix] if o[1] == 1 else -nn[ix]); UV.append(uv[ix]); UV2.append(Vector2((1.0 if flat else 0.0) + 2.0 * float(e[7]), code)); C.append(fc)
-						CU.append(pv.x); CU.append(pv.y); CU.append(pv.z); CU.append(float(e[3]))
+						CU.append(pv.x); CU.append(pv.y); CU.append(pv.z); CU.append(far_fence_end if float(e[3]) == 500.0 else float(e[3]))
 		var arr := []; arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_TEX_UV] = UV; arr[Mesh.ARRAY_TEX_UV2] = UV2; arr[Mesh.ARRAY_COLOR] = C; arr[Mesh.ARRAY_CUSTOM0] = CU
 		var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
@@ -2047,7 +2115,9 @@ func _build_far_lod() -> Dictionary:
 	var keys := far.keys()
 	keys.sort_custom(func(x: Array, y: Array) -> bool: return str(x) < str(y))
 	for key: Array in keys:
-		var ch: Vector2i = key[0]; var ts := CHUNK_FAR if String(key[1]) == "far_cut" else far_tile; var cc := Vector3((ch.x + 0.5) * ts, 0, (ch.y + 0.5) * ts)
+		var ch: Vector2i = key[0]; var ts := CHUNK_FAR if String(key[1]) == "far_cut" else far_tile
+		if key.size() > 2 and float(key[2]) == 500.0 and far_fence_tile > 0.0 and String(key[1]) != "far_cut": ts = far_fence_tile      # (--fencetile)
+		var cc := Vector3((ch.x + 0.5) * ts, 0, (ch.y + 0.5) * ts)
 		var V := PackedVector3Array(); var N := PackedVector3Array(); var UV := PackedVector2Array(); var UV2 := PackedVector2Array(); var C := PackedColorArray(); var CU := PackedFloat32Array()
 		var I := PackedInt32Array(); var LI: Array = []; var LE: Array = []
 		for k in FAR_LOD_STEPS.size(): LI.append(PackedInt32Array()); LE.append(0.0)
@@ -2066,7 +2136,7 @@ func _build_far_lod() -> Dictionary:
 			var fc: Color = e[8]
 			for i in tv.size():
 				UV2.append(u2); C.append(tc[i] if colored else fc)
-				CU.append(pv.x); CU.append(pv.y); CU.append(pv.z); CU.append(float(e[3]))
+				CU.append(pv.x); CU.append(pv.y); CU.append(pv.z); CU.append(far_fence_end if float(e[3]) == 500.0 else float(e[3]))
 			var s := xf.basis.get_scale().abs(); var sm := maxf(s.x, maxf(s.y, s.z))
 			for i in ti.size(): I.append(ti[i] + off)
 			for k in FAR_LOD_STEPS.size():
@@ -2087,6 +2157,7 @@ func _build_far_lod() -> Dictionary:
 		arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_TEX_UV] = UV; arr[Mesh.ARRAY_TEX_UV2] = UV2; arr[Mesh.ARRAY_COLOR] = C; arr[Mesh.ARRAY_CUSTOM0] = CU; arr[Mesh.ARRAY_INDEX] = I
 		var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], lods, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 		var fend: float = key[2]
+		if fend == 500.0: fend = far_fence_end      # (--fenceend)
 		var mi := MeshInstance3D.new(); mi.name = "far_%d_%d_%s%s" % [ch.x, ch.y, String(key[1]).trim_prefix("far_"), "" if fend > 1.0e8 else "_e%d" % int(fend)]; mi.mesh = am; mi.position = cc
 		mi.material_override = mats[key[1]]; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if fend < 1.0e8:      # every object here collapses from its far end on (rt_far): the tile goes when even its nearest pivot is past it
@@ -2286,10 +2357,16 @@ func _run() -> void:
 		if a.begins_with("--shadowplants="): shadow_plants = a.trim_prefix("--shadowplants=")
 		if a.begins_with("--shadowsmall="): shadow_small = float(a.trim_prefix("--shadowsmall="))
 		if a.begins_with("--fartile="): far_tile = float(a.trim_prefix("--fartile="))
+		if a.begins_with("--fenceend="): far_fence_end = float(a.trim_prefix("--fenceend="))
+		if a.begins_with("--fencetile="): far_fence_tile = float(a.trim_prefix("--fencetile="))
+		if a == "--groundlod": ground_lod = true
+		if a.begins_with("--groundsub="): ground_sub = float(a.trim_prefix("--groundsub="))
+		if a.begins_with("--submid="): sub_mid = float(a.trim_prefix("--submid="))
 		if a == "--notrees": no_trees = true
 		if a == "--keepwells": well_fill = false
 		if a == "--nogapcol": gap_col = false
 		if a == "--norooms": rooms_on = false
+		if a == "--allrooms": rooms_hand_only = false
 		if a == "--nobreak": brk_on = false
 		if a == "--noocc": occ_on = false
 		if a.begins_with("--out="): out = a.trim_prefix("--out=")

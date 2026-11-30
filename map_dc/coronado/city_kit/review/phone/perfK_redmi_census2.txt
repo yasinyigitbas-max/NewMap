@@ -1,0 +1,132 @@
+# phone rig run 'perfK_redmi_census2'  2026-11-29T17:00Z  args: --plan=census --census=day --views=centre,apartments,gritty --scale=0.67 --upscale=1 --probe
+# phone: 22041216UG android 13 serial FEMFRK8PYDMBKBAQ | battery temp 361 -> 379 (0.1 C) | exporter Godot_v4.7.2-coronado_ed_all3_win64_console.exe
+# commit d46e34672 | meminfo at 60 s:          Native Heap:   331036                         332188;            Graphics:  1143664                        1143664;           TOTAL PSS:  1582139            TOTAL RSS:  1672804       TOTAL SWAP PSS:      305;
+Godot Engine v4.7.2.stable.coronado_all8.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+RIG start engine=4.7.2-stable (coronado_all8) device=22041216UG gpu=Mali-G610 MC6 screen=(2460, 1080) scale=0.67 look=1 bloom=0 upscale=1 sharp=0.20 reflect=1 plan=census lead=2.0 maxcells=30 loading=2 bodies=6 lights=26 loader=0 coltris=1200 cells_baked=192 tiers=false band=8.0 arrive=0.50 far_ground=true tier_materials=46
+RIG native coronado_city 0.1 release android arm64, godot-cpp 4.5 | its own threads: ok (4 threads, 1.8 ms; the device reports 8)
+RIG warmnight 571 ms
+RIG boot first_area_ms=1422 warm_ms=1569 (graphics memory reserve 192 MB: 125 ms) cells=10 static_mb=158 video_mb=579
+RIG census look=1 glow=1 reflect=1
+RIG   teleport worst frame 53 ms: streamer 6.03 ms, cells added 1, bodies made 0, cells loading 1, physics wait 0.425, render wait 42.438, bodies waiting 1092
+RIG census centre view at (0, -600) looking (1, 0) battery_temp=? cells=14
+RIG census centre baseline gpu_ms med=17.01 p95=18.01 saves=0.00 | draw_cpu_ms med=5.06 | draws=191 tris=950k frames=99
+RIG census centre hide_plants gpu_ms med=16.86 p95=18.30 saves=0.15 | draw_cpu_ms med=4.77 | draws=172 tris=898k frames=100
+RIG census centre hide_props_near gpu_ms med=17.36 p95=17.84 saves=-0.35 | draw_cpu_ms med=4.52 | draws=144 tris=812k frames=100
+RIG census centre hide_props_mid gpu_ms med=16.98 p95=18.12 saves=0.03 | draw_cpu_ms med=5.08 | draws=180 tris=864k frames=99
+RIG census centre hide_props_other gpu_ms med=16.95 p95=17.90 saves=0.06 | draw_cpu_ms med=5.28 | draws=191 tris=949k frames=98
+RIG census centre hide_bldg_near gpu_ms med=16.62 p95=18.12 saves=0.39 | draw_cpu_ms med=4.91 | draws=172 tris=885k frames=100
+RIG census centre hide_bldg_mid gpu_ms med=16.99 p95=18.07 saves=0.02 | draw_cpu_ms med=4.82 | draws=145 tris=924k frames=100
+RIG census centre hide_ground gpu_ms med=16.67 p95=18.08 saves=0.33 | draw_cpu_ms med=4.86 | draws=183 tris=727k frames=99
+RIG census centre hide_wear gpu_ms med=17.01 p95=18.18 saves=-0.00 | draw_cpu_ms med=5.08 | draws=187 tris=938k frames=99
+RIG census centre hide_far gpu_ms med=16.96 p95=18.58 saves=0.05 | draw_cpu_ms med=4.79 | draws=169 tris=697k frames=99
+RIG census centre hide_far_ground gpu_ms med=16.78 p95=18.13 saves=0.23 | draw_cpu_ms med=5.15 | draws=190 tris=914k frames=99
+RIG census centre hide_misc gpu_ms med=16.97 p95=18.24 saves=0.04 | draw_cpu_ms med=5.10 | draws=188 tris=939k frames=99
+RIG census centre hide_rooms gpu_ms med=17.02 p95=17.77 saves=-0.01 | draw_cpu_ms med=5.05 | draws=189 tris=949k frames=100
+RIG census centre shadows_off gpu_ms med=17.39 p95=17.49 saves=-0.38 | draw_cpu_ms med=4.05 | draws=155 tris=873k frames=101
+RIG census centre shadow_map_2048 gpu_ms med=17.46 p95=17.99 saves=-0.45 | draw_cpu_ms med=5.44 | draws=191 tris=949k frames=100
+RIG census centre shadow_map_1024 gpu_ms med=17.26 p95=18.04 saves=-0.25 | draw_cpu_ms med=5.38 | draws=191 tris=949k frames=99
+RIG census centre fxaa_off gpu_ms med=16.65 p95=18.01 saves=0.36 | draw_cpu_ms med=5.14 | draws=191 tris=950k frames=99
+RIG census centre scale_0.50 gpu_ms med=17.15 p95=17.89 saves=-0.14 | draw_cpu_ms med=5.56 | draws=191 tris=949k frames=99
+RIG census centre scale_0.67 gpu_ms med=16.60 p95=18.12 saves=0.41 | draw_cpu_ms med=5.04 | draws=191 tris=950k frames=99
+RIG census centre scale_0.85 gpu_ms med=18.33 p95=20.44 saves=-1.32 | draw_cpu_ms med=4.98 | draws=191 tris=949k frames=94
+RIG census centre scale_1.00 gpu_ms med=19.65 p95=20.43 saves=-2.64 | draw_cpu_ms med=4.87 | draws=191 tris=949k frames=90
+SHADER ERROR: Tokenizer: Unknown character #35: '#'
+ERROR: Shader compilation failed.
+RIG census centre cheap_bldg_mid gpu_ms med=15.08 p95=19.75 saves=1.93 | draw_cpu_ms med=4.36 | draws=191 tris=949k frames=106
+RIG census centre cheap_bldg_all gpu_ms med=14.08 p95=15.03 saves=2.93 | draw_cpu_ms med=4.54 | draws=191 tris=949k frames=119
+RIG census centre cheap_props_mid gpu_ms med=14.25 p95=14.99 saves=2.76 | draw_cpu_ms med=3.98 | draws=191 tris=949k frames=119
+RIG census centre cheap_plants_mid gpu_ms med=14.47 p95=14.89 saves=2.54 | draw_cpu_ms med=3.72 | draws=191 tris=949k frames=120
+RIG census centre plants_opaque gpu_ms med=14.16 p95=15.21 saves=2.85 | draw_cpu_ms med=2.95 | draws=191 tris=950k frames=121
+RIG census centre look_parts_off gpu_ms med=14.16 p95=14.81 saves=2.84 | draw_cpu_ms med=3.35 | draws=191 tris=949k frames=120
+RIG census centre look_contact_off gpu_ms med=14.40 p95=15.03 saves=2.61 | draw_cpu_ms med=4.13 | draws=191 tris=949k frames=118
+RIG census centre look_windows_off gpu_ms med=14.40 p95=14.97 saves=2.61 | draw_cpu_ms med=4.32 | draws=191 tris=949k frames=120
+RIG census centre look_glass_off gpu_ms med=14.06 p95=14.89 saves=2.95 | draw_cpu_ms med=5.02 | draws=191 tris=950k frames=117
+RIG census centre look_detail_off gpu_ms med=13.98 p95=14.94 saves=3.02 | draw_cpu_ms med=4.37 | draws=191 tris=950k frames=119
+RIG census centre look_signs_off gpu_ms med=14.26 p95=14.87 saves=2.75 | draw_cpu_ms med=3.53 | draws=191 tris=949k frames=120
+RIG census centre look_propmaps_off gpu_ms med=14.55 p95=15.06 saves=2.46 | draw_cpu_ms med=3.95 | draws=191 tris=949k frames=119
+RIG census centre look_between_off gpu_ms med=13.98 p95=14.97 saves=3.03 | draw_cpu_ms med=4.22 | draws=191 tris=950k frames=119
+RIG census centre baseline gpu_ms med=14.34 p95=14.96 saves=2.67 | draw_cpu_ms med=4.44 | draws=191 tris=950k frames=119
+RIG census centre sky_reflection_off gpu_ms med=22.49 p95=29.82 saves=-5.48 | draw_cpu_ms med=2.17 | draws=191 tris=949k frames=78
+RIG census centre baseline gpu_ms med=21.99 p95=22.81 saves=-4.98 | draw_cpu_ms med=5.03 | draws=191 tris=949k frames=83
+RIG census centre done battery_temp=?
+RIG   teleport worst frame 61 ms: streamer 14.44 ms, cells added 1, bodies made 0, cells loading 1, physics wait 0.234, render wait 41.509, bodies waiting 434
+RIG census apartments view at (250, -600) looking (1, 0) battery_temp=? cells=12
+RIG census apartments baseline gpu_ms med=22.08 p95=23.39 saves=0.00 | draw_cpu_ms med=5.60 | draws=218 tris=1076k frames=82
+RIG census apartments hide_plants gpu_ms med=21.79 p95=22.45 saves=0.30 | draw_cpu_ms med=5.24 | draws=192 tris=991k frames=82
+RIG census apartments hide_props_near gpu_ms med=21.55 p95=22.76 saves=0.53 | draw_cpu_ms med=4.80 | draws=150 tris=848k frames=82
+RIG census apartments hide_props_mid gpu_ms med=21.67 p95=23.11 saves=0.41 | draw_cpu_ms med=5.71 | draws=207 tris=969k frames=82
+RIG census apartments hide_props_other gpu_ms med=21.32 p95=23.34 saves=0.76 | draw_cpu_ms med=5.59 | draws=217 tris=1077k frames=83
+RIG census apartments hide_bldg_near gpu_ms med=21.81 p95=24.04 saves=0.27 | draw_cpu_ms med=5.57 | draws=197 tris=1007k frames=83
+RIG census apartments hide_bldg_mid gpu_ms med=21.90 p95=23.11 saves=0.19 | draw_cpu_ms med=5.26 | draws=175 tris=1066k frames=82
+RIG census apartments hide_ground gpu_ms med=22.13 p95=23.29 saves=-0.05 | draw_cpu_ms med=5.50 | draws=212 tris=784k frames=82
+RIG census apartments hide_wear gpu_ms med=21.71 p95=23.08 saves=0.37 | draw_cpu_ms med=5.50 | draws=215 tris=1069k frames=82
+RIG census apartments hide_far gpu_ms med=21.67 p95=23.07 saves=0.41 | draw_cpu_ms med=5.41 | draws=196 tris=910k frames=83
+RIG census apartments hide_far_ground gpu_ms med=21.95 p95=23.07 saves=0.13 | draw_cpu_ms med=5.82 | draws=217 tris=1041k frames=82
+RIG census apartments hide_misc gpu_ms med=22.06 p95=23.08 saves=0.02 | draw_cpu_ms med=5.66 | draws=216 tris=1074k frames=82
+RIG census apartments hide_rooms gpu_ms med=21.60 p95=23.24 saves=0.48 | draw_cpu_ms med=5.63 | draws=218 tris=1077k frames=83
+RIG census apartments shadows_off gpu_ms med=22.38 p95=22.78 saves=-0.30 | draw_cpu_ms med=3.84 | draws=162 tris=939k frames=82
+RIG census apartments shadow_map_2048 gpu_ms med=21.98 p95=23.12 saves=0.10 | draw_cpu_ms med=5.68 | draws=218 tris=1075k frames=81
+RIG census apartments shadow_map_1024 gpu_ms med=21.51 p95=22.89 saves=0.57 | draw_cpu_ms med=5.72 | draws=218 tris=1076k frames=82
+RIG census apartments fxaa_off gpu_ms med=21.92 p95=23.13 saves=0.16 | draw_cpu_ms med=5.86 | draws=218 tris=1076k frames=82
+RIG census apartments scale_0.50 gpu_ms med=21.19 p95=23.59 saves=0.89 | draw_cpu_ms med=5.54 | draws=218 tris=1076k frames=82
+RIG census apartments scale_0.67 gpu_ms med=21.80 p95=23.27 saves=0.28 | draw_cpu_ms med=5.85 | draws=218 tris=1076k frames=82
+RIG census apartments scale_0.85 gpu_ms med=23.08 p95=23.72 saves=-1.00 | draw_cpu_ms med=5.78 | draws=218 tris=1076k frames=80
+RIG census apartments scale_1.00 gpu_ms med=25.86 p95=26.13 saves=-3.78 | draw_cpu_ms med=5.91 | draws=218 tris=1075k frames=73
+RIG census apartments cheap_bldg_mid gpu_ms med=21.54 p95=23.24 saves=0.54 | draw_cpu_ms med=5.44 | draws=218 tris=1076k frames=82
+RIG census apartments cheap_bldg_all gpu_ms med=22.05 p95=23.03 saves=0.03 | draw_cpu_ms med=5.64 | draws=218 tris=1076k frames=82
+RIG census apartments cheap_props_mid gpu_ms med=22.07 p95=23.31 saves=0.01 | draw_cpu_ms med=5.53 | draws=218 tris=1076k frames=82
+RIG census apartments cheap_plants_mid gpu_ms med=21.76 p95=23.14 saves=0.32 | draw_cpu_ms med=5.71 | draws=218 tris=1076k frames=82
+RIG census apartments plants_opaque gpu_ms med=20.78 p95=23.05 saves=1.30 | draw_cpu_ms med=5.62 | draws=218 tris=1077k frames=83
+RIG census apartments look_parts_off gpu_ms med=22.02 p95=23.16 saves=0.06 | draw_cpu_ms med=5.84 | draws=218 tris=1075k frames=83
+RIG census apartments look_contact_off gpu_ms med=22.08 p95=23.07 saves=-0.00 | draw_cpu_ms med=5.68 | draws=218 tris=1075k frames=83
+RIG census apartments look_windows_off gpu_ms med=22.00 p95=23.18 saves=0.08 | draw_cpu_ms med=5.71 | draws=218 tris=1076k frames=82
+RIG census apartments look_glass_off gpu_ms med=22.03 p95=23.34 saves=0.05 | draw_cpu_ms med=5.76 | draws=218 tris=1076k frames=82
+RIG census apartments look_detail_off gpu_ms med=21.36 p95=23.51 saves=0.72 | draw_cpu_ms med=5.29 | draws=218 tris=1076k frames=82
+RIG census apartments look_signs_off gpu_ms med=21.79 p95=23.08 saves=0.29 | draw_cpu_ms med=5.71 | draws=218 tris=1076k frames=82
+RIG census apartments look_propmaps_off gpu_ms med=21.75 p95=23.30 saves=0.33 | draw_cpu_ms med=5.59 | draws=218 tris=1076k frames=82
+RIG census apartments look_between_off gpu_ms med=21.86 p95=23.20 saves=0.22 | draw_cpu_ms med=5.74 | draws=218 tris=1075k frames=83
+RIG census apartments baseline gpu_ms med=22.11 p95=23.53 saves=-0.03 | draw_cpu_ms med=5.46 | draws=218 tris=1075k frames=83
+RIG census apartments sky_reflection_off gpu_ms med=22.00 p95=23.07 saves=0.08 | draw_cpu_ms med=5.74 | draws=218 tris=1076k frames=82
+RIG census apartments baseline gpu_ms med=21.43 p95=23.11 saves=0.65 | draw_cpu_ms med=5.52 | draws=218 tris=1076k frames=82
+RIG census apartments done battery_temp=?
+RIG   teleport worst frame 85 ms: streamer 13.16 ms, cells added 1, bodies made 18, cells loading 1, physics wait 21.611, render wait 37.482, bodies waiting 317
+RIG census gritty view at (-600, -1000) looking (1, 0) battery_temp=? cells=12
+RIG census gritty baseline gpu_ms med=12.05 p95=12.40 saves=0.00 | draw_cpu_ms med=1.82 | draws=155 tris=664k frames=142
+RIG census gritty hide_plants gpu_ms med=11.65 p95=12.01 saves=0.40 | draw_cpu_ms med=1.95 | draws=143 tris=637k frames=144
+RIG census gritty hide_props_near gpu_ms med=11.10 p95=11.43 saves=0.95 | draw_cpu_ms med=1.83 | draws=91 tris=564k frames=150
+RIG census gritty hide_props_mid gpu_ms med=11.86 p95=12.18 saves=0.19 | draw_cpu_ms med=1.97 | draws=147 tris=619k frames=142
+RIG census gritty hide_props_other gpu_ms med=12.08 p95=12.36 saves=-0.03 | draw_cpu_ms med=1.80 | draws=153 tris=663k frames=141
+RIG census gritty hide_bldg_near gpu_ms med=9.69 p95=10.43 saves=2.36 | draw_cpu_ms med=1.71 | draws=145 tris=633k frames=161
+RIG census gritty hide_bldg_mid gpu_ms med=12.04 p95=12.38 saves=0.01 | draw_cpu_ms med=1.74 | draws=139 tris=657k frames=141
+RIG census gritty hide_ground gpu_ms med=10.12 p95=10.43 saves=1.93 | draw_cpu_ms med=1.68 | draws=149 tris=496k frames=162
+RIG census gritty hide_wear gpu_ms med=11.53 p95=12.02 saves=0.52 | draw_cpu_ms med=1.73 | draws=151 tris=655k frames=145
+RIG census gritty hide_far gpu_ms med=11.01 p95=11.41 saves=1.04 | draw_cpu_ms med=1.82 | draws=130 tris=482k frames=150
+RIG census gritty hide_far_ground gpu_ms med=11.92 p95=12.23 saves=0.13 | draw_cpu_ms med=1.77 | draws=154 tris=628k frames=142
+RIG census gritty hide_misc gpu_ms med=11.92 p95=12.35 saves=0.13 | draw_cpu_ms med=1.47 | draws=153 tris=662k frames=144
+RIG census gritty hide_rooms gpu_ms med=12.05 p95=12.40 saves=-0.01 | draw_cpu_ms med=1.61 | draws=155 tris=664k frames=142
+RIG census gritty shadows_off gpu_ms med=10.19 p95=10.34 saves=1.86 | draw_cpu_ms med=1.24 | draws=117 tris=625k frames=161
+RIG census gritty shadow_map_2048 gpu_ms med=11.65 p95=12.01 saves=0.40 | draw_cpu_ms med=1.69 | draws=154 tris=663k frames=145
+RIG census gritty shadow_map_1024 gpu_ms med=11.61 p95=11.89 saves=0.44 | draw_cpu_ms med=1.69 | draws=155 tris=664k frames=144
+RIG census gritty fxaa_off gpu_ms med=11.25 p95=11.57 saves=0.80 | draw_cpu_ms med=1.68 | draws=154 tris=663k frames=149
+RIG census gritty scale_0.50 gpu_ms med=9.80 p95=10.25 saves=2.24 | draw_cpu_ms med=1.68 | draws=155 tris=664k frames=160
+RIG census gritty scale_0.67 gpu_ms med=11.97 p95=12.41 saves=0.08 | draw_cpu_ms med=1.85 | draws=154 tris=663k frames=141
+RIG census gritty scale_0.85 gpu_ms med=15.17 p95=15.53 saves=-3.12 | draw_cpu_ms med=3.26 | draws=155 tris=664k frames=116
+RIG census gritty scale_1.00 gpu_ms med=16.14 p95=16.48 saves=-4.09 | draw_cpu_ms med=3.15 | draws=155 tris=664k frames=110
+RIG census gritty cheap_bldg_mid gpu_ms med=13.84 p95=14.75 saves=-1.79 | draw_cpu_ms med=4.28 | draws=155 tris=664k frames=120
+RIG census gritty cheap_bldg_all gpu_ms med=14.06 p95=14.79 saves=-2.01 | draw_cpu_ms med=4.78 | draws=155 tris=664k frames=120
+RIG census gritty cheap_props_mid gpu_ms med=13.87 p95=14.73 saves=-1.83 | draw_cpu_ms med=4.37 | draws=154 tris=663k frames=119
+RIG census gritty cheap_plants_mid gpu_ms med=13.60 p95=14.63 saves=-1.56 | draw_cpu_ms med=4.65 | draws=155 tris=664k frames=121
+RIG census gritty plants_opaque gpu_ms med=13.88 p95=14.73 saves=-1.84 | draw_cpu_ms med=4.70 | draws=155 tris=664k frames=119
+RIG census gritty look_parts_off gpu_ms med=13.51 p95=14.76 saves=-1.46 | draw_cpu_ms med=4.39 | draws=154 tris=663k frames=119
+RIG census gritty look_contact_off gpu_ms med=13.56 p95=14.87 saves=-1.51 | draw_cpu_ms med=4.88 | draws=155 tris=664k frames=118
+RIG census gritty look_windows_off gpu_ms med=13.90 p95=14.78 saves=-1.85 | draw_cpu_ms med=4.66 | draws=154 tris=663k frames=119
+RIG census gritty look_glass_off gpu_ms med=13.97 p95=15.06 saves=-1.92 | draw_cpu_ms med=3.83 | draws=155 tris=664k frames=122
+RIG census gritty look_detail_off gpu_ms med=13.83 p95=14.78 saves=-1.78 | draw_cpu_ms med=4.78 | draws=155 tris=664k frames=119
+RIG census gritty look_signs_off gpu_ms med=13.90 p95=14.74 saves=-1.85 | draw_cpu_ms med=4.58 | draws=154 tris=663k frames=117
+RIG census gritty look_propmaps_off gpu_ms med=13.91 p95=14.78 saves=-1.86 | draw_cpu_ms med=4.60 | draws=154 tris=663k frames=119
+RIG census gritty look_between_off gpu_ms med=13.79 p95=14.89 saves=-1.74 | draw_cpu_ms med=4.59 | draws=155 tris=664k frames=117
+RIG census gritty baseline gpu_ms med=13.89 p95=14.81 saves=-1.84 | draw_cpu_ms med=4.67 | draws=155 tris=664k frames=118
+RIG census gritty sky_reflection_off gpu_ms med=13.62 p95=14.76 saves=-1.58 | draw_cpu_ms med=4.68 | draws=155 tris=664k frames=120
+RIG census gritty baseline gpu_ms med=13.92 p95=14.80 saves=-1.87 | draw_cpu_ms med=4.75 | draws=155 tris=664k frames=118
+RIG census gritty done battery_temp=?
+RIG plan_done census

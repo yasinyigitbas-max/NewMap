@@ -21,6 +21,8 @@
 #include "ped_crowd.h"
 
 #include <godot_cpp/classes/array_mesh.hpp>
+#include <godot_cpp/classes/camera3d.hpp>
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/file_access.hpp>
 #include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/classes/image.hpp>
@@ -141,6 +143,23 @@ int CityCrowd::far_body_of(int i) const {
 	return far_map[(size_t)body];
 }
 
+// (29 Nov night, perf-2x) the crowd meta "perf" (the rig's --perf=N; 0 = as before), the camera's look along the ground,
+// whether the frame rate is held at 35 or less, and (PERF_MID_CULL) the camera's frustum: once a frame, from _process.
+void CityCrowd::perf_read(Camera3D *p_cam) {
+	static const StringName PERF("perf");
+	trav_perf = has_meta(PERF) ? (int)(int64_t)get_meta(PERF) : 0;
+	{ const int mf = Engine::get_singleton()->get_max_fps(); trav_capped = mf > 0 && mf <= 35; }
+	perf_fr_ok = false;
+	if (!p_cam) return;
+	Vector3 f = -p_cam->get_global_transform().basis.get_column(2); f.y = 0.0f;
+	const float l = f.length();
+	trav_cam_fwd = l > 1e-4f ? f / l : Vector3(0, 0, -1);
+	if (trav_perf & PERF_MID_CULL) {
+		const TypedArray<Plane> fr = p_cam->get_frustum();
+		if (fr.size() == 6) { for (int k = 0; k < 6; k++) perf_fr[k] = fr[k]; perf_fr_ok = true; }
+	}
+}
+
 void CityCrowd::mid_put(float *r, const Transform3D &p_xf, int p_body, float p_frame, int p_start, int p_len, float p_op) const {
 	const Basis &b = p_xf.basis;
 	r[0] = b.rows[0].x; r[1] = b.rows[0].y; r[2] = b.rows[0].z; r[3] = p_xf.origin.x;
@@ -195,6 +214,14 @@ void CityCrowd::mid_walker(int i, const Vector3 &p_at, float p_yaw, int p_pose, 
 	const bool lv_near = p_d2 < (float)(mid_split1 * mid_split1), lv_far = p_d2 > (float)(mid_split0 * mid_split0);
 	auto put = [&](const Transform3D &xf, float op) {
 		if (mb < 0 || op <= 0.001f) return;
+		// (perf-2x PERF_MID_CULL) the batch's bounds are the whole island, so the renderer never culls a figure: one out of
+		// the camera's frustum (a 1.3 m ball round his middle, wholly outside one plane) is not put in the batch at all
+		if (perf_fr_ok) {
+			const Vector3 c = xf.origin + Vector3(0, 0.9f, 0);
+			bool out = false;
+			for (int k = 0; k < 6 && !out; k++) out = perf_fr[k].distance_to(c) > 1.3f;
+			if (out) return;
+		}
 		const float fr = std::min(frame, (float)(start + len) - 0.001f);
 		bool any = false;
 		if (lv_near && n_mid < MID_MAX) { mid_put(mid_buf.ptrw() + (size_t)n_mid * ROW, xf, mb, fr, start, len, std::min(op, 1.0f)); n_mid++; any = true; }

@@ -14,6 +14,7 @@
 //   I. the game's hooks: place a walker, send it to a bench (it sits), knock the bench over (it gets up), send it
 //      through a door (gone), hold and release, hide, hand to a body and back;
 //   J. a bus at a stop: the people waiting board, the ones it brings get off.
+//   (K. places nobody walks to.) L. (30 Nov) the street life of cfg.local: the same checks, the same seed the same crowd.
 // How it LOOKS is not tested here, and these cars do not brake: the traffic's own cars are not in this test.
 #include "../src/ped_crowd.h"
 #include "../src/street_build.h"
@@ -540,6 +541,65 @@ int main(int argc, char **argv) {
 		std::snprintf(line, sizeof(line), "none of them walks off his place (%d, farthest %.1f m)", walked, worst_walk); check(walked == 0, line);
 		std::snprintf(line, sizeof(line), "none of them vanishes where the camera sees him (%d)", vanished_in_view); check(vanished_in_view == 0, line);
 		c->set_places(pd);
+	}
+
+	// ---- L (30 Nov): the street life of cfg.local (most people live where they appear: errands near by, wandering,
+	// lingering; a few go far by their own ways): the same checks as A and C must hold, and the same seed the same crowd
+	{
+		uint64_t lh[2] = { 0, 0 };
+		for (int run = 0; run < 2; run++) {
+			fresh(seed + 11, true, 800);
+			c->cfg.local = true;
+			Sum s;
+			double clock = 0.0;
+			for (int t = 0; t < 20 * 60 * 20; t++) {
+				c->step(DT, clock); clock += DT;
+				c->events.clear();
+				if (t % 20 == 19) watch(*c, clock, s);
+			}
+			lh[run] = c->state_hash();
+			if (run == 1) break;
+			const Stats &st = c->st;
+			std::printf("CROWD L. street life (cfg.local): %d people all over the map at noon, 20 minutes: %d errands near by, %d wanders, %d far goals, %d lingers; %d arrivals, %d went in, %d came out, %d sat, %d pauses, %d meetings, %d turned round\n",
+					s.most, st.errands, st.wanders, st.far_goals, st.lingers, st.arrivals, st.went_in, st.came_out, st.sat, st.pauses, st.meetings, st.turned);
+			zeros(s, "");
+			check(st.errands > 300 && st.wanders > 300 && st.far_goals > 50 && st.lingers > 100, "locals go on errands near by, wander, linger; a few go far");
+			check(st.arrivals > 300 && st.went_in > 100 && st.sat > 50 && st.crossings > 200, "they arrive, go in, sit down and cross");
+		}
+		std::snprintf(line, sizeof(line), "L. the same seed gives the same street life (%016llx and %016llx)", (unsigned long long)lh[0], (unsigned long long)lh[1]);
+		check(lh[0] == lh[1], line);
+		// as in the game: the ring round a camera driving through the centre
+		fresh(seed + 12, false, 300);
+		c->cfg.local = true; c->cfg.stuck_s = 45.0f; c->cfg.density = 3.0f;
+		Sum s;
+		double clock = 0.0;
+		long long close_in_view = 0;
+		for (int t = 0; t < 10 * 60 * 20; t++) {
+			const float ang = (float)clock * 12.0f / 300.0f;
+			const float cx = -600.0f + 300.0f * std::cos(ang), cz = -1000.0f + 300.0f * std::sin(ang);
+			const float fx = -std::sin(ang), fz = std::cos(ang);
+			c->set_view(cx, cz, fx, fz);
+			const int before = c->next_id;
+			const pc::Stats st0 = c->st;
+			c->step(DT, clock); clock += DT;
+			c->events.clear();
+			for (int i = 0; i < c->hi; i++) {
+				if (!c->alive[i] || c->id[i] < before) continue;
+				const float dx = c->x[i] - cx, dz = c->z[i] - cz, dd = std::sqrt(dx * dx + dz * dz);
+				if (dd < 35.0f && dx * fx + dz * fz > 0.5f * dd) {
+					close_in_view++;
+					if (close_in_view <= 5) std::printf("CROWD     appeared close in front: walker %d at tick %d, %.1f m, %.3f of the way to the screen's middle (0.5 = its edge), set down %.1f m, %.3f; mode %d, party %d (leader row %d), new this step: spawned %d, out of a door %d, off a bus %d, settled %d\n",
+							c->id[i], t, dd, (dx * fx + dz * fz) / dd, std::sqrt((c->px[i] - cx) * (c->px[i] - cx) + (c->pz[i] - cz) * (c->pz[i] - cz)),
+							((c->px[i] - cx) * fx + (c->pz[i] - cz) * fz) / std::max(std::sqrt((c->px[i] - cx) * (c->px[i] - cx) + (c->pz[i] - cz) * (c->pz[i] - cz)), 0.01f),
+							(int)c->mode[i], (int)c->party[i], (int)c->leader[i], c->st.spawned - st0.spawned, c->st.came_out - st0.came_out, c->st.alighted - st0.alighted, c->st.settled - st0.settled);
+				}
+			}
+			if (t % 20 == 19) watch(*c, clock, s);
+		}
+		std::printf("CROWD L. street life as in the game (density 3, a camera driving at 43 km/h, 10 minutes): %.0f people on average, most %d; %d appeared (%d out of a door), %d left\n",
+				s.rows / std::max(s.checks, 1LL), s.most, c->st.spawned, c->st.came_out, c->st.despawned);
+		zeros(s, "");
+		std::snprintf(line, sizeof(line), "street life: nobody appears within 35 m in front of the camera (%lld)", close_in_view); check(close_in_view == 0, line);
 	}
 
 	std::printf("RESULT %s\n", fails == 0 ? "PASS" : "FAIL");

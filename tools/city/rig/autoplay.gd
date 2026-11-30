@@ -23,6 +23,7 @@ var trf: Node
 var ph := ""
 var ph_frames := 0
 var ph_over33 := 0
+var ph_over40 := 0
 var ph_over50 := 0
 var ph_worst := 0.0
 var ph_sum := 0.0
@@ -75,7 +76,7 @@ func _phase(name: String) -> void:
 		var sft := ph_ft.duplicate(); sft.sort()
 		var med := sft[sft.size() / 2] if not sft.is_empty() else 0.0
 		var p95 := sft[mini(sft.size() - 1, int(sft.size() * 0.95))] if not sft.is_empty() else 0.0
-		_say("frames %s: %d frames, mean %.1f ms, median %.1f ms, p95 %.1f ms, worst %.0f ms, over 33 ms %d, over 50 ms %d" % [ph, ph_frames, ph_sum / ph_frames, med, p95, ph_worst, ph_over33, ph_over50])
+		_say("frames %s: %d frames, mean %.1f ms, median %.1f ms, p95 %.1f ms, worst %.0f ms, over 33 ms %d, over 40 ms %d, over 50 ms %d" % [ph, ph_frames, ph_sum / ph_frames, med, p95, ph_worst, ph_over33, ph_over40, ph_over50])
 		var f := float(ph_frames)
 		var top: Array = ph_sys.keys(); top.sort_custom(func(a, b) -> bool: return float(ph_sys[a]) > float(ph_sys[b]))
 		var parts: PackedStringArray = []
@@ -85,7 +86,7 @@ func _phase(name: String) -> void:
 		var ns := float(ph_near[5])
 		_say("round him %s: people within 50 m %.1f, within 150 m %.1f (the crowd wants %.0f) | cars within 50 m %.1f, within 150 m %.1f" % [ph, ph_near[0] / ns, ph_near[1] / ns, ph_near[2] / ns, ph_near[3] / ns, ph_near[4] / ns])
 	ph_near = [0.0, 0.0, 0.0, 0.0, 0.0, 0]
-	ph = name; ph_frames = 0; ph_over33 = 0; ph_over50 = 0; ph_worst = 0.0; ph_sum = 0.0
+	ph = name; ph_frames = 0; ph_over33 = 0; ph_over40 = 0; ph_over50 = 0; ph_worst = 0.0; ph_sum = 0.0
 	ph_sys = {}; ph_proc = 0.0; ph_phys = 0.0; ph_gpu = 0.0; ph_draws = 0.0; ph_tris = 0.0; ph_ft = []
 
 func _people(sweep := true) -> void:
@@ -133,6 +134,7 @@ func _process(delta: float) -> void:
 		var ms := delta * 1000.0
 		ph_frames += 1; ph_sum += ms; ph_worst = maxf(ph_worst, ms); ph_ft.append(ms)
 		if ms > 33.4: ph_over33 += 1
+		if ms > 40.0: ph_over40 += 1      # (perf-2x: at 30 fps every frame is ~33.3 ms; over 40 is a missed slot)
 		if ms > 50.0: ph_over50 += 1
 		ph_proc += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		ph_phys += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0

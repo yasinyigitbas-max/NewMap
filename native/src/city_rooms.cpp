@@ -350,7 +350,7 @@ void CityRooms::_process(double p_delta) {
 			else if (rm.state == 0 && d < WAKE_M) want.push_back({ d, i });
 		}
 		std::sort(want.begin(), want.end());
-		for (auto &w : want) { if (live + loading >= MAX_LIVE || loading >= 2) break; wake(w.second); }
+		for (auto &w : want) { if (live + loading >= MAX_LIVE || loading >= MAX_LOADING) break; wake(w.second); }
 		light_rooms(cp);
 	}
 	add_col(cp);

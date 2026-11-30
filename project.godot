@@ -23,7 +23,10 @@ lights_and_shadows/directional_shadow/far_cascade_interval=2
 ; building's collision walls in an OccluderInstance3D per cell (bake_runtime.gd occ_on). OFF for now: measured on the PC over 24
 ; views it drew only 3% fewer triangles (the far world is 24 island-wide meshes, props are merged per cell: a chunk is
 ; rarely hidden whole); to be switched on and measured on the phone when the far world is tiled (claude/far-world-lod)
-occlusion_culling/use_occlusion_culling=false
+; (30 Nov, perf-2x; Yasin: "cant we turn off rendering everything unseen?") ON: the far world is in 400 m tiles and
+; its fences in 200 m tiles since, the ground in 100 m squares (bake --groundsub): whole batches behind the buildings'
+; walls can go now. The rig's --occ=0 turns it off for a run (measured on the phones, reports/PERF 2X.md)
+occlusion_culling/use_occlusion_culling=true
 renderer/rendering_method="mobile"
 ; B28 (Yasin, 20 Nov: "moving draws into its own thread? it won big in the old build"): the separate render thread
 driver/threads/thread_model=2
@@ -38,6 +41,12 @@ limits/global_shader_variables/buffer_size=262144
 [display]
 window/size/viewport_width=1600
 window/size/viewport_height=900
+; (29 Nov night, perf-2x) Android's frame pacing (Swappy, in the engine) with its swap interval FIXED to the frame rate
+; the game is held at (Settings > Frame rate), not chosen by Swappy itself: with the default (2) the screens showed a
+; 30 fps cap as 16.7 / 33.3 / 50 ms (S23) and 8.3 / 25 / 33.3 / 41.7 ms (Redmi, 120 Hz) frames (SurfaceFlinger's present times).
+; Mode 0: S23 98.5 % of frames on the 33.3 ms slot; Redmi with its screen at 60 Hz 79 % (mode 1: 76 %); Redmi at 120 Hz ~21 fps
+; in mode 0 (the screen's rate is the phone's setting: the engine does not ask for 60)
+window/frame_pacing/android/swappy_mode=0
 
 [editor_plugins]
 

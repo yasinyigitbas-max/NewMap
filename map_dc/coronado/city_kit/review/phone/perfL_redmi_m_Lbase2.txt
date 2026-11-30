@@ -1,0 +1,3 @@
+# phone rig run 'perfL_redmi_m_Lbase2'  2026-11-29T19:21Z  args: --autoplay
+# phone: 22041216UG android  serial FEMFRK8PYDMBKBAQ | battery temp 313 -> 308 (0.1 C) | exporter Godot_v4.7.2-coronado_ed_all3_win64_console.exe
+# commit 1bcdff3bb | meminfo at 60 s:          Native Heap:   636348                         637504;            Graphics:  1416496                        1416496;           TOTAL PSS:  2160616            TOTAL RSS:  2248668       TOTAL SWAP PSS:      298;

@@ -22,10 +22,13 @@ namespace godot {
 
 class CityRooms : public Node3D {
 	GDCLASS(CityRooms, Node3D)
-	static constexpr float WAKE_M = 75.0f, SLEEP_M = 95.0f, LIGHT_M = 40.0f, DOOR_TRIGGER = 3.0f, DOOR_MAX_DEG = 95.0f, DOOR_SPEED = 3.6f;      // B34: 3 m from the player (was 2.2 m from the camera, 3.4 m behind him), open in ~0.3 s
+	// (30 Nov, Yasin: "make sure that rooms load before we get to them") with only the 53 hand-made places open (the
+	// roll-out), a room is loaded from 120 m (was 75) and let go past 140 m (was 95); up to 16 awake (was 10), 3 loading at
+	// once (was 2): a building stays closed until its room is in, so the swap happens far off, not at its door
+	static constexpr float WAKE_M = 120.0f, SLEEP_M = 140.0f, LIGHT_M = 40.0f, DOOR_TRIGGER = 3.0f, DOOR_MAX_DEG = 95.0f, DOOR_SPEED = 3.6f;      // B34: 3 m from the player (was 2.2 m from the camera, 3.4 m behind him), open in ~0.3 s
 	// MAX_LIGHTS: the engine's mobile light grid draws up to 32 lights for one fixed cost and drops the rest (sorted by view depth);
 	// the city's lamps take 20 (rig / game Lights budget), so the rooms get the other 12: the nearest rooms' lights, room by room
-	static constexpr int MAX_LIVE = 10, MAX_LIGHTS = 12;
+	static constexpr int MAX_LIVE = 16, MAX_LIGHTS = 12, MAX_LOADING = 3;
 	// a room's collision (median 1,040 triangles, up to 3,760) went in as ONE shape the moment the room came: the physics
 	// thread built it in one step and the frame waited 46-90 ms for it (phone, 20 Nov: none of those with the rooms off).
 	// Now in pieces of COL_TRIS, one piece a frame over all rooms, and only within COL_M (nobody touches a wall from 75 m)

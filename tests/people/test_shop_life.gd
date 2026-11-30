@@ -2,7 +2,8 @@ extends SceneTree
 ## A cafe's people (Yasin, 20 Nov: "add sitting cafe npcs too, all of them should be interactible like normal npcs, then
 ## cashiers should have a hook to open purchase screen when its implemented"), headless:
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/people/test_shop_life.gd
-## The corner cafe (13 seats) by a pavement as if awake (CityShops.open_room). 1) People sit at its seats with sitting clips,
+## A chain cafe (sd_b_nw, 16 seats; the test's old ap_corner_cafe left room_people.json in the 21 Nov shop trim, and the
+## hand-made chain rooms replace the old ones since 30 Nov) by a pavement as if awake (CityShops.open_room). 1) People sit at its seats with sitting clips,
 ## on the floor's height. 2) A sitter and the cashier are talked to (CityTalk.begin): they agree, the cashier turns to the
 ## player and plays the talking clip, the sitter stays seated; after the talk the cashier goes back to his till's clip.
 ## 3) The purchase screen on: BUY sends purchase_requested (the shop, its item and price) and the cashier waits; the screen
@@ -63,7 +64,7 @@ func _physics_process(delta: float) -> bool:
 			shops.call(&"set_world", crowd, player)
 			talk = ClassDB.instantiate(&"CityTalk"); root.add_child(talk)
 			talk.call(&"set_crowd", crowd); talk.call(&"set_player", player)
-			_check(bool(shops.call(&"open_room", "ap_corner_cafe", xf)), "the corner cafe opens")
+			_check(bool(shops.call(&"open_room", "sd_b_nw", xf)), "the chain cafe opens")
 			cam.global_position = xf.origin + Vector3(0, 9, 0); cam.look_at(xf.origin, Vector3(0, 0, -1))
 			step = 1; t0 = t
 		1:      # people seated

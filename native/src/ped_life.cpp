@@ -46,11 +46,35 @@ void Crowd::life_roll(int i, float h) {
 	}
 	// every 18-50 s a roll: a phone call where he stands, or a look into a shop window
 	roll_t[i] -= h;
-	if (roll_t[i] > 0.0f || roll_t[i] < -0.5f) { if (roll_t[i] < -0.5f && rain < 0.3f) roll_t[i] = 18.0f + 32.0f * rnd_of(i); return; }
-	roll_t[i] = 18.0f + 32.0f * rnd_of(i);
+	const float r0 = cfg.local ? cfg.roll_min : 18.0f, r1 = cfg.local ? cfg.roll_max - cfg.roll_min : 32.0f;   // (30 Nov, cfg.local: more often)
+	if (roll_t[i] > 0.0f || roll_t[i] < -0.5f) { if (roll_t[i] < -0.5f && rain < 0.3f) roll_t[i] = r0 + r1 * rnd_of(i); return; }
+	roll_t[i] = r0 + r1 * rnd_of(i);
 	const float rem = dir[i] > 0 ? S.len - u[i] : u[i];
 	if (rem < 6.0f || S.len - rem < 6.0f || tier[i] == TIER_FAR) return;
 	const float r = rnd_of(i);
+	if (cfg.local) {   // (30 Nov, cfg.local) a local lingers more: a call standing, a call walking, a shop window, a look round
+		if (goal[i] == -3 && !role[i]) {   // a wanderer gone past his home ground, walking away from it: he looks round and turns back
+			const float hx_ = home_x[i] - x[i], hz_ = home_z[i] - z[i], hd = std::sqrt(hx_ * hx_ + hz_ * hz_);
+			if ((hd > roam_r[i] && hx_ * hx[i] + hz_ * hz[i] < -0.3f * hd) || r > 0.90f) {   // (... and one roll in ten anyway: he forgot something)
+				state[i] = ST_PAUSE; pause_t[i] = 1.5f + 3.0f * rnd_of(i); act[i] = A_WAIT; v[i] = 0.0f; st.lingers++;
+				dir[i] = (int8_t)-dir[i]; nxt[i] = -1; pass[i] = 0; st.turned++;
+				return;
+			}
+		}
+		if (r < 0.12f) { state[i] = ST_PAUSE; pause_t[i] = 6.0f + 12.0f * rnd_of(i); act[i] = A_PHONE; v[i] = 0.0f; st.pauses++; return; }
+		if (r < 0.32f) { act[i] = A_PHONE; act_t[i] = 15.0f + 25.0f * rnd_of(i); return; }
+		if (r < 0.66f && rain < 0.3f) {
+			if (r < 0.52f) for (int p : seg_places[seg[i]]) {
+				if (places[p].kind != PL_SHOP || std::fabs(places[p].u - u[i]) > 10.0f) continue;
+				state[i] = ST_PAUSE; pause_t[i] = 4.0f + 8.0f * rnd_of(i); act[i] = A_WINDOW; v[i] = 0.0f; st.pauses++;
+				flags[i] |= F_FACE; face_yaw[i] = std::atan2(places[p].x - x[i], places[p].z - z[i]);
+				return;
+			}
+			// no shop here: he stops and looks round a moment (waits for somebody, takes in the street)
+			state[i] = ST_PAUSE; pause_t[i] = 5.0f + 9.0f * rnd_of(i); act[i] = A_WAIT; v[i] = 0.0f; st.pauses++; st.lingers++;
+		}
+		return;
+	}
 	// (Yasin, 21 Nov: "make them talk on the phone or simply walk for the most, make the chances of seeing each people doing an
 	// action should be logical"): most of the time he just walks; a call or a text as he walks is the next most usual
 	// (a quarter of the rolls, 15-40 s), stopping for one less (a tenth)

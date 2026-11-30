@@ -488,6 +488,7 @@ VBoxContainer *CityGame::build_settings_panel(const std::function<void()> &on_ba
 			Variant nx;
 			if (key == "pscale") { const double v = cur; nx = v < 0.6 ? 0.67 : (v < 0.7 ? 0.75 : (v < 0.9 ? 1.0 : 0.5)); }      // 0.5 > 0.67 > 0.75 > 1x
 			else if (key == "pcolors") { const int v = cur; nx = v == 0 ? 4096 : (v == 4096 ? 32768 : (v == 32768 ? 65536 : 0)); }
+			else if (key == "fps") { const int v = cur; nx = v == 30 ? 60 : (v == 60 ? 0 : 30); }      // 30 > 60 > Max (perf-2x)
 			else { const String v = cur; nx = v == "auto" ? String("on") : (v == "on" ? String("off") : String("auto")); }
 			set_setting(key, nx); refresh_settings();
 		});
@@ -506,7 +507,7 @@ VBoxContainer *CityGame::build_settings_panel(const std::function<void()> &on_ba
 		setting_rows.push_back({ "preset", o, 2 });
 		row(col[1], "settings.graphics", o);
 	}
-	cycle(col[1], "pscale", "settings.pscale"); cycle(col[1], "pcolors", "settings.pcolors"); cycle(col[1], "msaa", "settings.msaa");
+	cycle(col[1], "pscale", "settings.pscale"); cycle(col[1], "pcolors", "settings.pcolors"); cycle(col[1], "msaa", "settings.msaa"); cycle(col[1], "fps", "settings.fps");
 	check(col[1], "battery_saver", "settings.battery_saver");
 	head(col[1], "Controls", "Kontroller");
 	slider(col[1], "cam_sens", 0.2, 3.0, 0.1);
@@ -536,6 +537,7 @@ void CityGame::refresh_settings() {
 			String t;
 			if (r.key == "pscale") { const double d = v; t = d >= 0.99 ? String("1x") : String::num(d, 2); }
 			else if (r.key == "pcolors") { const int c = v; t = c == 0 ? en("settings.pcolors_all") : vformat("%dk", c / 1024); }
+			else if (r.key == "fps") { const int f = v; t = f > 0 ? vformat("%d", f) : en("settings.fps_max"); }
 			else t = en("settings.msaa_" + String(v));
 			Object::cast_to<Button>(r.ctl)->set_text(t);
 		}

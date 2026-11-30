@@ -1,0 +1,365 @@
+# phone rig run 'perfN_s23_census15'  2026-11-29T21:25Z  args: --plan=census --census=day --scale=1.5 --upscale=0 --shadowmap=2048
+# phone: SM-S911B android 17 serial RFCW611ZNWL | battery temp 354 -> 407 (0.1 C) | exporter Godot_v4.7.2-coronado_ed_all3_win64_console.exe
+# commit 8c9d6b819 | meminfo at 60 s:          Native Heap:   353908                         355116;            Graphics:  1288352                        1288356;           TOTAL PSS:  1770083            TOTAL RSS:  1849236       TOTAL SWAP PSS:      187;
+Godot Engine v4.7.2.stable.coronado_all8.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+RIG perf log on: a line every 10 s
+RIG start engine=4.7.2-stable (coronado_all8) device=SM-S911B gpu=Adreno (TM) 740 screen=(2340, 1080) scale=1.50 look=1 bloom=0 upscale=0 sharp=0.20 reflect=1 plan=census lead=2.0 maxcells=30 loading=2 bodies=6 lights=26 loader=0 coltris=1200 cells_baked=192 tiers=false band=8.0 arrive=0.50 far_ground=true tier_materials=46
+RIG native coronado_city 0.1 release android arm64, godot-cpp 4.5 | its own threads: ok (4 threads, 0.4 ms; the device reports 8)
+RIG warmnight 1047 ms
+RIG boot first_area_ms=1070 warm_ms=1835 (graphics memory reserve 192 MB: 120 ms) cells=10 static_mb=157 video_mb=627
+RIG census look=1 glow=1 reflect=1
+RIG   teleport worst frame 80 ms: streamer 0.12 ms, cells added 0, bodies made 0, cells loading 2, physics wait -, render wait -, bodies waiting 881
+RIG perf 309 frames (31 fps): mean 32.4, median 33.3, p95 48.0, worst 79 ms, over 33 ms 139, over 50 ms 12 | process 79.0, physics 5.6, gpu 24.1 ms | draw calls 168, triangles 766k | at (0, -600) | systems: stream 1.79, rooms 0.13, breakables 0.09, brk_hits 0.05, room_inst 0.04, brk_cell 0.03, brk_pool 0.00, room_add 0.00, damage 0.00, room_get 0.00
+RIG census centre view at (0, -600) looking (1, 0) battery_temp=? cells=14
+RIG census centre baseline gpu_ms med=27.26 p95=27.64 saves=0.00 | draw_cpu_ms med=1.85 | draws=189 tris=934k frames=60
+RIG census centre hide_plants gpu_ms med=25.97 p95=26.90 saves=1.29 | draw_cpu_ms med=1.90 | draws=169 tris=883k frames=60
+RIG census centre hide_props_near gpu_ms med=25.65 p95=29.20 saves=1.61 | draw_cpu_ms med=1.77 | draws=142 tris=810k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.9, worst 62 ms, over 33 ms 149, over 50 ms 4 | process 46.7, physics 1.9, gpu 25.9 ms | draw calls 170, triangles 869k | at (0, -600) | systems: breakables 0.09, brk_hits 0.09, rooms 0.06, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census centre hide_props_mid gpu_ms med=26.77 p95=30.16 saves=0.49 | draw_cpu_ms med=2.08 | draws=178 tris=848k frames=60
+RIG census centre hide_props_other gpu_ms med=27.20 p95=27.62 saves=0.06 | draw_cpu_ms med=2.03 | draws=189 tris=934k frames=60
+RIG census centre hide_bldg_near gpu_ms med=25.64 p95=26.62 saves=1.62 | draw_cpu_ms med=1.97 | draws=171 tris=873k frames=60
+RIG census centre hide_bldg_mid gpu_ms med=26.75 p95=27.56 saves=0.51 | draw_cpu_ms med=1.85 | draws=144 tris=909k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.7, worst 49 ms, over 33 ms 150, over 50 ms 0 | process 37.7, physics 1.8, gpu 26.7 ms | draw calls 171, triangles 863k | at (0, -600) | systems: breakables 0.07, rooms 0.06, brk_hits 0.06, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census centre hide_ground gpu_ms med=26.33 p95=30.28 saves=0.93 | draw_cpu_ms med=2.03 | draws=181 tris=712k frames=60
+RIG census centre hide_wear gpu_ms med=28.24 p95=29.68 saves=-0.98 | draw_cpu_ms med=2.02 | draws=185 tris=922k frames=60
+RIG census centre hide_far gpu_ms med=27.04 p95=27.42 saves=0.22 | draw_cpu_ms med=1.82 | draws=167 tris=682k frames=60
+RIG census centre hide_far_ground gpu_ms med=27.16 p95=27.98 saves=0.10 | draw_cpu_ms med=1.92 | draws=188 tris=899k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.7, worst 43 ms, over 33 ms 149, over 50 ms 0 | process 35.2, physics 1.7, gpu 27.2 ms | draw calls 181, triangles 849k | at (0, -600) | systems: breakables 0.10, brk_hits 0.09, rooms 0.06, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census centre hide_misc gpu_ms med=27.11 p95=27.97 saves=0.15 | draw_cpu_ms med=1.97 | draws=186 tris=925k frames=60
+RIG census centre hide_rooms gpu_ms med=27.19 p95=28.07 saves=0.07 | draw_cpu_ms med=1.97 | draws=187 tris=934k frames=60
+RIG census centre shadows_off gpu_ms med=26.74 p95=27.97 saves=0.53 | draw_cpu_ms med=1.46 | draws=153 tris=870k frames=60
+RIG census centre shadow_map_2048 gpu_ms med=26.70 p95=30.42 saves=0.56 | draw_cpu_ms med=2.04 | draws=189 tris=934k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.9, worst 42 ms, over 33 ms 146, over 50 ms 0 | process 35.7, physics 2.3, gpu 27.0 ms | draw calls 179, triangles 918k | at (0, -600) | systems: breakables 0.07, rooms 0.06, brk_hits 0.06, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census centre shadow_map_1024 gpu_ms med=27.26 p95=31.01 saves=0.00 | draw_cpu_ms med=2.15 | draws=189 tris=934k frames=60
+RIG census centre fxaa_off gpu_ms med=26.56 p95=27.84 saves=0.70 | draw_cpu_ms med=1.94 | draws=189 tris=934k frames=60
+RIG census centre scale_0.50 gpu_ms med=21.72 p95=28.77 saves=5.54 | draw_cpu_ms med=2.00 | draws=189 tris=934k frames=60
+RIG census centre scale_0.67 gpu_ms med=24.16 p95=26.01 saves=3.10 | draw_cpu_ms med=1.97 | draws=189 tris=934k frames=60
+RIG perf 299 frames (30 fps): mean 33.5, median 33.4, p95 35.0, worst 65 ms, over 33 ms 145, over 50 ms 2 | process 45.4, physics 1.8, gpu 25.0 ms | draw calls 189, triangles 934k | at (0, -600) | systems: breakables 0.09, brk_hits 0.09, rooms 0.06, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census centre scale_0.85 gpu_ms med=25.15 p95=25.86 saves=2.11 | draw_cpu_ms med=1.98 | draws=189 tris=934k frames=60
+RIG census centre scale_1.00 gpu_ms med=26.21 p95=28.28 saves=1.05 | draw_cpu_ms med=2.05 | draws=189 tris=934k frames=60
+SHADER ERROR: Tokenizer: Unknown character #35: '#'
+ERROR: Shader compilation failed.
+RIG census centre cheap_bldg_mid gpu_ms med=25.66 p95=29.53 saves=1.60 | draw_cpu_ms med=1.98 | draws=188 tris=933k frames=61
+RIG census centre cheap_bldg_all gpu_ms med=28.70 p95=29.14 saves=-1.44 | draw_cpu_ms med=2.11 | draws=189 tris=934k frames=60
+RIG perf 293 frames (29 fps): mean 34.2, median 33.4, p95 36.7, worst 70 ms, over 33 ms 148, over 50 ms 8 | process 111.2, physics 3.6, gpu 25.9 ms | draw calls 189, triangles 935k | at (0, -600) | systems: breakables 0.07, rooms 0.07, brk_hits 0.06, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census centre cheap_props_mid gpu_ms med=26.39 p95=30.95 saves=0.87 | draw_cpu_ms med=2.36 | draws=189 tris=934k frames=60
+RIG census centre cheap_plants_mid gpu_ms med=26.34 p95=30.45 saves=0.92 | draw_cpu_ms med=1.94 | draws=189 tris=934k frames=60
+RIG census centre plants_opaque gpu_ms med=25.15 p95=28.97 saves=2.11 | draw_cpu_ms med=1.98 | draws=189 tris=934k frames=60
+RIG census centre look_parts_off gpu_ms med=27.11 p95=27.54 saves=0.15 | draw_cpu_ms med=2.08 | draws=189 tris=934k frames=60
+RIG perf 293 frames (29 fps): mean 34.1, median 33.4, p95 35.1, worst 77 ms, over 33 ms 154, over 50 ms 6 | process 76.9, physics 4.1, gpu 27.6 ms | draw calls 189, triangles 934k | at (0, -600) | systems: breakables 0.06, rooms 0.06, brk_hits 0.06, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census centre look_contact_off gpu_ms med=27.37 p95=28.28 saves=-0.11 | draw_cpu_ms med=2.13 | draws=189 tris=934k frames=60
+RIG census centre look_windows_off gpu_ms med=27.32 p95=27.88 saves=-0.06 | draw_cpu_ms med=1.93 | draws=189 tris=934k frames=60
+RIG census centre look_glass_off gpu_ms med=27.21 p95=27.65 saves=0.05 | draw_cpu_ms med=1.90 | draws=189 tris=934k frames=60
+RIG census centre look_detail_off gpu_ms med=27.29 p95=28.21 saves=-0.03 | draw_cpu_ms med=2.06 | draws=189 tris=934k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.6, worst 42 ms, over 33 ms 156, over 50 ms 0 | process 35.6, physics 3.0, gpu 26.8 ms | draw calls 189, triangles 934k | at (0, -600) | systems: breakables 0.09, brk_hits 0.08, rooms 0.06, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census centre look_signs_off gpu_ms med=27.31 p95=28.21 saves=-0.04 | draw_cpu_ms med=2.01 | draws=189 tris=934k frames=60
+RIG census centre look_propmaps_off gpu_ms med=27.32 p95=27.72 saves=-0.06 | draw_cpu_ms med=2.07 | draws=189 tris=934k frames=60
+RIG census centre look_between_off gpu_ms med=27.32 p95=27.75 saves=-0.06 | draw_cpu_ms med=1.99 | draws=189 tris=934k frames=60
+RIG census centre baseline gpu_ms med=27.30 p95=28.28 saves=-0.04 | draw_cpu_ms med=2.12 | draws=189 tris=934k frames=60
+RIG perf 288 frames (29 fps): mean 34.8, median 33.6, p95 43.5, worst 66 ms, over 33 ms 169, over 50 ms 6 | process 39.9, physics 2.2, gpu 27.4 ms | draw calls 189, triangles 934k | at (0, -600) | systems: breakables 0.07, rooms 0.06, brk_hits 0.06, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census centre sky_reflection_off gpu_ms med=23.17 p95=38.28 saves=4.10 | draw_cpu_ms med=1.75 | draws=189 tris=935k frames=49
+RIG census centre baseline gpu_ms med=27.39 p95=31.22 saves=-0.13 | draw_cpu_ms med=1.85 | draws=189 tris=935k frames=61
+RIG census centre done battery_temp=?
+RIG   teleport worst frame 79 ms: streamer 2.95 ms, cells added 1, bodies made 0, cells loading 1, physics wait -, render wait -, bodies waiting 251
+RIG perf 293 frames (29 fps): mean 34.2, median 33.5, p95 42.2, worst 76 ms, over 33 ms 158, over 50 ms 4 | process 44.8, physics 4.9, gpu 26.7 ms | draw calls 191, triangles 1037k | at (0, -600) | systems: stream 0.91, rooms 0.11, breakables 0.11, brk_hits 0.08, brk_cell 0.02, brk_pool 0.00, damage 0.00
+RIG census apartments view at (250, -600) looking (1, 0) battery_temp=? cells=12
+RIG census apartments baseline gpu_ms med=30.15 p95=30.73 saves=0.00 | draw_cpu_ms med=2.32 | draws=213 tris=1053k frames=60
+RIG census apartments hide_plants gpu_ms med=27.21 p95=28.88 saves=2.93 | draw_cpu_ms med=2.24 | draws=187 tris=970k frames=60
+RIG census apartments hide_props_near gpu_ms med=28.16 p95=30.15 saves=1.99 | draw_cpu_ms med=2.06 | draws=145 tris=825k frames=60
+RIG perf 299 frames (30 fps): mean 33.5, median 33.4, p95 34.8, worst 71 ms, over 33 ms 155, over 50 ms 4 | process 43.9, physics 1.9, gpu 28.0 ms | draw calls 188, triangles 969k | at (250, -600) | systems: breakables 0.08, brk_hits 0.07, rooms 0.04, stream 0.03, brk_pool 0.01, damage 0.00
+RIG census apartments hide_props_mid gpu_ms med=29.22 p95=29.37 saves=0.92 | draw_cpu_ms med=2.46 | draws=202 tris=946k frames=60
+RIG census apartments hide_props_other gpu_ms med=30.11 p95=30.23 saves=0.04 | draw_cpu_ms med=2.43 | draws=212 tris=1053k frames=60
+RIG census apartments hide_bldg_near gpu_ms med=28.11 p95=29.43 saves=2.04 | draw_cpu_ms med=2.24 | draws=192 tris=985k frames=60
+RIG census apartments hide_bldg_mid gpu_ms med=29.33 p95=29.82 saves=0.82 | draw_cpu_ms med=2.30 | draws=173 tris=1045k frames=61
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 35.0, worst 56 ms, over 33 ms 147, over 50 ms 2 | process 40.0, physics 1.7, gpu 28.1 ms | draw calls 195, triangles 999k | at (250, -600) | systems: breakables 0.09, brk_hits 0.08, rooms 0.04, stream 0.03, brk_pool 0.00, damage 0.00
+RIG census apartments hide_ground gpu_ms med=27.60 p95=28.78 saves=2.55 | draw_cpu_ms med=2.58 | draws=208 tris=782k frames=60
+RIG census apartments hide_wear gpu_ms med=29.43 p95=29.54 saves=0.72 | draw_cpu_ms med=2.52 | draws=210 tris=1046k frames=60
+RIG census apartments hide_far gpu_ms med=28.46 p95=29.36 saves=1.69 | draw_cpu_ms med=2.28 | draws=191 tris=886k frames=60
+RIG census apartments hide_far_ground gpu_ms med=30.08 p95=30.16 saves=0.07 | draw_cpu_ms med=2.46 | draws=212 tris=1018k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.6, worst 44 ms, over 33 ms 145, over 50 ms 0 | process 36.6, physics 1.7, gpu 28.5 ms | draw calls 206, triangles 949k | at (250, -600) | systems: breakables 0.08, brk_hits 0.07, rooms 0.04, stream 0.03, brk_pool 0.01, damage 0.00
+RIG census apartments hide_misc gpu_ms med=30.09 p95=30.20 saves=0.06 | draw_cpu_ms med=2.55 | draws=211 tris=1051k frames=60
+RIG census apartments hide_rooms gpu_ms med=30.15 p95=30.22 saves=-0.00 | draw_cpu_ms med=2.47 | draws=213 tris=1053k frames=60
+RIG census apartments shadows_off gpu_ms med=27.42 p95=27.69 saves=2.73 | draw_cpu_ms med=1.63 | draws=158 tris=918k frames=60
+RIG census apartments shadow_map_2048 gpu_ms med=29.98 p95=30.09 saves=0.17 | draw_cpu_ms med=2.44 | draws=213 tris=1053k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.3, p95 34.5, worst 45 ms, over 33 ms 133, over 50 ms 0 | process 37.2, physics 1.7, gpu 28.1 ms | draw calls 199, triangles 1020k | at (250, -600) | systems: breakables 0.12, brk_hits 0.11, rooms 0.04, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census apartments shadow_map_1024 gpu_ms med=29.92 p95=30.03 saves=0.23 | draw_cpu_ms med=2.39 | draws=213 tris=1053k frames=60
+RIG census apartments fxaa_off gpu_ms med=27.39 p95=29.47 saves=2.76 | draw_cpu_ms med=2.56 | draws=213 tris=1053k frames=60
+RIG census apartments scale_0.50 gpu_ms med=19.85 p95=25.91 saves=10.30 | draw_cpu_ms med=2.45 | draws=213 tris=1053k frames=60
+RIG census apartments scale_0.67 gpu_ms med=25.50 p95=27.78 saves=4.65 | draw_cpu_ms med=2.53 | draws=213 tris=1053k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.8, worst 44 ms, over 33 ms 142, over 50 ms 0 | process 35.5, physics 1.7, gpu 23.1 ms | draw calls 214, triangles 1055k | at (250, -600) | systems: breakables 0.08, brk_hits 0.07, rooms 0.04, stream 0.03, brk_pool 0.01, damage 0.00
+RIG census apartments scale_0.85 gpu_ms med=27.83 p95=28.17 saves=2.32 | draw_cpu_ms med=2.54 | draws=213 tris=1053k frames=60
+RIG census apartments scale_1.00 gpu_ms med=27.26 p95=29.02 saves=2.89 | draw_cpu_ms med=2.54 | draws=213 tris=1053k frames=60
+RIG census apartments cheap_bldg_mid gpu_ms med=29.59 p95=30.67 saves=0.56 | draw_cpu_ms med=2.44 | draws=213 tris=1053k frames=60
+RIG census apartments cheap_bldg_all gpu_ms med=23.67 p95=29.70 saves=6.47 | draw_cpu_ms med=2.47 | draws=213 tris=1053k frames=60
+RIG perf 297 frames (30 fps): mean 33.7, median 33.4, p95 35.8, worst 70 ms, over 33 ms 146, over 50 ms 5 | process 42.5, physics 2.0, gpu 27.0 ms | draw calls 214, triangles 1054k | at (250, -600) | systems: breakables 0.12, brk_hits 0.11, rooms 0.04, stream 0.03, brk_pool 0.01, damage 0.00
+RIG census apartments cheap_props_mid gpu_ms med=29.98 p95=30.04 saves=0.17 | draw_cpu_ms med=2.48 | draws=213 tris=1053k frames=60
+RIG census apartments cheap_plants_mid gpu_ms med=29.65 p95=29.74 saves=0.50 | draw_cpu_ms med=2.31 | draws=213 tris=1053k frames=60
+RIG census apartments plants_opaque gpu_ms med=25.91 p95=27.28 saves=4.24 | draw_cpu_ms med=2.45 | draws=213 tris=1053k frames=60
+RIG perf 297 frames (30 fps): mean 33.7, median 33.4, p95 34.9, worst 70 ms, over 33 ms 155, over 50 ms 5 | process 48.2, physics 2.8, gpu 31.1 ms | draw calls 213, triangles 1053k | at (250, -600) | systems: breakables 0.09, brk_hits 0.08, rooms 0.04, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census apartments look_parts_off gpu_ms med=29.92 p95=30.02 saves=0.23 | draw_cpu_ms med=2.39 | draws=213 tris=1053k frames=60
+RIG census apartments look_contact_off gpu_ms med=30.13 p95=30.25 saves=0.02 | draw_cpu_ms med=2.40 | draws=213 tris=1053k frames=60
+RIG census apartments look_windows_off gpu_ms med=30.17 p95=30.24 saves=-0.02 | draw_cpu_ms med=2.41 | draws=213 tris=1053k frames=60
+RIG census apartments look_glass_off gpu_ms med=30.05 p95=30.13 saves=0.10 | draw_cpu_ms med=2.50 | draws=213 tris=1053k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.3, p95 34.8, worst 45 ms, over 33 ms 136, over 50 ms 0 | process 35.5, physics 1.7, gpu 29.3 ms | draw calls 214, triangles 1054k | at (250, -600) | systems: breakables 0.12, brk_hits 0.11, rooms 0.04, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census apartments look_detail_off gpu_ms med=30.12 p95=30.63 saves=0.03 | draw_cpu_ms med=2.35 | draws=213 tris=1053k frames=60
+RIG census apartments look_signs_off gpu_ms med=30.10 p95=31.05 saves=0.05 | draw_cpu_ms med=2.38 | draws=213 tris=1053k frames=60
+RIG census apartments look_propmaps_off gpu_ms med=30.14 p95=30.28 saves=0.01 | draw_cpu_ms med=2.46 | draws=213 tris=1053k frames=60
+RIG census apartments look_between_off gpu_ms med=30.15 p95=30.23 saves=0.00 | draw_cpu_ms med=2.47 | draws=213 tris=1053k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.6, worst 43 ms, over 33 ms 148, over 50 ms 0 | process 36.6, physics 1.9, gpu 29.0 ms | draw calls 214, triangles 1054k | at (250, -600) | systems: breakables 0.08, brk_hits 0.07, rooms 0.04, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census apartments baseline gpu_ms med=30.16 p95=30.24 saves=-0.01 | draw_cpu_ms med=2.45 | draws=213 tris=1053k frames=60
+RIG census apartments sky_reflection_off gpu_ms med=28.23 p95=29.58 saves=1.92 | draw_cpu_ms med=2.41 | draws=213 tris=1053k frames=60
+RIG census apartments baseline gpu_ms med=30.16 p95=30.22 saves=-0.01 | draw_cpu_ms med=2.59 | draws=213 tris=1053k frames=60
+RIG census apartments done battery_temp=?
+RIG perf 299 frames (30 fps): mean 33.5, median 33.4, p95 43.3, worst 66 ms, over 33 ms 143, over 50 ms 10 | process 45.6, physics 1.3, gpu 23.4 ms | draw calls 130, triangles 695k | at (250, -600) | systems: stream 0.55, breakables 0.12, brk_hits 0.07, brk_cell 0.04, rooms 0.04, brk_pool 0.00, damage 0.00
+RIG   teleport worst frame 70 ms: streamer 0.05 ms, cells added 0, bodies made 0, cells loading 2, physics wait -, render wait -, bodies waiting 805
+RIG census gritty view at (-600, -1000) looking (1, 0) battery_temp=? cells=12
+RIG census gritty baseline gpu_ms med=25.29 p95=26.09 saves=0.00 | draw_cpu_ms med=1.85 | draws=152 tris=659k frames=60
+RIG perf 299 frames (30 fps): mean 33.5, median 33.4, p95 35.2, worst 64 ms, over 33 ms 148, over 50 ms 2 | process 42.6, physics 2.3, gpu 23.8 ms | draw calls 91, triangles 467k | at (-600, -1000) | systems: stream 1.11, rooms 0.12, breakables 0.06, brk_hits 0.05, room_inst 0.03, brk_pool 0.00, damage 0.00, room_add 0.00, room_get 0.00
+RIG census gritty hide_plants gpu_ms med=27.39 p95=28.33 saves=-2.10 | draw_cpu_ms med=1.82 | draws=140 tris=632k frames=60
+RIG census gritty hide_props_near gpu_ms med=24.87 p95=27.39 saves=0.42 | draw_cpu_ms med=1.42 | draws=89 tris=562k frames=60
+RIG census gritty hide_props_mid gpu_ms med=27.77 p95=28.94 saves=-2.49 | draw_cpu_ms med=1.76 | draws=144 tris=614k frames=60
+RIG census gritty hide_props_other gpu_ms med=28.41 p95=29.75 saves=-3.12 | draw_cpu_ms med=1.76 | draws=151 tris=658k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.4, worst 60 ms, over 33 ms 147, over 50 ms 2 | process 39.9, physics 1.8, gpu 25.5 ms | draw calls 131, triangles 616k | at (-600, -1000) | systems: rooms 0.08, breakables 0.07, brk_hits 0.06, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census gritty hide_bldg_near gpu_ms med=28.36 p95=29.69 saves=-3.07 | draw_cpu_ms med=1.90 | draws=143 tris=628k frames=60
+RIG census gritty hide_bldg_mid gpu_ms med=27.84 p95=28.94 saves=-2.56 | draw_cpu_ms med=1.73 | draws=137 tris=652k frames=60
+RIG census gritty hide_ground gpu_ms med=27.63 p95=28.74 saves=-2.34 | draw_cpu_ms med=1.79 | draws=146 tris=491k frames=60
+RIG census gritty hide_wear gpu_ms med=27.31 p95=28.69 saves=-2.02 | draw_cpu_ms med=1.81 | draws=149 tris=651k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.7, worst 41 ms, over 33 ms 152, over 50 ms 0 | process 35.9, physics 1.9, gpu 27.2 ms | draw calls 142, triangles 583k | at (-600, -1000) | systems: rooms 0.08, breakables 0.05, brk_hits 0.04, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census gritty hide_far gpu_ms med=26.01 p95=26.87 saves=-0.72 | draw_cpu_ms med=1.72 | draws=128 tris=478k frames=60
+RIG census gritty hide_far_ground gpu_ms med=28.26 p95=29.23 saves=-2.97 | draw_cpu_ms med=1.82 | draws=151 tris=623k frames=60
+RIG census gritty hide_misc gpu_ms med=28.33 p95=29.65 saves=-3.04 | draw_cpu_ms med=1.73 | draws=150 tris=657k frames=60
+RIG census gritty hide_rooms gpu_ms med=29.20 p95=29.44 saves=-3.91 | draw_cpu_ms med=1.88 | draws=152 tris=659k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 35.8, worst 40 ms, over 33 ms 146, over 50 ms 0 | process 34.8, physics 1.8, gpu 26.6 ms | draw calls 144, triangles 626k | at (-600, -1000) | systems: rooms 0.08, breakables 0.07, brk_hits 0.06, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census gritty shadows_off gpu_ms med=27.02 p95=27.49 saves=-1.74 | draw_cpu_ms med=1.28 | draws=115 tris=622k frames=60
+RIG census gritty shadow_map_2048 gpu_ms med=29.07 p95=29.23 saves=-3.78 | draw_cpu_ms med=2.35 | draws=152 tris=659k frames=60
+RIG census gritty shadow_map_1024 gpu_ms med=28.22 p95=28.62 saves=-2.93 | draw_cpu_ms med=1.88 | draws=151 tris=658k frames=61
+RIG census gritty fxaa_off gpu_ms med=24.94 p95=25.30 saves=0.35 | draw_cpu_ms med=1.73 | draws=152 tris=659k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.3, p95 34.6, worst 42 ms, over 33 ms 140, over 50 ms 0 | process 35.4, physics 1.9, gpu 23.8 ms | draw calls 148, triangles 655k | at (-600, -1000) | systems: rooms 0.08, breakables 0.06, brk_hits 0.05, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census gritty scale_0.50 gpu_ms med=20.53 p95=22.54 saves=4.75 | draw_cpu_ms med=1.81 | draws=152 tris=659k frames=61
+RIG census gritty scale_0.67 gpu_ms med=27.06 p95=27.50 saves=-1.77 | draw_cpu_ms med=2.15 | draws=152 tris=659k frames=60
+RIG census gritty scale_0.85 gpu_ms med=24.45 p95=24.56 saves=0.84 | draw_cpu_ms med=2.41 | draws=152 tris=659k frames=60
+RIG census gritty scale_1.00 gpu_ms med=27.33 p95=28.56 saves=-2.04 | draw_cpu_ms med=2.08 | draws=152 tris=659k frames=60
+RIG perf 299 frames (30 fps): mean 33.4, median 33.3, p95 35.3, worst 67 ms, over 33 ms 133, over 50 ms 1 | process 36.6, physics 3.6, gpu 25.6 ms | draw calls 152, triangles 659k | at (-600, -1000) | systems: rooms 0.08, breakables 0.08, brk_hits 0.07, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census gritty cheap_bldg_mid gpu_ms med=27.74 p95=29.09 saves=-2.45 | draw_cpu_ms med=1.86 | draws=152 tris=659k frames=60
+RIG census gritty cheap_bldg_all gpu_ms med=25.41 p95=26.71 saves=-0.12 | draw_cpu_ms med=1.87 | draws=152 tris=659k frames=60
+RIG census gritty cheap_props_mid gpu_ms med=28.21 p95=29.62 saves=-2.92 | draw_cpu_ms med=1.95 | draws=152 tris=659k frames=60
+RIG census gritty cheap_plants_mid gpu_ms med=25.74 p95=28.74 saves=-0.45 | draw_cpu_ms med=1.94 | draws=152 tris=659k frames=60
+RIG perf 299 frames (30 fps): mean 33.5, median 33.3, p95 34.3, worst 68 ms, over 33 ms 137, over 50 ms 4 | process 43.3, physics 2.0, gpu 25.6 ms | draw calls 152, triangles 659k | at (-600, -1000) | systems: rooms 0.07, breakables 0.05, brk_hits 0.04, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census gritty plants_opaque gpu_ms med=27.75 p95=29.14 saves=-2.46 | draw_cpu_ms med=1.86 | draws=152 tris=659k frames=60
+RIG census gritty look_parts_off gpu_ms med=28.88 p95=29.54 saves=-3.59 | draw_cpu_ms med=1.83 | draws=152 tris=659k frames=60
+RIG census gritty look_contact_off gpu_ms med=25.62 p95=29.40 saves=-0.34 | draw_cpu_ms med=2.01 | draws=152 tris=659k frames=60
+RIG census gritty look_windows_off gpu_ms med=25.31 p95=29.33 saves=-0.02 | draw_cpu_ms med=1.92 | draws=152 tris=659k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.4, worst 40 ms, over 33 ms 144, over 50 ms 0 | process 35.9, physics 2.2, gpu 26.5 ms | draw calls 152, triangles 659k | at (-600, -1000) | systems: rooms 0.08, breakables 0.07, brk_hits 0.06, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census gritty look_glass_off gpu_ms med=28.66 p95=29.58 saves=-3.37 | draw_cpu_ms med=1.88 | draws=152 tris=659k frames=60
+RIG census gritty look_detail_off gpu_ms med=28.33 p95=29.29 saves=-3.04 | draw_cpu_ms med=1.88 | draws=152 tris=659k frames=60
+RIG census gritty look_signs_off gpu_ms med=25.94 p95=29.25 saves=-0.65 | draw_cpu_ms med=1.84 | draws=152 tris=659k frames=60
+RIG census gritty look_propmaps_off gpu_ms med=26.23 p95=29.30 saves=-0.94 | draw_cpu_ms med=1.87 | draws=152 tris=659k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.4, worst 41 ms, over 33 ms 140, over 50 ms 0 | process 34.3, physics 1.9, gpu 27.2 ms | draw calls 152, triangles 659k | at (-600, -1000) | systems: rooms 0.08, breakables 0.05, brk_hits 0.05, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census gritty look_between_off gpu_ms med=28.41 p95=29.34 saves=-3.12 | draw_cpu_ms med=1.87 | draws=152 tris=659k frames=60
+RIG census gritty baseline gpu_ms med=25.31 p95=29.31 saves=-0.02 | draw_cpu_ms med=1.86 | draws=152 tris=659k frames=60
+RIG census gritty sky_reflection_off gpu_ms med=24.69 p95=27.80 saves=0.60 | draw_cpu_ms med=1.83 | draws=152 tris=659k frames=60
+RIG census gritty baseline gpu_ms med=28.78 p95=29.77 saves=-3.49 | draw_cpu_ms med=1.94 | draws=152 tris=659k frames=60
+RIG census gritty done battery_temp=?
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.4, worst 57 ms, over 33 ms 144, over 50 ms 1 | process 33.9, physics 2.8, gpu 26.5 ms | draw calls 147, triangles 643k | at (-600, -1000) | systems: rooms 0.07, breakables 0.07, brk_hits 0.06, stream 0.02, brk_pool 0.00, damage 0.00
+RIG   teleport worst frame 54 ms: streamer 2.23 ms, cells added 0, bodies made 10, cells loading 0, physics wait -, render wait -, bodies waiting 752
+RIG census waterfront view at (570, 200) looking (-1, 0) battery_temp=? cells=10
+RIG perf 299 frames (30 fps): mean 33.5, median 33.4, p95 34.7, worst 58 ms, over 33 ms 148, over 50 ms 4 | process 43.6, physics 1.5, gpu 21.9 ms | draw calls 81, triangles 564k | at (570, 200) | systems: stream 0.99, breakables 0.06, rooms 0.05, brk_hits 0.03, brk_cell 0.03, brk_pool 0.00, room_inst 0.00, damage 0.00, room_add 0.00, room_get 0.00
+RIG census waterfront baseline gpu_ms med=27.85 p95=28.34 saves=0.00 | draw_cpu_ms med=1.83 | draws=181 tris=1000k frames=60
+RIG census waterfront hide_plants gpu_ms med=26.87 p95=27.97 saves=0.98 | draw_cpu_ms med=1.91 | draws=154 tris=922k frames=60
+RIG census waterfront hide_props_near gpu_ms med=28.40 p95=29.04 saves=-0.55 | draw_cpu_ms med=1.85 | draws=124 tris=802k frames=60
+RIG census waterfront hide_props_mid gpu_ms med=28.57 p95=29.85 saves=-0.71 | draw_cpu_ms med=1.97 | draws=171 tris=869k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.6, worst 55 ms, over 33 ms 153, over 50 ms 3 | process 40.3, physics 2.5, gpu 27.5 ms | draw calls 157, triangles 896k | at (570, 200) | systems: rooms 0.05, breakables 0.05, brk_hits 0.04, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census waterfront hide_props_other gpu_ms med=27.87 p95=28.33 saves=-0.02 | draw_cpu_ms med=2.56 | draws=181 tris=1000k frames=60
+RIG census waterfront hide_bldg_near gpu_ms med=26.88 p95=28.55 saves=0.97 | draw_cpu_ms med=2.36 | draws=165 tris=950k frames=60
+RIG census waterfront hide_bldg_mid gpu_ms med=27.70 p95=28.43 saves=0.16 | draw_cpu_ms med=1.82 | draws=153 tris=994k frames=60
+RIG census waterfront hide_ground gpu_ms med=26.57 p95=30.28 saves=1.28 | draw_cpu_ms med=2.53 | draws=175 tris=777k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.5, worst 40 ms, over 33 ms 143, over 50 ms 0 | process 35.2, physics 3.3, gpu 27.9 ms | draw calls 168, triangles 928k | at (570, 200) | systems: rooms 0.06, breakables 0.04, brk_hits 0.03, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census waterfront hide_wear gpu_ms med=27.57 p95=28.00 saves=0.28 | draw_cpu_ms med=2.69 | draws=178 tris=991k frames=60
+RIG census waterfront hide_far gpu_ms med=27.07 p95=28.14 saves=0.78 | draw_cpu_ms med=2.31 | draws=161 tris=799k frames=60
+RIG census waterfront hide_far_ground gpu_ms med=27.81 p95=28.31 saves=0.04 | draw_cpu_ms med=2.32 | draws=180 tris=964k frames=60
+RIG census waterfront hide_misc gpu_ms med=27.88 p95=28.36 saves=-0.03 | draw_cpu_ms med=1.77 | draws=180 tris=999k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.6, worst 40 ms, over 33 ms 150, over 50 ms 0 | process 34.0, physics 2.0, gpu 27.7 ms | draw calls 176, triangles 940k | at (570, 200) | systems: rooms 0.06, breakables 0.05, brk_hits 0.04, stream 0.03, brk_pool 0.00, damage 0.00
+RIG census waterfront hide_rooms gpu_ms med=27.66 p95=28.07 saves=0.20 | draw_cpu_ms med=2.05 | draws=181 tris=1000k frames=60
+RIG census waterfront shadows_off gpu_ms med=26.51 p95=27.89 saves=1.34 | draw_cpu_ms med=1.73 | draws=135 tris=897k frames=60
+RIG census waterfront shadow_map_2048 gpu_ms med=27.71 p95=28.61 saves=0.15 | draw_cpu_ms med=1.90 | draws=181 tris=1000k frames=60
+RIG census waterfront shadow_map_1024 gpu_ms med=27.84 p95=30.67 saves=0.01 | draw_cpu_ms med=1.88 | draws=181 tris=1000k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.4, worst 37 ms, over 33 ms 140, over 50 ms 0 | process 33.5, physics 3.4, gpu 27.8 ms | draw calls 170, triangles 974k | at (570, 200) | systems: rooms 0.05, breakables 0.03, brk_hits 0.03, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census waterfront fxaa_off gpu_ms med=28.24 p95=28.76 saves=-0.38 | draw_cpu_ms med=1.95 | draws=181 tris=1000k frames=60
+RIG census waterfront scale_0.50 gpu_ms med=20.47 p95=31.32 saves=7.39 | draw_cpu_ms med=2.59 | draws=181 tris=1000k frames=60
+RIG census waterfront scale_0.67 gpu_ms med=28.48 p95=28.63 saves=-0.62 | draw_cpu_ms med=2.66 | draws=181 tris=1000k frames=60
+RIG census waterfront scale_0.85 gpu_ms med=28.52 p95=28.69 saves=-0.67 | draw_cpu_ms med=2.60 | draws=181 tris=1000k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.8, worst 39 ms, over 33 ms 139, over 50 ms 0 | process 33.9, physics 2.4, gpu 25.1 ms | draw calls 182, triangles 1000k | at (570, 200) | systems: breakables 0.06, rooms 0.06, brk_hits 0.06, stream 0.03, brk_pool 0.00, damage 0.00
+RIG census waterfront scale_1.00 gpu_ms med=25.07 p95=29.37 saves=2.79 | draw_cpu_ms med=2.10 | draws=181 tris=1000k frames=60
+RIG census waterfront cheap_bldg_mid gpu_ms med=27.51 p95=29.23 saves=0.34 | draw_cpu_ms med=2.22 | draws=181 tris=1000k frames=60
+RIG census waterfront cheap_bldg_all gpu_ms med=25.79 p95=30.93 saves=2.06 | draw_cpu_ms med=1.08 | draws=181 tris=1000k frames=60
+RIG census waterfront cheap_props_mid gpu_ms med=25.72 p95=29.06 saves=2.14 | draw_cpu_ms med=1.49 | draws=181 tris=1000k frames=60
+RIG perf 297 frames (30 fps): mean 33.7, median 33.3, p95 34.6, worst 67 ms, over 33 ms 128, over 50 ms 3 | process 42.7, physics 3.5, gpu 30.2 ms | draw calls 181, triangles 1000k | at (570, 200) | systems: rooms 0.05, breakables 0.03, brk_hits 0.03, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census waterfront cheap_plants_mid gpu_ms med=27.65 p95=28.13 saves=0.20 | draw_cpu_ms med=2.66 | draws=181 tris=1000k frames=60
+RIG census waterfront plants_opaque gpu_ms med=28.53 p95=29.73 saves=-0.68 | draw_cpu_ms med=1.95 | draws=181 tris=1000k frames=60
+RIG census waterfront look_parts_off gpu_ms med=27.73 p95=28.20 saves=0.12 | draw_cpu_ms med=1.81 | draws=181 tris=1000k frames=60
+RIG census waterfront look_contact_off gpu_ms med=27.45 p95=28.39 saves=0.40 | draw_cpu_ms med=2.16 | draws=181 tris=1000k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.4, worst 45 ms, over 33 ms 154, over 50 ms 0 | process 34.2, physics 2.9, gpu 27.0 ms | draw calls 182, triangles 1000k | at (570, 200) | systems: rooms 0.06, breakables 0.04, brk_hits 0.04, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census waterfront look_windows_off gpu_ms med=27.88 p95=29.02 saves=-0.02 | draw_cpu_ms med=2.44 | draws=181 tris=1000k frames=60
+RIG census waterfront look_glass_off gpu_ms med=28.79 p95=30.90 saves=-0.94 | draw_cpu_ms med=2.55 | draws=181 tris=1001k frames=61
+RIG census waterfront look_detail_off gpu_ms med=30.95 p95=32.13 saves=-3.10 | draw_cpu_ms med=2.17 | draws=181 tris=1000k frames=60
+RIG census waterfront look_signs_off gpu_ms med=30.93 p95=32.10 saves=-3.08 | draw_cpu_ms med=2.27 | draws=181 tris=1000k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.4, worst 38 ms, over 33 ms 140, over 50 ms 0 | process 33.7, physics 2.5, gpu 29.8 ms | draw calls 182, triangles 1000k | at (570, 200) | systems: rooms 0.06, breakables 0.04, brk_hits 0.03, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census waterfront look_propmaps_off gpu_ms med=30.65 p95=31.67 saves=-2.80 | draw_cpu_ms med=2.17 | draws=181 tris=1000k frames=60
+RIG census waterfront look_between_off gpu_ms med=30.82 p95=32.12 saves=-2.97 | draw_cpu_ms med=2.38 | draws=181 tris=1000k frames=60
+RIG census waterfront baseline gpu_ms med=30.64 p95=31.92 saves=-2.79 | draw_cpu_ms med=1.88 | draws=181 tris=1000k frames=60
+RIG census waterfront sky_reflection_off gpu_ms med=28.89 p95=30.04 saves=-1.04 | draw_cpu_ms med=1.98 | draws=181 tris=1000k frames=60
+RIG perf 298 frames (30 fps): mean 33.6, median 33.4, p95 34.8, worst 65 ms, over 33 ms 158, over 50 ms 3 | process 39.5, physics 12.3, gpu 29.9 ms | draw calls 182, triangles 1000k | at (570, 200) | systems: rooms 0.05, breakables 0.05, brk_hits 0.05, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census waterfront baseline gpu_ms med=31.03 p95=32.17 saves=-3.18 | draw_cpu_ms med=2.43 | draws=181 tris=1000k frames=60
+RIG census waterfront done battery_temp=?
+RIG   teleport worst frame 69 ms: streamer 6.19 ms, cells added 0, bodies made 24, cells loading 0, physics wait -, render wait -, bodies waiting 773
+RIG perf 298 frames (30 fps): mean 33.6, median 33.4, p95 36.2, worst 68 ms, over 33 ms 151, over 50 ms 8 | process 46.0, physics 1.9, gpu 22.2 ms | draw calls 63, triangles 416k | at (-800, -1400) | systems: stream 1.34, rooms 0.12, breakables 0.07, brk_cell 0.04, room_inst 0.04, brk_hits 0.02, brk_pool 0.00, damage 0.00, room_add 0.00, room_get 0.00
+RIG census industrial view at (-800, -1400) looking (1, 0) battery_temp=? cells=12
+RIG census industrial baseline gpu_ms med=26.50 p95=26.94 saves=0.00 | draw_cpu_ms med=1.97 | draws=204 tris=584k frames=60
+RIG census industrial hide_plants gpu_ms med=24.92 p95=25.88 saves=1.58 | draw_cpu_ms med=1.95 | draws=191 tris=569k frames=60
+RIG census industrial hide_props_near gpu_ms med=24.96 p95=25.34 saves=1.54 | draw_cpu_ms med=1.79 | draws=152 tris=511k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.5, worst 60 ms, over 33 ms 140, over 50 ms 2 | process 41.5, physics 2.0, gpu 24.5 ms | draw calls 186, triangles 540k | at (-800, -1400) | systems: rooms 0.07, breakables 0.06, brk_hits 0.06, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census industrial hide_props_mid gpu_ms med=25.23 p95=25.96 saves=1.27 | draw_cpu_ms med=1.85 | draws=195 tris=486k frames=60
+RIG census industrial hide_props_other gpu_ms med=26.24 p95=26.78 saves=0.26 | draw_cpu_ms med=1.99 | draws=204 tris=584k frames=60
+RIG census industrial hide_bldg_near gpu_ms med=25.73 p95=26.55 saves=0.77 | draw_cpu_ms med=1.96 | draws=190 tris=557k frames=60
+RIG census industrial hide_bldg_mid gpu_ms med=25.22 p95=25.89 saves=1.28 | draw_cpu_ms med=1.92 | draws=139 tris=573k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.3, worst 46 ms, over 33 ms 143, over 50 ms 0 | process 36.1, physics 1.8, gpu 25.1 ms | draw calls 183, triangles 546k | at (-800, -1400) | systems: rooms 0.07, breakables 0.05, brk_hits 0.04, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census industrial hide_ground gpu_ms med=28.54 p95=29.45 saves=-2.04 | draw_cpu_ms med=1.89 | draws=198 tris=461k frames=60
+RIG census industrial hide_wear gpu_ms med=25.12 p95=25.79 saves=1.38 | draw_cpu_ms med=2.01 | draws=199 tris=566k frames=60
+RIG census industrial hide_far gpu_ms med=24.67 p95=24.95 saves=1.83 | draw_cpu_ms med=2.03 | draws=181 tris=458k frames=60
+RIG census industrial hide_far_ground gpu_ms med=25.95 p95=26.77 saves=0.55 | draw_cpu_ms med=1.84 | draws=203 tris=548k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.7, worst 38 ms, over 33 ms 135, over 50 ms 0 | process 33.7, physics 2.2, gpu 25.1 ms | draw calls 197, triangles 534k | at (-800, -1400) | systems: rooms 0.07, breakables 0.06, brk_hits 0.05, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census industrial hide_misc gpu_ms med=26.18 p95=26.67 saves=0.32 | draw_cpu_ms med=2.18 | draws=203 tris=583k frames=60
+RIG census industrial hide_rooms gpu_ms med=25.61 p95=26.15 saves=0.89 | draw_cpu_ms med=1.85 | draws=198 tris=583k frames=60
+RIG census industrial shadows_off gpu_ms med=28.33 p95=28.67 saves=-1.83 | draw_cpu_ms med=1.30 | draws=170 tris=548k frames=60
+RIG census industrial shadow_map_2048 gpu_ms med=25.98 p95=26.72 saves=0.52 | draw_cpu_ms med=2.00 | draws=204 tris=584k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.3, worst 38 ms, over 33 ms 141, over 50 ms 0 | process 33.8, physics 2.4, gpu 25.4 ms | draw calls 194, triangles 575k | at (-800, -1400) | systems: rooms 0.07, breakables 0.04, brk_hits 0.04, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census industrial shadow_map_1024 gpu_ms med=27.41 p95=28.42 saves=-0.91 | draw_cpu_ms med=1.97 | draws=204 tris=584k frames=60
+RIG census industrial fxaa_off gpu_ms med=26.66 p95=26.94 saves=-0.16 | draw_cpu_ms med=2.03 | draws=204 tris=584k frames=60
+RIG census industrial scale_0.50 gpu_ms med=19.20 p95=20.64 saves=7.30 | draw_cpu_ms med=1.94 | draws=204 tris=584k frames=61
+RIG census industrial scale_0.67 gpu_ms med=22.91 p95=24.62 saves=3.59 | draw_cpu_ms med=1.13 | draws=204 tris=583k frames=59
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 35.0, worst 53 ms, over 33 ms 148, over 50 ms 1 | process 36.2, physics 2.4, gpu 20.6 ms | draw calls 205, triangles 584k | at (-800, -1400) | systems: rooms 0.07, breakables 0.05, brk_hits 0.05, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census industrial scale_0.85 gpu_ms med=13.54 p95=14.26 saves=12.96 | draw_cpu_ms med=1.14 | draws=204 tris=584k frames=61
+RIG census industrial scale_1.00 gpu_ms med=16.16 p95=25.43 saves=10.34 | draw_cpu_ms med=1.14 | draws=204 tris=584k frames=60
+RIG census industrial cheap_bldg_mid gpu_ms med=25.22 p95=25.89 saves=1.28 | draw_cpu_ms med=1.84 | draws=204 tris=584k frames=60
+RIG census industrial cheap_bldg_all gpu_ms med=26.29 p95=27.20 saves=0.21 | draw_cpu_ms med=2.63 | draws=204 tris=584k frames=60
+RIG perf 295 frames (29 fps): mean 33.9, median 33.4, p95 36.0, worst 70 ms, over 33 ms 145, over 50 ms 7 | process 45.3, physics 3.0, gpu 20.9 ms | draw calls 205, triangles 584k | at (-800, -1400) | systems: rooms 0.09, breakables 0.06, brk_hits 0.05, stream 0.03, brk_pool 0.00, damage 0.00
+RIG census industrial cheap_props_mid gpu_ms med=25.68 p95=26.85 saves=0.82 | draw_cpu_ms med=2.56 | draws=204 tris=584k frames=60
+RIG census industrial cheap_plants_mid gpu_ms med=25.74 p95=26.38 saves=0.76 | draw_cpu_ms med=2.81 | draws=204 tris=584k frames=60
+RIG census industrial plants_opaque gpu_ms med=25.92 p95=26.56 saves=0.59 | draw_cpu_ms med=2.65 | draws=204 tris=584k frames=60
+RIG census industrial look_parts_off gpu_ms med=25.94 p95=26.73 saves=0.56 | draw_cpu_ms med=1.54 | draws=204 tris=584k frames=60
+RIG perf 299 frames (30 fps): mean 33.5, median 33.4, p95 35.5, worst 59 ms, over 33 ms 155, over 50 ms 3 | process 40.9, physics 4.6, gpu 26.5 ms | draw calls 204, triangles 584k | at (-800, -1400) | systems: rooms 0.09, breakables 0.05, brk_hits 0.05, stream 0.03, brk_pool 0.00, damage 0.00
+RIG census industrial look_contact_off gpu_ms med=25.47 p95=26.52 saves=1.03 | draw_cpu_ms med=1.86 | draws=204 tris=584k frames=61
+RIG census industrial look_windows_off gpu_ms med=26.26 p95=26.82 saves=0.24 | draw_cpu_ms med=2.46 | draws=204 tris=584k frames=60
+RIG census industrial look_glass_off gpu_ms med=26.32 p95=27.07 saves=0.18 | draw_cpu_ms med=1.96 | draws=204 tris=584k frames=60
+RIG census industrial look_detail_off gpu_ms med=26.22 p95=26.81 saves=0.28 | draw_cpu_ms med=1.74 | draws=204 tris=584k frames=60
+RIG perf 300 frames (30 fps): mean 33.3, median 33.4, p95 34.7, worst 40 ms, over 33 ms 138, over 50 ms 0 | process 34.3, physics 2.4, gpu 25.5 ms | draw calls 204, triangles 584k | at (-800, -1400) | systems: rooms 0.08, breakables 0.05, brk_hits 0.04, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census industrial look_signs_off gpu_ms med=26.25 p95=26.77 saves=0.25 | draw_cpu_ms med=1.83 | draws=204 tris=584k frames=60
+RIG census industrial look_propmaps_off gpu_ms med=26.24 p95=26.80 saves=0.26 | draw_cpu_ms med=1.96 | draws=204 tris=584k frames=60
+RIG census industrial look_between_off gpu_ms med=26.36 p95=26.81 saves=0.14 | draw_cpu_ms med=2.06 | draws=204 tris=584k frames=60
+RIG census industrial baseline gpu_ms med=26.34 p95=26.84 saves=0.16 | draw_cpu_ms med=1.96 | draws=204 tris=584k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.3, p95 34.2, worst 39 ms, over 33 ms 137, over 50 ms 0 | process 33.5, physics 1.7, gpu 26.1 ms | draw calls 204, triangles 584k | at (-800, -1400) | systems: rooms 0.07, breakables 0.06, brk_hits 0.05, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census industrial sky_reflection_off gpu_ms med=24.95 p95=25.39 saves=1.55 | draw_cpu_ms med=1.71 | draws=204 tris=584k frames=60
+RIG census industrial baseline gpu_ms med=26.34 p95=26.84 saves=0.16 | draw_cpu_ms med=1.99 | draws=204 tris=584k frames=60
+RIG census industrial done battery_temp=?
+RIG perf 297 frames (30 fps): mean 33.7, median 33.4, p95 38.0, worst 68 ms, over 33 ms 140, over 50 ms 10 | process 48.6, physics 3.2, gpu 21.6 ms | draw calls 101, triangles 420k | at (-800, -1400) | systems: stream 0.26, breakables 0.07, rooms 0.05, brk_cell 0.04, brk_hits 0.03, brk_pool 0.00, damage 0.00
+RIG   teleport worst frame 68 ms: streamer 0.05 ms, cells added 0, bodies made 0, cells loading 2, physics wait -, render wait -, bodies waiting 841
+RIG census pilot view at (0, 0) looking (0, 1) battery_temp=? cells=12
+RIG perf 299 frames (30 fps): mean 33.5, median 33.4, p95 34.4, worst 63 ms, over 33 ms 140, over 50 ms 2 | process 42.5, physics 1.9, gpu 23.1 ms | draw calls 82, triangles 673k | at (0, 0) | systems: stream 1.91, rooms 0.16, breakables 0.10, brk_hits 0.09, room_inst 0.06, brk_cell 0.01, brk_pool 0.01, room_add 0.00, damage 0.00, room_get 0.00
+RIG census pilot baseline gpu_ms med=27.51 p95=28.56 saves=0.00 | draw_cpu_ms med=2.26 | draws=187 tris=1113k frames=60
+RIG census pilot hide_plants gpu_ms med=26.13 p95=26.91 saves=1.38 | draw_cpu_ms med=1.97 | draws=167 tris=960k frames=60
+RIG census pilot hide_props_near gpu_ms med=25.63 p95=26.21 saves=1.88 | draw_cpu_ms med=1.72 | draws=123 tris=994k frames=60
+RIG census pilot hide_props_mid gpu_ms med=25.49 p95=26.55 saves=2.01 | draw_cpu_ms med=2.20 | draws=177 tris=984k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.3, worst 70 ms, over 33 ms 148, over 50 ms 3 | process 44.0, physics 3.0, gpu 25.3 ms | draw calls 163, triangles 1010k | at (0, 0) | systems: rooms 0.08, breakables 0.08, brk_hits 0.07, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census pilot hide_props_other gpu_ms med=26.82 p95=27.86 saves=0.69 | draw_cpu_ms med=2.19 | draws=186 tris=1112k frames=60
+RIG census pilot hide_bldg_near gpu_ms med=25.31 p95=28.87 saves=2.20 | draw_cpu_ms med=2.16 | draws=178 tris=1088k frames=60
+RIG census pilot hide_bldg_mid gpu_ms med=26.31 p95=27.51 saves=1.19 | draw_cpu_ms med=2.14 | draws=147 tris=1106k frames=60
+RIG census pilot hide_ground gpu_ms med=28.65 p95=30.06 saves=-1.14 | draw_cpu_ms med=2.10 | draws=179 tris=760k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.4, worst 51 ms, over 33 ms 141, over 50 ms 1 | process 37.0, physics 3.3, gpu 25.8 ms | draw calls 172, triangles 1014k | at (0, 0) | systems: breakables 0.12, brk_hits 0.11, rooms 0.09, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census pilot hide_wear gpu_ms med=26.17 p95=29.89 saves=1.34 | draw_cpu_ms med=2.20 | draws=184 tris=1104k frames=60
+RIG census pilot hide_far gpu_ms med=27.39 p95=28.61 saves=0.12 | draw_cpu_ms med=2.11 | draws=175 tris=892k frames=60
+RIG census pilot hide_far_ground gpu_ms med=27.42 p95=27.80 saves=0.08 | draw_cpu_ms med=2.17 | draws=186 tris=1078k frames=60
+RIG census pilot hide_misc gpu_ms med=27.08 p95=27.97 saves=0.42 | draw_cpu_ms med=2.06 | draws=186 tris=1112k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.3, worst 43 ms, over 33 ms 153, over 50 ms 0 | process 35.1, physics 3.0, gpu 26.7 ms | draw calls 182, triangles 1048k | at (0, 0) | systems: rooms 0.09, breakables 0.06, brk_hits 0.05, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census pilot hide_rooms gpu_ms med=27.04 p95=27.46 saves=0.47 | draw_cpu_ms med=2.07 | draws=177 tris=1113k frames=60
+RIG census pilot shadows_off gpu_ms med=26.95 p95=27.25 saves=0.56 | draw_cpu_ms med=1.43 | draws=138 tris=1004k frames=60
+RIG census pilot shadow_map_2048 gpu_ms med=26.47 p95=27.64 saves=1.04 | draw_cpu_ms med=2.13 | draws=187 tris=1113k frames=60
+RIG census pilot shadow_map_1024 gpu_ms med=27.21 p95=27.60 saves=0.30 | draw_cpu_ms med=2.24 | draws=187 tris=1113k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.3, p95 34.3, worst 44 ms, over 33 ms 131, over 50 ms 0 | process 34.3, physics 2.3, gpu 24.2 ms | draw calls 174, triangles 1086k | at (0, 0) | systems: breakables 0.11, brk_hits 0.10, rooms 0.09, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census pilot fxaa_off gpu_ms med=26.93 p95=28.05 saves=0.57 | draw_cpu_ms med=1.97 | draws=187 tris=1113k frames=60
+RIG census pilot scale_0.50 gpu_ms med=26.92 p95=29.34 saves=0.59 | draw_cpu_ms med=2.10 | draws=187 tris=1113k frames=60
+RIG census pilot scale_0.67 gpu_ms med=23.80 p95=25.62 saves=3.71 | draw_cpu_ms med=2.15 | draws=187 tris=1113k frames=60
+RIG census pilot scale_0.85 gpu_ms med=27.42 p95=29.22 saves=0.08 | draw_cpu_ms med=2.21 | draws=187 tris=1113k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.4, worst 44 ms, over 33 ms 142, over 50 ms 0 | process 35.5, physics 4.0, gpu 24.5 ms | draw calls 187, triangles 1114k | at (0, 0) | systems: rooms 0.08, breakables 0.08, brk_hits 0.07, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census pilot scale_1.00 gpu_ms med=28.35 p95=28.59 saves=-0.84 | draw_cpu_ms med=2.29 | draws=187 tris=1113k frames=60
+RIG census pilot cheap_bldg_mid gpu_ms med=26.26 p95=27.35 saves=1.25 | draw_cpu_ms med=1.89 | draws=187 tris=1113k frames=60
+RIG census pilot cheap_bldg_all gpu_ms med=25.36 p95=26.53 saves=2.15 | draw_cpu_ms med=2.28 | draws=187 tris=1113k frames=60
+RIG census pilot cheap_props_mid gpu_ms med=27.35 p95=27.78 saves=0.15 | draw_cpu_ms med=2.24 | draws=187 tris=1113k frames=60
+RIG perf 297 frames (30 fps): mean 33.8, median 33.4, p95 34.6, worst 67 ms, over 33 ms 145, over 50 ms 8 | process 43.9, physics 3.7, gpu 25.6 ms | draw calls 187, triangles 1114k | at (0, 0) | systems: breakables 0.10, brk_hits 0.09, rooms 0.09, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census pilot cheap_plants_mid gpu_ms med=25.84 p95=26.91 saves=1.67 | draw_cpu_ms med=2.14 | draws=187 tris=1113k frames=60
+RIG census pilot plants_opaque gpu_ms med=28.14 p95=29.32 saves=-0.64 | draw_cpu_ms med=2.31 | draws=187 tris=1113k frames=60
+RIG census pilot look_parts_off gpu_ms med=26.55 p95=27.72 saves=0.95 | draw_cpu_ms med=1.94 | draws=187 tris=1113k frames=60
+RIG census pilot look_contact_off gpu_ms med=27.33 p95=27.87 saves=0.17 | draw_cpu_ms med=2.17 | draws=187 tris=1113k frames=60
+RIG perf 300 frames (30 fps): mean 33.3, median 33.4, p95 34.4, worst 67 ms, over 33 ms 145, over 50 ms 1 | process 39.4, physics 2.0, gpu 27.0 ms | draw calls 187, triangles 1114k | at (0, 0) | systems: rooms 0.09, breakables 0.07, brk_hits 0.07, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census pilot look_windows_off gpu_ms med=26.89 p95=27.87 saves=0.62 | draw_cpu_ms med=2.15 | draws=187 tris=1113k frames=60
+RIG census pilot look_glass_off gpu_ms med=27.44 p95=27.82 saves=0.06 | draw_cpu_ms med=2.29 | draws=187 tris=1113k frames=60
+RIG census pilot look_detail_off gpu_ms med=26.78 p95=27.84 saves=0.73 | draw_cpu_ms med=2.09 | draws=187 tris=1113k frames=60
+RIG census pilot look_signs_off gpu_ms med=27.33 p95=27.86 saves=0.17 | draw_cpu_ms med=2.23 | draws=187 tris=1113k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.3, worst 43 ms, over 33 ms 143, over 50 ms 0 | process 34.5, physics 1.9, gpu 27.7 ms | draw calls 187, triangles 1114k | at (0, 0) | systems: breakables 0.10, brk_hits 0.10, rooms 0.09, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census pilot look_propmaps_off gpu_ms med=27.51 p95=27.85 saves=-0.00 | draw_cpu_ms med=2.28 | draws=187 tris=1113k frames=60
+RIG census pilot look_between_off gpu_ms med=27.27 p95=27.89 saves=0.24 | draw_cpu_ms med=2.32 | draws=187 tris=1113k frames=60
+RIG census pilot baseline gpu_ms med=27.46 p95=27.91 saves=0.05 | draw_cpu_ms med=2.34 | draws=187 tris=1113k frames=60
+RIG census pilot sky_reflection_off gpu_ms med=25.55 p95=25.97 saves=1.95 | draw_cpu_ms med=2.08 | draws=187 tris=1113k frames=60
+RIG perf 300 frames (30 fps): mean 33.3, median 33.4, p95 34.4, worst 43 ms, over 33 ms 146, over 50 ms 0 | process 35.6, physics 2.3, gpu 27.1 ms | draw calls 187, triangles 1114k | at (0, 0) | systems: rooms 0.09, breakables 0.07, brk_hits 0.07, stream 0.03, brk_pool 0.01, damage 0.00
+RIG census pilot baseline gpu_ms med=27.54 p95=27.89 saves=-0.03 | draw_cpu_ms med=2.26 | draws=187 tris=1113k frames=60
+RIG census pilot done battery_temp=?
+RIG   teleport worst frame 66 ms: streamer 5.88 ms, cells added 0, bodies made 8, cells loading 2, physics wait -, render wait -, bodies waiting 68
+RIG perf 298 frames (30 fps): mean 33.6, median 33.3, p95 45.2, worst 67 ms, over 33 ms 143, over 50 ms 13 | process 47.7, physics 2.3, gpu 19.8 ms | draw calls 55, triangles 482k | at (-200, -600) | systems: stream 1.45, breakables 0.08, rooms 0.06, brk_cell 0.05, brk_hits 0.03, room_inst 0.01, brk_pool 0.01, damage 0.00, room_add 0.00, room_get 0.00
+RIG census civic view at (-200, -600) looking (1, 0) battery_temp=? cells=13
+RIG census civic baseline gpu_ms med=29.45 p95=29.92 saves=0.00 | draw_cpu_ms med=1.97 | draws=180 tris=869k frames=60
+RIG census civic hide_plants gpu_ms med=26.04 p95=26.93 saves=3.41 | draw_cpu_ms med=2.28 | draws=154 tris=797k frames=60
+RIG census civic hide_props_near gpu_ms med=27.59 p95=28.19 saves=1.87 | draw_cpu_ms med=2.29 | draws=122 tris=802k frames=60
+RIG perf 298 frames (30 fps): mean 33.6, median 33.4, p95 35.8, worst 67 ms, over 33 ms 138, over 50 ms 5 | process 48.2, physics 3.5, gpu 27.2 ms | draw calls 157, triangles 824k | at (-200, -600) | systems: breakables 0.08, brk_hits 0.07, rooms 0.06, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census civic hide_props_mid gpu_ms med=29.07 p95=29.21 saves=0.38 | draw_cpu_ms med=2.08 | draws=171 tris=817k frames=60
+RIG census civic hide_props_other gpu_ms med=26.89 p95=29.63 saves=2.56 | draw_cpu_ms med=1.89 | draws=178 tris=868k frames=60
+RIG census civic hide_bldg_near gpu_ms med=27.91 p95=28.73 saves=1.55 | draw_cpu_ms med=1.97 | draws=176 tris=854k frames=60
+RIG census civic hide_bldg_mid gpu_ms med=27.86 p95=29.09 saves=1.59 | draw_cpu_ms med=1.91 | draws=149 tris=857k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 35.2, worst 49 ms, over 33 ms 147, over 50 ms 0 | process 36.7, physics 1.8, gpu 27.7 ms | draw calls 169, triangles 827k | at (-200, -600) | systems: breakables 0.06, rooms 0.05, brk_hits 0.05, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census civic hide_ground gpu_ms med=28.26 p95=29.41 saves=1.19 | draw_cpu_ms med=2.16 | draws=172 tris=680k frames=60
+RIG census civic hide_wear gpu_ms med=27.95 p95=29.12 saves=1.50 | draw_cpu_ms med=2.14 | draws=177 tris=861k frames=60
+RIG census civic hide_far gpu_ms med=27.45 p95=28.80 saves=2.00 | draw_cpu_ms med=1.76 | draws=155 tris=517k frames=60
+RIG census civic hide_far_ground gpu_ms med=27.00 p95=29.60 saves=2.46 | draw_cpu_ms med=2.44 | draws=179 tris=834k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 34.8, worst 44 ms, over 33 ms 139, over 50 ms 0 | process 36.3, physics 2.2, gpu 28.9 ms | draw calls 171, triangles 752k | at (-200, -600) | systems: breakables 0.08, brk_hits 0.08, rooms 0.05, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census civic hide_misc gpu_ms med=28.58 p95=29.56 saves=0.87 | draw_cpu_ms med=2.57 | draws=176 tris=859k frames=60
+RIG census civic hide_rooms gpu_ms med=28.55 p95=29.51 saves=0.90 | draw_cpu_ms med=2.03 | draws=175 tris=869k frames=60
+RIG census civic shadows_off gpu_ms med=25.36 p95=26.70 saves=4.09 | draw_cpu_ms med=1.84 | draws=141 tris=827k frames=60
+RIG census civic shadow_map_2048 gpu_ms med=29.23 p95=29.67 saves=0.23 | draw_cpu_ms med=1.80 | draws=180 tris=869k frames=60
+RIG perf 300 frames (30 fps): mean 33.4, median 33.4, p95 35.0, worst 43 ms, over 33 ms 140, over 50 ms 0 | process 35.0, physics 5.4, gpu 27.9 ms | draw calls 168, triangles 858k | at (-200, -600) | systems: breakables 0.06, rooms 0.06, brk_hits 0.05, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census civic shadow_map_1024 gpu_ms med=28.97 p95=29.60 saves=0.48 | draw_cpu_ms med=2.46 | draws=180 tris=869k frames=60
+RIG census civic fxaa_off gpu_ms med=28.33 p95=30.03 saves=1.12 | draw_cpu_ms med=1.35 | draws=180 tris=869k frames=60
+RIG census civic scale_0.50 gpu_ms med=21.49 p95=23.63 saves=7.96 | draw_cpu_ms med=1.11 | draws=180 tris=869k frames=60
+RIG census civic scale_0.67 gpu_ms med=19.72 p95=28.39 saves=9.73 | draw_cpu_ms med=1.87 | draws=180 tris=869k frames=52
+RIG perf 286 frames (29 fps): mean 35.0, median 33.4, p95 65.6, worst 68 ms, over 33 ms 146, over 50 ms 16 | process 44.3, physics 1.6, gpu 25.7 ms | draw calls 180, triangles 870k | at (-200, -600) | systems: breakables 0.06, brk_hits 0.05, rooms 0.05, stream 0.02, brk_pool 0.00, damage 0.00
+RIG census civic scale_0.85 gpu_ms med=27.40 p95=28.00 saves=2.06 | draw_cpu_ms med=1.80 | draws=180 tris=869k frames=60
+RIG census civic scale_1.00 gpu_ms med=24.42 p95=28.71 saves=5.03 | draw_cpu_ms med=2.43 | draws=180 tris=869k frames=60
+RIG census civic cheap_bldg_mid gpu_ms med=36.26 p95=37.36 saves=-6.81 | draw_cpu_ms med=1.99 | draws=180 tris=870k frames=51
+RIG census civic cheap_bldg_all gpu_ms med=34.44 p95=35.11 saves=-4.99 | draw_cpu_ms med=2.29 | draws=180 tris=869k frames=48
+RIG perf 266 frames (26 fps): mean 37.7, median 34.6, p95 43.6, worst 75 ms, over 33 ms 185, over 50 ms 8 | process 49.6, physics 1.8, gpu 32.3 ms | draw calls 180, triangles 870k | at (-200, -600) | systems: breakables 0.08, brk_hits 0.07, rooms 0.06, stream 0.03, brk_pool 0.01, damage 0.00
+RIG census civic cheap_props_mid gpu_ms med=38.00 p95=38.56 saves=-8.55 | draw_cpu_ms med=2.29 | draws=180 tris=869k frames=48
+RIG census civic cheap_plants_mid gpu_ms med=37.87 p95=38.53 saves=-8.41 | draw_cpu_ms med=2.32 | draws=180 tris=869k frames=48
+RIG census civic plants_opaque gpu_ms med=33.50 p95=33.90 saves=-4.04 | draw_cpu_ms med=2.26 | draws=180 tris=869k frames=48
+RIG census civic look_parts_off gpu_ms med=37.82 p95=38.45 saves=-8.37 | draw_cpu_ms med=2.95 | draws=180 tris=869k frames=48
+RIG perf 240 frames (24 fps): mean 41.7, median 41.7, p95 43.1, worst 67 ms, over 33 ms 238, over 50 ms 3 | process 47.7, physics 2.5, gpu 37.4 ms | draw calls 180, triangles 870k | at (-200, -600) | systems: breakables 0.07, rooms 0.06, brk_hits 0.06, stream 0.03, brk_pool 0.01, damage 0.00
+RIG census civic look_contact_off gpu_ms med=38.10 p95=38.62 saves=-8.65 | draw_cpu_ms med=2.91 | draws=180 tris=869k frames=48
+RIG census civic look_windows_off gpu_ms med=38.11 p95=38.87 saves=-8.66 | draw_cpu_ms med=2.48 | draws=180 tris=869k frames=48
+RIG census civic look_glass_off gpu_ms med=37.97 p95=38.96 saves=-8.52 | draw_cpu_ms med=2.26 | draws=180 tris=869k frames=48
+RIG census civic look_detail_off gpu_ms med=37.99 p95=39.24 saves=-8.54 | draw_cpu_ms med=2.21 | draws=180 tris=869k frames=48
+RIG perf 240 frames (24 fps): mean 41.7, median 41.7, p95 42.6, worst 50 ms, over 33 ms 240, over 50 ms 0 | process 41.9, physics 3.8, gpu 38.4 ms | draw calls 180, triangles 870k | at (-200, -600) | systems: breakables 0.07, brk_hits 0.06, rooms 0.06, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census civic look_signs_off gpu_ms med=38.10 p95=38.88 saves=-8.65 | draw_cpu_ms med=2.40 | draws=180 tris=869k frames=48
+RIG census civic look_propmaps_off gpu_ms med=45.11 p95=45.54 saves=-15.66 | draw_cpu_ms med=2.35 | draws=179 tris=868k frames=43
+RIG census civic look_between_off gpu_ms med=37.62 p95=38.87 saves=-8.17 | draw_cpu_ms med=2.41 | draws=180 tris=869k frames=44
+RIG census civic baseline gpu_ms med=32.74 p95=34.01 saves=-3.29 | draw_cpu_ms med=2.44 | draws=180 tris=869k frames=48
+RIG perf 233 frames (23 fps): mean 43.0, median 41.9, p95 53.0, worst 67 ms, over 33 ms 221, over 50 ms 33 | process 48.7, physics 4.5, gpu 39.6 ms | draw calls 180, triangles 870k | at (-200, -600) | systems: breakables 0.08, brk_hits 0.07, rooms 0.06, stream 0.02, brk_pool 0.01, damage 0.00
+RIG census civic sky_reflection_off gpu_ms med=24.05 p95=30.11 saves=5.41 | draw_cpu_ms med=1.67 | draws=180 tris=869k frames=62
+RIG census civic baseline gpu_ms med=29.44 p95=29.97 saves=0.01 | draw_cpu_ms med=2.47 | draws=180 tris=869k frames=60
+RIG census civic done battery_temp=?
+RIG plan_done census
