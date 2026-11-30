@@ -25,14 +25,16 @@ Lite minus engine, mean over each ball, % of the engine's light:
 
 | | day | golden | night | overcast |
 |---|---|---|---|---|
-| grey (a wall) | -0.5 .. +0.1 | -1.2 .. -0.8 | +0.1 .. +0.2 | -0.4 .. -0.2 |
-| dark (asphalt-like) | -1.7 .. +1.0 | -4.3 .. -2.9 | +1.1 .. +3.3 | -2.4 .. -1.3 |
-| metal | -2.1 .. +1.9 | -6.5 .. -3.5 | +4.4 .. +18.6 | -4.5 .. -1.9 |
+| grey (a wall) | -0.6 .. +0.9 | -0.9 .. +1.0 | 0.0 .. +0.1 | -0.4 .. -0.2 |
+| dark (asphalt-like) | -1.8 .. +5.6 | -2.6 .. +5.1 | +0.1 .. +1.7 | -2.3 .. -1.3 |
+| metal | -2.2 .. +9.1 | -3.3 .. +7.2 | 0.0 .. +10.4 | -4.2 .. -1.9 |
 
-How much of the light the reflection is at all: walls 14-28 %, dark surfaces 54-87 %, metal 100 % (day). A long wall
-seen along a street (grazing): lite +2 %; a real baked building material on it: +5.5 %. The ground seen far down a
-street at a grazing angle comes out **+15-26 % brighter** than the engine's on a dark plain surface (the sheen near
-the horizon is a little strong there). Night metal +18 % is on near-black values.
+How much of the light the reflection is at all (day): walls 14-28 %, dark surfaces 71-86 %, metal 100 %; at night
+1-26 % on non-metal. A long wall seen along a street (grazing angles): lite within 1 % of the engine at every hour
+(roughness 0.6 and 0.9); a real baked building material on it: +5.5 %. The hardest case, a near-black ground seen far
+down a street, comes out between +15 % (day, roughness 0.6) and -9 % (overcast): the blurred sky near the horizon is
+only approximated. Night metal up to +10 % is on near-black values. Full table: `review/sky_lite/calib/calib_table.txt`.
+The sun's glow is added by its direction (a street facing away from the sun gets none of it), the moon's averaged.
 
 PICTURES_PLACEHOLDER
 
