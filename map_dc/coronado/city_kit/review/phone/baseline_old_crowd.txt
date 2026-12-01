@@ -1,0 +1,15 @@
+# phone rig run 'baseline_old_crowd'  2026-12-01T11:38Z  args: --walk=1 --at=-12.5,-620,0 --people=200 --pdensity=3 --hour=10 --traffic=60 --density=1.5 --localpeds --activerag --clothesdye --sky
+# phone: 22041216UG android 13 serial FEMFRK8PYDMBKBAQ | battery temp 218 -> 218 (0.1 C) | exporter Godot_v4.7.2-coronado_ed_all3_win64_console.exe
+# commit b5285472b | meminfo at 60 s: 
+Godot Engine v4.7.2.stable.coronado_all7.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+RIG start engine=4.7.2-stable (coronado_all7) device=22041216UG gpu=Mali-G610 MC6 screen=(2460, 1080) scale=0.67 look=1 bloom=0 upscale=1 sharp=0.20 reflect=1 plan=default lead=2.0 maxcells=30 loading=2 bodies=6 lights=26 loader=0 coltris=1200 cells_baked=192 tiers=false band=8.0 arrive=0.50 far_ground=true tier_materials=0 bldglod=0 bldglodm=default skylite=0 lite_materials=0 skysheen=1
+RIG native coronado_city 0.1 release android arm64, godot-cpp 4.5 | its own threads: ok (4 threads, 1.7 ms; the device reports 8)
+RIG warmnight 648 ms
+RIG boot first_area_ms=1173 warm_ms=2114 (graphics memory reserve 192 MB: 164 ms) cells=12 static_mb=253 video_mb=701
+RIG   teleport worst frame 58 ms: streamer 8.48 ms, cells added 0, bodies made 6, cells loading 2, physics wait -, render wait -, bodies waiting 919
+RIG the player is on the traversal body: true
+RIG talk: the phone's speech plugin is there (lines are said into the microphone)
+RIG on foot at (-12, -620): W A S D, Shift runs, the mouse turns, E speaks to somebody, Esc leaves
+RIG on foot frames=447 | frame_ms med=20.5 p95=34.2 p99=52.1 worst=55 | near bodies now 0 of 8
+RIG on foot: 15 m walked, between 0.05 m under and 0.00 m over the height he started at, at the end at (-12.5, -604.6)
+RIG   people people avg 26.6 most 86 (cap 200, 8993 places known), hour 10.0 | main thread a frame: avg 0.802 worst 154.500 ms (of it the crowd's step: avg 0.155 worst 0.590 ms a step, 336 steps) | drawn as one batch of far figures; near bodies avg 4.2 | { "capsules_on": 0, "capsule_steps": 1012, "extras": true, "has_player": true, "people": 138, "places": 8993, "hour": 10.0, "weekday": 2, "target": 132, "within_50": 67, "within_150": 138, "cast_walkers": 138, "cast_roles": { "npc_16": 4, "npc_13": 1, "npc_38": 1, "npc_25": 5, "npc_05": 6, "npc_09": 5, "npc_34": 6, "npc_14": 3, "npc_30": 4, "npc_51": 14, "npc_23": 3, "npc_24": 6, "npc_21": 1, "npc_29": 5, "npc_47": 6, "npc_45": 3, "npc_39": 4, "npc_33": 5, "npc_36": 5, "npc_48": 5, "npc_44": 5, "npc_22": 3, "npc_46": 6, "npc_35": 5, "npc_49": 4, "npc_06": 5, "npc_10": 5, "npc_27": 2, "npc_07": 1, "npc_08": 1, "npc_40": 4, "npc_26": 1, "npc_31": 1, "npc_15": 2, "npc_41": 1 }, "cast_wrong_sex": 0, "cast_wrong_beach": 0, "cast_wrong_kept": 0, "far_within_10": 0

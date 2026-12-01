@@ -600,7 +600,21 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 	for k in int(opt.walkcrowd):
 		if people: people.call(&"place_walker", Vector3(start.x, y_start, start.z) + Vector3(cos(k * 2.4) * (2.0 + 0.35 * k), 0, sin(k * 2.4) * (2.0 + 0.35 * k)), 9000 + 53 * k)
 	_say("on foot at (%.0f, %.0f): W A S D, Shift runs, the mouse turns, E speaks to somebody, Esc leaves" % [start.x, start.z])
-	if opt.quit and _shot_place < 0: pl.call(&"set_move", Vector2(0, 1), false)      # (--quit: he walks ahead for 12 s and the run leaves by itself)
+	# (1 Dec, the old crowd's baseline before its rebuild, reports/NEW CROWD DESIGN.md section 4; Yasin: "no one in the screen
+	# was near crowd btw, maybe you can run the test longer") --walksecs=N: the run lasts N s (12 before); over 12 he stands
+	# where he was set down and the people pass him. --walkwarm=S: the frame times and the systems' own times are counted
+	# only after S s (2 before), once the crowd round him has filled in
+	var walk_secs := 12.0; var walk_warm := 2.0
+	# (1 Dec, Yasin: "i think the player traversal is extremely wasteful as it is. can you also measure how much it costs?")
+	# --walkturn=S with --walksecs over 12: he walks ahead S s, then back the way he came, again and again (walking,
+	# starting, stopping and turning, the moves traversal works hardest at), on the pavement he was set down on
+	var walk_turn := 0.0; var walk_leg := -1
+	for a7: String in all_args:
+		if a7.begins_with("--walksecs="): walk_secs = float(a7.trim_prefix("--walksecs="))
+		if a7.begins_with("--walkwarm="): walk_warm = float(a7.trim_prefix("--walkwarm="))
+		if a7.begins_with("--walkturn="): walk_turn = float(a7.trim_prefix("--walkturn="))
+	var sys_sum := {}; var sys_frames := 0; var near_n := 0.0; var near_k := 0
+	if opt.quit and _shot_place < 0 and walk_secs <= 12.0: pl.call(&"set_move", Vector2(0, 1), false)      # (--quit: he walks ahead for 12 s and the run leaves by itself)
 	var last := pl.global_position; var metres := 0.0; var lowest := 0.0; var highest := 0.0
 	var t_start := Time.get_ticks_msec()
 	var shot_sent := false
@@ -609,7 +623,17 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 	# quit the app: "whenever pause menu is accessed the game crashes")
 	while game != null or not Input.is_key_pressed(KEY_ESCAPE):
 		await get_tree().process_frame
-		if Time.get_ticks_msec() - t_start > 2000: frame_ms.append(get_process_delta_time() * 1000.0)      # (after two seconds of settling)
+		if opt.quit and walk_secs > 12.0 and walk_turn > 0.0:
+			var leg := int(float(Time.get_ticks_msec() - t_start) / (walk_turn * 1000.0))
+			if leg != walk_leg: walk_leg = leg; pl.call(&"set_move", Vector2(0, 1 if leg % 2 == 0 else -1), false)
+		if Time.get_ticks_msec() - t_start > walk_warm * 1000.0:      # (after the settling)
+			frame_ms.append(get_process_delta_time() * 1000.0)
+			if walk_secs > 12.0 and st.has_method(&"perf_take"):
+				var sysw: Dictionary = st.perf_take()      # the C++ systems' own frame times (perf_marks.h)
+				for kw in sysw: sys_sum[kw] = float(sys_sum.get(kw, 0.0)) + float(sysw[kw])
+				sys_frames += 1
+				if people and Engine.get_process_frames() % 30 == 0: near_n += float(people.call(&"stats").near_bodies); near_k += 1
+		elif walk_secs > 12.0 and st.has_method(&"perf_take"): st.perf_take()      # (the settling's times dropped)
 		# (look uplift, 28 Nov) on foot and in the game the night reached neither the traffic (its lamps stayed dark) nor the
 		# street lamps' real lights (only the drives updated them): twice a second, from the look's own night
 		# (look uplift, 28 Nov; Yasin: "fix all of them") the game's own clock (CityGame: one game hour = ten real minutes)
@@ -649,7 +673,7 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 				get_viewport().get_texture().get_image().save_jpg("res://OUT/" + file, 0.9)
 				_say("walkshot saved to OUT/%s: %s" % [file, str(people.call(&"place_info", _shot_place))])
 				break
-		elif opt.quit and Time.get_ticks_msec() - t_start > 12000: break
+		elif opt.quit and Time.get_ticks_msec() - t_start > walk_secs * 1000.0: break
 		var p: Vector3 = pl.global_position
 		var dt := maxf(get_process_delta_time(), 0.001)
 		st.update_focus(p, false, (p - last) / dt)
@@ -663,6 +687,10 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 		_say("on foot frames=%d | frame_ms med=%.1f p95=%.1f p99=%.1f worst=%.0f | near bodies now %d of %d" % [frame_ms.size(), frame_ms[frame_ms.size() / 2], frame_ms[int(frame_ms.size() * 0.95)], frame_ms[int(frame_ms.size() * 0.99)], frame_ms[frame_ms.size() - 1], int(people.call(&"stats").near_bodies) if people else 0, int(people.call(&"stats").near_pool) if people else 0])
 	_say("on foot: %.0f m walked, between %.2f m under and %.2f m over the height he started at, at the end at (%.1f, %.1f)" % [metres, -lowest, highest, last.x, last.z])
 	if people: _say("  people %s | %s" % [String(people.call(&"report")), str(people.call(&"stats"))])
+	if sys_frames > 0:
+		var keys_w: Array = sys_sum.keys(); keys_w.sort_custom(func(a, b): return float(sys_sum[a]) > float(sys_sum[b]))
+		_say("on foot, after %.0f s of settling, %d frames: near bodies avg %.1f | the systems' own times, ms a frame: %s" % [walk_warm, sys_frames, near_n / maxf(near_k, 1), ", ".join(keys_w.slice(0, 30).map(func(k) -> String: return "%s %.3f" % [k, float(sys_sum[k]) / sys_frames]))])
+		_say("on foot memory: static %.0f MB, video %.0f MB" % [OS.get_static_memory_usage() / 1048576.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0])
 
 ## Where a frame's time went: with --probe the wait for the physics thread and for the render server to digest what the
 ## streamer handed over (-1 without it), the streamer's own main-thread part, draw preparation, drawing on the CPU and
