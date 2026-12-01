@@ -160,8 +160,8 @@ void CitySky::_process(double p_delta) {
 	const Vector3 cp = cam ? cam->get_global_position() : Vector3(ISLAND_X, 0.0f, ISLAND_Z);
 	CityCrowd *crowd = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
 	const double hour = clk::hour;   // (1 Dec: the game's one clock, city_clock.h; before, the crowd's hour, 12:00 without a crowd)
-	if (crowd && !told_ambience) {   // (the ambience's own invisible jets are off while the sky flies real ones)
-		if (CityAmbience *am = Object::cast_to<CityAmbience>(crowd->get_node_or_null(NodePath("Ambience")))) { am->set_sky_jets(jets_on); told_ambience = true; }
+	if (ambience_id && !told_ambience) {   // (the ambience's own invisible jets are off while the sky flies real ones)
+		if (CityAmbience *am = Object::cast_to<CityAmbience>(ObjectDB::get_instance(ObjectID(ambience_id)))) { am->set_sky_jets(jets_on); told_ambience = true; }
 	}
 	// the zeppelins: their loops, a slow rise and fall, the nose along the way
 	if (zeppelins_on) {
@@ -245,6 +245,7 @@ Dictionary CitySky::get_state() const {
 
 void CitySky::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_crowd", "crowd"), &CitySky::set_crowd);
+	ClassDB::bind_method(D_METHOD("set_ambience", "ambience"), &CitySky::set_ambience);
 	ClassDB::bind_method(D_METHOD("set_zeppelins", "on"), &CitySky::set_zeppelins);
 	ClassDB::bind_method(D_METHOD("get_zeppelins"), &CitySky::get_zeppelins);
 	ClassDB::bind_method(D_METHOD("set_jets", "on"), &CitySky::set_jets);

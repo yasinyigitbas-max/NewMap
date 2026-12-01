@@ -12,7 +12,8 @@
 //    HIGH (800-1500 m, 280 m/s). Its roar (audio/amb/navy_jet_flyover_1/2.ogg) is timed so the clip's loudest moment
 //    reaches the player when the jet is nearest, plus the time the sound takes to get there; louder the closer it
 //    passes. On a low pass near the camera, people in the street stop and look up (the crowd's look_up). While the sky
-//    flies jets, the ambience's own invisible jet flyovers are off (CityAmbience::set_sky_jets).
+//    flies jets, the ambience's own invisible jet flyovers are off (CityAmbience::set_sky_jets; the world gives the sky
+//    the ambience, set_ambience, 1 Dec).
 // Cost: two zeppelins and one jet, one draw each at any time (+1 the afterburner); a few transforms set a frame; no
 // physics, no script.
 #pragma once
@@ -43,7 +44,7 @@ class CitySky : public Node3D {
 	GeometryInstance3D *burner = nullptr;
 	AudioStreamPlayer *roar = nullptr;
 	Ref<AudioStream> roar_s[2];
-	uint64_t crowd_id = 0;
+	uint64_t crowd_id = 0, ambience_id = 0;   // (1 Dec: the city's sound given directly, set_ambience; before, found under the crowd)
 	bool zeppelins_on = true, jets_on = true, built = false, told_ambience = false;
 	double t = 0.0, next_jet = 75.0;
 	Vector2 jet_every = Vector2(240.0f, 540.0f);   // seconds between passes by day (min, max)
@@ -67,6 +68,7 @@ public:
 	void _ready() override;
 	void _process(double p_delta) override;
 	void set_crowd(Object *p_crowd) { crowd_id = p_crowd ? (uint64_t)p_crowd->get_instance_id() : 0; }
+	void set_ambience(Object *p_am) { ambience_id = p_am ? (uint64_t)p_am->get_instance_id() : 0; told_ambience = false; }
 	void set_zeppelins(bool p_on);
 	bool get_zeppelins() const { return zeppelins_on; }
 	void set_jets(bool p_on);

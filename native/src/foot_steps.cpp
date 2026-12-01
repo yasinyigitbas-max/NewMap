@@ -25,6 +25,24 @@ bool FootSteps::snd_tried = false;
 static const char *RUNTIME = "res://map_dc/coronado/city_kit/runtime/far/";
 
 void FootSteps::load_shared() {
+	load_classes();
+	if (!snd_tried) {
+		snd_tried = true;
+		snd = new Ref<AudioStream>[N_KINDS][5];
+		static const char *NAME[N_KINDS] = { "concrete", "grass", "sand", "dirt", "wood" };
+		ResourceLoader *rl = ResourceLoader::get_singleton();
+		for (int k = 0; k < N_KINDS; k++)
+			for (int i = 0; i < 5; i++) {
+				const String p = vformat("res://audio/steps/footstep_%s_%03d.ogg", NAME[k], i);
+				if (rl->exists(p)) snd[k][i] = rl->load(p);
+			}
+	}
+}
+
+// (1 Dec) the ground's classes alone, for any system that reads class_at (the city's sound: city_ambience.cpp). Before,
+// they loaded only with a FootSteps node, so the sound found grass and hard ground only because the crowd had made the
+// player's footsteps
+void FootSteps::load_classes() {
 	if (!cls_tried) {
 		cls_tried = true;
 		const String js = FileAccess::get_file_as_string(String(RUNTIME) + "ground_class.json");
@@ -36,17 +54,6 @@ void FootSteps::load_shared() {
 			const PackedByteArray b = FileAccess::get_file_as_bytes(String(RUNTIME) + "ground_class.bin");
 			if (b.size() == cw * ch) cls.assign(b.ptr(), b.ptr() + b.size()); else { cls.clear(); cw = ch = 0; }
 		}
-	}
-	if (!snd_tried) {
-		snd_tried = true;
-		snd = new Ref<AudioStream>[N_KINDS][5];
-		static const char *NAME[N_KINDS] = { "concrete", "grass", "sand", "dirt", "wood" };
-		ResourceLoader *rl = ResourceLoader::get_singleton();
-		for (int k = 0; k < N_KINDS; k++)
-			for (int i = 0; i < 5; i++) {
-				const String p = vformat("res://audio/steps/footstep_%s_%03d.ogg", NAME[k], i);
-				if (rl->exists(p)) snd[k][i] = rl->load(p);
-			}
 	}
 }
 

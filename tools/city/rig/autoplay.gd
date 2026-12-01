@@ -192,6 +192,11 @@ func _process(delta: float) -> void:
 				var th := float(trf.get(&"hour")) if trf else -1.0
 				var same := absf(gh - ch) < 0.001 and absf(crh - ch) < 0.02 and absf(th - ch) < 0.02
 				_check(same and int(game.call(&"get_day")) == 1 and cwd == 5, "one clock: the game %.3f, the clock %.3f, the crowd %.3f (weekday %d), the traffic %.3f, day %d" % [gh, ch, crh, cwd, th, int(game.call(&"get_day"))])
+			# (1 Dec) the city's sound is the world's, not the crowd's (before, the crowd made it), and it plays the place
+			var amb_n := get_tree().current_scene.get_node_or_null(^"Ambience")
+			var amb_in_crowd := crowd != null and crowd.get_node_or_null(^"Ambience") != null
+			var sa: Dictionary = amb_n.call(&"get_state") if amb_n and amb_n.has_method(&"get_state") else {}
+			_check(amb_n != null and not amb_in_crowd and float(sa.get("traffic", 0.0)) > 0.0, "the city's sound is the world's, not the crowd's: zone %d, traffic hum %.2f, birds %.2f, surf %.2f, bay %.2f" % [int(amb_n.call(&"get_zone")) if amb_n else -9, float(sa.get("traffic", 0.0)), float(sa.get("birds", 0.0)), float(sa.get("surf", 0.0)), float(sa.get("bay", 0.0))])
 			# (the start puts his bicycle just ahead of him: turned away from it, he walks on the pavement, not into it)
 			var bike: Node3D = get_tree().current_scene.get_node_or_null(^"StartBike")
 			if bike and pl.has_method(&"set_view"):

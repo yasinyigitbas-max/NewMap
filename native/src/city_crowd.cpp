@@ -7,7 +7,6 @@
 #include "hand_grip.h"
 #include "city_player.h"
 #include "foot_steps.h"
-#include "city_ambience.h"
 #include "city_traffic.h"
 #include "people_bake.h"
 #include "ped_inl.h"
@@ -120,7 +119,7 @@ bool CityCrowd::load() {
 	sg::StreetData d;
 	if (sb.size() < 16 || !d.load(sb.ptr(), (size_t)sb.size()) || !crowd->build(d)) { UtilityFunctions::push_error("CityCrowd: no streets (", streets_path, "): run tools/city/traffic/make_streets.gd"); return false; }
 	load_sea();
-	crowd->cfg.swim = !sea_d.empty();
+	crowd->cfg.swim = seamap::loaded();
 	const PackedByteArray pbs = FileAccess::get_file_as_bytes(places_path);
 	pc::PlaceData pd;
 	if (pbs.size() >= 12 && pd.load(pbs.ptr(), (size_t)pbs.size())) {
@@ -301,9 +300,7 @@ void CityCrowd::set_player(Object *p_player) {
 	player_id = p_player ? (uint64_t)p_player->get_instance_id() : 0; has_last_player = false;
 	// the test app's stand-in player gets a body and clothes like the people's (his own, never dissolving)
 	CityPlayer *cp = Object::cast_to<CityPlayer>(p_player);
-	if (p_player && !has_node("Ambience")) {   // B3: the sound of the place round him
-		CityAmbience *am = memnew(CityAmbience); am->set_name("Ambience"); add_child(am); am->set_crowd(this);
-	}
+	// (1 Dec: the sound of the place round him, B3, is no longer made here: the world makes it, tools/city/rig/rig.gd)
 	if (cp && cp->figure() && !cp->has_node("FootSteps")) {   // B16: his footsteps, by what he walks on
 		FootSteps *fs = memnew(FootSteps); fs->set_name("FootSteps"); cp->add_child(fs); fs->set_figure(cp->figure()); fs->set_own(true);
 	}
@@ -1783,37 +1780,10 @@ Array CityCrowd::take_events() {
 
 // The sea's depth map (the test app's own: 8 m a texel, red = depth / deep, green = there is water). The sea's surface
 // is at sea_y. Without the map nobody swims.
-void CityCrowd::load_sea() {
-	sea_d.clear();
-	const String meta_path = sea_path.get_basename() + String(".json");
-	if (sea_path.is_empty() || !FileAccess::file_exists(meta_path)) return;
-	const Variant mv = JSON::parse_string(FileAccess::get_file_as_string(meta_path));
-	if (mv.get_type() != Variant::DICTIONARY) return;
-	Ref<Image> img;
-	if (ResourceLoader::get_singleton()->exists(sea_path)) { Ref<Texture2D> t = ResourceLoader::get_singleton()->load(sea_path); if (t.is_valid()) img = t->get_image(); }
-	if (img.is_null() && FileAccess::file_exists(sea_path)) img = Image::load_from_file(sea_path);
-	if (img.is_null() || img->is_empty()) return;
-	if (img->is_compressed()) img->decompress();
-	const Dictionary meta = mv;
-	sea_x0 = meta.get("x0", 0.0); sea_z0 = meta.get("z0", 0.0); sea_step = meta.get("step", 8.0);
-	const float deep = meta.get("deep", 20.0);
-	sea_w = img->get_width(); sea_h = img->get_height();
-	sea_d.resize((size_t)sea_w * sea_h);
-	for (int z = 0; z < sea_h; z++) for (int x = 0; x < sea_w; x++) {
-		const Color c = img->get_pixel(x, z);
-		sea_d[(size_t)z * sea_w + x] = c.g > 0.5f ? c.r * deep : 0.0f;
-	}
-}
+// (1 Dec: the reading moved, unchanged, to sea_map.cpp, so the city's sound reads it without the crowd)
+void CityCrowd::load_sea() { seamap::load(sea_path); }
 
-float CityCrowd::sea_depth(float p_x, float p_z) const {
-	if (sea_d.empty()) return 0.0f;
-	const float fx = (p_x - sea_x0) / sea_step, fz = (p_z - sea_z0) / sea_step;
-	const int ix = (int)std::floor(fx), iz = (int)std::floor(fz);
-	if (ix < 0 || iz < 0 || ix >= sea_w - 1 || iz >= sea_h - 1) return 0.0f;
-	const float ax = fx - (float)ix, az = fz - (float)iz;
-	const float *q = &sea_d[(size_t)iz * sea_w + ix];
-	return (q[0] * (1.0f - ax) + q[1] * ax) * (1.0f - az) + (q[sea_w] * (1.0f - ax) + q[sea_w + 1] * ax) * az;
-}
+float CityCrowd::sea_depth(float p_x, float p_z) const { return seamap::depth(p_x, p_z); }
 
 // (30 Nov) The game's and the tests' hook for the rounds: one with round p_round ("hobo", "sweeper", "dancer", "mime",
 // "courier", "postman", "lifeguard", "gardener", "parent", "mechanic", "worker", "vendor", "guard", "attendant",

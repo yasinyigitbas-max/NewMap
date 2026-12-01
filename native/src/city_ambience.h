@@ -4,13 +4,14 @@
 //    on the shore, park birds (by day, near grass), crickets (by night), wind, the distant traffic hum (hard ground
 //    round the listener, busier at rush hours), rain. A bed near silence is stopped (a phone runs few decoders).
 //  - THE PLACE, sampled twice a second in rings round the listener (25, 70, 150, 260 m; 8 points each): water from the
-//    crowd's sea map (CityCrowd::sea_depth) and which side it is (the Pacific: no land within 0.4 - 2.5 km to the south
-//    and south-west, as the old game tested), grass and hard ground from the bake's surface classes
-//    (FootSteps::class_at).
+//    sea map (sea_map.h) and which side it is (the Pacific: no land within 0.4 - 2.5 km to the south and south-west,
+//    as the old game tested), grass and hard ground from the bake's surface classes (FootSteps::class_at).
 //  - ONE-SHOTS: a gull's call near the water every 6 - 20 s, a navy jet or a helicopter crossing the sky now and then
 //    by day (3D sounds that move).
-//  - The hour and the rain come from the crowd (CityCrowd: hour, rain); wind from set_wind. The street murmur is the
+//  - The hour and the rain come from the game's one clock (city_clock.h); wind from set_wind. The street murmur is the
 //    crowd's own (city_crowd_extra), not here.
+//  - (1 Dec 2026, the crowd's rebuild, phase 0) It needs no crowd: the world makes it (tools/city/rig/rig.gd) and it
+//    reads the sea map and the ground's classes itself; the sky tells it when it flies its own jets (CitySky).
 #pragma once
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/classes/audio_stream.hpp>
@@ -26,7 +27,6 @@ class CityAmbience : public Node {
 public:
 	enum { SURF = 0, BAY, GULLS, BIRDS, CRICKETS, WIND, TRAFFIC, RAIN, N_BEDS };
 private:
-	uint64_t crowd_id = 0;
 	AudioStreamPlayer *bed[N_BEDS] = {};
 	float gain[N_BEDS] = {};
 	float near_sea = 9999.0f, near_bay = 9999.0f, green = 0.0f, hard = 0.0f;
@@ -58,7 +58,6 @@ private:
 protected:
 	static void _bind_methods();
 public:
-	void set_crowd(Object *p_crowd) { crowd_id = p_crowd ? (uint64_t)p_crowd->get_instance_id() : 0; }
 	void set_sky_jets(bool p_on) { sky_jets = p_on; }
 	void set_wind(double p_ms) { wind_ms = (float)p_ms; }
 	void set_muted(bool p_m) { muted = p_m; }

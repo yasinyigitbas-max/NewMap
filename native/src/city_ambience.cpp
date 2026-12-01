@@ -2,7 +2,7 @@
 #include "perf_marks.h"
 #include "city_ambience.h"
 #include "el_sfx.h"
-#include "city_crowd.h"
+#include "sea_map.h"
 #include "city_clock.h"
 #include "foot_steps.h"
 #include <godot_cpp/classes/audio_stream_player.hpp>
@@ -33,8 +33,7 @@ static float sstep(float a, float b, float x) { const float t = clamp01((x - a) 
 
 bool CityAmbience::water(float x, float z) const {
 	if (x < SX0 || z < SZ0 || x > SX1 || z > SZ1) return true;
-	CityCrowd *c = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
-	return c && c->sea_depth(x, z) > 0.4f;
+	return seamap::depth(x, z) > 0.4f;   // (1 Dec: the sea map itself, sea_map.h; before, the crowd's)
 }
 
 bool CityAmbience::pacific(float x, float z) const {   // no land toward the open ocean (south and south-west: +z, -x)
@@ -115,6 +114,10 @@ void CityAmbience::zone_bed(float dt) {
 }
 
 void CityAmbience::_ready() {
+	// (1 Dec) what it listens to the place with, read by itself: the sea map (before, asked of the crowd) and the ground's
+	// classes (before, loaded only because the crowd had made the player's footsteps)
+	seamap::load();
+	FootSteps::load_classes();
 	if (!sea_box_read) {
 		sea_box_read = true;
 		const Variant v = JSON::parse_string(FileAccess::get_file_as_string("res://tools/city/look/sea_map.json"));
@@ -220,7 +223,6 @@ Dictionary CityAmbience::get_state() const {
 }
 
 void CityAmbience::_bind_methods() {
-	ClassDB::bind_method(D_METHOD("set_crowd", "crowd"), &CityAmbience::set_crowd);
 	ClassDB::bind_method(D_METHOD("get_zone"), &CityAmbience::get_zone);
 	ClassDB::bind_method(D_METHOD("set_wind", "metres_a_second"), &CityAmbience::set_wind);
 	ClassDB::bind_method(D_METHOD("set_muted", "muted"), &CityAmbience::set_muted);

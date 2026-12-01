@@ -17,6 +17,7 @@
 
 #include "ped_crowd.h"
 #include "city_clock.h"
+#include "sea_map.h"
 #include "street_build.h"
 
 #include <godot_cpp/classes/texture2d_array.hpp>
@@ -83,9 +84,7 @@ private:
 	// the sea: its depth map and its surface's height
 	String sea_path = "res://tools/city/look/sea_map.png";
 	double sea_y = 0.0;
-	std::vector<float> sea_d;
-	int sea_w = 0, sea_h = 0;
-	float sea_x0 = 0, sea_z0 = 0, sea_step = 8.0f;
+	// (1 Dec: the sea map itself is read by sea_map.h, for the crowd and the city's sound alike)
 	// settings
 	int max_people = 300;
 	double density = 1.0, clock_rate = 0.0;   // clock_rate: game hours a real second the crowd moves the clock by (0 = it does not; the game moves it)

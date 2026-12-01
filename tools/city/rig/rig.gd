@@ -593,6 +593,13 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 		pl.set(&"capture_mouse", false)
 		game.call(&"set_world", people, traffic)
 		game.call(&"set_player", pl)
+	# (1 Dec, the crowd's rebuild, phase 0: reports/NEW CROWD DESIGN.md section 2) the sound of the place round him (C++
+	# CityAmbience): made by the world when he is in it, with or without people (before, the crowd made it when it was
+	# given him); the sky tells it when it flies its own jets
+	if ClassDB.class_exists(&"CityAmbience") and get_node_or_null(^"Ambience") == null:
+		var amb: Node = ClassDB.instantiate(&"CityAmbience"); amb.name = "Ambience"; add_child(amb)
+		var sky_n := get_node_or_null(^"Sky")
+		if sky_n and sky_n.has_method(&"set_ambience"): sky_n.call(&"set_ambience", amb)
 	if people: people.call(&"set_player", pl)
 	if people and ClassDB.class_exists(&"CityTalk"):      # talking to people: one C++ node (E, or the Talk button)
 		var talk: Node = ClassDB.instantiate(&"CityTalk")

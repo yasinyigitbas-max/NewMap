@@ -54,6 +54,7 @@ protected:
 	static void _bind_methods();
 public:
 	static int class_at(float p_x, float p_z);
+	static void load_classes();   // (1 Dec) the ground's classes for class_at, without a FootSteps node (the city's sound)
 	void set_figure(Object *p_ped);
 	void set_volume_db(double p_db) { volume_db = (float)p_db; }
 	// B16 (Yasin, 20 Nov: "i think our footsteps dont play in the game yet"): the player's own steps played at -12 dB walking,
