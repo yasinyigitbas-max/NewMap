@@ -14,6 +14,7 @@
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_vector2_array.hpp>
+#include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 
@@ -64,6 +65,11 @@ bool usable_pavement(int p_seg);
 // The phone's map: pavements (0) or crossings (1) as (x, z) pairs, a point every 6 m or so along each line
 // (CityCrowd::map_lines, moved; lines too short to walk are left out).
 godot::PackedVector2Array map_lines(int p_kind);
+// (tools: the collision-hole audit) a point every p_step m along every line (CityCrowd::walk_points, moved), and the same
+// swept across each line's width less p_margin every p_across m: {points, kinds (0 pavement, 1 crossing)}
+// (CityCrowd::walk_points_across, moved; lines too short to walk are left out)
+godot::PackedVector3Array walk_points(double p_step);
+godot::Dictionary walk_points_across(double p_step, double p_across, double p_margin);
 
 } // namespace walkg
 
@@ -79,6 +85,8 @@ protected:
 public:
 	static Dictionary pavement_near(const Vector3 &p_at, double p_max_d) { walkg::load(); return walkg::pavement_near(p_at, p_max_d); }
 	static PackedVector2Array map_lines(int p_kind) { walkg::load(); return walkg::map_lines(p_kind); }
+	static PackedVector3Array walk_points(double p_step) { walkg::load(); return walkg::walk_points(p_step); }
+	static Dictionary walk_points_across(double p_step, double p_across, double p_margin) { walkg::load(); return walkg::walk_points_across(p_step, p_across, p_margin); }
 };
 
 } // namespace godot

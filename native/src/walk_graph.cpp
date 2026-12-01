@@ -163,9 +163,43 @@ PackedVector2Array map_lines(int p_kind) {
 	return out;
 }
 
+PackedVector3Array walk_points(double p_step) {
+	PackedVector3Array out;
+	const float step = std::max((float)p_step, 0.25f);
+	for (size_t k = 0; k < shared.segs.size(); k++) {
+		const Seg &S = shared.segs[k];
+		if (S.np < 2) continue;   // (the crowd's own read past such a line's start: points of another line)
+		const int m = std::max(1, (int)(S.len / step));
+		int h = 0; float x, y, z, tx, tz;
+		for (int q = 0; q <= m; q++) { shared.at(S, S.len * (float)q / (float)m, 0.0f, h, x, y, z, tx, tz); out.push_back(Vector3(x, y, z)); }
+	}
+	return out;
+}
+
+Dictionary walk_points_across(double p_step, double p_across, double p_margin) {
+	PackedVector3Array out; PackedByteArray kinds;
+	const float step = std::max((float)p_step, 0.25f), across = std::max((float)p_across, 0.1f);
+	for (size_t k = 0; k < shared.segs.size(); k++) {
+		const Seg &S = shared.segs[k];
+		if (S.np < 2) continue;
+		const float half = std::max(S.hw - (float)p_margin, 0.0f);
+		const int m = std::max(1, (int)(S.len / step)), na = std::max(1, (int)std::ceil(2.0f * half / across));
+		int h = 0; float x, y, z, tx, tz;
+		for (int q = 0; q <= m; q++)
+			for (int a = 0; a <= na; a++) {
+				shared.at(S, S.len * (float)q / (float)m, -half + 2.0f * half * (float)a / (float)na, h, x, y, z, tx, tz);
+				out.push_back(Vector3(x, y, z)); kinds.push_back((uint8_t)(S.kind == 1 ? 1 : 0));
+			}
+	}
+	Dictionary d; d["points"] = out; d["kinds"] = kinds;
+	return d;
+}
+
 } // namespace walkg
 
 void WalkGraph::_bind_methods() {
 	ClassDB::bind_static_method("WalkGraph", D_METHOD("pavement_near", "at", "max_distance"), &WalkGraph::pavement_near);
 	ClassDB::bind_static_method("WalkGraph", D_METHOD("map_lines", "kind"), &WalkGraph::map_lines);
+	ClassDB::bind_static_method("WalkGraph", D_METHOD("walk_points", "step"), &WalkGraph::walk_points);
+	ClassDB::bind_static_method("WalkGraph", D_METHOD("walk_points_across", "step", "across", "margin"), &WalkGraph::walk_points_across);
 }

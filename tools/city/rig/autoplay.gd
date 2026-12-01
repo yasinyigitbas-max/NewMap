@@ -192,6 +192,8 @@ func _process(delta: float) -> void:
 				var crh := float((crowd.call(&"stats") as Dictionary).get("hour", -1.0)) if crowd else -1.0
 				var cwd := int((crowd.call(&"stats") as Dictionary).get("weekday", -1)) if crowd else -1
 				var th := float(trf.get(&"hour")) if trf else -1.0
+				# (2 Dec, the crowd's cut: with no crowd its hour and weekday are not asked; the clock's own weekday is)
+				if crowd == null: crh = ch; cwd = int(ClassDB.class_call_static(&"CityClock", &"get_weekday"))
 				var same := absf(gh - ch) < 0.001 and absf(crh - ch) < 0.02 and absf(th - ch) < 0.02
 				_check(same and int(game.call(&"get_day")) == 1 and cwd == 5, "one clock: the game %.3f, the clock %.3f, the crowd %.3f (weekday %d), the traffic %.3f, day %d" % [gh, ch, crh, cwd, th, int(game.call(&"get_day"))])
 			# (1 Dec) the city's sound is the world's, not the crowd's (before, the crowd made it), and it plays the place
@@ -228,8 +230,9 @@ func _process(delta: float) -> void:
 			# 0 whenever the cards are on, so this check failed on every build with the cards and passed only on R11, the
 			# build whose cards were off. Either way of drawing the far crowd counts)
 			var cards_most := int((crowd.call(&"stats") as Dictionary).get("cards_most", 0)) if crowd else 0
-			_check(far_most > 0 or cards_most > 0, "the far crowd is drawn, from the new bodies (most %d far figures, %d cards)" % [far_most, cards_most])      # (29 Nov, Yasin: "far people are supposed to be drawn.. just with the new npc bodies")
-			_check(new_most > 0, "new people seen near him (most %d at once)" % new_most)
+			if crowd == null: _say("no people until the new crowd (phase 1): the far crowd and the people near him are not checked")      # (2 Dec, the crowd's cut)
+			if crowd: _check(far_most > 0 or cards_most > 0, "the far crowd is drawn, from the new bodies (most %d far figures, %d cards)" % [far_most, cards_most])      # (29 Nov, Yasin: "far people are supposed to be drawn.. just with the new npc bodies")
+			if crowd: _check(new_most > 0, "new people seen near him (most %d at once)" % new_most)
 			if crowd:      # (29 Nov, Yasin: "triangle people are still there ... i just saw them snap into near people") a far figure
 				# drawn close to the camera is a triangle person: within 10 m there must be none
 				var cs2: Dictionary = crowd.call(&"stats")

@@ -27,14 +27,12 @@ func _initialize() -> void:
 			var f := a.trim_prefix("--at=").split_floats(","); at = Vector3(f[0], 0, f[1])
 	RenderingServer.global_shader_parameter_add(&"refl_env", RenderingServer.GLOBAL_VAR_TYPE_VEC2, Vector2(1.0, 0.0))
 	traffic = ClassDB.instantiate(&"CityTraffic"); traffic.set(&"max_cars", 30); root.add_child(traffic)
-	crowd = ClassDB.instantiate(&"CityCrowd"); crowd.set(&"max_people", 30); root.add_child(crowd)
-	crowd.call(&"set_traffic", traffic)
+	# (2 Dec, the crowd's cut: no crowd; the map's pavements and pins come from the walk lines and the places)
 	var g := StaticBody3D.new(); var cs := CollisionShape3D.new(); var sh := BoxShape3D.new(); sh.size = Vector3(400, 2, 400); cs.shape = sh; g.add_child(cs); g.position = at + Vector3(0, 5.0, 0); root.add_child(g)
 	player = ClassDB.instantiate(&"CityPlayer"); player.position = at + Vector3(0, 6.2, 0); root.add_child(player)
-	crowd.call(&"set_player", player)
 	if traffic and traffic.has_method(&"set_player_on_foot"): traffic.call(&"set_player_on_foot", player)      # (1 Dec: the drivers see him on foot, no longer through the crowd)
 	hud = ClassDB.instantiate(&"CityHud"); root.add_child(hud)
-	hud.call(&"set_player", player); hud.call(&"set_world", crowd, traffic)
+	hud.call(&"set_player", player); hud.call(&"set_world", null, traffic)
 
 func _process(_delta: float) -> bool:
 	t += _delta

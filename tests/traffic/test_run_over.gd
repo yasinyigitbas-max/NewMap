@@ -72,11 +72,7 @@ func _initialize() -> void:
 	traffic = ClassDB.instantiate(&"CityTraffic")
 	traffic.set(&"max_cars", 24); traffic.set(&"parked", false); traffic.set(&"cyclists", 0); traffic.set(&"buses", false)
 	root.add_child(traffic)
-	crowd = ClassDB.instantiate(&"CityCrowd")
-	crowd.set(&"max_people", 40); crowd.set(&"hour", 12.5)
-	crowd.set_meta(&"active_rag", true)
-	root.add_child(crowd)
-	crowd.call(&"set_traffic", traffic)
+	# (2 Dec, the crowd's cut: no crowd; the traffic sees him and his own new body falls, CityPlayer.fall_state)
 	if shots != "":
 		var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-50, 30, 0); root.add_child(sun)
 		var we := WorldEnvironment.new(); var env := Environment.new(); env.background_mode = Environment.BG_COLOR; env.background_color = Color(0.6, 0.7, 0.82)
@@ -124,9 +120,9 @@ func _process(delta: float) -> bool:
 				# and the crowd's near people drawn as the new bodies; --oldplayer: the old figure)
 				if not old_player and ResourceLoader.exists("res://traversal/character/library.res"):
 					player.call(&"set_traversal", true)
-					crowd.call(&"set_trav_people", true)
+					pass
 					print("RUNOVER the player is on the traversal body")
-				crowd.call(&"set_player", player)
+				pass
 				if traffic and traffic.has_method(&"set_player_on_foot"): traffic.call(&"set_player_on_foot", player)      # (1 Dec: the drivers see him on foot, no longer through the crowd)
 			if not _pick():
 				if t > 90.0: _check(false, "no car on a straight stretch came (trial %d)" % trial); _finish(); return true
@@ -212,7 +208,9 @@ func _finish() -> void:
 		else: clean += 1
 		if float(r.d) < float(r.lo) - 3.0 and not bool(r.hit): wrong.append("%.0f m at %.0f km/h: not hit (it should be: it needs %.0f m)" % [r.d, float(r.v) * 3.6, r.lo])
 		if float(r.d) > float(r.hi) + 3.0 and bool(r.hit): wrong.append("%.0f m at %.0f km/h: hit (it had %.0f m to stop)" % [r.d, float(r.v) * 3.6, r.hi])
-		if bool(r.hit) and (not bool(r.down) or float(r.up) < 0.0 or float(r.up) > 12.0): wrong.append("%.0f m: hit but %s" % [r.d, "he never went down" if not bool(r.down) else "he was not up again within 12 s"])
+		# (2 Dec) a hit faster than 2.5 m/s knocks him down (the rule, CityPlayer::car_hit: the old crowd's own); a slower touch
+		# (a car that nearly stopped) is a bump: he may stay on his feet
+		if bool(r.hit) and float(r.hit_v) > 2.5 and (not bool(r.down) or float(r.up) < 0.0 or float(r.up) > 12.0): wrong.append("%.0f m: hit but %s" % [r.d, "he never went down" if not bool(r.down) else "he was not up again within 12 s"])
 	print("RUNOVER %d trials: %d hits, %d stops (hits by other cars than the one he jumped at: %d)" % [results.size(), hits, clean, other_hits])
 	_check(results.size() >= 5, "enough trials (%d)" % results.size())
 	_check(hits >= 2, "a car hits him when he jumps in too late for it to stop (%d hits)" % hits)

@@ -26,9 +26,9 @@ var y_near := 0.0
 var cam: Camera3D
 
 func _initialize() -> void:
-	if not ClassDB.class_exists(&"CitySky") or not ClassDB.class_exists(&"CityCrowd"):
+	if not ClassDB.class_exists(&"CitySky"):
 		print("SKY ERROR the native module is not built: run  bash native/build.sh"); print("RESULT FAIL"); quit(1); return
-	no_crowd = "--nocrowd" in OS.get_cmdline_user_args()
+	no_crowd = "--nocrowd" in OS.get_cmdline_user_args() or not ClassDB.class_exists(&"CityCrowd")      # (2 Dec: no crowd since its cut)
 	if not no_crowd:
 		crowd = ClassDB.instantiate(&"CityCrowd")
 		crowd.set(&"max_people", 150); crowd.set(&"density", 3.0)

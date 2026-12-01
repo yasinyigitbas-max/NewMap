@@ -313,45 +313,11 @@ func _ready() -> void:
 			if ClassDB.class_exists(&"CityCarLights"):      # look uplift (28 Nov): the nearest moving cars' headlights light the road at night
 				var cl: Node = ClassDB.instantiate(&"CityCarLights"); cl.call(&"set_traffic", traffic); add_child(cl)
 		else: push_error("RIG ERROR --traffic needs the native module (bash native/build.sh): no traffic in this run")
-	if int(opt.people) > 0:       # the people: one C++ node (CityCrowd); it follows the streamer's cells and is joined to the traffic
-		if ClassDB.class_exists(&"CityCrowd"):
-			people = ClassDB.instantiate(&"CityCrowd")
-			people.set(&"max_people", int(opt.people)); people.set(&"density", float(opt.pdensity))
-			# (29 Nov night, perf-2x) --perf=N: the crowd's cheaper ways (CityCrowd::PERF_*, city_crowd.h; 0 = as before);
-			# --midsplit=A,B: the middle tier's simplified level from A m (dissolving A..B), as the set_mid_split property
-			people.set_meta(&"perf", int(opt.perf))
-			# (30 Nov) --localpeds: where people go, the street life (CityCrowd, cfg.local in native/src/ped_crowd.h; off = the
-			# old goals 120-520 m away); reports/CROWD BEHAVIOUR.md
-			# (30 Nov, Yasin: "yes turn on ragdolls and new routines and clothes colors") in the game all three are on; --nolocalpeds,
-			# --noactiverag, --noclothesdye turn each off for a measuring run
-			# (30 Nov, build R8, Yasin: "business people are begging with signs" - "not just beggars, other roles are false too")
-			# the routines and street life OFF again in the game until their roles match their bodies; --localpeds for a run
-			# (30 Nov, later: "i need ragdolls and new routines active in the game too") ON again; the roles are to be fixed
-			if "--localpeds" in all_args or (game != null and not ("--nolocalpeds" in all_args)): people.set_meta(&"local_peds", true)
-			# (30 Nov) --activerag: the graded reactions and the active ragdoll on the new bodies (brush / stagger / fall
-			# and get up; the player feels it too); native/src/city_crowd_react.cpp, reports/RAGDOLL STUDY.md. Off = as before
-			# (30 Nov, build R8, Yasin: "the game is crawling. its unplayable") the ragdolls OFF again in the game until they are
-			# measured on the phone with people bumped into (the autoplay never touches anybody); --activerag for a run
-			if "--activerag" in all_args or (game != null and not ("--noactiverag" in all_args)): people.set_meta(&"active_rag", true)
-			# (30 Nov) --clothesdye: everybody not in a uniform in his own colours (native/src/city_crowd_dye.cpp; off = the
-			# bodies' clothes as made); reports/CROWD CLOTHES.md
-			if "--clothesdye" in all_args or (game != null and not ("--noclothesdye" in all_args)): people.set_meta(&"clothes_dye", true)
-			# (30 Nov) the rounds one by one: --rounds-off=dancer,mime (or all); names in native/src/ped_goals.cpp Crowd::JOBS
-			for a6: String in all_args:
-				if a6.begins_with("--rounds-off="): people.set_meta(&"rounds_off", a6.trim_prefix("--rounds-off="))
-			if String(opt.midsplit) != "":
-				var ms := String(opt.midsplit).split(",")
-				if ms.size() == 2: people.set(&"mid_split", Vector2(float(ms[0]), float(ms[1])))
-			# (29 Nov, the middle tier: native/src/city_crowd_mid.cpp) 8 full bodies; everybody else within ~27 m is the middle
-			# figure of his own body, farther the card of his body. `-- --nearmax=N` for another count
-			if new_people:
-				var nm := 8
-				for a in all_args: if String(a).begins_with("--nearmax="): nm = int(String(a).get_slice("=", 1))
-				people.set(&"near_max", nm)
-			people.call(&"attach", st)
-			if traffic: people.call(&"set_traffic", traffic)
-			add_child(people)
-		else: push_error("RIG ERROR --people needs the native module (bash native/build.sh): no people in this run")
+	# (2 Dec, the crowd's cut: reports/NEW CROWD DESIGN.md section 2) THE PEOPLE: the old crowd (C++ CityCrowd: its street
+	# life, ragdolls, clothes dye, rounds, middle and far figures) is deleted; it can be read at the git tag crowd-v1-final.
+	# Until the new crowd (phase 1) the city has only him: --people=N (and the game's own 200) make nobody; `people` stays
+	# null, and everything that used it is skipped where it asks for it
+	if int(opt.people) > 0: _say("no people until the new crowd (phase 1): --people=%d makes nobody" % int(opt.people))
 	# (30 Nov) the sky: the zeppelins with the shops' ads looping round the island (silent) and the Navy jet passing low
 	# or high now and then (loud), C++ CitySky (native/src/city_sky.h). On in the game; --nosky leaves it out, --sky
 	# puts it into a measuring run

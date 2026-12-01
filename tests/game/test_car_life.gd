@@ -468,30 +468,26 @@ func _run() -> void:
 	far_car.call(&"leave")
 	await get_out()
 
-	# 11b. the hijack's people join the crowd: with a crowd in the world (CityCrowd), the pulled-out driver and the passenger,
-	# once out and running, are handed to it (a walker each, running on as a robbed driver) and their bodies put away
-	var crowd: Node3D = ClassDB.instantiate(&"CityCrowd")
-	crowd.set(&"max_people", 30)
-	crowd.set(&"hour", 12.5)
-	root.add_child(crowd)
-	await tick(30)
+	# 11b. the hijack's people get out and go: the pulled-out driver and the passenger, once out, walk away from the car and
+	# are put away only out of view (city_car_door.cpp). (2 Dec, the crowd's cut: before, they were handed to the crowd as
+	# walkers of its own; no crowd until the new one)
 	var jc := car_at(2, Vector3(0.0, 0.0, 44.0), Color(0.3, 0.5, 0.3))
 	await tick(10)
 	player.call(&"stand_at", jc.global_transform * Vector3(2.6, 0.05, -1.4), 0.0)
 	player.set_meta(&"_car", jc)
 	await tick(30)
-	begin("11b_hijack_people_join_crowd", null)
-	var j0 := int((crowd.call(&"stats") as Dictionary).get("hijacked_joined", -1))
-	ok(bool(jc.call(&"hijack_node", player, "pull", false, true)), "11b TAKE CAR (by hand, a passenger), a crowd in the world")
-	var joined := await until(func() -> bool: return int(jc.call(&"get_occ_joined")) >= 2, 40.0)
-	var st: Dictionary = crowd.call(&"stats")
-	ok(joined and jc.call(&"get_occupant", 0) == null and jc.call(&"get_occupant", 1) == null, "11b both handed to the crowd, their bodies put away (%d)" % int(jc.call(&"get_occ_joined")))
-	ok(int(st.get("hijacked_joined", -1)) - j0 == 2, "11b the crowd took them in (hijacked_joined %d)" % (int(st.get("hijacked_joined", -1)) - j0))
+	begin("11b_hijack_people_walk_away", null)
+	ok(bool(jc.call(&"hijack_node", player, "pull", false, true)), "11b TAKE CAR (by hand, a passenger)")
+	var away := await until(func() -> bool:
+		for i in 2:
+			var o: Node3D = jc.call(&"get_occupant", i)
+			if o != null and o.global_position.distance_to(jc.global_position) < 3.0: return false
+		return true, 40.0)
+	ok(away, "11b both out and away from the car (or already put away out of view): %s, %s" % [str(jc.call(&"get_occupant", 0)), str(jc.call(&"get_occupant", 1))])
 	await until(func() -> bool: return bool(jc.call(&"is_seated")), 30.0)
 	end_flow()
 	jc.call(&"leave")
 	await get_out()
-	crowd.queue_free()
 	await tick(5)
 
 	# 12. does he fit in every car? (29 Nov, Yasin: "his head poked out of the roof and feet were visible under"): seated in

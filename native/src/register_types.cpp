@@ -13,8 +13,6 @@
 #include "world_places.h"
 #include "city_seats.h"
 #include "city_hud.h"
-#include "city_law.h"
-#include "city_shops.h"
 #include "city_phone.h"
 #include "hand_grip.h"
 #include "body_layer.h"
@@ -22,9 +20,7 @@
 #include "city_ped.h"
 #include "city_traffic.h"
 #include "anim_retarget.h"
-#include "city_crowd.h"
 #include "city_player.h"
-#include "city_talk.h"
 #include "people_bake.h"
 #include "people_places.h"
 #include "street_graph.h"
@@ -76,9 +72,8 @@ void initialize_coronado_city(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(CityGame);      // the game's shell: text, clock, settings, saves, loading screen, menus, pause, game over       // a car to drive: the physical car (veh_dyn) on the engine's body
 	GDREGISTER_CLASS(CityPed);       // one person with a real body: animation, and a body that balances, falls and gets up
 	GDREGISTER_CLASS(StreetGraph);   // tool time: the streets as traffic and people need them, from the baked city
-	GDREGISTER_CLASS(CityShops);     // the people in the shops: a cashier, customers, paying
-	GDREGISTER_CLASS(CityLaw);       // the police, the ambulance and the small crimes of the street
-	GDREGISTER_CLASS(CityCrowd);     // the people of the map: who walks where and what they do, and how they are drawn
+	// (2 Dec, the crowd's cut: CityCrowd deleted, reports/NEW CROWD DESIGN.md; CityShops, CityLaw, CityTalk wait in native/later/,
+	// unbuilt, until their phases 6, 8 and 5)
 	GDREGISTER_CLASS(CityRooms);     // the shops' rooms woken by distance, their doors swung (B14)
 	GDREGISTER_CLASS(CitySkyline);   // the San Diego ring round the horizon (port of tools/city/look/skyline.gd)
 	GDREGISTER_CLASS(CityCarLights);  // real spot lights on the nearest moving cars at night (look uplift, 28 Nov)
@@ -91,12 +86,10 @@ void initialize_coronado_city(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(CityAmbience);  // the sound of the place: surf, bay, gulls, birds, crickets, wind, traffic hum, rain (B3)
 	GDREGISTER_CLASS(FootSteps);     // footsteps by what the ground is made of (B16)
 	GDREGISTER_CLASS(CityPlayer);    // a person to walk the city with (the test app's stand-in for the game's player)
-	GDREGISTER_CLASS(CityTalk);      // talking to the people: the lines, who remembers the player, captions, choices, the recorded voices
 	GDREGISTER_CLASS(AnimRetarget);  // tool time: the Quaternius animation library's clips fitted to the game's figure
 	GDREGISTER_CLASS(PeopleBake);    // tool time: the far figures of the crowd, every body posed once
 	GDREGISTER_CLASS(PeoplePlaces);  // tool time: the places people go (doors, benches, bus stops ...), from the pieces and the shop list
 #ifdef TRAV_IN_GAME
-	GDREGISTER_CLASS(CityTravTape);  // the input of a new body of the crowd (city_crowd_trav.cpp)
 	GDREGISTER_CLASS(ReactMod);      // (30 Nov, active_rag) the brush and the hand-back on a new body's skeleton (city_react.h)
 	GDREGISTER_CLASS(ReactMove);     // ... a take played as a move: the get-up, the player's stagger
 	trav_register_classes();         // the traversal system (native/traversal/src), compiled into this module: one library, every platform

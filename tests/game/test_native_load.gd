@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/game/test_native_load.gd
 func _initialize() -> void:
 	var fails := 0
-	for c in ["CityGame", "CityCrowd", "CityTraffic", "CityPlayer", "CityCar", "CityTalk", "FootSteps", "CityAmbience", "EngineSound"]:
+	for c in ["CityGame", "CityTraffic", "CityPlayer", "CityCar", "FootSteps", "CityAmbience", "EngineSound", "CitySky", "CitySeats"]:      # (2 Dec: CityCrowd deleted, CityTalk set aside: the crowd's cut)
 		var ok := ClassDB.class_exists(c) and ClassDB.can_instantiate(c)
 		var o: Object = ClassDB.instantiate(c) if ok else null
 		if o == null: fails += 1

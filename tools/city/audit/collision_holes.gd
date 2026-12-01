@@ -7,7 +7,7 @@ extends SceneTree
 ## straight down at every point (from 1.5 m over the drawn surface to 1.5 m under it, the world's layer). A point with no
 ## ground is a hole; neighbouring ones are one hole. Writes map_dc/coronado/city_kit/review/collision_holes_19nov/
 ## holes.txt (each hole: where, how big, road or pavement, which cell) and holes.json, and prints the totals.
-## The work of finding the points is C++ (CityTraffic.lane_points, CityCrowd.walk_points); this only drives it.
+## The work of finding the points is C++ (CityTraffic.lane_points, WalkGraph.walk_points; before 2 Dec, the old crowd's); this only drives it.
 ## FULL WIDTH (19 Nov, the collision-holes job; the default since): the centre lines missed a 4 m hole at a downtown
 ## corner. Now every pavement and crossing is swept over the whole width people may use (CityCrowd.walk_points_across:
 ## a row across it every --step, --across apart, --margin short of each edge) and every lane over --lane_half each side
@@ -17,7 +17,7 @@ const STREAM_CLASS := &"CityStream"      # the streamer is C++ since 20 Nov (nat
 const OUT := "res://map_dc/coronado/city_kit/review/collision_holes_19nov/"
 var st: Node
 var traffic: Node
-var crowd: Node
+var crowd: Node      # (2 Dec: unused since the crowd's cut; the walk lines answer)
 var cells_todo: Array = []          # [key, centre, points (PackedVector3Array), kinds (PackedByteArray)]
 var ci := -1
 var t_cell := 0.0
@@ -44,10 +44,9 @@ func _initialize() -> void:
 	st = ClassDB.instantiate(STREAM_CLASS); st.name = "City"; st.show_cells = false; st.col_range = 0.0; st.bodies_per_frame = 60; st.body_tris_per_frame = 60000; st.col_ms_per_frame = 40.0; st.max_cells = 12
 	root.add_child(st)
 	traffic = ClassDB.instantiate(&"CityTraffic")
-	crowd = ClassDB.instantiate(&"CityCrowd")
+	# (2 Dec, the crowd's cut: the pavements' points come from the walk lines, WalkGraph; before, the old crowd's)
 	if not traffic.load_streets("res://map_dc/coronado/city_kit/traffic/streets.bin"):
 		print("HOLES ERROR no streets"); quit(1); return
-	root.add_child(crowd)      # (the crowd reads its pavements in _ready)
 
 func _cell_of(p: Vector3) -> Vector2i: return Vector2i(floori(p.x / 200.0), floori(p.z / 200.0))
 
@@ -56,11 +55,11 @@ func _gather() -> void:
 	# kinds: 0 road (lanes, junction paths), 1 pavement, 2 crossing
 	var pts: Array = []; var pk: Array = []
 	if wide:
-		var w: Dictionary = crowd.call(&"walk_points_across", step, across, margin)
+		var w: Dictionary = ClassDB.class_call_static(&"WalkGraph", &"walk_points_across", step, across, margin)
 		var wk := PackedByteArray()
 		for k: int in (w.kinds as PackedByteArray): wk.append(1 + k)
 		pts = [traffic.call(&"lane_points_across", step, lane_half, across), w.points]; pk = [null, wk]
-	else: pts = [traffic.call(&"lane_points", step), crowd.call(&"walk_points", step)]; pk = [null, null]
+	else: pts = [traffic.call(&"lane_points", step), ClassDB.class_call_static(&"WalkGraph", &"walk_points", step)]; pk = [null, null]
 	for kind in 2:
 		var arr: PackedVector3Array = pts[kind]
 		for i in arr.size():

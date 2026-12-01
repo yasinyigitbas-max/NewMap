@@ -66,10 +66,9 @@ func _process(delta: float) -> bool:
 						var y := _sky(pl.global_position + Vector3(dx, 0, dz), [])
 						row += ("  ----" if y < -900.0 else " %5.2f" % y)
 					print("START   probe z%+d:%s" % [dz, row])
-			var people: Node = null
-			for c in w.get_children(): if c.get_class() == "CityCrowd": people = c
-			if car and people:
-				var pv: Dictionary = people.call(&"pavement_near", car.global_position, 0.3)
+			# (2 Dec, the crowd's cut: the walk lines answer where the pavement is, WalkGraph; before, the old crowd)
+			if car:
+				var pv: Dictionary = ClassDB.class_call_static(&"WalkGraph", &"pavement_near", car.global_position, 0.3)
 				_check(not bool(pv.ok), "the car is on the road, not on the pavement")
 			if pl and bike: _check(pl.global_position.distance_to(bike.global_position) < 3.0, "the bicycle is beside him (%.1f m)" % pl.global_position.distance_to(bike.global_position))
 			if pl and car: _check(pl.global_position.distance_to(car.global_position) < 5.0, "the car is beside him (%.1f m)" % pl.global_position.distance_to(car.global_position))

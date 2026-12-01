@@ -46,10 +46,12 @@ func _process(delta: float) -> bool:
 		1:
 			if t - t0 < 0.5: return false
 			_check(_near(float(traffic.get(&"hour")), 12.0), "no crowd, two game hours later: the traffic's hour %.3f is the clock's %.3f" % [float(traffic.get(&"hour")), CityClock.get_hour()])
-			crowd = ClassDB.instantiate(&"CityCrowd"); crowd.set(&"max_people", 40); root.add_child(crowd)
+			# (2 Dec, the crowd's cut: no crowd to join in the middle until the new one; the clock is set directly then)
+			if ClassDB.class_exists(&"CityCrowd"): crowd = ClassDB.instantiate(&"CityCrowd"); crowd.set(&"max_people", 40); root.add_child(crowd)
 			step = 2; t0 = t
 		2:      # with the crowd: it reads the clock, and its old properties set the clock
 			if t - t0 < 2.0: return false
+			if crowd == null: CityClock.set_hour(14.0); step = 3; t0 = t; return false
 			var s: Dictionary = crowd.call(&"stats")
 			_check(_near(float(s.hour), 12.0) and int(s.weekday) == 2, "with the crowd: its hour %.3f and weekday %d are the clock's" % [float(s.hour), int(s.weekday)])
 			crowd.set(&"hour", 14.0); crowd.set(&"rain", 1.0)
@@ -64,10 +66,10 @@ func _process(delta: float) -> bool:
 			step = 4; t0 = t
 		4:
 			if t - t0 < 0.5: return false
-			var s2: Dictionary = crowd.call(&"stats")
+			var s2: Dictionary = crowd.call(&"stats") if crowd else {"hour": CityClock.get_hour(), "weekday": CityClock.get_weekday()}
 			_check(_near(float(s2.hour), 0.5) and int(s2.weekday) == 3, "the crowd turns with it: %.3f, weekday %d" % [float(s2.hour), int(s2.weekday)])
 			_check(_near(float(traffic.get(&"hour")), 0.5), "the traffic turns with it: %.3f" % float(traffic.get(&"hour")))
-			crowd.queue_free(); crowd = null
+			if crowd: crowd.queue_free(); crowd = null
 			step = 5; t0 = t
 		5:      # the crowd gone again: the clock and the traffic go on without it
 			if t - t0 < 0.5: return false

@@ -70,7 +70,7 @@ func _initialize() -> void:
 		elif a == "--sample-walk": sample_walk = true
 		elif a.begins_with("--slow="): slow_ms = float(a.substr(7))
 		elif a == "--hash": do_hash = true
-	if not ClassDB.class_exists(&"CityCrowd") or not ClassDB.class_exists(&"TravBody"):
+	if not ClassDB.class_exists(&"TravBody"):
 		print("BENCH ERROR the native module is not built with the traversal classes"); quit(1); return
 	stream = ClassDB.instantiate(&"CityStream")      # (only for perf_take: never in the tree)
 	if n_traffic > 0:
@@ -79,7 +79,7 @@ func _initialize() -> void:
 		traffic.set(&"cyclists", 0)
 		if traffic.has_method(&"set_wheel_men"): traffic.call(&"set_wheel_men", wheelmen)
 		root.add_child(traffic)
-	if people > 0:
+	if people > 0 and ClassDB.class_exists(&"CityCrowd"):      # (2 Dec: no crowd since its cut: the bench runs without people)
 		crowd = ClassDB.instantiate(&"CityCrowd")
 		crowd.set(&"max_people", people); crowd.set(&"hour", 12.5); crowd.set(&"density", 1.0); crowd.set(&"near_max", nearmax)
 		crowd.set_meta(&"trav_fixed_clock", true)
