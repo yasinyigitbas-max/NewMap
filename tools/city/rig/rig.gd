@@ -336,15 +336,6 @@ func _ready() -> void:
 			# (30 Nov) --clothesdye: everybody not in a uniform in his own colours (native/src/city_crowd_dye.cpp; off = the
 			# bodies' clothes as made); reports/CROWD CLOTHES.md
 			if "--clothesdye" in all_args or (game != null and not ("--noclothesdye" in all_args)): people.set_meta(&"clothes_dye", true)
-			# (30 Nov) the sky: the zeppelins with the shops' ads looping round the island (silent) and the Navy jet passing low
-			# or high now and then (loud), C++ CitySky (native/src/city_sky.h). On in the game; --nosky leaves it out, --sky
-			# puts it into a measuring run
-			if ClassDB.class_exists(&"CitySky") and (game != null or "--sky" in all_args) and not ("--nosky" in all_args):
-				var sky: Node = ClassDB.instantiate(&"CitySky"); sky.name = "Sky"; sky.call(&"set_crowd", people); add_child(sky)
-				# (each part on its own: --nozeppelins, --nojets, --noliners)
-				if "--nozeppelins" in all_args: sky.set(&"zeppelins", false)
-				if "--nojets" in all_args: sky.set(&"jets", false)
-				if "--noliners" in all_args: sky.set(&"liners", false)
 			# (30 Nov) the rounds one by one: --rounds-off=dancer,mime (or all); names in native/src/ped_goals.cpp Crowd::JOBS
 			for a6: String in all_args:
 				if a6.begins_with("--rounds-off="): people.set_meta(&"rounds_off", a6.trim_prefix("--rounds-off="))
@@ -361,6 +352,20 @@ func _ready() -> void:
 			if traffic: people.call(&"set_traffic", traffic)
 			add_child(people)
 		else: push_error("RIG ERROR --people needs the native module (bash native/build.sh): no people in this run")
+	# (30 Nov) the sky: the zeppelins with the shops' ads looping round the island (silent) and the Navy jet passing low
+	# or high now and then (loud), C++ CitySky (native/src/city_sky.h). On in the game; --nosky leaves it out, --sky
+	# puts it into a measuring run
+	# (1 Dec, the crowd's rebuild, phase 0: reports/NEW CROWD DESIGN.md section 2) made by the world, with or without
+	# people (before, only inside the people's setup: no people, no sky); given the crowd only for the people in the
+	# street who look up at a low jet
+	if ClassDB.class_exists(&"CitySky") and (game != null or "--sky" in all_args) and not ("--nosky" in all_args):
+		var sky: Node = ClassDB.instantiate(&"CitySky"); sky.name = "Sky"; add_child(sky)
+		if people: sky.call(&"set_crowd", people)
+		# (each part on its own: --nozeppelins, --nojets, --noliners)
+		if "--nozeppelins" in all_args: sky.set(&"zeppelins", false)
+		if "--nojets" in all_args: sky.set(&"jets", false)
+		if "--noliners" in all_args: sky.set(&"liners", false)
+		_say("the sky is the world's: zeppelins %s, jets %s, liners %s, people to look up %s" % [str(sky.get(&"zeppelins")), str(sky.get(&"jets")), str(sky.get(&"liners")), "yes" if people else "none"])
 	cam = Camera3D.new(); cam.fov = 74.0; cam.near = 0.08; cam.far = 900.0; add_child(cam); cam.current = true      # the game's driving camera
 	var layer := CanvasLayer.new(); add_child(layer)
 	hud = Label.new(); hud.position = Vector2(24, 24); hud.add_theme_font_size_override("font_size", 26); hud.add_theme_color_override("font_outline_color", Color.BLACK); hud.add_theme_constant_override("outline_size", 8); layer.add_child(hud)

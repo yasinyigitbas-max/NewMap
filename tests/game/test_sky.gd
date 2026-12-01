@@ -6,8 +6,11 @@ extends SceneTree
 ## their three levels and move along their loops at about 10 m/s, 170-230 m up; a LOW pass (forced) crosses near the camera, is
 ## drawn only while it passes, plays its roar near its nearest point, pulls up afterwards, and people in the street
 ## stop to look up; a HIGH pass plays its roar quieter. Pictures are not taken (headless): how it LOOKS is not checked.
+## (1 Dec, the crowd's rebuild, phase 0) `-- --nocrowd`: the sky alone, as in a world with no people: every check the
+## same but the people looking up (nobody to look); the sky must not need the crowd.
 
 var crowd: Node
+var no_crowd := false
 var sky: Node
 var t := 0.0
 var step := 0
@@ -25,12 +28,16 @@ var cam: Camera3D
 func _initialize() -> void:
 	if not ClassDB.class_exists(&"CitySky") or not ClassDB.class_exists(&"CityCrowd"):
 		print("SKY ERROR the native module is not built: run  bash native/build.sh"); print("RESULT FAIL"); quit(1); return
-	crowd = ClassDB.instantiate(&"CityCrowd")
-	crowd.set(&"max_people", 150); crowd.set(&"hour", 12.5); crowd.set(&"density", 3.0)
-	root.add_child(crowd)
+	no_crowd = "--nocrowd" in OS.get_cmdline_user_args()
+	if not no_crowd:
+		crowd = ClassDB.instantiate(&"CityCrowd")
+		crowd.set(&"max_people", 150); crowd.set(&"density", 3.0)
+		root.add_child(crowd)
+	CityClock.set_hour(12.5)
+	print("SKY %s" % ("the sky alone: no crowd" if no_crowd else "the sky with the crowd"))
 	cam = Camera3D.new(); cam.position = Vector3(0, 2, -600); root.add_child(cam); cam.current = true
 	sky = ClassDB.instantiate(&"CitySky")
-	sky.call(&"set_crowd", crowd)
+	if crowd: sky.call(&"set_crowd", crowd)
 	sky.set(&"jet_every", Vector2(100000, 100000))      # (no pass of its own: the test calls them)
 	root.add_child(sky)
 
@@ -39,6 +46,7 @@ func _check(ok: bool, what: String) -> void:
 	print("SKY %s: %s" % ["ok" if ok else "FAIL", what])
 
 func _stared() -> int:
+	if crowd == null: return 0
 	var st: Dictionary = crowd.call(&"stats")
 	return int(st.get("stared", 0))
 
@@ -79,7 +87,7 @@ func _physics_process(delta: float) -> bool:
 			_check(vis_seen and nearest < 450.0, "a low pass crossed near the camera (nearest %.0f m, %.0f m up)" % [nearest, y_near])
 			_check(climb, "it pulled up after it passed")
 			_check(roar_seen, "its roar played")
-			_check(_stared() > stared0, "people in the street stopped to look up (%d)" % (_stared() - stared0))
+			if not no_crowd: _check(_stared() > stared0, "people in the street stopped to look up (%d)" % (_stared() - stared0))
 			roar_seen = false; nearest = 1.0e9
 			sky.call(&"pass_jet", false); t0 = t; step = 3
 		3:

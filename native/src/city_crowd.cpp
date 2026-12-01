@@ -2237,6 +2237,8 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("near_bodies"), &CityCrowd::near_bodies);
 	ClassDB::bind_method(D_METHOD("place_round", "at", "round"), &CityCrowd::place_round);
 	ClassDB::bind_method(D_METHOD("sea_depth", "x", "z"), &CityCrowd::sea_depth);
+	// (1 Dec) the sky asks people to look up at its low jet by this name (CitySky), not through the crowd's code
+	ClassDB::bind_method(D_METHOD("sky_look_up", "x", "z", "radius", "dir_x", "dir_z"), &CityCrowd::sky_look_up);
 	ClassDB::bind_method(D_METHOD("place_from_file", "number_in_places_bin"), &CityCrowd::place_from_file);
 	ClassDB::bind_method(D_METHOD("swim_spot_of", "beach_place"), &CityCrowd::swim_spot_of);
 	ClassDB::bind_method(D_METHOD("set_sea_path", "path"), &CityCrowd::set_sea_path);

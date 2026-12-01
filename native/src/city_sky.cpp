@@ -1,9 +1,7 @@
 // CitySky: the zeppelins and the Navy jet over the island. See city_sky.h.
 #include "city_sky.h"
 #include "city_ambience.h"
-#include "city_crowd.h"
 #include "city_clock.h"
-#include "ped_crowd.h"
 
 #include <godot_cpp/classes/audio_stream_player.hpp>
 #include <godot_cpp/classes/camera3d.hpp>
@@ -158,7 +156,7 @@ void CitySky::_process(double p_delta) {
 	Viewport *vp = get_viewport();
 	Camera3D *cam = vp ? vp->get_camera_3d() : nullptr;
 	const Vector3 cp = cam ? cam->get_global_position() : Vector3(ISLAND_X, 0.0f, ISLAND_Z);
-	CityCrowd *crowd = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
+	Object *crowd = crowd_id ? ObjectDB::get_instance(ObjectID(crowd_id)) : nullptr;   // (1 Dec: any crowd that answers sky_look_up; none: nobody looks up)
 	const double hour = clk::hour;   // (1 Dec: the game's one clock, city_clock.h; before, the crowd's hour, 12:00 without a crowd)
 	if (ambience_id && !told_ambience) {   // (the ambience's own invisible jets are off while the sky flies real ones)
 		if (CityAmbience *am = Object::cast_to<CityAmbience>(ObjectDB::get_instance(ObjectID(ambience_id)))) { am->set_sky_jets(jets_on); told_ambience = true; }
@@ -226,7 +224,7 @@ void CitySky::_process(double p_delta) {
 	// a low pass near the camera: the people in the street stop and look up at it
 	if (low && !looked && pt >= t_near - 1.0 && near_d < 400.0f && crowd) {
 		looked = true;
-		crowd->sky_look_up(cp.x, cp.z, 60.0f, v.x, v.z);
+		if (crowd->has_method("sky_look_up")) crowd->call("sky_look_up", cp.x, cp.z, 60.0f, v.x, v.z);
 	}
 	if (pt >= plen) { pass = false; jet->set_visible(false); if (burner) burner->set_visible(false); }
 }
