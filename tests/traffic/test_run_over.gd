@@ -124,6 +124,7 @@ func _process(delta: float) -> bool:
 					crowd.call(&"set_trav_people", true)
 					print("RUNOVER the player is on the traversal body")
 				crowd.call(&"set_player", player)
+				if traffic and traffic.has_method(&"set_player_on_foot"): traffic.call(&"set_player_on_foot", player)      # (1 Dec: the drivers see him on foot, no longer through the crowd)
 			if not _pick():
 				if t > 90.0: _check(false, "no car on a straight stretch came (trial %d)" % trial); _finish(); return true
 				return false

@@ -534,6 +534,7 @@ void CityTraffic::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("_on_cell_out", "key"), &CityTraffic::_on_cell_out);
 	ClassDB::bind_method(D_METHOD("report"), &CityTraffic::report);
 	ClassDB::bind_method(D_METHOD("set_player_car", "car", "half_len", "half_w"), &CityTraffic::set_player_car);
+	ClassDB::bind_method(D_METHOD("set_player_on_foot", "player"), &CityTraffic::set_player_on_foot);   // (1 Dec: the drivers see him on foot)
 	ClassDB::bind_method(D_METHOD("map_lines"), &CityTraffic::map_lines);
 	ClassDB::bind_method(D_METHOD("set_max_cars", "n"), &CityTraffic::set_max_cars);
 	ClassDB::bind_method(D_METHOD("get_max_cars"), &CityTraffic::get_max_cars);
@@ -651,9 +652,9 @@ Dictionary CityTraffic::road_stats() const {
 	d["spawned"] = now.spawned; d["despawned"] = now.despawned;
 	{
 		std::lock_guard<std::mutex> lock(const_cast<std::mutex &>(mx));
-		// (tests) where the drivers last saw the player on foot (the crowd's row for him), or nothing
-		for (size_t k = 0; k + tc::DYN_STRIDE <= input.walkers.size(); k += tc::DYN_STRIDE)
-			if ((int)input.walkers[k + 8] == tc::DYN_PLAYER) d["player_box"] = Vector3(input.walkers[k], input.walkers[k + 1], input.walkers[k + 2]);
+		// (tests) where the drivers last saw the player on foot, or nothing (1 Dec: the traffic's own, set_player_on_foot;
+		// before, the crowd's row for him)
+		if (input.pw) d["player_box"] = Vector3(input.pwx, input.pwy, input.pwz);
 		Dictionary g;
 		for (size_t k = 0; k + 3 < gone_log.size(); k += 4) g[(int)gone_log[k]] = Vector3(gone_log[k + 2], gone_log[k + 1], gone_log[k + 3]);   // id -> (x, why, z)
 		d["gone"] = g;

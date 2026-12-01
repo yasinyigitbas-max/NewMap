@@ -32,6 +32,7 @@ func _initialize() -> void:
 	var g := StaticBody3D.new(); var cs := CollisionShape3D.new(); var sh := BoxShape3D.new(); sh.size = Vector3(400, 2, 400); cs.shape = sh; g.add_child(cs); g.position = at + Vector3(0, 5.0, 0); root.add_child(g)
 	player = ClassDB.instantiate(&"CityPlayer"); player.position = at + Vector3(0, 6.2, 0); root.add_child(player)
 	crowd.call(&"set_player", player)
+	if traffic and traffic.has_method(&"set_player_on_foot"): traffic.call(&"set_player_on_foot", player)      # (1 Dec: the drivers see him on foot, no longer through the crowd)
 	hud = ClassDB.instantiate(&"CityHud"); root.add_child(hud)
 	hud.call(&"set_player", player); hud.call(&"set_world", crowd, traffic)
 

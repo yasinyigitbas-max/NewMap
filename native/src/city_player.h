@@ -268,6 +268,9 @@ public:
 	String get_clip() const;
 	double get_speed() const { return speed; }
 	CityPed *figure() { return fig; }
+	// (1 Dec) where others (the drivers) see him: his place, or while he is knocked down, where his body lies (the
+	// crowd worked this out for the traffic before; it moved here with the drivers' view of him, city_traffic_run.cpp)
+	Vector3 body_spot();
 	// on a bicycle (CityBike): he is not there as a body while he rides (no collision, not drawn, no keys); back on his
 	// feet at a place facing a way, with his own view again
 	void set_riding(bool p_on);

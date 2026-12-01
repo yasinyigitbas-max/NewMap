@@ -50,6 +50,7 @@ func _initialize() -> void:
 	root.add_child(player)
 	player.call(&"set_riding", true)   # (in his car)
 	crowd.call(&"set_player", player)
+	if traffic and traffic.has_method(&"set_player_on_foot"): traffic.call(&"set_player_on_foot", player)      # (1 Dec: the drivers see him on foot, no longer through the crowd)
 	var cl := CanvasLayer.new(); root.add_child(cl)
 	label = Label.new(); label.position = Vector2(20, 16); label.add_theme_font_size_override("font_size", 24); cl.add_child(label)
 

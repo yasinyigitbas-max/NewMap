@@ -481,14 +481,8 @@ void CityCrowd::step_brain(double p_delta) {
 				(float)(road ? tc::DYN_PED : tc::DYN_XWALK), (float)(300000 + crowd->id[i]), road ? (float)tc::DF_ON_ROAD : 0.0f };
 			dyn.insert(dyn.end(), b, b + tc::DYN_STRIDE);
 		}
-		if (crowd->has_player) {   // the player on foot: the drivers see him wherever he is
-			// (knocked down, where his body lies: it may be metres from where he was standing)
-			float px = crowd->pl_x, pz = crowd->pl_z;
-			if (CityPlayer *dp = player_id ? Object::cast_to<CityPlayer>(ObjectDB::get_instance(ObjectID(player_id))) : nullptr)
-				if (dp->figure() && dp->figure()->get_mode() != CityPed::MODE_ANIM) { const Vector3 ba = dp->figure()->body_at(); px = ba.x; pz = ba.z; }
-			const float b[tc::DYN_STRIDE] = { px, last_player.y, pz, 0.0f, 0.3f, 0.3f, crowd->pl_vx, crowd->pl_vz, (float)tc::DYN_PLAYER, -3.0f, (float)tc::DF_ON_ROAD };
-			dyn.insert(dyn.end(), b, b + tc::DYN_STRIDE);
-		}
+		// (1 Dec, the crowd's rebuild, phase 0: the player on foot is no longer the crowd's row here; the traffic is given him
+		// itself, CityTraffic::set_player_on_foot, and sees him the same way wherever he is)
 		tr->set_walkers(dyn.data(), (int)dyn.size() / tc::DYN_STRIDE);
 	}
 	for (const pc::Event &e : crowd->events) if (e.type == pc::E_FIGHT) onlookers(crowd->find(e.id), 5, crowd->cfg.fight_s, true, true);   // a fight: people stop and look, one films it, one calls

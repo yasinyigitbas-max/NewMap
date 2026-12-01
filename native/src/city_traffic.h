@@ -85,6 +85,9 @@ private:
 		float bus_tph = 0.0f;       // > 0: so many buses an hour on every line whatever the hour (tests)
 		bool pc = false;            // the player's car (set_player_car): a box the drivers see, brake for and go round
 		float pcx = 0, pcy = 0, pcz = 0, pcyaw = 0, pcvx = 0, pcvz = 0, pchl = 2.2f, pchw = 0.95f;
+		// (1 Dec) the player on foot (set_player_on_foot): a box the drivers see wherever he is; before, the crowd's row for him
+		bool pw = false;
+		float pwx = 0, pwy = 0, pwz = 0, pwvx = 0, pwvz = 0;
 		// knocked cars: where each one is (a box the drivers see), which cars and stalls became one, which ask to drive on
 		struct LooseBox { uint8_t on = 0; uint32_t serial = 0; float x = 0, y = 0, z = 0, yaw = 0, hl = 2.2f, hw = 0.95f, vx = 0, vz = 0; } lb[6];
 		struct Adopt { int slot; uint32_t serial; int model, colour; float x, z, yaw; };
@@ -209,6 +212,9 @@ private:
 	void bike_fall(const float *d);
 	Vector3 pc_last;                   // the player's car where it was last frame (its speed when it is not a physical body)
 	bool pc_has_last = false;
+	uint64_t walker_player_id = 0;     // (1 Dec) the player on foot: set_player_on_foot
+	Vector3 pw_last;                   // where he was last frame (his speed)
+	bool pw_has_last = false;
 	static Ref<Mesh> make_bike_mesh();
 	Batch lamps_b;                 // the lamp glows of every car that shows a light (one draw)
 	Ref<Mesh> mesh_lamps;
@@ -327,6 +333,8 @@ public:
 	// The car the player drives (any Node3D; a RigidBody3D gives its speed too): the traffic sees it as a moving box.
 	// null = none.
 	void set_player_car(Object *p_car, double p_half_len, double p_half_w);
+	// (1 Dec, the crowd's rebuild, phase 0) the player on foot: the drivers see him wherever he is (before, through the crowd)
+	void set_player_on_foot(Object *p_player) { walker_player_id = p_player ? (uint64_t)p_player->get_instance_id() : 0; pw_has_last = false; }
 	// For the crowd (CityCrowd, C++ only, main thread). The cars as boxes, 7 floats each (x, z, yaw, half length, half
 	// width, vx, vz): the traffic's rows, the knocked cars, the player's car. The people the drivers must see
 	// (DYN_STRIDE floats each). The traffic's own clock, which its signals run on.

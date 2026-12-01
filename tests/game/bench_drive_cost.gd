@@ -203,6 +203,7 @@ func _physics_process(delta: float) -> bool:
 			player.set_meta(&"_car", car)
 			if crowd: crowd.call(&"set_player", player); crowd.call(&"set_trav_people", true)
 			if traffic and traffic.has_method(&"set_player"): traffic.call(&"set_player", player)
+			if traffic and traffic.has_method(&"set_player_on_foot"): traffic.call(&"set_player_on_foot", player)      # (1 Dec: the drivers see him on foot, no longer through the crowd)
 			_phase("settle"); step = 2; t0 = t
 		2:
 			if t - t0 < 10.0: return false

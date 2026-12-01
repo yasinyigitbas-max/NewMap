@@ -1238,6 +1238,11 @@ void CityPlayer::act(const StringName &p_clip, double p_seconds, double p_yaw) {
 	act_clip = p_clip; act_left = p_seconds; act_yaw = (float)p_yaw; acts++;
 }
 
+Vector3 CityPlayer::body_spot() {
+	if (fig && fig->get_mode() != CityPed::MODE_ANIM) return fig->body_at();
+	return get_global_position();
+}
+
 void CityPlayer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_traversal", "on"), &CityPlayer::set_traversal);
 	ClassDB::bind_method(D_METHOD("get_trav_car"), &CityPlayer::get_trav_car);

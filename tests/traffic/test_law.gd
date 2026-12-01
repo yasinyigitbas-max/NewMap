@@ -70,6 +70,7 @@ func _physics_process(delta: float) -> bool:
 			player = ClassDB.instantiate(&"CityPlayer"); root.add_child(player)
 			player.global_position = spot + Vector3(0, 0.1, 0)
 			crowd.call(&"set_player", player)
+			if traffic and traffic.has_method(&"set_player_on_foot"): traffic.call(&"set_player_on_foot", player)      # (1 Dec: the drivers see him on foot, no longer through the crowd)
 			law.call(&"set_world", crowd, traffic, player)
 			step = 1; t0 = t
 		1:      # somebody near is knocked down hard

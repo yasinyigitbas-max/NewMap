@@ -69,6 +69,7 @@ func _physics_process(delta: float) -> bool:
 			if player == null:
 				player = ClassDB.instantiate(&"CityPlayer"); root.add_child(player)
 				crowd.call(&"set_player", player)
+				if traffic and traffic.has_method(&"set_player_on_foot"): traffic.call(&"set_player_on_foot", player)      # (1 Dec: the drivers see him on foot, no longer through the crowd)
 			var side := Vector3(cos(yaw), 0, -sin(yaw))      # (the car's +x: the driver's side)
 			player.global_position = p + side * 2.0 + Vector3(0, 0.1, 0)
 			var near_id: int = traffic.call(&"car_to_take", player.global_position, 1.3, 0.3)

@@ -3,6 +3,7 @@
 #include "perf_marks.h"
 #include "city_traffic.h"
 #include "city_clock.h"
+#include "city_player.h"
 #include "el_sfx.h"
 #include "city_sfx.h"
 #include <godot_cpp/classes/os.hpp>
@@ -154,6 +155,11 @@ void CityTraffic::step_once(double p_clock) {
 		// the crowd's people on a road or waiting to cross (as many as the core's list still takes)
 		const size_t room = (size_t)tc::MAX_DYN * tc::DYN_STRIDE;
 		if (!in.walkers.empty() && dyn_all.size() < room) dyn_all.insert(dyn_all.end(), in.walkers.begin(), in.walkers.begin() + std::min(in.walkers.size(), ((room - dyn_all.size()) / tc::DYN_STRIDE) * tc::DYN_STRIDE));
+		// the player on foot, after the crowd's people as the crowd's row for him was (1 Dec: set_player_on_foot)
+		if (in.pw && dyn_all.size() < room) {
+			const float b[tc::DYN_STRIDE] = { in.pwx, in.pwy, in.pwz, 0.0f, 0.3f, 0.3f, in.pwvx, in.pwvz, (float)tc::DYN_PLAYER, -3.0f, (float)tc::DF_ON_ROAD };
+			dyn_all.insert(dyn_all.end(), b, b + tc::DYN_STRIDE);
+		}
 		sim->set_dynamic((int)dyn_all.size() / tc::DYN_STRIDE, dyn_all.data());
 	};
 	// a knocked car whose driver wants to drive on: it must stand along a lane, near it, with nothing in its place
@@ -858,8 +864,26 @@ void CityTraffic::_process(double p_delta) {
 			pc_last = pcp; pc_has_last = true;
 		} else player_id = 0;
 	}
+	// (1 Dec, the crowd's rebuild, phase 0) the player on foot, the drivers' box for him wherever he is: the crowd's own row
+	// for him before (CityCrowd step: where he stands, or where his body lies while he is knocked down; his height; his
+	// speed from frame to frame, none past 20 m/s), the same here
+	bool pw = false;
+	Vector3 pwp, pwv;
+	if (walker_player_id != 0) {
+		Node3D *wn = Object::cast_to<Node3D>(ObjectDB::get_instance(ObjectID(walker_player_id)));
+		if (wn && wn->is_inside_tree()) {
+			const Vector3 p = wn->get_global_position();
+			if (pw_has_last && p_delta > 1.0e-4) pwv = (p - pw_last) / (float)p_delta;
+			if (pwv.length_squared() > 400.0f) pwv = Vector3();
+			pw_last = p; pw_has_last = true;
+			pwp = p;
+			if (CityPlayer *cpl = Object::cast_to<CityPlayer>(wn)) { const Vector3 b = cpl->body_spot(); pwp.x = b.x; pwp.z = b.z; }
+			pw = true;
+		} else { walker_player_id = 0; pw_has_last = false; }
+	}
 	{
 		std::lock_guard<std::mutex> lock(mx);
+		input.pw = pw; input.pwx = pwp.x; input.pwy = pwp.y; input.pwz = pwp.z; input.pwvx = pwv.x; input.pwvz = pwv.z;
 		input.pc = pc; input.pcx = pcp.x; input.pcy = pcp.y; input.pcz = pcp.z; input.pcyaw = pcyaw; input.pcvx = pcv.x; input.pcvz = pcv.z; input.pchl = player_hl; input.pchw = player_hw;
 		input.cx = cp.x; input.cy = cp.y; input.cz = cp.z; input.fx = cf.x; input.fz = cf.z; input.fov = (float)cam->get_fov() * 1.6f;   // (the screen is wide: the cone is the horizontal view)
 		input.vx = vel_x; input.vz = vel_z;
