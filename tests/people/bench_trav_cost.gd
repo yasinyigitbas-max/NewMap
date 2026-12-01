@@ -19,6 +19,20 @@ var spot := Vector3.ZERO
 var near_n := 18
 var secs := 40.0
 var do_hash := false
+# (1 Dec, Yasin: "she follows us around as a flickering ghost, teleporting very fast from one bench to another") --who:
+# twice a second, whose each shown body is (its walker) and where; a body handed to another walker, or moved over
+# 2.5 m in half a second, is printed
+var do_who := false
+var t_who := 0.0
+var who_last := {}
+var who_swaps := 0
+var who_jumps := 0
+var look_of := {}       # walker -> the model of the body he had last
+var look_changes := 0
+var twins_max := 0
+var vis_last := {}      # body -> seen last half second
+var seated_seen := 0    # half-seconds x bodies seen whose walker sits
+var sat_in_view := 0    # bodies that came into view for a walker who sits, while still getting into the seat
 var back := -1.0      # (--back=N: this camera, N m behind him, is made the current one; else his own follow camera is, as in the game)
 var sums := {}
 var frames := 0
@@ -51,6 +65,7 @@ func _initialize() -> void:
 		if a.begins_with("--near="): near_n = int(a.substr(7))
 		elif a.begins_with("--secs="): secs = float(a.substr(7))
 		elif a == "--hash": do_hash = true
+		elif a == "--who": do_who = true
 		elif a == "--exp-nopose": exp_nopose = true
 		elif a == "--exp-nomods": exp_nomods = true
 		elif a == "--full-pose": crowd_full_pose = true
@@ -186,6 +201,56 @@ func _physics_process(delta: float) -> bool:
 				if t_hash >= 1.0:
 					t_hash = 0.0; hash_lines += 1
 					print("BENCH_HASH %d %d bodies=%d" % [hash_lines, _hash_now(), _bodies().size()])
+			if do_who:
+				t_who += delta
+				if t_who >= 0.5:
+					t_who = 0.0
+					var owner := {}
+					for p: Dictionary in crowd.call(&"people_near", player.global_position, 60.0):
+						var bb: Node = crowd.call(&"trav_body_of", int(p.id))
+						if bb: owner[bb] = [int(p.id), int(p.act)]
+					# a person whose body's look changes (his role re-cast); and people within 40 m of the player with the same look
+					var seen_models := {}
+					for b2: Node in owner:
+						var m2 := "?"
+						for mi: MeshInstance3D in b2.find_children("*", "MeshInstance3D", true, false):
+							if mi.skin != null and mi.mesh and mi.mesh.resource_path != "": m2 = mi.mesh.resource_path.get_file().get_slice(".", 0); break
+						var wid: int = int((owner[b2] as Array)[0])
+						if look_of.has(wid) and look_of[wid] != m2:
+							look_changes += 1
+							print("WHO %.1f s  walker %d changed look %s -> %s, %.1f m from the camera" % [t - 16.0, wid, look_of[wid], m2, (b2 as Node3D).global_position.distance_to(root.get_viewport().get_camera_3d().global_position)])
+						look_of[wid] = m2
+						if (b2 as Node3D).visible and (b2 as Node3D).global_position.distance_to(player.global_position) < 40.0: seen_models[m2] = int(seen_models.get(m2, 0)) + 1
+					for m3 in seen_models: if int(seen_models[m3]) > 1:
+						twins_max = maxi(twins_max, int(seen_models[m3]))
+						print("WHO %.1f s  %d people within 40 m have the same body %s" % [t - 16.0, int(seen_models[m3]), m3])
+					for b4: Node in owner:
+						var ow: Array = owner[b4]
+						if int(ow[1]) != 1: continue
+						var vis := (b4 as Node3D).visible
+						if vis: seated_seen += 1
+						var itn: Node = b4.get_node_or_null(^"Interact")
+						var ph := String(itn.get(&"sit_phase")) if itn else "?"
+						var seated := bool(itn.get(&"seated")) if itn else false
+						if vis and not bool(vis_last.get(b4, false)) and (not seated or ph == "turn" or ph == "down"):
+							sat_in_view += 1
+							print("WHO %.1f s  body %s came into view for seated walker %d while still getting into the seat (phase '%s')" % [t - 16.0, b4.name, int(ow[0]), ph])
+						vis_last[b4] = vis
+					for b: Node3D in _bodies():
+						var o: Array = owner.get(b, [-1, -1])
+						var last: Array = who_last.get(b, [])
+						if not last.is_empty():
+							var jump := (b.global_position - (last[1] as Vector3)).length()
+							var model := "?"
+							for mi: MeshInstance3D in b.find_children("*", "MeshInstance3D", true, false):
+								if mi.skin != null and mi.mesh and mi.mesh.resource_path != "": model = mi.mesh.resource_path.get_file().get_slice(".", 0); break
+							if int(last[0]) != int(o[0]):
+								who_swaps += 1
+								print("WHO %.1f s  body %s (%s) handed from walker %d to walker %d (act %d), moved %.1f m, %.1f m from the camera" % [t - 16.0, b.name, model, int(last[0]), int(o[0]), int(o[1]), jump, b.global_position.distance_to(root.get_viewport().get_camera_3d().global_position)])
+							elif jump > 2.5:
+								who_jumps += 1
+								print("WHO %.1f s  body %s (%s) of walker %d (act %d) jumped %.1f m in half a second" % [t - 16.0, b.name, model, int(o[0]), int(o[1]), jump])
+						who_last[b] = [o[0], b.global_position]
 			if t < 16.0 + secs: return false
 			if OS.get_cmdline_user_args().has("--dbg"):
 				for b: Node3D in _bodies():
@@ -207,6 +272,7 @@ func _report() -> void:
 	var per_frame_bodies := float(body_frames) / maxf(frames, 1)
 	print("BENCH frames=%d bodies_avg=%.2f near_max=%d wall_ms_per_frame=%.3f" % [frames, per_frame_bodies, near_n, wall / maxf(frames, 1)])
 	if do_acts: print("BENCH acts given: %d" % acts_n)
+	if do_who: print("BENCH_WHO bodies handed to another walker: %d; bodies jumping over 2.5 m in half a second: %d; people whose look changed: %d; most people with one body within 40 m at once: %d; seated people with their full body seen (body x half-seconds): %d; full bodies coming into view for a seated person still getting into the seat: %d" % [who_swaps, who_jumps, look_changes, twins_max, seated_seen, sat_in_view])
 	print("BENCH bodies with the feet and hands fitted (FootPlace active): %.2f a frame; mean distance from the camera %.1f m; in the pose copy (an act of the old figure's) %.2f a frame" % [float(fitted_frames) / maxf(frames, 1), dist_sum / maxf(body_frames, 1), float(copy_frames) / maxf(frames, 1)])
 	for band in ["0-10", "10-12", "12-22", "22+"]:
 		if feet_st.has(band):

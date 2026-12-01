@@ -247,6 +247,7 @@ private:
 		// furniture"): looked at once per walker: is there a seat where the old figure sits, and how far off its height is
 		int seat_chk = -1; bool seat_ok = true; float seat_dy = 0.0f;
 		int desk_chk = -1; bool desk = false; Vector3 dside;      // (1 Dec) a chair at a table: sat on from its clear side
+		bool seat_hide = false; float seat_hide_t = 0.0f;         // (1 Dec) set down for one already seated: unseen until he sits
 		// (30 Nov) his clothes' dye: the body's mesh, its dye material, the code it shows (-1 none yet)
 		class MeshInstance3D *dye_mi = nullptr; Ref<ShaderMaterial> dye_mat; int dye_shown = -1; };
 	void trav_dye(TravNb &t, int p_walker_id);      // (city_crowd_dye.cpp)

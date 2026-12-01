@@ -331,6 +331,10 @@ void CityCrowd::trav_people_update() {
 				for (int q = 0; q < n; q++) if (q != k && near_pool[(size_t)q].walker == lt.leave_walker && near_pool[(size_t)q].walker >= 0) again = true;
 				if (lt.leave_t > 0.0f && !again && crowd->find(lt.leave_walker) >= 0) { nb.ped->set_drawn(false); continue; }
 				lt.leave_t = 0.0f; lt.leave_walker = -1;
+				// (1 Dec) a seated one handed back: his seat let go as below for the others
+				if (lt.sit && trav_seat_busy == k) trav_seat_busy = -1;
+				if (lt.seat && lt.seat->is_in_group("tl_seat")) lt.seat->remove_from_group("tl_seat");
+				lt.sit = 0; lt.sit_t = 0.0f; lt.seat_hide = false;
 				lt.body->set_visible(false); lt.body->set_process_mode(Node::PROCESS_MODE_DISABLED); lt.on = false; lt.walker = -1;
 				nb.ped->set_drawn(false);
 				continue;
@@ -339,7 +343,7 @@ void CityCrowd::trav_people_update() {
 			// first, the same way)
 			if (shown && mid_on && k < (int)trav_pool.size()) {
 				TravNb &ot = trav_pool[(size_t)k];
-				if (ot.body && ot.on && ot.walker >= 0 && ot.walker != nb.walker && !ot.mir.on && ot.sit == 0 && ot.body->is_visible() && mid_hand_s > 0.0 && crowd->find(ot.walker) >= 0) {
+				if (ot.body && ot.on && ot.walker >= 0 && ot.walker != nb.walker && !ot.mir.on && ot.body->is_visible() && mid_hand_s > 0.0 && crowd->find(ot.walker) >= 0) {
 					trav_old_pause(ot, nb.ped, false, frames_t);      // (the old figure under it runs again first: merge of the middle tier and the cheaper bodies)
 					ot.leave_t = (float)mid_hand_s; ot.leave_walker = ot.walker;
 					nb.ped->set_drawn(false);
@@ -394,7 +398,7 @@ void CityCrowd::trav_people_update() {
 		if (!shown) {
 			trav_old_pause(*t, nb.ped, false, frames_t);
 			// (29 Nov) handed back to the middle tier with a dissolve (see above); only a body that walks as itself
-			if (mid_on && !t->mir.on && t->on && t->walker >= 0 && t->body->is_visible() && t->sit == 0 && mid_hand_s > 0.0) {
+			if (mid_on && !t->mir.on && t->on && t->walker >= 0 && t->body->is_visible() && mid_hand_s > 0.0) {      // (1 Dec: a seated one too: he fades into his seated middle figure, he no longer blinks out)
 				t->leave_t = (float)mid_hand_s; t->leave_walker = t->walker;
 				nb.ped->set_drawn(false);
 				continue;
@@ -570,6 +574,7 @@ void CityCrowd::trav_people_update() {
 				t->body->call("place", p + Vector3(0, 0.02f, 0));
 				t->tape->s["yaw"] = (double)face;
 				t->on = true; t->walker = nb.walker; t->going = false; t->prev_set = false; t->wv = Vector3();
+				t->seat_hide = seat_act && t->seat_ok; t->seat_hide_t = 0.0f;
 				if (t->sit) { if (trav_seat_busy == k) { trav_seat_busy = -1; if (t->seat) t->seat->remove_from_group("tl_seat"); } t->sit = 0; }
 			}
 		}
@@ -579,7 +584,18 @@ void CityCrowd::trav_people_update() {
 			nb.ped->set_drawn(false);
 			continue;
 		}
-		t->body->set_visible(true);
+		// (1 Dec, Yasin: "when i get near, people on benches get up and sit back down once their lod switch happens") one
+		// who is already seated when his body is set down (in front of his seat, 0.55 m out or beside it at a table) is
+		// not seen until his body sits: his seated middle figure stays (CityCrowd::mid_walker draws him while his body is
+		// unseen) and fades out over the seated body. Seen anyway when he no longer sits, or after 10 s (a body that cannot
+		// get to its seat is better seen standing than his middle figure close up)
+		if (t->seat_hide) {
+			t->seat_hide_t += (float)frames_t;
+			const String sp = inter ? (String)inter->get("sit_phase") : String();
+			const bool sat = seated_now && !sp.is_empty() && sp != String("turn") && sp != String("down");
+			if (sat || !seat_act || t->seat_hide_t > 10.0f) t->seat_hide = false;
+		}
+		t->body->set_visible(!t->seat_hide);
 		nb.ped->set_drawn(false);
 		trav_dye(*t, nb.walker);      // (30 Nov) his clothes' colours (city_crowd_dye.cpp)
 		trav_old_pause(*t, nb.ped, true, frames_t);
