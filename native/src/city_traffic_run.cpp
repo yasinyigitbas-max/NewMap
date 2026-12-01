@@ -877,7 +877,29 @@ void CityTraffic::_process(double p_delta) {
 			if (pwv.length_squared() > 400.0f) pwv = Vector3();
 			pw_last = p; pw_has_last = true;
 			pwp = p;
-			if (CityPlayer *cpl = Object::cast_to<CityPlayer>(wn)) { const Vector3 b = cpl->body_spot(); pwp.x = b.x; pwp.z = b.z; }
+			if (CityPlayer *cpl = Object::cast_to<CityPlayer>(wn)) {
+				const Vector3 b = cpl->body_spot(); pwp.x = b.x; pwp.z = b.z;
+				// (1 Dec, the crowd's rebuild, phase 0) HIT BY A CAR, the traffic's to say (it owns the cars): a moving car whose
+				// box reaches him (its side within 30 cm, faster than 0.8 m/s: the crowd's own rule for him, CityCrowd step)
+				// takes his new body over (CityPlayer::car_hit, body_fall.h); the cars near are his ragdoll's boxes meanwhile.
+				// Before, the crowd knocked down his hidden old figure and froze him.
+				cars_for_people(pw_cars);
+				cpl->set_cars_near(pw_cars);
+				if (!cpl->is_falling()) {
+					const int nc = (int)pw_cars.size() / 7;
+					for (int c = 0; c < nc; c++) {
+						const float *q = &pw_cars[(size_t)c * 7];
+						const float dx = (float)p.x - q[0], dz = (float)p.z - q[1];
+						if (dx * dx + dz * dz > 36.0f) continue;
+						const float hx = std::sin(q[2]), hz = std::cos(q[2]);
+						const float along = dx * hx + dz * hz, across = dx * hz - dz * hx;
+						if (std::fabs(along) > q[3] + 0.3f || std::fabs(across) > q[4] + 0.3f) continue;
+						if (q[5] * q[5] + q[6] * q[6] < 0.64f) continue;
+						cpl->car_hit(Vector3(q[5], 0.0f, q[6]));
+						break;
+					}
+				}
+			}
 			pw = true;
 		} else { walker_player_id = 0; pw_has_last = false; }
 	}

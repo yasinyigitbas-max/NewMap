@@ -215,6 +215,7 @@ private:
 	uint64_t walker_player_id = 0;     // (1 Dec) the player on foot: set_player_on_foot
 	Vector3 pw_last;                   // where he was last frame (his speed)
 	bool pw_has_last = false;
+	std::vector<float> pw_cars;         // (1 Dec) the cars as boxes, handed to the player on foot (his ragdoll's, CityPlayer::set_cars_near)
 	static Ref<Mesh> make_bike_mesh();
 	Batch lamps_b;                 // the lamp glows of every car that shows a light (one draw)
 	Ref<Mesh> mesh_lamps;

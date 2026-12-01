@@ -24,6 +24,9 @@ namespace godot {
 class CityPed;
 class AudioStreamPlayer3D;
 
+struct BodyFall;
+class Skeleton3D;
+
 class CityPlayer : public CharacterBody3D {
 	GDCLASS(CityPlayer, CharacterBody3D)
 
@@ -184,6 +187,14 @@ protected:
 	CharacterBody3D *trav = nullptr;
 	Dictionary trav_s;
 	int trav_item = 0;
+	// (1 Dec, the crowd's rebuild, phase 0) HIT BY A CAR: the traffic says a car touched him (CityTraffic: it owns the cars
+	// and knows him on foot); his new body is taken over by the active ragdoll and given back (body_fall.h), pushed by the
+	// cars near as boxes (the traffic hands them over each frame). Before, the crowd knocked down his hidden old figure and
+	// froze him: the body you see was pushed along upright and stood.
+	BodyFall *fall = nullptr;
+	std::vector<float> cars_near;
+	float car_hit_cd = 0.0f, car_hit_v = 0.0f; int car_hits = 0;
+	Skeleton3D *trav_skeleton();
 #ifdef TRAV_IN_GAME
 	TravMirror ride_mir; uint64_t ride_fig = 0;
 #endif
@@ -199,6 +210,13 @@ public:
 	void set_traversal(bool p_on);
 	bool get_traversal() const { return trav != nullptr; }
 	Object *get_traversal_body() const { return trav; }
+	// (1 Dec) the traffic: the cars near him as boxes (CityTraffic::cars_for_people, 7 floats each), each frame he is on foot;
+	// and a car touched him (its speed, m/s, world): his new body is taken over by the active ragdoll (body_fall.h)
+	void set_cars_near(const std::vector<float> &p_cars) { cars_near = p_cars; }
+	bool car_hit(const Vector3 &p_car_v);
+	bool is_falling() const;
+	// (tests) car_hits, car_hit_v, down_now (the ragdoll has him off his feet, or he is getting up), falls, getups, mode
+	Dictionary fall_state() const;
 	Dictionary sample() { return trav_s; }      // (the traversal body asks for the tick's input by this name)
 	// (29 Nov, the car-life job) the traversal body's TravCar ("Car"), or null; set_car_riding: in a car as the new
 	// character (CityCar's DR_TRAV_*): his body plays the car's takes itself, so it stays drawn and running, but it

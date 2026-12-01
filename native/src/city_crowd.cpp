@@ -1805,34 +1805,9 @@ void CityCrowd::player_fight(double p_delta) {
 		pl->take_combat_request();
 		return;
 	}
-	// RUN OVER (Yasin, 20 Nov: "i got run over by cars several times while playing"; nothing showed it): a car that
-	// reaches the player on foot at speed knocks him down (his balancing body, as when he is beaten; he gets up and
-	// has his body back); a slow one bumps him (the hit clip and a push)
-	if (pfig && pl->is_visible_in_tree() && car_hit_cd <= 0.0f && pfig->get_mode() == CityPed::MODE_ANIM) {
-		const Vector3 me = pl->get_global_position();
-		const int nc = (int)cars.size() / 7;
-		for (int c = 0; c < nc; c++) {
-			const float *q = &cars[(size_t)c * 7];
-			const float dx = me.x - q[0], dz = me.z - q[1];
-			if (dx * dx + dz * dz > 36.0f) continue;
-			const float hx = std::sin(q[2]), hz = std::cos(q[2]);
-			const float along = dx * hx + dz * hz, across = dx * hz - dz * hx;
-			if (std::fabs(along) > q[3] + 0.3f || std::fabs(across) > q[4] + 0.3f) continue;
-			const Vector3 cv(q[5], 0.0f, q[6]);
-			const float sp = cv.length();
-			if (sp < 0.8f) continue;
-			const Vector3 dir = cv / sp;
-			if (sp > 2.5f) {   // knocked down and thrown with the car's speed
-				// (his legs swept at the knees, only a little speed of his own: the car's bonnet does the rest, he goes up onto
-				// it and is carried, and slides off; launched at the car's speed he flew on ahead of it)
-				pfig->knock_down(dir * std::min(sp * 0.3f, 4.0f) + Vector3(0, 0.6f, 0), dir * std::min(sp * 9.0f, 90.0f), me + Vector3(0, 0.45f, 0));
-				pf.player_down = true; pl->set_frozen(true);
-				if (pf.walker >= 0) end_fight(true);
-			} else { pl->take_hit(); pl->knock(dir * (sp + 1.0f)); }
-			cars_hit_player++; car_hit_cd = 1.5f; car_hit_v = sp;
-			break;
-		}
-	}
+	// (1 Dec, the crowd's rebuild, phase 0) RUN OVER is no longer the crowd's: it knocked down the player's hidden old
+	// figure and froze him, and the body you see was pushed along upright. The traffic now says a car hit him and his new
+	// body falls (CityTraffic::_process, CityPlayer::car_hit, body_fall.h).
 	const Vector3 pp = pl->get_global_position();
 	if (pl->take_combat_request()) {
 		if (pf.walker >= 0) { end_fight(true); return; }   // (asked again: he lets it go)

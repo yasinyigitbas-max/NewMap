@@ -6,7 +6,8 @@ extends SceneTree
 ## the crowd with its active ragdolls on (meta active_rag, as in the game) and the player (CityPlayer) known to it.
 ## Each trial: a car of the traffic on a straight stretch, not slowing for a junction; the player stands at the kerb
 ## beside its lane; when the car's nose is D metres from him he jumps into the middle of its lane (stand_at), facing
-## across. Then: did the car hit him (the crowd's own count, cars_hit_player, and whether he went down), how fast was it
+## across. Then: did the car hit him (his own count, CityPlayer.fall_state: car_hits, and whether his new body went down:
+## the ragdoll took it off its feet, body_fall.h; 1 Dec, before: the crowd's count of his hidden old figure), how fast was it
 ## going when it did, or how far short of him did it stop.
 ## A driver who reacts like a person needs his reaction time and then his brakes: the stopping distance is
 ##   v x t_react + v^2 / (2 x 9 m/s^2)   (t_react of that car's driver: 0.9, 1.1 or 1.3 s; the core's hardest braking)
@@ -46,6 +47,7 @@ var throw_d := 0.0   # (how far from where he stood he went, the most: his body 
 var v_jump := 0.0
 var results := []
 var shots := ""
+var shot_secs := 4.0      # (1 Dec) --shotsecs=S: pictures for S s of each trial (one every S / 20 s); 4 s as before
 var shot_n := 0
 var tracing := false   # --trace: what the car sees, every quarter second after he jumps
 var react := { 0: 0.9, 1: 1.1, 2: 1.3 }   # (the core's t_react by temperament; the test does not know which one a car has: it takes the longest and the shortest)
@@ -60,6 +62,7 @@ func _initialize() -> void:
 			dists = []
 			for x in a.trim_prefix("--dists=").split(","): dists.append(float(x))
 		if a.begins_with("--shots="): shots = a.trim_prefix("--shots=")
+		if a.begins_with("--shotsecs="): shot_secs = float(a.trim_prefix("--shotsecs="))
 		if a == "--trace": tracing = true
 		if a == "--oldplayer": old_player = true
 	if not ClassDB.class_exists(&"CityTraffic"):
@@ -136,7 +139,7 @@ func _process(delta: float) -> bool:
 					var fm := StandardMaterial3D.new(); fm.albedo_color = Color(0.22, 0.22, 0.24); mi.material_override = fm; floor_body.add_child(mi)
 			floor_body.global_position = Vector3(spot.x, spot.y - 1.0, spot.z)
 			player.call(&"stand_at", kerb + Vector3(0, 0.05, 0), atan2(-ldir.z, ldir.x))
-			hits0 = int(crowd.call(&"stats").get("cars_hit_player", 0))
+			hits0 = int(player.call(&"fall_state").get("car_hits", 0))
 			was_down = false; down_t = -1.0; up_t = -1.0; hit_v = -1.0; min_gap = 1.0e9; throw_d = 0.0; stood_off = 0.0; closest = 1.0e9; box_wait = 0.0; car_stood = false
 			step = 1; t0 = t
 		1:      # the car comes: at D metres from him (its nose to his middle) he jumps into its lane
@@ -155,10 +158,10 @@ func _process(delta: float) -> bool:
 			if nose <= float(dists[trial]):
 				player.call(&"stand_at", spot + Vector3(0, 0.05, 0), atan2(-ldir.z, ldir.x))
 				v_jump = float(c.speed)
-				hits0 = int(crowd.call(&"stats").get("cars_hit_player", 0))
+				hits0 = int(player.call(&"fall_state").get("car_hits", 0))
 				step = 2; t0 = t
 		2:      # what happens
-			var st: Dictionary = crowd.call(&"stats")
+			var st: Dictionary = player.call(&"fall_state")      # (1 Dec: his new body's own fall, body_fall.h; before, the crowd's counts of his hidden old figure)
 			var c := _car()
 			throw_d = maxf(throw_d, Vector2(player.global_position.x - spot.x, player.global_position.z - spot.z).length())
 			if t - t0 < 0.35: stood_off = Vector2(player.global_position.x - spot.x, player.global_position.z - spot.z).length()
@@ -168,9 +171,9 @@ func _process(delta: float) -> bool:
 				min_gap = minf(min_gap, gap)
 				if float(c.speed) < 0.2 and t - t0 > 0.3: car_stood = true
 			# (a hit of THIS car: the crowd's count went up while this car was within 5 m of him)
-			if int(st.get("cars_hit_player", 0)) > hits0 and hit_v < 0.0:
+			if int(st.get("car_hits", 0)) > hits0 and hit_v < 0.0:
 				if not c.is_empty() and (c.at as Vector3).distance_to(player.global_position) < 5.0: hit_v = float(st.get("car_hit_v", 0.0))
-				else: other_hits += 1; hits0 = int(st.get("cars_hit_player", 0))
+				else: other_hits += 1; hits0 = int(st.get("car_hits", 0))
 			if tracing and fmod(t - t0, 0.1) < delta and t - t0 < 2.5:
 				var la: Dictionary = traffic.call(&"lane_ahead", car_id, 0.0)
 				var pb = (traffic.call(&"road_stats") as Dictionary).get("player_box", Vector3())
@@ -179,12 +182,12 @@ func _process(delta: float) -> bool:
 				var tbp: Vector3 = (tb as Node3D).global_position if tb != null else Vector3()
 				print("RUNOVER trace %.2f s car %d v %.1f why %d hit_t %.1f | his box from the car: %.1f ahead %.1f aside | he (node) is %.1f from his spot, his traversal body %.1f | visible %s | crowd hits %d down %s" % [t - t0, car_id, float(la.get("v", -1)), int(la.get("why", -1)), float(la.get("hit_t", -1)),
 					rel.dot(ldir), rel.dot(Vector3(ldir.z, 0, -ldir.x)), Vector2(player.global_position.x - spot.x, player.global_position.z - spot.z).length(), Vector2(tbp.x - spot.x, tbp.z - spot.z).length() if tb != null else -1.0,
-					str(player.is_visible_in_tree()), int(st.get("cars_hit_player", 0)) - hits0, str(st.get("player_down_now", false))])
-			if bool(st.get("player_down_now", false)):
+					str(player.is_visible_in_tree()), int(st.get("car_hits", 0)) - hits0, str(st.get("down_now", false))])
+			if bool(st.get("down_now", false)):
 				if not was_down: down_t = t - t0
 				was_down = true
 			elif was_down and up_t < 0.0: up_t = t - t0
-			if shots != "" and fmod(t - t0, 0.2) < delta and t - t0 < 4.0 and shot_n < 200:
+			if shots != "" and fmod(t - t0, shot_secs / 20.0) < delta and t - t0 < shot_secs and shot_n < 200:
 				root.get_texture().get_image().save_png("%s/r%d_%03d.png" % [shots, trial, shot_n]); shot_n += 1
 			# (after a hit: 5 s more once he is up, so his body has finished getting up where it lay before he is moved on;
 			# moved sooner, the box the drivers see for him stayed where his body lay and the next car never saw him)

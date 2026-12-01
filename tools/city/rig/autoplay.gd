@@ -53,6 +53,7 @@ var walk_check := Vector3()
 var turns := 0
 var walk_from := Vector3()
 var steps_from := -1      # (1 Dec) his footsteps counted when the walk starts (FootSteps.get_steps), -1: no FootSteps node
+var hit_ok := false; var hit_down := false      # (1 Dec) the forced car hit after the walk: taken over, seen down
 var shot_done := {}
 
 func _shot(tag: String) -> void:      # one picture a phase, in its middle: user://autoplay/<tag>.jpg (phone: run-as ... files/autoplay)
@@ -240,6 +241,20 @@ func _process(delta: float) -> void:
 			var fs1: Node = pl.get_node_or_null(^"FootSteps")
 			var walked_steps := (int(fs1.call(&"get_steps")) - steps_from) if fs1 and steps_from >= 0 else -1
 			_check(walked_steps >= 20, "his footsteps while he walked: %d steps in 25 s (about 45 expected; -1: no FootSteps node)" % walked_steps)
+			# (1 Dec) a car's hit on his new body, given through the traffic's own door (CityPlayer.car_hit, 10 m/s along his
+			# view): it must take him down and give him back, up again, within 12 s (body_fall.h; before, the crowd knocked down
+			# his hidden old figure and the body you see was pushed along upright)
+			if pl.has_method(&"car_hit"):
+				var vw: Array = pl.call(&"get_view") if pl.has_method(&"get_view") else [0.0]
+				hit_ok = bool(pl.call(&"car_hit", Vector3(-sin(float(vw[0])), 0, -cos(float(vw[0]))) * 10.0))
+				hit_down = false
+				_phase("car_hit"); step = 31; t0 = t
+			else:
+				_phase("to_car"); step = 4; t0 = t
+		31:
+			if bool((pl.call(&"fall_state") as Dictionary).get("down_now", false)): hit_down = true
+			if bool(pl.call(&"is_falling")) and t - t0 < 20.0: return
+			_check(hit_ok and hit_down and t - t0 <= 12.0, "a car's hit takes his new body down and gives it back: taken %s, down %s, up again after %.1f s" % [str(hit_ok), str(hit_down), t - t0])
 			_phase("to_car"); step = 4; t0 = t
 		4:
 			if t - t0 < 2.0: return
@@ -247,7 +262,12 @@ func _process(delta: float) -> void:
 			# put beside the start car first (TravCar takes the nearer front door), as a player walks back to it; the walk itself is measured above)
 			var far_d := car.global_position.distance_to(pl.global_position)
 			var hw := float((car.get_meta(&"car_marks") as Dictionary).get("half_w", 0.9)) if car.has_meta(&"car_marks") else 0.9
-			var beside: Vector3 = car.global_transform * Vector3(hw + 0.6, 0.1, 0.0)
+			# (1 Dec) on the car's pavement side (the side nearer where the walk began, on the pavement): on its road side passing
+			# traffic boxed him in at the door (Yasin watched it, 1 Dec), and since cars truly knock his new body down there it
+			# would fail the car's entry for the traffic, not for the entry
+			var side_a: Vector3 = car.global_transform * Vector3(hw + 0.6, 0.1, 0.0)
+			var side_b: Vector3 = car.global_transform * Vector3(-(hw + 0.6), 0.1, 0.0)
+			var beside: Vector3 = side_a if side_a.distance_to(walk_from) <= side_b.distance_to(walk_from) else side_b
 			var tb: Node3D = pl.call(&"get_traversal_body") if pl.has_method(&"get_traversal_body") else null
 			for n: Node3D in [tb, pl]:      # (the traversal body is the one that walks; the player follows it)
 				if n == null: continue

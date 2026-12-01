@@ -4,6 +4,8 @@
 #include "trav_probe.h"
 #include "el_sfx.h"
 #include "foot_steps.h"
+#include "body_fall.h"
+#include <godot_cpp/classes/skeleton3d.hpp>
 
 #include "city_ped.h"
 #include "hand_grip.h"
@@ -307,6 +309,17 @@ void CityPlayer::cam_probe() {
 void CityPlayer::_physics_process(double p_delta) {
 	cam_probe();
 	pm::Scope _pm(pm::PLAYER_PHYS);   // (the slow-frame marks, perf_marks.h)
+#ifdef TRAV_IN_GAME
+	// (1 Dec) hit by a car: while the ragdoll has his new body or he gets up, nothing else of his runs; this node (and the
+	// camera with it) follows his body; given back, he is his own again (body_fall.h)
+	if (car_hit_cd > 0.0f) car_hit_cd -= (float)p_delta;
+	if (fall && fall->mode != 0 && trav) {
+		const bool was_busy = fall->busy();
+		fall->step(p_delta, trav, trav_skeleton(), cars_near);
+		if (fall->busy()) { set_global_position(trav->get_global_position()); set_velocity(Vector3()); return; }
+		if (was_busy) { frozen = false; touch_reset(); car_hit_cd = 1.5f; }
+	}
+#endif
 	if (!fig) return;
 	// in a car or on the bicycle (set_riding: no collision): he stays where he is. Gravity went on pulling him while his
 	// collision was off: he fell through the floor, and the camera that followed him went with him (Yasin, 21 Nov:
@@ -1060,6 +1073,9 @@ void CityPlayer::touch_reset() {
 
 void CityPlayer::_notification(int p_what) {
 	if (p_what == NOTIFICATION_PAUSED || p_what == NOTIFICATION_UNPAUSED) touch_reset();   // (releases made while paused never come)
+#ifdef TRAV_IN_GAME
+	if (p_what == NOTIFICATION_PREDELETE) { delete fall; fall = nullptr; }   // (1 Dec: his fall, body_fall.h)
+#endif
 }
 
 void CityPlayer::set_riding(bool p_on) {
@@ -1108,6 +1124,10 @@ void CityPlayer::set_car_riding(bool p_on) {
 }
 
 void CityPlayer::stand_at(const Vector3 &p_at, double p_yaw) {
+#ifdef TRAV_IN_GAME
+	// (1 Dec) put somewhere else while a car's hit has him: the fall lets him go first (it held his body where it lay)
+	if (fall && fall->mode != 0) { fall->cancel(trav, trav_skeleton()); if (frozen && !car_riding) { frozen = false; touch_reset(); } }
+#endif
 	set_global_position(p_at);
 	reset_physics_interpolation();      // (a jump to a new place: not drawn sliding there)
 	yaw = (float)p_yaw;
@@ -1245,12 +1265,77 @@ void CityPlayer::act(const StringName &p_clip, double p_seconds, double p_yaw) {
 }
 
 Vector3 CityPlayer::body_spot() {
-	if (fig && fig->get_mode() != CityPed::MODE_ANIM) return fig->body_at();
+#ifdef TRAV_IN_GAME
+	if (fall && fall->busy()) { Vector3 p; if (fall->pelvis(p)) return p; if (trav) return trav->get_global_position(); }   // (1 Dec: where his new body lies)
+#endif
+	if (fig && fig->get_mode() != CityPed::MODE_ANIM) return fig->body_at();   // (his old figure: knocked down in a fight, until the fights are rebuilt)
 	return get_global_position();
+}
+
+Skeleton3D *CityPlayer::trav_skeleton() {
+	if (!trav) return nullptr;
+	const TypedArray<Node> l = trav->find_children("*", "Skeleton3D", true, false);
+	for (int k = 0; k < l.size(); k++) if (Skeleton3D *s = Object::cast_to<Skeleton3D>((Object *)l[k])) if (s->find_bone("mixamorig_Hips") >= 0) return s;
+	return nullptr;
+}
+
+bool CityPlayer::car_hit(const Vector3 &p_car_v) {
+#ifdef TRAV_IN_GAME
+	if (!trav || car_hit_cd > 0.0f || is_falling() || car_riding || frozen || !trav->is_visible_in_tree()) return false;
+	if ((int)(int64_t)trav->get("state") != 0) return false;   // (on the ground only: in the air, climbing or swimming a car does not take him)
+	// (not in a move of his own: getting into a car, a ladder, a get-up; the crowd's own rule for his bumps, react_player_hit)
+	if (trav->has_method("in_move") && (bool)trav->call("in_move")) return false;
+	Skeleton3D *sk = trav_skeleton();
+	if (!sk) return false;
+	if (!fall) fall = new BodyFall();
+	const float sp = Vector3(p_car_v.x, 0, p_car_v.z).length();
+	if (sp < 0.01f) return false;
+	const Vector3 dir = Vector3(p_car_v.x, 0, p_car_v.z) / sp;
+	const Vector3 me = trav->get_global_position();
+	// the crowd's own rule for HIM (CityCrowd's run-over: CityPed::knock_down on his old figure), the same numbers on his new
+	// body: faster than 2.5 m/s knocked down, the whole body launched with a little of the car's speed and a little up, and
+	// swept at the knees (its bonnet does the rest: he goes up onto it, is carried, slides off); slower, a bump at his chest
+	// (staggered, maybe down); the car's boxes push the balancing body meanwhile (body_fall.h). (Tried first, 1 Dec: taken
+	// over standing with no push, as the crowd's people are: the balancing body kept its feet and the braking car shoved it
+	// 21-40 m down the road; then without the launch and the sweep: carried up to 40 m. tests/traffic/test_run_over.gd)
+	const bool down = sp > 2.5f;
+	const Vector3 vel = down ? dir * std::min(sp * 0.3f, 4.0f) + Vector3(0, 0.6f, 0) : Vector3();
+	const Vector3 imp = dir * std::min(sp * 9.0f, 90.0f);
+	// a hard hit (faster than 8 m/s): he lies 3 s before he gets up (the crowd's people 6 s; NOT in the study, mine: his
+	// get-up is a real take of about 3 s now, which his old figure never had: up again in about 7 s as before)
+	fall->lie_hurt = 3.0f;
+	if (!fall->start(trav, sk, vel, imp, me + Vector3(0, down ? 0.45f : 1.0f, 0), down, sp > 8.0f)) return false;
+	car_hits++; car_hit_v = sp; car_hit_cd = 1.5f;
+	frozen = true; touch_reset();
+	vox(sp > 6.0f ? V_PAIN : V_HURT, sp > 6.0f ? 0.8 : 0.4);
+	return true;
+#else
+	return false;
+#endif
+}
+
+bool CityPlayer::is_falling() const {
+#ifdef TRAV_IN_GAME
+	return fall && fall->busy();
+#else
+	return false;
+#endif
+}
+
+Dictionary CityPlayer::fall_state() const {
+	Dictionary d;
+	d["car_hits"] = car_hits; d["car_hit_v"] = car_hit_v;
+#ifdef TRAV_IN_GAME
+	d["down_now"] = fall && fall->down(); d["falls"] = fall ? fall->falls : 0; d["getups"] = fall ? fall->getups : 0; d["mode"] = fall ? fall->mode : 0;
+#endif
+	return d;
 }
 
 void CityPlayer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_traversal", "on"), &CityPlayer::set_traversal);
+	ClassDB::bind_method(D_METHOD("fall_state"), &CityPlayer::fall_state);       // (1 Dec: hit by a car, body_fall.h)
+	ClassDB::bind_method(D_METHOD("is_falling"), &CityPlayer::is_falling);
+	ClassDB::bind_method(D_METHOD("car_hit", "car_velocity"), &CityPlayer::car_hit);
 	ClassDB::bind_method(D_METHOD("get_trav_car"), &CityPlayer::get_trav_car);
 	ClassDB::bind_method(D_METHOD("set_car_riding", "on"), &CityPlayer::set_car_riding);
 	ClassDB::bind_method(D_METHOD("set_use", "on"), &CityPlayer::set_use);
