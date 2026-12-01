@@ -1030,6 +1030,12 @@ void CityPlayer::set_traversal(bool p_on) {
 	// this node no longer stands in the world itself, and its own figure is not drawn
 	set_collision_layer(0); set_collision_mask(0);
 	if (fig) fig->set_visible(false);
+	// (1 Dec, the crowd's rebuild, phase 0) his footsteps follow his new body's feet; before, the crowd hung them on his old
+	// figure, which with the new body never moved: no steps at all (tools/city/rig/autoplay.gd: 31 m walked, 0 steps)
+	FootSteps *fs = Object::cast_to<FootSteps>(get_node_or_null(NodePath("FootSteps")));
+	if (!fs) { fs = memnew(FootSteps); fs->set_name("FootSteps"); add_child(fs); }
+	fs->set_body(trav, "mixamorig_LeftFoot", "mixamorig_RightFoot");
+	fs->set_own(true);
 }
 
 #ifdef TRAV_IN_GAME

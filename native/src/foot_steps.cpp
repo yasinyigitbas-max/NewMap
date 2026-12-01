@@ -65,7 +65,15 @@ int FootSteps::class_at(float p_x, float p_z) {
 }
 
 void FootSteps::set_figure(Object *p_ped) {
-	fig_id = p_ped ? (uint64_t)p_ped->get_instance_id() : 0;
+	fig_id = p_ped ? (uint64_t)p_ped->get_instance_id() : 0; body_id = 0; skel_id = 0;
+	rise = 0.25f; arm = 0.06f; land = 0.025f;   // (the old figures' step rule)
+	bone[0] = bone[1] = -1; low[0] = low[1] = 1e9f; armed[0] = armed[1] = false; has_last = false;
+}
+
+void FootSteps::set_body(Object *p_body, const String &p_left, const String &p_right) {
+	body_id = p_body ? (uint64_t)p_body->get_instance_id() : 0; skel_id = 0; fig_id = 0;
+	foot_name[0] = p_left; foot_name[1] = p_right;
+	rise = 0.08f; arm = 0.04f; land = 0.02f;   // (the new bodies' step rule: foot_steps.h)
 	bone[0] = bone[1] = -1; low[0] = low[1] = 1e9f; armed[0] = armed[1] = false; has_last = false;
 }
 
@@ -83,12 +91,33 @@ void FootSteps::_ready() {
 
 void FootSteps::_process(double p_delta) {
 	pm::Scope _pm(pm::STEPS);   // (the slow-frame marks, perf_marks.h)
-	CityPed *ped = fig_id ? Object::cast_to<CityPed>(ObjectDB::get_instance(ObjectID(fig_id))) : nullptr;
-	if (!ped || !ped->is_inside_tree() || !ped->is_visible_in_tree()) return;
-	Skeleton3D *sk = ped->skeleton();
-	if (!sk) return;
-	if (bone[0] < 0) { bone[0] = sk->find_bone("Bip01_L_Foot"); bone[1] = sk->find_bone("Bip01_R_Foot"); if (bone[0] < 0 || bone[1] < 0) return; }
-	const Vector3 base = ped->get_global_position();
+	Skeleton3D *sk = nullptr;
+	Vector3 base;
+	if (body_id) {   // (1 Dec) the new body: its place is the feet's base; its skeleton found once it has made it
+		Node3D *body = Object::cast_to<Node3D>(ObjectDB::get_instance(ObjectID(body_id)));
+		if (!body || !body->is_inside_tree()) return;
+		sk = skel_id ? Object::cast_to<Skeleton3D>(ObjectDB::get_instance(ObjectID(skel_id))) : nullptr;
+		if (!sk) {
+			bone[0] = bone[1] = -1;
+			const TypedArray<Node> l = body->find_children("*", "Skeleton3D", true, false);
+			for (int k = 0; k < l.size() && !sk; k++) {
+				Skeleton3D *s = Object::cast_to<Skeleton3D>((Object *)l[k]);
+				if (s && s->find_bone(foot_name[0]) >= 0 && s->find_bone(foot_name[1]) >= 0) sk = s;
+			}
+			if (!sk) return;
+			skel_id = (uint64_t)sk->get_instance_id();
+		}
+		if (!sk->is_visible_in_tree()) return;
+		if (bone[0] < 0) { bone[0] = sk->find_bone(foot_name[0]); bone[1] = sk->find_bone(foot_name[1]); if (bone[0] < 0 || bone[1] < 0) return; }
+		base = body->get_global_position();
+	} else {
+		CityPed *ped = fig_id ? Object::cast_to<CityPed>(ObjectDB::get_instance(ObjectID(fig_id))) : nullptr;
+		if (!ped || !ped->is_inside_tree() || !ped->is_visible_in_tree()) return;
+		sk = ped->skeleton();
+		if (!sk) return;
+		if (bone[0] < 0) { bone[0] = sk->find_bone("Bip01_L_Foot"); bone[1] = sk->find_bone("Bip01_R_Foot"); if (bone[0] < 0 || bone[1] < 0) return; }
+		base = ped->get_global_position();
+	}
 	if (has_last && p_delta > 0.0) {
 		const Vector3 d = base - last_pos;
 		speed += (Vector2(d.x, d.z).length() / (float)p_delta - speed) * (float)std::min(1.0, p_delta * 8.0);
@@ -99,9 +128,9 @@ void FootSteps::_process(double p_delta) {
 		cool[f] -= p_delta;
 		const Vector3 at = sx.xform(sk->get_bone_global_pose(bone[f]).origin);
 		const float h = at.y - base.y;
-		low[f] = std::min(low[f] + (float)p_delta * 0.25f, h);   // the low mark rises 25 cm a second (slopes, stairs)
-		if (h > low[f] + 0.06f) armed[f] = true;                  // lifted: the next landing is a step
-		const bool landed = armed[f] && h < low[f] + 0.025f && h <= prev_h[f];
+		low[f] = std::min(low[f] + (float)p_delta * rise, h);   // the low mark rises (old figures 25 cm a second: slopes, stairs)
+		if (h > low[f] + arm) armed[f] = true;                   // lifted: the next landing is a step
+		const bool landed = armed[f] && h < low[f] + land && h <= prev_h[f];
 		prev_h[f] = h;
 		if (landed && cool[f] <= 0.0 && speed > 0.4f) { armed[f] = false; cool[f] = 0.16; step(f, at); }
 	}
@@ -142,6 +171,7 @@ void FootSteps::set_own(bool p_own) {
 
 void FootSteps::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_figure", "ped"), &FootSteps::set_figure);
+	ClassDB::bind_method(D_METHOD("set_body", "body", "left_foot", "right_foot"), &FootSteps::set_body);
 	ClassDB::bind_method(D_METHOD("set_volume_db", "db"), &FootSteps::set_volume_db);
 	ClassDB::bind_method(D_METHOD("set_own", "own"), &FootSteps::set_own);
 	ClassDB::bind_method(D_METHOD("get_volume_db"), &FootSteps::get_volume_db);

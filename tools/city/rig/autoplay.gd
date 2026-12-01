@@ -52,6 +52,7 @@ var dbg_t := 0.0
 var walk_check := Vector3()
 var turns := 0
 var walk_from := Vector3()
+var steps_from := -1      # (1 Dec) his footsteps counted when the walk starts (FootSteps.get_steps), -1: no FootSteps node
 var shot_done := {}
 
 func _shot(tag: String) -> void:      # one picture a phase, in its middle: user://autoplay/<tag>.jpg (phone: run-as ... files/autoplay)
@@ -205,6 +206,7 @@ func _process(delta: float) -> void:
 					var yaw := atan2(away.x, away.z)
 					pl.call(&"set_view", yaw, yaw, 0.0)
 			walk_from = pl.global_position
+			var fs0: Node = pl.get_node_or_null(^"FootSteps"); steps_from = int(fs0.call(&"get_steps")) if fs0 else -1
 			_phase("walk"); _key(KEY_W, true); step = 3; t0 = t
 		3:
 			if t >= next_sample: _people(); next_sample = t + 0.5
@@ -233,6 +235,11 @@ func _process(delta: float) -> void:
 				_say("far figures near the camera while walking: most %d within 10 m, most %d within 24 m" % [int(cs2.get("far_within_10_most", -1)), int(cs2.get("far_within_24_most", -1))])
 				_check(int(cs2.get("far_within_10_most", -1)) == 0, "no far figure within 10 m of the camera (most %d)" % int(cs2.get("far_within_10_most", -1)))
 			_check(pl.global_position.distance_to(walk_from) > 10.0, "he walked (%.0f m in 25 s, %d turns where he was stuck)" % [pl.global_position.distance_to(walk_from), turns])
+			# (1 Dec) his footsteps while he walked: FootSteps follows his old figure's feet (CityCrowd::set_player made it), and with
+			# the new body that figure is never moved (CityPlayer::_physics_process returns before it): about 1.8 steps a second expected
+			var fs1: Node = pl.get_node_or_null(^"FootSteps")
+			var walked_steps := (int(fs1.call(&"get_steps")) - steps_from) if fs1 and steps_from >= 0 else -1
+			_check(walked_steps >= 20, "his footsteps while he walked: %d steps in 25 s (about 45 expected; -1: no FootSteps node)" % walked_steps)
 			_phase("to_car"); step = 4; t0 = t
 		4:
 			if t - t0 < 2.0: return

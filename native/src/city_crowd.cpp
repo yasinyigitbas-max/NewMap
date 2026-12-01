@@ -301,9 +301,7 @@ void CityCrowd::set_player(Object *p_player) {
 	// the test app's stand-in player gets a body and clothes like the people's (his own, never dissolving)
 	CityPlayer *cp = Object::cast_to<CityPlayer>(p_player);
 	// (1 Dec: the sound of the place round him, B3, is no longer made here: the world makes it, tools/city/rig/rig.gd)
-	if (cp && cp->figure() && !cp->has_node("FootSteps")) {   // B16: his footsteps, by what he walks on
-		FootSteps *fs = memnew(FootSteps); fs->set_name("FootSteps"); cp->add_child(fs); fs->set_figure(cp->figure()); fs->set_own(true);
-	}
+	// (1 Dec: his footsteps, B16, are no longer made here on his old figure: his new body makes them, CityPlayer::set_traversal)
 	if (cp && cp->figure() && gfx && !bodies.empty()) {
 		int body = 0;
 		for (int k = 0; k < (int)bodies.size(); k++) if (bodies[k].id == cp->get_body_id()) body = k;
