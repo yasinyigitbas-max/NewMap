@@ -1734,17 +1734,11 @@ Dictionary CityCrowd::walk_points_across(double p_step, double p_across, double 
 	return d;
 }
 
+// (1 Dec: the walk lines themselves answer, walk_graph.h, the same code moved; one answer for the crowd, the new game and
+// later the phone map)
 Dictionary CityCrowd::pavement_near(const Vector3 &p_at, double p_max_d) const {
-	Dictionary d; d["ok"] = false;
-	float su = 0, dd = 0, ax = 0, az = 0, ay = 0;
-	const int k = crowd->nearest_walk(p_at.x, p_at.z, (float)p_max_d, su, dd, ax, az, ay);
-	if (k < 0) return d;
-	int h = 0; float x, y, z, tx, tz;
-	crowd->at(crowd->segs[k], su, 0.0f, h, x, y, z, tx, tz);
-	d["ok"] = true; d["at"] = Vector3(x, y, z); d["yaw"] = std::atan2(tx, tz);
-	d["half_width"] = crowd->segs[k].hw;
-	d["side"] = Vector3(tz, 0, -tx);   // (left of the way it runs; which side the road is on is the caller's to try)
-	return d;
+	walkg::load(streets_path);
+	return walkg::pavement_near(p_at, p_max_d);
 }
 
 Dictionary CityCrowd::place_info(int p_place) const {

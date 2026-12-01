@@ -2,6 +2,7 @@
 #include "city_game.h"
 #include "city_law.h"
 #include "city_shops.h"
+#include "walk_graph.h"
 
 #include <godot_cpp/classes/audio_server.hpp>
 #include <godot_cpp/classes/world3d.hpp>
@@ -398,7 +399,7 @@ int CityGame::new_game() {
 	const int s = create_slot("New player");
 	if (s < 0) return -1;
 	pending_new = true; pending_player = Dictionary();
-	if (player_id && crowd_id) place_start();
+	if (player_id) place_start();   // (1 Dec: on the walk lines, with or without a crowd: walk_graph.h)
 	clk::day = 1; clk::hour = 9.0; money = 50; flags = Dictionary();
 	settings_defaults(); load_device(); apply_settings();
 	save();
@@ -528,18 +529,19 @@ Object *CityGame::get_shops() const { return shops_id ? ObjectDB::get_instance(O
 void CityGame::place_start() {
 	pending_new = false;
 	Node3D *pl = player_id ? Object::cast_to<Node3D>(ObjectDB::get_instance(ObjectID(player_id))) : nullptr;
-	Object *crowd = crowd_id ? ObjectDB::get_instance(ObjectID(crowd_id)) : nullptr;
 	start_info = Dictionary();
-	if (!pl || !crowd) return;
-	const Dictionary pv = crowd->call("pavement_near", start_centre, 400.0);
+	// (1 Dec, the crowd's rebuild, phase 0) the pavement nearest the centre from the walk lines themselves (walk_graph.h);
+	// before, asked of the crowd, and with no crowd nobody was set down
+	if (!pl || !walkg::load()) return;
+	const Dictionary pv = walkg::pavement_near(start_centre, 400.0);
 	if (!(bool)pv.get("ok", false)) return;
 	const Vector3 at = pv["at"];
 	const float yaw = (float)(double)pv["yaw"], hw = (float)(double)pv.get("half_width", 0.75);
 	const Vector3 f(std::sin(yaw), 0, std::cos(yaw));
 	Vector3 side = pv["side"];
 	{   // which side is the road: 3 m out, the pavement is no longer under the point
-		const Dictionary a = crowd->call("pavement_near", at + side * (hw + 2.0f), 2.0);
-		const Dictionary b = crowd->call("pavement_near", at - side * (hw + 2.0f), 2.0);
+		const Dictionary a = walkg::pavement_near(at + side * (hw + 2.0f), 2.0);
+		const Dictionary b = walkg::pavement_near(at - side * (hw + 2.0f), 2.0);
 		const bool a_pave = (bool)a.get("ok", false), b_pave = (bool)b.get("ok", false);
 		if (a_pave && !b_pave) side = -side;
 	}
