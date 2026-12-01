@@ -78,7 +78,9 @@ Twelve parts, each small and with one job. C++ in `native/src/people/` (new fold
    - rooms: the rooms index, room_people.json, **and new access areas per room** (public floor, behind the counter,
      kitchen, back room, vault), written by hand in the room scripts;
    - **event places, new, written by hand:** the stadium's gates and the fans' streets, march routes, protest spots (city
-     hall, the courthouse, the beach, the harbour), the market square, the church steps.
+     hall, the courthouse, the beach), **the ferry landing for every Navy event** (Yasin: "navy events happen on the ferry
+     landing, because the base will never be added"), the market square, the church steps.
+   - **The Crows** (Yasin): black and white; the crest is an angry crow's face (scarves, shirts, flags, the stadium).
 3. **The people register:** every person's identity (id, look, body, sex, role, home ground, routine, memory of you) and
    state (where, heading, speed, what he is doing, what he perceives). Fixed size (about 400), no memory made while playing.
 4. **The population director** (4 times a second): how many people should be round you (density x hour x zone x
@@ -116,16 +118,25 @@ Each frame: clock, then the director, then the brain, getting about, perception,
 
 ## 4. Budgets (the target is the Snapdragon 685; a frame at 30 fps is 33 ms)
 
-| What | Budget | Today (measured 1 Dec, PC headless, for reference) |
-|---|---|---|
-| The crowd's thinking (200 people: brain, getting about, perception, director) | 1.0 ms a frame on the phone | about 0.3 ms on the PC (crowd + crowd physics) |
-| Near full bodies | 8 bodies at 0.35 ms or less each | 0.17 ms movement + 0.05 ms corrections each, PC |
-| Middle and far | 2 draw calls; GPU measured on the phone | |
-| Hitches | none over 50 ms (bodies made ahead) | |
-| Memory | crowd data under 20 MB; Rocketbox's 134 MB gone at the end | |
+**Correction (Yasin asked: "the new budgets cost more than the old ones, or am i mistaken?").** He was right to ask: the
+first version set budgets for the phone next to today's numbers measured on the PC, and the phone is several times slower,
+so they could not be compared and looked larger. Corrected: **the old crowd's cost is measured on the same phone first,
+and the new crowd must cost less than it, never more.**
 
-Measured on your Redmi at each milestone and scaled to the Snapdragon 685 (confirmed on a 685 phone if one can be found).
-If a budget is missed, fewer near bodies or a slower brain far away, never a worse look near you.
+- **Phase 0, before the cut:** the old crowd measured on your Redmi in one fixed street scene (the Crown Cafe pavement, 10:00,
+  200 people, 8 near bodies): its thinking, its near bodies, its drawing, its memory, its hitches. That is the baseline.
+- **The new crowd's ceilings** in the same scene on the same phone:
+
+| What | Ceiling |
+|---|---|
+| The crowd's thinking (brain, getting about, perception, director) | at most **half** of the old crowd's |
+| Each near full body | at most the old crowd's per body (no hidden old figure under it any more) |
+| Middle and far | at most the old crowd's (2 draw calls) |
+| Hitches | none over 50 ms |
+| Memory | less than the old (Rocketbox's 134 MB gone at the end) |
+
+Then scaled to the Snapdragon 685 (confirmed on a 685 phone if one can be found). If a ceiling is missed: fewer near
+bodies or a slower brain far away, never a worse look near you.
 
 ## 5. The rules in numbers (first values, tuned with your eyes)
 
@@ -139,9 +150,15 @@ If a budget is missed, fewer near bodies or a slower brain far away, never a wor
 - **Staff from the trade:** each room's staff by its kind and chain (a permits office gets clerks, a cafe baristas, a
   kitchen cooks); uniforms as now.
 - **Variety:** no two people in view with the same body; sizes 0.95-1.05; clothes colours; paces 0.95-1.30 m/s.
-- **Rarity (first values):** a racist confrontation at most once per 2 hours of play on foot, never twice in a game day;
-  a mugger the same, mostly at night in the gritty area; a pickpocket once per hour at most; lost tourists and time askers
-  every 10-20 minutes in busy streets; you can turn them all off in the settings.
+- **Rarity (Yasin's numbers; a game day is about 4 hours of play, from the HUD clock in his 1 Dec screenshots):**
+  - **a racist confrontation and a mugging: each at least once every 3 game days** ("every 3 days or less"), at a random
+    moment within that, only on foot; muggers mostly at night in the gritty area;
+  - **beaten, they come back:** a racist or a mugger you beat returns **a week later (7 game days) with more people**
+    (Yasin: "if we beat either, they should come back a week later with more people with them"): 2-3 with him the first
+    time; beaten again, one more the next time, up to 5 (the growth is my proposal);
+  - **a lost tourist: at most once a game day**;
+  - a pickpocket at most once a game day; people asking the time every 10-20 minutes of play in busy streets;
+  - each can be turned off in the settings.
 
 ## 6. Animations
 
@@ -157,7 +174,7 @@ If a budget is missed, fewer near bodies or a slower brain far away, never a wor
 
 | Phase | What | Done when |
 |---|---|---|
-| 0 | The cut (section 2) | only you in the city, everything else working, no errors (P) |
+| 0 | The old crowd measured on the phone (the baseline, section 4), then the cut (section 2) | baseline recorded; only you in the city, everything else working, no errors (P) |
 | 1 | Register, director, walking on pavements and crossings, drawn as middle and far figures; the animation inventory | density by hour right, nobody appears in view, no overlaps, crossings obeyed, under budget |
 | 2 | Near full bodies, tiers, hand-overs, variety | no popping, no same look in view, feet on the ground (P) |
 | 3 | Places and stays: benches, beach, bus stops, shelter, doors, swimming; seating rules from 1 Dec | nobody inside a seat, no clumping |
@@ -177,13 +194,18 @@ People appearing or vanishing in view; bodies overlapping; bodies inside furnitu
 by more than 3 cm; stuck over 10 s; turning on the spot; the same look twice in view; a reaction to you without seeing or
 hearing you; anyone in an area not his; a place over its count; errors at start; frame cost over budget.
 
-## 9. Questions for you
+## 9. Questions
 
-1. **There is no Navy base in the city yet.** Navy parades and protests at the base gate: hold them at the harbour and
-   ferry for now, or wait for the base?
-2. **The Crows' colours** and crest (for scarves, shirts, flags), and which side of the stadium the fans' entrances face.
-3. **Talking:** keep the talk system's conversation, microphone, voices and captions as they are and rewrite only how it
+Answered (Yasin, 1 Dec):
+1. **Navy events:** on the ferry landing; the base will never be added.
+2. **The Crows:** black and white, the crest an angry crow's face.
+3. **Rarity:** racists and muggers at least once every 3 game days, back a week later with more people when beaten; a lost
+   tourist at most once a game day.
+4. **Budgets:** the new crowd must cost less than the old on the same phone (section 4, corrected).
+
+Still open:
+5. **Talking:** keep the talk system's conversation, microphone, voices and captions as they are and rewrite only how it
    finds people (my proposal: it is the game's language heart and works), or rewrite it too?
-4. **Rarity:** are the first values in section 5 right (racist and mugger at most once per 2 hours of play on foot)?
-5. **How many people:** 200 in the city and 8 full bodies near you today. Keep that as the target for the Snapdragon 685,
+6. **How many people:** 200 in the city and 8 full bodies near you today. Keep that as the target for the Snapdragon 685,
    or aim higher if the budgets allow?
+7. **Which side of the stadium** the fans' entrances face (or I pick the side facing the nearest main street).
