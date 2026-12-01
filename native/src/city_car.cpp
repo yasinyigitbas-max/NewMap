@@ -10,7 +10,6 @@
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/classes/box_mesh.hpp>
 #include <godot_cpp/classes/geometry_instance3d.hpp>
-#include "city_crowd.h"
 #include "engine_sound.h"
 #include "ui_plate.h"
 
@@ -862,7 +861,7 @@ void CityCar::_integrate_forces(PhysicsDirectBodyState3D *p_state) {
 				Vector3 hp = h["position"], hn = h["normal"];
 				// (Yasin, 20 Nov: "we should drive over them and car should be lifted a bit off the ground") a downed person under
 				// the wheel is ground too: it rides up over him (people's bodies are not in the engine's physics)
-				if (CityCrowd::the) { const float top = CityCrowd::the->body_under(hp); if (top > hp.y && top < hp.y + 0.45f) { hp.y = top; hn = Vector3(0, 1, 0); bumps_over++; } }
+				// (2 Dec, the crowd's cut: no people lie in the street until the new crowd; it asked CityCrowd::body_under here)
 				car.set_ground(i, true, vd::V3{ hp.x, hp.y, hp.z }, vd::V3{ hn.x, hn.y, hn.z }, 1.0f);
 				hit = true;
 			}

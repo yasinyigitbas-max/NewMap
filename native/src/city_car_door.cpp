@@ -12,7 +12,6 @@
 #include "city_ped.h"
 #include "city_bike.h"
 #include "city_player.h"
-#include "city_crowd.h"
 
 #include <godot_cpp/classes/object.hpp>
 #include <godot_cpp/classes/character_body3d.hpp>
@@ -286,30 +285,23 @@ void CityCar::trav_update(double p_delta) {
 		const bool moving = (bool)occ[s]->call("in_move");
 		const bool out = !oc || (!(bool)oc->get("in_car") && (oph == "flee" || oph == String()));
 		const Vector3 at = occ[s]->get_global_position();
-		if (CityCrowd::the) {
-			occ_gone[s] = out ? occ_gone[s] + p_delta : 0.0;
-			if (!out) continue;
-			if (oph == String() && !moving && !(bool)occ[s]->get("auto_on")) {      // his run is over: on, away from the car
-				Vector3 away = at - get_global_position(); away.y = 0.0f;
-				if (away.length() < 0.1f) away = get_global_transform().basis.get_column(0);
-				occ[s]->set("auto_to", at + away.normalized() * 30.0f);
-				occ[s]->set("auto_on", true);
-			}
-			bool unseen = true;
-			if (Viewport *vp = get_viewport()) if (Camera3D *cam = vp->get_camera_3d()) {
-				const Vector3 head = at + Vector3(0.0f, 1.0f, 0.0f);
-				unseen = !cam->is_position_in_frustum(head) || cam->get_global_position().distance_to(head) > 22.0f;
-			}
-			if ((unseen && occ_gone[s] > 0.5) || occ_gone[s] > 6.0) {
-				const Vector3 f = -occ[s]->get_global_transform().basis.get_column(2);
-				if (CityCrowd::the->adopt_robbed(at, std::atan2((double)f.x, (double)f.z)) >= 0) occ_joined++;
-				occ[s]->queue_free(); occ[s] = nullptr;
-			}
-			continue;
+		// (2 Dec, the crowd's cut: no crowd to hand him to until the new crowd; before, CityCrowd::adopt_robbed made him a
+		// walker of its own) his run over, he walks on away from the car, and is put away only where it cannot be seen: out
+		// of the camera's view, or past 80 m (a dot); never in view (before: past 22 m, or 6 s after he got out at the latest)
+		occ_gone[s] = out ? occ_gone[s] + p_delta : 0.0;
+		if (!out) continue;
+		if (oph == String() && !moving && !(bool)occ[s]->get("auto_on")) {      // his run is over: on, away from the car
+			Vector3 away = at - get_global_position(); away.y = 0.0f;
+			if (away.length() < 0.1f) away = get_global_transform().basis.get_column(0);
+			occ[s]->set("auto_to", at + away.normalized() * 30.0f);
+			occ[s]->set("auto_on", true);
 		}
-		const bool idle = !oc || (oph == String() && !moving);
-		occ_gone[s] = idle ? occ_gone[s] + p_delta : 0.0;
-		if (occ_gone[s] > 8.0) { occ[s]->queue_free(); occ[s] = nullptr; }      // (8 s: mine)
+		bool unseen = true;
+		if (Viewport *vp = get_viewport()) if (Camera3D *cam = vp->get_camera_3d()) {
+			const Vector3 head = at + Vector3(0.0f, 1.0f, 0.0f);
+			unseen = !cam->is_position_in_frustum(head) || cam->get_global_position().distance_to(head) > 80.0f;
+		}
+		if (unseen && occ_gone[s] > 0.5) { occ[s]->queue_free(); occ[s] = nullptr; }
 	}
 	if (dr_state < DR_TRAV_IN) return;
 	CityPlayer *pl = door_player();

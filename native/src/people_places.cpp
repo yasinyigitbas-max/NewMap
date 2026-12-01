@@ -5,7 +5,7 @@
 // Run by tools/city/traffic/make_places.gd after the streets tool. Nothing here runs in the game.
 #include "people_places.h"
 
-#include "ped_crowd.h"
+#include "walk_graph.h"   // (1 Dec: the walk graph, walkg::Graph; before, the crowd's own, pc::Crowd)
 #include "street_build.h"
 
 #include <godot_cpp/classes/file_access.hpp>
@@ -141,7 +141,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 	const PackedByteArray bytes = FileAccess::get_file_as_bytes(p_streets);
 	sg::StreetData d;
 	if (bytes.size() < 16 || !d.load(bytes.ptr(), (size_t)bytes.size())) { rep.push_back("PLACES ERROR no streets file: run make_streets.gd first"); return rep; }
-	pc::Crowd *cw = new pc::Crowd();
+	walkg::Graph *cw = new walkg::Graph();
 	if (!cw->build(d)) { rep.push_back("PLACES ERROR the streets file has no pavements"); delete cw; return rep; }
 
 	int n_kind[pc::PL_KINDS] = { 0 }, no_walk[pc::PL_KINDS] = { 0 }, n_there[pc::PL_KINDS] = { 0 };
@@ -154,9 +154,9 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 	// there: -1 never a place nobody walks to, 0 one only when no pavement is within max_d, 1 always one
 	auto add = [&](int kind, float wx, float wz, float max_d, float tx, float ty, float tz, float yaw, int pose, int sub, int name, int there = -1) -> int {
 		float u = 0, dist = 0, ax = 0, az = 0, ay = 0;
-		int seg = there == 1 ? -1 : cw->nearest_walk(wx, wz, max_d, u, dist, ax, az, ay);
+		int seg = there == 1 ? -1 : cw->nearest(wx, wz, max_d, u, dist, ax, az, ay);
 		bool only = false;
-		if (seg < 0 && there >= 0 && ty > -900.0f) { seg = cw->nearest_walk(wx, wz, THERE_REACH, u, dist, ax, az, ay); only = seg >= 0; }
+		if (seg < 0 && there >= 0 && ty > -900.0f) { seg = cw->nearest(wx, wz, THERE_REACH, u, dist, ax, az, ay); only = seg >= 0; }
 		if (seg < 0) { no_walk[kind]++; return -1; }
 		pc::Place p;
 		p.only_there = only ? 1 : 0;
@@ -176,7 +176,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 	// 3: on the pavement's line, facing the object. A spot more than 40 m from any pavement is one nobody walks to.
 	auto add_spot = [&](int kind, int sub, float wx, float wz, float wy, float max_d, int mode, float dist, bool face_out, float tx, float tz, float tyaw) -> int {
 		float u = 0, dl0 = 0, ax = 0, az = 0, ay = 0;
-		const int seg = cw->nearest_walk(wx, wz, max_d, u, dl0, ax, az, ay);
+		const int seg = cw->nearest(wx, wz, max_d, u, dl0, ax, az, ay);
 		if (seg < 0) { spot_left_out++; return -1; }
 		pc::Place p;
 		p.kind = (uint8_t)kind; p.sub = (uint8_t)std::max(sub, 0); p.zone = (uint8_t)cw->segs[seg].zone; p.pose = pc::POSE_STAND;
@@ -365,7 +365,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 				} break;
 				case R_HOME: {   // the door: a few steps off the pavement toward the house
 					float u = 0, dist = 0, ax = 0, az = 0, ay = 0;
-					if (cw->nearest_walk(o.x, o.z, 40.0f, u, dist, ax, az, ay) < 0) { no_walk[pc::PL_HOME]++; break; }
+					if (cw->nearest(o.x, o.z, 40.0f, u, dist, ax, az, ay) < 0) { no_walk[pc::PL_HOME]++; break; }
 					const float dx = o.x - ax, dz = o.z - az, dl = std::max(std::sqrt(dx * dx + dz * dz), 0.01f);
 					const float in_ = std::min(std::max(dl - 2.0f, 0.6f), 5.0f);
 					add(pc::PL_HOME, o.x, o.z, 40.0f, ax + dx / dl * in_, -999.0f, az + dz / dl * in_, std::atan2(dx, dz), pc::POSE_STAND, r.people, -1);
@@ -394,8 +394,8 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 			// building's middle: a civic building's (the university, city hall, the hospital) is further than 35 m from any
 			// pavement, and a place left out here is neither walked to nor on the map. Then within 80 m; still none: named
 			float shop_r = 35.0f;
-			int seg = cw->nearest_walk(wx, wz, shop_r, u, dist, ax, az, ay);
-			if (seg < 0) { shop_r = 80.0f; seg = cw->nearest_walk(wx, wz, shop_r, u, dist, ax, az, ay); }
+			int seg = cw->nearest(wx, wz, shop_r, u, dist, ax, az, ay);
+			if (seg < 0) { shop_r = 80.0f; seg = cw->nearest(wx, wz, shop_r, u, dist, ax, az, ay); }
 			if (seg < 0) { no_walk[pc::PL_SHOP]++; UtilityFunctions::print("PLACES shop with no pavement within 80 m: ", r.get("id", ""), " ", r.get("name", "")); continue; }
 			const float dx = wx - ax, dz = wz - az, dl = std::max(std::sqrt(dx * dx + dz * dz), 0.01f);
 			const float in_ = std::min(std::max(dl - 0.5f, 0.6f), 3.5f);
@@ -405,7 +405,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 			if (pi < 0) continue;
 			if (kind == "bar" || kind == "restaurant" || kind == "cafe" || kind == "bakery" || kind == "ice_cream" || kind == "fast_food") food.push_back(pi);
 			// a beggar beside about every fifth door of a busy street, on the building's side of the pavement, facing the people
-			const pc::Seg &S = cw->segs[seg];
+			const walkg::Seg &S = cw->segs[seg];
 			if ((S.zone == 2 || S.zone == 4) && hash2(wx, wz) % 5u == 0u) {
 				const float off = std::max(S.hw - 0.15f, 0.3f);
 				add(pc::PL_BEG, ax, az, 3.0f, ax + dx / dl * off + dz / dl * 1.6f, -999.0f, az + dz / dl * off - dx / dl * 1.6f, std::atan2(-dx, -dz), pc::POSE_SIT, 0, -1);
@@ -466,7 +466,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 		const float nx = cw->node_xz[(size_t)n * 2], nz = cw->node_xz[(size_t)n * 2 + 1];
 		if (ns.size() == 1 && cw->segs[ns[0]].kind == 0) add(pc::PL_GATE, nx, nz, 3.0f, nx, -999.0f, nz, 0.0f, pc::POSE_STAND, 0, -1);
 		bool lit = false, busy = false;
-		for (int k : ns) { const pc::Seg &S = cw->segs[k]; if (S.kind == 1 && S.phase >= 0) lit = true; if (S.kind == 0 && (S.zone == 2 || S.zone == 4)) busy = true; }
+		for (int k : ns) { const walkg::Seg &S = cw->segs[k]; if (S.kind == 1 && S.phase >= 0) lit = true; if (S.kind == 0 && (S.zone == 2 || S.zone == 4)) busy = true; }
 		if (lit && busy && hash2(nx, nz) % 4u == 0u) add(pc::PL_NIGHT, nx, nz, 3.0f, nx, -999.0f, nz, 0.0f, pc::POSE_STAND, 0, -1);
 	}
 
@@ -476,7 +476,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 	{
 		int n_stage = 0;
 		for (int k = 0; k < (int)cw->segs.size(); k++) {
-			const pc::Seg &S = cw->segs[k];
+			const walkg::Seg &S = cw->segs[k];
 			if (S.np < 2 || S.kind != 0 || (S.zone != 2 && S.zone != 3) || S.hw < 0.9f || S.len < 24.0f) continue;
 			for (float su = 12.0f; su < S.len - 12.0f; su += 70.0f) {
 				const float lat = S.hw - 0.45f;
@@ -497,7 +497,7 @@ PackedStringArray PeoplePlaces::build(const String &p_streets, const String &p_l
 		}
 		// (30 Nov night) the kerbs: at each end of every crossing, a step back from the kerb, facing the road
 		for (int k = 0; k < (int)cw->segs.size(); k++) {
-			const pc::Seg &S = cw->segs[k];
+			const walkg::Seg &S = cw->segs[k];
 			if (S.np < 2 || S.kind != 1) continue;
 			for (int e = 0; e < 2; e++) {
 				const float u_ = e ? S.len - S.kb + 0.25f : S.ka - 0.25f;
@@ -542,10 +542,10 @@ PackedVector3Array PeoplePlaces::walk_points(const String &p_streets, float p_st
 	const PackedByteArray bytes = FileAccess::get_file_as_bytes(p_streets);
 	sg::StreetData d;
 	if (bytes.size() < 16 || !d.load(bytes.ptr(), (size_t)bytes.size())) return out;
-	pc::Crowd *cw = new pc::Crowd();
+	walkg::Graph *cw = new walkg::Graph();
 	if (cw->build(d)) {
 		const float step = std::max(p_step, 0.5f);
-		for (const pc::Seg &S : cw->segs) {
+		for (const walkg::Seg &S : cw->segs) {
 			if (S.np < 2 || S.kind != 0) continue;
 			float next = 0.0f;
 			for (int q = 0; q < S.np; q++) {

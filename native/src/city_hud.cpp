@@ -6,11 +6,9 @@
 
 #include "city_game.h"
 #include "city_player.h"
-#include "city_crowd.h"
 #include "walk_graph.h"
 #include "world_places.h"
 #include "city_traffic.h"
-#include "city_shops.h"
 #include "city_car.h"
 #include "city_bike.h"
 #include "car_models.h"
@@ -520,7 +518,7 @@ void CityHud::use_find(CityPlayer *pl) {
 	// BUYING (Yasin: "add us and npcs giving money receiving things animations"): on foot at a shop's counter, its cashier free
 	if (use_kind == 0 && on_foot) {
 		CityGame *g = CityGame::get();
-		if (CityShops *sh = g ? Object::cast_to<CityShops>(g->get_shops()) : nullptr) if (sh->can_buy()) use_kind = 6;
+		(void)g;   // (2 Dec, the crowd's cut: no cashier until the shops' people come back, phase 6; CityShops::can_buy here)
 	}
 	// TAKING A CAR (Yasin's GTA IV list): on foot by a car of the traffic that stands or crawls (a red light, a jam)
 	use_row = -1;
@@ -538,7 +536,7 @@ void CityHud::use_do() {
 	CityPlayer *pl = player_id ? Object::cast_to<CityPlayer>(ObjectDB::get_instance(ObjectID(player_id))) : nullptr;
 	if (!pl && g) pl = Object::cast_to<CityPlayer>(ObjectDB::get_instance(ObjectID(g->get_player_id())));
 	if (use_kind == 6 && pl) {   // at a counter: he pays and takes what he bought (CityShops)
-		if (CityShops *sh = g ? Object::cast_to<CityShops>(g->get_shops()) : nullptr) if (sh->buy()) { feedback(); uses++; }
+		// (2 Dec, the crowd's cut: CityShops::buy here, back with the shops' people, phase 6)
 		use_scan = 0.0f;
 		return;
 	}

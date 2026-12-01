@@ -1,11 +1,13 @@
 // THE WALK LINES for any system (1 Dec 2026, the crowd's rebuild, phase 0: reports/NEW CROWD DESIGN.md section 2,
 // "finds where a new game sets you down -> the walk graph directly"). The pavements and crossings of streets.bin
-// (tools/city/traffic/make_streets.gd): lines of points between corner nodes, each with its half width.
-// Before, only the crowd read them (pc::Crowd::build), and a new game asked the crowd for the pavement nearest the city
-// centre (CityCrowd::pavement_near): with no crowd, nobody was set down. Now they are read once here; the new game asks
-// them, the crowd's own pavement_near too (one answer), and later the phone map and the new crowd.
-// The reading, the nearest line and the point along it are the crowd's own code, moved unchanged (ped_crowd.cpp:
-// Crowd::build, nearest_walk, at). Plain statics only (a Godot type as a static breaks the library's load on Windows).
+// (tools/city/traffic/make_streets.gd): lines of points between corner nodes, each with its half width, its zone, and for
+// a crossing its signal phase and how far its kerbs are from its ends.
+// Before, only the crowd read them (pc::Crowd::build), and a new game, the phone map and the places' bake asked the crowd.
+// Now the graph is built here: walkg::Graph (the bake builds its own from the streets it is given), and one shared graph
+// read once from the game's streets.bin for the new game's start, the crowd's pavement_near, the phone map, and later
+// the new crowd. The building, the nearest line and the point along it are the crowd's own code, moved unchanged
+// (ped_crowd.cpp: Crowd::build, nearest_walk, at). Plain statics only (a Godot type as a static breaks the library's
+// load on Windows).
 #pragma once
 
 #include <godot_cpp/classes/object.hpp>
@@ -15,11 +17,45 @@
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 
+#include <cstdint>
+#include <vector>
+
+namespace sg { struct StreetData; }
+
 namespace walkg {
 
-// Reads the walk lines once (the first call's path wins). Later calls do nothing. True when they are there.
+// one line of the walk graph (pc::Seg's fields, the crowd's own)
+struct Seg {
+	int32_t a = 0, b = 0;       // walk graph nodes
+	int32_t kind = 0;           // 0 pavement, 1 crossing
+	int32_t zone = 0;           // 0 quiet, 1 ordinary, 2 busy (high street, centre, strip), 3 the promenade, 4 a main road
+	int32_t node = -1;          // a crossing's junction (its signal clock), -1 = none
+	int32_t phase = -1;         // the clock phase of the traffic it crosses, -1 = no signal
+	int32_t p0 = 0, np = 0;     // its points (np 0: a line too short or broken: not walked)
+	float len = 0, hw = 0.75f;  // length, half width people may use
+	float mx = 0, mz = 0;       // its middle
+	float ka = 1.0f, kb = 1.0f; // a crossing: how far from its two ends the kerbs are (the pavement's half width there)
+};
+
+struct Graph {
+	std::vector<float> node_xz;   // 2 per node: x, z
+	std::vector<float> pts;       // 3 per point
+	std::vector<float> pts_s;     // each point's distance along its line
+	std::vector<Seg> segs;
+	std::vector<std::vector<int32_t>> node_segs;
+	bool ok = false;
+	// built from a streets file's data (Crowd::build's graph); false if it has no walk lines
+	bool build(const sg::StreetData &p_d);
+	// the point p_u metres along line S, p_ls to its left, and the way it runs there (Crowd::at)
+	void at(const Seg &S, float p_u, float p_ls, int &r_hint, float &r_x, float &r_y, float &r_z, float &r_tx, float &r_tz) const;
+	// the nearest pavement line (crossings left out) within max_d (Crowd::nearest_walk): its number, or -1
+	int nearest(float p_x, float p_z, float max_d, float &r_u, float &r_d, float &r_px, float &r_pz, float &r_py) const;
+};
+
+// THE SHARED GRAPH: read once from the game's streets (the first call's path wins). True when it is there.
 bool load(const godot::String &p_streets = "res://map_dc/coronado/city_kit/traffic/streets.bin");
 bool loaded();
+const Graph &graph();
 // The nearest pavement (crossings left out) within p_max_d of p_at: {ok, at, yaw, half_width, side}; "side" is the
 // left of the way the line runs (which side the road is on is the caller's to try). {ok: false} when none.
 godot::Dictionary pavement_near(const godot::Vector3 &p_at, double p_max_d);
@@ -33,7 +69,7 @@ godot::PackedVector2Array map_lines(int p_kind);
 
 namespace godot {
 
-// The walk lines for GDScript (the tests): WalkGraph.pavement_near(at, max_d)
+// The walk lines for GDScript (the tests): WalkGraph.pavement_near(at, max_d), WalkGraph.map_lines(kind)
 class WalkGraph : public Object {
 	GDCLASS(WalkGraph, Object)
 

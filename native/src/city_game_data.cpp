@@ -1,7 +1,5 @@
 // CityGame: text, the game's state, settings and saves (see city_game.h). The screens are in city_game_ui.cpp.
 #include "city_game.h"
-#include "city_law.h"
-#include "city_shops.h"
 #include "walk_graph.h"
 
 #include <godot_cpp/classes/audio_server.hpp>
@@ -496,29 +494,11 @@ void CityGame::set_world(Object *p_crowd, Object *p_traffic) {
 	make_law();
 }
 
-// THE LAW (city_law.h): one with the world (beside the crowd: it goes when the world goes), told who is who
-void CityGame::make_law() {
-	Node *crowd = crowd_id ? Object::cast_to<Node>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
-	Object *traffic = traffic_id ? ObjectDB::get_instance(ObjectID(traffic_id)) : nullptr;
-	Object *pl = player_id ? ObjectDB::get_instance(ObjectID(player_id)) : nullptr;
-	if (!crowd || !traffic || !pl || !crowd->get_parent()) return;
-	CityLaw *law = law_id ? Object::cast_to<CityLaw>(ObjectDB::get_instance(ObjectID(law_id))) : nullptr;
-	if (!law) {
-		law = memnew(CityLaw);
-		law->set_name("Law");
-		crowd->get_parent()->add_child(law);
-		law_id = law->get_instance_id();
-	}
-	law->set_world(crowd, traffic, pl);
-	CityShops *shops = shops_id ? Object::cast_to<CityShops>(ObjectDB::get_instance(ObjectID(shops_id))) : nullptr;
-	if (!shops) {
-		shops = memnew(CityShops);
-		shops->set_name("Shops");
-		crowd->get_parent()->add_child(shops);
-		shops_id = shops->get_instance_id();
-	}
-	shops->set_world(crowd, pl);
-}
+// THE LAW AND THE SHOPS' PEOPLE (city_law.h, city_shops.h) were made here with the world, on the old crowd's people.
+// (2 Dec, the crowd's cut: reports/NEW CROWD DESIGN.md section 2, "makes the police and shops exist at all -> the game
+// makes them; they wait empty until their phase": both are off until the new crowd brings them back, the shops' people in
+// phase 6, the police in phase 8; their code waits in native/later/, unbuilt; get_law and get_shops give nothing meanwhile)
+void CityGame::make_law() {}
 
 Object *CityGame::get_law() const { return law_id ? ObjectDB::get_instance(ObjectID(law_id)) : nullptr; }
 Object *CityGame::get_shops() const { return shops_id ? ObjectDB::get_instance(ObjectID(shops_id)) : nullptr; }

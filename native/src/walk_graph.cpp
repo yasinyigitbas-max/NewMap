@@ -1,6 +1,6 @@
-// The walk lines for any system (walk_graph.h). load is pc::Crowd::build's reading of the segments, nearest is
-// Crowd::nearest_walk, at is Crowd::at, pavement_near is CityCrowd::pavement_near: moved unchanged (ped_crowd.cpp,
-// city_crowd.cpp, 1 Dec 2026).
+// The walk lines for any system (walk_graph.h). Graph::build is pc::Crowd::build's graph (the crowd's own cell grid and
+// signal clock left out), at is Crowd::at, nearest is Crowd::nearest_walk, pavement_near is CityCrowd::pavement_near,
+// map_lines is CityCrowd::map_lines: moved unchanged (ped_crowd.cpp, city_crowd.cpp, 1 Dec 2026).
 #include "walk_graph.h"
 #include "street_build.h"
 
@@ -9,27 +9,68 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdint>
-#include <vector>
 
 using namespace godot;
 
 namespace walkg {
 
-struct Seg {
-	int32_t kind = 0, p0 = 0, np = 0;
-	float hw = 0.75f, len = 0.0f, mx = 0.0f, mz = 0.0f;
-};
-
-static std::vector<float> pts;      // 3 per point
-static std::vector<float> pts_s;    // each point's distance along its line
-static std::vector<Seg> segs;
-static bool tried = false, ok = false;
-
 static inline float clampf(float v, float a, float b) { return v < a ? a : (v > b ? b : v); }
 
-// the point p_u metres along line S, p_ls to its left, and the way it runs there (Crowd::at)
-static void at(const Seg &S, float p_u, float p_ls, int &r_hint, float &r_x, float &r_y, float &r_z, float &r_tx, float &r_tz) {
+bool Graph::build(const sg::StreetData &d) {
+	ok = false;
+	node_xz = d.walk_node; pts = d.walk_pts;
+	const int nn = (int)node_xz.size() / 2, ns = (int)d.walk_seg.size() / 8, np = (int)pts.size() / 3;
+	if (nn <= 0 || ns <= 0 || (int)d.walk_seg_f.size() < ns * 2 || ns > 32000) { segs.clear(); return false; }
+	segs.assign(ns, Seg()); pts_s.assign(np, 0.0f); node_segs.assign(nn, std::vector<int32_t>());
+	for (int k = 0; k < ns; k++) {
+		const int32_t *q = &d.walk_seg[(size_t)k * 8];
+		Seg &S = segs[k];
+		S.a = q[0]; S.b = q[1]; S.kind = q[2] ? 1 : 0; S.zone = std::min(std::max(q[3], 0), 4); S.node = q[4]; S.phase = q[5]; S.p0 = q[6]; S.np = q[7];
+		S.hw = clampf(d.walk_seg_f[(size_t)k * 2 + 1], 0.5f, 3.0f);
+		if (S.np < 2 || S.p0 < 0 || S.p0 + S.np > np || S.a < 0 || S.b < 0 || S.a >= nn || S.b >= nn) { S.np = 0; continue; }
+		float acc = 0.0f;
+		for (int p = 1; p < S.np; p++) {
+			const float *a = &pts[(size_t)(S.p0 + p - 1) * 3], *b = a + 3;
+			acc += std::sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[2] - a[2]) * (b[2] - a[2]));
+			pts_s[S.p0 + p] = acc;
+		}
+		S.len = acc;
+		if (S.len < 0.6f) { S.np = 0; continue; }
+		int h = 0; float yy, tx_, tz_;
+		at(S, S.len * 0.5f, 0.0f, h, S.mx, yy, S.mz, tx_, tz_);
+		node_segs[S.a].push_back(k); node_segs[S.b].push_back(k);
+	}
+	// a crossing's line runs from the middle of one pavement to the middle of the other: the kerb at each end is that
+	// pavement's half width away (the usable half width + the quarter metre kept clear of the kerb)
+	for (Seg &S : segs) {
+		if (S.np < 2 || S.kind != 1) continue;
+		for (int end = 0; end < 2; end++) {
+			// the kerb it leaves from belongs to the pavement that runs ACROSS it (along the street it crosses): of the
+			// pavements meeting at its end, the one most square to it (two pavements of different width meet at a corner)
+			const int node = end ? S.b : S.a;
+			const float *C = &pts[(size_t)(S.p0 + (end ? S.np - 2 : 0)) * 3];
+			float cx = C[3] - C[0], cz = C[5] - C[2];
+			const float cl = std::sqrt(cx * cx + cz * cz);
+			if (cl > 1.0e-5f) { cx /= cl; cz /= cl; }
+			float hwm = 0.75f, best = 2.0f;
+			for (int k : node_segs[node]) {
+				const Seg &P = segs[k];
+				if (P.np < 2 || P.kind != 0) continue;
+				const float *Q = &pts[(size_t)(P.p0 + (P.a == node ? 0 : P.np - 2)) * 3];
+				float qx = Q[3] - Q[0], qz = Q[5] - Q[2];
+				const float ql = std::sqrt(qx * qx + qz * qz);
+				if (ql < 1.0e-5f) continue;
+				const float along = std::fabs((qx * cx + qz * cz) / ql);
+				if (along < best) { best = along; hwm = P.hw; }
+			}
+			(end ? S.kb : S.ka) = clampf(hwm + 0.25f, 0.6f, std::min(3.3f, S.len * 0.3f));
+		}
+	}
+	ok = true;
+	return true;
+}
+
+void Graph::at(const Seg &S, float p_u, float p_ls, int &r_hint, float &r_x, float &r_y, float &r_z, float &r_tx, float &r_tz) const {
 	const float *P = &pts[(size_t)S.p0 * 3];
 	const float *D = &pts_s[S.p0];
 	int k = std::min(std::max(r_hint, 0), S.np - 2);
@@ -47,41 +88,7 @@ static void at(const Seg &S, float p_u, float p_ls, int &r_hint, float &r_x, flo
 	r_tx = tx_; r_tz = tz_;
 }
 
-bool load(const String &p_streets) {
-	if (tried) return ok;
-	tried = true;
-	const PackedByteArray sb = FileAccess::get_file_as_bytes(p_streets);
-	sg::StreetData d;
-	if (sb.size() < 16 || !d.load(sb.ptr(), (size_t)sb.size())) return false;
-	pts = d.walk_pts;
-	const int nn = (int)d.walk_node.size() / 2, ns = (int)d.walk_seg.size() / 8, np = (int)pts.size() / 3;
-	if (nn <= 0 || ns <= 0 || (int)d.walk_seg_f.size() < ns * 2 || ns > 32000) { pts.clear(); return false; }
-	segs.assign(ns, Seg()); pts_s.assign(np, 0.0f);
-	for (int k = 0; k < ns; k++) {
-		const int32_t *q = &d.walk_seg[(size_t)k * 8];
-		Seg &S = segs[k];
-		S.kind = q[2] ? 1 : 0; S.p0 = q[6]; S.np = q[7];
-		S.hw = clampf(d.walk_seg_f[(size_t)k * 2 + 1], 0.5f, 3.0f);
-		if (S.np < 2 || S.p0 < 0 || S.p0 + S.np > np || q[0] < 0 || q[1] < 0 || q[0] >= nn || q[1] >= nn) { S.np = 0; continue; }
-		float acc = 0.0f;
-		for (int p = 1; p < S.np; p++) {
-			const float *a = &pts[(size_t)(S.p0 + p - 1) * 3], *b = a + 3;
-			acc += std::sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[2] - a[2]) * (b[2] - a[2]));
-			pts_s[S.p0 + p] = acc;
-		}
-		S.len = acc;
-		if (S.len < 0.6f) { S.np = 0; continue; }
-		int h = 0; float yy, tx_, tz_;
-		at(S, S.len * 0.5f, 0.0f, h, S.mx, yy, S.mz, tx_, tz_);
-	}
-	ok = true;
-	return true;
-}
-
-bool loaded() { return ok; }
-
-// the nearest pavement line (crossings left out) within max_d (Crowd::nearest_walk)
-static int nearest(float p_x, float p_z, float max_d, float &r_u, float &r_d, float &r_px, float &r_pz, float &r_py) {
+int Graph::nearest(float p_x, float p_z, float max_d, float &r_u, float &r_d, float &r_px, float &r_pz, float &r_py) const {
 	int best = -1;
 	float bd = max_d * max_d;
 	for (int k = 0; k < (int)segs.size(); k++) {
@@ -105,34 +112,50 @@ static int nearest(float p_x, float p_z, float max_d, float &r_u, float &r_d, fl
 	return best;
 }
 
+// ---- the shared graph
+static Graph shared;
+static bool tried = false;
+
+bool load(const String &p_streets) {
+	if (tried) return shared.ok;
+	tried = true;
+	const PackedByteArray sb = FileAccess::get_file_as_bytes(p_streets);
+	sg::StreetData d;
+	if (sb.size() < 16 || !d.load(sb.ptr(), (size_t)sb.size())) return false;
+	return shared.build(d);
+}
+
+bool loaded() { return shared.ok; }
+const Graph &graph() { return shared; }
+
 Dictionary pavement_near(const Vector3 &p_at, double p_max_d) {
 	Dictionary d; d["ok"] = false;
-	if (!ok) return d;
+	if (!shared.ok) return d;
 	float su = 0, dd = 0, ax = 0, az = 0, ay = 0;
-	const int k = nearest(p_at.x, p_at.z, (float)p_max_d, su, dd, ax, az, ay);
+	const int k = shared.nearest(p_at.x, p_at.z, (float)p_max_d, su, dd, ax, az, ay);
 	if (k < 0) return d;
 	int h = 0; float x, y, z, tx, tz;
-	at(segs[k], su, 0.0f, h, x, y, z, tx, tz);
+	shared.at(shared.segs[k], su, 0.0f, h, x, y, z, tx, tz);
 	d["ok"] = true; d["at"] = Vector3(x, y, z); d["yaw"] = std::atan2(tx, tz);
-	d["half_width"] = segs[k].hw;
+	d["half_width"] = shared.segs[k].hw;
 	d["side"] = Vector3(tz, 0, -tx);   // (left of the way it runs; which side the road is on is the caller's to try)
 	return d;
 }
 
 bool usable_pavement(int p_seg) {
-	return ok && p_seg >= 0 && p_seg < (int)segs.size() && segs[p_seg].np >= 2 && segs[p_seg].kind == 0;
+	return shared.ok && p_seg >= 0 && p_seg < (int)shared.segs.size() && shared.segs[p_seg].np >= 2 && shared.segs[p_seg].kind == 0;
 }
 
 PackedVector2Array map_lines(int p_kind) {
 	PackedVector2Array out;
-	for (size_t k = 0; k < segs.size(); k++) {
-		const Seg &S = segs[k];
+	for (size_t k = 0; k < shared.segs.size(); k++) {
+		const Seg &S = shared.segs[k];
 		// (a line with no points to walk: the crowd's own map_lines read past its start there, points of another line)
 		if (S.kind != p_kind || S.np < 2) continue;
 		const int m = std::max(1, (int)(S.len / 6.0f));
 		int h = 0; float x, y, z, tx, tz, px = 0, pz = 0;
 		for (int q = 0; q <= m; q++) {
-			at(S, S.len * (float)q / (float)m, 0.0f, h, x, y, z, tx, tz);
+			shared.at(S, S.len * (float)q / (float)m, 0.0f, h, x, y, z, tx, tz);
 			if (q > 0) { out.push_back(Vector2(px, pz)); out.push_back(Vector2(x, z)); }
 			px = x; pz = z;
 		}

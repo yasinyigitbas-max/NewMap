@@ -720,14 +720,7 @@ void CityDamage::dev_fire() {
 	// (from the camera: it sits behind the player, so the first metres would hit him; the player's capsule is on layer 2,
 	// which bullets do not test - the contract's bullet mask)
 	const Dictionary r = shoot(from, d, 250.0, 10.0, nullptr);
-	if (testgun >= 2) {
-		const TypedArray<Node> cr = get_tree()->get_root()->find_children("*", "CityCrowd", true, false);
-		if (cr.size() > 0) {
-			Object *o = cr[0];
-			o->call("gun_aimed", from, d, 1.5);
-			o->call("gunshot", from, true);
-		}
-	}
+	// (2 Dec, the crowd's cut: --testgun=crowd told the old crowd of the aim and the shot; no people until the new crowd)
 	(void)r;
 }
 
