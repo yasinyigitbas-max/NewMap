@@ -81,6 +81,7 @@ Twelve parts, each small and with one job. C++ in `native/src/people/` (new fold
      hall, the courthouse, the beach), **the ferry landing for every Navy event** (Yasin: "navy events happen on the ferry
      landing, because the base will never be added"), the market square, the church steps.
    - **The Crows** (Yasin): black and white; the crest is an angry crow's face (scarves, shirts, flags, the stadium).
+   - **The stadium** (st_stadium): metal doors on both sides; the fans use the one nearer the road (Yasin).
 3. **The people register:** every person's identity (id, look, body, sex, role, home ground, routine, memory of you) and
    state (where, heading, speed, what he is doing, what he perceives). Fixed size (about 400), no memory made while playing.
 4. **The population director** (4 times a second): how many people should be round you (density x hour x zone x
@@ -135,7 +136,8 @@ and the new crowd must cost less than it, never more.**
 | Hitches | none over 50 ms |
 | Memory | less than the old (Rocketbox's 134 MB gone at the end) |
 
-Then scaled to the Snapdragon 685 (confirmed on a 685 phone if one can be found). If a ceiling is missed: fewer near
+The ceilings are **per person** (the thinking per person, the cost per full body), so the larger crowd of section 5 must still
+cost less per person than the old one. Then scaled to the Snapdragon 685 (confirmed on a 685 phone if one can be found). If a ceiling is missed: fewer near
 bodies or a slower brain far away, never a worse look near you.
 
 ## 5. The rules in numbers (first values, tuned with your eyes)
@@ -149,6 +151,13 @@ bodies or a slower brain far away, never a worse look near you.
   vault door; tourists and customers public only.
 - **Staff from the trade:** each room's staff by its kind and chain (a permits office gets clerks, a cafe baristas, a
   kitchen cooks); uniforms as now.
+- **How many people (Yasin: "do we match or exceed gta4? if yes, keep if not increase, if we far exceed, trim down").**
+  GTA IV has no official figure; taken apart by modders (popctl, GitHub gutbash/popctl), it keeps **up to 120 people in
+  full detail** (111 seen at most in play) **and up to 150 light far people**, about 270 in all. Today we have **200 people**
+  (near GTA IV's total, below it) and **8 full bodies** (far below its 120; our middle figures, animated and drawn in one
+  batch, stand in for GTA IV's lower-detail near people). Target, as far as the phone budget allows: **about 270 people
+  round you** (GTA IV's total) and **as many full bodies near you as the budget allows, from 8 up to 16**, the middle
+  figures covering the rest within 30-40 m. If the Snapdragon 685 cannot carry it, the count stays at 200 and we say so.
 - **Variety:** no two people in view with the same body; sizes 0.95-1.05; clothes colours; paces 0.95-1.30 m/s.
 - **Rarity (Yasin's numbers; a game day is about 4 hours of play, from the HUD clock in his 1 Dec screenshots):**
   - **a racist confrontation and a mugging: each at least once every 3 game days** ("every 3 days or less"), at a random
@@ -203,9 +212,11 @@ Answered (Yasin, 1 Dec):
    tourist at most once a game day.
 4. **Budgets:** the new crowd must cost less than the old on the same phone (section 4, corrected).
 
-Still open:
-5. **Talking:** keep the talk system's conversation, microphone, voices and captions as they are and rewrite only how it
-   finds people (my proposal: it is the game's language heart and works), or rewrite it too?
-6. **How many people:** 200 in the city and 8 full bodies near you today. Keep that as the target for the Snapdragon 685,
-   or aim higher if the budgets allow?
-7. **Which side of the stadium** the fans' entrances face (or I pick the side facing the nearest main street).
+Answered later (Yasin, 1 Dec):
+5. **Talking:** "is the system written in c plus plus and efficient? if yes, keep, if not, rewrite." It is C++ (city_talk.cpp);
+   each frame it makes one pass over the people with simple distance sums to find who is within 2 m, places up to 5
+   sound players, and scans for shouts every 0.35 s; its text work runs only during a conversation. **Kept**; only its link
+   to the people is rewritten (it reads the old crowd's arrays directly today). Its own timer goes into the phase 0 phone
+   baseline.
+6. **How many people:** section 5 (GTA IV's numbers; about 270 people and 8 to 16 full bodies as the budget allows).
+7. **The stadium:** the metal doors nearer the road.
