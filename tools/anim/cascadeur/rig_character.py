@@ -38,7 +38,7 @@ try:
         tool.create_from_qrt_by_content(content)
     elif STEP == "off":
         import rig_mode.off as rmf
-        rmf.run(ds, False)
+        rmf.run(ds, True)     # (True: the rig's functions on, so its points drive the joints; False left them inert)
     else:
         raise Exception("say on, qrt or off")
     out["anim_info"] = len(bv.get_behaviours('AnimationInfo'))

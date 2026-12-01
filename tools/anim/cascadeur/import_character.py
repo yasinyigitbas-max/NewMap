@@ -7,6 +7,12 @@ OUT = r"__ROOT__\OUT\anim"
 out = {}
 try:
     sm = app.get_scene_manager()
+    # a scene this script made before (it holds his mesh, "player_v4_mixamo") is closed first; nothing else is
+    prev = sm.current_scene()
+    pmv = prev.domain_scene().model_viewer()
+    if any(pmv.get_object_name(o) == "player_v4_mixamo" for o in pmv.get_objects()):
+        out["closed"] = prev.name()
+        sm.remove_application_scene(prev)
     vs = sm.create_application_scene()
     sm.set_current_scene(vs)
     ds = vs.domain_scene()
