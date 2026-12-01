@@ -19,6 +19,7 @@
 #include "city_clock.h"
 #include "sea_map.h"
 #include "walk_graph.h"
+#include "world_places.h"
 #include "street_build.h"
 
 #include <godot_cpp/classes/texture2d_array.hpp>

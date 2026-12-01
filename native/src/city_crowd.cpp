@@ -1642,60 +1642,21 @@ int CityCrowd::place_near(const Vector3 &p_at, int p_kind, double p_radius) cons
 	return best;
 }
 
+// (1 Dec, the crowd's rebuild, phase 0: the phone map's lines, pins and names are the walk lines' and the places' own,
+// walk_graph.h and world_places.h, the same code moved; these answer from them, one answer for the map and the crowd)
 PackedVector2Array CityCrowd::map_lines(int p_kind) const {
-	PackedVector2Array out;
-	for (size_t k = 0; k < crowd->segs.size(); k++) {
-		const pc::Seg &S = crowd->segs[k];
-		if (S.kind != p_kind) continue;
-		const int m = std::max(1, (int)(S.len / 6.0f));
-		int h = 0; float x, y, z, tx, tz, px = 0, pz = 0;
-		for (int q = 0; q <= m; q++) {
-			crowd->at(S, S.len * (float)q / (float)m, 0.0f, h, x, y, z, tx, tz);
-			if (q > 0) { out.push_back(Vector2(px, pz)); out.push_back(Vector2(x, z)); }
-			px = x; pz = z;
-		}
-	}
-	return out;
-}
-
-// The player's house on the in-game map / phone map. sub = 100 so HudMap can draw a
-// Home pin instead of a shop letter. Path and fields: map_dc/coronado/city_kit/player_home.json.
-static const int MAP_HOME_SUB = 100;
-static const char *const PLAYER_HOME_JSON = "res://map_dc/coronado/city_kit/player_home.json";
-
-static bool player_home_xz(float &x, float &z, String &name) {
-	if (!FileAccess::file_exists(PLAYER_HOME_JSON)) return false;
-	const Variant v = JSON::parse_string(FileAccess::get_file_as_string(PLAYER_HOME_JSON));
-	if (v.get_type() != Variant::DICTIONARY) return false;
-	const Dictionary d = v;
-	if (!d.has("x") || !d.has("z")) return false;
-	x = (float)(double)d["x"];
-	z = (float)(double)d["z"];
-	name = d.get("name", "Home");
-	return true;
+	walkg::load(streets_path);
+	return walkg::map_lines(p_kind);
 }
 
 PackedVector3Array CityCrowd::map_rooms() const {
-	PackedVector3Array out;
-	for (const pc::Place &pl : crowd->places) if (pl.kind == pc::PL_SHOP) out.push_back(Vector3(pl.x, pl.z, (float)pl.sub));
-	float hx = 0.0f, hz = 0.0f; String hn;
-	if (player_home_xz(hx, hz, hn)) out.push_back(Vector3(hx, hz, (float)MAP_HOME_SUB));
-	return out;
+	wplaces::load(places_path);
+	return wplaces::map_rooms();
 }
 
 String CityCrowd::room_name(int p_i) const {
-	int k = 0;
-	for (const pc::Place &pl : crowd->places) {
-		if (pl.kind != pc::PL_SHOP) continue;
-		if (k++ != p_i) continue;
-		if (pl.name >= 0 && pl.name < (int)crowd->place_names.size()) return String::utf8(crowd->place_names[pl.name].c_str());
-		return String(pl.sub < pc::N_SHOP_KINDS ? pc::SHOP_KINDS[pl.sub] : "shop").capitalize();
-	}
-	if (p_i == k) {
-		float hx = 0.0f, hz = 0.0f; String hn;
-		if (player_home_xz(hx, hz, hn)) return hn.is_empty() ? String("Home") : hn;
-	}
-	return String();
+	wplaces::load(places_path);
+	return wplaces::room_name(p_i);
 }
 
 PackedVector3Array CityCrowd::walk_points(double p_step) const {

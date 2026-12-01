@@ -119,8 +119,30 @@ Dictionary pavement_near(const Vector3 &p_at, double p_max_d) {
 	return d;
 }
 
+bool usable_pavement(int p_seg) {
+	return ok && p_seg >= 0 && p_seg < (int)segs.size() && segs[p_seg].np >= 2 && segs[p_seg].kind == 0;
+}
+
+PackedVector2Array map_lines(int p_kind) {
+	PackedVector2Array out;
+	for (size_t k = 0; k < segs.size(); k++) {
+		const Seg &S = segs[k];
+		// (a line with no points to walk: the crowd's own map_lines read past its start there, points of another line)
+		if (S.kind != p_kind || S.np < 2) continue;
+		const int m = std::max(1, (int)(S.len / 6.0f));
+		int h = 0; float x, y, z, tx, tz, px = 0, pz = 0;
+		for (int q = 0; q <= m; q++) {
+			at(S, S.len * (float)q / (float)m, 0.0f, h, x, y, z, tx, tz);
+			if (q > 0) { out.push_back(Vector2(px, pz)); out.push_back(Vector2(x, z)); }
+			px = x; pz = z;
+		}
+	}
+	return out;
+}
+
 } // namespace walkg
 
 void WalkGraph::_bind_methods() {
 	ClassDB::bind_static_method("WalkGraph", D_METHOD("pavement_near", "at", "max_distance"), &WalkGraph::pavement_near);
+	ClassDB::bind_static_method("WalkGraph", D_METHOD("map_lines", "kind"), &WalkGraph::map_lines);
 }

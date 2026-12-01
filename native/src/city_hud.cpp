@@ -7,6 +7,8 @@
 #include "city_game.h"
 #include "city_player.h"
 #include "city_crowd.h"
+#include "walk_graph.h"
+#include "world_places.h"
 #include "city_traffic.h"
 #include "city_shops.h"
 #include "city_car.h"
@@ -81,9 +83,11 @@ void HudArrow::_draw() {
 // ---------------------------------------------------------------- the phone's map
 void HudMap::load_lines() {
 	CityTraffic *tr = traffic_id ? Object::cast_to<CityTraffic>(ObjectDB::get_instance(ObjectID(traffic_id))) : nullptr;
-	CityCrowd *cr = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
 	if (tr && roads.is_empty()) roads = tr->map_lines();
-	if (cr && walks.is_empty()) { walks = cr->map_lines(0); crossings = cr->map_lines(1); rooms = cr->map_rooms(); }
+	// (1 Dec, the crowd's rebuild, phase 0) the pavements, crossings and pins from the walk lines and the places themselves
+	// (walk_graph.h, world_places.h); before, asked of the crowd, and with no crowd the map had none of them
+	if (walks.is_empty() && walkg::load()) { walks = walkg::map_lines(0); crossings = walkg::map_lines(1); }
+	if (rooms.is_empty() && wplaces::load()) rooms = wplaces::map_rooms();
 	have_lines = !roads.is_empty() || !walks.is_empty();
 }
 
@@ -113,8 +117,7 @@ int HudMap::tap(const Vector2 &p_screen) {
 	int best = -1; float bd = 26.0f;
 	for (int i = 0; i < rooms.size(); i++) { const float d = room_screen(i).distance_to(p_screen); if (d < bd) { bd = d; best = i; } }
 	if (best < 0) return -1;
-	CityCrowd *cr = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
-	toggle_target(Vector2(rooms[best].x, rooms[best].y), cr ? cr->room_name(best) : String("Room"));
+	toggle_target(Vector2(rooms[best].x, rooms[best].y), wplaces::room_name(best));   // (1 Dec: the places' own name, world_places.h)
 	queue_redraw();
 	return best;
 }

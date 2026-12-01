@@ -10,6 +10,7 @@
 #include "city_game.h"
 #include "city_clock.h"
 #include "walk_graph.h"
+#include "world_places.h"
 #include "city_hud.h"
 #include "city_law.h"
 #include "city_shops.h"
@@ -69,6 +70,7 @@ void initialize_coronado_city(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(CityHud);       // the HUD in play: money / clock, the arrow, the inventory, the phone (animated panels)
 	GDREGISTER_CLASS(CityClock);     // the game's one clock: hour, day, weekday, rain (city_clock.h)
 	GDREGISTER_CLASS(WalkGraph);     // the walk lines of streets.bin for any system: the nearest pavement (walk_graph.h)
+	GDREGISTER_CLASS(WorldPlaces);   // the places file for any system: the map's pins and names, the player's benches (world_places.h)
 	GDREGISTER_CLASS(CityGame);      // the game's shell: text, clock, settings, saves, loading screen, menus, pause, game over       // a car to drive: the physical car (veh_dyn) on the engine's body
 	GDREGISTER_CLASS(CityPed);       // one person with a real body: animation, and a body that balances, falls and gets up
 	GDREGISTER_CLASS(StreetGraph);   // tool time: the streets as traffic and people need them, from the baked city
