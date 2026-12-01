@@ -2182,6 +2182,7 @@ void CityCrowd::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("bench_off", "place", "off"), &CityCrowd::bench_off);
 	ClassDB::bind_method(D_METHOD("place_near", "at", "kind", "radius"), &CityCrowd::place_near);
 	ClassDB::bind_method(D_METHOD("place_info", "place"), &CityCrowd::place_info);
+	ClassDB::bind_method(D_METHOD("place_taken", "place"), &CityCrowd::place_taken);   // (1 Dec: CitySeats asks it)
 	ClassDB::bind_method(D_METHOD("fight", "a", "b"), &CityCrowd::fight);
 	ClassDB::bind_method(D_METHOD("near_bodies"), &CityCrowd::near_bodies);
 	ClassDB::bind_method(D_METHOD("place_round", "at", "round"), &CityCrowd::place_round);

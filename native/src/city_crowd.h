@@ -279,8 +279,7 @@ private:
 	void trav_staff_drop(int p_walker);
 	int trav_seat_busy = -1;
 	// the benches near the player as seats his own sitting take can use (the lab's group "tl_seat"): the nearest four
-	class Node3D *trav_bench[4] = { nullptr, nullptr, nullptr, nullptr }; int trav_bench_t = 0;
-	void trav_benches();
+	// (1 Dec: the player's bench seat marks are CitySeats' now, city_seats.h; the crowd only says which benches are taken)
 	void trav_people_update();
 	// THE GRADED REACTIONS AND THE ACTIVE RAGDOLL (30 Nov, city_crowd_react.cpp, reports/RAGDOLL STUDY.md): the crowd
 	// meta active_rag (rig --activerag) or the user arg --activerag; off, nothing below runs and the old shove is used.
@@ -628,6 +627,8 @@ public:
 	// the place of a kind nearest a point (-1 = none within the radius); kinds: ped_places.h PL_*
 	int place_near(const Vector3 &p_at, int p_kind, double p_radius) const;
 	Dictionary place_info(int p_place) const;
+	// (1 Dec) whether somebody of the crowd is at place p_place (its number in the places, world_places.h): CitySeats asks it
+	bool place_taken(int p_place) const { return crowd && p_place >= 0 && p_place < (int)crowd->occ.size() && crowd->occ[(size_t)p_place] >= 0; }
 	// The nearest point of the pavement to p_at (within p_max_d): {ok, at (on the pavement, its height), yaw (along it),
 	// edge (the kerb's side: a unit vector to the road), half_width}. Pavements are outdoors: never in or on a building.
 	Dictionary pavement_near(const Vector3 &p_at, double p_max_d) const;

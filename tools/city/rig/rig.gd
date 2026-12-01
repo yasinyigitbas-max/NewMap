@@ -607,6 +607,12 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 		if sky_n and sky_n.has_method(&"set_ambience"): sky_n.call(&"set_ambience", amb)
 	# (1 Dec, phase 0) the drivers see him on foot wherever he is: the traffic is given him itself (before, through the crowd)
 	if traffic and traffic.has_method(&"set_player_on_foot"): traffic.call(&"set_player_on_foot", pl)
+	# (1 Dec, phase 0) the benches he can sit on, from the places file (C++ CitySeats; before, the crowd's, only with its new
+	# bodies on); the crowd, when there is one, says which benches its people sit on
+	if ClassDB.class_exists(&"CitySeats") and get_node_or_null(^"Seats") == null:
+		var seats: Node = ClassDB.instantiate(&"CitySeats"); seats.name = "Seats"; add_child(seats)
+		seats.call(&"set_player", pl)
+		if people: seats.call(&"set_crowd", people)
 	if people: people.call(&"set_player", pl)
 	if people and ClassDB.class_exists(&"CityTalk"):      # talking to people: one C++ node (E, or the Talk button)
 		var talk: Node = ClassDB.instantiate(&"CityTalk")

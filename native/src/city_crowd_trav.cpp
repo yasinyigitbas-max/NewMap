@@ -205,35 +205,7 @@ void CityCrowd::trav_dress(StaffBody &s) {
 // The player's seats: once a second the four nearest free benches within 30 m of him are given to the lab's seat
 // group, each a point on the ground under the sitter and the way he faces (USE within reach of one: he walks the last
 // steps, sits down, sits; the stick held gets him up). The ground's height is read at the bench's pavement point.
-void CityCrowd::trav_benches() {
-	if (trav_bench_t-- > 0) return;
-	trav_bench_t = 60;
-	Node3D *pl = player_id ? Object::cast_to<Node3D>(ObjectDB::get_instance(ObjectID(player_id))) : nullptr;
-	int pick[4] = { -1, -1, -1, -1 }; float pd[4] = { 1e9f, 1e9f, 1e9f, 1e9f };
-	if (pl) {
-		const Vector3 at = pl->get_global_position();
-		const int np = (int)crowd->places.size();
-		for (int k = 0; k < np; k++) {
-			const pc::Place &P = crowd->places[(size_t)k];
-			if (P.kind != pc::PL_BENCH || crowd->occ[(size_t)k] >= 0) continue;
-			const float dx = P.x - at.x, dz = P.z - at.z, d = dx * dx + dz * dz;
-			if (d > 30.0f * 30.0f) continue;
-			for (int q = 0; q < 4; q++) if (d < pd[q]) { for (int r = 3; r > q; r--) { pd[r] = pd[r - 1]; pick[r] = pick[r - 1]; } pd[q] = d; pick[q] = k; break; }
-		}
-	}
-	for (int q = 0; q < 4; q++) {
-		if (pick[q] < 0) { if (trav_bench[q] && trav_bench[q]->is_in_group("tl_seat")) trav_bench[q]->remove_from_group("tl_seat"); continue; }
-		if (!trav_bench[q]) { trav_bench[q] = memnew(Node3D); trav_bench[q]->set_meta("desk", false); trav_bench[q]->set_meta("side", Vector3()); add_child(trav_bench[q]); }
-		const pc::Place &P = crowd->places[(size_t)pick[q]];
-		float y = P.y;
-		Ref<PhysicsRayQueryParameters3D> rq = PhysicsRayQueryParameters3D::create(Vector3(P.ax, P.y + 1.5f, P.az), Vector3(P.ax, P.y - 2.0f, P.az), 1);
-		const Dictionary hit = TRAV_RAY(this, rq);
-		if (!hit.is_empty() && !P.only_there) y = ((Vector3)hit["position"]).y;   // (29 Nov: a seat nobody walks to has its pavement far off: its own ground, the prop's foot)
-		const Vector3 f(std::sin(P.yaw), 0, std::cos(P.yaw));
-		trav_bench[q]->set_global_transform(Transform3D(Basis::looking_at(-f, Vector3(0, 1, 0)), Vector3(P.x, y, P.z)));
-		if (!trav_bench[q]->is_in_group("tl_seat")) trav_bench[q]->add_to_group("tl_seat");
-	}
-}
+// (1 Dec: CityCrowd::trav_benches, the player's bench seat marks, moved unchanged to CitySeats, city_seats.cpp)
 
 // (29 Nov, reports/NPC BODY COST.md) while a new body walks, stands or sits on his own, his old figure is driven by the
 // crowd's brain (where it stands, which clip) but nobody draws it or reads its pose: its animation player is paused
@@ -277,7 +249,7 @@ void CityCrowd::trav_people_update() {
 	// (Yasin, 28 Nov: "there are still npcs from the old version, i need them to be out of the game entirely"; "some near
 	// people are also old npcs") with the new people on, an old figure is never drawn: a body not made, not set down or
 	// whose pose cannot be copied leaves its walker unseen (set_drawn(false) below), as the far crowd is (CityCrowd::draw)
-	{ pm::Scope _b(pm::CT_BENCHES); trav_benches(); }
+	// (1 Dec, phase 0: the player's bench seat marks moved to CitySeats, city_seats.h, made by the world)
 	static const StringName FIXED_CLOCK("trav_fixed_clock");
 	const bool trav_fixed_clock = has_meta(FIXED_CLOCK);
 	static const StringName FULL_POSE("trav_full_pose");

@@ -36,6 +36,9 @@ func _physics_process(delta: float) -> bool:
 			sh.size = Vector3(400, 2, 400); cs.shape = sh; fl.add_child(cs); fl.position = Vector3(at.x, at.y - 1.0, at.z); root.add_child(fl)
 			player = ClassDB.instantiate(&"CityPlayer"); player.position = at + f * 1.6 + Vector3(0, 0.05, 0); root.add_child(player)
 			crowd.call(&"set_player", player)
+			# (1 Dec: the bench seat marks are the world's seat finder's now, CitySeats; before, the crowd's own)
+			if ClassDB.class_exists(&"CitySeats"):
+				var seats: Node = ClassDB.instantiate(&"CitySeats"); root.add_child(seats); seats.call(&"set_player", player); seats.call(&"set_crowd", crowd)
 			step = 1; t0 = t
 		1:
 			if t - t0 < 0.5: return false
