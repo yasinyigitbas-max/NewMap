@@ -40,7 +40,29 @@ func _initialize() -> void:
 	if not B.is_empty(): _feet(b_name, pb, n)
 	_joints(a_name, A, n)
 	if not B.is_empty(): _joints(b_name, B, n)
+	_smooth(a_name, pa, n)
+	if not B.is_empty(): _smooth(b_name, pb, n)
 	quit(0)
+
+# SMOOTHNESS (Yasin, 2 Dec: "both clips are jaggy"): a jag is a sudden change in how a joint is speeding up or slowing
+# down. Per joint: the largest jolt (change of acceleration from one frame to the next, m/s^3, at 30 frames a second),
+# and how many frames jolt more than 3 times the joint's own typical (median) jolt.
+func _smooth(name: String, p: Dictionary, n: int) -> void:
+	var line := ""
+	for j in ["mixamorig_Hips", "mixamorig_Head", "mixamorig_LeftHand", "mixamorig_LeftFoot", "mixamorig_LeftLeg"]:
+		var pts: Array = p[j]
+		var jolts: Array = []
+		for f in range(3, n):
+			var a1: Vector3 = (pts[f] as Vector3) - 2.0 * (pts[f - 1] as Vector3) + (pts[f - 2] as Vector3)
+			var a0: Vector3 = (pts[f - 1] as Vector3) - 2.0 * (pts[f - 2] as Vector3) + (pts[f - 3] as Vector3)
+			jolts.append((a1 - a0).length() * 27000.0)    # (per frame^3 -> per second^3 at 30 fps)
+		var most: float = jolts.max()
+		var s := jolts.duplicate(); s.sort()
+		var med: float = s[s.size() / 2]
+		var spikes := 0
+		for x: float in jolts: if x > 3.0 * maxf(med, 1.0): spikes += 1
+		line += " | %s largest %.0f, %d spikes" % [j.trim_prefix("mixamorig_"), most, spikes]
+	print("COMPARE %s jolts (m/s^3):%s" % [name, line])
 
 # Knee bend and the hip's swing forward / back (the thigh against straight down, in the side view), over the take.
 func _joints(name: String, T: Dictionary, n: int) -> void:

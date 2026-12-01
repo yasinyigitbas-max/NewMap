@@ -36,6 +36,10 @@ const WALK := {
 	"back": 0.10,              # the ankle this far behind the pelvis at mid-stance, m (NOT in the study)
 	"lean": 3.0,               # trunk forward, deg (NOT in the study)
 	"arm": 15.0, "elbow": 15.0,               # arm swing each way and elbow bend, deg (NOT in the study)
+	"stand_w": 0.10,           # standing: ankles this far each side of the middle, m (NOT in the study)
+	"stand_low": 0.012,        # standing: hips this much under the rest pose, m (NOT in the study)
+	"stand_hips_z": 0.02,      # standing: hips this far ahead of the ankles, m (NOT in the study)
+	"stand_elbow": 12.0,       # standing: elbows bent, deg (NOT in the study)
 }
 
 # The swing of normal gait, from toe-off (60 % of the stride) to heel strike (100 %), every 5 %: hip forward and knee
@@ -55,6 +59,7 @@ func _curve(c: Array, s: float) -> float:
 
 var skel: Skeleton3D
 var cur_lp := 0.0     # (the foot phase being posed, for the warnings)
+var short_most := 0.0  # (the most a leg came up short in the last pose)
 var rig_root: Node3D
 var rest_g := {}        # bone name -> global rest Transform3D (skeleton space, metres)
 var rest_l := {}        # bone name -> local rest Transform3D
@@ -106,16 +111,51 @@ func _initialize() -> void:
 	var meas := Measure.new()
 	meas.toe_rest = rad_to_deg(-asin(clampf((_g("LeftToeBase").origin - _g("LeftFoot").origin).normalized().cross((_g("LeftToe_End").origin - _g("LeftToeBase").origin).normalized()).dot(Vector3.RIGHT), -1.0, 1.0)))
 	meas.ankle_rest = rad_to_deg((_g("LeftFoot").origin - _g("LeftLeg").origin).normalized().angle_to((_g("LeftToeBase").origin - _g("LeftFoot").origin).normalized()))
-	for f in frames:
-		var t := f / FPS
-		var pose := _pose_walk(p, t, meas)
-		for n in order:
-			var g: Transform3D = pose[n]
-			var pn: String = parent[n]
-			var local_b: Basis = g.basis if pn == "" else (pose[pn] as Transform3D).basis.inverse() * g.basis
-			anim.rotation_track_insert_key(tracks[n], t, local_b.get_rotation_quaternion())
-		anim.position_track_insert_key(hips_pos, t, (pose["mixamorig_Hips"] as Transform3D).origin)
-	meas.report(p)
+	if take.begins_with("start_finish"):
+		# START AND FINISH ONLY (Yasin, 2 Dec: "just make start and finish pose"): the shared standing pose at frame 0,
+		# and the same pose "dist" metres ahead at frame "at". Everything between is Cascadeur's AI inbetweening (it
+		# fills up to 120 frames between two keys), then AutoPhysics.
+		var dist := float(p.get("dist", 4.0))
+		var at := int(p.get("at", 110.0))
+		frames = at + 1
+		anim.length = at / FPS
+		_key(anim, tracks, hips_pos, 0.0, _pose_stand(p, 0.0))
+		_key(anim, tracks, hips_pos, at / FPS, _pose_stand(p, dist))
+		print("LOCO start pose at frame 0, finish pose %.1f m ahead at frame %d (%.2f s): nothing between" % [dist, at, at / FPS])
+	elif take.begins_with("keys"):
+		# KEY POSES ONLY (Yasin, 2 Dec: "werent we gonna make a standing pose only and let its ai fill in between for
+		# consistency?"): the shared standing pose, held, then the walk's contact poses (a heel coming down), one
+		# every half stride; nothing in between. Cascadeur's AI inbetweening fills the frames, AutoPhysics the weight.
+		# The first step leaves from standing: the back foot is where it stood (same place, same width), up on its ball.
+		var T: float = p.stride_t
+		var v: float = float(p.stride) / T
+		# the walk shifted ahead so that its first back foot (the right, k = -1) is where the standing feet are (z 0)
+		var shift := -(_plant(p, "Right", -1.0, -1.0, v, T, 0.5)).z
+		p["shift"] = shift
+		var keys := {0: _pose_stand(p), 15: _pose_stand(p)}
+		var steps := int(p.get("steps", 6.0))
+		for i in steps:
+			var f := 31 + int(floor(i * 15.5 + 0.5))
+			# (a heel coming down must reach the floor: the hips come down as far as that needs, the lowest moment of a
+			# walk; most of the time nothing)
+			p["extra_low"] = 0.0
+			var pose := _pose_walk(p, i * 0.5 * T, meas)
+			for tries in 4:
+				if short_most < 0.001: break
+				p["extra_low"] = float(p.extra_low) + short_most * 1.2
+				pose = _pose_walk(p, i * 0.5 * T, meas)
+			print("LOCO contact pose at frame %d: hips %.1f cm lower for the heel to reach, %.1f cm short after" % [f, float(p.extra_low) * 100.0, short_most * 100.0])
+			keys[f] = pose
+		frames = (keys.keys().max() as int) + 1
+		anim.length = (frames - 1) / FPS
+		for f: int in keys:
+			_key(anim, tracks, hips_pos, f / FPS, keys[f])
+		print("LOCO key poses at frames %s (standing, then a heel down every half stride; the first back foot where it stood)" % str(keys.keys()))
+	else:
+		for f in frames:
+			var t := f / FPS
+			_key(anim, tracks, hips_pos, t, _pose_walk(p, t, meas))
+		meas.report(p)
 	var lib := AnimationLibrary.new()
 	lib.add_animation(StringName(take), anim)
 	var ap := AnimationPlayer.new()
@@ -134,8 +174,35 @@ func _initialize() -> void:
 func _g(short: String) -> Transform3D:
 	return rest_g["mixamorig_" + short]
 
+# A pose as keys: every bone's rotation against its parent, and the hips' place.
+func _key(anim: Animation, tracks: Dictionary, hips_pos: int, t: float, pose: Dictionary) -> void:
+	for n in order:
+		var g: Transform3D = pose[n]
+		var pn: String = parent[n]
+		var local_b: Basis = g.basis if pn == "" else (pose[pn] as Transform3D).basis.inverse() * g.basis
+		anim.rotation_track_insert_key(tracks[n], t, local_b.get_rotation_quaternion())
+	anim.position_track_insert_key(hips_pos, t, (pose["mixamorig_Hips"] as Transform3D).origin)
+
+# THE SHARED STANDING POSE: feet flat and a little apart, under the hips; knees soft; trunk upright; arms hanging with
+# the elbows a little bent; head ahead. (Every number NOT in the study: the study's standing is about sway, not shape.)
+func _pose_stand(p: Dictionary, ahead := 0.0) -> Dictionary:
+	var hips0: Transform3D = _g("Hips")
+	var pose := {}
+	pose["mixamorig_Hips"] = Transform3D(hips0.basis, Vector3(0.0, hips0.origin.y - float(p.stand_low), float(p.stand_hips_z) + ahead))
+	for side in ["Left", "Right"]:
+		var sgn := 1.0 if side == "Left" else -1.0
+		var ankle0: Vector3 = _g("%sFoot" % side).origin
+		_leg(pose, side, Vector3(sgn * float(p.stand_w), ankle0.y, ahead), 0.0, 0.0)
+	for s in ["Spine", "Spine1", "Spine2", "Neck", "Head"]:
+		_set_fk_rot(pose, "mixamorig_" + s, _g(s).basis)
+	_fk(pose, "mixamorig_HeadTop_End")
+	for side in ["Left", "Right"]:
+		_arm(pose, side, 1.0 if side == "Left" else -1.0, 0.0, deg_to_rad(float(p.stand_elbow)))
+	return pose
+
 # ---------------------------------------------------------------------------------------------------- the walk
 func _pose_walk(p: Dictionary, t: float, meas: Measure) -> Dictionary:
+	short_most = 0.0
 	var T: float = p.stride_t
 	var v: float = p.stride / T
 	var ph := t / T                       # stride phase: whole numbers = left heel down
@@ -149,7 +216,7 @@ func _pose_walk(p: Dictionary, t: float, meas: Measure) -> Dictionary:
 	var drop := deg_to_rad(0.5 * float(p.drop)) * sin(TAU * (ph + 0.1))  # right side down while the left loads
 	var tilt := deg_to_rad(0.5 * float(p.tilt)) * cos(2.0 * w)
 	var pel_b := Basis(Vector3.UP, yaw) * Basis(AHEAD, drop) * Basis(Vector3.RIGHT, tilt)
-	var pel_o := Vector3(sway, hips0.origin.y - float(p.low) + bob, hips0.origin.z + z)
+	var pel_o := Vector3(sway, hips0.origin.y - float(p.low) - float(p.get("extra_low", 0.0)) + bob, hips0.origin.z + z + float(p.get("shift", 0.0)))
 	var pose := {}
 	pose["mixamorig_Hips"] = Transform3D(pel_b * hips0.basis, pel_o)
 	# --- the legs
@@ -240,7 +307,10 @@ func _foot(p: Dictionary, side: String, sgn: float, lp: float, k: float, v: floa
 func _plant(p: Dictionary, side: String, sgn: float, k: float, v: float, T: float, off: float) -> Vector3:
 	var t_mid := (k + off + 0.5 * float(p.stance)) * T
 	var ankle0: Vector3 = _g("%sFoot" % side).origin
-	return Vector3(sgn * 0.5 * float(p.width), ankle0.y, _g("Hips").origin.z + v * t_mid - float(p.back))
+	var x := sgn * 0.5 * float(p.width)
+	if p.has("shift") and k + off < 0.0:
+		x = sgn * float(p.stand_w)          # (a foot put down before the walk began: where he stood)
+	return Vector3(x, ankle0.y, _g("Hips").origin.z + v * t_mid - float(p.back) + float(p.get("shift", 0.0)))
 
 # The foot on the ground at u (0 heel strike .. 1 toe off): heel pivot, flat, then up on the ball.
 func _stance(p: Dictionary, side: String, plant: Vector3, u: float, heel_up: float, toe_off: float) -> Dictionary:
@@ -299,6 +369,7 @@ func _leg(pose: Dictionary, side: String, ankle: Vector3, pitch: float, toe_bend
 	pose[toe_n] = Transform3D(tb, toe_pos)
 	_fk(pose, "mixamorig_%sToe_End" % side)
 	var miss := A.distance_to(ankle)
+	short_most = maxf(short_most, miss)
 	if miss > 0.005:
 		push_warning("LOCO %s leg short by %.1f cm at its phase %.2f" % [side, miss * 100.0, cur_lp])
 
