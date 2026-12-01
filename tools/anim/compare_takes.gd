@@ -38,7 +38,44 @@ func _initialize() -> void:
 			print("COMPARE %-24s apart: largest %.1f cm, average %.1f cm" % [j.trim_prefix("mixamorig_"), most * 100.0, sum / n * 100.0])
 	_feet(a_name, pa, n)
 	if not B.is_empty(): _feet(b_name, pb, n)
+	_joints(a_name, A, n)
+	if not B.is_empty(): _joints(b_name, B, n)
 	quit(0)
+
+# Knee bend and the hip's swing forward / back (the thigh against straight down, in the side view), over the take.
+func _joints(name: String, T: Dictionary, n: int) -> void:
+	for side in ["Left", "Right"]:
+		var up := []; var kn := []; var an := []
+		for f in n:
+			var d := {"mixamorig_%sUpLeg" % side: [], "mixamorig_%sLeg" % side: [], "mixamorig_%sFoot" % side: []}
+			_sample_names(T, f, d)
+			up.append(d["mixamorig_%sUpLeg" % side][0]); kn.append(d["mixamorig_%sLeg" % side][0]); an.append(d["mixamorig_%sFoot" % side][0])
+		var kmin := INF; var kmax := -INF; var hf := -INF; var hb := INF
+		for f in n:
+			var th: Vector3 = ((kn[f] as Vector3) - (up[f] as Vector3)).normalized()
+			var sh: Vector3 = ((an[f] as Vector3) - (kn[f] as Vector3)).normalized()
+			var k := rad_to_deg(th.angle_to(sh))
+			kmin = minf(kmin, k); kmax = maxf(kmax, k)
+			var h := rad_to_deg(atan2(th.z, -th.y))
+			hf = maxf(hf, h); hb = minf(hb, h)
+		print("COMPARE %s %s leg: knee %.0f..%.0f deg (study: 60 in swing), thigh %.0f forward, %.0f back (study: hip 25, 10)" % [name, side, kmin, kmax, hf, -hb])
+
+func _sample_names(T: Dictionary, f: int, into: Dictionary) -> void:
+	var anim: Animation = T.anim
+	var skel: Skeleton3D = T.skel
+	var t := f / 30.0
+	var glob := {}
+	for i in skel.get_bone_count():
+		var nm := skel.get_bone_name(i)
+		var rest := skel.get_bone_rest(i)
+		var b := rest.basis
+		var o := rest.origin
+		if T.rot.has(nm): b = Basis(anim.rotation_track_interpolate(T.rot[nm], t)).scaled(rest.basis.get_scale())
+		if T.pos.has(nm): o = anim.position_track_interpolate(T.pos[nm], t)
+		var pa := skel.get_bone_parent(i)
+		glob[i] = Transform3D(b, o) if pa < 0 else (glob[pa] as Transform3D) * Transform3D(b, o)
+	for j in into:
+		(into[j] as Array).append(skel.global_transform * (glob[skel.find_bone(j)] as Transform3D).origin)
 
 func _load(name: String) -> Dictionary:
 	var doc := GLTFDocument.new()
