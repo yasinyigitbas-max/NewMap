@@ -1,0 +1,108 @@
+extends SceneTree
+## Two takes of the same move side by side, in numbers (phase 0: what Cascadeur did to the walk):
+##   godot --headless --path . -s res://tools/anim/compare_takes.gd -- --a=walk_casc_noap --b=walk_casc_ap
+## Reads OUT/anim/<a>.glb and <b>.glb, poses both at every frame (30 a second) and prints, per joint, how far apart they
+## are (largest and average, cm), and for each take its planted feet's drift: the furthest the ball of a foot moves over
+## the floor while it is down (the study's bar: under 2 cm), and the lowest a foot gets (under 0 = into the floor).
+## A foot counts as down while its ball is on the floor (within 1.2 cm of the lowest it gets) and moving under 0.3 m/s
+## (a foot leaving the floor after push-off, already rising and travelling, is not planted).
+const JOINTS := ["mixamorig_Hips", "mixamorig_Head", "mixamorig_LeftFoot", "mixamorig_RightFoot", "mixamorig_LeftToeBase",
+		"mixamorig_RightToeBase", "mixamorig_LeftHand", "mixamorig_RightHand", "mixamorig_LeftLeg", "mixamorig_RightLeg"]
+
+func _initialize() -> void:
+	var a_name := ""
+	var b_name := ""
+	for s in OS.get_cmdline_user_args():
+		if s.begins_with("--a="): a_name = s.substr(4)
+		if s.begins_with("--b="): b_name = s.substr(4)
+	var A := _load(a_name)
+	var B := _load(b_name) if b_name != "" else {}
+	if A.is_empty(): quit(1); return
+	var n: int = A.frames
+	if not B.is_empty(): n = mini(n, B.frames)
+	var pa := {}
+	var pb := {}
+	for j in JOINTS:
+		pa[j] = []; pb[j] = []
+	for f in n:
+		_sample(A, f, pa)
+		if not B.is_empty(): _sample(B, f, pb)
+	print("COMPARE %s: %d frames" % [a_name, A.frames] + ("" if B.is_empty() else ", %s: %d frames" % [b_name, B.frames]))
+	if not B.is_empty():
+		for j in JOINTS:
+			var most := 0.0
+			var sum := 0.0
+			for f in n:
+				var d: float = (pa[j][f] as Vector3).distance_to(pb[j][f])
+				most = maxf(most, d); sum += d
+			print("COMPARE %-24s apart: largest %.1f cm, average %.1f cm" % [j.trim_prefix("mixamorig_"), most * 100.0, sum / n * 100.0])
+	_feet(a_name, pa, n)
+	if not B.is_empty(): _feet(b_name, pb, n)
+	quit(0)
+
+func _load(name: String) -> Dictionary:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(ProjectSettings.globalize_path("res://OUT/anim/%s.glb" % name), state) != OK:
+		print("COMPARE cannot read OUT/anim/%s.glb" % name); return {}
+	var scene: Node3D = doc.generate_scene(state)
+	get_root().add_child(scene)
+	var ap: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
+	var skel: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
+	var nm: StringName = ap.get_animation_list()[0]
+	var anim := ap.get_animation(nm)
+	# (the poses are read from the animation's own tracks, bone by bone down the skeleton: an AnimationPlayer seeking
+	# with no window and no frames running left the skeleton where it was, and every take read as standing still)
+	var rot := {}
+	var pos := {}
+	for t in anim.get_track_count():
+		var path := String(anim.track_get_path(t))
+		var bone := path.get_slice(":", path.get_slice_count(":") - 1)
+		if skel.find_bone(bone) < 0: continue
+		if anim.track_get_type(t) == Animation.TYPE_ROTATION_3D: rot[bone] = t
+		elif anim.track_get_type(t) == Animation.TYPE_POSITION_3D: pos[bone] = t
+	return {"anim": anim, "skel": skel, "rot": rot, "pos": pos, "frames": int(round(anim.length * 30.0)) + 1}
+
+func _sample(T: Dictionary, f: int, into: Dictionary) -> void:
+	var anim: Animation = T.anim
+	var skel: Skeleton3D = T.skel
+	var t := f / 30.0
+	var glob := {}
+	for i in skel.get_bone_count():
+		var n := skel.get_bone_name(i)
+		var rest := skel.get_bone_rest(i)
+		var b := rest.basis
+		var o := rest.origin
+		if T.rot.has(n): b = Basis(anim.rotation_track_interpolate(T.rot[n], t)).scaled(rest.basis.get_scale())
+		if T.pos.has(n): o = anim.position_track_interpolate(T.pos[n], t)
+		var local := Transform3D(b, o)
+		var p := skel.get_bone_parent(i)
+		glob[i] = local if p < 0 else (glob[p] as Transform3D) * local
+	for j in JOINTS:
+		(into[j] as Array).append(skel.global_transform * (glob[skel.find_bone(j)] as Transform3D).origin)
+
+func _feet(name: String, p: Dictionary, n: int) -> void:
+	for side in ["Left", "Right"]:
+		var ball: Array = p["mixamorig_%sToeBase" % side]
+		var low := INF
+		for v: Vector3 in ball: low = minf(low, v.y)
+		var drift := 0.0
+		var start := Vector3.INF
+		var downs := 0
+		var from := 0
+		var this := 0.0
+		for f in n + 1:
+			var v: Vector3 = ball[mini(f, n - 1)]
+			# down: the ball on the floor (within 1.2 cm of its lowest) and not travelling (under 0.3 m/s): a foot
+			# skimming the floor just before it lands, or leaving it after push-off, is in the air, not planted
+			var speed := 0.0 if f == 0 or f >= n else Vector2(v.x - (ball[f - 1] as Vector3).x, v.z - (ball[f - 1] as Vector3).z).length() * 30.0
+			if f < n and v.y < low + 0.012 and speed < 0.3:
+				if start == Vector3.INF:
+					start = v; downs += 1; from = f; this = 0.0
+				this = maxf(this, Vector2(v.x - start.x, v.z - start.z).length())
+				drift = maxf(drift, this)
+			else:
+				if start != Vector3.INF and this > 0.02:
+					print("COMPARE %s %s foot down frames %d-%d drifts %.1f cm" % [name, side, from, f - 1, this * 100.0])
+				start = Vector3.INF
+		print("COMPARE %s %s foot: down %d times, its ball drifts at most %.1f cm while down (study: under 2), lowest %.1f cm" % [name, side, downs, drift * 100.0, low * 100.0])

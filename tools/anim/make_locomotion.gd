@@ -31,6 +31,7 @@ const WALK := {
 	"flat_at": 0.13, "heel_rise": 0.40,       # share of the stance: foot flat / heel lifts (NOT in the study)
 	"hip_peak": 25.0, "knee_peak": 60.0,       # swing peaks (study: hip 25 forward, knee 60)
 	"swing_up": 8.0,           # the foot in the air: toes up against the shin, deg (NOT in the study: toe clearance)
+	"lift_off": 0.05,          # the ankle rises this much over its push-off height early in the swing, m (NOT in the study)
 	"low": 0.025,              # hips this much under standing height on average, m (NOT in the study)
 	"back": 0.10,              # the ankle this far behind the pelvis at mid-stance, m (NOT in the study)
 	"lean": 3.0,               # trunk forward, deg (NOT in the study)
@@ -218,6 +219,10 @@ func _foot(p: Dictionary, side: String, sgn: float, lp: float, k: float, v: floa
 		var fk := hip_j + thigh * L1 + shank * L2
 		fk.x = (a.ankle as Vector3).x
 		var ankle: Vector3 = (a.ankle as Vector3).lerp(fk, smoothstep(0.0, 0.2, s))
+		# after push-off the foot lifts before it travels: the ankle never drops under its push-off height early in the
+		# swing (it did, and the ball of the foot skimmed forward along the floor)
+		if s < 0.5:
+			ankle.y = maxf(ankle.y, (a.ankle as Vector3).y + float(p.lift_off) * smoothstep(0.0, 0.3, s) * (1.0 - smoothstep(0.3, 0.5, s)))
 		# (the landing spot is where the foot will be when the body gets there: until then it rides with the body)
 		var b_moving: Vector3 = (b.ankle as Vector3) - AHEAD * v * (1.0 - lp) * T
 		ankle = ankle.lerp(b_moving, smoothstep(0.75, 1.0, s))
