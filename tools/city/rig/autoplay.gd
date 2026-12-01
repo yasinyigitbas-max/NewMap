@@ -183,6 +183,15 @@ func _process(delta: float) -> void:
 			_phase("settle"); step = 2; t0 = t
 		2:
 			if t - t0 < 8.0: return
+			# (1 Dec) the game's one clock (native/src/city_clock.h): a new game is 09:00 on day 1, a Saturday (weekday 5,
+			# 0 = Monday); the crowd and the traffic read the same hour (before, the crowd kept its own and the rig copied it)
+			if ClassDB.class_exists(&"CityClock"):
+				var gh := float(game.call(&"get_hour")); var ch := float(ClassDB.class_call_static(&"CityClock", &"get_hour"))
+				var crh := float((crowd.call(&"stats") as Dictionary).get("hour", -1.0)) if crowd else -1.0
+				var cwd := int((crowd.call(&"stats") as Dictionary).get("weekday", -1)) if crowd else -1
+				var th := float(trf.get(&"hour")) if trf else -1.0
+				var same := absf(gh - ch) < 0.001 and absf(crh - ch) < 0.02 and absf(th - ch) < 0.02
+				_check(same and int(game.call(&"get_day")) == 1 and cwd == 5, "one clock: the game %.3f, the clock %.3f, the crowd %.3f (weekday %d), the traffic %.3f, day %d" % [gh, ch, crh, cwd, th, int(game.call(&"get_day"))])
 			# (the start puts his bicycle just ahead of him: turned away from it, he walks on the pavement, not into it)
 			var bike: Node3D = get_tree().current_scene.get_node_or_null(^"StartBike")
 			if bike and pl.has_method(&"set_view"):

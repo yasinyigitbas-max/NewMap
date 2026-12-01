@@ -3,6 +3,7 @@
 #include "city_talk.h"
 
 #include "city_crowd.h"
+#include "city_clock.h"
 #include "ped_places.h"
 
 #include <godot_cpp/classes/scene_tree.hpp>
@@ -333,8 +334,8 @@ String CityTalk::begin(int p_id) {
 		if (b->pkind[row] == pc::PK_JOGGER) { say(row, sys("jogger")); return "jogger"; }
 	}
 	double p = n == 1 ? SINGLE_P : std::min(GROUP_P * (1.0 + 0.25 * (n - 2)), GROUP_CAP);
-	const double h = c->get_hour();
-	if (h < 7.0 || h >= 21.0 || c->get_rain() > 0.5) p -= BAD_MOD;
+	const double h = clk::hour;   // (1 Dec: the game's one clock, city_clock.h)
+	if (h < 7.0 || h >= 21.0 || clk::rain > 0.5) p -= BAD_MOD;
 	const double roll = force_roll >= 0.0 ? force_roll : randf();
 	const double yaw = std::atan2(player_pos().x - b->x[row], player_pos().z - b->z[row]);
 	if (roll >= p || !c->talk_hold(p_id, true, yaw)) {      // (street life: a shop person is held too; the animator: the refusal has a body)
@@ -638,7 +639,7 @@ void CityTalk::answer_topic(int p_row, const String &p_tid) {
 		sub["place"] = c->place_name(np); sub["n"] = String::num_int64(std::max(1, (int)std::lround(d / WALK_M_PER_MIN)));
 		say(p_row, pick(Dictionary(T[p_tid])["ans"]), sub);
 	} else if (p_tid == "T5") {
-		const double h = c->get_hour();
+		const double h = clk::hour;
 		int hh = (int)h; const int mm = (int)((h - hh) * 60.0);
 		int q = (int)std::lround(mm / 15.0) * 15;
 		if (q == 60) { q = 0; hh++; }
@@ -646,7 +647,7 @@ void CityTalk::answer_topic(int p_row, const String &p_tid) {
 		say(p_row, pick(Dictionary(T["T5"])[vformat("ans_%d", q)]), sub);
 	} else if (p_tid == "T5D") {
 		const Array wd = data["weekdays"];
-		const Dictionary w = wd[((c->get_weekday() % 7) + 7) % 7];
+		const Dictionary w = wd[clk::weekday()];
 		sub["weekday"] = w["en"]; sub["weekday_tr"] = w["tr"];
 		say(p_row, pick(Dictionary(T["T5D"])["ans"]), sub);
 	} else if (p_tid == "T6") {

@@ -2,6 +2,7 @@
 // collision pool. See city_traffic.h for how it hangs together.
 #include "perf_marks.h"
 #include "city_traffic.h"
+#include "city_clock.h"
 #include "el_sfx.h"
 #include "city_sfx.h"
 #include <godot_cpp/classes/os.hpp>
@@ -828,6 +829,8 @@ void CityTraffic::_exit_tree() {
 void CityTraffic::_process(double p_delta) {
 	pm::Scope _pm(pm::TRAFFIC);   // (the slow-frame marks, perf_marks.h)
 	if (!ready || !gfx) return;
+	// (1 Dec) the hour from the game's one clock (city_clock.h), at each new game minute; before, the crowd and the rig told it
+	if (std::abs(hour - clk::hour) > 1.0 / 60.0) set_hour(clk::hour);
 	const int64_t t0 = usec_now();
 	Viewport *vp = get_viewport();
 	Camera3D *cam = vp ? vp->get_camera_3d() : nullptr;

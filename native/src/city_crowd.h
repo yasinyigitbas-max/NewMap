@@ -16,6 +16,7 @@
 #include "way_floor.h"
 
 #include "ped_crowd.h"
+#include "city_clock.h"
 #include "street_build.h"
 
 #include <godot_cpp/classes/texture2d_array.hpp>
@@ -87,8 +88,8 @@ private:
 	float sea_x0 = 0, sea_z0 = 0, sea_step = 8.0f;
 	// settings
 	int max_people = 300;
-	double density = 1.0, hour = 12.0, clock_rate = 0.0, rain = 0.0;   // clock_rate: game hours a real second (0 = the hour stands)
-	int weekday = 2;
+	double density = 1.0, clock_rate = 0.0;   // clock_rate: game hours a real second the crowd moves the clock by (0 = it does not; the game moves it)
+	// (1 Dec: the hour, weekday and rain are the game's one clock, city_clock.h; the properties below read and set it)
 	double near_r = 24.0, near_fade = 6.0;
 	int near_max = 12;
 	int close_far10 = 0, close_far24 = 0, close_far10_most = 0, close_far24_most = 0;   // (29 Nov) far figures drawn near the camera: this frame, the most
@@ -517,15 +518,15 @@ public:
 	int get_max_people() const { return max_people; }
 	void set_density(double p_d) { density = p_d; }
 	double get_density() const { return density; }
-	void set_hour(double p_h) { hour = p_h; }
-	double get_hour() const { return hour; }
+	void set_hour(double p_h) { clk::set_hour(p_h); }
+	double get_hour() const { return clk::hour; }
 	void sky_look_up(float p_x, float p_z, float p_r, float p_dx, float p_dz) { if (crowd) crowd->look_up(p_x, p_z, p_r, p_dx, p_dz); }   // (30 Nov: CitySky's low jet)
 	void set_clock_rate(double p_r) { clock_rate = p_r; }
 	double get_clock_rate() const { return clock_rate; }
-	void set_weekday(int p_d) { weekday = p_d; }
-	int get_weekday() const { return weekday; }
-	void set_rain(double p_r) { rain = p_r; }
-	double get_rain() const { return rain; }
+	void set_weekday(int p_d) { clk::set_weekday(p_d); }
+	int get_weekday() const { return clk::weekday(); }
+	void set_rain(double p_r) { clk::rain = p_r; }
+	double get_rain() const { return clk::rain; }
 	void set_near_max(int p_n) { near_max = p_n; }
 	// (29 Nov) the middle tier: wanted (set before set_trav_people; off: the far figure everywhere but the full bodies, as
 	// before), and its band (the far figure only beyond mid_in m, the two dissolving into each other up to mid_out m)

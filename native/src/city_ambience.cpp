@@ -3,6 +3,7 @@
 #include "city_ambience.h"
 #include "el_sfx.h"
 #include "city_crowd.h"
+#include "city_clock.h"
 #include "foot_steps.h"
 #include <godot_cpp/classes/audio_stream_player.hpp>
 #include <godot_cpp/classes/audio_stream_player3d.hpp>
@@ -155,9 +156,8 @@ void CityAmbience::_process(double p_delta) {
 	Camera3D *cam = vp ? vp->get_camera_3d() : nullptr;
 	if (!cam || !cam->is_inside_tree()) return;
 	const Vector3 p = cam->get_global_position();
-	CityCrowd *c = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
-	const double hour = c ? c->get_hour() : 12.0;
-	const float rain = c ? (float)c->get_rain() : 0.0f;
+	const double hour = clk::hour;   // (1 Dec: the game's one clock, city_clock.h; before, the crowd's)
+	const float rain = (float)clk::rain;
 	sample_t -= p_delta;
 	if (sample_t <= 0.0) { sample_t = 0.5; sample(p); gains(hour, rain); }
 	zone_bed(dt);

@@ -258,7 +258,7 @@ void CityCrowd::extras_update(double p_alpha) {
 	int nu = 0, ntw = 0, nsg = 0, ncn = 0;
 	float *wc = cone_mm.is_valid() ? cone_buf.ptrw() : nullptr;
 	static const float ORANGE[3] = { 0.95f, 0.38f, 0.06f };
-	const bool wet = rain > 0.5;
+	const bool wet = clk::rain > 0.5;
 	const float alpha = (float)p_alpha;
 	Vector3 talk[2]; float talk_d[2] = { 1.0e9f, 1.0e9f };
 	Viewport *vp = get_viewport();

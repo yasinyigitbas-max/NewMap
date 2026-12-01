@@ -18,6 +18,8 @@
 // save's "state" as empty sections, ready for them.
 #pragma once
 
+#include "city_clock.h"
+
 #include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/canvas_layer.hpp>
 #include <godot_cpp/classes/check_button.hpp>
@@ -56,9 +58,7 @@ class CityGame : public Node {
 	bool helper_on = true;
 	String helper_locale = "tr";
 
-	// ---- the game's state
-	double hour = 9.0;
-	int day = 1;
+	// ---- the game's state (the hour and the day are the game's one clock, city_clock.h: the game moves it)
 	double time_scale = 6.0;       // game seconds per real second
 	bool clock_running = true;
 	int money = 50;
@@ -187,8 +187,8 @@ public:
 	bool get_helper_enabled() const { return helper_on; }
 
 	// ---- the game's state
-	double get_hour() const { return hour; }
-	int get_day() const { return day; }
+	double get_hour() const { return clk::hour; }
+	int get_day() const { return clk::day; }
 	void set_time(double p_hour, int p_day);
 	String hhmm() const;
 	int get_money() const { return money; }

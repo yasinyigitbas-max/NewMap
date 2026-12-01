@@ -299,6 +299,9 @@ func _ready() -> void:
 	# no old figure is drawn: the crowd shows only its near new bodies, 18 of them (the pool's most; it was 12), and the
 	# traffic has no cyclists (their riders are old figures). `-- --oldpeople` or `-- --oldplayer` keep the old ones.
 	var new_people := not ("--oldplayer" in all_args) and not ("--oldpeople" in all_args) and ResourceLoader.exists("res://traversal/character/library.res")
+	# (1 Dec) --hour=H sets the game's one clock (native/src/city_clock.h; the crowd, the traffic, the sky and the sound read
+	# it), only in a run without the game: started by the game, its own clock (a new game's 09:00 or the saved hour) rules
+	if game == null and ClassDB.class_exists(&"CityClock"): ClassDB.class_call_static(&"CityClock", &"set_hour", float(opt.hour))
 	if int(opt.traffic) > 0:      # the traffic: one C++ node; this script sets its numbers and asks for a line at the end of a drive
 		if ClassDB.class_exists(&"CityTraffic"):
 			traffic = ClassDB.instantiate(&"CityTraffic")
@@ -313,7 +316,7 @@ func _ready() -> void:
 	if int(opt.people) > 0:       # the people: one C++ node (CityCrowd); it follows the streamer's cells and is joined to the traffic
 		if ClassDB.class_exists(&"CityCrowd"):
 			people = ClassDB.instantiate(&"CityCrowd")
-			people.set(&"max_people", int(opt.people)); people.set(&"hour", float(opt.hour)); people.set(&"density", float(opt.pdensity))
+			people.set(&"max_people", int(opt.people)); people.set(&"density", float(opt.pdensity))
 			# (29 Nov night, perf-2x) --perf=N: the crowd's cheaper ways (CityCrowd::PERF_*, city_crowd.h; 0 = as before);
 			# --midsplit=A,B: the middle tier's simplified level from A m (dissolving A..B), as the set_mid_split property
 			people.set_meta(&"perf", int(opt.perf))
@@ -638,13 +641,12 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 		# street lamps' real lights (only the drives updated them): twice a second, from the look's own night
 		# (look uplift, 28 Nov; Yasin: "fix all of them") the game's own clock (CityGame: one game hour = ten real minutes)
 		# drove nothing: the game was always the look's day. Every 2 s its hour sets the look's time of day (the sky, the
-		# light, the lamps and the windows follow it), the crowd's and the traffic's hour
+		# light, the lamps and the windows follow it). (1 Dec: the crowd and the traffic read the game's one clock themselves,
+		# native/src/city_clock.h; the copies into them are gone)
 		if game and look and Engine.get_process_frames() % 120 == 0 and game.has_method(&"get_hour"):
 			var gh := float(game.call(&"get_hour"))
 			if absf(gh - look.hour) > 0.02 or look.preset != "":
 				look.cycle = 0.0; look.preset = ""; look.set_hour(gh); st.set_night(look.lights())
-				if people: people.set(&"hour", gh)
-				if traffic and traffic.has_method(&"set_hour"): traffic.call(&"set_hour", gh)
 		if look and Engine.get_process_frames() % 30 == 0:
 			var lit_w: float = look.lights()
 			if traffic: traffic.set(&"night", lit_w)

@@ -87,12 +87,12 @@ void CityGame::_process(double p_delta) {
 	pm::Scope _pm(pm::GAME);   // (the slow-frame marks, perf_marks.h)
 	SceneTree *tr = get_tree();
 	const bool paused = tr && tr->is_paused();
-	if (clock_running && !paused && world_on) {   // the game's clock: one game hour is ten real minutes
-		const int m0 = (int)std::floor(hour * 60.0);
-		hour += p_delta * time_scale / 3600.0;
-		if (hour >= 24.0) { hour -= 24.0; day++; emit_signal("day_changed", day); }
-		const int m1 = (int)std::floor(hour * 60.0);
-		if (m1 != m0) { emit_signal("minute_changed", day, hhmm()); emit_signal("time_changed", hour); }
+	if (clock_running && !paused && world_on) {   // the game moves the one clock (city_clock.h): one game hour is ten real minutes
+		const int m0 = (int)std::floor(clk::hour * 60.0), d0 = clk::day;
+		clk::advance(p_delta * time_scale / 3600.0);
+		if (clk::day != d0) emit_signal("day_changed", clk::day);
+		const int m1 = (int)std::floor(clk::hour * 60.0);
+		if (m1 != m0) { emit_signal("minute_changed", clk::day, hhmm()); emit_signal("time_changed", clk::hour); }
 	}
 	if (active_slot >= 0 && world_on && !paused && autosave_s > 0.0) {
 		autosave_t += p_delta;

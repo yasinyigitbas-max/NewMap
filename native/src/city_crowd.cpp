@@ -348,8 +348,7 @@ void CityCrowd::attach(Object *p_streamer) {
 // ---------------------------------------------------------------- the step
 void CityCrowd::step_brain(double p_delta) {
 	pm::Scope _pm(pm::CROWD_BRAIN);   // (the slow-frame marks, perf_marks.h; 29 Nov drive-cost)
-	hour += clock_rate * p_delta;
-	while (hour >= 24.0) { hour -= 24.0; weekday = (weekday + 1) % 7; }
+	if (clock_rate > 0.0) clk::advance(clock_rate * p_delta);   // (only where a test asks the crowd to move the one clock: city_clock.h)
 	crowd->cfg.max_peds = max_people; crowd->cfg.density = (float)density;
 	{   // (measuring runs only) --oldspawn: the ring and the doors as before 29 Nov
 		static const bool OLD = OS::get_singleton()->get_cmdline_user_args().has(String("--oldspawn"));
@@ -394,8 +393,8 @@ void CityCrowd::step_brain(double p_delta) {
 		static const StringName RAG_META("active_rag");
 		react_on = trav_people && (has_meta(RAG_META) ? (bool)get_meta(RAG_META) : RAG_ARG);
 	}
-	crowd->set_time((float)hour, weekday, 6.5f, 19.0f);
-	crowd->set_rain((float)rain);
+	crowd->set_time((float)clk::hour, clk::weekday(), 6.5f, 19.0f);
+	crowd->set_rain((float)clk::rain);
 	if (cells_dirty) { crowd->set_cells(cells_all ? std::vector<uint8_t>() : cells); cells_dirty = false; }
 	Viewport *vp = get_viewport();
 	Camera3D *cam = vp ? vp->get_camera_3d() : nullptr;
@@ -419,7 +418,6 @@ void CityCrowd::step_brain(double p_delta) {
 	if (tr && tr->is_inside_tree()) {
 		tr->cars_for_people(cars);
 		// the buses that stand at a stop: the front door, on the kerb's side, opens to the people who wait; a few get off
-		tr->set_hour(hour);
 		tr->buses_at_stops(bus_buf);
 		std::vector<int> here;
 		for (size_t k = 0; k + 6 < bus_buf.size(); k += 7) {
@@ -2120,7 +2118,7 @@ Dictionary CityCrowd::stats() const {
 	const pc::Stats &s = crowd->st;
 	int r[7];
 	crowd->audit(own_clock, r);
-	d["people"] = crowd->n_alive; d["places"] = (int)crowd->places.size(); d["hour"] = hour; d["weekday"] = weekday;
+	d["people"] = crowd->n_alive; d["places"] = (int)crowd->places.size(); d["hour"] = clk::hour; d["weekday"] = clk::weekday();
 	{   // (29 Nov) how many the player has round him: the crowd's target, and the people within 50 and 150 m of the camera
 		int n50 = 0, n150 = 0;
 		for (int i = 0; i < crowd->hi; i++) { if (!crowd->alive[i]) continue; const float dx = crowd->x[i] - crowd->cam_x, dz = crowd->z[i] - crowd->cam_z, d2 = dx * dx + dz * dz; n50 += d2 < 2500.0f; n150 += d2 < 22500.0f; }
@@ -2161,7 +2159,7 @@ Dictionary CityCrowd::stats() const {
 String CityCrowd::report() {
 	const double f = std::max(cnt.frames, 1);
 	String s = vformat("people avg %.1f most %d (cap %d, %d places known), hour %.1f | main thread a frame: avg %.3f worst %.3f ms (of it the crowd's step: avg %.3f worst %.3f ms a step, %d steps) | drawn as one batch of far figures; near bodies avg %.1f",
-			cnt.people / f, cnt.most, max_people, (int)crowd->places.size(), hour, cnt.main_us / f / 1000.0, cnt.main_us_worst / 1000.0, cnt.step_us / std::max(cnt.steps, 1) / 1000.0, cnt.step_us_worst / 1000.0, cnt.steps, cnt.near / f);
+			cnt.people / f, cnt.most, max_people, (int)crowd->places.size(), clk::hour, cnt.main_us / f / 1000.0, cnt.main_us_worst / 1000.0, cnt.step_us / std::max(cnt.steps, 1) / 1000.0, cnt.step_us_worst / 1000.0, cnt.steps, cnt.near / f);
 	cnt = Count();
 	return s;
 }

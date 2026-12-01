@@ -191,7 +191,7 @@ int CityCrowd::cast_of(int i) {
 			if (c.female != female) return false;
 			if (pass == 3) return (c.where & zone_ctx) != 0;
 			const bool f = pass < 2 ? (c.where & ctx) != 0 : (c.where & STREETS) != 0;
-			return f && (pass > 0 || in_hours(hour, c.from, c.to));
+			return f && (pass > 0 || in_hours(clk::hour, c.from, c.to));
 		};
 		int n = 0;
 		for (const CastRole &c : cast_roles) if (fits(c)) n++;

@@ -2,6 +2,7 @@
 #include "city_sky.h"
 #include "city_ambience.h"
 #include "city_crowd.h"
+#include "city_clock.h"
 #include "ped_crowd.h"
 
 #include <godot_cpp/classes/audio_stream_player.hpp>
@@ -158,7 +159,7 @@ void CitySky::_process(double p_delta) {
 	Camera3D *cam = vp ? vp->get_camera_3d() : nullptr;
 	const Vector3 cp = cam ? cam->get_global_position() : Vector3(ISLAND_X, 0.0f, ISLAND_Z);
 	CityCrowd *crowd = crowd_id ? Object::cast_to<CityCrowd>(ObjectDB::get_instance(ObjectID(crowd_id))) : nullptr;
-	const double hour = crowd ? crowd->get_hour() : 12.0;
+	const double hour = clk::hour;   // (1 Dec: the game's one clock, city_clock.h; before, the crowd's hour, 12:00 without a crowd)
 	if (crowd && !told_ambience) {   // (the ambience's own invisible jets are off while the sky flies real ones)
 		if (CityAmbience *am = Object::cast_to<CityAmbience>(crowd->get_node_or_null(NodePath("Ambience")))) { am->set_sky_jets(jets_on); told_ambience = true; }
 	}

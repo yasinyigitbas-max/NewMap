@@ -129,12 +129,12 @@ void CityGame::set_helper_enabled(bool p_on) {
 
 // ---------------------------------------------------------------- the game's state
 void CityGame::set_time(double p_hour, int p_day) {
-	hour = std::fmod(std::max(p_hour, 0.0), 24.0); day = std::max(p_day, 1);
-	emit_signal("time_changed", hour);
+	clk::hour = std::fmod(std::max(p_hour, 0.0), 24.0); clk::set_day(p_day);
+	emit_signal("time_changed", clk::hour);
 }
 
 String CityGame::hhmm() const {
-	const int m = (int)std::floor(hour * 60.0 + 1e-6);
+	const int m = (int)std::floor(clk::hour * 60.0 + 1e-6);
 	return vformat("%02d:%02d", (m / 60) % 24, m % 60);
 }
 
@@ -254,7 +254,7 @@ Dictionary CityGame::snapshot() const {
 	Dictionary st;
 	st["version"] = 3;
 	Dictionary g;
-	g["day"] = day; g["hour"] = hour; g["money"] = money; g["flags"] = flags; g["voice"] = voice;
+	g["day"] = clk::day; g["hour"] = clk::hour; g["money"] = money; g["flags"] = flags; g["voice"] = voice;
 	Dictionary sd; sd["y"] = 2026; sd["m"] = 10; sd["d"] = 24; g["start_date"] = sd;
 	st["game"] = g;
 	st["economy"] = Dictionary(); st["lessons"] = Dictionary(); st["npc_memory"] = Dictionary();
@@ -276,7 +276,7 @@ Dictionary CityGame::snapshot() const {
 
 void CityGame::apply_snapshot(const Dictionary &st) {
 	const Dictionary g = st.get("game", Dictionary());
-	day = (int)g.get("day", 1); hour = (double)g.get("hour", 9.0); money = (int)g.get("money", 50);
+	clk::set_day((int)g.get("day", 1)); clk::set_hour((double)g.get("hour", 9.0)); money = (int)g.get("money", 50);
 	flags = g.get("flags", Dictionary()); voice = g.get("voice", "f");
 	map_targets = st.get("map_targets", Array());
 	phone_data = st.get("phone", Dictionary());
@@ -291,7 +291,7 @@ void CityGame::apply_snapshot(const Dictionary &st) {
 		const Array v = p.get("view", Array());
 		if (v.size() == 3 && pl->has_method("set_view")) pl->call("set_view", v[0], v[1], v[2]);
 	}
-	emit_signal("time_changed", hour); emit_signal("money_changed", money);
+	emit_signal("time_changed", clk::hour); emit_signal("money_changed", money);
 }
 
 Array CityGame::list_slots() const {
@@ -399,7 +399,7 @@ int CityGame::new_game() {
 	if (s < 0) return -1;
 	pending_new = true; pending_player = Dictionary();
 	if (player_id && crowd_id) place_start();
-	day = 1; hour = 9.0; money = 50; flags = Dictionary();
+	clk::day = 1; clk::hour = 9.0; money = 50; flags = Dictionary();
 	settings_defaults(); load_device(); apply_settings();
 	save();
 	emit_signal("new_game_started", s);
