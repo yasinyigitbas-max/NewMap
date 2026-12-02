@@ -2,7 +2,7 @@
 ## (map_dc/coronado/city_kit/shaders/prop_wear_fix.gdshader) at the rooms' wear 0.2 (room_lib PROP_WEAR), page I
 ## textures, an indoor light (a ceiling light and the room's fill), no shadows (the cloud renderer breaks them).
 ##   xvfb-run -a godot --path <project> --rendering-method mobile --rendering-driver vulkan --resolution 360x300 \
-##     -s res://tools/story/preview/indoor_props_sheet.gd -- --out=<png> --props=a,b,c [--old_only] [--views=35:18,210:22]
+##     -s res://tools/story/preview/indoor_props_sheet.gd -- --out=<png> --props=a,b,c [--old_only | --new_only] [--views=35:18,210:22]
 extends SceneTree
 
 const L := preload("res://tools/story/preview/sheet_lib.gd")
@@ -57,12 +57,13 @@ func _run() -> void:
 	S.cam.fov = 34
 	var out := L.arg("out", "res://indoor_props.png")
 	var old_only := "--old_only" in OS.get_cmdline_user_args()
+	var new_only := "--new_only" in OS.get_cmdline_user_args()
 	var views := []
 	for v: String in L.arg("views", "35:18,210:22").split(",", false):
 		views.append([float(v.get_slice(":", 0)), float(v.get_slice(":", 1))])
 	for base: String in L.arg("props", "").split(",", false):
 		var row := []
-		for which: Array in ([[OLD, "old"]] if old_only else [[OLD, "old"], [NEW, "new"]]):
+		for which: Array in ([[OLD, "old"]] if old_only else ([[NEW, "new"]] if new_only else [[OLD, "old"], [NEW, "new"]])):
 			var f := find_glb(which[0], base)
 			if f == "":
 				continue
@@ -76,5 +77,5 @@ func _run() -> void:
 				await S.shoot("%s  %s  %d tris" % [base, which[1], r[1]])
 			(r[0] as Node).queue_free()
 			await process_frame
-	S.save_sheet(out, views.size() if old_only else views.size() * 2)
+	S.save_sheet(out, views.size() if (old_only or new_only) else views.size() * 2)
 	quit()
