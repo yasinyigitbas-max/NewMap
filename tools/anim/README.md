@@ -76,7 +76,10 @@ Cascadeur crashed once in the graphics driver (nvoglv64.dll) 6 s after an import
 the same steps ran through.
 
 ## Cascadeur rules
+- Read `reports/How to use Cascadeur.md` first (2 Dec, Yasin: "we are going blind at it, can you run deepresearch on
+  how to use cascadeur"): each tool, where it is, what it needs selected, the order, and why our guesses failed.
 - ONE scene open only (Yasin: "never have more than 1 scene open, the app crashes").
-- The AI and AutoPhysics are buttons, not scripts: computer use, as above.
+- The AI and AutoPhysics are buttons, not scripts: computer use, as above. ("AutoPhysics.Using" was never a command:
+  a tooltip's text key; the log says "Action manager does not contain id".)
 
 Cascadeur here is a trial licence (its start screen says Trial): export and the Pro tools may stop when it ends.
