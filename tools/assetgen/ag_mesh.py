@@ -300,7 +300,8 @@ class Mesh:
                 vs = [vert(c, False) for c, _ in corners]
             seen.add(frozenset(vs))
             rr = self.R[reg]; strip = (rr['uv'][1], rr['uv'][3]) if (self.wrap and rr['kind'] == 'tile') else (0.0, 0.0)
-            polys.append({'v': vs, 'uv': [(float(uv[0]), float(uv[1])) for _, uv in corners], 'strip': strip, 'reg': reg, 'part': part})
+            polys.append({'v': vs, 'uv': [(float(uv[0]), float(uv[1])) for _, uv in corners], 'strip': strip, 'reg': reg, 'part': part,
+                          'uv2': [(float(uv[2]), float(uv[3])) if len(uv) > 2 else None for _, uv in corners]})   # (a corner given as (u, v, u2, v2): the new kit's window faces)
         V = np.array(verts, np.float64).reshape(-1, 3)
         for p in polys:
             p['n'] = _poly_normal(V[p['v']]); p['cen'] = V[p['v']].mean(0)
@@ -553,7 +554,7 @@ def corners(ob, lean=False):
                 else:
                     tc = tg - n * float(n.dot(tg)); ln = math.sqrt(float(tc.dot(tc))); tc = tuple(tc / ln) if ln > 1e-12 else (1.0, 0.0, 0.0)
                 pp = b2g(tuple(P[ci])); nn = b2g(tuple(n)); tt = b2g(tc)
-                u = (float(np.float32(p['uv'][ci][0])), float(np.float32(p['uv'][ci][1]))); c = tuple(float(x) for x in np.asarray(p['col'][ci], np.float32)); u2 = tuple(float(x) for x in np.asarray(p['strip'], np.float32))
+                u = (float(np.float32(p['uv'][ci][0])), float(np.float32(p['uv'][ci][1]))); c = tuple(float(x) for x in np.asarray(p['col'][ci], np.float32)); u2 = tuple(float(x) for x in np.asarray(p['uv2'][ci] if p.get('uv2') and p['uv2'][ci] is not None else p['strip'], np.float32))
                 k = (tuple(round(x, 5) for x in pp), tuple(round(float(x), 3) for x in np.asarray(nn, np.float32)), tuple(round(x, 5) for x in u), tuple(round(x, 3) for x in c), tuple(round(x, 6) for x in u2))
                 if k not in verts:
                     verts[k] = len(Pl); Pl.append(pp); Nl.append(nn); Tl.append((*tt, sign)); Ul.append(u); Cl.append(c); U2.append(u2)

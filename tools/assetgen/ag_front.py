@@ -29,7 +29,9 @@ import ag_budget
 
 PRIO = dict(shell=0, ground=1, cornice=1, awning=2, lamp=2, ledge=2, caps=3, pier_detail=3, console=3, mullion=3, bracket_sign=3,
             balcony=3, string=4, sill=5, hood=6, cornice_bracket=7, parapet_in=9, quoin=10)
-PIER_W, RECESS, WALL_T = 0.50, 0.20, 0.50        # pier width, how far the shopfront sits behind the piers, wall thickness at a door
+PIER_W, RECESS, WALL_T = 0.50, 0.20, 0.50
+SHOP_ROOM = dict(cafe=0, bakery=1, market=2, books=3, pharmacy=4, barber=5, bar=6, shop=7, bank=8, hotel=9, theatre=9, tickets=9)
+CURTAINS = ['#e8dfc6', '#b9524a', '#7d9a86', '#d8b46a', '#8a93b0', '#e6e2d6']        # pier width, how far the shopfront sits behind the piers, wall thickness at a door
 FASCIA_Z0, FASCIA_P = 2.65, 0.08                 # the sign band: from here to the string course, standing 8 cm proud
 STRING_H, STRING_P = 0.12, 0.20
 CORNICE_H = 0.70
@@ -72,7 +74,7 @@ class Front:
         self.fac = spec.get('facade', 'F_brick'); self.back = spec.get('back', 'P_brick')
         self.fsw = {'F_brick': 'S_brick', 'F_stucco': 'S_stucco', 'F_green': 'S_green', 'F_ochre': 'S_ochre'}.get(self.fac, 'S_stucco')
         gs = spec.get('ground_style', {})
-        self.gs = dict(pier=gs.get('pier', 'G_pier_a'), shop=gs.get('shop', ['G_shop_a', 'G_shop_b', 'G_shop_c']), door=gs.get('door', 'G_door_a'),
+        self.gs = dict(pier=gs.get('pier', 'G_pier_a'), door=gs.get('door', 'G_door_a'),
                        trim=gs.get('trim', 'S_trim'), frame=gs.get('frame', 'S_dark'), awning=gs.get('awning', 'C_awning'))
         g = list(spec['ground']); u = list(spec.get('uses', [])) + [None] * len(g)
         self.runs = [Run('front', (0, 0, 0), (1, 0, 0), (0, -1, 0), self.W, spec['bays'], g, u, spec.get('awnings', []), spec.get('lamps', []), int(spec.get('u_bay', 0)),
@@ -98,7 +100,7 @@ class Front:
         if k == 'swatch':
             c = tuple(r['uv_center']); return [c, c, c, c]
         u0, v0, u1, v1 = r['uv']
-        if k == 'card':
+        if k in ('card', 'room'):
             a, b = u0 + (u1 - u0) * f[0], u0 + (u1 - u0) * f[1]; lo, hi = v1 - (v1 - v0) * f[2], v1 - (v1 - v0) * f[3]
             return [(a, lo), (b, lo), (b, hi), (a, hi)]
         per = r['u_period_m']; a, b = (uoff + s0) / per, (uoff + s1) / per
@@ -271,15 +273,32 @@ class Front:
     def glass(self, run, s0, s1, inn, z0, z1, card, f, part='infill'):
         self.vface(run, s0, s1, inn, z0, z1, card, part, f=f)
 
+    def room_face(self, run, s0, s1, inn, z0, z1, room, cx, zc, bars=0, cur=0, lit=1, colour=0, part='infill'):
+        """a window onto a room (kit_one.gdshader): the face's uv runs 0..1 across the window, its second uv says where it
+        lies on the room's front (cx: the room's middle along the run, zc: the room's middle height) and carries, in whole
+        numbers, the room's number and the window's bars / curtain / light / curtain colour"""
+        K = self.L['rooms']['shops' if room >= 32 else 'upper']; hw, hh = K['half_m']
+        if self.m.wrap:   # (the whole-wall-one-polygon comparison has no rooms: the room's picture lies flat in the window)
+            fr = lambda v: min(1.0, max(0.0, v * 0.5 + 0.5))
+            self.vface(run, s0, s1, inn, z0, z1, 'I_shop_%d' % (room - 32) if room >= 32 else 'I_room_%d' % room, part, f=(fr((s0 - cx) / hw), fr((s1 - cx) / hw), fr((z0 - zc) / hh), fr((z1 - zc) / hh))); return
+        code = 1 + bars + 4 * cur + 16 * lit + 32 * colour
+        e = lambda v, n: (min(1.0, max(-1.0, v)) * 0.5 + 0.5) * 0.96 + 0.02 + 2.0 * n
+        u2 = lambda s, z: (e((s - cx) / hw, room), e((z - zc) / hh, code))
+        reg = 'I_shop_%d' % (room - 32) if room >= 32 else 'I_room_%d' % room
+        self.F([run.P(s0, inn, z0), run.P(s1, inn, z0), run.P(s1, inn, z1), run.P(s0, inn, z1)],
+               [(0.0, 1.0) + u2(s0, z0), (1.0, 1.0) + u2(s1, z0), (1.0, 0.0) + u2(s1, z1), (0.0, 0.0) + u2(s0, z1)], reg, part, run.n)
+
     def bay(self, run, b, kind, use, s0, s1, inn, fl, ztop):
         """the infill of one bay between two piers, standing at depth inn"""
-        m = self.m; w = s1 - s0; shop = self.gs['shop'][(b + self.seed) % len(self.gs['shop'])]; trim = self.gs['trim']
+        m = self.m; w = s1 - s0; trim = self.gs['trim']
+        shop = 32 + SHOP_ROOM.get(use, (b + self.seed) % 10)       # the room behind this bay's glass: the one that fits what the bay sells
+        bc = (s0 + s1) / 2; zc = fl + self.L['rooms']['shops']['centre_z']; open_ = 0 if (self.seed * 3 + b) % 7 == 0 else 1   # (one shop in seven is shut: dark at night)
         rz = fl + 0.50; hz = ztop - 0.15                      # stall riser top, glass head
         def window(a0, a1, riser=True, card=shop, fu=None):
             """riser + glass + head from a0 to a1; the glass shows the matching part of the shop card"""
             fu = fu or ((a0 - s0) / w, (a1 - s0) / w)
             if riser: self.vface(run, a0, a1, inn, fl, rz, 'C_riser', 'infill', uoff=b * 0.7)
-            self.glass(run, a0, a1, inn, rz if riser else fl, hz, card, (fu[0], fu[1], 0, 1))
+            self.room_face(run, a0, a1, inn, rz if riser else fl, hz, shop, bc, zc, lit=open_)
         def head(a0, a1):
             self.vface(run, a0, a1, inn, hz, ztop, trim, 'infill')
         def post(c, z0=None, z1=None):
@@ -293,7 +312,7 @@ class Front:
                 self.hface(run, s0, s1, base - RECESS if not self.arcade else base, inn_, sz, 'S_stone', up=True, part='slab')
                 self.sface(run, s0, base, inn_, sz, ztop, 'S_stone', toward=1, part='infill'); self.sface(run, s1, base, inn_, sz, ztop, 'S_stone', toward=-1, part='infill')
                 self.hface(run, s0, s1, base, inn_, ztop, 'S_soffit', up=False, part='infill')
-                self.vface(run, s0, s1, inn_, sz, hz, shop, 'infill'); self.vface(run, s0, s1, inn_, hz, ztop, trim, 'infill')
+                self.room_face(run, s0, s1, inn_, sz, hz, shop, bc, zc, lit=open_); self.vface(run, s0, s1, inn_, hz, ztop, trim, 'infill')
                 o0 = base - RECESS if not self.arcade else base
                 self.voids.append((run.box(s0, s1, o0, inn_, sz, ztop), 'niche', fl))
                 self.mark('edge', run.P(s0, o0, sz), to=run.P(s1, o0, sz), height=round(sz - fl, 3), band=ag_budget.band(sz - fl), what='seat ledge')
@@ -432,7 +451,16 @@ class Front:
         for k in range(2, min(self.n, top_k + 1)):
             m.feature('string', PRIO['string'], 'string course')
             self.band(run, -0.10 if e[0] else 0.0, run.L + (0.10 if e[1] else 0.0), 0.10, k * sh - 0.10, k * sh + 0.06, 'C_string', 'string', top='S_stone', soffit='S_stone', uoff=3.0 * k)
-        wins = self.R[self.fac].get('windows', [])
+        wins = self.R[self.fac].get('windows', []); BARS = {'F_brick': 1, 'F_stucco': 2, 'F_green': 3, 'F_ochre': 2}.get(self.fac, 1)
+        if not self.m.wrap and self.S.get('rooms', True):   # the rooms behind the windows of the second and third floors (the lower floor first)
+            for k in range(1, min(self.n, top_k + 1)):
+                m.feature('room_window', 1 + k, 'windows onto rooms, storey %d' % (k + 1))
+                for b in range(run.bays):
+                    hsh = (self.seed * 7 + k * 13 + (b + run.u_bay) * 5 + len(run.name)) % 97
+                    for w_ in wins:
+                        c = b * mod + w_['cx']; q = 0.075; top = w_['z1'] - q if w_.get('head') != 'arch' else w_['z1'] - w_['w'] / 2
+                        self.room_face(run, c - w_['w'] / 2 + q, c + w_['w'] / 2 - q, -0.012, k * sh + w_['z0'] + q, k * sh + top, hsh % 10, b * mod + mod / 2,
+                                       k * sh + self.L['rooms']['upper']['centre_z'], bars=BARS, cur=(hsh // 3) % 4, lit=1 if hsh % 5 < 2 else 0, colour=hsh % 6, part='room_window')
         balc = {(int(a), int(b)) for a, b in (S.get('balconies', []) if run.name == 'front' else S.get('side_balconies', []))}
         for k in range(1, min(self.n, top_k + 1)):   # (the lower a storey, the sooner it gets its relief: the fitter drops the higher ones first)
             zf = k * sh

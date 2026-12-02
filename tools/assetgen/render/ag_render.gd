@@ -99,6 +99,16 @@ func _one_material(color_png: String, glow_from_colour: float, wrap := false) ->
 	if mats.has(key): return mats[key]
 	var m := ShaderMaterial.new(); m.shader = _shader("kit_one_wrap.gdshader" if wrap else "kit_one.gdshader")
 	m.set_shader_parameter("color_map", _tex(color_png)); m.set_shader_parameter("glow_from_colour", glow_from_colour)
+	var lp := color_png.replace("_color.png", "_layout.json")   # (the rooms behind the windows: where their pictures lie on the sheet)
+	if not wrap and FileAccess.file_exists(lp):
+		var lj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(lp))
+		if lj.has("rooms"):
+			var s: float = lj["size"][0]; var rr: Dictionary = lj["rooms"]; m.set_shader_parameter("room_far", rr["far"])
+			for pair in [["room", "upper"], ["shop", "shops"]]:
+				var k: Dictionary = rr[pair[1]]; var nm: String = pair[0]
+				m.set_shader_parameter(nm + "_grid", Vector4(k["origin"][0] / s, k["origin"][1] / s, k["pitch"][0] / s, k["pitch"][1] / s))
+				m.set_shader_parameter(nm + "_tile", Vector2(k["tile"][0] / s, k["tile"][1] / s)); m.set_shader_parameter(nm + "_cols", float(k["cols"]))
+				m.set_shader_parameter(nm + "_m", Vector3(k["half_m"][0], k["half_m"][1], k["depth_m"]))
 	mats[key] = m
 	return m
 
@@ -233,7 +243,7 @@ func _setup(job: Array) -> void:
 	var c := ab.get_center(); var r := ab.size.length() * 0.5
 	var v: String = job[2]
 	_set_night(v == "night")
-	if v in ["street", "night", "open", "marks", "quarter"]: _hang_signs(marks); _neighbours(sc.get_meta("info"))
+	if v in ["street", "night", "open", "marks", "quarter", "walk", "walk2"]: _hang_signs(marks); _neighbours(sc.get_meta("info"))
 	cam.fov = 38
 	match v:
 		"front":
@@ -253,6 +263,11 @@ func _setup(job: Array) -> void:
 				for e in marks:
 					if str(e.get("kind", "")) == "lamp":
 						var l := OmniLight3D.new(); l.position = e["pos"] + _v3(e.get("normal", [0, 0, 1])) * 0.3; l.omni_range = 7.0; l.light_energy = 1.6; l.light_color = Color(1.0, 0.78, 0.5); holder.add_child(l)
+		"walk", "walk2":
+			# (on the pavement, 2.6 m from the front, looking along it: the rooms behind the glass move between the two)
+			cam.fov = 60
+			var wi: Dictionary = sc.get_meta("info"); var w2: float = wi.get("w", ab.size.x); var sgn := 1.0 if v == "walk" else -1.0
+			cam.position = Vector3(w2 * (0.5 - 0.38 * sgn), 1.6, 2.6); cam.look_at(Vector3(w2 * (0.5 + 0.12 * sgn), 2.3, 0.0))
 		"quarter":
 			# (from the far pavement, off to one side; a corner is seen from beyond its corner)
 			cam.fov = 60

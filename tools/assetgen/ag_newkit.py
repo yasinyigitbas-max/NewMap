@@ -31,9 +31,13 @@ def run(spec, spec_path, out_root, quiet=False):
     P, N, T, UV, C, U2, I = ag_mesh.corners(ob, lean=True)
     # the big layer of the painting costs nothing: the whole front runs from a dirtier foot to a lighter top in vertex colour
     g0, g1 = spec.get('gradient', [0.84, 1.0]); C = np.array(C, np.float32); C[:, :3] *= (g0 + (g1 - g0) * np.clip(np.asarray(P)[:, 1] / f.Ht, 0, 1))[:, None]
+    U2 = np.asarray(U2, np.float32); wv = (U2[:, 1] >= 2.0) if not m.wrap else np.zeros(len(U2), bool)
+    if wv.any():   # a window onto a room: its vertex colour is its curtain's colour, its alpha its light at night (kit_one.gdshader)
+        code = np.floor(U2[wv, 1] / 2) - 1; pal = np.array([srgb_to_lin(c) for c in ag_front.CURTAINS], np.float32)
+        C[wv, :3] = pal[np.floor(code / 32).astype(int) % len(pal)]; C[wv, 3] = np.floor(code / 16) % 2
     mat = ag_mesh.one_material(m.texset, os.path.join(out, name + '.glb'), wrap=m.wrap)
     party = {side: round(float(spec.get('party', {}).get(side, f.Ht)), 3) for side, *_ in f.other_sides() if not (side == 'back' and not f.corner and 'back' not in spec.get('party', {}))}
-    meshes = [dict(name=name, P=P, N=N, UV=UV, C=C, UV2=U2 if m.wrap else None, I=I, material=True,
+    meshes = [dict(name=name, P=P, N=N, UV=UV, C=C, UV2=U2, I=I, material=True,
                    extras={'kind': spec.get('kind'), 'class': f.cls, 'front_m': f.front_m, 'w': f.W, 'd': f.D, 'top': round(f.Ht, 3), 'storeys': f.n, 'party': party,
                            'street_sides': ['front'] + ([spec.get('side', 'right')] if f.corner else [])})]
     tris = len(I) // 3; verts = len(P)

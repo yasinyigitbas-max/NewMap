@@ -27,6 +27,10 @@ OUT = os.path.join(ROOT, 'assets', 'coronado_kit', 'textures_q', 'newkit')
 
 
 # =================================================================== the district sheet's layout
+SHOPS = ['cafe', 'bakery', 'market', 'books', 'pharmacy', 'barber', 'bar', 'clothes', 'bank', 'lobby']
+FLATS = ['living room', 'bedroom', 'kitchen', 'study', 'dining room', 'office', 'stair hall', 'store room', 'music room', 'studio']
+
+
 def district_layout(name='oldquarter'):
     """where every region sits, from the table's module and storey. Pure arithmetic: no painting."""
     S = ag_budget.tex('district_sheet_px'); mod = ag_budget.front('module_m'); st = ag_budget.front('storey_m')
@@ -43,15 +47,20 @@ def district_layout(name='oldquarter'):
     strip('F_stucco', st, 'tile', windows=[dict(win, w=1.05, z1=2.80, head='arch')], about='cream stucco, arched windows with moulded surrounds')
     strip('F_green', st, 'tile', windows=[dict(win, cx=mod / 2 - 0.62, w=0.85, head='flat'), dict(win, cx=mod / 2 + 0.62, w=0.85, head='flat')], about='sage painted brick, paired windows, cream trim')
     strip('F_ochre', st, 'tile', windows=[dict(win, w=1.30, z0=0.85, z1=2.75, head='flat')], about='ochre render with painted pilaster strips, wide windows, shutters')
-    strip('P_brick', st, 'tile', period_bays=16, v_scale=0.5, about='plain common brick: party walls and backs')
-    strip('P_stucco', st, 'tile', period_bays=16, v_scale=0.5, about='plain patched render with a few small back windows')
+    strip('P_brick', st, 'tile', period_bays=16, v_scale=0.30, about='plain common brick: party walls and backs')
+    strip('P_stucco', st, 'tile', period_bays=16, v_scale=0.30, about='plain patched render with a few small back windows')
     strip('C_cornice', 0.70, about='the top cornice: brackets, dentils, a shadowed soffit')
     strip('C_string', 0.35, about='a string course / the shopfront cornice')
     strip('C_fascia', 0.60, about='the sign band: a painted board with a frame (the words are on the sign sheet)')
     strip('C_riser', 0.50, about='the stall riser under a shop window: panelled wood')
     strip('C_awning', 0.75, period_bays=4, about='awning canvas: stripes run down the slope')
     strip('C_coping', 0.22, about='stone coping, sills, lintels')
-    strip('C_iron', 0.22, about='painted cast iron: columns, brackets, rails')
+    # the rooms behind the shop windows: ten shops in a row, each drawn as its room seen through the glass (kit_one.gdshader
+    # moves it as the eye moves: one read, no second texture). A shop's room is chosen by what it sells, so it fits its sign.
+    y += G; rooms = dict(far=0.5, shops=dict(origin=[4, y], pitch=[204, 0], tile=[196, 145], cols=10, count=10, half_m=[1.25, 1.325], centre_z=1.325, depth_m=5.0, first=32))
+    for k, nm in enumerate(SHOPS):
+        x0 = 4 + k * 204; R['I_shop_%d' % k] = dict(kind='room', px=[x0, y, x0 + 196, y + 145], uv=[x0 / S, y / S, (x0 + 196) / S, (y + 145) / S], w_m=2.5, h_m=2.65, d_m=5.0, about='the room of a shop: ' + nm)
+    y += 145 + G
     # the card rows
     x = 0; y0 = y + G; row_h = 0
     def card(key, w_m, h_m, **meta):
@@ -60,7 +69,6 @@ def district_layout(name='oldquarter'):
         if x + w + 2 * G > S: x = 0; y0 += row_h + 2 * G; row_h = 0
         R[key] = dict(kind='card', px=[x + G, y0, x + G + w, y0 + h], uv=[(x + G) / S, y0 / S, (x + G + w) / S, (y0 + h) / S], w_m=w_m, h_m=h_m, **meta)
         x += w + 2 * G; row_h = max(row_h, h)
-    for k in 'abc': card('G_shop_' + k, 2.40, 2.00, about='a shop window: display, reflections; lit at night')
     for k in 'abc': card('G_door_' + k, ag_budget.size('door_clear_w_m'), ag_budget.size('door_clear_h_m'), about='a door leaf')
     for k in 'ab': card('G_pier_' + k, 0.50, 2.65, about='a pier face with its base and capital')
     card('G_hatch', 1.60, 1.25, about='a counter hatch: the serving window of a bakery or kiosk')
@@ -70,8 +78,13 @@ def district_layout(name='oldquarter'):
     card('G_lamp', 0.30, 0.50, about='a wall lantern')
     card('G_plate', 0.40, 0.30, about='a blank plate: house number, bell')
     bx1 = x; by = y0 + int(round(0.50 * ppm)) + 2 * G
-    card('R_roof', 3.0, 2.2, about='flat roofing: felt and gravel (stretched over a roof: it is not seen from the street)')
+    card('R_roof', 1.5, 1.1, about='flat roofing: felt and gravel (stretched over a roof: it is not seen from the street)')
     card('G_rail', 2.10, 0.95, about='a balcony front: cast-iron balusters (no cut-out: the gaps are painted dark)')
+    rooms['upper'] = dict(origin=[x + 4, y0], pitch=[128, 113], tile=[120, 105], cols=5, count=10, half_m=[1.45, 1.55], centre_z=1.65, depth_m=3.6, first=0)
+    for k, nm in enumerate(FLATS):      # the rooms behind the windows of the floors above: ten, two rows of five
+        rx, ry = x + 4 + (k % 5) * 128, y0 + (k // 5) * 113
+        R['I_room_%d' % k] = dict(kind='room', px=[rx, ry, rx + 120, ry + 105], uv=[rx / S, ry / S, (rx + 120) / S, (ry + 105) / S], w_m=2.9, h_m=3.1, d_m=3.6, about='a room upstairs: ' + nm)
+    x += 640; row_h = max(row_h, 218)
     sw = ['S_trim', 'S_dark', 'S_iron', 'S_stone', 'S_wood', 'S_lobby', 'S_soffit', 'S_canvas', 'S_brick', 'S_stucco', 'S_green', 'S_ochre', 'S_metal', 'S_pave', 'S_glass', 'S_red']
     w = 28; sx = bx0
     for k in sw:
@@ -81,7 +94,7 @@ def district_layout(name='oldquarter'):
     used = y0 + row_h
     assert used <= S, 'the district sheet is full: %d rows of %d' % (used, S)
     return dict(name=name, image=name + '_color.png', size=[S, S], texels_per_m=ppm, bay_px=bay_px, module_m=mod, storey_m=st, rows_used=used,
-                alpha='night light: 0 none .. 1 a lit pane or tube', regions=R)
+                alpha='night light: 0 none .. 1 a lit pane or tube', rooms=rooms, regions=R)
 
 
 def write_layout(L):
@@ -567,49 +580,6 @@ def goods(cv, rng, x0, x1, z, pal, hmin=0.10, hmax=0.28, a=0.45):
 GOODS = [hx('b8722a'), hx('3f6b4a'), hx('a23b32'), hx('d9c27a'), hx('4a5f8a'), hx('e2d8c0'), hx('6b3f2a')]
 
 
-def G_shop_a(cv, rng, r):      # shelves of jars, bottles and boxes
-    shop_back(cv, rng, hx('6e5a48'))
-    for z in (0.50, 0.95, 1.40):
-        cv.put(0.08, z - 0.025, cv.w - 0.08, z, col=hx('caa878'), a=0.7); cv.mul(0.08, z - 0.07, cv.w - 0.08, z - 0.025, 0.70)
-        goods(cv, rng, 0.12, cv.w - 0.12, z, GOODS)
-    goods(cv, rng, 0.2, cv.w - 0.2, 0.10, GOODS, 0.12, 0.26)
-    for x in (0.6, 1.8): cv.put(0, 0, cv.w, cv.h, col=WARM, a=1.0, m=ell(x, 1.80, 0.10, 0.06)); cv.put(x - 0.006, 1.86, x + 0.006, 2.0, col=IRON, a=0.2)
-    glass_over(cv, rng)
-
-
-def G_shop_b(cv, rng, r):      # a stepped table of goods, a poster, bunting
-    shop_back(cv, rng, hx('59626a'))
-    cv.put(1.45, 0.75, 2.20, 1.65, col=hx('e7dcc2'), a=0.9); cv.bevel(1.45, 0.75, 2.20, 1.65, 0.02)
-    cv.put(1.52, 1.30, 2.13, 1.55, col=hx('b5483c'), a=0.8); 
-    for z in (0.90, 1.00, 1.10): cv.put(1.55, z, 2.10, z + 0.035, col=hx('59626a'), a=0.6)
-    for i, (a, b, z) in enumerate(((0.15, 1.30, 0.10), (0.30, 1.15, 0.38), (0.45, 1.00, 0.66))):
-        cv.put(a, z, b, z + 0.28, col=hx('7a5a3c') * (1 + 0.1 * i), a=0.6); cv.mul(a, z + 0.26, b, z + 0.28, 1.2); goods(cv, rng, a + 0.03, b - 0.03, z + 0.28, GOODS, 0.08, 0.22)
-    for i, x in enumerate(np.arange(0.1, cv.w - 0.1, 0.22)):
-        c = [hx('b5483c'), hx('d9c27a'), hx('4a5f8a'), hx('3f6b4a')][i % 4]
-        cv.put(x, 1.70, x + 0.18, 1.90, col=c, a=0.7, m=lambda X, Z, x=x: (np.abs(X - x - 0.09) < (Z - 1.70) * 0.45).astype(np.float32))
-    cv.put(0, 0, cv.w, cv.h, col=WARM, a=1.0, m=ell(0.72, 1.55, 0.12, 0.07)); cv.put(0.714, 1.62, 0.726, 2.0, col=IRON, a=0.2)
-    glass_over(cv, rng)
-
-
-def G_shop_c(cv, rng, r):      # crates of fruit in tiers, plants at the sides
-    shop_back(cv, rng, hx('5f5a44'))
-    for i, (z, a, b) in enumerate(((0.10, 0.45, 1.95), (0.42, 0.60, 1.80), (0.74, 0.75, 1.65))):
-        x = a
-        while x < b - 0.2:
-            cv.put(x, z, x + 0.34, z + 0.26, col=hx('b08a56'), a=0.6); cv.bevel(x, z, x + 0.34, z + 0.26, 0.012)
-            for s_ in (0.09, 0.17): cv.mul(x, z + s_, x + 0.34, z + s_ + 0.012, 0.7)
-            fc = [hx('d9822b'), hx('b53a2e'), hx('8aa63c'), hx('e2c744')][int(rng.integers(0, 4))]
-            for k in range(5): cv.put(0, 0, cv.w, cv.h, col=fc * rng.uniform(0.85, 1.15), a=0.55, m=ell(x + 0.05 + k * 0.06, z + 0.27 + (k % 2) * 0.02, 0.04, 0.04))
-            x += 0.37
-    for c in (0.22, cv.w - 0.22):
-        cv.put(c - 0.11, 0.10, c + 0.11, 0.34, col=hx('a8603c'), a=0.4)
-        for _ in range(16): cv.put(0, 0, cv.w, cv.h, col=hx('3f6b3a') * rng.uniform(0.75, 1.3), a=0.3, m=ell(c + rng.uniform(-0.18, 0.18), rng.uniform(0.40, 1.15), 0.06, 0.11))
-    cv.put(0, 1.72, cv.w, cv.h, col=lambda X, Z: hx('b5483c') * (0.85 + 0.15 * np.sin(X * 6.283 / 0.16) + Z * 0)[..., None], a=0.5)
-    cv.mul(0, 1.72, cv.w, 1.75, 0.6)
-    for x in (0.9, 1.5): cv.put(0, 0, cv.w, cv.h, col=WARM, a=1.0, m=ell(x, 1.55, 0.09, 0.06))
-    glass_over(cv, rng)
-
-
 def G_hatch(cv, rng, r):       # a serving window: loaves on shelves, a menu board, the rolled shutter over it
     shop_back(cv, rng, hx('7a6650'), 0.9)
     for z in (0.35, 0.68): cv.put(0.55, z - 0.02, cv.w - 0.10, z, col=hx('caa878'), a=0.7); cv.mul(0.55, z - 0.06, cv.w - 0.10, z - 0.02, 0.7)
@@ -759,13 +729,16 @@ def paint_district(L, only=None):
         x0, y0, x1, y1 = r['px']
         if r['kind'] == 'swatch':
             out[y0 - 2:y1 + 2, x0 - 2:x1 + 2, :3] = (np.clip(SWATCH[key], 0, 1) * 255 + 0.5).astype(np.uint8); out[y0 - 2:y1 + 2, x0 - 2:x1 + 2, 3] = 0; continue
-        cv = Cv(x1 - x0, y1 - y0, r.get('u_period_m') or r['w_m'], r['h_m'])
-        globals()[key](cv, rng_of(L['name'] + key), r); t = cv.down(); out[y0:y1, x0:x1] = t
+        if r['kind'] == 'room':
+            import ag_rooms; cv = ag_rooms.paint(key, x1 - x0, y1 - y0, r, rng_of(L['name'] + key), L['rooms']['far'])
+        else:
+            cv = Cv(x1 - x0, y1 - y0, r.get('u_period_m') or r['w_m'], r['h_m']); globals()[key](cv, rng_of(L['name'] + key), r)
+        t = cv.down(); out[y0:y1, x0:x1] = t
         if r['kind'] == 'tile':      # a storey above is the same strip again: the gutter is the strip's other edge
             out[y0 - G:y0, x0:x1] = t[-G:]; out[y1:y1 + G, x0:x1] = t[:G]
         else:
             out[y0 - G:y0, x0:x1] = t[:1]; out[y1:y1 + G, x0:x1] = t[-1:]
-        if r['kind'] == 'card':
+        if r['kind'] in ('card', 'room'):
             out[y0 - G:y1 + G, x0 - G:x0] = out[y0 - G:y1 + G, x0:x0 + 1]; out[y0 - G:y1 + G, x1:x1 + G] = out[y0 - G:y1 + G, x1 - 1:x1]
     return Image.fromarray(out, 'RGBA')
 
