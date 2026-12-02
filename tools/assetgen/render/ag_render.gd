@@ -56,7 +56,7 @@ func _initialize() -> void:
 		else: tags.append(kv)
 	for kv in tags:
 		for v in views: jobs.append([kv[0], kv[1], v])
-	if views.has("street") or views.has("night"):   # (a street to stand in: grey paving)
+	if views.has("street") or views.has("night") or views.has("nightq") or views.has("quarter") or views.has("marks"):   # (a street to stand in: grey paving)
 		fm.albedo_color = Color(0.33, 0.33, 0.34)
 
 var texs := {}
@@ -183,8 +183,8 @@ func _line(a: Vector3, b: Vector3, col: Color) -> void:
 func _draw_marks(marks: Array) -> void:
 	for e in marks:
 		var k := str(e.get("kind", "")); var col: Color = MARK_COLOURS.get(k, Color(1, 0, 1))
-		if k == "edge": _line(e["pos"], _v3(e["to"]), col); _dot(e["pos"], col, 0.07); _dot(_v3(e["to"]), col, 0.07)
-		else: _dot(e["pos"], col, 0.11 if k != "lamp" else 0.08)
+		if k == "edge": _line(e["pos"], _v3(e["to"]), col); _dot(e["pos"], col, 0.12); _dot(_v3(e["to"]), col, 0.12)
+		else: _dot(e["pos"], col, 0.19 if k != "lamp" else 0.14)
 
 func _hang_signs(marks: Array) -> void:
 	# (for the picture only: a board from the sign sheet on each sign place whose text the sheet holds)
@@ -242,8 +242,12 @@ func _setup(job: Array) -> void:
 	var ab := frame_box
 	var c := ab.get_center(); var r := ab.size.length() * 0.5
 	var v: String = job[2]
-	_set_night(v == "night")
-	if v in ["street", "night", "open", "marks", "quarter", "walk", "walk2"]: _hang_signs(marks); _neighbours(sc.get_meta("info"))
+	_set_night(v in ["night", "nightq"])
+	if v in ["street", "night", "nightq", "open", "marks", "quarter", "walk", "walk2"]: _hang_signs(marks); _neighbours(sc.get_meta("info"))
+	if v in ["night", "nightq"]:   # (a lamp of the street at each lamp mark)
+		for e in marks:
+			if str(e.get("kind", "")) == "lamp":
+				var l := OmniLight3D.new(); l.position = e["pos"] + _v3(e.get("normal", [0, 0, 1])) * 0.3; l.omni_range = 7.0; l.light_energy = 1.6; l.light_color = Color(1.0, 0.78, 0.5); holder.add_child(l)
 	cam.fov = 38
 	match v:
 		"front":
@@ -259,16 +263,12 @@ func _setup(job: Array) -> void:
 			cam.fov = 60
 			cam.position = Vector3(c.x, 1.6, 14.0); cam.look_at(Vector3(c.x, 1.6 + 14.0 * tan(deg_to_rad(14.0)), 0.0))
 			if v == "marks": _draw_marks(marks)
-			if v == "night":
-				for e in marks:
-					if str(e.get("kind", "")) == "lamp":
-						var l := OmniLight3D.new(); l.position = e["pos"] + _v3(e.get("normal", [0, 0, 1])) * 0.3; l.omni_range = 7.0; l.light_energy = 1.6; l.light_color = Color(1.0, 0.78, 0.5); holder.add_child(l)
 		"walk", "walk2":
 			# (on the pavement, 2.6 m from the front, looking along it: the rooms behind the glass move between the two)
 			cam.fov = 60
 			var wi: Dictionary = sc.get_meta("info"); var w2: float = wi.get("w", ab.size.x); var sgn := 1.0 if v == "walk" else -1.0
 			cam.position = Vector3(w2 * (0.5 - 0.38 * sgn), 1.6, 2.6); cam.look_at(Vector3(w2 * (0.5 + 0.12 * sgn), 2.3, 0.0))
-		"quarter":
+		"quarter", "nightq":
 			# (from the far pavement, off to one side; a corner is seen from beyond its corner)
 			cam.fov = 60
 			var info: Dictionary = sc.get_meta("info"); var ww: float = info.get("w", ab.size.x)

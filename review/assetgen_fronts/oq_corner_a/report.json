@@ -1,0 +1,930 @@
+{
+ "name": "oq_corner_a",
+ "kind": "corner",
+ "class": "building_large",
+ "about": "Old quarter, a corner: red brick, three storeys, two street faces of 12 m - a pharmacy on the corner, a bakery hatch and a shop round the side.",
+ "spec": "tools/assetgen/specs/fronts/oq_corner_a.json",
+ "front_m": 24.0,
+ "storeys": 3,
+ "budget": 960,
+ "tris": 950,
+ "verts": 1892,
+ "tris_per_m": 39.6,
+ "used_share": 0.99,
+ "made_before_fit": 966,
+ "by_part": {
+  "pier_detail": 164,
+  "infill": 112,
+  "balcony": 88,
+  "lamp": 84,
+  "sill": 72,
+  "stub": 66,
+  "awning": 64,
+  "console": 64,
+  "pier": 52,
+  "hood": 48,
+  "room_window": 32,
+  "string": 28,
+  "sign_bracket": 24,
+  "wall": 12,
+  "fascia": 12,
+  "slab": 10,
+  "cornice": 4,
+  "roof": 2,
+  "door_leaf": 12
+ },
+ "dropped": [
+  [
+   "hood",
+   8,
+   16
+  ]
+ ],
+ "col_boxes": 16,
+ "col_cap": 40,
+ "col_tris_if_meshed": 192,
+ "walls": {
+  "mode": "tiles",
+  "before_fit_tiles": 966,
+  "before_fit_wrap": 934,
+  "wall_tris_tiles": 12,
+  "wall_tris_wrap": 12,
+  "note": "tiles: a quad a storey, plain texture(); wrap: a wall is one polygon, the shader wraps its rows with textureGrad"
+ },
+ "material": {
+  "name": "nk_oldquarter",
+  "sheet": "../../../assets/coronado_kit/textures_q/newkit/oldquarter_color.png",
+  "reads_per_pixel": 1
+ },
+ "marks_count": {
+  "people": 10,
+  "sign": 17,
+  "door": 3,
+  "lamp": 6,
+  "edge": 5,
+  "total": 41
+ },
+ "marks": [
+  {
+   "kind": "people",
+   "normal": [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   "type": "window",
+   "use": "pharmacy",
+   "name": "mark_people_0",
+   "pos": [
+    1.5,
+    0.0,
+    0.9
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_pharmacy",
+   "use": "pharmacy",
+   "on": "front",
+   "name": "mark_sign_0",
+   "pos": [
+    1.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "door",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 1.0,
+   "h": 2.2,
+   "opens": true,
+   "leaf": "door_0",
+   "hinge": [
+    4.57,
+    0.0,
+    -0.25
+   ],
+   "use": "pharmacy",
+   "on": "front",
+   "name": "mark_door_0",
+   "pos": [
+    5.07,
+    0.0,
+    -0.2
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "type": "doorway",
+   "use": "pharmacy",
+   "name": "mark_people_1",
+   "pos": [
+    5.07,
+    0.0,
+    0.8
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 0.42,
+   "h": 0.21,
+   "type": "plate",
+   "sign": "T_open",
+   "use": "pharmacy",
+   "on": "front",
+   "name": "mark_sign_1",
+   "pos": [
+    5.7,
+    1.45,
+    -0.188
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_pharmacy",
+   "use": "pharmacy",
+   "on": "front",
+   "name": "mark_sign_2",
+   "pos": [
+    4.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   "type": "window",
+   "use": "pharmacy",
+   "name": "mark_people_2",
+   "pos": [
+    7.5,
+    0.0,
+    0.9
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_pharmacy",
+   "use": "pharmacy",
+   "on": "front",
+   "name": "mark_sign_3",
+   "pos": [
+    7.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "door",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 1.0,
+   "h": 2.2,
+   "opens": true,
+   "leaf": "door_1",
+   "hinge": [
+    9.875,
+    0.0,
+    -0.25
+   ],
+   "use": "pharmacy",
+   "on": "front",
+   "name": "mark_door_1",
+   "pos": [
+    10.375,
+    0.0,
+    -0.2
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "type": "doorway",
+   "use": "pharmacy",
+   "name": "mark_people_3",
+   "pos": [
+    10.375,
+    0.0,
+    0.8
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 0.42,
+   "h": 0.21,
+   "type": "plate",
+   "sign": "T_open",
+   "use": "pharmacy",
+   "on": "front",
+   "name": "mark_sign_4",
+   "pos": [
+    11.2275,
+    1.45,
+    -0.188
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.15,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_pharmacy",
+   "use": "pharmacy",
+   "on": "front",
+   "name": "mark_sign_5",
+   "pos": [
+    10.375,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "name": "mark_lamp_0",
+   "pos": [
+    3.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_pharmacy",
+   "use": "pharmacy",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_6",
+   "pos": [
+    3.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "name": "mark_lamp_1",
+   "pos": [
+    6.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_pharmacy",
+   "use": "pharmacy",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_7",
+   "pos": [
+    6.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "name": "mark_lamp_2",
+   "pos": [
+    9.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_pharmacy",
+   "use": "pharmacy",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_8",
+   "pos": [
+    9.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    -1.0,
+    -0.0,
+    0.0
+   ],
+   "type": "window",
+   "use": "pharmacy",
+   "name": "mark_people_4",
+   "pos": [
+    12.9,
+    0.0,
+    -1.625
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 2.15,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_pharmacy",
+   "use": "pharmacy",
+   "on": "side",
+   "name": "mark_sign_9",
+   "pos": [
+    12.09,
+    2.915,
+    -1.625
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    12.25,
+    0.95,
+    -5.4
+   ],
+   "height": 0.95,
+   "band": "vault",
+   "what": "counter",
+   "name": "mark_edge_0",
+   "pos": [
+    12.25,
+    0.95,
+    -3.6
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    -1.0,
+    -0.0,
+    0.0
+   ],
+   "type": "counter",
+   "use": "bakery",
+   "name": "mark_people_5",
+   "pos": [
+    12.7,
+    0.0,
+    -4.5
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "type": "counter_staff",
+   "use": "bakery",
+   "name": "mark_people_6",
+   "pos": [
+    11.2,
+    0.0,
+    -4.5
+   ]
+  },
+  {
+   "kind": "people",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "type": "queue",
+   "places": 4,
+   "use": "bakery",
+   "name": "mark_people_7",
+   "pos": [
+    12.7,
+    0.0,
+    -5.8
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_bakery",
+   "use": "bakery",
+   "on": "side",
+   "name": "mark_sign_10",
+   "pos": [
+    12.09,
+    2.915,
+    -4.5
+   ]
+  },
+  {
+   "kind": "door",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 1.0,
+   "h": 2.2,
+   "opens": true,
+   "leaf": "door_2",
+   "hinge": [
+    11.75,
+    0.0,
+    -7.0
+   ],
+   "use": "shop",
+   "on": "side",
+   "name": "mark_door_2",
+   "pos": [
+    11.8,
+    0.0,
+    -7.5
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "type": "doorway",
+   "use": "shop",
+   "name": "mark_people_8",
+   "pos": [
+    12.8,
+    0.0,
+    -7.5
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.42,
+   "h": 0.21,
+   "type": "plate",
+   "sign": "T_open",
+   "use": "shop",
+   "on": "side",
+   "name": "mark_sign_11",
+   "pos": [
+    11.812,
+    1.45,
+    -8.38
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_shop",
+   "use": "shop",
+   "on": "side",
+   "name": "mark_sign_12",
+   "pos": [
+    12.09,
+    2.915,
+    -7.5
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    -1.0,
+    -0.0,
+    0.0
+   ],
+   "type": "window",
+   "use": "shop",
+   "name": "mark_people_9",
+   "pos": [
+    12.9,
+    0.0,
+    -10.5
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_shop",
+   "use": "shop",
+   "on": "side",
+   "name": "mark_sign_13",
+   "pos": [
+    12.09,
+    2.915,
+    -10.5
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "what": "wall lantern",
+   "on": "side",
+   "name": "mark_lamp_3",
+   "pos": [
+    12.34,
+    2.4,
+    -3.0
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_pharmacy",
+   "use": "pharmacy",
+   "two_sided": true,
+   "on": "side",
+   "name": "mark_sign_14",
+   "pos": [
+    12.475,
+    4.05,
+    -3.0
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "what": "wall lantern",
+   "on": "side",
+   "name": "mark_lamp_4",
+   "pos": [
+    12.34,
+    2.4,
+    -6.0
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_bakery",
+   "use": "bakery",
+   "two_sided": true,
+   "on": "side",
+   "name": "mark_sign_15",
+   "pos": [
+    12.475,
+    4.05,
+    -6.0
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "what": "wall lantern",
+   "on": "side",
+   "name": "mark_lamp_5",
+   "pos": [
+    12.34,
+    2.4,
+    -9.0
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_shop",
+   "use": "shop",
+   "two_sided": true,
+   "on": "side",
+   "name": "mark_sign_16",
+   "pos": [
+    12.475,
+    4.05,
+    -9.0
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    12.0,
+    10.8,
+    -0.0
+   ],
+   "height": 10.8,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_1",
+   "pos": [
+    0.0,
+    10.8,
+    -0.0
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    12.0,
+    10.8,
+    -12.0
+   ],
+   "height": 10.8,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_2",
+   "pos": [
+    12.0,
+    10.8,
+    -0.0
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    0.0,
+    10.8,
+    -12.0
+   ],
+   "height": 10.8,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_3",
+   "pos": [
+    12.0,
+    10.8,
+    -12.0
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    0.0,
+    10.8,
+    -0.0
+   ],
+   "height": 10.8,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_4",
+   "pos": [
+    0.0,
+    10.8,
+    -12.0
+   ]
+  }
+ ],
+ "shadow": {
+  "box_tris": 10,
+  "thin_boxes": 4,
+  "tris": 50,
+  "lo": [
+   0.05,
+   0.0,
+   -11.95
+  ],
+  "hi": [
+   11.95,
+   10.75,
+   -0.05
+  ]
+ },
+ "nodes": [
+  "<name>: the model",
+  "door_0: a leaf",
+  "door_1: a leaf",
+  "door_2: a leaf",
+  "shadow",
+  "shadow_thin_0",
+  "shadow_thin_1",
+  "shadow_thin_2",
+  "shadow_thin_3",
+  "col",
+  "mark_*: 41"
+ ],
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "950 of 960 triangles (building_large, 24 m of street front, 40 a metre)  (cannot see: counts triangles; not whether they are spent where the eye is)"
+  },
+  {
+   "check": "share",
+   "ok": true,
+   "msg": "99 % of the budget used (a warning under 80 %)  (cannot see: a share of the budget, not a judgement of the look)"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "16 collision boxes of 40  (cannot see: the number of boxes; not how closely they follow the mesh (doors are tested by \"doors\"))"
+  },
+  {
+   "check": "module",
+   "ok": true,
+   "msg": "front 12.00 m, side 12.00 m on the 3 m module, the faces of the front wall run 0 .. 12.00  (cannot see: the outer widths; not that every bay inside is on the 3 m grid)"
+  },
+  {
+   "check": "party",
+   "ok": true,
+   "msg": "0 faces on party walls below the neighbour (party: {'back': 10.8, 'left': 10.8}); 8 end faces of parts that stand in front of the building line are kept (a neighbour with a flatter front shows them)  (cannot see: faces lying IN a party plane and looking at the neighbour; not a part that sticks a few cm into the neighbour, and not whether the neighbour really is as high as the spec says)"
+  },
+  {
+   "check": "doors",
+   "ok": true,
+   "msg": "3 opening doors (clear 1.0 x 2.2 m asked); mark_door_0 1.00 x 2.20: 0 of 45 rays blocked, 0 collision boxes in the way, leaf present; mark_door_1 1.00 x 2.20: 0 of 45 rays blocked, 0 collision boxes in the way, leaf present; mark_door_2 1.00 x 2.20: 0 of 45 rays blocked, 0 collision boxes in the way, leaf present  (cannot see: that the opening is clear for 0.9 m inward and the leaf is its own node; not that a person can turn in the lobby stub behind it, nor the leaf swinging)"
+  },
+  {
+   "check": "marks",
+   "ok": true,
+   "msg": "marks {'people': 10, 'sign': 17, 'door': 3, 'lamp': 6, 'edge': 5, 'total': 41}; 0 not in the file; 0 edges not on a collision top []  (cannot see: that marks are there and edges lie on a collision top; not whether a sign or an awning hangs in the way of a grab)"
+  },
+  {
+   "check": "heights",
+   "ok": true,
+   "msg": "7 tops checked (allowed: 0.15, 0.45, 0.90-1.00, 1.30, 1.80-2.00, 2.40, 2.80, or 3.20 m and up); off the list: none  (cannot see: tops of collision boxes and marked edges; a top half covered by another box is taken as covered)"
+  },
+  {
+   "check": "shadow",
+   "ok": true,
+   "msg": "10 triangles (10 asked), top closed, bottom open, inside the walls by 0.05 m, 4 thin boxes of 10  (cannot see: the box as written (10 triangles, closed top, no bottom, inside the walls); not light leaking in the game's shadow pass)"
+  },
+  {
+   "check": "material",
+   "ok": true,
+   "msg": "1 material (nk_oldquarter), 1 sheet, 1 read a pixel  (cannot see: the glb names one material and one sheet; the game builds the real material, and the one read is declared, not measured on the phone)"
+  },
+  {
+   "check": "old_kit",
+   "ok": true,
+   "msg": "sheet and layout lie in assets/coronado_kit/textures_q/newkit; files outside it: none; tints from an old model: no  (cannot see: the files this model names; not what a later hand edit of the glb or the game may load)"
+  },
+  {
+   "check": "rooms",
+   "ok": true,
+   "msg": "26 windows onto rooms (10 shop glass faces, 16 upstairs), every room on the sheet: yes  (cannot see: that each window names a room the sheet holds; not how the room looks through it)"
+  }
+ ]
+}
