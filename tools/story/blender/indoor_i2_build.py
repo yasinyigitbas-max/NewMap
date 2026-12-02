@@ -19,6 +19,7 @@ ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 NAMES = [a for a in ARGS if not a.startswith('--')]
 NAMES = NAMES[0].split(',') if NAMES else []
 SAMPLES = int(next((a[10:] for a in ARGS if a.startswith('--samples=')), '48'))
+CHECK_ONLY = '--check' in ARGS        # build the geometry and run the attachment check; no bake, no export
 PW, PH = 2048, 1024
 
 # tiles on page I2 (pixels x, y, w, h): the four big props get 512 x 512, the fridge and the display table 512 x 256,
@@ -126,6 +127,7 @@ def M_(name):
 
 # ------------------------------------------------------------------ geometry (game coords: x, y up, z forward)
 HI = True          # building the high-poly pass?
+CUR = ''           # the prop being built
 PARTS = []         # (bmesh, material name, wood axis)
 
 
@@ -257,30 +259,83 @@ def cyl_hi(c, n, r, h, mat):
 
 
 # ------------------------------------------------------------------ the props
+def lerp_path(path, y):
+    """the point at height y on a polyline that rises bottom to top"""
+    for p, q in zip(path, path[1:]):
+        if p[1] <= y <= q[1]:
+            t = (y - p[1]) / max(q[1] - p[1], 1e-9)
+            return tuple(p[i] + (q[i] - p[i]) * t for i in range(3))
+    return path[-1]
+
+
+def slab(outline, y0, y1, mat, bevel=0.0, axis='X'):
+    """a flat plate: the outline (x, z) points counter-clockwise seen from above, from y0 up to y1"""
+    bm = bmesh.new()
+    lo = [bm.verts.new(G(x, y0, z)) for x, z in outline]; hi = [bm.verts.new(G(x, y1, z)) for x, z in outline]
+    bm.faces.new(list(reversed(lo))); bm.faces.new(hi)
+    n = len(outline)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new([lo[i], lo[j], hi[j], hi[i]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if HI and bevel > 0:
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=3, profile=0.5, affect='EDGES', clamp_overlap=True)
+    add(bm, mat, axis)
+
+
+def round_rect(x0, x1, z0, z1, rf, rb, n):
+    """a rectangle in (x, z) with front corners of radius rf and back corners rb, n points per corner, counter-clockwise
+    seen from above (+y): in game coords that runs front-right, back-right, back-left, front-left"""
+    pts = []
+    for cx, cz, r, a0 in ((x1 - rf, z1 - rf, rf, 0), (x1 - rb, z0 + rb, rb, -90), (x0 + rb, z0 + rb, rb, -180), (x0 + rf, z1 - rf, rf, -270)):
+        for k in range(n + 1):
+            a = math.radians(a0 - 90 * k / n)
+            pts.append((cx + math.cos(a) * r, cz + math.sin(a) * r))
+    return pts
+
+
 def cafe_chair():
-    """bistro chair: black powder-coated steel tube frame, an oak seat with a rounded edge, two curved oak back rails
-    screwed to the posts. 0.44 x 0.44 x 0.908, faces +Z"""
-    h = 0.46
+    """bistro chair: black powder-coated steel tube frame, every part joined: four legs into a seat frame under the seat,
+    the back legs running on up as the back posts, a stretcher ring at shin height; an oak seat between the posts, two
+    curved oak back rails screwed across the front of the posts. 0.44 x 0.44 x 0.908, faces +Z"""
+    R = 0.011                                    # leg tube radius
+    hs = 0.46; ts = 0.032; yf = hs - ts - 0.008  # seat top, seat thickness, the seat frame's centre line
+    front = lambda sx: [(sx * 0.198, 0.0, 0.198), (sx * 0.178, yf, 0.176)]
+    back = lambda sx: [(sx * 0.198, 0.0, -0.205), (sx * 0.180, yf, -0.170), (sx * 0.180, hs + 0.02, -0.172),
+                       (sx * 0.175, 0.70, -0.192), (sx * 0.170, 0.897, -0.208)]
     for sx in (-1, 1):
-        x = sx * 0.185
-        tube([(x, 0.0, 0.19), (x * 1.02, h - 0.02, 0.17)], 0.011, 6, 'steel_black', 12)
-        tube([(x, 0.0, -0.20), (x, h - 0.02, -0.165), (x * 0.95, 0.70, -0.19), (x * 0.9, 0.895, -0.205)], 0.011, 6, 'steel_black', 12)
-        cyl_hi((x, 0.0, 0.19), (0, 1, 0), 0.013, 0.012, 'rubber') if HI else None
-        cyl_hi((x, 0.0, -0.20), (0, 1, 0), 0.013, 0.012, 'rubber') if HI else None
-    for a, b in (((-0.17, 0.16, 0.17), (0.17, 0.16, 0.17)), ((-0.17, 0.16, -0.17), (0.17, 0.16, -0.17)),
-                 ((-0.18, 0.16, -0.17), (-0.18, 0.16, 0.17)), ((0.18, 0.16, -0.17), (0.18, 0.16, 0.17))):
+        tube(front(sx), R, 6, 'steel_black', 12)
+        tube(back(sx), R, 6, 'steel_black', 12)
+        if HI:
+            cyl_hi((sx * 0.198, 0.0, 0.198), (0, 1, 0), 0.013, 0.012, 'rubber')
+            cyl_hi((sx * 0.198, 0.0, -0.205), (0, 1, 0), 0.013, 0.012, 'rubber')
+            cyl_hi((sx * 0.170, 0.897, -0.208), (0, 1, 0), R + 0.0005, 0.006, 'rubber')        # post caps
+    # the seat frame: a ring through the four leg tops (square corners: the legs are the corners)
+    fr = [(0.178, yf, 0.176), (0.180, yf, -0.170), (-0.180, yf, -0.170), (-0.178, yf, 0.176)]
+    for a, b in zip(fr, fr[1:] + fr[:1]):
+        tube([a, b], 0.008, 5, 'steel_black', 10)
+    # the stretcher ring at shin height, from leg to leg
+    ys = 0.17
+    st = [lerp_path(front(1), ys), lerp_path(back(1), ys), lerp_path(back(-1), ys), lerp_path(front(-1), ys)]
+    for a, b in zip(st, st[1:] + st[:1]):
         tube([a, b], 0.007, 5, 'steel_black', 10)
-    tube([(-0.17, h - 0.04, 0.16), (0.17, h - 0.04, 0.16)], 0.008, 5, 'steel_black', 10)        # seat ring front
-    lathe([(0.0, h - 0.035), (0.205, h - 0.035), (0.215, h - 0.022), (0.213, h - 0.006), (0.205, h), (0.0, h)], 14, 'oak', c=(0, 0, 0.005), segs_hi=48)
-    pts = [(math.sin(math.radians(-50 + 100 * k / 6)) * 0.19, 0.0, -0.11 - math.cos(math.radians(-50 + 100 * k / 6)) * 0.09) for k in range(7)]
-    if HI:
-        pts = [(math.sin(math.radians(-50 + 100 * k / 20)) * 0.19, 0.0, -0.11 - math.cos(math.radians(-50 + 100 * k / 20)) * 0.09) for k in range(21)]
-    for y0, hh in ((0.80, 0.085), (0.66, 0.035)):
+    # the seat: rounded front corners, square back corners that sit against the posts
+    slab(round_rect(-0.205, 0.205, -0.170 + R, 0.205, 0.07, 0.012, 6 if HI else 2), hs - ts, hs, 'oak', bevel=0.008)
+    # the back rails: bowed back between the posts, their ends wrapped over the posts' front faces
+    for y0, hh in ((0.815, 0.085), (0.665, 0.04)):
+        pl, pr = lerp_path(back(-1), y0), lerp_path(back(1), y0)
+        zf = (pl[2] + pr[2]) / 2 + R            # the posts' front face
+        n = 20 if HI else 6
+        pts = []
+        for k in range(n + 1):
+            t = -1 + 2 * k / n
+            x = t * (abs(pr[0]) + 0.018)
+            pts.append((x, zf - 0.03 * (1 - t * t)))
         bm = bmesh.new()
-        n = len(pts)
-        lo = [bm.verts.new(G(p[0], y0 - hh / 2, p[2])) for p in pts]; hi = [bm.verts.new(G(p[0], y0 + hh / 2, p[2])) for p in pts]
-        lo2 = [bm.verts.new(G(p[0], y0 - hh / 2, p[2] - 0.014)) for p in pts]; hi2 = [bm.verts.new(G(p[0], y0 + hh / 2, p[2] - 0.014)) for p in pts]
-        for i in range(n - 1):
+        th = 0.014
+        lo = [bm.verts.new(G(x, y0 - hh / 2, z)) for x, z in pts]; hi = [bm.verts.new(G(x, y0 + hh / 2, z)) for x, z in pts]
+        lo2 = [bm.verts.new(G(x, y0 - hh / 2, z - th)) for x, z in pts]; hi2 = [bm.verts.new(G(x, y0 + hh / 2, z - th)) for x, z in pts]
+        for i in range(n):
             bm.faces.new([lo[i], lo[i + 1], hi[i + 1], hi[i]]); bm.faces.new([hi2[i], hi2[i + 1], lo2[i + 1], lo2[i]])
             bm.faces.new([hi[i], hi[i + 1], hi2[i + 1], hi2[i]]); bm.faces.new([lo2[i], lo2[i + 1], lo[i + 1], lo[i]])
         bm.faces.new([lo[0], hi[0], hi2[0], lo2[0]]); bm.faces.new([lo[-1], lo2[-1], hi2[-1], hi[-1]])
@@ -289,12 +344,9 @@ def cafe_chair():
             bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.003, segments=2, profile=0.5, affect='EDGES')
         add(bm, 'oak', 'X')
         if HI:
-            for sx in (-1, 1):
-                screw((sx * 0.17, y0, -0.11 - math.cos(math.radians(sx * 50 * 0.9)) * 0.09 + 0.002), 0.0045, (0, 0, 1), 'steel')
-    if HI:
-        for k in range(4):        # screws under the seat
-            a = math.pi / 4 + k * math.pi / 2
-            screw((math.cos(a) * 0.16, h - 0.0355, math.sin(a) * 0.16), 0.004, (0, -1, 0), 'steel')
+            for p in (pl, pr):          # a screw through the rail into each post, on the rail's front face
+                t = p[0] / (abs(pr[0]) + 0.018)
+                screw((p[0], y0, zf - 0.03 * (1 - t * t) - 0.0005), 0.0045, (0, 0, 1), 'steel')
 
 
 def booth_bench():
@@ -372,6 +424,47 @@ PROPS = {'cafe_chair': ('food', cafe_chair, 600), 'booth_bench': ('food', booth_
 
 
 # ------------------------------------------------------------------ build, unwrap, bake
+FLOATING = {}      # prop name: parts not joined to the floor (filled by check_attached)
+
+
+def check_attached(objs, label, tol=0.0025):
+    """every part must touch another part (within tol, or cut into it), and the touching parts must make one group
+    that stands on the floor (y = 0, Blender z = 0); a part outside that group floats. Returns the floating parts."""
+    from mathutils.bvhtree import BVHTree
+    trees = [BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get()) for o in objs]
+    verts = [[v.co.copy() for v in o.data.vertices] for o in objs]
+    lo = [min(v.z for v in vs) for vs in verts]
+    bbs = [(Vector([min(v[i] for v in vs) for i in range(3)]), Vector([max(v[i] for v in vs) for i in range(3)])) for vs in verts]
+    par = list(range(len(objs)))
+    def f(i):
+        while par[i] != i:
+            par[i] = par[par[i]]; i = par[i]
+        return i
+    def near(a, b):
+        (a0, a1), (b0, b1) = bbs[a], bbs[b]
+        if any(a0[i] > b1[i] + tol or b0[i] > a1[i] + tol for i in range(3)):
+            return False
+        if trees[a].overlap(trees[b]):
+            return True
+        for x, y in ((a, b), (b, a)):
+            for v in verts[x]:
+                hit = trees[y].find_nearest(v, tol)
+                if hit[0] is not None:
+                    return True
+        return False
+    for a in range(len(objs)):
+        for b in range(a + 1, len(objs)):
+            if f(a) != f(b) and near(a, b):
+                par[f(a)] = f(b)
+    floor = {f(i) for i in range(len(objs)) if lo[i] < tol}
+    bad = [i for i in range(len(objs)) if f(i) not in floor]
+    for i in bad:
+        c = (bbs[i][0] + bbs[i][1]) / 2
+        print('FLOATING', label, objs[i].name, 'centre (game x, y, z) = (%.3f, %.3f, %.3f)' % (c.x, c.z, -c.y))
+    print('ATTACHED', label, len(objs) - len(bad), 'of', len(objs), 'parts joined to the floor')
+    return bad
+
+
 def objects_from_parts(coll_name, join):
     coll = bpy.data.collections.new(coll_name); bpy.context.scene.collection.children.link(coll)
     objs = []
@@ -385,6 +478,7 @@ def objects_from_parts(coll_name, join):
                 p.use_smooth = True
         objs.append(ob)
     PARTS.clear()
+    FLOATING.setdefault(CUR, []).extend('%s:%s' % (coll_name, objs[i].name) for i in check_attached(objs, coll_name))
     if not join:
         return objs
     bpy.ops.object.select_all(action='DESELECT')
@@ -517,9 +611,15 @@ def set_material(path):
 def build(name):
     global HI
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    global CUR
     group, fn, cap = PROPS[name]
+    CUR = name
     HI = True; fn(); his = objects_from_parts('HI', False)
     HI = False; fn(); lo = objects_from_parts('LO', True)[0]
+    if FLOATING.get(name):
+        raise SystemExit('BUILD STOPPED: %s has floating parts: %s' % (name, FLOATING[name]))
+    if CHECK_ONLY:
+        print('CHECKED', name, 'tris', len(lo.data.polygons) if lo.data.polygons else 0); return None
     lo.name = 'prop_%s_near' % name; lo.data.name = lo.name
     bpy.ops.object.select_all(action='DESELECT'); lo.select_set(True); bpy.context.view_layer.objects.active = lo
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.quads_convert_to_tris(); bpy.ops.object.mode_set(mode='OBJECT')
@@ -539,6 +639,9 @@ def build(name):
 man_path = os.path.join(NEW, 'manifest_indoor_i2.json')
 MAN = json.load(open(man_path)) if os.path.exists(man_path) else {}
 for nm in NAMES or list(PROPS):
-    MAN[nm] = build(nm)
-json.dump(MAN, open(man_path, 'w'), indent=1)
+    r = build(nm)
+    if r:
+        MAN[nm] = r
+if not CHECK_ONLY:
+    json.dump(MAN, open(man_path, 'w'), indent=1)
 print('DONE', list(MAN))
