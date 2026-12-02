@@ -52,6 +52,22 @@ Both from the approved walk and run, one character in the one scene, AutoPhysics
   bones and the mesh too, the skin tore (Yasin's picture). `drop_empty_tracks.py` after every import into the reused
   scene (the deleted character's tracks keep their keys and the old length otherwise).
 
+## Walk, run, walk, stop: the mix made in Cascadeur's scene (2 Dec, Yasin: "it was supposed to happen in cascaduer, all of it"; "Write mix into scene")
+The crossfade A, made in Cascadeur this time, with a run back into a walk before the stop. In the one scene, in order
+(`step`: mark the result file stale, run, check it): `import_character.py start_finish_ai2_ap`, `drop_empty_tracks.py`,
+`rig_character.py on | qrt | off`, `dump_controls.py walk` (every frame of the rig's 102 controls to OUT/anim/ctl_walk.json:
+each point's place, each box's turn as a quaternion); the same for `run8_ai_ap` as `run`; then, into the run's rig,
+`write_mix.py "walk:44:74,run:45:65:76:101,walk:28:60,25,28,0.55"`: the walk to 44, one stride of each mixed over 25
+frames, the run 66-76, its right-foot stride 76-101 mixed into the walk's 28-60 over 28 frames (the mix done by 0.55 of
+the stride: done over the whole of it, the run's lifting left foot dragged the walk's planted one 21 cm), the walk 61 to
+its stop. 159 frames, every one a key on the controls (never the joints or the mesh); `export_anim.py walk_run_walk_casc`.
+Measured on the export: speed 1.4 up to 3.95 and back to 1.5 m/s; planted feet slide at most 2.4 cm (the approved walk's
+own stop 3); no foot below its resting 1.2 cm; the right foot swings 3-5 cm above the floor for 16-20 cm a frame in both
+mixes (frames 46-49, 94-97); largest speed change 9.9 m/s2 (frame 64, the push into the run); jolts (m/s^3) hips 491,
+head 531, hand 1541, foot 1401, knee 1849. Film OUT/anim/walk_run_walk_casc.avi. No AutoPhysics on it yet.
+Cascadeur crashed once in the graphics driver (nvoglv64.dll) 6 s after an import, before any script read it; restarted,
+the same steps ran through.
+
 ## Cascadeur rules
 - ONE scene open only (Yasin: "never have more than 1 scene open, the app crashes").
 - The AI and AutoPhysics are buttons, not scripts: computer use, as above.
