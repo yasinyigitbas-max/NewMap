@@ -29,4 +29,17 @@ no foot below its resting 1.2 cm. Knees 11-67 deg (60 in swing); thighs 31-32 fo
 Largest jolts (m/s^3; my earlier frame-by-frame walk in brackets): knee 1720 (3954), foot 1400 (3476), hips 308 (40),
 head 358 (40), hand 458 (138). AutoPhysics moved the AI's walk at most 1.6 cm at the hips, 4.3 cm at the hands.
 
+## The approved run (OUT/anim/run8_ai_ap.glb, not in git; Yasin, 2 Dec: "Looks very convincing, I don't see a problem with it")
+The same recipe with `--take=start_finish_run8 --set=dist=8` (the standing poses 8 m apart, frame 0 and 110) and
+Timeline > Style > Run. Select the keys by clicking the key at frame 0 and shift-clicking the key at frame 110 (Yasin:
+"you need to select atleast 2 keys"). Top speed 3.97 m/s (study 2.5-4.5), 189 steps a minute, both feet off the floor
+in 25 of 58 moving frames (a flight phase), rise and fall 10.4 cm (8-9.5), knees up to 100-102 deg (94-119), thighs
+47-49 forward (44-61) and 27-30 back (11.8); planted feet drift at most 0.9 cm, nothing in the floor.
+At 12 m apart the AI stepped back and crouched for 55 frames, then dashed at 8 m/s; the same poses give the same
+motion every time (tried twice). A middle running pose is written (`--take=start_mid_finish_run`) but not needed.
+
+## Cascadeur rules
+- ONE scene open only (Yasin: "never have more than 1 scene open, the app crashes").
+- The AI and AutoPhysics are buttons, not scripts: computer use, as above.
+
 Cascadeur here is a trial licence (its start screen says Trial): export and the Pro tools may stop when it ends.
