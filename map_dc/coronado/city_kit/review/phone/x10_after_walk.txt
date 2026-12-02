@@ -1,0 +1,16 @@
+# phone rig run 'x10_after_walk'  2026-12-02T15:21Z  args: --walk=1 --at=-12.5,-620,0 --pdensity=3 --hour=10 --traffic=60 --density=1.5 --localpeds --activerag --clothesdye --sky --walksecs=150 --walkwarm=30 --people=0 --walkturn=8
+# phone: 22041216UG android 13 serial FEMFRK8PYDMBKBAQ | battery temp 255 -> 277 (0.1 C) | exporter Godot_v4.7.2-coronado_ed_all3_win64_console.exe
+# commit ce13e9a55 | meminfo at 60 s:          Native Heap:   464520                         465684;            Graphics:  1144136                        1144136;           TOTAL PSS:  1724244            TOTAL RSS:  1811848       TOTAL SWAP PSS:      311;
+Godot Engine v4.7.2.stable.coronado_all7.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+RIG the sky is the world's: zeppelins true, jets true, liners true, people to look up none
+RIG start engine=4.7.2-stable (coronado_all7) device=22041216UG gpu=Mali-G610 MC6 screen=(2460, 1080) scale=0.67 look=1 bloom=0 upscale=1 sharp=0.20 reflect=1 plan=default lead=2.0 maxcells=30 loading=2 bodies=6 lights=26 loader=0 coltris=1200 cells_baked=192 tiers=false band=8.0 arrive=0.50 far_ground=true tier_materials=0 bldglod=0 bldglodm=default skylite=0 lite_materials=0 skysheen=1
+RIG native coronado_city 0.1 release android arm64, godot-cpp 4.5 | its own threads: ok (4 threads, 1.7 ms; the device reports 8)
+RIG warmnight 691 ms
+RIG boot first_area_ms=977 warm_ms=1896 (graphics memory reserve 192 MB: 127 ms) cells=12 static_mb=155 video_mb=645
+RIG   teleport worst frame 52 ms: streamer 0.03 ms, cells added 0, bodies made 0, cells loading 2, physics wait -, render wait -, bodies waiting 1352
+RIG the player is on the traversal body: true
+RIG on foot at (-12, -620): W A S D, Shift runs, the mouse turns, E speaks to somebody, Esc leaves
+RIG on foot frames=5525 | frame_ms med=17.5 p95=33.8 p99=34.4 worst=36 | near bodies now 0 of 0
+RIG on foot: 193 m walked, between 0.05 m under and 0.00 m over the height he started at, at the end at (-12.5, -613.4)
+RIG on foot, after 30 s of settling, 5525 frames: near bodies avg 0.0 | the systems' own times, ms a frame: trav_body 1.789, trav_mods 1.186, tb_stairs 0.510, trav_traverse 0.475, traffic 0.447, breakables 0.357, brk_hits 0.344, tb_ground 0.285, trav_char 0.260, player_phys 0.256, tb_narrow 0.239, tb_move 0.225, car 0.141, tb_squeeze 0.137, steps 0.126, rooms 0.105, traffic_phys 0.104, engine 0.080, ambience 0.078, trav_hold 0.048, player 0.034, trav_interact 0.033, stream 0.028, tb_sample 0.018, brk_pool 0.010, trav_car 0.007, car_lights 0.005, car_phys 0.004, ped_phys 0.004, trf_loose 0.003
+RIG on foot memory: static 290 MB, video 763 MB
