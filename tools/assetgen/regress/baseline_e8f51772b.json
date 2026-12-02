@@ -1,0 +1,7598 @@
+{
+"_about": "assetgen at commit e8f51772b, run unchanged; see regress/README.md",
+"models": {
+"assetgen/craftsman_l": {
+"by_part": {
+"base": 4,
+"chimney": 22,
+"corner": 8,
+"downspout": 20,
+"eave": 40,
+"gutter": 4,
+"opening": 30,
+"porch": 8,
+"porch_post": 52,
+"porch_roof": 8,
+"rail": 84,
+"roof": 10,
+"shutter": 8,
+"sill": 16,
+"steps": 28,
+"trim": 16,
+"wall": 17
+},
+"checks": [
+[
+"budget",
+true,
+"375 tris (cap 375); dropped to fit: tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), ac (p4, 16), downspout (p4, 10), downspout (p4, 10), base (p4, 4), steps (p4, 16), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), meter (p3, 14), downspout (p3, 10), corner (p3, 4), corner (p3, 4), base (p3, 2), base (p3, 2), base (p3, 2), base (p3, 2), chimney_flue (p3, 10), sill (p3, 4), sill (p3, 4), sill (p3, 4), vent (p3, 2), vent (p3, 2), gutter (p3, 4), number (p2, 2), lamp (p2, 2), base (p2, 2), steps (p2, 12), sill (p2, 4), sill (p2, 4), sill (p2, 4), sill (p2, 4), sill (p2, 4), sill (p2, 4), vent (p2, 2), gutter (p2, 4), gutter (p2, 4), ridge (p2, 4), ridge (p2, 4), corner (p1, 4)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"15 openings, all placed"
+],
+[
+"plan",
+true,
+"2 blocks"
+],
+[
+"detail",
+true,
+"kept: chimney, downspouts, foundation band, gutters, porch railings, shutters, sills; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"3 boxes (cap 4: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 3,
+"dropped": [
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"ac",
+4,
+16
+],
+[
+"downspout",
+4,
+10
+],
+[
+"downspout",
+4,
+10
+],
+[
+"base",
+4,
+4
+],
+[
+"steps",
+4,
+16
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"meter",
+3,
+14
+],
+[
+"downspout",
+3,
+10
+],
+[
+"corner",
+3,
+4
+],
+[
+"corner",
+3,
+4
+],
+[
+"base",
+3,
+2
+],
+[
+"base",
+3,
+2
+],
+[
+"base",
+3,
+2
+],
+[
+"base",
+3,
+2
+],
+[
+"chimney_flue",
+3,
+10
+],
+[
+"sill",
+3,
+4
+],
+[
+"sill",
+3,
+4
+],
+[
+"sill",
+3,
+4
+],
+[
+"vent",
+3,
+2
+],
+[
+"vent",
+3,
+2
+],
+[
+"gutter",
+3,
+4
+],
+[
+"number",
+2,
+2
+],
+[
+"lamp",
+2,
+2
+],
+[
+"base",
+2,
+2
+],
+[
+"steps",
+2,
+12
+],
+[
+"sill",
+2,
+4
+],
+[
+"sill",
+2,
+4
+],
+[
+"sill",
+2,
+4
+],
+[
+"sill",
+2,
+4
+],
+[
+"sill",
+2,
+4
+],
+[
+"sill",
+2,
+4
+],
+[
+"vent",
+2,
+2
+],
+[
+"gutter",
+2,
+4
+],
+[
+"gutter",
+2,
+4
+],
+[
+"ridge",
+2,
+4
+],
+[
+"ridge",
+2,
+4
+],
+[
+"corner",
+1,
+4
+]
+],
+"spec": "specs/craftsman_l.json",
+"tris": 375,
+"verts": 745
+},
+"assetgen/modern_2sty": {
+"by_part": {
+"base": 6,
+"belt": 4,
+"opening": 40,
+"parapet": 14,
+"roof": 4,
+"roof_feature": 10,
+"sill": 52,
+"steps": 32,
+"surround": 182,
+"wall": 30
+},
+"checks": [
+[
+"budget",
+true,
+"374 tris (cap 375); dropped to fit: ac (p4, 16), base (p4, 4), base (p4, 4), steps (p4, 8), steps (p4, 8), meter (p3, 14), belt (p3, 2), base (p3, 2), base (p3, 2), base (p3, 2), surround (p3, 14), sill (p3, 4), surround (p3, 14), sill (p3, 4), surround (p3, 14), sill (p3, 4), surround (p3, 14), sill (p3, 4), roof_feature (p3, 10), parapet (p3, 2), parapet (p3, 2), parapet (p3, 2), parapet (p3, 2), parapet (p3, 2), parapet (p3, 2), parapet (p3, 2), number (p2, 2), lamp (p2, 2), belt (p2, 2)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"20 openings, all placed"
+],
+[
+"plan",
+true,
+"2 blocks"
+],
+[
+"detail",
+true,
+"kept: chimney, foundation band, shutters, sills; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 2,
+"dropped": [
+[
+"ac",
+4,
+16
+],
+[
+"base",
+4,
+4
+],
+[
+"base",
+4,
+4
+],
+[
+"steps",
+4,
+8
+],
+[
+"steps",
+4,
+8
+],
+[
+"meter",
+3,
+14
+],
+[
+"belt",
+3,
+2
+],
+[
+"base",
+3,
+2
+],
+[
+"base",
+3,
+2
+],
+[
+"base",
+3,
+2
+],
+[
+"surround",
+3,
+14
+],
+[
+"sill",
+3,
+4
+],
+[
+"surround",
+3,
+14
+],
+[
+"sill",
+3,
+4
+],
+[
+"surround",
+3,
+14
+],
+[
+"sill",
+3,
+4
+],
+[
+"surround",
+3,
+14
+],
+[
+"sill",
+3,
+4
+],
+[
+"roof_feature",
+3,
+10
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"number",
+2,
+2
+],
+[
+"lamp",
+2,
+2
+],
+[
+"belt",
+2,
+2
+]
+],
+"spec": "specs/modern_2sty.json",
+"tris": 374,
+"verts": 705
+},
+"assetgen/ranch_peach": {
+"by_part": {
+"ac": 16,
+"base": 10,
+"chimney": 18,
+"chimney_flue": 10,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"lamp": 2,
+"meter": 14,
+"number": 2,
+"opening": 18,
+"porch": 8,
+"porch_post": 36,
+"porch_roof": 8,
+"rail": 28,
+"ridge": 4,
+"roof": 6,
+"shutter": 8,
+"sill": 32,
+"steps": 16,
+"tails": 36,
+"trim": 16,
+"vent": 4,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"374 tris (cap 375); dropped to fit: tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"9 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: chimney, downspouts, foundation band, gutters, porch railings, shutters, sills; rafter tails: kept"
+],
+[
+"collision",
+true,
+"2 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 2,
+"dropped": [
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+]
+],
+"spec": "specs/ranch_peach.json",
+"tris": 374,
+"verts": 744
+},
+"assetgen/spanish_garage": {
+"by_part": {
+"base": 16,
+"chimney": 18,
+"chimney_flue": 10,
+"downspout": 40,
+"eave": 32,
+"gutter": 24,
+"lamp": 2,
+"meter": 14,
+"number": 2,
+"opening": 24,
+"porch": 8,
+"porch_post": 36,
+"porch_roof": 8,
+"ridge": 24,
+"roof": 12,
+"shutter": 8,
+"sill": 32,
+"steps": 16,
+"tails": 28,
+"vent": 2,
+"wall": 17
+},
+"checks": [
+[
+"budget",
+true,
+"373 tris (cap 375); dropped to fit: tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), ac (p4, 16), downspout (p4, 10), downspout (p4, 10), downspout (p4, 10), downspout (p4, 10), base (p4, 2), base (p4, 4), steps (p4, 8), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"12 openings, all placed"
+],
+[
+"plan",
+true,
+"2 blocks"
+],
+[
+"detail",
+true,
+"kept: chimney, downspouts, foundation band, gutters, shutters, sills; rafter tails: kept"
+],
+[
+"collision",
+true,
+"3 boxes (cap 4: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 3,
+"dropped": [
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+6,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"tails",
+5,
+4
+],
+[
+"ac",
+4,
+16
+],
+[
+"downspout",
+4,
+10
+],
+[
+"downspout",
+4,
+10
+],
+[
+"downspout",
+4,
+10
+],
+[
+"downspout",
+4,
+10
+],
+[
+"base",
+4,
+2
+],
+[
+"base",
+4,
+4
+],
+[
+"steps",
+4,
+8
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+],
+[
+"tails",
+4,
+4
+]
+],
+"spec": "specs/spanish_garage.json",
+"tris": 373,
+"verts": 737
+},
+"assetgen/tower_condo": {
+"by_part": {
+"canopy": 10,
+"cornice": 16,
+"crown_fins": 224,
+"opening": 1658,
+"parapet": 8,
+"plinth": 2,
+"roof": 2,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"1944 tris (cap 2800 = 100 x 28 storeys: a quarter of the kit's 400 a storey); dropped: 13 features"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 91.4 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [
+[
+"vent_stack",
+4,
+16
+],
+[
+"hatch",
+4,
+10
+],
+[
+"ac",
+3,
+30
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"tank",
+2,
+32
+],
+[
+"trim",
+2,
+1820
+],
+[
+"plinth",
+2,
+2
+],
+[
+"plinth",
+2,
+2
+],
+[
+"plinth",
+2,
+2
+],
+[
+"trim",
+1,
+1820
+]
+],
+"spec": "specs/tower_condo.json",
+"tris": 1944,
+"verts": 3880
+},
+"assetgen/tower_glass": {
+"by_part": {
+"canopy": 10,
+"cornice": 16,
+"glass": 8,
+"hatch": 10,
+"opening": 50,
+"parapet": 24,
+"penthouse": 2,
+"pier": 152,
+"plinth": 8,
+"roof": 2,
+"spandrel": 336,
+"vent_stack": 16,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"650 tris (cap 1342 = 100 x 15 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 54.9 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/tower_glass.json",
+"tris": 650,
+"verts": 1284
+},
+"assetgen/tower_office": {
+"by_part": {
+"canopy": 10,
+"cornice": 16,
+"fin": 348,
+"finial": 10,
+"floorline": 176,
+"glass": 24,
+"hatch": 10,
+"opening": 66,
+"parapet": 72,
+"penthouse": 2,
+"pier": 212,
+"plinth": 8,
+"roof": 8,
+"spandrel": 480,
+"spire": 4,
+"vent_stack": 16,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"1478 tris (cap 4500 = 100 x 45 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"3 tiers, 174.2 m to the roof"
+],
+[
+"collision",
+true,
+"4 boxes (cap 4)"
+]
+],
+"col_boxes": 4,
+"dropped": [],
+"spec": "specs/tower_office.json",
+"tris": 1478,
+"verts": 2944
+},
+"assetgen_sd/sd01_mixed_use_a": {
+"by_part": {
+"awning": 18,
+"balcony": 300,
+"belt": 18,
+"cornice": 24,
+"opening": 266,
+"parapet": 16,
+"pilaster": 300,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"sill": 150,
+"trim": 120,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"1246 tris (cap 1250 = 100 x 5 storeys: a quarter of the kit's 400 a storey); dropped: 13 features"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 17.6 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [
+[
+"vent_stack",
+4,
+16
+],
+[
+"hatch",
+4,
+10
+],
+[
+"belt",
+4,
+18
+],
+[
+"belt",
+4,
+18
+],
+[
+"belt",
+4,
+18
+],
+[
+"downspout",
+4,
+12
+],
+[
+"downspout",
+4,
+24
+],
+[
+"downspout",
+4,
+12
+],
+[
+"sill",
+4,
+96
+],
+[
+"sill",
+4,
+150
+],
+[
+"sill",
+4,
+96
+],
+[
+"opening",
+3,
+8
+],
+[
+"ac",
+3,
+40
+]
+],
+"spec": "specs/sd/sd01_mixed_use_a.json",
+"tris": 1246,
+"verts": 2476
+},
+"assetgen_sd/sd01_mixed_use_b": {
+"by_part": {
+"ac": 30,
+"awning": 24,
+"bay": 30,
+"fin": 216,
+"glass": 8,
+"hood": 10,
+"opening": 418,
+"parapet": 40,
+"plinth": 4,
+"roof": 4,
+"sign_band": 12,
+"sill": 240,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"1060 tris (cap 1250 = 100 x 7 storeys: a quarter of the kit's 400 a storey); dropped: 9 features"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"3 tiers, 24.1 m to the roof"
+],
+[
+"collision",
+true,
+"3 boxes (cap 4)"
+]
+],
+"col_boxes": 3,
+"dropped": [
+[
+"vent_stack",
+4,
+16
+],
+[
+"hatch",
+4,
+10
+],
+[
+"downspout",
+4,
+18
+],
+[
+"downspout",
+4,
+24
+],
+[
+"opening",
+4,
+8
+],
+[
+"downspout",
+4,
+18
+],
+[
+"sill",
+4,
+180
+],
+[
+"sill",
+4,
+360
+],
+[
+"sill",
+4,
+240
+]
+],
+"spec": "specs/sd/sd01_mixed_use_b.json",
+"tris": 1060,
+"verts": 2112
+},
+"assetgen_sd/sd02_midrise_condo_a": {
+"by_part": {
+"canopy": 10,
+"cornice": 16,
+"opening": 682,
+"parapet": 8,
+"penthouse": 2,
+"plinth": 2,
+"roof": 2,
+"wall": 32
+},
+"checks": [
+[
+"budget",
+true,
+"754 tris (cap 1100 = 100 x 11 storeys: a quarter of the kit's 400 a storey); dropped: 24 features"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 36.0 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [
+[
+"vent_stack",
+4,
+16
+],
+[
+"hatch",
+4,
+10
+],
+[
+"sill",
+4,
+300
+],
+[
+"sill",
+4,
+336
+],
+[
+"sill",
+4,
+300
+],
+[
+"ac",
+3,
+20
+],
+[
+"cornice",
+3,
+6
+],
+[
+"cornice",
+3,
+6
+],
+[
+"cornice",
+3,
+6
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"sill",
+3,
+336
+],
+[
+"opening",
+2,
+2
+],
+[
+"opening",
+2,
+2
+],
+[
+"opening",
+2,
+2
+],
+[
+"opening",
+2,
+2
+],
+[
+"cornice",
+2,
+6
+],
+[
+"trim",
+2,
+756
+],
+[
+"plinth",
+2,
+2
+],
+[
+"plinth",
+2,
+2
+],
+[
+"plinth",
+2,
+2
+],
+[
+"trim",
+1,
+756
+]
+],
+"spec": "specs/sd/sd02_midrise_condo_a.json",
+"tris": 754,
+"verts": 1500
+},
+"assetgen_sd/sd02_midrise_condo_b": {
+"by_part": {
+"ac": 20,
+"canopy": 10,
+"cornice": 16,
+"crown_fins": 240,
+"glass": 8,
+"hatch": 10,
+"opening": 42,
+"parapet": 24,
+"pier": 176,
+"plinth": 8,
+"roof": 2,
+"spandrel": 336,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"916 tris (cap 1500 = 100 x 15 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 48.9 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd02_midrise_condo_b.json",
+"tris": 916,
+"verts": 1824
+},
+"assetgen_sd/sd03_res_tower_a": {
+"by_part": {
+"ac": 20,
+"canopy": 10,
+"cornice": 16,
+"fin": 204,
+"floorline": 208,
+"glass": 16,
+"hatch": 10,
+"mast": 30,
+"opening": 76,
+"parapet": 48,
+"penthouse": 2,
+"pier": 164,
+"plinth": 8,
+"roof": 4,
+"spandrel": 120,
+"vent_stack": 16,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"968 tris (cap 3300 = 100 x 33 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 103.7 m to the roof"
+],
+[
+"collision",
+true,
+"3 boxes (cap 4)"
+]
+],
+"col_boxes": 3,
+"dropped": [],
+"spec": "specs/sd/sd03_res_tower_a.json",
+"tris": 968,
+"verts": 1928
+},
+"assetgen_sd/sd03_res_tower_b": {
+"by_part": {
+"balcony": 1050,
+"canopy": 10,
+"cornice": 16,
+"fin": 144,
+"glass": 8,
+"opening": 2074,
+"parapet": 32,
+"penthouse": 2,
+"plinth": 8,
+"roof": 6,
+"trim": 420,
+"wall": 48
+},
+"checks": [
+[
+"budget",
+true,
+"3818 tris (cap 3900 = 100 x 39 storeys: a quarter of the kit's 400 a storey); dropped: 36 features"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"3 tiers, 123.3 m to the roof"
+],
+[
+"collision",
+true,
+"4 boxes (cap 4)"
+]
+],
+"col_boxes": 4,
+"dropped": [
+[
+"vent_stack",
+4,
+16
+],
+[
+"hatch",
+4,
+10
+],
+[
+"cornice",
+3,
+6
+],
+[
+"cornice",
+3,
+6
+],
+[
+"cornice",
+3,
+6
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"tank",
+2,
+32
+],
+[
+"opening",
+2,
+2
+],
+[
+"opening",
+2,
+2
+],
+[
+"opening",
+2,
+2
+],
+[
+"opening",
+2,
+2
+],
+[
+"cornice",
+2,
+6
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"floorline",
+2,
+2
+],
+[
+"trim",
+2,
+1470
+]
+],
+"spec": "specs/sd/sd03_res_tower_b.json",
+"tris": 3818,
+"verts": 7620
+},
+"assetgen_sd/sd04_tract_house_a": {
+"by_part": {
+"ac": 16,
+"base": 24,
+"belt": 8,
+"downspout": 80,
+"eave": 40,
+"gutter": 16,
+"lamp": 2,
+"meter": 14,
+"number": 2,
+"opening": 44,
+"porch": 8,
+"porch_post": 36,
+"porch_roof": 8,
+"ridge": 8,
+"roof": 10,
+"sill": 68,
+"steps": 8,
+"vent": 6,
+"wall": 19
+},
+"checks": [
+[
+"budget",
+true,
+"417 tris (cap 625)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"22 openings, all placed"
+],
+[
+"plan",
+true,
+"2 blocks"
+],
+[
+"detail",
+true,
+"kept: base, downspout, gutter, sill; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"3 boxes (cap 4: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 3,
+"dropped": [],
+"spec": "specs/sd/sd04_tract_house_a.json",
+"tris": 417,
+"verts": 829
+},
+"assetgen_sd/sd04_tract_house_b": {
+"by_part": {
+"ac": 16,
+"base": 24,
+"belt": 8,
+"downspout": 80,
+"eave": 32,
+"gutter": 32,
+"lamp": 2,
+"meter": 14,
+"number": 2,
+"opening": 44,
+"porch": 8,
+"porch_post": 36,
+"porch_roof": 8,
+"ridge": 40,
+"roof": 14,
+"sill": 68,
+"steps": 8,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"452 tris (cap 625)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"22 openings, all placed"
+],
+[
+"plan",
+true,
+"2 blocks"
+],
+[
+"detail",
+true,
+"kept: base, downspout, gutter, sill; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"3 boxes (cap 4: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 3,
+"dropped": [],
+"spec": "specs/sd/sd04_tract_house_b.json",
+"tris": 452,
+"verts": 890
+},
+"assetgen_sd/sd05_hillside_house_a": {
+"by_part": {
+"base": 10,
+"chimney": 18,
+"chimney_flue": 10,
+"corner": 16,
+"downspout": 20,
+"eave": 24,
+"gutter": 8,
+"lamp": 2,
+"number": 2,
+"opening": 22,
+"rail": 44,
+"ridge": 4,
+"roof": 4,
+"shutter": 8,
+"sill": 40,
+"steps": 120,
+"vent": 4,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"366 tris (cap 375); dropped to fit: downspout (p4, 10), downspout (p4, 10)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"11 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter, rail, sill; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [
+[
+"downspout",
+4,
+10
+],
+[
+"downspout",
+4,
+10
+]
+],
+"spec": "specs/sd/sd05_hillside_house_a.json",
+"tris": 366,
+"verts": 702
+},
+"assetgen_sd/sd05_hillside_house_b": {
+"by_part": {
+"base": 12,
+"opening": 18,
+"parapet": 16,
+"rail": 44,
+"roof": 2,
+"roof_feature": 10,
+"sill": 28,
+"steps": 144,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"290 tris (cap 375)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"9 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: base, rail, roof_feature, sill; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd05_hillside_house_b.json",
+"tris": 290,
+"verts": 538
+},
+"assetgen_sd/sd06_adu_a": {
+"by_part": {
+"downspout": 10,
+"eave": 24,
+"gutter": 4,
+"opening": 8,
+"roof": 4,
+"sill": 4,
+"steps": 4,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"68 tris (cap 75); dropped to fit: downspout (p4, 10), downspout (p4, 10), base (p4, 2), base (p3, 2), base (p3, 2), sill (p3, 4), gutter (p3, 4), base (p2, 4), sill (p2, 4), steps (p2, 4), ridge (p2, 4), downspout (p1, 10)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"4 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: ; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [
+[
+"downspout",
+4,
+10
+],
+[
+"downspout",
+4,
+10
+],
+[
+"base",
+4,
+2
+],
+[
+"base",
+3,
+2
+],
+[
+"base",
+3,
+2
+],
+[
+"sill",
+3,
+4
+],
+[
+"gutter",
+3,
+4
+],
+[
+"base",
+2,
+4
+],
+[
+"sill",
+2,
+4
+],
+[
+"steps",
+2,
+4
+],
+[
+"ridge",
+2,
+4
+],
+[
+"downspout",
+1,
+10
+]
+],
+"spec": "specs/sd/sd06_adu_a.json",
+"tris": 68,
+"verts": 134
+},
+"assetgen_sd/sd06_adu_b": {
+"by_part": {
+"downspout": 20,
+"eave": 16,
+"gutter": 4,
+"opening": 6,
+"roof": 2,
+"sill": 4,
+"steps": 8,
+"wall": 14
+},
+"checks": [
+[
+"budget",
+true,
+"74 tris (cap 75); dropped to fit: base (p4, 2), base (p3, 2), base (p3, 2), base (p2, 4), sill (p2, 4)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"3 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: ; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [
+[
+"base",
+4,
+2
+],
+[
+"base",
+3,
+2
+],
+[
+"base",
+3,
+2
+],
+[
+"base",
+2,
+4
+],
+[
+"sill",
+2,
+4
+]
+],
+"spec": "specs/sd/sd06_adu_b.json",
+"tris": 74,
+"verts": 148
+},
+"assetgen_sd/sd07_mobile_home_a": {
+"by_part": {
+"ac": 16,
+"base": 10,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"lamp": 2,
+"number": 2,
+"opening": 28,
+"porch": 8,
+"porch_post": 36,
+"porch_roof": 8,
+"rail": 72,
+"ridge": 4,
+"roof": 6,
+"sill": 52,
+"steps": 24,
+"trim": 16,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"366 tris (cap 375)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"14 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: base, rail, sill; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"2 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd07_mobile_home_a.json",
+"tris": 366,
+"verts": 726
+},
+"assetgen_sd/sd07_mobile_home_b": {
+"by_part": {
+"base": 10,
+"corner": 16,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"lamp": 2,
+"meter": 14,
+"number": 2,
+"opening": 26,
+"porch": 8,
+"porch_post": 36,
+"porch_roof": 8,
+"rail": 50,
+"ridge": 4,
+"roof": 6,
+"shutter": 8,
+"sill": 48,
+"steps": 24,
+"trim": 16,
+"vent": 4,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"364 tris (cap 375)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"13 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: base, gutter, rail, sill; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"2 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd07_mobile_home_b.json",
+"tris": 364,
+"verts": 722
+},
+"assetgen_sd/sd08_sro_hotel_a": {
+"by_part": {
+"ac": 20,
+"awning": 10,
+"belt": 18,
+"cornice": 24,
+"fire_escape": 30,
+"opening": 172,
+"parapet": 16,
+"pilaster": 84,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"sill": 216,
+"tank": 32,
+"trim": 20,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"676 tris (cap 875 = 100 x 5 storeys: a quarter of the kit's 400 a storey); dropped: 9 features"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 17.4 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [
+[
+"vent_stack",
+4,
+16
+],
+[
+"hatch",
+4,
+10
+],
+[
+"belt",
+4,
+18
+],
+[
+"belt",
+4,
+18
+],
+[
+"belt",
+4,
+18
+],
+[
+"downspout",
+4,
+12
+],
+[
+"downspout",
+4,
+18
+],
+[
+"downspout",
+4,
+12
+],
+[
+"sill",
+4,
+216
+]
+],
+"spec": "specs/sd/sd08_sro_hotel_a.json",
+"tris": 676,
+"verts": 1321
+},
+"assetgen_sd/sd08_sro_hotel_b": {
+"by_part": {
+"ac": 20,
+"belt": 48,
+"cornice": 24,
+"downspout": 84,
+"hatch": 10,
+"opening": 158,
+"parapet": 16,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"sill": 396,
+"vent_stack": 16,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"806 tris (cap 875 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 13.8 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd08_sro_hotel_b.json",
+"tris": 806,
+"verts": 1538
+},
+"assetgen_sd/sd09_student_housing_a": {
+"by_part": {
+"ac": 50,
+"bay": 50,
+"opening": 432,
+"parapet": 16,
+"plinth": 4,
+"roof": 2,
+"sign_band": 12,
+"sill": 450,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"1040 tris (cap 1250 = 100 x 6 storeys: a quarter of the kit's 400 a storey); dropped: 7 features"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 19.2 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [
+[
+"vent_stack",
+4,
+16
+],
+[
+"hatch",
+4,
+10
+],
+[
+"downspout",
+4,
+12
+],
+[
+"downspout",
+4,
+30
+],
+[
+"downspout",
+4,
+12
+],
+[
+"sill",
+4,
+150
+],
+[
+"sill",
+4,
+420
+]
+],
+"spec": "specs/sd/sd09_student_housing_a.json",
+"tris": 1040,
+"verts": 2072
+},
+"assetgen_sd/sd09_student_housing_b": {
+"by_part": {
+"ac": 40,
+"cornice": 24,
+"downspout": 96,
+"hatch": 10,
+"hood": 20,
+"opening": 60,
+"parapet": 16,
+"reveal": 64,
+"roof": 2,
+"vent_stack": 16,
+"wall": 24,
+"window": 32
+},
+"checks": [
+[
+"budget",
+true,
+"404 tris (cap 1250 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 15.8 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd09_student_housing_b.json",
+"tris": 404,
+"verts": 744
+},
+"assetgen_sd/sd10_senior_living_a": {
+"by_part": {
+"base": 10,
+"belt": 16,
+"downspout": 40,
+"eave": 16,
+"gutter": 16,
+"lamp": 2,
+"number": 2,
+"opening": 148,
+"porch": 8,
+"porch_post": 36,
+"porch_roof": 8,
+"ridge": 20,
+"roof": 8,
+"sill": 292,
+"steps": 8,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"638 tris (cap 1250)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"74 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter, sill; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"2 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd10_senior_living_a.json",
+"tris": 638,
+"verts": 1270
+},
+"assetgen_sd/sd10_senior_living_b": {
+"by_part": {
+"ac": 40,
+"balcony": 270,
+"bay": 20,
+"cornice": 24,
+"downspout": 36,
+"opening": 220,
+"parapet": 16,
+"portal": 26,
+"roof": 2,
+"sill": 462,
+"trim": 108,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"1240 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey); dropped: 3 features"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 12.4 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [
+[
+"vent_stack",
+4,
+16
+],
+[
+"hatch",
+4,
+10
+],
+[
+"downspout",
+4,
+12
+]
+],
+"spec": "specs/sd/sd10_senior_living_b.json",
+"tris": 1240,
+"verts": 2454
+},
+"assetgen_sd/sd11_gated_condo_a": {
+"by_part": {
+"base": 10,
+"belt": 8,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"lamp": 2,
+"number": 2,
+"opening": 82,
+"ridge": 4,
+"roof": 4,
+"sill": 160,
+"steps": 16,
+"vent": 4,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"374 tris (cap 875)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"41 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter, sill; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd11_gated_condo_a.json",
+"tris": 374,
+"verts": 744
+},
+"assetgen_sd/sd11_gated_condo_b": {
+"by_part": {
+"base": 18,
+"downspout": 40,
+"eave": 16,
+"gutter": 16,
+"lamp": 2,
+"number": 2,
+"opening": 26,
+"porch": 8,
+"porch_post": 36,
+"porch_roof": 8,
+"ridge": 20,
+"roof": 8,
+"sill": 32,
+"steps": 72,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"312 tris (cap 875)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"13 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter, sill; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"2 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd11_gated_condo_b.json",
+"tris": 312,
+"verts": 610
+},
+"assetgen_sd/sd12_office_tower_a": {
+"by_part": {
+"canopy": 10,
+"cornice": 16,
+"fin": 192,
+"floorline": 40,
+"glass": 16,
+"hatch": 10,
+"mast": 30,
+"opening": 70,
+"parapet": 48,
+"penthouse": 2,
+"pier": 212,
+"plinth": 8,
+"roof": 6,
+"spandrel": 432,
+"vent_stack": 16,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"1124 tris (cap 2500 = 100 x 25 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 98.2 m to the roof"
+],
+[
+"collision",
+true,
+"3 boxes (cap 4)"
+]
+],
+"col_boxes": 3,
+"dropped": [],
+"spec": "specs/sd/sd12_office_tower_a.json",
+"tris": 1124,
+"verts": 2240
+},
+"assetgen_sd/sd12_office_tower_b": {
+"by_part": {
+"ac": 20,
+"canopy": 10,
+"cornice": 16,
+"crown_fins": 176,
+"fin": 708,
+"floorline": 248,
+"glass": 24,
+"hatch": 10,
+"opening": 50,
+"parapet": 72,
+"plinth": 8,
+"roof": 6,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"1372 tris (cap 3500 = 100 x 35 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"3 tiers, 140.6 m to the roof"
+],
+[
+"collision",
+true,
+"4 boxes (cap 4)"
+]
+],
+"col_boxes": 4,
+"dropped": [],
+"spec": "specs/sd/sd12_office_tower_b.json",
+"tris": 1372,
+"verts": 2744
+},
+"assetgen_sd/sd13_hotel_tower_a": {
+"by_part": {
+"canopy": 10,
+"cornice": 22,
+"opening": 2050,
+"parapet": 8,
+"penthouse": 2,
+"plinth": 8,
+"roof": 4,
+"wall": 32
+},
+"checks": [
+[
+"budget",
+true,
+"2136 tris (cap 3200 = 100 x 32 storeys: a quarter of the kit's 400 a storey); dropped: 14 features"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 102.1 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [
+[
+"vent_stack",
+4,
+16
+],
+[
+"hatch",
+4,
+10
+],
+[
+"sill",
+4,
+744
+],
+[
+"sill",
+4,
+2232
+],
+[
+"sill",
+4,
+744
+],
+[
+"ac",
+3,
+20
+],
+[
+"cornice",
+3,
+6
+],
+[
+"cornice",
+3,
+6
+],
+[
+"cornice",
+3,
+6
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"sill",
+3,
+2232
+]
+],
+"spec": "specs/sd/sd13_hotel_tower_a.json",
+"tris": 2136,
+"verts": 4264
+},
+"assetgen_sd/sd13_hotel_tower_b": {
+"by_part": {
+"canopy": 10,
+"cornice": 16,
+"fin": 396,
+"finial": 10,
+"floorline": 224,
+"glass": 16,
+"hatch": 10,
+"opening": 66,
+"parapet": 64,
+"penthouse": 2,
+"plinth": 8,
+"reveal": 96,
+"roof": 8,
+"spire": 4,
+"vent_stack": 16,
+"wall": 32,
+"window": 48
+},
+"checks": [
+[
+"budget",
+true,
+"1026 tris (cap 3700 = 100 x 37 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"3 tiers, 124.1 m to the roof"
+],
+[
+"collision",
+true,
+"4 boxes (cap 4)"
+]
+],
+"col_boxes": 4,
+"dropped": [],
+"spec": "specs/sd/sd13_hotel_tower_b.json",
+"tris": 1026,
+"verts": 2048
+},
+"assetgen_sd/sd14_office_park_a": {
+"by_part": {
+"ac": 90,
+"hatch": 10,
+"opening": 48,
+"parapet": 16,
+"portal": 26,
+"reveal": 48,
+"roof": 2,
+"vent_stack": 16,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"272 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 12.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd14_office_park_a.json",
+"tris": 272,
+"verts": 526
+},
+"assetgen_sd/sd14_office_park_b": {
+"by_part": {
+"ac": 80,
+"fin": 252,
+"floorline": 24,
+"glass": 8,
+"hatch": 10,
+"opening": 8,
+"parapet": 24,
+"portal": 26,
+"roof": 2,
+"vent_stack": 16
+},
+"checks": [
+[
+"budget",
+true,
+"450 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 16.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd14_office_park_b.json",
+"tris": 450,
+"verts": 890
+},
+"assetgen_sd/sd15_biotech_a": {
+"by_part": {
+"ac": 90,
+"downspout": 66,
+"glass": 8,
+"hatch": 10,
+"opening": 20,
+"parapet": 24,
+"penthouse": 2,
+"pier": 272,
+"roof": 2,
+"spandrel": 72,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"590 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 13.8 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd15_biotech_a.json",
+"tris": 590,
+"verts": 1172
+},
+"assetgen_sd/sd15_biotech_b": {
+"by_part": {
+"ac": 80,
+"crown_fins": 352,
+"fin": 300,
+"floorline": 24,
+"glass": 8,
+"hatch": 10,
+"parapet": 24,
+"portal": 26,
+"roof": 2,
+"vent_stack": 16
+},
+"checks": [
+[
+"budget",
+true,
+"842 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 16.8 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd15_biotech_b.json",
+"tris": 842,
+"verts": 1674
+},
+"assetgen_sd/sd17_mall_anchor_a": {
+"by_part": {
+"ac": 120,
+"band": 16,
+"canopy": 10,
+"cornice": 40,
+"dock_canopy": 10,
+"hatch": 10,
+"opening": 38,
+"parapet": 16,
+"plinth": 8,
+"roof": 2,
+"skylight": 400,
+"tower_el": 18,
+"vent_stack": 16,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"728 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 19.0 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd17_mall_anchor_a.json",
+"tris": 728,
+"verts": 1440
+},
+"assetgen_sd/sd17_mall_anchor_b": {
+"by_part": {
+"ac": 120,
+"cornice": 24,
+"dock_canopy": 10,
+"downspout": 84,
+"hatch": 10,
+"opening": 66,
+"parapet": 24,
+"pilaster": 108,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"skylight": 340,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"820 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 11.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd17_mall_anchor_b.json",
+"tris": 820,
+"verts": 1628
+},
+"assetgen_sd/sd18_mini_mall_a": {
+"by_part": {
+"ac": 20,
+"awning": 20,
+"cornice": 24,
+"downspout": 96,
+"hatch": 10,
+"opening": 92,
+"parapet": 16,
+"plinth": 4,
+"roof": 2,
+"sign_band": 12,
+"sill": 132,
+"tower_el": 18,
+"vent_stack": 16,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"486 tris (cap 1800 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 7.6 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd18_mini_mall_a.json",
+"tris": 486,
+"verts": 904
+},
+"assetgen_sd/sd18_mini_mall_b": {
+"by_part": {
+"ac": 20,
+"awning": 14,
+"cornice": 24,
+"downspout": 84,
+"hatch": 10,
+"opening": 92,
+"parapet": 16,
+"pilaster": 168,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"sill": 144,
+"vent_stack": 16,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"622 tris (cap 1500 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 7.6 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd18_mini_mall_b.json",
+"tris": 622,
+"verts": 1186
+},
+"assetgen_sd/sd19_drive_thru_a": {
+"by_part": {
+"ac": 10,
+"awning": 8,
+"cornice": 24,
+"downspout": 36,
+"hatch": 10,
+"hood": 20,
+"opening": 28,
+"parapet": 24,
+"parapet_step": 10,
+"plinth": 4,
+"roof": 2,
+"sign_band": 12,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"212 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.6 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd19_drive_thru_a.json",
+"tris": 212,
+"verts": 416
+},
+"assetgen_sd/sd19_drive_thru_b": {
+"by_part": {
+"awning": 2,
+"canopy": 60,
+"downspout": 36,
+"hatch": 10,
+"opening": 24,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"190 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.2 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd19_drive_thru_b.json",
+"tris": 190,
+"verts": 380
+},
+"assetgen_sd/sd20_car_dealer_a": {
+"by_part": {
+"ac": 40,
+"downspout": 60,
+"hatch": 10,
+"hood": 40,
+"opening": 58,
+"parapet": 24,
+"plinth": 4,
+"portal": 26,
+"roof": 2,
+"sign_band": 12,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"300 tris (cap 1800 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 6.5 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd20_car_dealer_a.json",
+"tris": 300,
+"verts": 586
+},
+"assetgen_sd/sd20_car_dealer_b": {
+"by_part": {
+"ac": 40,
+"awning": 14,
+"canopy": 74,
+"downspout": 48,
+"hatch": 10,
+"hood": 40,
+"opening": 62,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"340 tris (cap 2000 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 5.5 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd20_car_dealer_b.json",
+"tris": 340,
+"verts": 676
+},
+"assetgen_sd/sd21_taco_shop_a": {
+"by_part": {
+"ac": 10,
+"awning": 4,
+"downspout": 36,
+"hatch": 10,
+"opening": 26,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"144 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd21_taco_shop_a.json",
+"tris": 144,
+"verts": 288
+},
+"assetgen_sd/sd21_taco_shop_b": {
+"by_part": {
+"ac": 10,
+"awning": 6,
+"cornice": 24,
+"downspout": 36,
+"hatch": 10,
+"hood": 10,
+"opening": 32,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"180 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.4 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd21_taco_shop_b.json",
+"tris": 180,
+"verts": 352
+},
+"assetgen_sd/sd22_liquor_store_a": {
+"by_part": {
+"ac": 10,
+"downspout": 36,
+"hatch": 10,
+"opening": 30,
+"parapet": 24,
+"plinth": 4,
+"roof": 2,
+"sign_band": 12,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"152 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.4 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd22_liquor_store_a.json",
+"tris": 152,
+"verts": 304
+},
+"assetgen_sd/sd22_liquor_store_b": {
+"by_part": {
+"ac": 10,
+"awning": 14,
+"cornice": 24,
+"downspout": 36,
+"hatch": 10,
+"opening": 38,
+"parapet": 24,
+"pilaster": 120,
+"plinth": 4,
+"roof": 2,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"306 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.2 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd22_liquor_store_b.json",
+"tris": 306,
+"verts": 604
+},
+"assetgen_sd/sd23_brewery_a": {
+"by_part": {
+"base": 16,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"hood": 40,
+"lamp": 2,
+"number": 2,
+"opening": 34,
+"ridge": 4,
+"ridge_vent": 10,
+"roof": 4,
+"sill": 32,
+"vent": 4,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"230 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"12 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd23_brewery_a.json",
+"tris": 230,
+"verts": 458
+},
+"assetgen_sd/sd23_brewery_b": {
+"by_part": {
+"base": 16,
+"downspout": 40,
+"eave": 16,
+"gutter": 16,
+"hood": 40,
+"lamp": 2,
+"number": 2,
+"opening": 38,
+"ridge": 20,
+"roof": 6,
+"sill": 44,
+"wainscot": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"264 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"15 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd23_brewery_b.json",
+"tris": 264,
+"verts": 518
+},
+"assetgen_sd/sd24_gym_a": {
+"by_part": {
+"ac": 40,
+"band": 16,
+"downspout": 54,
+"hatch": 10,
+"hood": 20,
+"opening": 46,
+"parapet": 24,
+"parapet_step": 10,
+"plinth": 2,
+"portal": 26,
+"roof": 2,
+"skylight": 60,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"334 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 7.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd24_gym_a.json",
+"tris": 334,
+"verts": 654
+},
+"assetgen_sd/sd24_gym_b": {
+"by_part": {
+"ac": 50,
+"awning": 10,
+"cornice": 24,
+"downspout": 60,
+"hatch": 10,
+"hood": 10,
+"opening": 50,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"skylight": 60,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"332 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 6.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd24_gym_b.json",
+"tris": 332,
+"verts": 656
+},
+"assetgen_sd/sd25_cinema_a": {
+"by_part": {
+"ac": 120,
+"band": 32,
+"cornice": 24,
+"downspout": 90,
+"hatch": 10,
+"hood": 20,
+"opening": 72,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"tower_el": 16,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"436 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 13.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd25_cinema_a.json",
+"tris": 436,
+"verts": 856
+},
+"assetgen_sd/sd25_cinema_b": {
+"by_part": {
+"ac": 120,
+"awning": 18,
+"cornice": 24,
+"downspout": 156,
+"hatch": 10,
+"opening": 74,
+"parapet": 16,
+"pilaster": 108,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"vent_stack": 16,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"576 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 13.0 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd25_cinema_b.json",
+"tris": 576,
+"verts": 1050
+},
+"assetgen_sd/sd26_nightclub_a": {
+"by_part": {
+"ac": 20,
+"downspout": 48,
+"hatch": 10,
+"opening": 16,
+"parapet": 24,
+"parapet_step": 10,
+"plinth": 2,
+"roof": 2,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"156 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 7.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd26_nightclub_a.json",
+"tris": 156,
+"verts": 308
+},
+"assetgen_sd/sd26_nightclub_b": {
+"by_part": {
+"ac": 30,
+"cornice": 24,
+"downspout": 48,
+"hatch": 10,
+"opening": 44,
+"parapet": 24,
+"pilaster": 144,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"358 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 8.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd26_nightclub_b.json",
+"tris": 358,
+"verts": 708
+},
+"assetgen_sd/sd27_donut_shop_a": {
+"by_part": {
+"ac": 10,
+"canopy": 102,
+"downspout": 36,
+"hatch": 10,
+"opening": 22,
+"parapet": 24,
+"parapet_step": 10,
+"plinth": 6,
+"roof": 2,
+"sign_band": 18,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"264 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd27_donut_shop_a.json",
+"tris": 264,
+"verts": 528
+},
+"assetgen_sd/sd27_donut_shop_b": {
+"by_part": {
+"ac": 10,
+"awning": 4,
+"cornice": 24,
+"downspout": 36,
+"hatch": 10,
+"opening": 24,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"166 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.2 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd27_donut_shop_b.json",
+"tris": 166,
+"verts": 324
+},
+"assetgen_sd/sd28_auto_repair_a": {
+"by_part": {
+"ac": 10,
+"downspout": 42,
+"hatch": 10,
+"hood": 40,
+"meter": 6,
+"opening": 26,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"192 tris (cap 500 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 5.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd28_auto_repair_a.json",
+"tris": 192,
+"verts": 384
+},
+"assetgen_sd/sd28_auto_repair_b": {
+"by_part": {
+"ac": 10,
+"downspout": 36,
+"hatch": 10,
+"hood": 30,
+"meter": 6,
+"opening": 22,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"166 tris (cap 500 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.8 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd28_auto_repair_b.json",
+"tris": 166,
+"verts": 332
+},
+"assetgen_sd/sd29_boardwalk_strip_a": {
+"by_part": {
+"ac": 10,
+"awning": 8,
+"cornice": 24,
+"downspout": 42,
+"hatch": 10,
+"opening": 26,
+"parapet": 24,
+"pilaster": 96,
+"plinth": 2,
+"roof": 2,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"268 tris (cap 1500 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.2 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd29_boardwalk_strip_a.json",
+"tris": 268,
+"verts": 528
+},
+"assetgen_sd/sd29_boardwalk_strip_b": {
+"by_part": {
+"ac": 10,
+"awning": 8,
+"cornice": 24,
+"downspout": 42,
+"hatch": 10,
+"opening": 26,
+"parapet": 24,
+"pilaster": 96,
+"plinth": 2,
+"roof": 2,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"268 tris (cap 1200 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.2 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd29_boardwalk_strip_b.json",
+"tris": 268,
+"verts": 528
+},
+"assetgen_sd/sd32_transit_centre_a": {
+"by_part": {
+"ac": 30,
+"awning": 30,
+"canopy": 148,
+"downspout": 48,
+"hatch": 10,
+"opening": 52,
+"parapet": 24,
+"plinth": 4,
+"roof": 2,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"372 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 6.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd32_transit_centre_a.json",
+"tris": 372,
+"verts": 744
+},
+"assetgen_sd/sd32_transit_centre_b": {
+"by_part": {
+"ac": 30,
+"cornice": 24,
+"downspout": 84,
+"hatch": 10,
+"opening": 50,
+"parapet": 16,
+"portal": 26,
+"reveal": 16,
+"roof": 2,
+"vent_stack": 16,
+"wall": 24,
+"window": 8
+},
+"checks": [
+[
+"budget",
+true,
+"306 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 7.6 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd32_transit_centre_b.json",
+"tris": 306,
+"verts": 544
+},
+"assetgen_sd/sd34_church_a": {
+"by_part": {
+"base": 12,
+"belfry": 8,
+"buttress": 64,
+"chimney": 16,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"lamp": 2,
+"number": 2,
+"opening": 34,
+"ridge": 4,
+"roof": 4,
+"sill": 56,
+"steps": 32,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"316 tris (cap 1250)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"16 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: chimney, downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd34_church_a.json",
+"tris": 316,
+"verts": 630
+},
+"assetgen_sd/sd34_church_b": {
+"by_part": {
+"base": 18,
+"belfry": 8,
+"chimney": 16,
+"downspout": 40,
+"eave": 16,
+"gutter": 16,
+"hood": 50,
+"lamp": 6,
+"number": 6,
+"opening": 44,
+"ridge": 20,
+"roof": 6,
+"sill": 64,
+"steps": 80,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"398 tris (cap 1250)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"21 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: chimney, downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd34_church_b.json",
+"tris": 398,
+"verts": 784
+},
+"assetgen_sd/sd35_high_school_a": {
+"by_part": {
+"base": 16,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"hood": 40,
+"lamp": 4,
+"number": 4,
+"opening": 44,
+"ridge": 4,
+"roof": 4,
+"sill": 56,
+"vent": 4,
+"wainscot": 16,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"274 tris (cap 1250)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"18 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd35_high_school_a.json",
+"tris": 274,
+"verts": 542
+},
+"assetgen_sd/sd35_high_school_b": {
+"by_part": {
+"ac": 60,
+"canopy": 98,
+"downspout": 54,
+"hatch": 10,
+"opening": 20,
+"parapet": 16,
+"reveal": 32,
+"roof": 2,
+"vent_stack": 16,
+"wall": 16,
+"window": 16
+},
+"checks": [
+[
+"budget",
+true,
+"340 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 7.6 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd35_high_school_b.json",
+"tris": 340,
+"verts": 672
+},
+"assetgen_sd/sd36_elementary_a": {
+"by_part": {
+"base": 16,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"lamp": 8,
+"number": 8,
+"opening": 32,
+"porch": 8,
+"porch_post": 84,
+"porch_roof": 8,
+"ridge": 4,
+"roof": 6,
+"sill": 48,
+"vent": 4,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"308 tris (cap 1250)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"16 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"2 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd36_elementary_a.json",
+"tris": 308,
+"verts": 614
+},
+"assetgen_sd/sd36_elementary_b": {
+"by_part": {
+"ac": 16,
+"base": 10,
+"corner": 16,
+"downspout": 20,
+"eave": 16,
+"gutter": 4,
+"lamp": 2,
+"number": 2,
+"opening": 14,
+"rail": 44,
+"roof": 2,
+"sill": 24,
+"steps": 32,
+"wall": 14
+},
+"checks": [
+[
+"budget",
+true,
+"216 tris (cap 375)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"7 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: base, rail; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd36_elementary_b.json",
+"tris": 216,
+"verts": 426
+},
+"assetgen_sd/sd37_community_college_a": {
+"by_part": {
+"ac": 60,
+"downspout": 66,
+"glass": 8,
+"hatch": 10,
+"opening": 16,
+"parapet": 24,
+"penthouse": 2,
+"pier": 236,
+"roof": 2,
+"spandrel": 72,
+"stair_tower": 14,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"534 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 12.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd37_community_college_a.json",
+"tris": 534,
+"verts": 1060
+},
+"assetgen_sd/sd37_community_college_b": {
+"by_part": {
+"ac": 60,
+"downspout": 120,
+"fin": 300,
+"floorline": 8,
+"glass": 8,
+"hatch": 10,
+"opening": 92,
+"parapet": 24,
+"roof": 2,
+"sill": 270,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"918 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 12.5 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd37_community_college_b.json",
+"tris": 918,
+"verts": 1776
+},
+"assetgen_sd/sd38_county_admin_a": {
+"by_part": {
+"ac": 20,
+"canopy": 10,
+"cornice": 40,
+"glass": 8,
+"hatch": 10,
+"opening": 10,
+"parapet": 24,
+"penthouse": 2,
+"pier": 296,
+"plinth": 8,
+"roof": 2,
+"spandrel": 168,
+"vent_stack": 16,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"630 tris (cap 800 = 100 x 8 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 31.6 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd38_county_admin_a.json",
+"tris": 630,
+"verts": 1236
+},
+"assetgen_sd/sd38_county_admin_b": {
+"by_part": {
+"ac": 90,
+"canopy": 10,
+"cornice": 16,
+"hatch": 10,
+"opening": 70,
+"parapet": 16,
+"plinth": 8,
+"reveal": 80,
+"roof": 2,
+"vent_stack": 16,
+"wall": 24,
+"window": 40
+},
+"checks": [
+[
+"budget",
+true,
+"382 tris (cap 600 = 100 x 6 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 24.0 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd38_county_admin_b.json",
+"tris": 382,
+"verts": 756
+},
+"assetgen_sd/sd39_jail_a": {
+"by_part": {
+"ac": 20,
+"canopy": 10,
+"cornice": 16,
+"hatch": 10,
+"opening": 706,
+"parapet": 16,
+"plinth": 8,
+"roof": 2,
+"vent_stack": 16,
+"wall": 24
+},
+"checks": [
+[
+"budget",
+true,
+"828 tris (cap 900 = 100 x 9 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 33.2 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd39_jail_a.json",
+"tris": 828,
+"verts": 1648
+},
+"assetgen_sd/sd39_jail_b": {
+"by_part": {
+"ac": 120,
+"band": 16,
+"downspout": 78,
+"hatch": 10,
+"hood": 30,
+"opening": 298,
+"parapet": 16,
+"roof": 2,
+"vent_stack": 16,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"602 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 10.8 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd39_jail_b.json",
+"tris": 602,
+"verts": 1192
+},
+"assetgen_sd/sd40_dmv_a": {
+"by_part": {
+"ac": 80,
+"awning": 22,
+"cornice": 24,
+"downspout": 60,
+"hatch": 10,
+"opening": 78,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"332 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 5.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd40_dmv_a.json",
+"tris": 332,
+"verts": 656
+},
+"assetgen_sd/sd40_dmv_b": {
+"by_part": {
+"ac": 50,
+"cornice": 24,
+"downspout": 60,
+"hatch": 10,
+"opening": 4,
+"parapet": 16,
+"portal": 26,
+"reveal": 32,
+"roof": 2,
+"vent_stack": 16,
+"wall": 16,
+"window": 16
+},
+"checks": [
+[
+"budget",
+true,
+"272 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 8.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd40_dmv_b.json",
+"tris": 272,
+"verts": 518
+},
+"assetgen_sd/sd41_clinic_a": {
+"by_part": {
+"ac": 30,
+"downspout": 42,
+"hatch": 10,
+"opening": 12,
+"parapet": 16,
+"portal": 26,
+"reveal": 48,
+"roof": 2,
+"vent_stack": 16,
+"wall": 16,
+"window": 24
+},
+"checks": [
+[
+"budget",
+true,
+"242 tris (cap 875 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 12.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd41_clinic_a.json",
+"tris": 242,
+"verts": 466
+},
+"assetgen_sd/sd41_clinic_b": {
+"by_part": {
+"ac": 20,
+"awning": 14,
+"downspout": 42,
+"hatch": 10,
+"opening": 58,
+"parapet": 24,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"vent_stack": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"202 tris (cap 875 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 4.4 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd41_clinic_b.json",
+"tris": 202,
+"verts": 404
+},
+"assetgen_sd/sd43_treatment_plant_a": {
+"by_part": {
+"base": 14,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"hood": 30,
+"lamp": 2,
+"number": 2,
+"opening": 30,
+"ridge": 4,
+"ridge_vent": 10,
+"roof": 4,
+"sill": 32,
+"vent": 4,
+"wainscot": 16,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"230 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"11 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd43_treatment_plant_a.json",
+"tris": 230,
+"verts": 454
+},
+"assetgen_sd/sd43_treatment_plant_b": {
+"by_part": {
+"ac": 20,
+"downspout": 42,
+"hatch": 10,
+"hood": 20,
+"opening": 32,
+"parapet": 16,
+"penthouse": 2,
+"reveal": 32,
+"roof": 2,
+"vent_stack": 16,
+"wall": 24,
+"window": 16
+},
+"checks": [
+[
+"budget",
+true,
+"232 tris (cap 500 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 7.6 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd43_treatment_plant_b.json",
+"tris": 232,
+"verts": 456
+},
+"assetgen_sd/sd44_cemetery_a": {
+"by_part": {
+"base": 10,
+"belfry": 8,
+"buttress": 48,
+"chimney": 16,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"lamp": 2,
+"opening": 16,
+"ridge": 4,
+"roof": 4,
+"sill": 24,
+"steps": 16,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"230 tris (cap 1250)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"7 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: chimney, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd44_cemetery_a.json",
+"tris": 230,
+"verts": 460
+},
+"assetgen_sd/sd44_cemetery_b": {
+"by_part": {
+"band": 16,
+"cornice": 24,
+"downspout": 36,
+"hatch": 10,
+"opening": 10,
+"parapet": 16,
+"pilaster": 96,
+"roof": 2,
+"vent_stack": 16,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"242 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 5.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd44_cemetery_b.json",
+"tris": 242,
+"verts": 464
+},
+"assetgen_sd/sd45_shipyard_hall_a": {
+"by_part": {
+"base": 16,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"hood": 40,
+"lamp": 2,
+"number": 2,
+"opening": 36,
+"ridge": 4,
+"ridge_vent": 10,
+"roof": 4,
+"sill": 40,
+"vent": 4,
+"wainscot": 16,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"256 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"14 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd45_shipyard_hall_a.json",
+"tris": 256,
+"verts": 506
+},
+"assetgen_sd/sd45_shipyard_hall_b": {
+"by_part": {
+"base": 18,
+"downspout": 40,
+"eave": 16,
+"gutter": 16,
+"hood": 50,
+"lamp": 2,
+"number": 2,
+"opening": 36,
+"ridge": 20,
+"roof": 6,
+"sill": 32,
+"wainscot": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"262 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"13 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd45_shipyard_hall_b.json",
+"tris": 262,
+"verts": 514
+},
+"assetgen_sd/sd46_transit_shed_a": {
+"by_part": {
+"base": 22,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"hood": 70,
+"opening": 28,
+"ridge": 4,
+"ridge_vent": 10,
+"roof": 4,
+"vent": 4,
+"wainscot": 16,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"240 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"7 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd46_transit_shed_a.json",
+"tris": 240,
+"verts": 474
+},
+"assetgen_sd/sd46_transit_shed_b": {
+"by_part": {
+"band": 16,
+"base": 22,
+"hood": 70,
+"opening": 28,
+"parapet": 16,
+"roof": 2,
+"roof_feature": 10,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"180 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"7 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: roof_feature; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd46_transit_shed_b.json",
+"tris": 180,
+"verts": 348
+},
+"assetgen_sd/sd48_naval_barracks_a": {
+"by_part": {
+"cornice": 6,
+"opening": 300,
+"parapet": 8,
+"roof": 2,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"332 tris (cap 500 = 100 x 3 storeys: a quarter of the kit's 400 a storey); dropped: 19 features"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 9.6 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [
+[
+"vent_stack",
+4,
+16
+],
+[
+"hatch",
+4,
+10
+],
+[
+"downspout",
+4,
+12
+],
+[
+"downspout",
+4,
+30
+],
+[
+"opening",
+4,
+8
+],
+[
+"downspout",
+4,
+12
+],
+[
+"sill",
+4,
+90
+],
+[
+"sill",
+4,
+360
+],
+[
+"sill",
+4,
+90
+],
+[
+"ac",
+3,
+50
+],
+[
+"cornice",
+3,
+6
+],
+[
+"cornice",
+3,
+6
+],
+[
+"cornice",
+3,
+6
+],
+[
+"opening",
+3,
+4
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"parapet",
+3,
+2
+],
+[
+"sill",
+3,
+348
+]
+],
+"spec": "specs/sd/sd48_naval_barracks_a.json",
+"tris": 332,
+"verts": 656
+},
+"assetgen_sd/sd48_naval_hangar_b": {
+"by_part": {
+"base": 10,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"hangar": 44,
+"hood": 10,
+"opening": 48,
+"ridge": 4,
+"roof": 4,
+"sill": 64,
+"vent": 4,
+"wainscot": 16,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"286 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"17 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd48_naval_hangar_b.json",
+"tris": 286,
+"verts": 556
+},
+"assetgen_sd/sd49_fish_market_a": {
+"by_part": {
+"base": 16,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"hood": 40,
+"lamp": 2,
+"number": 2,
+"opening": 24,
+"ridge": 4,
+"ridge_vent": 10,
+"roof": 4,
+"sill": 16,
+"vent": 4,
+"wainscot": 16,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"220 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"8 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd49_fish_market_a.json",
+"tris": 220,
+"verts": 434
+},
+"assetgen_sd/sd49_fish_market_b": {
+"by_part": {
+"base": 16,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"hood": 40,
+"opening": 28,
+"ridge": 4,
+"ridge_vent": 10,
+"roof": 4,
+"sill": 24,
+"vent": 4,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"212 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"10 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd49_fish_market_b.json",
+"tris": 212,
+"verts": 422
+},
+"assetgen_sd/sd50_cold_storage_a": {
+"by_part": {
+"ac": 40,
+"band": 16,
+"base": 8,
+"opening": 10,
+"parapet": 16,
+"roof": 2,
+"roof_feature": 10,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"118 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"0 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: roof_feature; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd50_cold_storage_a.json",
+"tris": 118,
+"verts": 224
+},
+"assetgen_sd/sd50_cold_storage_b": {
+"by_part": {
+"ac": 30,
+"base": 10,
+"opening": 10,
+"parapet": 16,
+"roof": 2,
+"roof_feature": 10,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"94 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"1 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: roof_feature; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd50_cold_storage_b.json",
+"tris": 94,
+"verts": 180
+},
+"assetgen_sd/sd53_data_centre_a": {
+"by_part": {
+"ac": 80,
+"band": 16,
+"base": 14,
+"hood": 30,
+"lamp": 4,
+"number": 4,
+"opening": 32,
+"parapet": 16,
+"roof": 2,
+"roof_feature": 10,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"224 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"3 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: roof_feature; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd53_data_centre_a.json",
+"tris": 224,
+"verts": 436
+},
+"assetgen_sd/sd53_data_centre_b": {
+"by_part": {
+"ac": 60,
+"base": 12,
+"hood": 20,
+"lamp": 2,
+"number": 2,
+"opening": 16,
+"parapet": 16,
+"roof": 2,
+"roof_feature": 10,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"156 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"2 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: roof_feature; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd53_data_centre_b.json",
+"tris": 156,
+"verts": 304
+},
+"assetgen_sd/sd54_recycling_shed_a": {
+"by_part": {
+"base": 16,
+"downspout": 40,
+"eave": 24,
+"gutter": 8,
+"hood": 40,
+"opening": 32,
+"ridge": 4,
+"ridge_vent": 10,
+"roof": 4,
+"sill": 32,
+"vent": 4,
+"wainscot": 16,
+"wall": 10
+},
+"checks": [
+[
+"budget",
+true,
+"240 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"12 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd54_recycling_shed_a.json",
+"tris": 240,
+"verts": 474
+},
+"assetgen_sd/sd54_recycling_shed_b": {
+"by_part": {
+"base": 14,
+"downspout": 40,
+"eave": 16,
+"gutter": 16,
+"hood": 30,
+"lamp": 2,
+"number": 2,
+"opening": 20,
+"ridge": 20,
+"roof": 6,
+"sill": 16,
+"wainscot": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"206 tris (cap 500)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"7 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd54_recycling_shed_b.json",
+"tris": 206,
+"verts": 402
+},
+"assetgen_sd/sd60_golf_clubhouse_a": {
+"by_part": {
+"base": 20,
+"chimney": 16,
+"downspout": 40,
+"eave": 16,
+"gutter": 16,
+"lamp": 2,
+"number": 2,
+"opening": 32,
+"ridge": 20,
+"roof": 6,
+"sill": 40,
+"steps": 96,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"314 tris (cap 1250)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"16 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter, sill; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd60_golf_clubhouse_a.json",
+"tris": 314,
+"verts": 614
+},
+"assetgen_sd/sd60_golf_clubhouse_b": {
+"by_part": {
+"ac": 30,
+"base": 10,
+"lamp": 2,
+"number": 2,
+"opening": 46,
+"parapet": 16,
+"roof": 2,
+"roof_feature": 10,
+"sill": 88,
+"steps": 16,
+"surround": 308,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"546 tris (cap 1250)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"23 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: roof_feature, sill, surround; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"1 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd60_golf_clubhouse_b.json",
+"tris": 546,
+"verts": 1038
+},
+"assetgen_sd/sd62_lifeguard_hq_a": {
+"by_part": {
+"ac": 10,
+"downspout": 72,
+"fin": 132,
+"glass": 8,
+"hatch": 10,
+"hood": 30,
+"opening": 28,
+"parapet": 40,
+"roof": 4,
+"vent_stack": 16,
+"wall": 16
+},
+"checks": [
+[
+"budget",
+true,
+"366 tris (cap 625 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 7.6 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd62_lifeguard_hq_a.json",
+"tris": 366,
+"verts": 724
+},
+"assetgen_sd/sd62_lifeguard_hq_b": {
+"by_part": {
+"base": 10,
+"downspout": 20,
+"eave": 16,
+"gutter": 16,
+"lamp": 2,
+"number": 2,
+"opening": 26,
+"porch": 8,
+"porch_post": 52,
+"porch_roof": 8,
+"rail": 72,
+"ridge": 20,
+"roof": 8,
+"sill": 48,
+"steps": 64,
+"trim": 16,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"396 tris (cap 625)"
+],
+[
+"atlas",
+true,
+"all faces inside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate, 0 under the ground"
+],
+[
+"facing",
+true,
+"walls out, roofs up"
+],
+[
+"openings",
+true,
+"13 openings, all placed"
+],
+[
+"plan",
+true,
+"1 blocks"
+],
+[
+"detail",
+true,
+"kept: downspout, gutter, rail; rafter tails: dropped"
+],
+[
+"collision",
+true,
+"2 boxes (cap 3: a quarter of the kit's 12)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd62_lifeguard_hq_b.json",
+"tris": 396,
+"verts": 772
+},
+"assetgen_sd/sd66_parking_garage_a": {
+"by_part": {
+"downspout": 78,
+"glass": 8,
+"opening": 12,
+"parapet": 24,
+"penthouse": 2,
+"pier": 152,
+"roof": 2,
+"spandrel": 120,
+"stair_tower": 14,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"420 tris (cap 500 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"1 tiers, 15.0 m to the roof"
+],
+[
+"collision",
+true,
+"1 boxes (cap 4)"
+]
+],
+"col_boxes": 1,
+"dropped": [],
+"spec": "specs/sd/sd66_parking_garage_a.json",
+"tris": 420,
+"verts": 832
+},
+"assetgen_sd/sd66_parking_garage_b": {
+"by_part": {
+"downspout": 78,
+"glass": 8,
+"opening": 34,
+"parapet": 24,
+"pier": 128,
+"plinth": 2,
+"roof": 2,
+"sign_band": 6,
+"spandrel": 96,
+"stair_tower": 14,
+"wall": 8
+},
+"checks": [
+[
+"budget",
+true,
+"400 tris (cap 500 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
+],
+[
+"atlas",
+true,
+"0 faces outside their regions"
+],
+[
+"faces",
+true,
+"0 degenerate"
+],
+[
+"facing",
+true,
+"0 walls facing in"
+],
+[
+"stacking",
+true,
+"2 tiers, 16.5 m to the roof"
+],
+[
+"collision",
+true,
+"2 boxes (cap 4)"
+]
+],
+"col_boxes": 2,
+"dropped": [],
+"spec": "specs/sd/sd66_parking_garage_b.json",
+"tris": 400,
+"verts": 792
+}
+}
+}
