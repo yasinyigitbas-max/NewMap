@@ -42,7 +42,60 @@ func _initialize() -> void:
 	if not B.is_empty(): _joints(b_name, B, n)
 	_smooth(a_name, pa, n)
 	if not B.is_empty(): _smooth(b_name, pb, n)
+	_gait(a_name, pa, n)
+	if not B.is_empty(): _gait(b_name, pb, n)
 	quit(0)
+
+# THE GAIT (the run's bars too): the hips' top speed (over a third of a second), the steps (a foot coming down), the
+# steps a minute while moving, the share of frames with both feet off the floor (a run has a flight phase, a walk
+# none) and the hips' rise and fall while at speed (study: walk 2.7-4.8 cm, run 8-9.5).
+func _gait(name: String, p: Dictionary, n: int) -> void:
+	var hips: Array = p["mixamorig_Hips"]
+	var top := 0.0
+	for f in range(10, n):
+		top = maxf(top, Vector2((hips[f] as Vector3).x - (hips[f - 10] as Vector3).x, (hips[f] as Vector3).z - (hips[f - 10] as Vector3).z).length() * 3.0)
+	var lows := {}
+	var downs := {}
+	var lands: Array = []
+	for side in ["Left", "Right"]:
+		var ball: Array = p["mixamorig_%sToeBase" % side]
+		var ank: Array = p["mixamorig_%sFoot" % side]
+		var low := INF
+		for v: Vector3 in ball: low = minf(low, v.y)
+		var low_a := INF
+		for v: Vector3 in ank: low_a = minf(low_a, v.y)
+		var d: Array = []
+		for f in n:
+			# on the floor: the ball or the heel end of the foot (the ankle) near its lowest
+			d.append((ball[f] as Vector3).y < low + 0.03 or (ank[f] as Vector3).y < low_a + 0.03)
+		downs[side] = d
+		var last := -100
+		for f in range(1, n):
+			# (the same foot touching again within a quarter second is one landing: heel then ball, not a new step)
+			if d[f] and not d[f - 1]:
+				if f - last >= 8: lands.append(f)
+				last = f
+	lands.sort()
+	if OS.get_cmdline_user_args().has("--lands"): print("COMPARE %s feet come down at frames %s" % [name, str(lands)])
+	var moving := 0
+	var flight := 0
+	for f in n:
+		var v := 0.0 if f == 0 else Vector2((hips[f] as Vector3).x - (hips[f - 1] as Vector3).x, (hips[f] as Vector3).z - (hips[f - 1] as Vector3).z).length() * 30.0
+		if v > 0.5 * top:
+			moving += 1
+			if not downs["Left"][f] and not downs["Right"][f]: flight += 1
+	var cad := 0.0
+	if lands.size() >= 3:
+		var mid: Array = lands.slice(1, lands.size() - 1)
+		if mid.size() >= 2: cad = 60.0 * 30.0 * (mid.size() - 1) / float((mid[mid.size() - 1] as int) - (mid[0] as int))
+	var ymin := INF
+	var ymax := -INF
+	for f in n:
+		var v := 0.0 if f == 0 else Vector2((hips[f] as Vector3).x - (hips[f - 1] as Vector3).x, (hips[f] as Vector3).z - (hips[f - 1] as Vector3).z).length() * 30.0
+		if v > 0.8 * top:
+			ymin = minf(ymin, (hips[f] as Vector3).y); ymax = maxf(ymax, (hips[f] as Vector3).y)
+	print("COMPARE %s gait: top speed %.2f m/s (walk 1.27-1.46, run 2.5-4.5), %d steps, %.0f steps a minute between them, both feet off the floor %d of %d moving frames (walk none, run yes), hips rise and fall at speed %.1f cm (walk 2.7-4.8, run 8-9.5)" % [
+			name, top, lands.size(), cad, flight, moving, (ymax - ymin) * 100.0])
 
 # SMOOTHNESS (Yasin, 2 Dec: "both clips are jaggy"): a jag is a sudden change in how a joint is speeding up or slowing
 # down. Per joint: the largest jolt (change of acceleration from one frame to the next, m/s^3, at 30 frames a second),
