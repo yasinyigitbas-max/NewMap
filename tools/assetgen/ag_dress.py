@@ -33,7 +33,7 @@ Roof keys (spec 'roof'): ac n|'auto', skylights bool, hatch bool, vents n, scree
 House keys (spec 'dress', ag_house: sheds, churches): wainscot, hoods, ridge_vent, wallpacks, docks, louvres, bands, hangar
   {side, h, leaves}, espadana {h, w, bells}, buttresses {sides, n}, quatrefoil [side, z], mural [side, at], rtu n."""
 import math, random
-from mathutils import Vector
+from ag_vec import Vector
 from ag_mesh import UP
 
 SIDES = ('front', 'right', 'back', 'left')

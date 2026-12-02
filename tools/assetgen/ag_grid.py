@@ -6,7 +6,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 out, shots, pre = sys.argv[1:4]
 groups = [g.split('=') for g in sys.argv[4:]] or [['all', '0-999']]
-F = lambda n, b=False: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf' % ('-Bold' if b else ''), n)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ag_fonts
+F = lambda n, b=False: ag_fonts.font('sans' if b else 'sansr', n)
 W, H, LAB, COLS = 400, 300, 58, 6
 names = sorted(n for n in os.listdir(out) if os.path.exists(os.path.join(out, n, 'report.json')))
 for gname, rng in groups:

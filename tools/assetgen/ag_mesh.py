@@ -7,14 +7,13 @@ way the kit's rules want it (assets/coronado_kit/SPEC.md, textures/atlas_layout.
  - stretch trims (T_white, T_rail...): v across the region, u along the length.
 AO: rays from every corner against the model and the ground (the kit's vertex AO), multiplied into the region's tint
 (the kit tints its neutral walls by vertex colour). Frame while building: Blender's (x right, -y front, z up, metres);
-the glb is glTF's (x, z, -y).
+the glb is glTF's (x, z, -y). No Blender is needed: vectors are ag_vec's, the ray casts and the mesh assembly are numpy
+(build, RayCaster), the glb is written and read here (export, read_glb).
 Every face carries a part tag (wall, roof, opening, trim, porch, ...) so checks and reports can count by part."""
-import bpy, bmesh, json, math, os, random, struct
+import json, math, os, random, struct
 import numpy as np
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
+from ag_vec import Vector, UP, track_z
 
-UP = Vector((0, 0, 1))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KIT = os.path.join(ROOT, 'assets/coronado_kit')
 ATLASES = {   # name -> its layout, its quarter texture set (ag_textures.py; city and sign: ag_texmaker.py)
@@ -280,55 +279,146 @@ class Mesh:
     OCCLUDERS = {'wall', 'roof', 'eave', 'porch', 'porch_roof', 'porch_post', 'chimney', 'steps', 'misc'}
 
     def build(self, name, tint, ao_rays=40, ao_dist=3.0, ao_strength=0.8):
-        bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); cl = bm.loops.layers.float_color.new('Col')
-        stl = bm.loops.layers.uv.new('Strip')   # (a tiled face's strip (v0, v1) for the shader's wrap; (0, 0) = none)
-        vmap = {}
-        def vert(co):
+        """assemble the faces into one mesh and bake the corner shade into vertex colour. No Blender: the same steps the
+        Blender tool took (weld corners at 0.1 mm; a face made twice or with a repeated corner gets corners of its own;
+        40 rays from every corner against the big shapes and the ground; smooth only across edges under 35 degrees)."""
+        verts, vmap, polys, seen = [], {}, [], set()
+        def vert(co, weld=True):
             k = tuple(round(c, 4) for c in co)
-            if k not in vmap: vmap[k] = bm.verts.new(co)
-            return vmap[k]
-        made = []
+            if weld and k in vmap: return vmap[k]
+            verts.append(tuple(float(x) for x in np.asarray(tuple(co), np.float32)))   # (32-bit, as a mesh keeps them)
+            if weld: vmap[k] = len(verts) - 1
+            return len(verts) - 1
         for corners, reg, part in self.faces:
             vs = [vert(c) for c, _ in corners]
             if len(set(vs)) < 3: continue
-            try:
-                f = bm.faces.new(vs)
-            except ValueError:   # (the same face twice, e.g. both faces of a strip: its own vertices)
-                f = bm.faces.new([bm.verts.new(c) for c, _ in corners])
+            if len(set(vs)) < len(vs) or frozenset(vs) in seen:   # (the same face twice, e.g. both faces of a strip)
+                vs = [vert(c, False) for c, _ in corners]
+            seen.add(frozenset(vs))
             rr = self.R[reg]; strip = (rr['uv'][1], rr['uv'][3]) if (self.wrap and rr['kind'] == 'tile') else (0.0, 0.0)
-            for l, (_, uv) in zip(f.loops, corners):
-                l[uvl].uv = (uv[0], 1.0 - uv[1])   # (atlas v from the top; Blender's from the bottom)
-                l[stl].uv = strip
-            made.append((f, reg))
-        bm.normal_update()
-        ov, op = [], []
+            polys.append({'v': vs, 'uv': [(float(uv[0]), float(uv[1])) for _, uv in corners], 'strip': strip, 'reg': reg, 'part': part})
+        V = np.array(verts, np.float64).reshape(-1, 3)
+        for p in polys:
+            p['n'] = _poly_normal(V[p['v']]); p['cen'] = V[p['v']].mean(0)
+        # the corner shade: rays against the big shapes and the ground
+        tri = []
         for corners, reg, part in self.faces:
             if part in self.OCCLUDERS:
-                op.append(list(range(len(ov), len(ov) + len(corners)))); ov += [tuple(c) for c, _ in corners]
-        tree = BVHTree.FromPolygons(ov, op)
+                c = [tuple(q) for q, _ in corners]
+                tri += [(c[0], c[i], c[i + 1]) for i in range(1, len(c) - 1)]
+        caster = RayCaster(np.array(tri, np.float64).reshape(-1, 3, 3))
         rnd = random.Random(7); dirs = []
         while len(dirs) < ao_rays:
             a_, b_ = rnd.random(), rnd.random(); rr = math.sqrt(a_); t = 2 * math.pi * b_
-            dirs.append(Vector((rr * math.cos(t), rr * math.sin(t), math.sqrt(1 - a_))))
-        cache = {}
-        for f, reg in made:
-            n = f.normal; q = n.to_track_quat('Z', 'Y'); cen = f.calc_center_median()
-            for l in f.loops:
-                k = (tuple(round(c, 3) for c in l.vert.co), tuple(round(c, 2) for c in n))
+            dirs.append((rr * math.cos(t), rr * math.sin(t), math.sqrt(1 - a_)))
+        dirs = np.array(dirs); cache, order = {}, []
+        for p in polys:
+            n = p['n']; kn = tuple(round(float(c), 2) for c in np.asarray(n, np.float32))
+            p['aok'] = []
+            for vi in p['v']:
+                k = (tuple(round(c, 3) for c in verts[vi]), kn); p['aok'].append(k)
                 if k not in cache:
-                    o = l.vert.co + n * 0.02 + (cen - l.vert.co).normalized() * 0.02
-                    hit = 0
-                    for dd in dirs:
-                        w = q @ dd
-                        if w.z < -1e-4 and o.z / -w.z < ao_dist: hit += 1; continue   # (the ground)
-                        if tree.ray_cast(o, w, ao_dist)[0] is not None: hit += 1
-                    cache[k] = 1.0 - ao_strength * hit / len(dirs)
-                t = tint.get(reg, tint.get('*', (1, 1, 1))); ao = cache[k]
-                l[cl] = (t[0] * ao, t[1] * ao, t[2] * ao, 1.0)
-        me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-        ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
-        me.set_sharp_from_angle(angle=math.radians(35))
-        return ob
+                    d = p['cen'] - V[vi]; ln = math.sqrt(float(d.dot(d)))
+                    cache[k] = len(order); order.append((V[vi] + n * 0.02 + (d / ln if ln > 1e-17 else d) * 0.02, n))
+        hits = np.zeros(len(order))
+        for i, (o, n) in enumerate(order):
+            f = track_z(n); w = np.array([f(d) for d in dirs])
+            ground = (w[:, 2] < -1e-4) & (o[2] / -np.where(w[:, 2] < -1e-4, w[:, 2], -1.0) < ao_dist)
+            hits[i] = ground.sum() + caster.count(o, w[~ground], ao_dist)
+        ao = 1.0 - ao_strength * hits / len(dirs)
+        for p in polys:
+            t = tint.get(p['reg'], tint.get('*', (1, 1, 1)))
+            p['col'] = [(t[0] * ao[cache[k]], t[1] * ao[cache[k]], t[2] * ao[cache[k]], 1.0) for k in p['aok']]
+        _corner_normals(V, polys, math.radians(35))
+        return {'name': name, 'verts': V, 'polys': polys}
+
+
+def _poly_normal(P):
+    """a polygon's normal the way Blender takes it: a triangle's cross product, a quad's crossed diagonals, Newell's sum
+    for more corners"""
+    if len(P) == 3: n = np.cross(P[1] - P[0], P[2] - P[0])
+    elif len(P) == 4: n = np.cross(P[0] - P[2], P[1] - P[3])
+    else:
+        Q = np.roll(P, -1, 0); n = np.array([((P[:, 1] - Q[:, 1]) * (P[:, 2] + Q[:, 2])).sum(), ((P[:, 2] - Q[:, 2]) * (P[:, 0] + Q[:, 0])).sum(), ((P[:, 0] - Q[:, 0]) * (P[:, 1] + Q[:, 1])).sum()])
+    ln = math.sqrt(float(n.dot(n)))
+    return n / ln if ln > 1e-17 else np.array([0.0, 0.0, 1.0])
+
+
+def _corner_normals(V, polys, angle):
+    """each corner's normal: its face's own, blended (weighted by the corner's angle) with the faces it meets across
+    edges bent less than `angle`. An edge with one face, three or more, or two faces wound against each other is sharp."""
+    edges = {}
+    for fi, p in enumerate(polys):
+        vs = p['v']
+        for i in range(len(vs)):
+            a, b = vs[i], vs[(i + 1) % len(vs)]
+            edges.setdefault((min(a, b), max(a, b)), []).append((fi, a < b))
+    cosa = math.cos(angle); smooth = set()
+    for e, fs in edges.items():
+        if len(fs) == 2 and fs[0][1] != fs[1][1] and fs[0][0] != fs[1][0] and float(polys[fs[0][0]]['n'].dot(polys[fs[1][0]]['n'])) >= cosa:
+            smooth.add(e)
+    at = {}   # vertex -> [(face, corner number)]
+    for fi, p in enumerate(polys):
+        p['cn'] = [p['n']] * len(p['v'])
+        for ci, v in enumerate(p['v']): at.setdefault(v, []).append((fi, ci))
+    for v, cs in at.items():
+        if len(cs) < 2: continue
+        par = list(range(len(cs)))
+        def find(i):
+            while par[i] != i: par[i] = par[par[i]]; i = par[i]
+            return i
+        link = {}
+        for k, (fi, ci) in enumerate(cs):
+            vs = polys[fi]['v']
+            for w in (vs[ci - 1], vs[(ci + 1) % len(vs)]):
+                e = (min(v, w), max(v, w))
+                if e in smooth:
+                    if e in link: par[find(k)] = find(link[e])
+                    else: link[e] = k
+        groups = {}
+        for k in range(len(cs)): groups.setdefault(find(k), []).append(k)
+        for g in groups.values():
+            if len(g) < 2: continue
+            acc = np.zeros(3)
+            for k in g:
+                fi, ci = cs[k]; vs = polys[fi]['v']
+                a = V[vs[ci - 1]] - V[v]; b = V[vs[(ci + 1) % len(vs)]] - V[v]
+                la, lb = math.sqrt(float(a.dot(a))), math.sqrt(float(b.dot(b)))
+                if la < 1e-12 or lb < 1e-12: continue
+                acc += polys[fi]['n'] * math.acos(max(-1.0, min(1.0, float(a.dot(b)) / (la * lb))))
+            ln = math.sqrt(float(acc.dot(acc)))
+            if ln < 1e-12: continue
+            for k in g:
+                fi, ci = cs[k]; polys[fi]['cn'][ci] = acc / ln
+
+
+class RayCaster:
+    """ray casts against a set of triangles, in numpy (what Blender's BVHTree did for the baked shade). count(o, dirs,
+    dist): how many of the unit directions from o hit a triangle within dist. Both sides of a triangle stop a ray.
+    Triangles farther from o than dist are left out before the test, so a tall tower costs no more than a house."""
+    def __init__(self, T):
+        self.T = T
+        if len(T):
+            self.lo = T.min(1); self.hi = T.max(1)
+            self.e1 = T[:, 1] - T[:, 0]; self.e2 = T[:, 2] - T[:, 0]
+
+    def count(self, o, D, dist):
+        if not len(self.T) or not len(D): return 0
+        gap = np.maximum(np.maximum(self.lo - o, o - self.hi), 0.0)
+        near = (gap * gap).sum(1) <= dist * dist
+        if not near.any(): return 0
+        v0, e1, e2 = self.T[near, 0], self.e1[near], self.e2[near]
+        P = np.cross(D[:, None, :], e2[None, :, :])            # rays x triangles x 3
+        det = (P * e1[None]).sum(2)
+        ok = np.abs(det) > 1e-12
+        inv = 1.0 / np.where(ok, det, 1.0)
+        tv = (o - v0)[None]
+        u = (P * tv).sum(2) * inv
+        Q = np.cross(tv, e1[None])
+        v = (Q * D[:, None, :]).sum(2) * inv
+        t = (Q * e2[None]).sum(2) * inv
+        hit = ok & (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9) & (t >= -1e-9) & (t <= dist)   # (a ray that starts on a triangle is stopped by it, as in Blender)
+        return int(hit.any(1).sum())
 
 
 # ---------------------------------------------------------------------- glb out (the kit's layout: one mesh, one material)
@@ -356,7 +446,9 @@ def _template_material(glb, out_path=None):
     return mat
 
 
-def _write(path, P, N=None, T=None, UV=None, C=None, I=None, mat=None, name='mesh', UV2=None):
+def _write(path, P, N=None, T=None, UV=None, C=None, I=None, mat=None, name='mesh', UV2=None, extras=None, nodes=None):
+    """extras: a dict written as the mesh node's glTF extras; nodes: more nodes [{'name', 'translation', 'extras'...}] put
+    in the scene beside the mesh (the marks: see ag_marks.py)"""
     bufs, acc, views = [], [], []
     def add(arr, comp, typ, target=None, minmax=False):
         a = np.ascontiguousarray(arr); off = sum(len(x) for x in bufs); pad = (-off) % 4
@@ -381,6 +473,9 @@ def _write(path, P, N=None, T=None, UV=None, C=None, I=None, mat=None, name='mes
          'nodes': [{'mesh': 0, 'name': name}], 'meshes': [{'name': name, 'primitives': [prim]}], 'accessors': acc, 'bufferViews': views}
     if mat:
         j.update(json.loads(json.dumps(mat))); prim['material'] = 0
+    if extras: j['nodes'][0]['extras'] = extras
+    for nd in nodes or []:
+        j['nodes'].append(nd); j['scenes'][0]['nodes'].append(len(j['nodes']) - 1)
     blob = b''.join(bufs); blob += b'\0' * ((-len(blob)) % 4)
     j['buffers'] = [{'byteLength': len(blob)}]
     js = json.dumps(j, separators=(',', ':')).encode(); js += b' ' * ((-len(js)) % 4)
@@ -393,26 +488,93 @@ def b2g(v):
     return (v[0], v[2], -v[1])
 
 
-def export(ob, path, texset, name):
-    """a built object -> the kit's glb: POSITION, NORMAL, TANGENT, TEXCOORD_0, TEXCOORD_1 (a tiled face's strip), COLOR_0,
-    the quarter set's material"""
-    me = ob.data; me.calc_tangents(uvmap='UVMap'); me.calc_loop_triangles()
-    uv = me.uv_layers['UVMap'].data; col = me.color_attributes['Col'].data; cn = me.corner_normals
-    stp = me.uv_layers['Strip'].data if 'Strip' in me.uv_layers else None
-    verts = {}; Pl, Nl, Tl, Ul, Cl, Il, U2 = [], [], [], [], [], [], []
-    for t in me.loop_triangles:
-        tri = []
-        for li in t.loops:
-            l = me.loops[li]
-            p = b2g(me.vertices[l.vertex_index].co); n = b2g(cn[li].vector); tg = b2g(l.tangent)
-            u = (uv[li].uv.x, 1.0 - uv[li].uv.y); c = tuple(col[li].color); u2 = tuple(stp[li].uv) if stp else (0.0, 0.0)
-            k = (tuple(round(x, 5) for x in p), tuple(round(x, 3) for x in n), tuple(round(x, 5) for x in u), tuple(round(x, 3) for x in c), tuple(round(x, 6) for x in u2))
-            if k not in verts:
-                verts[k] = len(Pl); Pl.append(p); Nl.append(n); Tl.append((*tg, l.bitangent_sign)); Ul.append(u); Cl.append(c); U2.append(u2)
-            tri.append(verts[k])
-        Il += tri
-    _write(path, np.array(Pl), np.array(Nl), np.array(Tl), np.array(Ul), np.array(Cl), np.array(Il), quarter_material(texset, path), name, UV2=np.array(U2))
+def triangulate(P):
+    """a planar polygon's triangles (corner numbers): a triangle as it is, a quad on its 0-2 diagonal unless that
+    diagonal lies outside it, more corners by cutting ears"""
+    n = len(P)
+    if n == 3: return [(0, 1, 2)]
+    nrm = _poly_normal(P)
+    if n == 4:
+        if float(np.cross(P[1] - P[0], P[2] - P[0]).dot(nrm)) < -1e-12 or float(np.cross(P[2] - P[0], P[3] - P[0]).dot(nrm)) < -1e-12:
+            return [(0, 1, 3), (1, 2, 3)]
+        return [(0, 1, 2), (0, 2, 3)]
+    idx = list(range(n)); out = []
+    def inside(a, b, c, q):
+        return all(float(np.cross(y - x, q - x).dot(nrm)) > 1e-12 for x, y in ((a, b), (b, c), (c, a)))
+    while len(idx) > 3:
+        for k in range(len(idx)):
+            i0, i1, i2 = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
+            if float(np.cross(P[i1] - P[i0], P[i2] - P[i1]).dot(nrm)) <= 1e-12: continue   # (a reflex or straight corner)
+            if any(inside(P[i0], P[i1], P[i2], P[j]) for j in idx if j not in (i0, i1, i2)): continue
+            out.append((i0, i1, i2)); idx.pop(k); break
+        else:   # (nothing to cut: a degenerate polygon - fan what is left)
+            out += [(idx[0], idx[i], idx[i + 1]) for i in range(1, len(idx) - 1)]; idx = idx[:3]; return out
+    out.append(tuple(idx)); return out
+
+
+def _tangent(P, UV, tris):
+    """a face's tangent (the direction u grows along it) and the sign of its uv's winding, from its first triangle whose
+    uv has an area; a face on one uv point (a swatch) gets (1, 0, 0), -1, as the Blender tool gave"""
+    for a, b, c in tris:
+        d1, d2 = P[b] - P[a], P[c] - P[a]; s1, t1 = UV[b][0] - UV[a][0], UV[b][1] - UV[a][1]; s2, t2 = UV[c][0] - UV[a][0], UV[c][1] - UV[a][1]
+        area = s1 * t2 - s2 * t1
+        if abs(area) > 1e-12 and float(np.cross(d1, d2).dot(np.cross(d1, d2))) > 1e-20:
+            return (d1 * t2 - d2 * t1) * (1.0 if area > 0 else -1.0), (1.0 if area > 0 else -1.0)
+    return None, -1.0
+
+
+def export(ob, path, texset, name, material=None, extras=None, nodes=None):
+    """a built model (Mesh.build) -> the kit's glb: POSITION, NORMAL, TANGENT, TEXCOORD_0, TEXCOORD_1 (a tiled face's
+    strip), COLOR_0, the quarter set's material (or `material`). extras / nodes: see _write."""
+    V = ob['verts']; verts = {}; Pl, Nl, Tl, Ul, Cl, Il, U2 = [], [], [], [], [], [], []
+    for p in ob['polys']:
+        P = V[p['v']]; tris = triangulate(P)
+        uvb = [(u, 1.0 - v) for u, v in p['uv']]   # (the tangent is taken with v upward, as Blender's uv map had it)
+        tg, sign = _tangent(P, uvb, tris)
+        for t in tris:
+            tri = []
+            for ci in t:
+                n = p['cn'][ci]
+                if tg is None: tc = (1.0, 0.0, 0.0)
+                else:
+                    tc = tg - n * float(n.dot(tg)); ln = math.sqrt(float(tc.dot(tc))); tc = tuple(tc / ln) if ln > 1e-12 else (1.0, 0.0, 0.0)
+                pp = b2g(tuple(P[ci])); nn = b2g(tuple(n)); tt = b2g(tc)
+                u = (float(np.float32(p['uv'][ci][0])), float(np.float32(p['uv'][ci][1]))); c = tuple(float(x) for x in np.asarray(p['col'][ci], np.float32)); u2 = tuple(float(x) for x in np.asarray(p['strip'], np.float32))
+                k = (tuple(round(x, 5) for x in pp), tuple(round(float(x), 3) for x in np.asarray(nn, np.float32)), tuple(round(x, 5) for x in u), tuple(round(x, 3) for x in c), tuple(round(x, 6) for x in u2))
+                if k not in verts:
+                    verts[k] = len(Pl); Pl.append(pp); Nl.append(nn); Tl.append((*tt, sign)); Ul.append(u); Cl.append(c); U2.append(u2)
+                tri.append(verts[k])
+            Il += tri
+    _write(path, np.array(Pl), np.array(Nl), np.array(Tl), np.array(Ul), np.array(Cl), np.array(Il), material or quarter_material(texset, path), name, UV2=np.array(U2), extras=extras, nodes=nodes)
     return len(Il) // 3, len(Pl)
+
+
+_CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+_NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
+
+
+def read_glb(path):
+    """a glb -> (its json, [{'name', 'attrs': {POSITION...: array}, 'index': array, 'node': the node's json}] for each
+    mesh primitive). Reads what this tool and the kit write: one binary chunk, plain accessors."""
+    b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); bin_ = b[28 + n:]
+    def acc(i):
+        a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; k = _NC[a['type']]; dt = np.dtype(_CT[a['componentType']])
+        off = v.get('byteOffset', 0) + a.get('byteOffset', 0); st = v.get('byteStride', 0)
+        if st and st != k * dt.itemsize:
+            raw = np.frombuffer(bin_, np.uint8, st * (a['count'] - 1) + k * dt.itemsize, off)
+            arr = np.stack([np.frombuffer(raw[i * st:i * st + k * dt.itemsize].tobytes(), dt) for i in range(a['count'])])
+        else:
+            arr = np.frombuffer(bin_, dt, a['count'] * k, off).reshape(-1, k)
+        if a.get('normalized') and dt.kind in 'ui': arr = arr.astype(np.float64) / np.iinfo(dt).max
+        return arr
+    out = []
+    for nd in j.get('nodes', []):
+        if 'mesh' not in nd: continue
+        me = j['meshes'][nd['mesh']]
+        for pr in me['primitives']:
+            out.append({'name': nd.get('name', me.get('name', '')), 'node': nd, 'attrs': {k: acc(i) for k, i in pr['attributes'].items()},
+                        'index': acc(pr['indices']).ravel() if 'indices' in pr else None})
+    return j, out
 
 
 def export_col(boxes, path, name='col'):

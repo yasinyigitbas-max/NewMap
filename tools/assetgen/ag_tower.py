@@ -18,7 +18,7 @@ Spec (metres; Blender frame x right, -y front (the street), z up) - see specs/to
            balconies (punched: bool), pier_w, recess}]   bottom to top; each sits inside the one below (a setback)
   crown: {type parapet|penthouse|spire|mast|fins, h, parapet}   roof: {ac: n, tank: bool}"""
 import math
-from mathutils import Vector
+from ag_vec import Vector
 from ag_mesh import Mesh, UP
 import ag_dress
 

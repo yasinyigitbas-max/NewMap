@@ -6,7 +6,9 @@ from collections import Counter
 from PIL import Image, ImageDraw, ImageFont
 
 out, shots, dst = sys.argv[1:4]
-F = lambda n: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf' % ('-Bold' if n > 22 else ''), n)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ag_fonts
+F = lambda n: ag_fonts.font('sans' if n > 22 else 'sansr', n)
 W, H, LAB = 480, 360, 92
 BANDS = [('HOUSES  (budget a quarter of today: 375 tris; textures 2.0 MB set, today 9.33)',
           [('now', 'TODAY: ranch_peach', '1450 tris, full textures'), ('ranch', 'ranch_peach', None), ('craftsman', 'craftsman_l', None),

@@ -8,11 +8,12 @@ A building is described in a spec (`specs/*.json`); the generator designs ONE mo
 checks it, and writes the kit's glb layout (one mesh, one material) plus collision and a report.
 
 ```
-blender -b -P tools/assetgen/ag_run.py -- tools/assetgen/specs/*.json --out review/assetgen    # build + check (RESULT PASS/FAIL)
-python3 tools/assetgen/ag_textures.py                                                         # the quarter texture sets
-xvfb-run godot --path . --rendering-method mobile -s res://tools/assetgen/ag_render.gd -- <shots> tag=<glb> ...
-python3 tools/assetgen/ag_sheet.py review/assetgen <shots> review/assetgen_sheet.png
+python tools/assetgen/ag_run.py tools/assetgen/specs/*.json --out review/assetgen     # build + check (RESULT PASS/FAIL); no Blender
+python tools/assetgen/ag_regress.py                                                  # the 105 old models still build to the same numbers
+godot --path tools/assetgen/render --rendering-method mobile -s res://ag_render.gd -- <shots> tag=<glb> ...   # (Linux with no screen: xvfb-run in front)
+python tools/assetgen/ag_sheet.py review/assetgen <shots> review/assetgen_sheet.png
 ```
+Needs Python 3.12 or newer with numpy, PIL and scipy. Fonts are the tool's own (`fonts/`).
 
 | file | what |
 |---|---|

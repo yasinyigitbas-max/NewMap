@@ -1,8 +1,9 @@
-"""assetgen runner: blender -b -P tools/assetgen/ag_run.py -- <spec.json> [<spec.json> ...] --out <dir>
+"""assetgen runner: python tools/assetgen/ag_run.py <spec.json> [<spec.json> ...] --out <dir>     (no Blender needed)
 For each spec (a house, or "kind": "tower"): builds the ONE model at its quarter budget and its collision, checks it,
 writes <out>/<name>/<name>.glb (the kit's layout: one mesh, one material on the quarter texture set), <name>_col.glb and
 report.json (triangles by part, what was dropped to fit, every check). Exit code 1 if a check fails."""
-import bpy, json, os, sys
+import json, os, sys
+import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ag_mesh, ag_house, ag_check
 
@@ -15,13 +16,12 @@ def srgb_to_lin(h):
 def tints_from(near_glb, R):
     """each region's tint on a kit near model: the mean vertex colour of its brightest fifth of corners (the
     unshaded ones: the kit's colours carry its AO)"""
-    for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-    bpy.ops.import_scene.gltf(filepath=near_glb)
-    ob = [o for o in bpy.data.objects if o.type == 'MESH'][0]; me = ob.data
-    ca = me.color_attributes[0]; uvs = me.uv_layers[0].data; acc = {}
-    for poly in me.polygons:
-        li = list(poly.loop_indices)
-        u = sum(uvs[i].uv.x for i in li) / len(li) % 1.0; v = 1 - sum(uvs[i].uv.y for i in li) / len(li)
+    _, prims = ag_mesh.read_glb(near_glb); pr = prims[0]; A = pr['attrs']
+    UV = A['TEXCOORD_0'].astype(np.float64); C = A['COLOR_0'].astype(np.float64)
+    if A['COLOR_0'].dtype.kind in 'ui': C = C / np.iinfo(A['COLOR_0'].dtype).max
+    acc = {}
+    for tri in pr['index'].reshape(-1, 3):
+        u = float(UV[tri, 0].mean()) % 1.0; v = float(UV[tri, 1].mean())
         for k, r in R.items():
             if 'uv' in r and r['uv'][1] - 1e-3 <= v <= r['uv'][3] + 1e-3 and (r['kind'] in ('tile', 'stretch') or r['uv'][0] - 1e-3 <= u <= r['uv'][2] + 1e-3):
                 break
@@ -29,14 +29,12 @@ def tints_from(near_glb, R):
                 break
         else:
             continue
-        for i in li:
-            c = ca.data[i if ca.domain == 'CORNER' else me.loops[i].vertex_index].color
-            acc.setdefault(k, []).append((c[0], c[1], c[2]))
+        for i in tri:
+            acc.setdefault(k, []).append((C[i, 0], C[i, 1], C[i, 2]))
     out = {}
     for k, cs in acc.items():
         cs.sort(key=lambda c: -(c[0] + c[1] + c[2])); top = cs[:max(1, len(cs) // 5)]
         out[k] = tuple(sum(c[j] for c in top) / len(top) for j in range(3))
-    for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     return out
 
 
@@ -78,7 +76,6 @@ def run(spec_path, out_root):
     else:
         h = ag_house.House(spec)
     h.build()
-    for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     ob = h.m.build(name, tint, ao_dist=spec.get('ao_dist', 3.0 if kind == 'house' else 8.0))
     t, v = ag_mesh.export(ob, os.path.join(out, '%s.glb' % name), texset, name)
     ag_mesh.export_col(h.m.cols, os.path.join(out, '%s_col.glb' % name))
@@ -94,7 +91,7 @@ def run(spec_path, out_root):
 
 
 if __name__ == '__main__':
-    argv = sys.argv[sys.argv.index('--') + 1:]
+    argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     out = argv[argv.index('--out') + 1]; specs = [a for a in argv if a.endswith('.json')]
     import traceback
     def safe(s):

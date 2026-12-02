@@ -1,0 +1,18 @@
+; assetgen's own tiny Godot project: pictures of the tool's models without opening the game project.
+;   godot --path tools/assetgen/render --rendering-method mobile -s res://ag_render.gd -- <out_dir> <tag>=<glb> ...
+config_version=5
+
+[application]
+
+config/name="assetgen render"
+config/features=PackedStringArray("4.7", "Mobile")
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=720
+
+[rendering]
+
+renderer/rendering_method="mobile"
+anti_aliasing/quality/msaa_3d=1

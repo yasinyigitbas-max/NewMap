@@ -13,7 +13,7 @@
   collision   at most 12 boxes, every one with volume, the walls' footprint covered
 Cannot see: how it LOOKS (the renders are for that), clipping between a roof and a chimney's sides, colour harmony."""
 import math
-from mathutils import Vector
+from ag_vec import Vector
 
 DETAIL_FLOOR = {'shutter': 'shutters', 'sill': 'sills', 'gutter': 'gutters', 'downspout': 'downspouts', 'base': 'foundation band',
                 'chimney': 'chimney'}

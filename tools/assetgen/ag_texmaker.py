@@ -33,10 +33,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ag_textures
 
 ROOT = ag_textures.ROOT; KIT = os.path.join(ROOT, 'assets/coronado_kit'); OUT = os.path.join(KIT, 'textures_q')
-FONTS = {'sans': '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 'sansr': '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-         'serif': '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 'italic': '/usr/share/fonts/truetype/crosextra/Caladea-BoldItalic.ttf',
-         'round': os.path.join(ROOT, 'ui/fonts/Nunito.ttf'), 'cond': '/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf',
-         'mono': '/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf', 'free': '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf'}
+import ag_fonts
+FONTS = {k: ag_fonts.path(k) for k in ('sans', 'sansr', 'serif', 'italic', 'round', 'cond', 'mono', 'free')}   # (the tool's own fonts first: ag_fonts.py)
 F32 = np.float32
 
 

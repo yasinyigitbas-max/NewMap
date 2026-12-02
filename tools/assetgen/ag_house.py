@@ -24,7 +24,7 @@ Spec (metres, Blender frame: x right, -y front (the street), z up) - see specs/*
   chimney: {x0, y0, x1, y1, top, through roof|side, region}
   extras: {meter [side, at], ac [side, at], lamp_by_door, number, gable_vents}"""
 import math
-from mathutils import Vector
+from ag_vec import Vector
 from ag_mesh import Mesh, UP
 
 SW = lambda reg: 'S_' + reg.split('_', 1)[1]          # a tile region's flat swatch (W_stucco -> S_stucco)
