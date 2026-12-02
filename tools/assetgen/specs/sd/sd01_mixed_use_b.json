@@ -1,0 +1,105 @@
+{
+ "kind": "tower",
+ "about": "7-storey mixed-use block (East Village style): a two-height retail base, stucco flats in a stepped mass, a top-floor setback.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -18,
+   "y0": -12,
+   "x1": 18,
+   "y1": 12,
+   "floors": 1,
+   "floor_h": 5.2,
+   "facade": "shop",
+   "wall": "W_concrete",
+   "bay": 4.5,
+   "pier_w": 0.8,
+   "awning": "AW_black",
+   "sign": "SG_market",
+   "shop_sides": [
+    "front",
+    "left"
+   ],
+   "awning_sides": [
+    "front",
+    "left"
+   ],
+   "doors": [
+    [
+     "back",
+     6,
+     "O_rollup"
+    ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "wallpacks": true,
+   "hoods": true
+  },
+  {
+   "x0": -18,
+   "y0": -12,
+   "x1": 18,
+   "y1": 12,
+   "floors": 5,
+   "floor_h": 3.1,
+   "facade": "punched",
+   "wall": "W_sand",
+   "window": "O_apt_slider",
+   "bay": 3.0,
+   "pier_w": 0.6,
+   "bays": [
+    [
+     "front",
+     -12,
+     4.0,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "front",
+     3,
+     4.0,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "left",
+     0,
+     4.0,
+     0.8,
+     "W_panel"
+    ]
+   ],
+   "sills": true
+  },
+  {
+   "x0": -15,
+   "y0": -9,
+   "x1": 15,
+   "y1": 9,
+   "floors": 1,
+   "floor_h": 3.4,
+   "facade": "curtain",
+   "bay": 3.0
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_stucco": "#e7d9c4",
+  "S_glass": "#6e8796",
+  "W_panel": "#3f6f86",
+  "W_sand": "#e7d9c4"
+ },
+ "class": "apartment_large",
+ "name": "sd01_mixed_use_b"
+}

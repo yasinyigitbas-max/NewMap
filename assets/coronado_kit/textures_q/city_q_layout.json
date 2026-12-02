@@ -1,0 +1,1853 @@
+{
+ "page": [
+  1024,
+  1536
+ ],
+ "notes": "city_q: the kit city page (top 1024 rows) + ag_texmaker band",
+ "regions": {
+  "W_stucco": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.0013020833333333333,
+    1,
+    0.04296875
+   ],
+   "tile_m": 0.5,
+   "u_period_m": 8.0
+  },
+  "W_siding": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.044270833333333336,
+    1,
+    0.0859375
+   ],
+   "tile_m": 0.5,
+   "u_period_m": 8.0
+  },
+  "W_brick": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.13020833333333334,
+    1,
+    0.171875
+   ],
+   "tile_m": 0.5,
+   "u_period_m": 8.0
+  },
+  "W_bb": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.21744791666666666,
+    1,
+    0.23828125
+   ],
+   "tile_m": 0.5,
+   "u_period_m": 8.0
+  },
+  "T_white": {
+   "kind": "stretch",
+   "uv": [
+    0,
+    0.24088541666666666,
+    1,
+    0.2513020833333333
+   ],
+   "u_period_m": 8.0
+  },
+  "T_dark": {
+   "kind": "stretch",
+   "uv": [
+    0,
+    0.2526041666666667,
+    1,
+    0.2630208333333333
+   ],
+   "u_period_m": 8.0
+  },
+  "T_deck": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.2643229166666667,
+    1,
+    0.28515625
+   ],
+   "tile_m": 0.25,
+   "u_period_m": 8.0
+  },
+  "T_concrete": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.2864583333333333,
+    1,
+    0.3072916666666667
+   ],
+   "tile_m": 0.25,
+   "u_period_m": 8.0
+  },
+  "T_rail": {
+   "kind": "stretch",
+   "uv": [
+    0,
+    0.30859375,
+    1,
+    0.3294270833333333
+   ],
+   "u_period_m": 8.0,
+   "note": "painted balusters, opaque; map full height of a 0.9-1.0 m solid railing"
+  },
+  "T_metal": {
+   "kind": "stretch",
+   "uv": [
+    0,
+    0.3307291666666667,
+    1,
+    0.3359375
+   ],
+   "u_period_m": 8.0
+  },
+  "T_terracotta": {
+   "kind": "stretch",
+   "uv": [
+    0,
+    0.3372395833333333,
+    1,
+    0.3424479166666667
+   ],
+   "u_period_m": 8.0
+  },
+  "R_clay": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.3541666666666667,
+    1,
+    0.375
+   ],
+   "tile_m": 0.5,
+   "u_period_m": 16.0
+  },
+  "R_comp": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.3763020833333333,
+    1,
+    0.3971354166666667
+   ],
+   "tile_m": 0.5,
+   "u_period_m": 16.0,
+   "note": "procedural 3-tab, granules from asphalt_02"
+  },
+  "R_flat": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.4205729166666667,
+    1,
+    0.44140625
+   ],
+   "tile_m": 0.5,
+   "u_period_m": 16.0,
+   "note": "flat roof membrane"
+  },
+  "R_metal": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.4427083333333333,
+    1,
+    0.453125
+   ],
+   "tile_m": 0.5,
+   "u_period_m": 16.0,
+   "note": "standing seam"
+  },
+  "O_win_dh_white": {
+   "kind": "opening",
+   "uv": [
+    0.001953125,
+    0.5738932291666666,
+    0.080078125,
+    0.6520182291666666
+   ],
+   "size_m": [
+    1.0,
+    1.5
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_win_dh_div": {
+   "kind": "opening",
+   "uv": [
+    0.083984375,
+    0.5738932291666666,
+    0.162109375,
+    0.6520182291666666
+   ],
+   "size_m": [
+    1.0,
+    1.5
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_win_craftsman": {
+   "kind": "opening",
+   "uv": [
+    0.166015625,
+    0.5738932291666666,
+    0.244140625,
+    0.6520182291666666
+   ],
+   "size_m": [
+    1.0,
+    1.5
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_win_casement": {
+   "kind": "opening",
+   "uv": [
+    0.248046875,
+    0.5738932291666666,
+    0.326171875,
+    0.6520182291666666
+   ],
+   "size_m": [
+    1.0,
+    1.5
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_win_diamond": {
+   "kind": "opening",
+   "uv": [
+    0.330078125,
+    0.5738932291666666,
+    0.408203125,
+    0.6520182291666666
+   ],
+   "size_m": [
+    1.0,
+    1.5
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_win_modern": {
+   "kind": "opening",
+   "uv": [
+    0.412109375,
+    0.5738932291666666,
+    0.490234375,
+    0.6520182291666666
+   ],
+   "size_m": [
+    1.0,
+    1.5
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_win_victorian": {
+   "kind": "opening",
+   "uv": [
+    0.494140625,
+    0.5738932291666666,
+    0.572265625,
+    0.6520182291666666
+   ],
+   "size_m": [
+    1.0,
+    1.5
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_glass_plain": {
+   "kind": "opening",
+   "uv": [
+    0.576171875,
+    0.5738932291666666,
+    0.654296875,
+    0.6520182291666666
+   ],
+   "size_m": [
+    1.0,
+    1.5
+   ],
+   "tile_x": true,
+   "glow": true
+  },
+  "O_small_white": {
+   "kind": "opening",
+   "uv": [
+    0.658203125,
+    0.5738932291666666,
+    0.716796875,
+    0.6129557291666666
+   ],
+   "size_m": [
+    0.75,
+    0.75
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_small_dark": {
+   "kind": "opening",
+   "uv": [
+    0.658203125,
+    0.6155598958333334,
+    0.716796875,
+    0.6546223958333334
+   ],
+   "size_m": [
+    0.75,
+    0.75
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_vent": {
+   "kind": "opening",
+   "uv": [
+    0.720703125,
+    0.5738932291666666,
+    0.779296875,
+    0.6129557291666666
+   ],
+   "size_m": [
+    0.75,
+    0.75
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "O_shutter": {
+   "kind": "opening",
+   "uv": [
+    0.783203125,
+    0.5738932291666666,
+    0.818359375,
+    0.6468098958333334
+   ],
+   "size_m": [
+    0.45,
+    1.4
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "O_lamp": {
+   "kind": "opening",
+   "uv": [
+    0.822265625,
+    0.5738932291666666,
+    0.841796875,
+    0.5947265625
+   ],
+   "size_m": [
+    0.25,
+    0.4
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_number": {
+   "kind": "opening",
+   "uv": [
+    0.822265625,
+    0.5973307291666666,
+    0.853515625,
+    0.6051432291666666
+   ],
+   "size_m": [
+    0.4,
+    0.15
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "O_tilevent": {
+   "kind": "opening",
+   "uv": [
+    0.857421875,
+    0.5738932291666666,
+    0.896484375,
+    0.5895182291666666
+   ],
+   "size_m": [
+    0.5,
+    0.3
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "O_chimvent": {
+   "kind": "opening",
+   "uv": [
+    0.857421875,
+    0.5921223958333334,
+    0.876953125,
+    0.6077473958333334
+   ],
+   "size_m": [
+    0.25,
+    0.3
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "S_stucco": {
+   "kind": "swatch",
+   "of": "W_stucco",
+   "uv_center": [
+    0.0078125,
+    0.3489583333333333
+   ]
+  },
+  "S_siding": {
+   "kind": "swatch",
+   "of": "W_siding",
+   "uv_center": [
+    0.0234375,
+    0.3489583333333333
+   ]
+  },
+  "S_brick": {
+   "kind": "swatch",
+   "of": "W_brick",
+   "uv_center": [
+    0.0546875,
+    0.3489583333333333
+   ]
+  },
+  "S_bb": {
+   "kind": "swatch",
+   "of": "W_bb",
+   "uv_center": [
+    0.1015625,
+    0.3489583333333333
+   ]
+  },
+  "S_white": {
+   "kind": "swatch",
+   "uv_center": [
+    0.3203125,
+    0.3489583333333333
+   ]
+  },
+  "S_dark": {
+   "kind": "swatch",
+   "of": "T_dark",
+   "uv_center": [
+    0.1328125,
+    0.3489583333333333
+   ]
+  },
+  "S_deck": {
+   "kind": "swatch",
+   "of": "T_deck",
+   "uv_center": [
+    0.1484375,
+    0.3489583333333333
+   ]
+  },
+  "S_concrete": {
+   "kind": "swatch",
+   "of": "T_concrete",
+   "uv_center": [
+    0.1640625,
+    0.3489583333333333
+   ]
+  },
+  "S_rail": {
+   "kind": "swatch",
+   "of": "T_rail",
+   "uv_center": [
+    0.1796875,
+    0.3489583333333333
+   ]
+  },
+  "S_metal": {
+   "kind": "swatch",
+   "of": "R_metal",
+   "uv_center": [
+    0.2890625,
+    0.3489583333333333
+   ]
+  },
+  "S_terracotta": {
+   "kind": "swatch",
+   "of": "T_terracotta",
+   "uv_center": [
+    0.2109375,
+    0.3489583333333333
+   ]
+  },
+  "S_clay": {
+   "kind": "swatch",
+   "of": "R_clay",
+   "uv_center": [
+    0.2265625,
+    0.3489583333333333
+   ]
+  },
+  "S_comp": {
+   "kind": "swatch",
+   "of": "R_comp",
+   "uv_center": [
+    0.2421875,
+    0.3489583333333333
+   ]
+  },
+  "S_flat": {
+   "kind": "swatch",
+   "of": "R_flat",
+   "uv_center": [
+    0.2734375,
+    0.3489583333333333
+   ]
+  },
+  "S_soffit": {
+   "kind": "swatch",
+   "uv_center": [
+    0.3046875,
+    0.3489583333333333
+   ]
+  },
+  "S_black": {
+   "kind": "swatch",
+   "uv_center": [
+    0.3359375,
+    0.3489583333333333
+   ]
+  },
+  "W_concrete": {
+   "kind": "tile",
+   "uv": [
+    0,
+    0.08723958333333333,
+    1,
+    0.12890625
+   ],
+   "tile_m": 0.5,
+   "u_period_m": 8.0
+  },
+  "O_storefront": {
+   "kind": "opening",
+   "uv": [
+    0.001953125,
+    0.4567057291666667,
+    0.119140625,
+    0.5543619791666666
+   ],
+   "size_m": [
+    2.4,
+    3.0
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_shopdoor": {
+   "kind": "opening",
+   "uv": [
+    0.123046875,
+    0.4567057291666667,
+    0.201171875,
+    0.5543619791666666
+   ],
+   "size_m": [
+    1.6,
+    3.0
+   ],
+   "tile_x": false,
+   "glow": true,
+   "door_leaf_m": 2.2
+  },
+  "O_rollup": {
+   "kind": "opening",
+   "uv": [
+    0.205078125,
+    0.4567057291666667,
+    0.3515625,
+    0.5543619791666666
+   ],
+   "size_m": [
+    3.0,
+    3.0
+   ],
+   "tile_x": false,
+   "glow": false,
+   "garage": true
+  },
+  "O_civic_win": {
+   "kind": "opening",
+   "uv": [
+    0.35546875,
+    0.4567057291666667,
+    0.4189453125,
+    0.5478515625
+   ],
+   "size_m": [
+    1.3,
+    2.8
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_lancet": {
+   "kind": "opening",
+   "uv": [
+    0.4228515625,
+    0.4567057291666667,
+    0.4716796875,
+    0.5543619791666666
+   ],
+   "size_m": [
+    1.0,
+    3.0
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_civic_door": {
+   "kind": "opening",
+   "uv": [
+    0.4755859375,
+    0.4567057291666667,
+    0.5634765625,
+    0.5478515625
+   ],
+   "size_m": [
+    1.8,
+    2.8
+   ],
+   "tile_x": false,
+   "glow": true,
+   "door_leaf_m": 2.2
+  },
+  "O_apt_slider": {
+   "kind": "opening",
+   "uv": [
+    0.5673828125,
+    0.4567057291666667,
+    0.6552734375,
+    0.4990234375
+   ],
+   "size_m": [
+    1.8,
+    1.3
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_ribbon": {
+   "kind": "opening",
+   "uv": [
+    0.5673828125,
+    0.5016276041666666,
+    0.6845703125,
+    0.5341796875
+   ],
+   "size_m": [
+    2.4,
+    1.0
+   ],
+   "tile_x": false,
+   "glow": true
+  },
+  "O_apt_door": {
+   "kind": "opening",
+   "uv": [
+    0.6884765625,
+    0.4567057291666667,
+    0.7373046875,
+    0.5283203125
+   ],
+   "size_m": [
+    1.0,
+    2.2
+   ],
+   "tile_x": false,
+   "glow": false,
+   "door_leaf_m": 2.14
+  },
+  "O_louver": {
+   "kind": "opening",
+   "uv": [
+    0.7412109375,
+    0.4567057291666667,
+    0.78515625,
+    0.4827473958333333
+   ],
+   "size_m": [
+    0.9,
+    0.8
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "O_patio": {
+   "kind": "opening",
+   "uv": [
+    0.7890625,
+    0.4567057291666667,
+    0.876953125,
+    0.5283203125
+   ],
+   "size_m": [
+    1.8,
+    2.2
+   ],
+   "tile_x": false,
+   "glow": true,
+   "door_leaf_m": 2.2
+  },
+  "SG_hotel": {
+   "kind": "sign",
+   "uv": [
+    0.880859375,
+    0.4567057291666667,
+    0.998046875,
+    0.4736328125
+   ],
+   "size_m": [
+    2.4,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_ferry": {
+   "kind": "sign",
+   "uv": [
+    0.880859375,
+    0.4762369791666667,
+    0.998046875,
+    0.4931640625
+   ],
+   "size_m": [
+    2.4,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_theatre": {
+   "kind": "sign",
+   "uv": [
+    0.880859375,
+    0.4957682291666667,
+    0.998046875,
+    0.5126953125
+   ],
+   "size_m": [
+    2.4,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_navy": {
+   "kind": "sign",
+   "uv": [
+    0.880859375,
+    0.5152994791666666,
+    0.998046875,
+    0.5322265625
+   ],
+   "size_m": [
+    2.4,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_cityhall": {
+   "kind": "sign",
+   "uv": [
+    0.880859375,
+    0.5348307291666666,
+    0.998046875,
+    0.5517578125
+   ],
+   "size_m": [
+    2.4,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_cafe": {
+   "kind": "sign",
+   "uv": [
+    0.001953125,
+    0.5556640625,
+    0.123046875,
+    0.5725911458333334
+   ],
+   "size_m": [
+    2.48,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_bistro": {
+   "kind": "sign",
+   "uv": [
+    0.126953125,
+    0.5556640625,
+    0.248046875,
+    0.5725911458333334
+   ],
+   "size_m": [
+    2.48,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_bank": {
+   "kind": "sign",
+   "uv": [
+    0.251953125,
+    0.5556640625,
+    0.373046875,
+    0.5725911458333334
+   ],
+   "size_m": [
+    2.48,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_bakery": {
+   "kind": "sign",
+   "uv": [
+    0.376953125,
+    0.5556640625,
+    0.498046875,
+    0.5725911458333334
+   ],
+   "size_m": [
+    2.48,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_surf": {
+   "kind": "sign",
+   "uv": [
+    0.501953125,
+    0.5556640625,
+    0.623046875,
+    0.5725911458333334
+   ],
+   "size_m": [
+    2.48,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_boutique": {
+   "kind": "sign",
+   "uv": [
+    0.626953125,
+    0.5556640625,
+    0.748046875,
+    0.5725911458333334
+   ],
+   "size_m": [
+    2.48,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_realty": {
+   "kind": "sign",
+   "uv": [
+    0.751953125,
+    0.5556640625,
+    0.873046875,
+    0.5725911458333334
+   ],
+   "size_m": [
+    2.48,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_bar": {
+   "kind": "sign",
+   "uv": [
+    0.876953125,
+    0.5556640625,
+    0.998046875,
+    0.5725911458333334
+   ],
+   "size_m": [
+    2.48,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_fuel": {
+   "kind": "sign",
+   "uv": [
+    0.001953125,
+    0.17447916666666666,
+    0.123046875,
+    0.19270833333333334
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_books": {
+   "kind": "sign",
+   "uv": [
+    0.126953125,
+    0.17447916666666666,
+    0.248046875,
+    0.19270833333333334
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_threads": {
+   "kind": "sign",
+   "uv": [
+    0.251953125,
+    0.17447916666666666,
+    0.373046875,
+    0.19270833333333334
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_library": {
+   "kind": "sign",
+   "uv": [
+    0.376953125,
+    0.17447916666666666,
+    0.498046875,
+    0.19270833333333334
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_police": {
+   "kind": "sign",
+   "uv": [
+    0.501953125,
+    0.17447916666666666,
+    0.623046875,
+    0.19270833333333334
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_fire": {
+   "kind": "sign",
+   "uv": [
+    0.626953125,
+    0.17447916666666666,
+    0.748046875,
+    0.19270833333333334
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_post": {
+   "kind": "sign",
+   "uv": [
+    0.751953125,
+    0.17447916666666666,
+    0.873046875,
+    0.19270833333333334
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_school": {
+   "kind": "sign",
+   "uv": [
+    0.876953125,
+    0.17447916666666666,
+    0.998046875,
+    0.19270833333333334
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_church": {
+   "kind": "sign",
+   "uv": [
+    0.001953125,
+    0.19661458333333334,
+    0.123046875,
+    0.21484375
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_community": {
+   "kind": "sign",
+   "uv": [
+    0.126953125,
+    0.19661458333333334,
+    0.248046875,
+    0.21484375
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_museum": {
+   "kind": "sign",
+   "uv": [
+    0.251953125,
+    0.19661458333333334,
+    0.373046875,
+    0.21484375
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_rec": {
+   "kind": "sign",
+   "uv": [
+    0.376953125,
+    0.19661458333333334,
+    0.498046875,
+    0.21484375
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_motel": {
+   "kind": "sign",
+   "uv": [
+    0.501953125,
+    0.19661458333333334,
+    0.623046875,
+    0.21484375
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_hospital": {
+   "kind": "sign",
+   "uv": [
+    0.626953125,
+    0.19661458333333334,
+    0.748046875,
+    0.21484375
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_harbor": {
+   "kind": "sign",
+   "uv": [
+    0.751953125,
+    0.19661458333333334,
+    0.873046875,
+    0.21484375
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_market": {
+   "kind": "sign",
+   "uv": [
+    0.876953125,
+    0.19661458333333334,
+    0.998046875,
+    0.21484375
+   ],
+   "size_m": [
+    2.48,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_parking": {
+   "kind": "sign",
+   "uv": [
+    0.900390625,
+    0.5738932291666666,
+    0.998046875,
+    0.5908203125
+   ],
+   "size_m": [
+    2.0,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_boathouse": {
+   "kind": "sign",
+   "uv": [
+    0.900390625,
+    0.5934244791666666,
+    0.998046875,
+    0.6103515625
+   ],
+   "size_m": [
+    2.0,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_bridge": {
+   "kind": "sign",
+   "uv": [
+    0.900390625,
+    0.6129557291666666,
+    0.998046875,
+    0.6298828125
+   ],
+   "size_m": [
+    2.0,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "SG_emergency": {
+   "kind": "sign",
+   "uv": [
+    0.900390625,
+    0.6324869791666666,
+    0.998046875,
+    0.6494140625
+   ],
+   "size_m": [
+    2.0,
+    0.52
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "AW_red": {
+   "kind": "sign",
+   "uv": [
+    0.001953125,
+    0.3997395833333333,
+    0.24609375,
+    0.41796875
+   ],
+   "size_m": [
+    5.0,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "AW_green": {
+   "kind": "sign",
+   "uv": [
+    0.251953125,
+    0.3997395833333333,
+    0.49609375,
+    0.41796875
+   ],
+   "size_m": [
+    5.0,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "AW_navy": {
+   "kind": "sign",
+   "uv": [
+    0.501953125,
+    0.3997395833333333,
+    0.74609375,
+    0.41796875
+   ],
+   "size_m": [
+    5.0,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "AW_black": {
+   "kind": "sign",
+   "uv": [
+    0.751953125,
+    0.3997395833333333,
+    0.99609375,
+    0.41796875
+   ],
+   "size_m": [
+    5.0,
+    0.56
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "S_wconcrete": {
+   "kind": "swatch",
+   "of": "W_concrete",
+   "uv_center": [
+    0.3515625,
+    0.3489583333333333
+   ]
+  },
+  "S_glass": {
+   "kind": "swatch",
+   "uv_center": [
+    0.3671875,
+    0.3489583333333333
+   ]
+  },
+  "S_awn_red": {
+   "kind": "swatch",
+   "uv_center": [
+    0.3828125,
+    0.3489583333333333
+   ]
+  },
+  "S_awn_green": {
+   "kind": "swatch",
+   "uv_center": [
+    0.3984375,
+    0.3489583333333333
+   ]
+  },
+  "S_awn_navy": {
+   "kind": "swatch",
+   "uv_center": [
+    0.4140625,
+    0.3489583333333333
+   ]
+  },
+  "S_awn_black": {
+   "kind": "swatch",
+   "uv_center": [
+    0.4296875,
+    0.3489583333333333
+   ]
+  },
+  "S_tile_teal": {
+   "kind": "swatch",
+   "uv_center": [
+    0.4453125,
+    0.3489583333333333
+   ]
+  },
+  "S_signbg": {
+   "kind": "swatch",
+   "uv_center": [
+    0.4609375,
+    0.3489583333333333
+   ]
+  },
+  "R_shingle": {
+   "kind": "tile",
+   "uv": [
+    0.0,
+    0.65625,
+    1.0,
+    0.6666666666666666
+   ],
+   "tile_m": 1.0,
+   "u_period_m": 16.0,
+   "note": "Hotel Bel: red painted 3-tab shingles (R_comp recoloured)"
+  },
+  "S_shingle": {
+   "kind": "swatch",
+   "of": "R_shingle",
+   "uv_center": [
+    0.845703125,
+    0.5377604166666666
+   ]
+  },
+  "SG_hotelbel": {
+   "kind": "sign",
+   "uv": [
+    0.689453125,
+    0.5319010416666666,
+    0.830078125,
+    0.5514322916666666
+   ],
+   "size_m": [
+    2.88,
+    0.6
+   ],
+   "tile_x": false,
+   "glow": false
+  },
+  "W_metal_rib": {
+   "kind": "tile",
+   "tile_m": 1.0,
+   "u_period_m": 8.0,
+   "notes": "ribbed metal wall panel (PBR profile), tint = paint colour",
+   "uv": [
+    0.0,
+    0.66796875,
+    1.0,
+    0.6783854166666666
+   ]
+  },
+  "W_imp": {
+   "kind": "tile",
+   "tile_m": 1.0,
+   "u_period_m": 8.0,
+   "notes": "insulated metal panel (cold storage, data centres)",
+   "uv": [
+    0.0,
+    0.6809895833333334,
+    1.0,
+    0.69140625
+   ]
+  },
+  "W_tiltup": {
+   "kind": "tile",
+   "tile_m": 4.0,
+   "u_period_m": 8.0,
+   "notes": "painted tilt-up concrete: 8 m panels, a double reveal at 3.0 m",
+   "uv": [
+    0.0,
+    0.6940104166666666,
+    1.0,
+    0.7252604166666666
+   ]
+  },
+  "W_cmu": {
+   "kind": "tile",
+   "tile_m": 0.8,
+   "u_period_m": 8.0,
+   "notes": "split-face concrete block, running bond",
+   "uv": [
+    0.0,
+    0.7278645833333334,
+    1.0,
+    0.7486979166666666
+   ]
+  },
+  "W_panel": {
+   "kind": "tile",
+   "tile_m": 2.4,
+   "u_period_m": 8.0,
+   "notes": "fibre-cement panels 1.6 x 2.4 m (colour blocking by tint)",
+   "uv": [
+    0.0,
+    0.7513020833333334,
+    1.0,
+    0.7721354166666666
+   ]
+  },
+  "W_curtain": {
+   "kind": "tile",
+   "tile_m": 7.2,
+   "u_period_m": 8.0,
+   "notes": "curtain wall, TWO floors a tile: builders set tile_m = 2 x floor height",
+   "uv": [
+    0.0,
+    0.7747395833333334,
+    1.0,
+    0.8372395833333334
+   ]
+  },
+  "W_ribbon_glass": {
+   "kind": "tile",
+   "tile_m": 1.0,
+   "u_period_m": 8.0,
+   "notes": "ribbon window glass band: builders set tile_m = the band height",
+   "uv": [
+    0.0,
+    0.83984375,
+    1.0,
+    0.85546875
+   ]
+  },
+  "W_precast": {
+   "kind": "tile",
+   "tile_m": 1.0,
+   "u_period_m": 8.0,
+   "notes": "sandblasted precast concrete",
+   "uv": [
+    0.0,
+    0.8580729166666666,
+    1.0,
+    0.8736979166666666
+   ]
+  },
+  "R_membrane": {
+   "kind": "tile",
+   "tile_m": 3.0,
+   "u_period_m": 8.0,
+   "notes": "single-ply membrane roof, 3 m sheets",
+   "uv": [
+    0.0,
+    0.8763020833333334,
+    1.0,
+    0.8971354166666666
+   ]
+  },
+  "W_sand": {
+   "kind": "tile",
+   "tile_m": 1.0,
+   "u_period_m": 8.0,
+   "notes": "sand-finish stucco",
+   "uv": [
+    0.0,
+    0.8997395833333334,
+    1.0,
+    0.9205729166666666
+   ]
+  },
+  "S_metal_rib": {
+   "kind": "swatch",
+   "uv_center": [
+    0.00390625,
+    0.9244791666666666
+   ]
+  },
+  "S_imp": {
+   "kind": "swatch",
+   "uv_center": [
+    0.01171875,
+    0.9244791666666666
+   ]
+  },
+  "S_tiltup": {
+   "kind": "swatch",
+   "uv_center": [
+    0.01953125,
+    0.9244791666666666
+   ]
+  },
+  "S_cmu": {
+   "kind": "swatch",
+   "uv_center": [
+    0.02734375,
+    0.9244791666666666
+   ]
+  },
+  "S_panel": {
+   "kind": "swatch",
+   "uv_center": [
+    0.03515625,
+    0.9244791666666666
+   ]
+  },
+  "S_precast": {
+   "kind": "swatch",
+   "uv_center": [
+    0.04296875,
+    0.9244791666666666
+   ]
+  },
+  "S_membrane": {
+   "kind": "swatch",
+   "uv_center": [
+    0.05078125,
+    0.9244791666666666
+   ]
+  },
+  "S_mullion": {
+   "kind": "swatch",
+   "uv_center": [
+    0.05859375,
+    0.9244791666666666
+   ]
+  },
+  "S_seal": {
+   "kind": "swatch",
+   "uv_center": [
+    0.06640625,
+    0.9244791666666666
+   ]
+  },
+  "S_rubber": {
+   "kind": "swatch",
+   "uv_center": [
+    0.07421875,
+    0.9244791666666666
+   ]
+  },
+  "S_acm": {
+   "kind": "swatch",
+   "uv_center": [
+    0.08203125,
+    0.9244791666666666
+   ]
+  },
+  "S_accent": {
+   "kind": "swatch",
+   "uv_center": [
+    0.08984375,
+    0.9244791666666666
+   ]
+  },
+  "S_galv": {
+   "kind": "swatch",
+   "uv_center": [
+    0.09765625,
+    0.9244791666666666
+   ]
+  },
+  "S_sand": {
+   "kind": "swatch",
+   "uv_center": [
+    0.10546875,
+    0.9244791666666666
+   ]
+  },
+  "S_bronze": {
+   "kind": "swatch",
+   "uv_center": [
+    0.11328125,
+    0.9244791666666666
+   ]
+  },
+  "S_glassdk": {
+   "kind": "swatch",
+   "uv_center": [
+    0.12109375,
+    0.9244791666666666
+   ]
+  },
+  "O_dock": {
+   "kind": "opening",
+   "size_m": [
+    3.6,
+    3.6
+   ],
+   "glow": true,
+   "notes": "dock door in its seal, bumpers, stop/go light: bottom at dock height (1.2 m)",
+   "uv": [
+    0.0,
+    0.9283854166666666,
+    0.103515625,
+    0.9973958333333334
+   ]
+  },
+  "O_grille": {
+   "kind": "opening",
+   "size_m": [
+    2.4,
+    3.0
+   ],
+   "glow": false,
+   "notes": "storefront with a roll-down grille half down",
+   "uv": [
+    0.318359375,
+    0.9283854166666666,
+    0.3876953125,
+    0.986328125
+   ]
+  },
+  "O_store_t": {
+   "kind": "opening",
+   "size_m": [
+    2.4,
+    3.6
+   ],
+   "glow": true,
+   "notes": "storefront bay: transom, two lites, tiled bulkhead, shelves inside",
+   "uv": [
+    0.103515625,
+    0.9283854166666666,
+    0.1728515625,
+    0.9973958333333334
+   ]
+  },
+  "O_store_bars": {
+   "kind": "opening",
+   "size_m": [
+    2.4,
+    3.0
+   ],
+   "glow": true,
+   "notes": "corner-store window: bars, painted lettering, posters, neon OPEN",
+   "uv": [
+    0.388671875,
+    0.9283854166666666,
+    0.4580078125,
+    0.986328125
+   ]
+  },
+  "O_hmdoor": {
+   "kind": "opening",
+   "size_m": [
+    1.0,
+    2.2
+   ],
+   "glow": false,
+   "notes": "hollow-metal service door",
+   "uv": [
+    0.494140625,
+    0.9283854166666666,
+    0.5234375,
+    0.970703125
+   ]
+  },
+  "O_elec": {
+   "kind": "opening",
+   "size_m": [
+    1.2,
+    1.5
+   ],
+   "glow": false,
+   "notes": "electrical meter bank",
+   "uv": [
+    0.802734375,
+    0.9283854166666666,
+    0.837890625,
+    0.9576822916666666
+   ]
+  },
+  "O_louvre": {
+   "kind": "opening",
+   "size_m": [
+    2.4,
+    1.2
+   ],
+   "glow": false,
+   "notes": "drainable louvre (plant rooms, data centres)",
+   "uv": [
+    0.8671875,
+    0.9283854166666666,
+    0.9365234375,
+    0.9518229166666666
+   ]
+  },
+  "O_breeze": {
+   "kind": "opening",
+   "size_m": [
+    1.6,
+    1.6
+   ],
+   "glow": false,
+   "notes": "breeze-block screen (4 x 4 blocks)",
+   "uv": [
+    0.755859375,
+    0.9283854166666666,
+    0.8017578125,
+    0.958984375
+   ]
+  },
+  "O_perf": {
+   "kind": "opening",
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "glow": false,
+   "notes": "perforated metal screen",
+   "uv": [
+    0.697265625,
+    0.9283854166666666,
+    0.7548828125,
+    0.966796875
+   ]
+  },
+  "O_quatrefoil": {
+   "kind": "opening",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "glow": true,
+   "notes": "quatrefoil window",
+   "uv": [
+    0.9375,
+    0.9283854166666666,
+    0.966796875,
+    0.9479166666666666
+   ]
+  },
+  "O_bell": {
+   "kind": "opening",
+   "size_m": [
+    1.0,
+    1.4
+   ],
+   "glow": false,
+   "notes": "arched bell opening with its bell",
+   "uv": [
+    0.837890625,
+    0.9283854166666666,
+    0.8671875,
+    0.9557291666666666
+   ]
+  },
+  "O_wallpack": {
+   "kind": "opening",
+   "size_m": [
+    0.4,
+    0.3
+   ],
+   "glow": true,
+   "notes": "wall-pack light",
+   "uv": [
+    0.982421875,
+    0.94921875,
+    0.994140625,
+    0.955078125
+   ]
+  },
+  "O_mural": {
+   "kind": "opening",
+   "size_m": [
+    5.0,
+    3.0
+   ],
+   "glow": false,
+   "notes": "mural: retro sunset, sea, palms",
+   "uv": [
+    0.173828125,
+    0.9283854166666666,
+    0.3173828125,
+    0.986328125
+   ]
+  },
+  "O_hangar_win": {
+   "kind": "opening",
+   "size_m": [
+    4.0,
+    0.8
+   ],
+   "glow": false,
+   "notes": "hangar door window band",
+   "uv": [
+    0.8671875,
+    0.953125,
+    0.982421875,
+    0.96875
+   ]
+  },
+  "O_ghost": {
+   "kind": "opening",
+   "size_m": [
+    6.0,
+    2.0
+   ],
+   "glow": false,
+   "notes": "faded painted wall sign (tint to the wall)",
+   "uv": [
+    0.5234375,
+    0.9283854166666666,
+    0.6962890625,
+    0.966796875
+   ]
+  },
+  "O_skylight": {
+   "kind": "opening",
+   "size_m": [
+    1.2,
+    2.4
+   ],
+   "glow": false,
+   "notes": "skylight, seen from above",
+   "uv": [
+    0.458984375,
+    0.9283854166666666,
+    0.494140625,
+    0.974609375
+   ]
+  },
+  "O_hatch": {
+   "kind": "opening",
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "glow": false,
+   "notes": "roof hatch, seen from above",
+   "uv": [
+    0.966796875,
+    0.9283854166666666,
+    0.99609375,
+    0.9479166666666666
+   ]
+  }
+ }
+}

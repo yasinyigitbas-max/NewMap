@@ -1,0 +1,28 @@
+{
+ "name": "ranch_peach",
+ "about": "The kit's ranch_peach (assets/coronado_kit/buildings/houses/ranch_peach) described as a spec: same footprint, roof, openings, porch and chimney, so the generated levels can be set beside today's model.",
+ "atlas": "bld",
+ "tint_from": "assets/coronado_kit/buildings/houses/ranch_peach/house_ranch_peach_near.glb",
+ "budget": 375,
+ "style": {"wall": "W_stucco", "roof": "R_comp", "trim": "S_white", "soffit": "S_soffit",
+           "window": "O_win_dh_white", "door": "O_door_white", "small": "O_small_white",
+           "shutters": false, "casing": true, "corner_boards": false, "eave_tails": true},
+ "blocks": [
+  {"id": "main", "x0": -5.5, "y0": -4.0, "x1": 5.5, "y1": 4.0, "floor": 0.5, "plate": 3.5,
+   "roof": {"type": "gable", "ridge": "x", "rise": 2.0, "overhang": 0.45, "rake": 0.3}}
+ ],
+ "openings": [
+  {"side": "front", "kind": "window", "at": -4.0, "shutters": true},
+  {"side": "front", "kind": "window", "at": 4.0, "shutters": true},
+  {"side": "front", "kind": "door", "at": 1.4},
+  {"side": "left", "kind": "window", "at": -1.8},
+  {"side": "left", "kind": "window", "at": 1.8},
+  {"side": "right", "kind": "window", "at": 0.0},
+  {"side": "back", "kind": "window", "at": -3.0},
+  {"side": "back", "kind": "window", "at": 0.3},
+  {"side": "back", "kind": "small", "at": 3.0}
+ ],
+ "porch": {"side": "front", "span": [0.2, 2.6], "depth": 1.8, "floor": 0.5, "roof": "shed", "posts": [0.35, 2.45], "steps_at": [0.8, 2.0]},
+ "chimney": {"x0": 2.95, "y0": 0.85, "x1": 3.65, "y1": 1.55, "top": 6.0},
+ "extras": {"meter": ["right", -2.2], "ac": ["back", -1.4], "lamp_by_door": true, "number": true, "gable_vents": true, "crawl_vents": true}
+}

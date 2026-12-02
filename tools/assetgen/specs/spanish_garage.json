@@ -1,0 +1,33 @@
+{
+ "name": "spanish_garage",
+ "about": "A new house, not in the kit: a Spanish-revival single storey under a clay hip roof, white stucco, dark wood trim and shutters, an attached gabled garage, a stucco chimney.",
+ "atlas": "bld",
+ "tints": {"W_stucco": "#efe4d2", "S_dark": "#4a3324", "S_white": "#efe4d2", "O_shutter": "#8a5a3a"},
+ "budget": 375,
+ "style": {"wall": "W_stucco", "roof": "R_clay", "trim": "S_dark", "soffit": "S_dark",
+           "window": "O_win_casement", "door": "O_door_spanish", "small": "O_small_dark", "garage": "O_garage_wood",
+           "shutters": false, "casing": false, "corner_boards": false, "eave_tails": true},
+ "blocks": [
+  {"id": "main", "x0": -5.0, "y0": -4.0, "x1": 5.0, "y1": 4.0, "floor": 0.3, "plate": 3.2,
+   "roof": {"type": "hip", "rise": 1.6, "overhang": 0.4}},
+  {"id": "garage", "x0": 5.0, "y0": -4.0, "x1": 9.0, "y1": 2.0, "floor": 0.0, "plate": 2.9,
+   "roof": {"type": "gable", "ridge": "x", "rise": 1.3, "overhang": 0.35, "rake": 0.3, "extend": {"start": 2.0}}}
+ ],
+ "openings": [
+  {"side": "front", "kind": "window", "at": -3.3, "shutters": true},
+  {"side": "front", "kind": "door", "at": 0.0},
+  {"side": "front", "kind": "window", "at": 3.0, "shutters": true},
+  {"side": "left", "kind": "window", "at": -1.8},
+  {"side": "left", "kind": "window", "at": 1.8},
+  {"side": "back", "kind": "window", "at": -3.0},
+  {"side": "back", "kind": "french", "at": 0.2},
+  {"side": "back", "kind": "small", "at": 3.2},
+  {"side": "right", "kind": "window", "at": 3.0},
+  {"block": 1, "side": "front", "kind": "garage", "at": 7.0},
+  {"block": 1, "side": "right", "kind": "door", "at": -0.5},
+  {"block": 1, "side": "back", "kind": "small", "at": 7.0}
+ ],
+ "porch": {"side": "front", "span": [-1.3, 1.3], "depth": 1.5, "floor": 0.3, "roof": "shed", "posts": [-1.15, 1.15], "steps_at": [-0.7, 0.7]},
+ "chimney": {"x0": -3.0, "y0": 1.2, "x1": -2.3, "y1": 1.9, "top": 5.5, "region": "W_stucco"},
+ "extras": {"meter": ["left", 0.0], "ac": ["back", 2.0], "lamp_by_door": true, "number": true, "gable_vents": true, "crawl_vents": false}
+}

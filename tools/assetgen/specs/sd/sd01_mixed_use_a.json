@@ -1,0 +1,73 @@
+{
+ "kind": "tower",
+ "about": "5-storey podium block (Little Italy style): shops along the street, four floors of flats with balconies over them, brick upper floors.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -21,
+   "y0": -10,
+   "x1": 21,
+   "y1": 10,
+   "floors": 1,
+   "floor_h": 4.8,
+   "facade": "shop",
+   "wall": "W_concrete",
+   "bay": 4.2,
+   "pier_w": 0.6,
+   "awning": "AW_navy",
+   "sign": "SG_cafe",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "blank": [
+    "left",
+    "right"
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "pilasters": 1
+  },
+  {
+   "x0": -21,
+   "y0": -10,
+   "x1": 21,
+   "y1": 10,
+   "floors": 4,
+   "floor_h": 3.2,
+   "facade": "punched",
+   "wall": "W_brick",
+   "window": "O_apt_slider",
+   "balconies": true,
+   "bay": 4.2,
+   "pier_w": 0.6,
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "belts": true,
+   "sills": true,
+   "pilasters": 2
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
+ },
+ "tints": {
+  "W_brick": "#b9806a",
+  "S_wconcrete": "#d8d2c6"
+ },
+ "class": "apartment_large",
+ "name": "sd01_mixed_use_a"
+}

@@ -1,0 +1,99 @@
+{
+ "kind": "tower",
+ "about": "Regional mall anchor store: a tall blank box with an entrance bay, a big sign, a canopy (Mission Valley).",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -35,
+   "y0": -25,
+   "x1": 35,
+   "y1": 25,
+   "floors": 2,
+   "floor_h": 6.0,
+   "facade": "punched",
+   "wall": "W_sand",
+   "window": "O_louver",
+   "bay": 10.0,
+   "pier_w": 1.0,
+   "blank": [
+    "left",
+    "right",
+    "back"
+   ],
+   "doors": [
+    [
+     "back",
+     -20,
+     "O_rollup"
+    ],
+    [
+     "back",
+     -12,
+     "O_rollup"
+    ]
+   ],
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "tower_el": {
+    "side": "front",
+    "at": 0,
+    "w": 12,
+    "d": 6,
+    "h": 5,
+    "cap": "pyramid",
+    "sign": "SG_market"
+   },
+   "docks": [
+    [
+     "back",
+     -6
+    ],
+    [
+     "back",
+     0
+    ],
+    [
+     "back",
+     6
+    ]
+   ],
+   "wallpacks": true,
+   "bands": [
+    [
+     10.5,
+     0.4,
+     "S_accent"
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "skylights": true
+ },
+ "tints": {
+  "W_stucco": "#e1d2b9",
+  "W_sand": "#e1d2b9",
+  "S_accent": "#b5835a"
+ },
+ "podium": {
+  "h": 7.0,
+  "wall": "W_stucco",
+  "storefronts": false,
+  "entrance": {
+   "side": "front",
+   "at": 0,
+   "w": 2.4
+  }
+ },
+ "class": "civic",
+ "name": "sd17_mall_anchor_a"
+}

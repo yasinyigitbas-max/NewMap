@@ -1,0 +1,57 @@
+{
+ "kind": "tower",
+ "about": "Community college library and learning centre: brick base, a glass reading-room floor above.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -22,
+   "y0": -14,
+   "x1": 22,
+   "y1": 14,
+   "floors": 1,
+   "floor_h": 4.5,
+   "facade": "punched",
+   "wall": "W_brick",
+   "window": "O_civic_win",
+   "bay": 3.0,
+   "pier_w": 0.7,
+   "doors": [
+    [
+     "front",
+     0,
+     "O_civic_door"
+    ]
+   ],
+   "cornice": {
+    "h": 0.4,
+    "out": 0.3
+   },
+   "sills": true
+  },
+  {
+   "x0": -22,
+   "y0": -14,
+   "x1": 22,
+   "y1": 14,
+   "floors": 2,
+   "floor_h": 4.0,
+   "facade": "curtain",
+   "bay": 3.0
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_brick": "#9c6450",
+  "S_glass": "#587b8e"
+ },
+ "class": "civic",
+ "name": "sd37_community_college_b"
+}

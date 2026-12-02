@@ -1,0 +1,53 @@
+{
+ "kind": "tower",
+ "about": "Gym in a former supermarket: brick, a long glass front, black awnings.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -18.0,
+   "y0": -14.0,
+   "x1": 18.0,
+   "y1": 14.0,
+   "floors": 1,
+   "floor_h": 6.0,
+   "facade": "shop",
+   "wall": "W_brick",
+   "bay": 6.0,
+   "pier_w": 0.5,
+   "sign": "SG_rec",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "back",
+     8,
+     "O_rollup"
+    ]
+   ],
+   "awning": "AW_black",
+   "sign_band": {
+    "h": 0.9
+   },
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "hoods": true,
+   "wallpacks": true
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "skylights": true
+ },
+ "tints": {
+  "W_brick": "#8c6553"
+ },
+ "class": "corner_shop",
+ "name": "sd24_gym_b"
+}

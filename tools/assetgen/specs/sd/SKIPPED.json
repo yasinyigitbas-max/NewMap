@@ -1,0 +1,25 @@
+{
+ "hero": [
+  "16 convention centre",
+  "30 airport terminal and control tower",
+  "33 historic train depot",
+  "47 cruise ship terminal",
+  "55 downtown ballpark",
+  "56 arena",
+  "57 museum and park complex",
+  "58 aquarium",
+  "59 amphitheatre",
+  "61 zoo entrance"
+ ],
+ "not a building, or a shape the generator does not make yet": [
+  "31 trolley stations (open platform canopies)",
+  "42 power substation (an equipment yard)",
+  "51 tank farms (cylinders)",
+  "52 Quonset huts (curved roofs)",
+  "63 freeway overpasses",
+  "64 elevated trolley track",
+  "65 harbour bridges",
+  "67 billboards and pole signs (props)",
+  "34 (the mosque and temple variants: domes)"
+ ]
+}

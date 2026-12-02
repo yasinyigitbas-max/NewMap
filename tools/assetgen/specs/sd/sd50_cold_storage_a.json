@@ -1,0 +1,72 @@
+{
+ "about": "Cold storage warehouse: a tall blank insulated-panel box, a row of dock doors.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_imp",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -25.0,
+   "y0": -17.5,
+   "x1": 25.0,
+   "y1": 17.5,
+   "floor": 0.0,
+   "plate": 12.0,
+   "roof": {
+    "type": "flat",
+    "parapet": 1.0
+   }
+  }
+ ],
+ "openings": [],
+ "tints": {
+  "W_concrete": "#e6e6e2",
+  "S_accent": "#1f6fb2"
+ },
+ "class": "warehouse",
+ "require": [
+  "roof_feature"
+ ],
+ "name": "sd50_cold_storage_a",
+ "dress": {
+  "docks": [
+   [
+    "front",
+    -18
+   ],
+   [
+    "front",
+    -9
+   ],
+   [
+    "front",
+    0
+   ],
+   [
+    "front",
+    9
+   ],
+   [
+    "front",
+    18
+   ]
+  ],
+  "rtu": 4,
+  "wallpacks": true,
+  "bands": [
+   [
+    11.0,
+    0.5,
+    "S_accent"
+   ]
+  ]
+ }
+}

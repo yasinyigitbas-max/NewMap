@@ -1,0 +1,59 @@
+{
+ "kind": "tower",
+ "about": "High school classroom building: 2 storeys of ribbon windows, a covered walkway along the front.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -30,
+   "y0": -9,
+   "x1": 30,
+   "y1": 9,
+   "floors": 2,
+   "floor_h": 3.8,
+   "facade": "ribbon",
+   "wall": "W_sand",
+   "bay": 5.0,
+   "pier_w": 0.6,
+   "doors": [
+    [
+     "front",
+     -15,
+     "O_apt_door"
+    ],
+    [
+     "front",
+     15,
+     "O_apt_door"
+    ],
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "canopy": {
+    "depth": 3.0,
+    "z": 3.3
+   },
+   "canopy_sides": [
+    "front"
+   ],
+   "wallpacks": true
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_stucco": "#e2d7c2",
+  "W_sand": "#e2d7c2"
+ },
+ "class": "civic",
+ "name": "sd35_high_school_b"
+}

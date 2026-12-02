@@ -1,0 +1,51 @@
+{
+ "kind": "tower",
+ "about": "Music venue in an old brick theatre front: arched-reading windows, a marquee.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -9.0,
+   "y0": -15.0,
+   "x1": 9.0,
+   "y1": 15.0,
+   "floors": 1,
+   "floor_h": 8.0,
+   "facade": "shop",
+   "wall": "W_brick",
+   "bay": 4.5,
+   "pier_w": 0.5,
+   "sign": "SG_theatre",
+   "storefront": "O_civic_win",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "cornice": {
+    "h": 0.8,
+    "out": 0.5
+   },
+   "pilasters": 1,
+   "sign_band": {
+    "z": 4.0,
+    "h": 1.2
+   }
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_brick": "#8b4d3e"
+ },
+ "class": "corner_shop",
+ "name": "sd26_nightclub_b"
+}

@@ -1,0 +1,272 @@
+{
+ "about": "Suburban megachurch: a wide hipped auditorium, a glass entry, a stucco bell tower.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_stucco",
+  "roof": "R_clay",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_casement",
+  "door": "O_apt_door",
+  "small": "O_small_white",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -22,
+   "y0": -16,
+   "x1": 22,
+   "y1": 16,
+   "floor": 0.2,
+   "plate": 8.0,
+   "roof": {
+    "type": "hip",
+    "rise": 4.0,
+    "overhang": 0.6
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -4,
+   "kind": "door",
+   "style": "O_civic_door",
+   "w": 1.8,
+   "h": 2.8
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door",
+   "style": "O_civic_door",
+   "w": 1.8,
+   "h": 2.8
+  },
+  {
+   "side": "front",
+   "at": 4,
+   "kind": "door",
+   "style": "O_civic_door",
+   "w": 1.8,
+   "h": 2.8
+  },
+  {
+   "side": "front",
+   "at": -18.667,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "front",
+   "at": -14.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "front",
+   "at": -9.333,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "front",
+   "at": 9.333,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "front",
+   "at": 14.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "front",
+   "at": 18.667,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "left",
+   "at": -12.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "left",
+   "at": -6.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "left",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "left",
+   "at": 6.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "left",
+   "at": 12.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "right",
+   "at": -12.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "right",
+   "at": -6.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "right",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "right",
+   "at": 6.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "right",
+   "at": 12.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_civic_win",
+   "w": 1.3,
+   "h": 2.8,
+   "sill": 1.2
+  },
+  {
+   "side": "back",
+   "at": -10,
+   "kind": "door"
+  },
+  {
+   "side": "back",
+   "at": 10,
+   "kind": "door"
+  }
+ ],
+ "tints": {
+  "W_stucco": "#e4d9c6"
+ },
+ "class": "civic",
+ "chimney": {
+  "x0": 22.05,
+  "y0": -16,
+  "x1": 25.0,
+  "y1": -13.05,
+  "top": 18.0,
+  "through": "side",
+  "region": "W_stucco",
+  "cap": "pyramid",
+  "cap_h": 4.0,
+  "cap_region": "S_metal",
+  "belfry": "O_louver"
+ },
+ "require": [
+  "gutter",
+  "downspout",
+  "chimney"
+ ],
+ "name": "sd34_church_b",
+ "dress": {
+  "quatrefoil": [
+   "front",
+   6.8
+  ],
+  "hoods": true
+ }
+}

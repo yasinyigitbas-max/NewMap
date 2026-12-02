@@ -1,0 +1,58 @@
+{
+ "kind": "tower",
+ "about": "Tyre and smog-check shop: two bays, a tyre-sign band, a navy awning over the office.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -9.0,
+   "y0": -6.0,
+   "x1": 9.0,
+   "y1": 6.0,
+   "floors": 1,
+   "floor_h": 4.8,
+   "facade": "shop",
+   "wall": "W_sand",
+   "bay": 18.0,
+   "pier_w": 0.5,
+   "sign": "SG_fuel",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "front",
+     -5,
+     "O_rollup"
+    ],
+    [
+     "front",
+     0,
+     "O_rollup"
+    ],
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "hoods": true,
+   "wallpacks": true,
+   "meter": [
+    "left",
+    0
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_stucco": "#e9e3d6"
+ },
+ "class": "warehouse",
+ "name": "sd28_auto_repair_b"
+}

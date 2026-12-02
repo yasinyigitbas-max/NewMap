@@ -1,0 +1,236 @@
+{
+ "about": "Mission-revival church: a front-gabled nave of white stucco, tall lancet windows, a bell tower with a tiled cap.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_stucco",
+  "roof": "R_clay",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_casement",
+  "door": "O_apt_door",
+  "small": "O_small_white",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -7,
+   "y0": -14,
+   "x1": 7,
+   "y1": 14,
+   "floor": 0.3,
+   "plate": 8.0,
+   "roof": {
+    "type": "gable",
+    "ridge": "y",
+    "rise": 4.5,
+    "overhang": 0.4,
+    "rake": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door",
+   "style": "O_civic_door",
+   "w": 1.8,
+   "h": 2.8
+  },
+  {
+   "side": "front",
+   "at": -4,
+   "kind": "window",
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 1.5
+  },
+  {
+   "side": "front",
+   "at": 4,
+   "kind": "window",
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 1.5
+  },
+  {
+   "side": "left",
+   "at": -10.833,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "left",
+   "at": -6.5,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "left",
+   "at": -2.167,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "left",
+   "at": 2.167,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "left",
+   "at": 6.5,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "left",
+   "at": 10.833,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "right",
+   "at": -10.833,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "right",
+   "at": -6.5,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "right",
+   "at": -2.167,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "right",
+   "at": 2.167,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "right",
+   "at": 6.5,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "right",
+   "at": 10.833,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "style": "O_lancet",
+   "w": 1.0,
+   "h": 3.0,
+   "sill": 2.0
+  },
+  {
+   "side": "back",
+   "at": 0,
+   "kind": "door"
+  }
+ ],
+ "tints": {
+  "W_stucco": "#f2ece0"
+ },
+ "class": "civic",
+ "chimney": {
+  "x0": 7.05,
+  "y0": -14,
+  "x1": 10.0,
+  "y1": -11.05,
+  "top": 16.0,
+  "through": "side",
+  "region": "W_stucco",
+  "cap": "pyramid",
+  "cap_h": 3.0,
+  "belfry": "O_louver"
+ },
+ "extras": {
+  "gable_vents": false
+ },
+ "require": [
+  "gutter",
+  "downspout",
+  "chimney"
+ ],
+ "name": "sd34_church_a",
+ "dress": {
+  "buttresses": {
+   "sides": [
+    "left",
+    "right"
+   ],
+   "n": 4,
+   "between": true
+  },
+  "quatrefoil": [
+   "front",
+   6.6
+  ]
+ }
+}

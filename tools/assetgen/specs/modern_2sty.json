@@ -1,0 +1,39 @@
+{
+ "name": "modern_2sty",
+ "about": "A new house, not in the kit: a two-storey modern box with a flat parapet roof, white stucco over a dark board-and-batten single-storey wing, deep window surrounds, a glass slider to the back.",
+ "atlas": "bld",
+ "tints": {"W_stucco": "#f1efe9", "W_bb": "#4f5559", "S_bb": "#4f5559", "S_dark": "#2b2d2f"},
+ "budget": 375,
+ "style": {"wall": "W_stucco", "roof": "R_flat", "trim": "S_dark", "soffit": "S_soffit",
+           "window": "O_win_modern", "door": "O_door_modern", "small": "O_small_dark", "parapet_cap": "S_concrete",
+           "shutters": false, "casing": false, "surround": true, "corner_boards": false, "eave_tails": false},
+ "blocks": [
+  {"id": "main", "x0": -5.0, "y0": -4.5, "x1": 5.0, "y1": 4.5, "floor": 0.2, "plate": 6.2, "storeys": 2,
+   "roof": {"type": "flat", "parapet": 0.5}},
+  {"id": "wing", "x0": -9.0, "y0": -4.5, "x1": -5.0, "y1": 1.5, "floor": 0.2, "plate": 3.4, "wall": "W_bb",
+   "roof": {"type": "flat", "parapet": 0.35}}
+ ],
+ "openings": [
+  {"side": "front", "kind": "door", "at": -2.6},
+  {"side": "front", "kind": "window", "at": 0.4, "w": 2.2},
+  {"side": "front", "kind": "window", "at": 3.4},
+  {"side": "front", "kind": "window", "at": -2.6, "storey": 1},
+  {"side": "front", "kind": "window", "at": 0.4, "storey": 1, "w": 2.2},
+  {"side": "front", "kind": "window", "at": 3.4, "storey": 1},
+  {"side": "right", "kind": "window", "at": -1.8},
+  {"side": "right", "kind": "window", "at": 1.8, "storey": 1},
+  {"side": "right", "kind": "small", "at": -1.8, "storey": 1},
+  {"side": "back", "kind": "slider", "at": 1.0},
+  {"side": "back", "kind": "window", "at": 3.6},
+  {"side": "back", "kind": "window", "at": -3.2},
+  {"side": "back", "kind": "window", "at": -2.2, "storey": 1},
+  {"side": "back", "kind": "window", "at": 2.2, "storey": 1},
+  {"side": "left", "kind": "window", "at": 3.0},
+  {"side": "left", "kind": "window", "at": 0.0, "storey": 1},
+  {"side": "left", "kind": "window", "at": 3.0, "storey": 1},
+  {"block": 1, "side": "front", "kind": "window", "at": -7.0, "w": 2.4},
+  {"block": 1, "side": "left", "kind": "window", "at": -1.5},
+  {"block": 1, "side": "back", "kind": "door", "at": -7.0}
+ ],
+ "extras": {"meter": ["right", 3.0], "ac": ["back", -1.0], "lamp_by_door": true, "number": true, "crawl_vents": false}
+}

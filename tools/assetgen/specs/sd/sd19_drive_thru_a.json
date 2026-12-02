@@ -1,0 +1,74 @@
+{
+ "kind": "tower",
+ "about": "Drive-thru burger restaurant: stucco box, a glass front and side, a sign, a drive-up window at the back.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -7.0,
+   "y0": -5.0,
+   "x1": 7.0,
+   "y1": 5.0,
+   "floors": 1,
+   "floor_h": 4.6,
+   "facade": "shop",
+   "wall": "W_sand",
+   "bay": 4.0,
+   "pier_w": 0.5,
+   "sign": "SG_cafe",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "back",
+     3,
+     "O_apt_door"
+    ],
+    [
+     "right",
+     0,
+     "O_apt_slider"
+    ]
+   ],
+   "awning": "AW_red",
+   "shop_sides": [
+    "front",
+    "left"
+   ],
+   "awning_sides": [
+    "front",
+    "left"
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "parapet_steps": [
+    [
+     "front",
+     0,
+     5,
+     1.4
+    ]
+   ],
+   "cornice": {
+    "h": 0.35,
+    "out": 0.3
+   },
+   "wallpacks": true,
+   "hoods": true
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_stucco": "#efe2c8",
+  "W_sand": "#efe2c8"
+ },
+ "class": "corner_shop",
+ "name": "sd19_drive_thru_a"
+}

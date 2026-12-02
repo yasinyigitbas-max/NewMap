@@ -1,0 +1,52 @@
+{
+ "kind": "tower",
+ "about": "Mercado: a brick-fronted neighbourhood market with a green awning and a roll-up delivery door.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -8.0,
+   "y0": -7.0,
+   "x1": 8.0,
+   "y1": 7.0,
+   "floors": 1,
+   "floor_h": 4.4,
+   "facade": "shop",
+   "wall": "W_brick",
+   "bay": 4.0,
+   "pier_w": 0.5,
+   "sign": "SG_market",
+   "storefront": "O_store_bars",
+   "doors": [
+    [
+     "back",
+     3,
+     "O_rollup"
+    ]
+   ],
+   "awning": "AW_green",
+   "mural": [
+    "left",
+    0
+   ],
+   "hoods": true,
+   "cornice": {
+    "h": 0.4,
+    "out": 0.25
+   }
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_brick": "#b07a5e"
+ },
+ "class": "corner_shop",
+ "name": "sd21_taco_shop_b"
+}

@@ -1,0 +1,168 @@
+{
+ "about": "Brewery in a sawtooth-era warehouse: siding walls, a low hip, a row of roll-ups at the loading side.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_metal_rib",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -18,
+   "y0": -12,
+   "x1": 18,
+   "y1": 12,
+   "floor": 0.0,
+   "plate": 6.5,
+   "roof": {
+    "type": "hip",
+    "rise": 2.2,
+    "overhang": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -11,
+   "kind": "garage",
+   "w": 4.0,
+   "h": 4.0
+  },
+  {
+   "side": "front",
+   "at": -5,
+   "kind": "garage",
+   "w": 4.0,
+   "h": 4.0
+  },
+  {
+   "side": "front",
+   "at": 8,
+   "kind": "garage",
+   "w": 4.0,
+   "h": 4.0
+  },
+  {
+   "side": "front",
+   "at": 2,
+   "kind": "door",
+   "style": "O_shopdoor",
+   "h": 3.0,
+   "w": 1.6
+  },
+  {
+   "side": "left",
+   "at": -8.8,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "left",
+   "at": -4.4,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "left",
+   "at": 0.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "left",
+   "at": 4.4,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "left",
+   "at": 8.8,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": -14.167,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": -8.5,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": -2.833,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": 2.833,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": 8.5,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": 14.167,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  }
+ ],
+ "tints": {
+  "W_siding": "#9aa7a6",
+  "W_metal_rib": "#9aa7a6"
+ },
+ "class": "warehouse",
+ "require": [
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd23_brewery_b",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  }
+ }
+}

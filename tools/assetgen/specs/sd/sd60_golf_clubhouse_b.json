@@ -1,0 +1,221 @@
+{
+ "about": "Golf clubhouse, modern: a flat roof, deep window surrounds, a glass pro-shop front.",
+ "atlas": "bld",
+ "style": {
+  "wall": "W_stucco",
+  "roof": "R_flat",
+  "trim": "S_dark",
+  "soffit": "S_soffit",
+  "window": "O_win_modern",
+  "door": "O_door_modern",
+  "small": "O_small_dark",
+  "surround": true,
+  "eave_tails": false,
+  "parapet_cap": "S_concrete"
+ },
+ "blocks": [
+  {
+   "x0": -18,
+   "y0": -9,
+   "x1": 18,
+   "y1": 9,
+   "floor": 0.2,
+   "plate": 4.6,
+   "roof": {
+    "type": "flat",
+    "parapet": 0.5
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -15.25,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "front",
+   "at": -11.75,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "front",
+   "at": -8.25,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "front",
+   "at": -4.75,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door",
+   "style": "O_door_modern"
+  },
+  {
+   "side": "front",
+   "at": 4.75,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "front",
+   "at": 8.25,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "front",
+   "at": 11.75,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "front",
+   "at": 15.25,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "back",
+   "at": -14.875,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "back",
+   "at": -10.625,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "back",
+   "at": -6.375,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "back",
+   "at": -2.125,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "back",
+   "at": 2.125,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "back",
+   "at": 6.375,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "back",
+   "at": 10.625,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "back",
+   "at": 14.875,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "left",
+   "at": -5.333,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": 5.333,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": -5.333,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": 5.333,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  }
+ ],
+ "tints": {
+  "W_stucco": "#f0ece4"
+ },
+ "class": "civic",
+ "require": [
+  "sill",
+  "surround",
+  "roof_feature"
+ ],
+ "name": "sd60_golf_clubhouse_b",
+ "dress": {
+  "rtu": 3
+ }
+}

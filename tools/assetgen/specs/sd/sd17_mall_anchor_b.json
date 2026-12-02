@@ -1,0 +1,72 @@
+{
+ "kind": "tower",
+ "about": "Mall anchor store, 1970s: brick-clad box, a glass entry pavilion, a deep entrance canopy.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -32,
+   "y0": -24,
+   "x1": 32,
+   "y1": 24,
+   "floors": 1,
+   "floor_h": 11.0,
+   "facade": "shop",
+   "wall": "W_brick",
+   "storefront": "O_storefront",
+   "bay": 8.0,
+   "pier_w": 2.0,
+   "sign": "SG_market",
+   "blank": [
+    "left",
+    "right"
+   ],
+   "doors": [
+    [
+     "back",
+     0,
+     "O_rollup"
+    ],
+    [
+     "back",
+     10,
+     "O_rollup"
+    ]
+   ],
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "pilasters": 2,
+   "sign_band": {
+    "z": 7.5,
+    "h": 1.6
+   },
+   "docks": [
+    [
+     "back",
+     -6
+    ],
+    [
+     "back",
+     6
+    ]
+   ],
+   "wallpacks": true
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "skylights": true
+ },
+ "tints": {
+  "W_brick": "#a8775f"
+ },
+ "class": "civic",
+ "name": "sd17_mall_anchor_b"
+}

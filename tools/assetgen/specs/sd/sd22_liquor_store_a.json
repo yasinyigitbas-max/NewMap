@@ -1,0 +1,59 @@
+{
+ "kind": "tower",
+ "about": "Corner liquor store: barred-reading glass front on two sides, a big sign band, stucco.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -7.0,
+   "y0": -6.0,
+   "x1": 7.0,
+   "y1": 6.0,
+   "floors": 1,
+   "floor_h": 4.4,
+   "facade": "shop",
+   "wall": "W_cmu",
+   "bay": 4.0,
+   "pier_w": 0.5,
+   "sign": "SG_market",
+   "storefront": "O_store_bars",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "shop_sides": [
+    "front",
+    "right"
+   ],
+   "awning_sides": [
+    "front",
+    "right"
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "mural": [
+    "left",
+    0
+   ],
+   "wallpacks": true
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_stucco": "#e2d8c6",
+  "W_cmu": "#d8cfbf"
+ },
+ "class": "corner_shop",
+ "name": "sd22_liquor_store_a"
+}

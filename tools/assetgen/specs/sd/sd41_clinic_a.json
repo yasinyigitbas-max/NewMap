@@ -1,0 +1,55 @@
+{
+ "kind": "tower",
+ "about": "Medical office building: 3 storeys of white panels and glass bands, a covered drop-off.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -15,
+   "y0": -10,
+   "x1": 15,
+   "y1": 10,
+   "floors": 3,
+   "floor_h": 4.0,
+   "facade": "ribbon",
+   "wall": "W_sand",
+   "bay": 3.75,
+   "pier_w": 0.6,
+   "doors": [
+    [
+     "front",
+     0,
+     "O_civic_door"
+    ],
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "portal": {
+    "side": "front",
+    "at": 0,
+    "w": 8,
+    "h": 4.2,
+    "d": 4.5,
+    "region": "S_accent"
+   }
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
+ },
+ "tints": {
+  "W_stucco": "#f2efe8",
+  "W_sand": "#f2efe8"
+ },
+ "class": "apartment",
+ "name": "sd41_clinic_a"
+}

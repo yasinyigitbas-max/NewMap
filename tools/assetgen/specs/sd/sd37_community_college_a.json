@@ -1,0 +1,42 @@
+{
+ "kind": "tower",
+ "about": "Community college classroom building: 3 storeys of concrete grid and glass, a stair tower of brick.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -26,
+   "y0": -12,
+   "x1": 26,
+   "y1": 12,
+   "floors": 3,
+   "floor_h": 4.0,
+   "facade": "grid",
+   "wall": "W_concrete",
+   "bay": 4.0,
+   "pier_w": 0.7,
+   "spandrel": "W_precast",
+   "stair_tower": {
+    "side": "left",
+    "at": 0,
+    "w": 5,
+    "d": 5
+   }
+  }
+ ],
+ "crown": {
+  "type": "penthouse",
+  "h": 3.5
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
+ },
+ "tints": {
+  "S_wconcrete": "#d9d4c9"
+ },
+ "class": "civic",
+ "name": "sd37_community_college_a"
+}

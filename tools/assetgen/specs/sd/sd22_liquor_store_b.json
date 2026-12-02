@@ -1,0 +1,57 @@
+{
+ "kind": "tower",
+ "about": "Corner market: brick, a navy awning along two streets, the door on the corner bay.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -6.5,
+   "y0": -6.5,
+   "x1": 6.5,
+   "y1": 6.5,
+   "floors": 1,
+   "floor_h": 4.2,
+   "facade": "shop",
+   "wall": "W_brick",
+   "bay": 3.25,
+   "pier_w": 0.5,
+   "sign": "SG_market",
+   "storefront": "O_grille",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "awning": "AW_navy",
+   "shop_sides": [
+    "front",
+    "left"
+   ],
+   "awning_sides": [
+    "front",
+    "left"
+   ],
+   "cornice": {
+    "h": 0.45,
+    "out": 0.3
+   },
+   "pilasters": 1,
+   "wallpacks": true
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_brick": "#a66a52"
+ },
+ "class": "corner_shop",
+ "name": "sd22_liquor_store_b"
+}

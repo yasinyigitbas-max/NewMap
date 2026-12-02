@@ -1,0 +1,94 @@
+{
+ "kind": "tower",
+ "about": "Student housing block: 6 storeys, two-tone stucco, a study-lounge glass corner on the ground floor.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -25,
+   "y0": -9,
+   "x1": 25,
+   "y1": 9,
+   "floors": 1,
+   "floor_h": 4.2,
+   "facade": "shop",
+   "wall": "W_concrete",
+   "storefront": "O_storefront",
+   "bay": 5.0,
+   "pier_w": 0.6,
+   "shop_sides": [
+    "front",
+    "right"
+   ],
+   "sign_band": {
+    "h": 0.9
+   }
+  },
+  {
+   "x0": -25,
+   "y0": -9,
+   "x1": 25,
+   "y1": 9,
+   "floors": 5,
+   "floor_h": 3.0,
+   "facade": "punched",
+   "wall": "W_sand",
+   "window": "O_apt_slider",
+   "bay": 3.1,
+   "pier_w": 0.6,
+   "sills": true,
+   "bays": [
+    [
+     "front",
+     -16,
+     4.5,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "front",
+     0,
+     4.5,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "front",
+     16,
+     4.5,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "back",
+     -8,
+     4.5,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "back",
+     8,
+     4.5,
+     0.8,
+     "W_panel"
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_stucco": "#e6dccb",
+  "W_sand": "#e6dccb",
+  "W_panel": "#c8643c"
+ },
+ "class": "apartment_large",
+ "name": "sd09_student_housing_a"
+}

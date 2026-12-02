@@ -1,0 +1,49 @@
+{
+ "kind": "tower",
+ "about": "Harbour-village shop strip: board-and-batten, shingle-reading roofline, green awnings.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -12.0,
+   "y0": -4.0,
+   "x1": 12.0,
+   "y1": 4.0,
+   "floors": 1,
+   "floor_h": 4.2,
+   "facade": "shop",
+   "wall": "W_bb",
+   "bay": 4.8,
+   "pier_w": 0.5,
+   "sign": "SG_boutique",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "awning": "AW_green",
+   "cornice": {
+    "h": 0.3,
+    "out": 0.2
+   },
+   "pilasters": 1
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_bb": "#a8b8a2"
+ },
+ "class": "shop_bays",
+ "frontage_m": 24,
+ "name": "sd29_boardwalk_strip_b"
+}

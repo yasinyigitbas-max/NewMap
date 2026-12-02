@@ -1,0 +1,142 @@
+{
+ "about": "Recycling sorting shed: an open-fronted-reading metal shed with three wide roll-ups.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_metal_rib",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -20.0,
+   "y0": -12.5,
+   "x1": 20.0,
+   "y1": 12.5,
+   "floor": 0.0,
+   "plate": 10.0,
+   "roof": {
+    "type": "gable",
+    "ridge": "x",
+    "rise": 2.5,
+    "overhang": 0.4,
+    "rake": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -12,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 12,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "back",
+   "at": 0,
+   "kind": "door"
+  },
+  {
+   "side": "left",
+   "at": -8.625,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 7.8
+  },
+  {
+   "side": "left",
+   "at": -2.875,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 7.8
+  },
+  {
+   "side": "left",
+   "at": 2.875,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 7.8
+  },
+  {
+   "side": "left",
+   "at": 8.625,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 7.8
+  },
+  {
+   "side": "right",
+   "at": -8.625,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 7.8
+  },
+  {
+   "side": "right",
+   "at": -2.875,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 7.8
+  },
+  {
+   "side": "right",
+   "at": 2.875,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 7.8
+  },
+  {
+   "side": "right",
+   "at": 8.625,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 7.8
+  }
+ ],
+ "tints": {
+  "W_metal_rib": "#8f9a90"
+ },
+ "class": "warehouse",
+ "require": [
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd54_recycling_shed_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  }
+ }
+}

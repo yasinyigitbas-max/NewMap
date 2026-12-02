@@ -1,0 +1,60 @@
+{
+ "kind": "tower",
+ "about": "Parking structure: 5 open decks, concrete spandrels, a stair-and-lift tower.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -30,
+   "y0": -20,
+   "x1": 30,
+   "y1": 20,
+   "floors": 5,
+   "floor_h": 3.0,
+   "facade": "grid",
+   "wall": "W_concrete",
+   "glass": "S_dark",
+   "bay": 8.0,
+   "pier_w": 0.8,
+   "recess": 0.6,
+   "spandrel": "W_precast",
+   "stair_tower": {
+    "side": "front",
+    "at": -24,
+    "w": 5,
+    "d": 5
+   },
+   "screens": [
+    [
+     "front",
+     0,
+     16,
+     3.5,
+     14.0
+    ],
+    [
+     "left",
+     0,
+     12,
+     3.5,
+     14.0
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "penthouse",
+  "h": 3.0
+ },
+ "roof": {
+  "ac": 0,
+  "hatch": false,
+  "vents": 0
+ },
+ "tints": {
+  "S_wconcrete": "#cbc6bb",
+  "W_precast": "#cbc6bb"
+ },
+ "class": "warehouse",
+ "name": "sd66_parking_garage_a"
+}

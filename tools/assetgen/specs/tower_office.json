@@ -1,0 +1,14 @@
+{
+ "kind": "tower", "name": "tower_office",
+ "about": "A new 45-storey office tower for a downtown (San Diego mainland scale): a stone-coloured podium with shopfronts, a concrete grid shaft, two curtain-wall setbacks, a spire.",
+ "atlas": "city", "floor_h": 3.8,
+ "tints": {"W_concrete": "#d6d0c4", "S_wconcrete": "#d6d0c4", "S_glass": "#5d7a8c", "S_metal": "#b9bec4"},
+ "podium": {"h": 7.0, "x0": -19, "y0": -16, "x1": 19, "y1": 16, "wall": "W_concrete", "storefronts": true, "entrance": {"side": "front", "at": 0.0, "w": 2.4}, "canopy": true},
+ "tiers": [
+  {"x0": -15, "y0": -13, "x1": 15, "y1": 13, "floors": 20, "facade": "grid", "wall": "W_concrete", "bay": 3.0, "pier_w": 0.8},
+  {"x0": -12, "y0": -10.5, "x1": 12, "y1": 10.5, "floors": 15, "facade": "curtain", "bay": 3.0},
+  {"x0": -8, "y0": -7, "x1": 8, "y1": 7, "floors": 9, "facade": "curtain", "bay": 2.7}
+ ],
+ "crown": {"type": "spire", "h": 22.0},
+ "roof": {"ac": 2}
+}

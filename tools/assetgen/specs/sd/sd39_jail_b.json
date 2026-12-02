@@ -1,0 +1,63 @@
+{
+ "kind": "tower",
+ "about": "County jail, low-rise: 3 storeys, a sally-port of roll-up doors, a few narrow windows.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -30,
+   "y0": -20,
+   "x1": 30,
+   "y1": 20,
+   "floors": 3,
+   "floor_h": 3.6,
+   "facade": "punched",
+   "wall": "W_cmu",
+   "window": "O_louver",
+   "sill": 1.6,
+   "bay": 4.0,
+   "pier_w": 1.0,
+   "doors": [
+    [
+     "back",
+     -6,
+     "O_rollup"
+    ],
+    [
+     "back",
+     0,
+     "O_rollup"
+    ],
+    [
+     "front",
+     0,
+     "O_civic_door"
+    ]
+   ],
+   "hoods": true,
+   "wallpacks": true,
+   "bands": [
+    [
+     3.4,
+     0.25,
+     "S_accent"
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_concrete": "#c4bfb4",
+  "W_cmu": "#c4bfb4",
+  "S_accent": "#8a8378"
+ },
+ "class": "civic",
+ "name": "sd39_jail_b"
+}

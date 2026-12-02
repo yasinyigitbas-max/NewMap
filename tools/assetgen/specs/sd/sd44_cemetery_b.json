@@ -1,0 +1,58 @@
+{
+ "kind": "tower",
+ "about": "Mausoleum: a low stone-coloured block with a bronze door, blank walls, a heavy cornice.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -9,
+   "y0": -6,
+   "x1": 9,
+   "y1": 6,
+   "floors": 1,
+   "floor_h": 5.0,
+   "facade": "punched",
+   "wall": "W_precast",
+   "window": "O_lancet",
+   "sill": 1.0,
+   "bay": 4.0,
+   "pier_w": 1.0,
+   "blank": [
+    "front",
+    "back"
+   ],
+   "doors": [
+    [
+     "front",
+     0,
+     "O_civic_door"
+    ]
+   ],
+   "parapet": 1.2,
+   "cornice": {
+    "h": 0.8,
+    "out": 0.5
+   },
+   "pilasters": 1,
+   "bands": [
+    [
+     0.0,
+     0.8,
+     "S_concrete"
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 0
+ },
+ "tints": {
+  "W_concrete": "#d8d0bf",
+  "W_precast": "#d8d0bf"
+ },
+ "class": "civic",
+ "name": "sd44_cemetery_b"
+}

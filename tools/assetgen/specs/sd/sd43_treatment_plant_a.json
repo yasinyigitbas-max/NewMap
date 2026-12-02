@@ -1,0 +1,143 @@
+{
+ "about": "Water treatment operations building: a concrete box under a low metal gable, roll-up doors to the pump hall.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_precast",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_louver",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -15,
+   "y0": -9,
+   "x1": 15,
+   "y1": 9,
+   "floor": 0.0,
+   "plate": 7.0,
+   "roof": {
+    "type": "gable",
+    "ridge": "x",
+    "rise": 1.8,
+    "overhang": 0.3,
+    "rake": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -6,
+   "kind": "garage",
+   "w": 4.0,
+   "h": 4.0
+  },
+  {
+   "side": "front",
+   "at": 6,
+   "kind": "garage",
+   "w": 4.0,
+   "h": 4.0
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door"
+  },
+  {
+   "side": "left",
+   "at": -5.333,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "left",
+   "at": 0.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "left",
+   "at": 5.333,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": -11.2,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": -5.6,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": 0.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": 5.6,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  },
+  {
+   "side": "back",
+   "at": 11.2,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.5
+  }
+ ],
+ "tints": {
+  "W_concrete": "#bcb8ae",
+  "W_precast": "#bcb8ae"
+ },
+ "class": "warehouse",
+ "require": [
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd43_treatment_plant_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  },
+  "louvres": [
+   [
+    "left",
+    0,
+    5.0
+   ]
+  ]
+ }
+}

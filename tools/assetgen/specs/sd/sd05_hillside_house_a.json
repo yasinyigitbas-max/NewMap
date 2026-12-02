@@ -1,0 +1,133 @@
+{
+ "about": "Canyon-rim house on a tall concrete foundation (the downhill side): a long stair to the door, a deck-like porch, a low gable.",
+ "atlas": "bld",
+ "style": {
+  "wall": "W_bb",
+  "roof": "R_comp",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_modern",
+  "door": "O_door_modern",
+  "small": "O_small_white",
+  "garage": "O_garage_panel",
+  "corner_boards": true,
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -6,
+   "y0": -4,
+   "x1": 6,
+   "y1": 4,
+   "floor": 2.6,
+   "plate": 5.6,
+   "roof": {
+    "type": "gable",
+    "ridge": "x",
+    "rise": 1.6,
+    "overhang": 0.6,
+    "rake": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -4.15,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "shutters": true
+  },
+  {
+   "side": "front",
+   "at": -1.65,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "shutters": true
+  },
+  {
+   "side": "front",
+   "at": 1.6,
+   "kind": "door"
+  },
+  {
+   "side": "front",
+   "at": 4.2,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -3.6,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 3.6,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": -1.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": 1.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": -1.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": 1.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  }
+ ],
+ "tints": {
+  "W_bb": "#8e9a8a"
+ },
+ "class": "house",
+ "chimney": {
+  "x0": 3.2,
+  "y0": 0.8,
+  "x1": 3.9,
+  "y1": 1.5,
+  "top": 8.4
+ },
+ "extras": {
+  "gable_vents": true
+ },
+ "require": [
+  "sill",
+  "gutter",
+  "downspout",
+  "rail"
+ ],
+ "name": "sd05_hillside_house_a"
+}

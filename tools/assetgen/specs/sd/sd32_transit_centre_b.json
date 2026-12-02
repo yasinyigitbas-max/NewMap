@@ -1,0 +1,64 @@
+{
+ "kind": "tower",
+ "about": "Bus depot office and drivers building: two floors of ribbon windows over a brick base.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -16,
+   "y0": -9,
+   "x1": 16,
+   "y1": 9,
+   "floors": 1,
+   "floor_h": 4.0,
+   "facade": "punched",
+   "wall": "W_brick",
+   "window": "O_ribbon",
+   "bay": 4.0,
+   "pier_w": 0.6,
+   "doors": [
+    [
+     "front",
+     0,
+     "O_civic_door"
+    ]
+   ],
+   "portal": {
+    "side": "front",
+    "at": 0,
+    "w": 6,
+    "h": 4.2,
+    "d": 2.5,
+    "region": "S_acm"
+   }
+  },
+  {
+   "x0": -16,
+   "y0": -9,
+   "x1": 16,
+   "y1": 9,
+   "floors": 1,
+   "floor_h": 3.6,
+   "facade": "ribbon",
+   "wall": "W_concrete",
+   "bay": 4.0,
+   "cornice": {
+    "h": 0.3,
+    "out": 0.2
+   }
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_brick": "#a77560"
+ },
+ "class": "civic",
+ "name": "sd32_transit_centre_b"
+}

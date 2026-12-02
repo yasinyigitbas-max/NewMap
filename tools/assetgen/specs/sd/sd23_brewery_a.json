@@ -1,0 +1,143 @@
+{
+ "about": "Brewery taproom in a converted warehouse: a metal gable, two roll-up doors opened to the patio, clerestory windows.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_brick",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -15,
+   "y0": -10,
+   "x1": 15,
+   "y1": 10,
+   "floor": 0.0,
+   "plate": 6.0,
+   "roof": {
+    "type": "gable",
+    "ridge": "y",
+    "rise": 2.5,
+    "overhang": 0.3,
+    "rake": 0.2
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -6,
+   "kind": "garage",
+   "w": 4.0,
+   "h": 3.8
+  },
+  {
+   "side": "front",
+   "at": 6,
+   "kind": "garage",
+   "w": 4.0,
+   "h": 3.8
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door",
+   "style": "O_shopdoor",
+   "h": 3.0,
+   "w": 1.6
+  },
+  {
+   "side": "left",
+   "at": -7.05,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.3
+  },
+  {
+   "side": "left",
+   "at": -2.35,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.3
+  },
+  {
+   "side": "left",
+   "at": 2.35,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.3
+  },
+  {
+   "side": "left",
+   "at": 7.05,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.3
+  },
+  {
+   "side": "right",
+   "at": -7.05,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.3
+  },
+  {
+   "side": "right",
+   "at": -2.35,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.3
+  },
+  {
+   "side": "right",
+   "at": 2.35,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.3
+  },
+  {
+   "side": "right",
+   "at": 7.05,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.3
+  },
+  {
+   "side": "back",
+   "at": 0,
+   "kind": "door"
+  }
+ ],
+ "tints": {
+  "W_brick": "#a5694f"
+ },
+ "class": "warehouse",
+ "require": [
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd23_brewery_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "mural": [
+   "left",
+   0
+  ]
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "about": "Modern ADU: 4.5 x 7 m, board-and-batten under a shed roof, a glass slider.",
+ "atlas": "bld",
+ "style": {
+  "wall": "W_bb",
+  "roof": "R_metal",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_modern",
+  "door": "O_door_craftsman",
+  "small": "O_small_white",
+  "garage": "O_garage_panel",
+  "corner_boards": false,
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -3.5,
+   "y0": -2.25,
+   "x1": 3.5,
+   "y1": 2.25,
+   "floor": 0.15,
+   "plate": 2.8,
+   "roof": {
+    "type": "shed",
+    "rise": 0.8,
+    "overhang": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -1.3,
+   "kind": "slider"
+  },
+  {
+   "side": "front",
+   "at": 1.9,
+   "kind": "window"
+  },
+  {
+   "side": "right",
+   "at": 0,
+   "kind": "window"
+  }
+ ],
+ "tints": {
+  "W_bb": "#5f6b70"
+ },
+ "class": "adu",
+ "extras": {
+  "gable_vents": false,
+  "lamp_by_door": false,
+  "number": false
+ },
+ "require": [],
+ "name": "sd06_adu_b"
+}

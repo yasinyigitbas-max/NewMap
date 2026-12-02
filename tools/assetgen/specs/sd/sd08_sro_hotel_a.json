@@ -1,0 +1,84 @@
+{
+ "kind": "tower",
+ "about": "Old downtown SRO hotel: 5 storeys of brick, tall punched windows, shops at the street, a painted sign.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -12,
+   "y0": -8,
+   "x1": 12,
+   "y1": 8,
+   "floors": 1,
+   "floor_h": 4.6,
+   "facade": "shop",
+   "wall": "W_brick",
+   "bay": 4.0,
+   "pier_w": 0.8,
+   "sign": "SG_hotel",
+   "awning": "AW_red",
+   "blank": [
+    "left",
+    "right"
+   ],
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "sign_band": {
+    "h": 0.8,
+    "region": "S_brick"
+   }
+  },
+  {
+   "x0": -12,
+   "y0": -8,
+   "x1": 12,
+   "y1": 8,
+   "floors": 4,
+   "floor_h": 3.2,
+   "facade": "punched",
+   "wall": "W_brick",
+   "window": "O_civic_win",
+   "sill": 0.5,
+   "bay": 2.4,
+   "pier_w": 0.8,
+   "blank": [
+    "left",
+    "right"
+   ],
+   "cornice": {
+    "h": 0.7,
+    "out": 0.45
+   },
+   "belts": true,
+   "sills": true,
+   "pilasters": 3,
+   "fire_escape": {
+    "side": "front",
+    "at": 7.5
+   },
+   "ghost": [
+    "left",
+    0,
+    13.5
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2,
+  "tank": true
+ },
+ "tints": {
+  "W_brick": "#a7684f",
+  "O_ghost": "#a7684f"
+ },
+ "class": "apartment",
+ "name": "sd08_sro_hotel_a"
+}

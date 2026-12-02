@@ -1,0 +1,79 @@
+{
+ "kind": "tower",
+ "about": "Parking structure with ground-floor shops: retail along the street, 4 decks above.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -25,
+   "y0": -18,
+   "x1": 25,
+   "y1": 18,
+   "floors": 1,
+   "floor_h": 4.5,
+   "facade": "shop",
+   "wall": "W_concrete",
+   "bay": 6.25,
+   "pier_w": 0.8,
+   "sign": "SG_parking",
+   "blank": [
+    "left",
+    "right"
+   ],
+   "doors": [
+    [
+     "back",
+     0,
+     "O_rollup"
+    ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   }
+  },
+  {
+   "x0": -25,
+   "y0": -18,
+   "x1": 25,
+   "y1": 18,
+   "floors": 4,
+   "floor_h": 3.0,
+   "facade": "grid",
+   "wall": "W_concrete",
+   "glass": "S_dark",
+   "bay": 8.3,
+   "pier_w": 0.8,
+   "recess": 0.6,
+   "spandrel": "W_precast",
+   "stair_tower": {
+    "side": "front",
+    "at": 20,
+    "w": 5,
+    "d": 5
+   },
+   "screens": [
+    [
+     "front",
+     -6,
+     14,
+     6.0,
+     15.5
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 0,
+  "hatch": false,
+  "vents": 0
+ },
+ "tints": {
+  "S_wconcrete": "#d2cdc2",
+  "W_precast": "#d2cdc2"
+ },
+ "class": "warehouse",
+ "name": "sd66_parking_garage_b"
+}

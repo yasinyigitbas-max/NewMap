@@ -1,0 +1,122 @@
+{
+ "about": "Data centre: a long windowless box, louvred plant along the roof, two service doors.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_tiltup",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -30.0,
+   "y0": -20.0,
+   "x1": 30.0,
+   "y1": 20.0,
+   "floor": 0.0,
+   "plate": 9.0,
+   "roof": {
+    "type": "flat",
+    "parapet": 1.5
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "back",
+   "at": 0,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": -10,
+   "kind": "door"
+  },
+  {
+   "side": "front",
+   "at": 10,
+   "kind": "door"
+  }
+ ],
+ "tints": {
+  "W_concrete": "#c9cdd0",
+  "W_tiltup": "#c9cdd0",
+  "S_accent": "#53606b"
+ },
+ "class": "warehouse",
+ "require": [
+  "roof_feature"
+ ],
+ "name": "sd53_data_centre_a",
+ "dress": {
+  "louvres": [
+   [
+    "left",
+    -14,
+    6.0
+   ],
+   [
+    "left",
+    -7,
+    6.0
+   ],
+   [
+    "left",
+    0,
+    6.0
+   ],
+   [
+    "left",
+    7,
+    6.0
+   ],
+   [
+    "left",
+    14,
+    6.0
+   ],
+   [
+    "right",
+    -14,
+    6.0
+   ],
+   [
+    "right",
+    -7,
+    6.0
+   ],
+   [
+    "right",
+    0,
+    6.0
+   ],
+   [
+    "right",
+    7,
+    6.0
+   ],
+   [
+    "right",
+    14,
+    6.0
+   ]
+  ],
+  "rtu": 8,
+  "wallpacks": true,
+  "hoods": true,
+  "bands": [
+   [
+    7.6,
+    0.4,
+    "S_accent"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "kind": "tower",
+ "about": "38-storey residential tower: stucco with punched windows and balconies, two setbacks, a water tank on the roof.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -17,
+   "y0": -11,
+   "x1": 17,
+   "y1": 11,
+   "floors": 22,
+   "floor_h": 3.1,
+   "facade": "punched",
+   "wall": "W_sand",
+   "window": "O_apt_slider",
+   "balconies": true,
+   "bay": 3.4,
+   "pier_w": 0.6,
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   }
+  },
+  {
+   "x0": -13,
+   "y0": -9,
+   "x1": 13,
+   "y1": 9,
+   "floors": 12,
+   "floor_h": 3.1,
+   "facade": "punched",
+   "wall": "W_sand",
+   "window": "O_apt_slider",
+   "bay": 3.2,
+   "pier_w": 0.6
+  },
+  {
+   "x0": -9,
+   "y0": -7,
+   "x1": 9,
+   "y1": 7,
+   "floors": 4,
+   "floor_h": 3.1,
+   "facade": "curtain",
+   "bay": 3.0
+  }
+ ],
+ "crown": {
+  "type": "penthouse",
+  "h": 4
+ },
+ "roof": {
+  "ac": 2,
+  "tank": true
+ },
+ "tints": {
+  "W_stucco": "#eadfcd",
+  "W_sand": "#eadfcd"
+ },
+ "podium": {
+  "h": 5.5,
+  "wall": "W_concrete",
+  "storefronts": true,
+  "entrance": {
+   "side": "front",
+   "at": 0,
+   "w": 2.4
+  }
+ },
+ "class": "tower",
+ "name": "sd03_res_tower_b"
+}

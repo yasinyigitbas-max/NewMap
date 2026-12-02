@@ -1,0 +1,46 @@
+{
+ "kind": "tower",
+ "about": "14-storey condo: a concrete grid frame with glass, a lobby podium, a crown of fins.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -14,
+   "y0": -12,
+   "x1": 14,
+   "y1": 12,
+   "floors": 14,
+   "floor_h": 3.1,
+   "facade": "grid",
+   "wall": "W_concrete",
+   "bay": 3.5,
+   "pier_w": 0.7,
+   "glass": "S_glass",
+   "spandrel": "W_precast"
+  }
+ ],
+ "crown": {
+  "type": "fins",
+  "h": 4.0
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "S_wconcrete": "#cfc9bd",
+  "S_glass": "#5f7d8e",
+  "W_precast": "#cfc9bd"
+ },
+ "podium": {
+  "h": 5.5,
+  "wall": "W_concrete",
+  "storefronts": true,
+  "entrance": {
+   "side": "front",
+   "at": 0,
+   "w": 2.4
+  }
+ },
+ "class": "tower",
+ "name": "sd02_midrise_condo_b"
+}

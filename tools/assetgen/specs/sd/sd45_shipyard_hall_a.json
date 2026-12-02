@@ -1,0 +1,156 @@
+{
+ "about": "Shipyard fabrication hall: a tall metal-clad shed with two big doors to the yard, clerestory windows.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_metal_rib",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -30.0,
+   "y0": -15.0,
+   "x1": 30.0,
+   "y1": 15.0,
+   "floor": 0.0,
+   "plate": 16.0,
+   "roof": {
+    "type": "gable",
+    "ridge": "x",
+    "rise": 4.0,
+    "overhang": 0.3,
+    "rake": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -15,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 15,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door"
+  },
+  {
+   "side": "back",
+   "at": 0,
+   "kind": "door"
+  },
+  {
+   "side": "left",
+   "at": -11.2,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 13.8
+  },
+  {
+   "side": "left",
+   "at": -5.6,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 13.8
+  },
+  {
+   "side": "left",
+   "at": 0.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 13.8
+  },
+  {
+   "side": "left",
+   "at": 5.6,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 13.8
+  },
+  {
+   "side": "left",
+   "at": 11.2,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 13.8
+  },
+  {
+   "side": "right",
+   "at": -11.2,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 13.8
+  },
+  {
+   "side": "right",
+   "at": -5.6,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 13.8
+  },
+  {
+   "side": "right",
+   "at": 0.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 13.8
+  },
+  {
+   "side": "right",
+   "at": 5.6,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 13.8
+  },
+  {
+   "side": "right",
+   "at": 11.2,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 13.8
+  }
+ ],
+ "tints": {
+  "W_metal_rib": "#7f8f99"
+ },
+ "class": "warehouse",
+ "require": [
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd45_shipyard_hall_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  }
+ }
+}

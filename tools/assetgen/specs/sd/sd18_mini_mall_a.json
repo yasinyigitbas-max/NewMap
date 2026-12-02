@@ -1,0 +1,81 @@
+{
+ "kind": "tower",
+ "about": "Two-storey corner mini-mall: shops with awnings below, offices above, a stair at the end.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -18,
+   "y0": -7,
+   "x1": 18,
+   "y1": 7,
+   "floors": 1,
+   "floor_h": 4.2,
+   "facade": "shop",
+   "wall": "W_sand",
+   "bay": 4.5,
+   "pier_w": 0.5,
+   "awning": "AW_green",
+   "sign": "SG_realty",
+   "shop_sides": [
+    "front",
+    "right"
+   ],
+   "awning_sides": [
+    "front",
+    "right"
+   ],
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "tower_el": {
+    "side": "front",
+    "at": 15.5,
+    "w": 5,
+    "d": 5,
+    "h": 3.5,
+    "cap": "pyramid"
+   }
+  },
+  {
+   "x0": -18,
+   "y0": -7,
+   "x1": 18,
+   "y1": 7,
+   "floors": 1,
+   "floor_h": 3.4,
+   "facade": "punched",
+   "wall": "W_sand",
+   "window": "O_ribbon",
+   "bay": 4.5,
+   "pier_w": 0.5,
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "sills": true
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
+ },
+ "tints": {
+  "W_stucco": "#e5d6bd",
+  "W_sand": "#e5d6bd"
+ },
+ "class": "shop_bays",
+ "frontage_m": 36,
+ "name": "sd18_mini_mall_a"
+}

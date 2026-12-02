@@ -1,0 +1,50 @@
+{
+ "kind": "tower",
+ "about": "Biotech lab building (Sorrento Valley): 3 tall lab floors of grid and glass, a mechanical penthouse with louvres.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -28,
+   "y0": -16,
+   "x1": 28,
+   "y1": 16,
+   "floors": 3,
+   "floor_h": 4.6,
+   "facade": "grid",
+   "wall": "W_concrete",
+   "bay": 4.0,
+   "pier_w": 0.6,
+   "spandrel": "W_precast",
+   "louvres": [
+    [
+     "left",
+     0,
+     6.0
+    ],
+    [
+     "right",
+     0,
+     6.0
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "penthouse",
+  "h": 5.5
+ },
+ "roof": {
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
+ },
+ "tints": {
+  "S_wconcrete": "#e2ddd3",
+  "S_glass": "#4f7488",
+  "W_precast": "#e2ddd3"
+ },
+ "class": "apartment_large",
+ "name": "sd15_biotech_a"
+}

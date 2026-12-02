@@ -1,0 +1,234 @@
+{
+ "about": "Two-storey stucco tract house under a hipped tile roof: three-car garage beside the entry, a covered entry porch.",
+ "atlas": "bld",
+ "style": {
+  "wall": "W_stucco",
+  "roof": "R_clay",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_dh_white",
+  "door": "O_door_white",
+  "small": "O_small_white",
+  "garage": "O_garage_panel",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -6,
+   "y0": -5,
+   "x1": 6,
+   "y1": 5,
+   "floor": 0.3,
+   "plate": 6.3,
+   "storeys": 2,
+   "roof": {
+    "type": "hip",
+    "rise": 2.0,
+    "overhang": 0.45
+   }
+  },
+  {
+   "x0": 6,
+   "y0": -5,
+   "x1": 15.4,
+   "y1": 1.5,
+   "floor": 0.0,
+   "plate": 3.0,
+   "roof": {
+    "type": "hip",
+    "rise": 1.3,
+    "overhang": 0.45
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -4.2,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -1.8,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 1.4,
+   "kind": "door"
+  },
+  {
+   "side": "front",
+   "at": 4.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -3.6,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 3.6,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -3.6,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 3.6,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -3.6,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 3.6,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": -2.2,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": 2.2,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": -2.2,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": 2.2,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": 3.1,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "block": 1,
+   "side": "front",
+   "at": 7.6,
+   "kind": "garage"
+  },
+  {
+   "block": 1,
+   "side": "front",
+   "at": 10.7,
+   "kind": "garage"
+  },
+  {
+   "block": 1,
+   "side": "front",
+   "at": 13.8,
+   "kind": "garage"
+  },
+  {
+   "block": 1,
+   "side": "right",
+   "at": -1.8,
+   "kind": "door"
+  }
+ ],
+ "tints": {
+  "W_stucco": "#d9c7a8",
+  "S_white": "#f1ece2"
+ },
+ "class": "house_large",
+ "porch": {
+  "side": "front",
+  "span": [
+   0.2,
+   2.6
+  ],
+  "depth": 1.5,
+  "floor": 0.3,
+  "posts": [
+   0.35,
+   2.45
+  ],
+  "steps_at": [
+   0.8,
+   2.0
+  ]
+ },
+ "extras": {
+  "meter": [
+   "left",
+   2.5
+  ],
+  "ac": [
+   "back",
+   -2.0
+  ],
+  "gable_vents": true
+ },
+ "require": [
+  "sill",
+  "gutter",
+  "downspout",
+  "base"
+ ],
+ "name": "sd04_tract_house_b"
+}
