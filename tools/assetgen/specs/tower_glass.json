@@ -1,0 +1,10 @@
+{
+ "kind": "tower", "name": "tower_glass",
+ "about": "The kit's twr_glass (assets/coronado_kit/buildings/urban/twr_glass, 5368 tris) as a spec: 24 x 24 m, a stucco podium, 14 floors of stucco piers and glass, a mechanical penthouse. Budget: a quarter of today's model.",
+ "atlas": "city", "budget": 1342, "floor_h": 3.6,
+ "tints": {"W_stucco": "#e9e2d4", "S_stucco": "#e9e2d4", "S_glass": "#6f8796"},
+ "podium": {"h": 4.5, "wall": "W_stucco", "storefronts": true, "entrance": {"side": "front", "at": 0.0, "w": 2.0}, "canopy": true},
+ "tiers": [{"x0": -12, "y0": -12, "x1": 12, "y1": 12, "floors": 14, "facade": "grid", "wall": "W_stucco", "bay": 4.0, "pier_w": 0.9, "recess": 0.35}],
+ "crown": {"type": "penthouse", "h": 4.5},
+ "roof": {"ac": 2}
+}

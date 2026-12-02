@@ -1,0 +1,400 @@
+{
+ "name": "craftsman_l",
+ "spec": "tools/assetgen/specs/craftsman_l.json",
+ "tris": 375,
+ "verts": 745,
+ "by_part": {
+  "rail": 84,
+  "porch_post": 52,
+  "eave": 40,
+  "opening": 30,
+  "steps": 28,
+  "chimney": 22,
+  "downspout": 20,
+  "wall": 17,
+  "sill": 16,
+  "trim": 16,
+  "roof": 10,
+  "shutter": 8,
+  "porch": 8,
+  "porch_roof": 8,
+  "corner": 8,
+  "gutter": 4,
+  "base": 4
+ },
+ "dropped": [
+  [
+   "tails",
+   6,
+   4
+  ],
+  [
+   "tails",
+   6,
+   4
+  ],
+  [
+   "tails",
+   6,
+   4
+  ],
+  [
+   "tails",
+   6,
+   4
+  ],
+  [
+   "tails",
+   6,
+   4
+  ],
+  [
+   "tails",
+   6,
+   4
+  ],
+  [
+   "tails",
+   6,
+   4
+  ],
+  [
+   "tails",
+   6,
+   4
+  ],
+  [
+   "tails",
+   6,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "tails",
+   5,
+   4
+  ],
+  [
+   "ac",
+   4,
+   16
+  ],
+  [
+   "downspout",
+   4,
+   10
+  ],
+  [
+   "downspout",
+   4,
+   10
+  ],
+  [
+   "base",
+   4,
+   4
+  ],
+  [
+   "steps",
+   4,
+   16
+  ],
+  [
+   "tails",
+   4,
+   4
+  ],
+  [
+   "tails",
+   4,
+   4
+  ],
+  [
+   "tails",
+   4,
+   4
+  ],
+  [
+   "tails",
+   4,
+   4
+  ],
+  [
+   "tails",
+   4,
+   4
+  ],
+  [
+   "tails",
+   4,
+   4
+  ],
+  [
+   "tails",
+   4,
+   4
+  ],
+  [
+   "tails",
+   4,
+   4
+  ],
+  [
+   "tails",
+   4,
+   4
+  ],
+  [
+   "meter",
+   3,
+   14
+  ],
+  [
+   "downspout",
+   3,
+   10
+  ],
+  [
+   "corner",
+   3,
+   4
+  ],
+  [
+   "corner",
+   3,
+   4
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "chimney_flue",
+   3,
+   10
+  ],
+  [
+   "sill",
+   3,
+   4
+  ],
+  [
+   "sill",
+   3,
+   4
+  ],
+  [
+   "sill",
+   3,
+   4
+  ],
+  [
+   "vent",
+   3,
+   2
+  ],
+  [
+   "vent",
+   3,
+   2
+  ],
+  [
+   "gutter",
+   3,
+   4
+  ],
+  [
+   "number",
+   2,
+   2
+  ],
+  [
+   "lamp",
+   2,
+   2
+  ],
+  [
+   "base",
+   2,
+   2
+  ],
+  [
+   "steps",
+   2,
+   12
+  ],
+  [
+   "sill",
+   2,
+   4
+  ],
+  [
+   "sill",
+   2,
+   4
+  ],
+  [
+   "sill",
+   2,
+   4
+  ],
+  [
+   "sill",
+   2,
+   4
+  ],
+  [
+   "sill",
+   2,
+   4
+  ],
+  [
+   "sill",
+   2,
+   4
+  ],
+  [
+   "vent",
+   2,
+   2
+  ],
+  [
+   "gutter",
+   2,
+   4
+  ],
+  [
+   "gutter",
+   2,
+   4
+  ],
+  [
+   "ridge",
+   2,
+   4
+  ],
+  [
+   "ridge",
+   2,
+   4
+  ],
+  [
+   "corner",
+   1,
+   4
+  ]
+ ],
+ "col_boxes": 3,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "375 tris (cap 375); dropped to fit: tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p6, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), tails (p5, 4), ac (p4, 16), downspout (p4, 10), downspout (p4, 10), base (p4, 4), steps (p4, 16), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), tails (p4, 4), meter (p3, 14), downspout (p3, 10), corner (p3, 4), corner (p3, 4), base (p3, 2), base (p3, 2), base (p3, 2), base (p3, 2), chimney_flue (p3, 10), sill (p3, 4), sill (p3, 4), sill (p3, 4), vent (p3, 2), vent (p3, 2), gutter (p3, 4), number (p2, 2), lamp (p2, 2), base (p2, 2), steps (p2, 12), sill (p2, 4), sill (p2, 4), sill (p2, 4), sill (p2, 4), sill (p2, 4), sill (p2, 4), vent (p2, 2), gutter (p2, 4), gutter (p2, 4), ridge (p2, 4), ridge (p2, 4), corner (p1, 4)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "15 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "2 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: chimney, downspouts, foundation band, gutters, porch railings, shutters, sills; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "3 boxes (cap 4: a quarter of the kit's 12)"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "bld": {
+  "today_mb": 9.33,
+  "quarter_mb": 2.0,
+  "color": [
+   1024,
+   1024
+  ],
+  "normal": [
+   512,
+   512
+  ],
+  "emissive": [
+   512,
+   512
+  ]
+ },
+ "city": {
+  "today_mb": 9.33,
+  "quarter_mb": 2.0,
+  "color": [
+   1024,
+   1024
+  ],
+  "normal": [
+   512,
+   512
+  ],
+  "emissive": [
+   512,
+   512
+  ]
+ }
+}

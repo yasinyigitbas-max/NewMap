@@ -1,0 +1,208 @@
+{
+ "name": "modern_2sty",
+ "spec": "tools/assetgen/specs/modern_2sty.json",
+ "tris": 374,
+ "verts": 705,
+ "by_part": {
+  "surround": 182,
+  "sill": 52,
+  "opening": 40,
+  "steps": 32,
+  "wall": 30,
+  "parapet": 14,
+  "roof_feature": 10,
+  "base": 6,
+  "roof": 4,
+  "belt": 4
+ },
+ "dropped": [
+  [
+   "ac",
+   4,
+   16
+  ],
+  [
+   "base",
+   4,
+   4
+  ],
+  [
+   "base",
+   4,
+   4
+  ],
+  [
+   "steps",
+   4,
+   8
+  ],
+  [
+   "steps",
+   4,
+   8
+  ],
+  [
+   "meter",
+   3,
+   14
+  ],
+  [
+   "belt",
+   3,
+   2
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "surround",
+   3,
+   14
+  ],
+  [
+   "sill",
+   3,
+   4
+  ],
+  [
+   "surround",
+   3,
+   14
+  ],
+  [
+   "sill",
+   3,
+   4
+  ],
+  [
+   "surround",
+   3,
+   14
+  ],
+  [
+   "sill",
+   3,
+   4
+  ],
+  [
+   "surround",
+   3,
+   14
+  ],
+  [
+   "sill",
+   3,
+   4
+  ],
+  [
+   "roof_feature",
+   3,
+   10
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "number",
+   2,
+   2
+  ],
+  [
+   "lamp",
+   2,
+   2
+  ],
+  [
+   "belt",
+   2,
+   2
+  ]
+ ],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "374 tris (cap 375); dropped to fit: ac (p4, 16), base (p4, 4), base (p4, 4), steps (p4, 8), steps (p4, 8), meter (p3, 14), belt (p3, 2), base (p3, 2), base (p3, 2), base (p3, 2), surround (p3, 14), sill (p3, 4), surround (p3, 14), sill (p3, 4), surround (p3, 14), sill (p3, 4), surround (p3, 14), sill (p3, 4), roof_feature (p3, 10), parapet (p3, 2), parapet (p3, 2), parapet (p3, 2), parapet (p3, 2), parapet (p3, 2), parapet (p3, 2), parapet (p3, 2), number (p2, 2), lamp (p2, 2), belt (p2, 2)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "20 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "2 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: chimney, foundation band, shutters, sills; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 4: a quarter of the kit's 12)"
+  }
+ ]
+}

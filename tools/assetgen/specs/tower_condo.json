@@ -1,0 +1,10 @@
+{
+ "kind": "tower", "name": "tower_condo",
+ "about": "A new 28-storey residential tower: a slab with punched windows and balconies, a retail podium, a crown of fins and a water tank.",
+ "atlas": "city", "floor_h": 3.2,
+ "tints": {"W_stucco": "#efe8dc", "S_wconcrete": "#e3ddd1"},
+ "podium": {"h": 5.0, "wall": "W_concrete", "storefronts": true, "entrance": {"side": "front", "at": -4.0, "w": 1.6}, "canopy": true},
+ "tiers": [{"x0": -16, "y0": -9, "x1": 16, "y1": 9, "floors": 27, "facade": "punched", "wall": "W_stucco", "window": "O_apt_slider", "sill": 0.8, "balconies": true, "bay": 3.2, "pier_w": 0.6}],
+ "crown": {"type": "fins", "h": 6.0},
+ "roof": {"ac": 3, "tank": true}
+}
