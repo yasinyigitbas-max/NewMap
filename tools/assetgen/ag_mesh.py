@@ -20,14 +20,18 @@ ATLASES = {   # name -> its layout, its quarter texture set (ag_textures.py; cit
     'bld': (KIT + '/textures/atlas_layout.json', KIT + '/textures_q/bld_q'),
     'city': (KIT + '/textures_q/city_q_layout.json', KIT + '/textures_q/city_q'),   # (the kit city page + the texture maker's band)
     'sign': (KIT + '/textures_q/sign_q_layout.json', KIT + '/textures_q/sign_q'),   # (signs, billboards, neon, statues: ag_signs.py)
+    # the NEW kit (ag_sheets.py paints it; nothing of the old kit is read): one sheet, one colour read
+    'oldquarter': (KIT + '/textures_q/newkit/oldquarter_layout.json', KIT + '/textures_q/newkit/oldquarter'),
+    'signs_a1': (KIT + '/textures_q/newkit/signs_a1_layout.json', KIT + '/textures_q/newkit/signs_a1'),
 }
+NEW_KIT = ('oldquarter', 'signs_a1')
 KIT_LAYOUTS = {'bld': KIT + '/textures/atlas_layout.json', 'city': KIT + '/textures/city_layout.json'}   # (the kit's own: tints_from reads near models by them)
 
 
 class Mesh:
     def __init__(self, atlas):
         layout, self.texset = ATLASES[atlas]; self.atlas = atlas
-        self.R = json.load(open(layout))['regions']
+        self.layout = json.load(open(layout)); self.R = self.layout['regions']
         self.faces = []   # [corners [(Vector, (u, v))], region, part]
         self.part = 'misc'
         self.cols = []    # collision boxes (lo, hi)
@@ -434,6 +438,16 @@ def quarter_material(texset, out_path):
             'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]}
 
 
+def one_material(texset, out_path, wrap=False):
+    """the NEW kit's material: ONE colour read (kit_one.gdshader; with wrap the textureGrad variant kit_one_wrap.gdshader).
+    The colour's alpha is the night light (glTF ignores it in OPAQUE mode). Vertex colour = tint x baked shade."""
+    rel = os.path.relpath(texset + '_color.png', os.path.dirname(os.path.abspath(out_path))).replace(os.sep, '/')
+    return {'materials': [{'name': 'nk_' + os.path.basename(texset) + ('_wrap' if wrap else ''), 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0.0, 'roughnessFactor': 1.0},
+                           'alphaMode': 'OPAQUE', 'extras': {'shader': 'kit_one_wrap.gdshader' if wrap else 'kit_one.gdshader', 'reads': 1, 'night_light': 'colour alpha', 'shade': 'vertex colour (COLOR_0)'}}],
+            'textures': [{'sampler': 0, 'source': 0}], 'images': [{'uri': rel, 'mimeType': 'image/png'}],
+            'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]}
+
+
 def _template_material(glb, out_path=None):
     """the kit glb's material, its image paths made relative to where the new glb goes"""
     b = open(glb, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n])
@@ -523,14 +537,14 @@ def _tangent(P, UV, tris):
     return None, -1.0
 
 
-def export(ob, path, texset, name, material=None, extras=None, nodes=None):
-    """a built model (Mesh.build) -> the kit's glb: POSITION, NORMAL, TANGENT, TEXCOORD_0, TEXCOORD_1 (a tiled face's
-    strip), COLOR_0, the quarter set's material (or `material`). extras / nodes: see _write."""
+def corners(ob, lean=False):
+    """a built model -> its vertex arrays (P, N, T, UV, C, UV2, I), corners welded where all of them agree. lean (the new
+    kit): no tangent in the key (there is no normal map)."""
     V = ob['verts']; verts = {}; Pl, Nl, Tl, Ul, Cl, Il, U2 = [], [], [], [], [], [], []
     for p in ob['polys']:
         P = V[p['v']]; tris = triangulate(P)
         uvb = [(u, 1.0 - v) for u, v in p['uv']]   # (the tangent is taken with v upward, as Blender's uv map had it)
-        tg, sign = _tangent(P, uvb, tris)
+        tg, sign = (None, -1.0) if lean else _tangent(P, uvb, tris)
         for t in tris:
             tri = []
             for ci in t:
@@ -545,8 +559,69 @@ def export(ob, path, texset, name, material=None, extras=None, nodes=None):
                     verts[k] = len(Pl); Pl.append(pp); Nl.append(nn); Tl.append((*tt, sign)); Ul.append(u); Cl.append(c); U2.append(u2)
                 tri.append(verts[k])
             Il += tri
-    _write(path, np.array(Pl), np.array(Nl), np.array(Tl), np.array(Ul), np.array(Cl), np.array(Il), material or quarter_material(texset, path), name, UV2=np.array(U2), extras=extras, nodes=nodes)
-    return len(Il) // 3, len(Pl)
+    return np.array(Pl), np.array(Nl), np.array(Tl), np.array(Ul), np.array(Cl), np.array(U2), np.array(Il)
+
+
+def export(ob, path, texset, name, material=None, extras=None, nodes=None):
+    """a built model (Mesh.build) -> the kit's glb: POSITION, NORMAL, TANGENT, TEXCOORD_0, TEXCOORD_1 (a tiled face's
+    strip), COLOR_0, the quarter set's material (or `material`). extras / nodes: see _write."""
+    P, N, T, UV, C, U2, I = corners(ob)
+    _write(path, P, N, T, UV, C, I, material or quarter_material(texset, path), name, UV2=U2, extras=extras, nodes=nodes)
+    return len(I) // 3, len(P)
+
+
+def write_scene(path, meshes, mat=None, nodes=None):
+    """a glb of several meshes and empty nodes (the new kit: the model, its door leaves, its shadow boxes, its collision,
+    its marks). meshes: [{'name', 'P', 'I', and any of 'N', 'UV', 'C', 'UV2'; 'material': True to use `mat`;
+    'translation'; 'extras'}]; nodes: [{'name', 'translation', 'extras'}] with no mesh."""
+    bufs, acc, views = [], [], []
+    def add(arr, comp, typ, target=None, minmax=False):
+        a = np.ascontiguousarray(arr); off = sum(len(x) for x in bufs); pad = (-off) % 4
+        if pad: bufs.append(b'\0' * pad); off += pad
+        raw = a.tobytes(); bufs.append(raw)
+        v = {'buffer': 0, 'byteOffset': off, 'byteLength': len(raw)}
+        if target: v['target'] = target
+        views.append(v)
+        d = {'bufferView': len(views) - 1, 'componentType': comp, 'count': int(len(a)), 'type': typ}
+        if minmax: d['min'] = [float(x) for x in a.min(0)]; d['max'] = [float(x) for x in a.max(0)]
+        acc.append(d); return len(acc) - 1
+    j = {'asset': {'version': '2.0', 'generator': 'coronado assetgen'}, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': []}
+    for me in meshes:
+        P = np.asarray(me['P'], np.float32).reshape(-1, 3); attrs = {'POSITION': add(P, 5126, 'VEC3', 34962, True)}
+        for key, sem, typ in (('N', 'NORMAL', 'VEC3'), ('UV', 'TEXCOORD_0', 'VEC2'), ('UV2', 'TEXCOORD_1', 'VEC2'), ('C', 'COLOR_0', 'VEC4')):
+            if me.get(key) is not None and len(me[key]): attrs[sem] = add(np.asarray(me[key], np.float32), 5126, typ, 34962)
+        big = len(P) > 65535; I = np.asarray(me['I']).ravel()
+        prim = {'attributes': attrs, 'indices': add(I.astype(np.uint32 if big else np.uint16), 5125 if big else 5123, 'SCALAR', 34963), 'mode': 4}
+        if me.get('material') and mat: prim['material'] = 0
+        j['meshes'].append({'name': me['name'], 'primitives': [prim]})
+        nd = {'name': me['name'], 'mesh': len(j['meshes']) - 1}
+        if me.get('translation') is not None: nd['translation'] = [float(x) for x in me['translation']]
+        if me.get('extras'): nd['extras'] = me['extras']
+        j['nodes'].append(nd); j['scenes'][0]['nodes'].append(len(j['nodes']) - 1)
+    for nd in nodes or []:
+        j['nodes'].append(nd); j['scenes'][0]['nodes'].append(len(j['nodes']) - 1)
+    j['accessors'] = acc; j['bufferViews'] = views
+    if mat: j.update(json.loads(json.dumps(mat)))
+    blob = b''.join(bufs); blob += b'\0' * ((-len(blob)) % 4)
+    j['buffers'] = [{'byteLength': len(blob)}]
+    js = json.dumps(j, separators=(',', ':')).encode(); js += b' ' * ((-len(js)) % 4)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(blob)) + struct.pack('<I4s', len(js), b'JSON') + js +
+                           struct.pack('<I4s', len(blob), b'BIN\0') + blob)
+
+
+def box_mesh(boxes, top_only_walls=False):
+    """closed boxes as one triangle mesh (P, I) in the glb's frame. top_only_walls: four walls and a top, no bottom (a
+    shadow box: 10 triangles)"""
+    P, I = [], []
+    for lo, hi in boxes:
+        (x0, y0, z0), (x1, y1, z1) = lo, hi; base = len(P)
+        for z in (z0, z1):
+            for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)): P.append(b2g((x, y, z)))
+        F = ((4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7))
+        if not top_only_walls: F = ((0, 2, 1), (0, 3, 2)) + F
+        for f in F: I += [base + f[0], base + f[1], base + f[2]]
+    return np.array(P, np.float32).reshape(-1, 3), np.array(I)
 
 
 _CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}

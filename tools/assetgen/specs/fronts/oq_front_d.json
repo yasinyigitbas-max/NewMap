@@ -1,0 +1,46 @@
+{
+ "name": "oq_front_d",
+ "district": "oldquarter",
+ "kind": "front",
+ "about": "Old quarter, a usual 12 m front: ochre render, three storeys - a bank, a bookshop, a house door; it rises a storey above its right neighbour.",
+ "bays": 4,
+ "storeys": 3,
+ "depth": 12.0,
+ "facade": "F_ochre",
+ "u_bay": 2,
+ "back": "P_stucco",
+ "ground": [
+  "door",
+  "shop",
+  "shopdoor",
+  "wall"
+ ],
+ "uses": [
+  "bank",
+  "bank",
+  "books",
+  null
+ ],
+ "awnings": [
+  1,
+  2
+ ],
+ "lamps": [
+  1
+ ],
+ "parapet": 0.9,
+ "crown": "flat",
+ "party": {
+  "right": 6.6
+ },
+ "balconies": [
+  [
+   2,
+   1
+  ]
+ ],
+ "ground_style": {
+  "pier": "G_pier_b",
+  "door": "G_door_b"
+ }
+}

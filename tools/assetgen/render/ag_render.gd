@@ -93,12 +93,13 @@ func _q_material(color_png: String) -> ShaderMaterial:
 	mats[color_png] = m
 	return m
 
-func _one_material(color_png: String, glow_from_colour: float) -> ShaderMaterial:
+func _one_material(color_png: String, glow_from_colour: float, wrap := false) -> ShaderMaterial:
 	# (the new kit: kit_one.gdshader, ONE colour read; alpha = the night light)
-	if mats.has(color_png): return mats[color_png]
-	var m := ShaderMaterial.new(); m.shader = _shader("kit_one.gdshader")
+	var key := color_png + ("#wrap" if wrap else "")
+	if mats.has(key): return mats[key]
+	var m := ShaderMaterial.new(); m.shader = _shader("kit_one_wrap.gdshader" if wrap else "kit_one.gdshader")
 	m.set_shader_parameter("color_map", _tex(color_png)); m.set_shader_parameter("glow_from_colour", glow_from_colour)
-	mats[color_png] = m
+	mats[key] = m
 	return m
 
 func _load(path: String) -> Node3D:
@@ -125,7 +126,7 @@ func _load(path: String) -> Node3D:
 		push_error("cannot read " + path); return Node3D.new()
 	var sc := doc.generate_scene(st)
 	var mat_: Material
-	if mname.begins_with("nk_"): mat_ = _one_material(img_abs, 0.0)
+	if mname.begins_with("nk_"): mat_ = _one_material(img_abs, 0.0, mname.ends_with("_wrap"))
 	elif mname.ends_with("_q"): mat_ = _q_material(img_abs)
 	else: mat_ = _kit_material("city" if img0.get_file().begins_with("city") else "bld")
 	for c in sc.find_children("*", "MeshInstance3D", true, false):
@@ -247,7 +248,7 @@ func _setup(job: Array) -> void:
 			for e in marks:
 				if str(e.get("kind", "")) == "door" and bool(e.get("opens", false)) and not found: dpos = e["pos"]; found = true
 			for n in sc.find_children("door_*", "Node3D", true, false):
-				(n as Node3D).rotate_y(deg_to_rad(-100.0))   # (the leaf swings in about its hinge: the node's origin)
+				(n as Node3D).rotate_y(deg_to_rad(100.0))   # (the leaf swings in about its hinge: the node's origin)
 			cam.position = Vector3(dpos.x + 1.6, 1.6, dpos.z + 5.0); cam.look_at(Vector3(dpos.x, 1.5, dpos.z))
 
 func _process(_d: float) -> bool:

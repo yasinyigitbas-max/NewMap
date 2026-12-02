@@ -5,7 +5,7 @@ report.json (triangles by part, what was dropped to fit, every check). Exit code
 import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import ag_mesh, ag_house, ag_check
+import ag_mesh, ag_house, ag_check, ag_budget
 
 
 def srgb_to_lin(h):
@@ -38,22 +38,21 @@ def tints_from(near_glb, R):
     return out
 
 
-# the kit's near budgets (SPEC.md section 6), quartered: Yasin, 2 Dec 2026 "maximum a quarter of what we have now"
-CLASSES = {'adu': 300, 'house': 1500, 'house_large': 2500, 'apartment': 3500, 'apartment_large': 5000, 'corner_shop': 2500,
-           'civic': 5000, 'warehouse': 2000}
-
-
 def budget_of(spec):
-    c = spec['class']
+    """the OLD path's budget: today's kit class, quartered (Yasin, 2 Dec 2026 "maximum a quarter of what we have now");
+    the numbers are in budgets.json, old_quarter_budgets"""
+    O = ag_budget.table()['old_quarter_budgets']; c = spec['class']
     if c == 'shop_bays':   # 1200 per 6 m of frontage
-        return int(1200 * spec['frontage_m'] / 6 / 4)
+        return int(O['shop_bays_per_6m'] * spec['frontage_m'] / 6 / O['divide_by'])
     if c == 'tower':       # 4000 per 10 storeys
         return None   # (ag_tower: 100 a storey)
-    return CLASSES[c] // 4
+    return O['classes'][c] // O['divide_by']
 
 
 def run(spec_path, out_root):
     spec = json.load(open(spec_path)); name = spec['name']
+    if spec.get('kind') in ('front', 'corner'):   # the NEW kit: its own runner, nothing of the old kit (ag_newkit.py)
+        import ag_newkit; return ag_newkit.run(spec, spec_path, out_root)
     if 'budget' not in spec and 'class' in spec:   # the kit class's near budget, quartered (Yasin, 2 Dec 2026)
         b_ = budget_of(spec)
         if b_: spec['budget'] = b_

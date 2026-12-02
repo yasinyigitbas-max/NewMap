@@ -1,0 +1,75 @@
+{
+ "_about": "THE one table of budgets and sizes for the asset tool. Starting numbers from reports/FOUNDATION PLAN.md (sections 3, 4.2, 5.2, 6); a phone test may change any of them: edit the number here and run the tool again - models are re-made and re-checked against the new number. Nothing else in the tool holds a budget for the new kit.",
+ "source": "reports/FOUNDATION PLAN.md draft 2 (commit 6fda85eb1), sections 3, 4.2, 5.2 and 6",
+
+ "assets": {
+  "_about": "tris = triangles of the drawn model (door leaves included); collision = number of collision boxes (the plan's table gives 'a box' for a small prop and 12 for a large one, so the number is read as boxes; each box is 12 triangles if it is ever made a mesh)",
+  "building_usual":  {"tris": 500,  "collision": 24, "front_m_max": 12, "note": "a 12 m front"},
+  "building_large":  {"tris": 1000, "collision": 40, "note": "corner or large"},
+  "landmark":        {"tris": 2500, "collision": 60, "own_sheet_px": 1024, "note": "one in view at most"},
+  "shadow_box":      {"tris": 10,   "inset_m": 0.05, "note": "four walls and a top; a thin box of their own for arcades, awnings, bridges"},
+  "wall_run_3m":     {"tris": 8,    "collision": 1},
+  "prop_small":      {"tris": 40,   "collision": 1},
+  "prop_medium":     {"tris": 120,  "collision": 1},
+  "prop_large":      {"tris": 300,  "collision": 12},
+  "tree":            {"tris": 250,  "collision": 1}
+ },
+ "street_front": {
+  "_about": "a building's working budget is the smaller of its class's tris and tris_per_metre x its street front (both fronts of a corner); the plan's 21,000 triangles for 480 m of fronts only hold at 40 a metre",
+  "tris_per_metre": 40,
+  "used_share_warn": 0.80,
+  "module_m": 3.0,
+  "storey_m": 3.3,
+  "storeys_min": 2,
+  "storeys_max": 4
+ },
+ "sizes": {
+  "door_clear_w_m": 1.0,
+  "door_clear_h_m": 2.2,
+  "corridor_m": 1.4,
+  "stair_riser_m": 0.17,
+  "stair_tread_m": 0.28,
+  "ramp_1_in": 12,
+  "eye_height_m": 1.6,
+  "main_street_m": 14.0
+ },
+ "heights": {
+  "_about": "a top a player can stand on or grab may only be at one of 'allowed' (metres above what the player stands on); from 'not_climbable_from' up it cannot be climbed; nothing between two bands. 'bands' name the move for a height.",
+  "allowed": [
+   {"name": "kerb", "min": 0.15, "max": 0.15},
+   {"name": "planter, bench, low wall", "min": 0.45, "max": 0.45},
+   {"name": "barrier, railing", "min": 0.90, "max": 1.00},
+   {"name": "garden wall", "min": 1.30, "max": 1.30},
+   {"name": "fence, shed", "min": 1.80, "max": 2.00},
+   {"name": "garage roof, yard wall", "min": 2.40, "max": 2.40},
+   {"name": "wall with a run-up", "min": 2.80, "max": 2.80}
+  ],
+  "not_climbable_from": 3.20,
+  "tolerance_m": 0.005,
+  "bands": [
+   {"move": "walk over", "min": 0.0, "max": 0.30},
+   {"move": "high step", "min": 0.30, "max": 0.50},
+   {"move": "vault", "min": 0.50, "max": 1.10},
+   {"move": "mantle", "min": 1.10, "max": 1.45},
+   {"move": "grab and climb", "min": 1.45, "max": 2.10},
+   {"move": "jump and grab", "min": 2.10, "max": 2.60},
+   {"move": "wall run", "min": 2.60, "max": 3.00},
+   {"move": "not climbable", "min": 3.00, "max": 1000.0}
+  ]
+ },
+ "textures": {
+  "_about": "one district sheet and ONE material for all buildings of a district; signs on a sharp sheet of their own; one colour read a pixel",
+  "district_sheet_px": 2048,
+  "sign_sheet_px": 1024,
+  "sign_texels_per_m": 100,
+  "sign_letter_m": 0.30,
+  "sign_letter_texels_min": 28,
+  "reads_per_pixel": 1
+ },
+ "old_quarter_budgets": {
+  "_about": "the OLD path only (the 105 models of e8f51772b, kept as the regression check and for the phone comparison): today's kit classes, quartered by the old tool. Not used by the new kit.",
+  "classes": {"adu": 300, "house": 1500, "house_large": 2500, "apartment": 3500, "apartment_large": 5000, "corner_shop": 2500, "civic": 5000, "warehouse": 2000},
+  "shop_bays_per_6m": 1200,
+  "divide_by": 4
+ }
+}

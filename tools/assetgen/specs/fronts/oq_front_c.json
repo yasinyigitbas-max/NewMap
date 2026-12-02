@@ -1,0 +1,36 @@
+{
+ "name": "oq_front_c",
+ "district": "oldquarter",
+ "kind": "front",
+ "about": "Old quarter, a usual 12 m front: sage painted brick, two storeys - a bar with a seat ledge, a barber, a taller neighbour on its left.",
+ "bays": 4,
+ "storeys": 2,
+ "depth": 10.0,
+ "facade": "F_green",
+ "u_bay": 5,
+ "back": "P_brick",
+ "ground": [
+  "shopdoor",
+  "ledge",
+  "door",
+  "shop"
+ ],
+ "uses": [
+  "bar",
+  "bar",
+  "barber",
+  "barber"
+ ],
+ "awnings": [
+  3
+ ],
+ "lamps": [
+  1,
+  2
+ ],
+ "parapet": 0.9,
+ "crown": "pediment",
+ "ground_style": {
+  "door": "G_door_c"
+ }
+}

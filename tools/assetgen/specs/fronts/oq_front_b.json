@@ -1,0 +1,42 @@
+{
+ "name": "oq_front_b",
+ "district": "oldquarter",
+ "kind": "front",
+ "about": "Old quarter, a usual 12 m front: cream stucco over an arcade, four storeys - a hotel door, a market stall window and a closed side door.",
+ "bays": 4,
+ "storeys": 4,
+ "depth": 13.0,
+ "facade": "F_stucco",
+ "u_bay": 3,
+ "back": "P_stucco",
+ "arcade": true,
+ "ground": [
+  "shop",
+  "door",
+  "hatch",
+  "doorc"
+ ],
+ "uses": [
+  "hotel",
+  "hotel",
+  "market",
+  null
+ ],
+ "lamps": [],
+ "parapet": 0.45,
+ "crown": "flat",
+ "balconies": [
+  [
+   1,
+   1
+  ],
+  [
+   1,
+   2
+  ]
+ ],
+ "ground_style": {
+  "pier": "G_pier_b",
+  "door": "G_door_b"
+ }
+}

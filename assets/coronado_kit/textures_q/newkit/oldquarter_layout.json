@@ -1,0 +1,777 @@
+{
+ "name": "oldquarter",
+ "image": "oldquarter_color.png",
+ "size": [
+  2048,
+  2048
+ ],
+ "texels_per_m": 85.33333333333333,
+ "bay_px": 256,
+ "module_m": 3.0,
+ "storey_m": 3.3,
+ "rows_used": 2030,
+ "alpha": "night light: 0 none .. 1 a lit pane or tube",
+ "regions": {
+  "F_brick": {
+   "kind": "tile",
+   "px": [
+    0,
+    4,
+    2048,
+    286
+   ],
+   "uv": [
+    0.0,
+    0.001953125,
+    1.0,
+    0.1396484375
+   ],
+   "u_period_m": 24.0,
+   "h_m": 3.3,
+   "windows": [
+    {
+     "cx": 1.5,
+     "w": 1.15,
+     "z0": 0.95,
+     "z1": 2.7,
+     "head": "flat"
+    }
+   ],
+   "about": "red brick, sash windows, stone lintels and sills",
+   "tile_m": 3.3
+  },
+  "F_stucco": {
+   "kind": "tile",
+   "px": [
+    0,
+    294,
+    2048,
+    576
+   ],
+   "uv": [
+    0.0,
+    0.1435546875,
+    1.0,
+    0.28125
+   ],
+   "u_period_m": 24.0,
+   "h_m": 3.3,
+   "windows": [
+    {
+     "cx": 1.5,
+     "w": 1.05,
+     "z0": 0.95,
+     "z1": 2.8,
+     "head": "arch"
+    }
+   ],
+   "about": "cream stucco, arched windows with moulded surrounds",
+   "tile_m": 3.3
+  },
+  "F_green": {
+   "kind": "tile",
+   "px": [
+    0,
+    584,
+    2048,
+    866
+   ],
+   "uv": [
+    0.0,
+    0.28515625,
+    1.0,
+    0.4228515625
+   ],
+   "u_period_m": 24.0,
+   "h_m": 3.3,
+   "windows": [
+    {
+     "cx": 0.88,
+     "w": 0.85,
+     "z0": 0.95,
+     "z1": 2.7,
+     "head": "flat"
+    },
+    {
+     "cx": 2.12,
+     "w": 0.85,
+     "z0": 0.95,
+     "z1": 2.7,
+     "head": "flat"
+    }
+   ],
+   "about": "sage painted brick, paired windows, cream trim",
+   "tile_m": 3.3
+  },
+  "F_ochre": {
+   "kind": "tile",
+   "px": [
+    0,
+    874,
+    2048,
+    1156
+   ],
+   "uv": [
+    0.0,
+    0.4267578125,
+    1.0,
+    0.564453125
+   ],
+   "u_period_m": 24.0,
+   "h_m": 3.3,
+   "windows": [
+    {
+     "cx": 1.5,
+     "w": 1.3,
+     "z0": 0.85,
+     "z1": 2.75,
+     "head": "flat"
+    }
+   ],
+   "about": "ochre render with painted pilaster strips, wide windows, shutters",
+   "tile_m": 3.3
+  },
+  "P_brick": {
+   "kind": "tile",
+   "px": [
+    0,
+    1164,
+    2048,
+    1305
+   ],
+   "uv": [
+    0.0,
+    0.568359375,
+    1.0,
+    0.63720703125
+   ],
+   "u_period_m": 48.0,
+   "h_m": 3.3,
+   "about": "plain common brick: party walls and backs",
+   "tile_m": 3.3
+  },
+  "P_stucco": {
+   "kind": "tile",
+   "px": [
+    0,
+    1313,
+    2048,
+    1454
+   ],
+   "uv": [
+    0.0,
+    0.64111328125,
+    1.0,
+    0.7099609375
+   ],
+   "u_period_m": 48.0,
+   "h_m": 3.3,
+   "about": "plain patched render with a few small back windows",
+   "tile_m": 3.3
+  },
+  "C_cornice": {
+   "kind": "stretch",
+   "px": [
+    0,
+    1462,
+    2048,
+    1522
+   ],
+   "uv": [
+    0.0,
+    0.7138671875,
+    1.0,
+    0.7431640625
+   ],
+   "u_period_m": 24.0,
+   "h_m": 0.7,
+   "about": "the top cornice: brackets, dentils, a shadowed soffit"
+  },
+  "C_string": {
+   "kind": "stretch",
+   "px": [
+    0,
+    1530,
+    2048,
+    1560
+   ],
+   "uv": [
+    0.0,
+    0.7470703125,
+    1.0,
+    0.76171875
+   ],
+   "u_period_m": 24.0,
+   "h_m": 0.35,
+   "about": "a string course / the shopfront cornice"
+  },
+  "C_fascia": {
+   "kind": "stretch",
+   "px": [
+    0,
+    1568,
+    2048,
+    1619
+   ],
+   "uv": [
+    0.0,
+    0.765625,
+    1.0,
+    0.79052734375
+   ],
+   "u_period_m": 24.0,
+   "h_m": 0.6,
+   "about": "the sign band: a painted board with a frame (the words are on the sign sheet)"
+  },
+  "C_riser": {
+   "kind": "stretch",
+   "px": [
+    0,
+    1627,
+    2048,
+    1670
+   ],
+   "uv": [
+    0.0,
+    0.79443359375,
+    1.0,
+    0.8154296875
+   ],
+   "u_period_m": 24.0,
+   "h_m": 0.5,
+   "about": "the stall riser under a shop window: panelled wood"
+  },
+  "C_awning": {
+   "kind": "stretch",
+   "px": [
+    0,
+    1678,
+    2048,
+    1742
+   ],
+   "uv": [
+    0.0,
+    0.8193359375,
+    1.0,
+    0.8505859375
+   ],
+   "u_period_m": 12.0,
+   "h_m": 0.75,
+   "about": "awning canvas: stripes run down the slope"
+  },
+  "C_coping": {
+   "kind": "stretch",
+   "px": [
+    0,
+    1750,
+    2048,
+    1769
+   ],
+   "uv": [
+    0.0,
+    0.8544921875,
+    1.0,
+    0.86376953125
+   ],
+   "u_period_m": 24.0,
+   "h_m": 0.22,
+   "about": "stone coping, sills, lintels"
+  },
+  "C_iron": {
+   "kind": "stretch",
+   "px": [
+    0,
+    1777,
+    2048,
+    1796
+   ],
+   "uv": [
+    0.0,
+    0.86767578125,
+    1.0,
+    0.876953125
+   ],
+   "u_period_m": 24.0,
+   "h_m": 0.22,
+   "about": "painted cast iron: columns, brackets, rails"
+  },
+  "G_shop_a": {
+   "kind": "card",
+   "px": [
+    4,
+    1804,
+    209,
+    1975
+   ],
+   "uv": [
+    0.001953125,
+    0.880859375,
+    0.10205078125,
+    0.96435546875
+   ],
+   "w_m": 2.4,
+   "h_m": 2.0,
+   "about": "a shop window: display, reflections; lit at night"
+  },
+  "G_shop_b": {
+   "kind": "card",
+   "px": [
+    217,
+    1804,
+    422,
+    1975
+   ],
+   "uv": [
+    0.10595703125,
+    0.880859375,
+    0.2060546875,
+    0.96435546875
+   ],
+   "w_m": 2.4,
+   "h_m": 2.0,
+   "about": "a shop window: display, reflections; lit at night"
+  },
+  "G_shop_c": {
+   "kind": "card",
+   "px": [
+    430,
+    1804,
+    635,
+    1975
+   ],
+   "uv": [
+    0.2099609375,
+    0.880859375,
+    0.31005859375,
+    0.96435546875
+   ],
+   "w_m": 2.4,
+   "h_m": 2.0,
+   "about": "a shop window: display, reflections; lit at night"
+  },
+  "G_door_a": {
+   "kind": "card",
+   "px": [
+    643,
+    1804,
+    728,
+    1992
+   ],
+   "uv": [
+    0.31396484375,
+    0.880859375,
+    0.35546875,
+    0.97265625
+   ],
+   "w_m": 1.0,
+   "h_m": 2.2,
+   "about": "a door leaf"
+  },
+  "G_door_b": {
+   "kind": "card",
+   "px": [
+    736,
+    1804,
+    821,
+    1992
+   ],
+   "uv": [
+    0.359375,
+    0.880859375,
+    0.40087890625,
+    0.97265625
+   ],
+   "w_m": 1.0,
+   "h_m": 2.2,
+   "about": "a door leaf"
+  },
+  "G_door_c": {
+   "kind": "card",
+   "px": [
+    829,
+    1804,
+    914,
+    1992
+   ],
+   "uv": [
+    0.40478515625,
+    0.880859375,
+    0.4462890625,
+    0.97265625
+   ],
+   "w_m": 1.0,
+   "h_m": 2.2,
+   "about": "a door leaf"
+  },
+  "G_pier_a": {
+   "kind": "card",
+   "px": [
+    922,
+    1804,
+    965,
+    2030
+   ],
+   "uv": [
+    0.4501953125,
+    0.880859375,
+    0.47119140625,
+    0.9912109375
+   ],
+   "w_m": 0.5,
+   "h_m": 2.65,
+   "about": "a pier face with its base and capital"
+  },
+  "G_pier_b": {
+   "kind": "card",
+   "px": [
+    973,
+    1804,
+    1016,
+    2030
+   ],
+   "uv": [
+    0.47509765625,
+    0.880859375,
+    0.49609375,
+    0.9912109375
+   ],
+   "w_m": 0.5,
+   "h_m": 2.65,
+   "about": "a pier face with its base and capital"
+  },
+  "G_hatch": {
+   "kind": "card",
+   "px": [
+    1024,
+    1804,
+    1161,
+    1911
+   ],
+   "uv": [
+    0.5,
+    0.880859375,
+    0.56689453125,
+    0.93310546875
+   ],
+   "w_m": 1.6,
+   "h_m": 1.25,
+   "about": "a counter hatch: the serving window of a bakery or kiosk"
+  },
+  "G_gwin_a": {
+   "kind": "card",
+   "px": [
+    1169,
+    1804,
+    1271,
+    1941
+   ],
+   "uv": [
+    0.57080078125,
+    0.880859375,
+    0.62060546875,
+    0.94775390625
+   ],
+   "w_m": 1.2,
+   "h_m": 1.6,
+   "about": "a ground-floor house window with bars or a box"
+  },
+  "G_gwin_b": {
+   "kind": "card",
+   "px": [
+    1279,
+    1804,
+    1381,
+    1941
+   ],
+   "uv": [
+    0.62451171875,
+    0.880859375,
+    0.67431640625,
+    0.94775390625
+   ],
+   "w_m": 1.2,
+   "h_m": 1.6,
+   "about": "a ground-floor house window with bars or a box"
+  },
+  "G_transom": {
+   "kind": "card",
+   "px": [
+    1389,
+    1804,
+    1474,
+    1838
+   ],
+   "uv": [
+    0.67822265625,
+    0.880859375,
+    0.7197265625,
+    0.8974609375
+   ],
+   "w_m": 1.0,
+   "h_m": 0.4,
+   "about": "the glass over a door"
+  },
+  "G_lamp": {
+   "kind": "card",
+   "px": [
+    1482,
+    1804,
+    1508,
+    1847
+   ],
+   "uv": [
+    0.7236328125,
+    0.880859375,
+    0.736328125,
+    0.90185546875
+   ],
+   "w_m": 0.3,
+   "h_m": 0.5,
+   "about": "a wall lantern"
+  },
+  "G_plate": {
+   "kind": "card",
+   "px": [
+    1516,
+    1804,
+    1550,
+    1830
+   ],
+   "uv": [
+    0.740234375,
+    0.880859375,
+    0.7568359375,
+    0.8935546875
+   ],
+   "w_m": 0.4,
+   "h_m": 0.3,
+   "about": "a blank plate: house number, bell"
+  },
+  "R_roof": {
+   "kind": "card",
+   "px": [
+    1558,
+    1804,
+    1814,
+    1992
+   ],
+   "uv": [
+    0.7607421875,
+    0.880859375,
+    0.8857421875,
+    0.97265625
+   ],
+   "w_m": 3.0,
+   "h_m": 2.2,
+   "about": "flat roofing: felt and gravel (stretched over a roof: it is not seen from the street)"
+  },
+  "S_trim": {
+   "kind": "swatch",
+   "px": [
+    1389,
+    1855,
+    1417,
+    1883
+   ],
+   "uv_center": [
+    0.68505859375,
+    0.91259765625
+   ]
+  },
+  "S_dark": {
+   "kind": "swatch",
+   "px": [
+    1425,
+    1855,
+    1453,
+    1883
+   ],
+   "uv_center": [
+    0.70263671875,
+    0.91259765625
+   ]
+  },
+  "S_iron": {
+   "kind": "swatch",
+   "px": [
+    1461,
+    1855,
+    1489,
+    1883
+   ],
+   "uv_center": [
+    0.72021484375,
+    0.91259765625
+   ]
+  },
+  "S_stone": {
+   "kind": "swatch",
+   "px": [
+    1497,
+    1855,
+    1525,
+    1883
+   ],
+   "uv_center": [
+    0.73779296875,
+    0.91259765625
+   ]
+  },
+  "S_wood": {
+   "kind": "swatch",
+   "px": [
+    1389,
+    1891,
+    1417,
+    1919
+   ],
+   "uv_center": [
+    0.68505859375,
+    0.93017578125
+   ]
+  },
+  "S_lobby": {
+   "kind": "swatch",
+   "px": [
+    1425,
+    1891,
+    1453,
+    1919
+   ],
+   "uv_center": [
+    0.70263671875,
+    0.93017578125
+   ]
+  },
+  "S_soffit": {
+   "kind": "swatch",
+   "px": [
+    1461,
+    1891,
+    1489,
+    1919
+   ],
+   "uv_center": [
+    0.72021484375,
+    0.93017578125
+   ]
+  },
+  "S_canvas": {
+   "kind": "swatch",
+   "px": [
+    1497,
+    1891,
+    1525,
+    1919
+   ],
+   "uv_center": [
+    0.73779296875,
+    0.93017578125
+   ]
+  },
+  "S_brick": {
+   "kind": "swatch",
+   "px": [
+    1389,
+    1927,
+    1417,
+    1955
+   ],
+   "uv_center": [
+    0.68505859375,
+    0.94775390625
+   ]
+  },
+  "S_stucco": {
+   "kind": "swatch",
+   "px": [
+    1425,
+    1927,
+    1453,
+    1955
+   ],
+   "uv_center": [
+    0.70263671875,
+    0.94775390625
+   ]
+  },
+  "S_green": {
+   "kind": "swatch",
+   "px": [
+    1461,
+    1927,
+    1489,
+    1955
+   ],
+   "uv_center": [
+    0.72021484375,
+    0.94775390625
+   ]
+  },
+  "S_ochre": {
+   "kind": "swatch",
+   "px": [
+    1497,
+    1927,
+    1525,
+    1955
+   ],
+   "uv_center": [
+    0.73779296875,
+    0.94775390625
+   ]
+  },
+  "S_metal": {
+   "kind": "swatch",
+   "px": [
+    1389,
+    1963,
+    1417,
+    1991
+   ],
+   "uv_center": [
+    0.68505859375,
+    0.96533203125
+   ]
+  },
+  "S_pave": {
+   "kind": "swatch",
+   "px": [
+    1425,
+    1963,
+    1453,
+    1991
+   ],
+   "uv_center": [
+    0.70263671875,
+    0.96533203125
+   ]
+  },
+  "S_glass": {
+   "kind": "swatch",
+   "px": [
+    1461,
+    1963,
+    1489,
+    1991
+   ],
+   "uv_center": [
+    0.72021484375,
+    0.96533203125
+   ]
+  },
+  "S_red": {
+   "kind": "swatch",
+   "px": [
+    1497,
+    1963,
+    1525,
+    1991
+   ],
+   "uv_center": [
+    0.73779296875,
+    0.96533203125
+   ]
+  }
+ }
+}
