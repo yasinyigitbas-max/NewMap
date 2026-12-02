@@ -714,13 +714,14 @@ def cafe_table():
             screw((ca * 0.18, H - tt - 0.012 - 0.0005, sa * 0.18), 0.0045, (0, -1, 0), 'steel')
     # the column: a moulded lathe from the foot hub up to the plate
     lathe([(0.0, 0.05), (0.055, 0.05), (0.06, 0.07), (0.045, 0.09), (0.03, 0.12), (0.024, 0.30), (0.022, 0.55), (0.026, 0.63),
-           (0.04, 0.66), (0.045, H - tt - 0.012), (0.0, H - tt - 0.012)], 10, 'cast_iron', segs_hi=32)
+           (0.04, 0.66), (0.045, H - tt - 0.012), (0.0, H - tt - 0.012)] if HI else
+          [(0.0, 0.05), (0.058, 0.06), (0.03, 0.12), (0.022, 0.55), (0.04, 0.66), (0.045, H - tt - 0.012), (0.0, H - tt - 0.012)], 8, 'cast_iron', segs_hi=32)
     for k in range(4):
         a = math.pi / 4 + k * math.pi / 2
         ca, sa = math.cos(a), math.sin(a)
-        tube([(ca * 0.03, 0.075, sa * 0.03), (ca * 0.14, 0.06, sa * 0.14), (ca * 0.255, 0.035, sa * 0.255), (ca * 0.30, 0.03, sa * 0.30)],
-             0.016, 6, 'cast_iron', 12)
-        cyl((ca * 0.30, 0.0, sa * 0.30), (ca * 0.30, 0.03, sa * 0.30), 0.02, 0.016, 8, 'plastic_black')
+        tube([(ca * 0.03, 0.075, sa * 0.03), (ca * 0.14, 0.06, sa * 0.14), (ca * 0.255, 0.035, sa * 0.255), (ca * 0.30, 0.03, sa * 0.30)]
+             if HI else [(ca * 0.03, 0.075, sa * 0.03), (ca * 0.20, 0.05, sa * 0.20), (ca * 0.30, 0.03, sa * 0.30)], 0.016, 5, 'cast_iron', 12)
+        cyl((ca * 0.30, 0.0, sa * 0.30), (ca * 0.30, 0.03, sa * 0.30), 0.02, 0.016, 6, 'plastic_black', caps=HI, segs_hi=16)   # caps hidden: floor, foot
 
 
 def waiting_bench():
@@ -729,11 +730,11 @@ def waiting_bench():
     armrests on steel uprights bolted to the beam. 1.482 x 0.52 x 0.88, faces +Z"""
     W = 1.482
     yb, bh, bd, zb = 0.36, 0.05, 0.08, -0.03          # beam centre height, height, depth, centre z
-    box((0, yb, zb), (W - 0.03, bh, bd), 'steel_black', bevel=0.006, segs=1, axis='X')
+    box((0, yb, zb), (W - 0.03, bh, bd), 'steel_black', bevel=0.006, segs=0, axis='X')
     for sx in (-1, 1):
         x = sx * (W / 2 - 0.22)
         box((x, (yb - bh / 2) / 2 + 0.015, zb), (0.06, yb - bh / 2 - 0.03 + 0.002, 0.05), 'steel_black', bevel=0.004, segs=0, axis='Y')
-        box((x, 0.022, zb), (0.07, 0.03, 0.50), 'steel_black', bevel=0.006, segs=1, axis='Z')
+        box((x, 0.022, zb), (0.07, 0.03, 0.50), 'steel_black', bevel=0.006, segs=0, axis='Z')
         for z in (zb - 0.23, zb + 0.23):
             cyl((x, 0.0, z), (x, 0.007, z), 0.02, 0.02, 8, 'plastic_black')
         if HI:
@@ -761,7 +762,7 @@ def waiting_bench():
                 z = bz - up * math.sin(math.radians(12)) - dish
                 y = by + up * math.cos(math.radians(12))
             return (x, y, z)
-        surface(shell_pt, 3, 6, 0.007, 'plastic_navy')
+        surface(shell_pt, 2, 5, 0.007, 'plastic_navy')
         # the bracket: a pressed-steel saddle from the beam top up to the shell, its top shaped to the shell's underside
         box((xc, (yb + bh / 2 + ys) / 2 + 0.001, -0.02), (0.10, ys - yb - bh / 2 + 0.004, 0.26), 'steel_black', bevel=0.004, segs=0)
         top = yb + bh / 2 + (ys - yb - bh / 2 + 0.004) + 0.001
@@ -780,7 +781,7 @@ def waiting_bench():
         x = -W / 2 + 0.04 + sw * i
         x = max(min(x, W / 2 - 0.04), -W / 2 + 0.04)
         post([(x, yb + bh / 2 - 0.002, zb), (x, 0.60, zb + 0.02)], 0.024, 0.05, 'steel_black')
-        box((x, 0.612, 0.04), (0.05, 0.026, 0.30), 'plastic_black', bevel=0.01, segs=1, axis='Z')
+        box((x, 0.612, 0.04), (0.05, 0.026, 0.30), 'plastic_black', bevel=0.01, segs=0, axis='Z')
 
 
 def office_chair():
@@ -793,12 +794,12 @@ def office_chair():
         ca, sa = math.cos(a), math.sin(a)
         ex, ez = ca * 0.275, sa * 0.275
         tube([(ca * 0.03, hub_y, sa * 0.03), (ca * 0.15, hub_y - 0.012, sa * 0.15), (ex, 0.085, ez)], 0.017, 6, 'aluminium', 12)
-        cyl((ex, 0.068, ez), (ex, 0.092, ez), 0.019, 0.019, 8, 'aluminium')               # the castor socket
+        cyl((ex, 0.068, ez), (ex, 0.092, ez), 0.019, 0.019, 6, 'aluminium', caps=HI, segs_hi=16)     # the castor socket
         # the castor: a fork hood and two wheels on an axle, the hood hung under the socket
-        box((ex - ca * 0.012, 0.052, ez - sa * 0.012), (0.05, 0.034, 0.05), 'plastic_black', bevel=0.012, segs=1, rot=(0, -math.degrees(a), 0))
+        box((ex - ca * 0.012, 0.052, ez - sa * 0.012), (0.05, 0.034, 0.05), 'plastic_black', bevel=0.012, segs=0, rot=(0, -math.degrees(a), 0))
         for side in (-1, 1):
             wx, wz = ex - ca * 0.02 + (-sa) * side * 0.016, ez - sa * 0.02 + ca * side * 0.016
-            cyl((wx - (-sa) * 0.008, 0.026, wz - ca * 0.008), (wx + (-sa) * 0.008, 0.026, wz + ca * 0.008), 0.026, 0.026, 8, 'plastic_black', segs_hi=24)
+            cyl((wx - (-sa) * 0.008, 0.026, wz - ca * 0.008), (wx + (-sa) * 0.008, 0.026, wz + ca * 0.008), 0.026, 0.026, 6, 'plastic_black', segs_hi=24)
     lathe([(0.0, hub_y - 0.035), (0.045, hub_y - 0.035), (0.05, hub_y), (0.04, hub_y + 0.03), (0.0, hub_y + 0.03)], 10, 'aluminium', segs_hi=32)
     lathe([(0.0, hub_y + 0.02), (0.03, hub_y + 0.02), (0.028, 0.30), (0.0, 0.30)], 10, 'plastic_black', segs_hi=28)    # the shroud
     cyl((0, 0.29, 0), (0, 0.43, 0), 0.014, 0.014, 8, 'chrome')                                            # the lift's rod, into the mechanism
@@ -820,16 +821,16 @@ def office_chair():
         return (x, y, zc - lean * (y - yc) + 0.025 * (2 * u - 1) ** 2)
     surface(lambda u, v: bk(0.03 + u * 0.94, 0.04 + v * 0.92), 2, 3, 0.004, 'mesh')
     for v in (0.0, 1.0):
-        pts = [bk(k / 8, v) for k in range(9)]
-        tube(pts, 0.012, 6, 'plastic_black', 10)
+        pts = [bk(k / (8 if HI else 4), v) for k in range(9 if HI else 5)]
+        tube(pts, 0.012, 4, 'plastic_black', 10)
     for u in (0.0, 1.0):
-        pts = [bk(u, k / 4) for k in range(5)]
-        tube(pts, 0.012, 6, 'plastic_black', 10)
+        pts = [bk(u, k / (4 if HI else 2)) for k in range(5 if HI else 3)]
+        tube(pts, 0.012, 4, 'plastic_black', 10)
     # T-arms: a bar bolted under the seat pan, rising to a pad
     for sx in (-1, 1):
         box((sx * 0.17, ys + 0.044 - 0.006, 0.0), (0.12, 0.012, 0.06), 'plastic_black', bevel=0.003, segs=0)
         post([(sx * 0.235, ys + 0.038, 0.0), (sx * 0.265, ys + 0.10, 0.0), (sx * 0.265, 0.655, 0.0)], 0.024, 0.05, 'plastic_black', bevel=0.005)
-        box((sx * 0.265, 0.668, 0.02), (0.07, 0.026, 0.25), 'plastic_black', bevel=0.01, segs=1, axis='Z')
+        box((sx * 0.265, 0.668, 0.02), (0.07, 0.026, 0.25), 'plastic_black', bevel=0.01, segs=0, axis='Z')
         if HI:
             for z in (-0.018, 0.018):
                 screw((sx * 0.17, ys + 0.044 - 0.0125, z), 0.005, (0, -1, 0), 'steel')
@@ -1395,10 +1396,13 @@ def build(name):
     if FLOATING.get(name):
         raise SystemExit('BUILD STOPPED: %s has floating parts: %s' % (name, FLOATING[name]))
     if CHECK_ONLY:
-        print('CHECKED', name, 'tris', len(lo.data.polygons) if lo.data.polygons else 0); return None
+        me = lo.data
+        print('CHECKED', name, 'tris', sum(len(p.vertices) - 2 for p in me.polygons), 'cap', cap); return None
     lo.name = 'prop_%s_near' % name; lo.data.name = lo.name
     bpy.ops.object.select_all(action='DESELECT'); lo.select_set(True); bpy.context.view_layer.objects.active = lo
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.quads_convert_to_tris(); bpy.ops.object.mode_set(mode='OBJECT')
+    if len(lo.data.polygons) > cap:
+        raise SystemExit('BUILD STOPPED: %s has %d triangles, over its cap of %d' % (name, len(lo.data.polygons), cap))
     lo.data.set_sharp_from_angle(angle=math.radians(40))
     for p in lo.data.polygons:
         p.use_smooth = True

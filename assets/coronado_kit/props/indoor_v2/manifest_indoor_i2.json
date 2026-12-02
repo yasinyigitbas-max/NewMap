@@ -52,5 +52,95 @@
    0.363,
    2.05
   ]
+ },
+ "side_chair": {
+  "group": "shared",
+  "file": "assets/coronado_kit/props/indoor_v2/shared/prop_side_chair_clean_near.glb",
+  "tris": 352,
+  "cap": 600,
+  "high_tris": 16072,
+  "tile": [
+   1280,
+   512,
+   256,
+   256
+  ],
+  "size_m": [
+   0.44,
+   0.565,
+   0.92
+  ]
+ },
+ "restaurant_table": {
+  "group": "food",
+  "file": "assets/coronado_kit/props/indoor_v2/food/prop_restaurant_table_clean_near.glb",
+  "tris": 236,
+  "cap": 1200,
+  "high_tris": 3228,
+  "tile": [
+   1536,
+   512,
+   256,
+   256
+  ],
+  "size_m": [
+   1.2,
+   0.8,
+   0.76
+  ]
+ },
+ "cafe_table": {
+  "group": "food",
+  "file": "assets/coronado_kit/props/indoor_v2/food/prop_cafe_table_clean_near.glb",
+  "tris": 812,
+  "cap": 600,
+  "high_tris": 4064,
+  "tile": [
+   1792,
+   512,
+   256,
+   256
+  ],
+  "size_m": [
+   0.76,
+   0.76,
+   0.75
+  ]
+ },
+ "waiting_bench": {
+  "group": "shared",
+  "file": "assets/coronado_kit/props/indoor_v2/shared/prop_waiting_bench_clean_near.glb",
+  "tris": 852,
+  "cap": 600,
+  "high_tris": 8872,
+  "tile": [
+   0,
+   768,
+   256,
+   256
+  ],
+  "size_m": [
+   1.452,
+   0.579,
+   0.859
+  ]
+ },
+ "office_chair": {
+  "group": "office",
+  "file": "assets/coronado_kit/props/indoor_v2/office/prop_office_chair_clean_near.glb",
+  "tris": 1608,
+  "cap": 1200,
+  "high_tris": 20096,
+  "tile": [
+   256,
+   768,
+   256,
+   256
+  ],
+  "size_m": [
+   0.6,
+   0.633,
+   1.032
+  ]
  }
 }
