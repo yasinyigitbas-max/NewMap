@@ -64,7 +64,14 @@ its stop. 159 frames, every one a key on the controls (never the joints or the m
 Measured on the export: speed 1.4 up to 3.95 and back to 1.5 m/s; planted feet slide at most 2.4 cm (the approved walk's
 own stop 3); no foot below its resting 1.2 cm; the right foot swings 3-5 cm above the floor for 16-20 cm a frame in both
 mixes (frames 46-49, 94-97); largest speed change 9.9 m/s2 (frame 64, the push into the run); jolts (m/s^3) hips 491,
-head 531, hand 1541, foot 1401, knee 1849. Film OUT/anim/walk_run_walk_casc.avi. No AutoPhysics on it yet.
+head 531, hand 1541, foot 1401, knee 1849. Film OUT/anim/walk_run_walk_casc.avi.
+AutoPhysics on it (Yasin: "yes"), exported as walk_run_walk_casc_ap: it moved him at most 8.9 cm (hips), 12.8 cm (a
+hand); planted feet still within 2.5 cm, nothing below 1.2 cm; top speed 3.80 m/s; the left knee straightens fully once
+(0 deg, 11 before); largest speed change 11.1 m/s2 (frame 64); jolts hips 528, head 645, hand 1827, foot 1779, knee 2171.
+AutoPhysics works only on the frames the timeline shows: the first pass, with the timeline showing 0-100, left 101-158
+as they were and he jerked back 3 cm at 101 (speed 1.98 to 1.07 m/s, head jolt 2120); undone (Ctrl+Z, the hips back
+where they were), the visible end set to 158, run again. While it computed, its ghost stood about a metre to his side
+at frame 0 and its path started there; the result did not move him that far (8.9 cm), so the ghost's place is no guide.
 Cascadeur crashed once in the graphics driver (nvoglv64.dll) 6 s after an import, before any script read it; restarted,
 the same steps ran through.
 
