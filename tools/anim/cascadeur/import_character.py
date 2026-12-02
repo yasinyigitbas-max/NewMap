@@ -21,12 +21,12 @@ try:
     objs = set(ds.model_viewer().get_objects())
     out["cleared"] = len(objs)
     if objs:
+        # (only the objects: tidying the emptied tracks after it made Cascadeur undo the whole edit, "Interpolation
+        # layers error: Invariant check failed: empty storage", and the old character stayed: clear_scene.py)
         def clear(model, update, scene):
+            model.layers_editor().delete_empty_folders()
             model.delete_objects(objs)
-            le = model.layers_editor()
-            le.delete_empty_layers()
-            le.delete_empty_folders()
-        ds.modify("Clear the scene for the next import", clear)
+        out["clear_ok"] = str(ds.modify("Clear the scene for the next import", clear))
     opt = csc.glb.ImportOptions()
     opt.include_animation = True
     opt.include_objects = True
