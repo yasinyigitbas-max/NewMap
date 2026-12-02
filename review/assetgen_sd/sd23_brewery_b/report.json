@@ -4,16 +4,18 @@
  "budget": 500,
  "about": "Brewery in a sawtooth-era warehouse: siding walls, a low hip, a row of roll-ups at the loading side.",
  "spec": "tools/assetgen/specs/sd/sd23_brewery_b.json",
- "tris": 200,
- "verts": 394,
+ "tris": 264,
+ "verts": 518,
  "by_part": {
   "sill": 44,
   "downspout": 40,
-  "opening": 30,
+  "hood": 40,
+  "opening": 38,
   "ridge": 20,
   "eave": 16,
   "gutter": 16,
   "base": 16,
+  "wainscot": 16,
   "wall": 8,
   "roof": 6,
   "lamp": 2,
@@ -25,7 +27,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "200 tris (cap 500)"
+   "msg": "264 tris (cap 500)"
   },
   {
    "check": "atlas",

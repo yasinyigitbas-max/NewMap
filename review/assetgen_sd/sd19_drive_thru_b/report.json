@@ -4,13 +4,17 @@
  "budget": 625,
  "about": "Drive-thru coffee kiosk building: board-and-batten, a tall parapet, the pickup window on the side.",
  "spec": "tools/assetgen/specs/sd/sd19_drive_thru_b.json",
- "tris": 78,
- "verts": 156,
+ "tris": 190,
+ "verts": 380,
  "by_part": {
+  "canopy": 60,
+  "downspout": 36,
+  "opening": 24,
   "parapet": 24,
-  "opening": 20,
-  "ac": 20,
+  "vent_stack": 16,
+  "hatch": 10,
   "wall": 8,
+  "sign_band": 6,
   "awning": 2,
   "plinth": 2,
   "roof": 2
@@ -21,7 +25,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "78 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "190 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

@@ -4,16 +4,18 @@
  "budget": 500,
  "about": "Shipyard plate shop: a long concrete-and-metal hall under a low hip, a row of roll-ups.",
  "spec": "tools/assetgen/specs/sd/sd45_shipyard_hall_b.json",
- "tris": 186,
- "verts": 366,
+ "tris": 262,
+ "verts": 514,
  "by_part": {
+  "hood": 50,
   "downspout": 40,
+  "opening": 36,
   "sill": 32,
-  "opening": 26,
   "ridge": 20,
   "base": 18,
   "eave": 16,
   "gutter": 16,
+  "wainscot": 16,
   "wall": 8,
   "roof": 6,
   "lamp": 2,
@@ -25,7 +27,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "186 tris (cap 500)"
+   "msg": "262 tris (cap 500)"
   },
   {
    "check": "atlas",

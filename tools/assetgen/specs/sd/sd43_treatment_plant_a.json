@@ -2,7 +2,7 @@
  "about": "Water treatment operations building: a concrete box under a low metal gable, roll-up doors to the pump hall.",
  "atlas": "city",
  "style": {
-  "wall": "W_concrete",
+  "wall": "W_precast",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -115,12 +115,29 @@
   }
  ],
  "tints": {
-  "W_concrete": "#bcb8ae"
+  "W_concrete": "#bcb8ae",
+  "W_precast": "#bcb8ae"
  },
  "class": "warehouse",
  "require": [
   "gutter",
   "downspout"
  ],
- "name": "sd43_treatment_plant_a"
+ "name": "sd43_treatment_plant_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  },
+  "louvres": [
+   [
+    "left",
+    0,
+    5.0
+   ]
+  ]
+ }
 }

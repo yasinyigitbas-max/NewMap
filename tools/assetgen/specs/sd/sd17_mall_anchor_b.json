@@ -32,14 +32,37 @@
      10,
      "O_rollup"
     ]
-   ]
+   ],
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "pilasters": 2,
+   "sign_band": {
+    "z": 7.5,
+    "h": 1.6
+   },
+   "docks": [
+    [
+     "back",
+     -6
+    ],
+    [
+     "back",
+     6
+    ]
+   ],
+   "wallpacks": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "skylights": true
  },
  "tints": {
   "W_brick": "#a8775f"

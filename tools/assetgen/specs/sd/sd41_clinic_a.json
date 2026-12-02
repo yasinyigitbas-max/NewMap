@@ -12,7 +12,7 @@
    "floors": 3,
    "floor_h": 4.0,
    "facade": "ribbon",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "bay": 3.75,
    "pier_w": 0.6,
    "doors": [
@@ -26,17 +26,29 @@
      0,
      "O_apt_door"
     ]
-   ]
+   ],
+   "portal": {
+    "side": "front",
+    "at": 0,
+    "w": 8,
+    "h": 4.2,
+    "d": 4.5,
+    "region": "S_accent"
+   }
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
  },
  "tints": {
-  "W_stucco": "#f2efe8"
+  "W_stucco": "#f2efe8",
+  "W_sand": "#f2efe8"
  },
  "class": "apartment",
  "name": "sd41_clinic_a"

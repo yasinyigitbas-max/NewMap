@@ -24,14 +24,26 @@
      "O_rollup"
     ]
    ],
-   "awning": "AW_black"
+   "awning": "AW_black",
+   "sign_band": {
+    "h": 0.9
+   },
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "hoods": true,
+   "wallpacks": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "skylights": true
  },
  "tints": {
   "W_brick": "#8c6553"

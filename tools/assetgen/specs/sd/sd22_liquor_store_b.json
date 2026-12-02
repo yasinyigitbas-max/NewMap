@@ -16,7 +16,7 @@
    "bay": 3.25,
    "pier_w": 0.5,
    "sign": "SG_market",
-   "storefront": "O_storefront",
+   "storefront": "O_grille",
    "doors": [
     [
      "back",
@@ -32,14 +32,22 @@
    "awning_sides": [
     "front",
     "left"
-   ]
+   ],
+   "cornice": {
+    "h": 0.45,
+    "out": 0.3
+   },
+   "pilasters": 1,
+   "wallpacks": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_brick": "#a66a52"

@@ -14,7 +14,8 @@
    "facade": "grid",
    "wall": "W_concrete",
    "bay": 3.2,
-   "pier_w": 0.8
+   "pier_w": 0.8,
+   "spandrel": "W_precast"
   },
   {
    "x0": -12,
@@ -36,7 +37,8 @@
  },
  "tints": {
   "S_wconcrete": "#d4cfc4",
-  "S_glass": "#55788b"
+  "S_glass": "#55788b",
+  "W_precast": "#d4cfc4"
  },
  "podium": {
   "h": 7.0,

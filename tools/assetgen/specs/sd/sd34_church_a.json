@@ -218,5 +218,19 @@
   "downspout",
   "chimney"
  ],
- "name": "sd34_church_a"
+ "name": "sd34_church_a",
+ "dress": {
+  "buttresses": {
+   "sides": [
+    "left",
+    "right"
+   ],
+   "n": 4,
+   "between": true
+  },
+  "quatrefoil": [
+   "front",
+   6.6
+  ]
+ }
 }

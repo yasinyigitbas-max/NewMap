@@ -2,7 +2,7 @@
  "about": "Navy aircraft hangar: a huge door across the front, a low gable of metal, side offices reading as clerestories.",
  "atlas": "city",
  "style": {
-  "wall": "W_siding",
+  "wall": "W_metal_rib",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -30,41 +30,6 @@
   }
  ],
  "openings": [
-  {
-   "side": "front",
-   "at": -20,
-   "kind": "garage",
-   "w": 9.0,
-   "h": 10.0
-  },
-  {
-   "side": "front",
-   "at": -10,
-   "kind": "garage",
-   "w": 9.0,
-   "h": 10.0
-  },
-  {
-   "side": "front",
-   "at": 0,
-   "kind": "garage",
-   "w": 9.0,
-   "h": 10.0
-  },
-  {
-   "side": "front",
-   "at": 10,
-   "kind": "garage",
-   "w": 9.0,
-   "h": 10.0
-  },
-  {
-   "side": "front",
-   "at": 20,
-   "kind": "garage",
-   "w": 9.0,
-   "h": 10.0
-  },
   {
    "side": "back",
    "at": 0,
@@ -200,12 +165,25 @@
   }
  ],
  "tints": {
-  "W_siding": "#8d969b"
+  "W_metal_rib": "#8d969b"
  },
  "class": "warehouse",
  "require": [
   "gutter",
   "downspout"
  ],
- "name": "sd48_naval_hangar_b"
+ "name": "sd48_naval_hangar_b",
+ "dress": {
+  "hangar": {
+   "side": "front",
+   "h": 11.0,
+   "leaves": 6
+  },
+  "wainscot": {
+   "h": 1.2,
+   "region": "S_accent"
+  },
+  "wallpacks": true,
+  "hoods": true
+ }
 }

@@ -4,14 +4,19 @@
  "budget": 500,
  "about": "Treatment plant control and lab building: 2 storeys, ribbon windows, a louvred plant penthouse.",
  "spec": "tools/assetgen/specs/sd/sd43_treatment_plant_b.json",
- "tris": 124,
- "verts": 240,
+ "tris": 232,
+ "verts": 456,
  "by_part": {
+  "downspout": 42,
   "reveal": 32,
-  "opening": 28,
+  "opening": 32,
   "wall": 24,
+  "hood": 20,
   "ac": 20,
+  "window": 16,
   "parapet": 16,
+  "vent_stack": 16,
+  "hatch": 10,
   "roof": 2,
   "penthouse": 2
  },
@@ -21,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "124 tris (cap 500 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "232 tris (cap 500 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

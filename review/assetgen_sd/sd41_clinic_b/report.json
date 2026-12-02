@@ -4,14 +4,18 @@
  "budget": 875,
  "about": "Neighbourhood clinic: a single storey, stucco, punched windows, a hospital-blue awning and sign.",
  "spec": "tools/assetgen/specs/sd/sd41_clinic_b.json",
- "tris": 126,
- "verts": 252,
+ "tris": 202,
+ "verts": 404,
  "by_part": {
-  "opening": 56,
+  "opening": 58,
+  "downspout": 42,
   "parapet": 24,
   "ac": 20,
+  "vent_stack": 16,
   "awning": 14,
+  "hatch": 10,
   "wall": 8,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
@@ -21,7 +25,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "126 tris (cap 875 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "202 tris (cap 875 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

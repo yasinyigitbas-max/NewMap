@@ -12,21 +12,55 @@
    "floors": 4,
    "floor_h": 3.1,
    "facade": "punched",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "window": "O_apt_slider",
    "balconies": true,
    "bay": 4.0,
-   "pier_w": 0.6
+   "pier_w": 0.6,
+   "sills": true,
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "bays": [
+    [
+     "front",
+     -10,
+     4.0,
+     0.6,
+     "W_panel"
+    ],
+    [
+     "front",
+     10,
+     4.0,
+     0.6,
+     "W_panel"
+    ]
+   ],
+   "portal": {
+    "side": "front",
+    "at": 0,
+    "w": 7,
+    "h": 4.2,
+    "d": 4.0,
+    "region": "S_accent"
+   }
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
-  "W_stucco": "#e9e1d3"
+  "W_stucco": "#e9e1d3",
+  "W_sand": "#e9e1d3",
+  "W_panel": "#8aa37b",
+  "S_accent": "#f3efe6"
  },
  "class": "apartment_large",
  "name": "sd10_senior_living_b"

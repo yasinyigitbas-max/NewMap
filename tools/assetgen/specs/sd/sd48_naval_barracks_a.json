@@ -12,7 +12,7 @@
    "floors": 3,
    "floor_h": 3.2,
    "facade": "punched",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "window": "O_win_dh_white",
    "bay": 3.0,
    "pier_w": 0.6,
@@ -27,17 +27,26 @@
      15,
      "O_apt_door"
     ]
-   ]
+   ],
+   "sills": true,
+   "cornice": {
+    "h": 0.4,
+    "out": 0.3
+   },
+   "wallpacks": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
-  "W_stucco": "#dcd3bf"
+  "W_stucco": "#dcd3bf",
+  "W_sand": "#dcd3bf"
  },
  "class": "warehouse",
  "name": "sd48_naval_barracks_a"

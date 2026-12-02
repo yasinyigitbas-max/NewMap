@@ -4,14 +4,15 @@
  "budget": 500,
  "about": "Cold storage, older: concrete, a low parapet, three docks and a man door.",
  "spec": "tools/assetgen/specs/sd/sd50_cold_storage_b.json",
- "tris": 68,
- "verts": 128,
+ "tris": 94,
+ "verts": 180,
  "by_part": {
+  "ac": 30,
   "wall": 16,
   "parapet": 16,
-  "base": 16,
   "roof_feature": 10,
-  "opening": 8,
+  "opening": 10,
+  "base": 10,
   "roof": 2
  },
  "dropped": [],
@@ -20,7 +21,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "68 tris (cap 500)"
+   "msg": "94 tris (cap 500)"
   },
   {
    "check": "atlas",
@@ -40,7 +41,7 @@
   {
    "check": "openings",
    "ok": true,
-   "msg": "4 openings, all placed"
+   "msg": "1 openings, all placed"
   },
   {
    "check": "plan",

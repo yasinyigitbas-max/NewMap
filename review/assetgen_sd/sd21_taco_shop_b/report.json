@@ -4,12 +4,17 @@
  "budget": 625,
  "about": "Mercado: a brick-fronted neighbourhood market with a green awning and a roll-up delivery door.",
  "spec": "tools/assetgen/specs/sd/sd21_taco_shop_b.json",
- "tris": 92,
- "verts": 184,
+ "tris": 180,
+ "verts": 352,
  "by_part": {
-  "opening": 30,
+  "downspout": 36,
+  "opening": 32,
   "parapet": 24,
-  "ac": 20,
+  "cornice": 24,
+  "vent_stack": 16,
+  "hood": 10,
+  "ac": 10,
+  "hatch": 10,
   "wall": 8,
   "awning": 6,
   "plinth": 2,
@@ -21,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "92 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "180 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

@@ -12,9 +12,13 @@
    "floors": 7,
    "floor_h": 3.8,
    "facade": "grid",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "bay": 3.0,
-   "pier_w": 0.9
+   "pier_w": 0.9,
+   "cornice": {
+    "h": 0.9,
+    "out": 0.6
+   }
   }
  ],
  "crown": {
@@ -26,7 +30,8 @@
  },
  "tints": {
   "W_stucco": "#efe4cf",
-  "S_stucco": "#efe4cf"
+  "S_stucco": "#efe4cf",
+  "W_sand": "#efe4cf"
  },
  "podium": {
   "h": 5.0,

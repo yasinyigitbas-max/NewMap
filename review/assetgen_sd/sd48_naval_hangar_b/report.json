@@ -4,15 +4,18 @@
  "budget": 500,
  "about": "Navy aircraft hangar: a huge door across the front, a low gable of metal, side offices reading as clerestories.",
  "spec": "tools/assetgen/specs/sd/sd48_naval_hangar_b.json",
- "tris": 222,
- "verts": 442,
+ "tris": 286,
+ "verts": 556,
  "by_part": {
   "sill": 64,
-  "opening": 44,
+  "opening": 48,
+  "hangar": 44,
   "downspout": 40,
   "eave": 24,
-  "base": 20,
+  "wainscot": 16,
   "wall": 10,
+  "base": 10,
+  "hood": 10,
   "gutter": 8,
   "roof": 4,
   "ridge": 4,
@@ -24,7 +27,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "222 tris (cap 500)"
+   "msg": "286 tris (cap 500)"
   },
   {
    "check": "atlas",
@@ -44,7 +47,7 @@
   {
    "check": "openings",
    "ok": true,
-   "msg": "22 openings, all placed"
+   "msg": "17 openings, all placed"
   },
   {
    "check": "plan",

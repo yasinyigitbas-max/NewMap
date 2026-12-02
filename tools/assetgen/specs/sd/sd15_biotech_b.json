@@ -14,7 +14,15 @@
    "facade": "curtain",
    "bay": 3.5,
    "fin": 0.6,
-   "fin_region": "S_white"
+   "fin_region": "S_white",
+   "portal": {
+    "side": "front",
+    "at": 0,
+    "w": 9,
+    "h": 8.4,
+    "d": 3.0,
+    "region": "S_accent"
+   }
   }
  ],
  "crown": {
@@ -22,7 +30,9 @@
   "h": 3.0
  },
  "roof": {
-  "ac": 3
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "S_glass": "#486d80"

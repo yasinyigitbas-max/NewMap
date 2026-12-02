@@ -4,14 +4,20 @@
  "budget": 1250,
  "about": "Multiplex in a lifestyle centre: a two-floor glass lobby, a brick auditorium mass behind, a marquee.",
  "spec": "tools/assetgen/specs/sd/sd25_cinema_b.json",
- "tris": 134,
- "verts": 252,
+ "tris": 576,
+ "verts": 1050,
  "by_part": {
-  "opening": 52,
+  "downspout": 156,
+  "ac": 120,
+  "pilaster": 108,
+  "opening": 74,
   "wall": 24,
-  "ac": 20,
+  "cornice": 24,
   "awning": 18,
   "parapet": 16,
+  "vent_stack": 16,
+  "hatch": 10,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
@@ -21,7 +27,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "134 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "576 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

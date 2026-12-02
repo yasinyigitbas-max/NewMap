@@ -4,8 +4,8 @@
  "budget": 1500,
  "about": "14-storey condo: a concrete grid frame with glass, a lobby podium, a crown of fins.",
  "spec": "tools/assetgen/specs/sd/sd02_midrise_condo_b.json",
- "tris": 890,
- "verts": 1764,
+ "tris": 916,
+ "verts": 1824,
  "by_part": {
   "spandrel": 336,
   "crown_fins": 240,
@@ -14,7 +14,9 @@
   "parapet": 24,
   "ac": 20,
   "cornice": 16,
+  "vent_stack": 16,
   "canopy": 10,
+  "hatch": 10,
   "wall": 8,
   "plinth": 8,
   "glass": 8,
@@ -26,7 +28,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "890 tris (cap 1500 = 100 x 15 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "916 tris (cap 1500 = 100 x 15 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

@@ -4,14 +4,20 @@
  "budget": 1250,
  "about": "Bus depot office and drivers building: two floors of ribbon windows over a brick base.",
  "spec": "tools/assetgen/specs/sd/sd32_transit_centre_b.json",
- "tris": 136,
- "verts": 264,
+ "tris": 306,
+ "verts": 544,
  "by_part": {
-  "opening": 58,
+  "downspout": 84,
+  "opening": 50,
+  "ac": 30,
+  "portal": 26,
   "wall": 24,
-  "ac": 20,
+  "cornice": 24,
   "reveal": 16,
   "parapet": 16,
+  "vent_stack": 16,
+  "hatch": 10,
+  "window": 8,
   "roof": 2
  },
  "dropped": [],
@@ -20,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "136 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "306 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

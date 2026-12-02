@@ -4,15 +4,17 @@
  "budget": 500,
  "about": "Scrap yard office and shed: a low concrete shed with two roll-ups and a hip roof.",
  "spec": "tools/assetgen/specs/sd/sd54_recycling_shed_b.json",
- "tris": 154,
- "verts": 302,
+ "tris": 206,
+ "verts": 402,
  "by_part": {
   "downspout": 40,
+  "hood": 30,
   "ridge": 20,
+  "opening": 20,
   "eave": 16,
   "gutter": 16,
   "sill": 16,
-  "opening": 14,
+  "wainscot": 16,
   "base": 14,
   "wall": 8,
   "roof": 6,
@@ -25,7 +27,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "154 tris (cap 500)"
+   "msg": "206 tris (cap 500)"
   },
   {
    "check": "atlas",

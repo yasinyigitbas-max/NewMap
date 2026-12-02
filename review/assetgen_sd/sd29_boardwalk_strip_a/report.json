@@ -4,12 +4,17 @@
  "budget": 1500,
  "about": "Boardwalk shop strip: five little shops with awnings and signs (surf, cafe, bar).",
  "spec": "tools/assetgen/specs/sd/sd29_boardwalk_strip_a.json",
- "tris": 90,
- "verts": 180,
+ "tris": 268,
+ "verts": 528,
  "by_part": {
+  "pilaster": 96,
+  "downspout": 42,
   "opening": 26,
   "parapet": 24,
-  "ac": 20,
+  "cornice": 24,
+  "vent_stack": 16,
+  "ac": 10,
+  "hatch": 10,
   "wall": 8,
   "awning": 8,
   "plinth": 2,
@@ -21,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "90 tris (cap 1500 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "268 tris (cap 1500 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

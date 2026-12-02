@@ -4,12 +4,13 @@
  "budget": 1250,
  "about": "Golf clubhouse, modern: a flat roof, deep window surrounds, a glass pro-shop front.",
  "spec": "tools/assetgen/specs/sd/sd60_golf_clubhouse_b.json",
- "tris": 516,
- "verts": 978,
+ "tris": 546,
+ "verts": 1038,
  "by_part": {
   "surround": 308,
   "sill": 88,
   "opening": 46,
+  "ac": 30,
   "wall": 16,
   "parapet": 16,
   "steps": 16,
@@ -25,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "516 tris (cap 1250)"
+   "msg": "546 tris (cap 1250)"
   },
   {
    "check": "atlas",

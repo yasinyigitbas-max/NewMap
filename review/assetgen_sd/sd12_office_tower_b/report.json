@@ -4,8 +4,8 @@
  "budget": 3500,
  "about": "34-storey office tower: all curtain glass with fins, two setbacks, a crown of fins.",
  "spec": "tools/assetgen/specs/sd/sd12_office_tower_b.json",
- "tris": 1346,
- "verts": 2692,
+ "tris": 1372,
+ "verts": 2744,
  "by_part": {
   "fin": 708,
   "floorline": 248,
@@ -15,7 +15,9 @@
   "glass": 24,
   "ac": 20,
   "cornice": 16,
+  "vent_stack": 16,
   "canopy": 10,
+  "hatch": 10,
   "wall": 8,
   "plinth": 8,
   "roof": 6
@@ -26,7 +28,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "1346 tris (cap 3500 = 100 x 35 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "1372 tris (cap 3500 = 100 x 35 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

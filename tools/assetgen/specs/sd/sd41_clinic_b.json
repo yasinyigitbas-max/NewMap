@@ -12,7 +12,7 @@
    "floors": 1,
    "floor_h": 4.4,
    "facade": "shop",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "storefront": "O_civic_win",
    "bay": 3.5,
    "pier_w": 0.6,
@@ -24,17 +24,24 @@
      0,
      "O_apt_door"
     ]
-   ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "wallpacks": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
-  "W_stucco": "#e6eef0"
+  "W_stucco": "#e6eef0",
+  "W_sand": "#e6eef0"
  },
  "class": "apartment",
  "name": "sd41_clinic_b"

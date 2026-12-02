@@ -4,14 +4,19 @@
  "budget": 875,
  "about": "Medical office building: 3 storeys of white panels and glass bands, a covered drop-off.",
  "spec": "tools/assetgen/specs/sd/sd41_clinic_a.json",
- "tris": 130,
- "verts": 252,
+ "tris": 242,
+ "verts": 466,
  "by_part": {
   "reveal": 48,
-  "opening": 28,
-  "ac": 20,
+  "downspout": 42,
+  "ac": 30,
+  "portal": 26,
+  "window": 24,
   "wall": 16,
   "parapet": 16,
+  "vent_stack": 16,
+  "opening": 12,
+  "hatch": 10,
   "roof": 2
  },
  "dropped": [],
@@ -20,7 +25,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "130 tris (cap 875 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "242 tris (cap 875 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

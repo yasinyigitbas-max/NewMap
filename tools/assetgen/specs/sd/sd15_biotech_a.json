@@ -14,7 +14,20 @@
    "facade": "grid",
    "wall": "W_concrete",
    "bay": 4.0,
-   "pier_w": 0.6
+   "pier_w": 0.6,
+   "spandrel": "W_precast",
+   "louvres": [
+    [
+     "left",
+     0,
+     6.0
+    ],
+    [
+     "right",
+     0,
+     6.0
+    ]
+   ]
   }
  ],
  "crown": {
@@ -22,11 +35,15 @@
   "h": 5.5
  },
  "roof": {
-  "ac": 4
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
  },
  "tints": {
   "S_wconcrete": "#e2ddd3",
-  "S_glass": "#4f7488"
+  "S_glass": "#4f7488",
+  "W_precast": "#e2ddd3"
  },
  "class": "apartment_large",
  "name": "sd15_biotech_a"

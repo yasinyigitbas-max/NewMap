@@ -16,7 +16,7 @@
    "bay": 6.0,
    "pier_w": 0.5,
    "sign": "SG_fuel",
-   "storefront": "O_storefront",
+   "storefront": "O_store_t",
    "doors": [
     [
      "right",
@@ -46,16 +46,34 @@
    "awning_sides": [
     "front",
     "left"
-   ]
+   ],
+   "portal": {
+    "side": "front",
+    "at": 0,
+    "w": 9,
+    "h": 8.5,
+    "d": 2.5,
+    "region": "S_acm"
+   },
+   "hoods": true,
+   "wallpacks": true,
+   "sign_band": {
+    "z": 5.0,
+    "h": 1.0
+   }
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
- "tints": {},
+ "tints": {
+  "S_acm": "#2b5fa8"
+ },
  "class": "shop_bays",
  "frontage_m": 36,
  "name": "sd20_car_dealer_a"

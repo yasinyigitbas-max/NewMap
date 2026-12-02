@@ -26,7 +26,11 @@
    ],
    "blank": [
     "left"
-   ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "pilasters": 1
   },
   {
    "x0": -15,
@@ -36,21 +40,29 @@
    "floors": 1,
    "floor_h": 3.4,
    "facade": "punched",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "window": "O_apt_slider",
    "bay": 3.75,
-   "pier_w": 0.5
+   "pier_w": 0.5,
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "sills": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_brick": "#b4806a",
-  "W_stucco": "#eee5d6"
+  "W_stucco": "#eee5d6",
+  "W_sand": "#eee5d6"
  },
  "class": "shop_bays",
  "frontage_m": 30,

@@ -17,10 +17,12 @@ from mathutils.bvhtree import BVHTree
 UP = Vector((0, 0, 1))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KIT = os.path.join(ROOT, 'assets/coronado_kit')
-ATLASES = {   # name -> its layout, its quarter texture set (ag_textures.py)
+ATLASES = {   # name -> its layout, its quarter texture set (ag_textures.py; city and sign: ag_texmaker.py)
     'bld': (KIT + '/textures/atlas_layout.json', KIT + '/textures_q/bld_q'),
-    'city': (KIT + '/textures/city_layout.json', KIT + '/textures_q/city_q'),
+    'city': (KIT + '/textures_q/city_q_layout.json', KIT + '/textures_q/city_q'),   # (the kit city page + the texture maker's band)
+    'sign': (KIT + '/textures_q/sign_q_layout.json', KIT + '/textures_q/sign_q'),   # (signs, billboards, neon, statues: ag_signs.py)
 }
+KIT_LAYOUTS = {'bld': KIT + '/textures/atlas_layout.json', 'city': KIT + '/textures/city_layout.json'}   # (the kit's own: tints_from reads near models by them)
 
 
 class Mesh:
@@ -34,6 +36,8 @@ class Mesh:
         self.prio, self.seq = 0, 0
         self.dropped = []
         self.wrap = True   # (tile strips wrap in the shader: kit_q.gdshader; False = the old 0.5 m rows)
+        self.tile_over = None   # (tile_m, z_base): faces made while set count their tile rows from z_base, tile_m a row
+                                # (a curtain wall's two floors a tile, a ribbon band's height): see tiled()
 
     # ------------------------------------------------------------------ basics
     def add(self, pts, uvs, reg, part=None):
@@ -86,7 +90,7 @@ class Mesh:
                 bl_, br_ = Vector(bl), Vector(br); L = (br_ - bl_).length; per = r.get('u_period_m', 8.0)
                 _, v0, _, v1 = r['uv']
                 if r['kind'] == 'tile' and self.wrap:
-                    h = (Vector(tl) - Vector(bl)).length / r['tile_m']; uvs = [(0, 0), (L / per, 0), (L / per, -h), (0, -h)]
+                    h = (Vector(tl) - Vector(bl)).length / (self.tile_over[0] if self.tile_over else r['tile_m']); uvs = [(0, 0), (L / per, 0), (L / per, -h), (0, -h)]
                 else:
                     if r['kind'] == 'tile':   # (a short tile piece: v from its height, inside one row)
                         h = (Vector(tl) - Vector(bl)).length; v0 = v1 - (v1 - v0) * min(1.0, h / r['tile_m'])
@@ -158,6 +162,14 @@ class Mesh:
         if both:
             self.quad(B, A, A + h, B + h, reg, [(u1, v1), (0, v1), (0, v0), (u1, v0)], part)
 
+    def tiled(self, tile_m, z_base, fn, *a, **k):
+        """make faces with a tile row of tile_m metres counted from z_base (then back to the region's own)"""
+        self.tile_over = (tile_m, z_base)
+        try:
+            return fn(*a, **k)
+        finally:
+            self.tile_over = None
+
     def wall(self, a, b, z0, z1, reg, holes=(), peak=None, part='wall'):
         """a tiled wall from a to b (seen from outside a is left, b right), z0 to z1; peak: a gable - over z1 it narrows to
         a point at that height over its middle. With strip wrapping (self.wrap, the default) it is ONE polygon: its uv.y
@@ -166,8 +178,9 @@ class Mesh:
             a = Vector((a[0], a[1], 0)); b = Vector((b[0], b[1], 0)); r = self.region(reg)
             d = b - a; L = d.length; d = d / L; mid = (a + b) / 2
             if r['kind'] == 'tile':
-                tm, per = r['tile_m'], r['u_period_m']; u0 = a.dot(d) / per
-                uv = lambda p, z: (u0 + (p - a).dot(d) / per, -z / tm)
+                tm, per = r['tile_m'], r['u_period_m']; u0 = a.dot(d) / per; zb = 0.0
+                if self.tile_over: tm, zb = self.tile_over
+                uv = lambda p, z: (u0 + (p - a).dot(d) / per, -(z - zb) / tm)
             else:
                 c = tuple(r['uv_center']); uv = lambda p, z: c
             if peak and z1 - z0 < 1e-6:

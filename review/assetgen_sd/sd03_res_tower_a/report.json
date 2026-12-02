@@ -4,21 +4,23 @@
  "budget": 3300,
  "about": "32-storey residential tower: a glass curtain wall with fins on a 6-storey parking podium.",
  "spec": "tools/assetgen/specs/sd/sd03_res_tower_a.json",
- "tris": 938,
- "verts": 1860,
+ "tris": 968,
+ "verts": 1928,
  "by_part": {
   "floorline": 208,
   "fin": 204,
   "pier": 164,
   "spandrel": 120,
-  "opening": 72,
+  "opening": 76,
   "parapet": 48,
   "mast": 30,
   "ac": 20,
   "wall": 16,
   "cornice": 16,
   "glass": 16,
+  "vent_stack": 16,
   "canopy": 10,
+  "hatch": 10,
   "plinth": 8,
   "roof": 4,
   "penthouse": 2
@@ -29,7 +31,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "938 tris (cap 3300 = 100 x 33 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "968 tris (cap 3300 = 100 x 33 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

@@ -4,14 +4,21 @@
  "budget": 625,
  "about": "Gym in a former supermarket: brick, a long glass front, black awnings.",
  "spec": "tools/assetgen/specs/sd/sd24_gym_b.json",
- "tris": 108,
- "verts": 216,
+ "tris": 332,
+ "verts": 656,
  "by_part": {
-  "opening": 42,
+  "downspout": 60,
+  "skylight": 60,
+  "opening": 50,
+  "ac": 50,
   "parapet": 24,
-  "ac": 20,
+  "cornice": 24,
+  "vent_stack": 16,
   "awning": 10,
+  "hood": 10,
+  "hatch": 10,
   "wall": 8,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
@@ -21,7 +28,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "108 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "332 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

@@ -4,12 +4,18 @@
  "budget": 1250,
  "about": "Mausoleum: a low stone-coloured block with a bronze door, blank walls, a heavy cornice.",
  "spec": "tools/assetgen/specs/sd/sd44_cemetery_b.json",
- "tris": 44,
- "verts": 80,
+ "tris": 242,
+ "verts": 464,
  "by_part": {
+  "pilaster": 96,
+  "downspout": 36,
+  "cornice": 24,
   "wall": 16,
   "parapet": 16,
+  "band": 16,
+  "vent_stack": 16,
   "opening": 10,
+  "hatch": 10,
   "roof": 2
  },
  "dropped": [],
@@ -18,7 +24,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "44 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "242 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

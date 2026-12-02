@@ -22,7 +22,15 @@
      0,
      "O_civic_door"
     ]
-   ]
+   ],
+   "portal": {
+    "side": "front",
+    "at": 0,
+    "w": 6,
+    "h": 4.2,
+    "d": 2.5,
+    "region": "S_acm"
+   }
   },
   {
    "x0": -16,
@@ -33,14 +41,20 @@
    "floor_h": 3.6,
    "facade": "ribbon",
    "wall": "W_concrete",
-   "bay": 4.0
+   "bay": 4.0,
+   "cornice": {
+    "h": 0.3,
+    "out": 0.2
+   }
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_brick": "#a77560"

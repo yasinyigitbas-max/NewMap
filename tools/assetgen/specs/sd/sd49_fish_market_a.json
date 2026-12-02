@@ -2,7 +2,7 @@
  "about": "Fish market: a waterfront shed of siding under a metal gable, roll-ups to the dock, a big door to the street.",
  "atlas": "city",
  "style": {
-  "wall": "W_siding",
+  "wall": "W_metal_rib",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -90,12 +90,21 @@
   }
  ],
  "tints": {
-  "W_siding": "#c9dbe0"
+  "W_metal_rib": "#c9dbe0"
  },
  "class": "warehouse",
  "require": [
   "gutter",
   "downspout"
  ],
- "name": "sd49_fish_market_a"
+ "name": "sd49_fish_market_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  }
+ }
 }

@@ -4,26 +4,96 @@
  "budget": 3200,
  "about": "32-storey hotel tower: a slab of punched rooms, a porte-cochere podium, a hotel sign, a penthouse crown.",
  "spec": "tools/assetgen/specs/sd/sd13_hotel_tower_a.json",
- "tris": 2158,
- "verts": 4308,
+ "tris": 2136,
+ "verts": 4264,
  "by_part": {
   "opening": 2050,
   "wall": 32,
-  "ac": 20,
-  "cornice": 16,
-  "parapet": 16,
+  "cornice": 22,
   "canopy": 10,
   "plinth": 8,
+  "parapet": 8,
   "roof": 4,
   "penthouse": 2
  },
- "dropped": [],
+ "dropped": [
+  [
+   "vent_stack",
+   4,
+   16
+  ],
+  [
+   "hatch",
+   4,
+   10
+  ],
+  [
+   "sill",
+   4,
+   744
+  ],
+  [
+   "sill",
+   4,
+   2232
+  ],
+  [
+   "sill",
+   4,
+   744
+  ],
+  [
+   "ac",
+   3,
+   20
+  ],
+  [
+   "cornice",
+   3,
+   6
+  ],
+  [
+   "cornice",
+   3,
+   6
+  ],
+  [
+   "cornice",
+   3,
+   6
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "sill",
+   3,
+   2232
+  ]
+ ],
  "col_boxes": 2,
  "checks": [
   {
    "check": "budget",
    "ok": true,
-   "msg": "2158 tris (cap 3200 = 100 x 32 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "2136 tris (cap 3200 = 100 x 32 storeys: a quarter of the kit's 400 a storey); dropped: 14 features"
   },
   {
    "check": "atlas",

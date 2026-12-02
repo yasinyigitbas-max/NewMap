@@ -12,7 +12,7 @@
    "floors": 6,
    "floor_h": 3.6,
    "facade": "ribbon",
-   "wall": "W_concrete",
+   "wall": "W_precast",
    "bay": 4.0,
    "pier_w": 0.8
   },
@@ -45,7 +45,8 @@
   "ac": 2
  },
  "tints": {
-  "S_glass": "#5e8197"
+  "S_glass": "#5e8197",
+  "W_precast": "#d8d3c8"
  },
  "podium": {
   "h": 6.5,

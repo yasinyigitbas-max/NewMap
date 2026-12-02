@@ -4,14 +4,17 @@
  "budget": 1250,
  "about": "Suburban office building, 3 storeys: tinted glass bands between concrete spandrels, a glass entry.",
  "spec": "tools/assetgen/specs/sd/sd14_office_park_a.json",
- "tris": 130,
- "verts": 252,
+ "tris": 272,
+ "verts": 526,
  "by_part": {
+  "ac": 90,
+  "opening": 48,
   "reveal": 48,
-  "opening": 28,
-  "ac": 20,
+  "portal": 26,
   "wall": 16,
   "parapet": 16,
+  "vent_stack": 16,
+  "hatch": 10,
   "roof": 2
  },
  "dropped": [],
@@ -20,7 +23,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "130 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "272 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

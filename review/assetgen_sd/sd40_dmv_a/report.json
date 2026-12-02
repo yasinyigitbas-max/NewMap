@@ -4,14 +4,19 @@
  "budget": 1250,
  "about": "DMV office: a single-storey stucco block, a glass entry, a sign band, a deep canopy.",
  "spec": "tools/assetgen/specs/sd/sd40_dmv_a.json",
- "tris": 154,
- "verts": 308,
+ "tris": 332,
+ "verts": 656,
  "by_part": {
-  "opening": 76,
+  "ac": 80,
+  "opening": 78,
+  "downspout": 60,
   "parapet": 24,
+  "cornice": 24,
   "awning": 22,
-  "ac": 20,
+  "vent_stack": 16,
+  "hatch": 10,
   "wall": 8,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
@@ -21,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "154 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "332 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

@@ -214,5 +214,8 @@
   "surround",
   "roof_feature"
  ],
- "name": "sd60_golf_clubhouse_b"
+ "name": "sd60_golf_clubhouse_b",
+ "dress": {
+  "rtu": 3
+ }
 }

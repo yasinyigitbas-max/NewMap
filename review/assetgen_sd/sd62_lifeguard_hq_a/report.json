@@ -4,14 +4,18 @@
  "budget": 625,
  "about": "Lifeguard headquarters: two storeys of stucco, a glass observation floor on top, roll-ups for the vehicles.",
  "spec": "tools/assetgen/specs/sd/sd62_lifeguard_hq_a.json",
- "tris": 232,
- "verts": 456,
+ "tris": 366,
+ "verts": 724,
  "by_part": {
   "fin": 132,
+  "downspout": 72,
   "parapet": 40,
-  "opening": 22,
+  "hood": 30,
+  "opening": 28,
   "wall": 16,
+  "vent_stack": 16,
   "ac": 10,
+  "hatch": 10,
   "glass": 8,
   "roof": 4
  },
@@ -21,7 +25,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "232 tris (cap 625 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "366 tris (cap 625 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

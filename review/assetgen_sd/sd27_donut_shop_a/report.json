@@ -4,12 +4,18 @@
  "budget": 625,
  "about": "Donut shop pad building in a parking lot: glass on three sides, a pink sign band.",
  "spec": "tools/assetgen/specs/sd/sd27_donut_shop_a.json",
- "tris": 82,
- "verts": 164,
+ "tris": 264,
+ "verts": 528,
  "by_part": {
+  "canopy": 102,
+  "downspout": 36,
   "parapet": 24,
   "opening": 22,
-  "ac": 20,
+  "sign_band": 18,
+  "vent_stack": 16,
+  "parapet_step": 10,
+  "ac": 10,
+  "hatch": 10,
   "wall": 8,
   "plinth": 6,
   "roof": 2
@@ -20,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "82 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "264 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

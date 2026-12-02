@@ -4,14 +4,17 @@
  "budget": 1250,
  "about": "Tech campus building (UTC): 4 storeys of glass and white panels, a fin crown hiding the plant.",
  "spec": "tools/assetgen/specs/sd/sd15_biotech_b.json",
- "tris": 740,
- "verts": 1480,
+ "tris": 842,
+ "verts": 1674,
  "by_part": {
   "crown_fins": 352,
   "fin": 300,
-  "ac": 30,
+  "ac": 80,
+  "portal": 26,
   "floorline": 24,
   "parapet": 24,
+  "vent_stack": 16,
+  "hatch": 10,
   "glass": 8,
   "roof": 2
  },
@@ -21,7 +24,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "740 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "842 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

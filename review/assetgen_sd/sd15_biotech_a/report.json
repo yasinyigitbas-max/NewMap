@@ -4,16 +4,19 @@
  "budget": 1250,
  "about": "Biotech lab building (Sorrento Valley): 3 tall lab floors of grid and glass, a mechanical penthouse with louvres.",
  "spec": "tools/assetgen/specs/sd/sd15_biotech_a.json",
- "tris": 436,
- "verts": 856,
+ "tris": 590,
+ "verts": 1172,
  "by_part": {
   "pier": 272,
+  "ac": 90,
   "spandrel": 72,
-  "ac": 40,
+  "downspout": 66,
   "parapet": 24,
+  "opening": 20,
+  "vent_stack": 16,
+  "hatch": 10,
   "glass": 8,
   "wall": 8,
-  "opening": 8,
   "roof": 2,
   "penthouse": 2
  },
@@ -23,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "436 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "590 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

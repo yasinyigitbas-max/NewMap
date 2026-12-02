@@ -15,7 +15,24 @@
    "wall": "W_concrete",
    "glass": "S_dark",
    "bay": 6.0,
-   "pier_w": 0.6
+   "pier_w": 0.6,
+   "spandrel": "W_precast",
+   "screens": [
+    [
+     "front",
+     -12,
+     10,
+     6,
+     19
+    ],
+    [
+     "front",
+     12,
+     10,
+     6,
+     19
+    ]
+   ]
   },
   {
    "x0": -13,
@@ -36,7 +53,9 @@
   "ac": 2
  },
  "tints": {
-  "S_glass": "#6a8fa3"
+  "S_glass": "#6a8fa3",
+  "W_precast": "#d2cdc2",
+  "W_curtain": "#8fb3c7"
  },
  "podium": {
   "h": 5.0,

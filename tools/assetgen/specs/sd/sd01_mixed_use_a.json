@@ -27,7 +27,11 @@
    "blank": [
     "left",
     "right"
-   ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "pilasters": 1
   },
   {
    "x0": -21,
@@ -41,14 +45,24 @@
    "window": "O_apt_slider",
    "balconies": true,
    "bay": 4.2,
-   "pier_w": 0.6
+   "pier_w": 0.6,
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "belts": true,
+   "sills": true,
+   "pilasters": 2
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 3
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
  },
  "tints": {
   "W_brick": "#b9806a",

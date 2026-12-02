@@ -16,19 +16,36 @@
   ]
  },
  "city": {
-  "today_mb": 9.33,
-  "quarter_mb": 2.0,
+  "quarter_mb": 2.62,
   "color": [
    1024,
-   1024
+   1536
   ],
   "normal": [
    512,
+   768
+  ],
+  "emissive": [
+   256,
+   384
+  ],
+  "today_mb": 9.33
+ },
+ "sign": {
+  "quarter_mb": 1.0,
+  "color": [
+   1024,
    512
+  ],
+  "normal": [
+   512,
+   256
   ],
   "emissive": [
    512,
-   512
-  ]
+   256
+  ],
+  "today_mb": null,
+  "notes": "new content"
  }
 }

@@ -4,12 +4,16 @@
  "budget": 625,
  "about": "Corner liquor store: barred-reading glass front on two sides, a big sign band, stucco.",
  "spec": "tools/assetgen/specs/sd/sd22_liquor_store_a.json",
- "tris": 84,
- "verts": 168,
+ "tris": 152,
+ "verts": 304,
  "by_part": {
-  "opening": 26,
+  "downspout": 36,
+  "opening": 30,
   "parapet": 24,
-  "ac": 20,
+  "vent_stack": 16,
+  "sign_band": 12,
+  "ac": 10,
+  "hatch": 10,
   "wall": 8,
   "plinth": 4,
   "roof": 2
@@ -20,7 +24,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "84 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "152 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

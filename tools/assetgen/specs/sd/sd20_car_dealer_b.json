@@ -16,7 +16,7 @@
    "bay": 5.0,
    "pier_w": 0.5,
    "sign": "SG_fuel",
-   "storefront": "O_storefront",
+   "storefront": "O_store_t",
    "doors": [
     [
      "back",
@@ -39,14 +39,22 @@
      "O_rollup"
     ]
    ],
-   "awning": "AW_navy"
+   "awning": "AW_navy",
+   "canopy": {
+    "depth": 3.5,
+    "z": 3.8
+   },
+   "hoods": true,
+   "wallpacks": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_stucco": "#e8e3d8"

@@ -12,7 +12,7 @@
    "floors": 3,
    "floor_h": 4.0,
    "facade": "ribbon",
-   "wall": "W_concrete",
+   "wall": "W_precast",
    "window": "O_ribbon",
    "bay": 6.0,
    "pier_w": 0.8,
@@ -27,17 +27,32 @@
      0,
      "O_apt_door"
     ]
-   ]
+   ],
+   "portal": {
+    "side": "front",
+    "at": 0,
+    "w": 8,
+    "h": 9.5,
+    "d": 3.5,
+    "region": "S_acm"
+   },
+   "wallpacks": true,
+   "downspouts": false
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
  },
  "tints": {
-  "S_wconcrete": "#d7d2c8"
+  "S_wconcrete": "#d7d2c8",
+  "W_precast": "#d7d2c8",
+  "W_ribbon_glass": "#9a8c78"
  },
  "class": "apartment_large",
  "name": "sd14_office_park_a"

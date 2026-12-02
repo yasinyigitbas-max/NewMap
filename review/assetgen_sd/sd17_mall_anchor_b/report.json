@@ -4,13 +4,21 @@
  "budget": 1250,
  "about": "Mall anchor store, 1970s: brick-clad box, a glass entry pavilion, a deep entrance canopy.",
  "spec": "tools/assetgen/specs/sd/sd17_mall_anchor_b.json",
- "tris": 92,
- "verts": 184,
+ "tris": 820,
+ "verts": 1628,
  "by_part": {
-  "opening": 36,
+  "skylight": 340,
+  "ac": 120,
+  "pilaster": 108,
+  "downspout": 84,
+  "opening": 66,
   "parapet": 24,
-  "ac": 20,
+  "cornice": 24,
+  "vent_stack": 16,
+  "dock_canopy": 10,
+  "hatch": 10,
   "wall": 8,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
@@ -20,7 +28,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "92 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "820 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

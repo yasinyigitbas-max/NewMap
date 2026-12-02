@@ -4,15 +4,18 @@
  "budget": 500,
  "about": "Water treatment operations building: a concrete box under a low metal gable, roll-up doors to the pump hall.",
  "spec": "tools/assetgen/specs/sd/sd43_treatment_plant_a.json",
- "tris": 166,
- "verts": 330,
+ "tris": 230,
+ "verts": 454,
  "by_part": {
   "downspout": 40,
   "sill": 32,
+  "opening": 30,
+  "hood": 30,
   "eave": 24,
-  "opening": 22,
+  "wainscot": 16,
   "base": 14,
   "wall": 10,
+  "ridge_vent": 10,
   "gutter": 8,
   "roof": 4,
   "ridge": 4,
@@ -26,7 +29,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "166 tris (cap 500)"
+   "msg": "230 tris (cap 500)"
   },
   {
    "check": "atlas",

@@ -2,7 +2,7 @@
  "about": "Cargo transit shed: a long low warehouse on the wharf, roll-up doors all along the apron side.",
  "atlas": "city",
  "style": {
-  "wall": "W_siding",
+  "wall": "W_metal_rib",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -79,12 +79,21 @@
   }
  ],
  "tints": {
-  "W_siding": "#9aa8a4"
+  "W_metal_rib": "#9aa8a4"
  },
  "class": "warehouse",
  "require": [
   "gutter",
   "downspout"
  ],
- "name": "sd46_transit_shed_a"
+ "name": "sd46_transit_shed_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  }
+ }
 }

@@ -22,14 +22,29 @@
  },
  "dropped": [
   [
-   "ac",
-   3,
+   "vent_stack",
+   4,
+   16
+  ],
+  [
+   "hatch",
+   4,
    10
   ],
   [
-   "ac",
+   "cornice",
    3,
-   10
+   6
+  ],
+  [
+   "cornice",
+   3,
+   6
+  ],
+  [
+   "cornice",
+   3,
+   6
   ],
   [
    "parapet",
@@ -117,6 +132,11 @@
    2
   ],
   [
+   "cornice",
+   2,
+   6
+  ],
+  [
    "floorline",
    2,
    2
@@ -187,7 +207,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "3818 tris (cap 3900 = 100 x 39 storeys: a quarter of the kit's 400 a storey); dropped: 32 features"
+   "msg": "3818 tris (cap 3900 = 100 x 39 storeys: a quarter of the kit's 400 a storey); dropped: 36 features"
   },
   {
    "check": "atlas",

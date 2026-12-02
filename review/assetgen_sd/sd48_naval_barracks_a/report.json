@@ -4,22 +4,118 @@
  "budget": 500,
  "about": "Navy barracks: a 3-storey stucco slab with punched windows, stair ends, a flat roof.",
  "spec": "tools/assetgen/specs/sd/sd48_naval_barracks_a.json",
- "tris": 354,
- "verts": 700,
+ "tris": 332,
+ "verts": 656,
  "by_part": {
   "opening": 300,
-  "ac": 20,
   "wall": 16,
-  "parapet": 16,
+  "parapet": 8,
+  "cornice": 6,
   "roof": 2
  },
- "dropped": [],
+ "dropped": [
+  [
+   "vent_stack",
+   4,
+   16
+  ],
+  [
+   "hatch",
+   4,
+   10
+  ],
+  [
+   "downspout",
+   4,
+   12
+  ],
+  [
+   "downspout",
+   4,
+   30
+  ],
+  [
+   "opening",
+   4,
+   8
+  ],
+  [
+   "downspout",
+   4,
+   12
+  ],
+  [
+   "sill",
+   4,
+   90
+  ],
+  [
+   "sill",
+   4,
+   360
+  ],
+  [
+   "sill",
+   4,
+   90
+  ],
+  [
+   "ac",
+   3,
+   50
+  ],
+  [
+   "cornice",
+   3,
+   6
+  ],
+  [
+   "cornice",
+   3,
+   6
+  ],
+  [
+   "cornice",
+   3,
+   6
+  ],
+  [
+   "opening",
+   3,
+   4
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "sill",
+   3,
+   348
+  ]
+ ],
  "col_boxes": 1,
  "checks": [
   {
    "check": "budget",
    "ok": true,
-   "msg": "354 tris (cap 500 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "332 tris (cap 500 = 100 x 3 storeys: a quarter of the kit's 400 a storey); dropped: 19 features"
   },
   {
    "check": "atlas",

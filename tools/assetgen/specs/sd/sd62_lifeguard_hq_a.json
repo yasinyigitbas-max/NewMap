@@ -12,7 +12,7 @@
    "floors": 1,
    "floor_h": 4.2,
    "facade": "punched",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "window": "O_apt_slider",
    "bay": 5.0,
    "pier_w": 0.6,
@@ -35,7 +35,9 @@
    ],
    "blank": [
     "front"
-   ]
+   ],
+   "hoods": true,
+   "wallpacks": true
   },
   {
    "x0": -6,
@@ -52,11 +54,14 @@
   "type": "parapet"
  },
  "roof": {
-  "ac": 1
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_stucco": "#f2f0ea",
-  "S_glass": "#5f8ea6"
+  "S_glass": "#5f8ea6",
+  "W_sand": "#f2f0ea"
  },
  "class": "corner_shop",
  "name": "sd62_lifeguard_hq_a"

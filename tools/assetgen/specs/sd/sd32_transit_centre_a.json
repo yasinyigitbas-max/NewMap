@@ -24,14 +24,24 @@
    "awning_sides": [
     "front",
     "back"
-   ]
+   ],
+   "canopy": {
+    "depth": 3.0,
+    "z": 3.6
+   },
+   "canopy_sides": [
+    "back"
+   ],
+   "wallpacks": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "S_wconcrete": "#d3d0c8"

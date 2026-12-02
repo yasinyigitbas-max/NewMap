@@ -4,17 +4,19 @@
  "budget": 800,
  "about": "County administration building: 7 storeys, a Spanish-revival-reading stucco grid, a tiled-reading penthouse.",
  "spec": "tools/assetgen/specs/sd/sd38_county_admin_a.json",
- "tris": 580,
- "verts": 1144,
+ "tris": 630,
+ "verts": 1236,
  "by_part": {
   "pier": 296,
   "spandrel": 168,
+  "cornice": 40,
   "parapet": 24,
   "ac": 20,
   "wall": 16,
-  "cornice": 16,
+  "vent_stack": 16,
   "opening": 10,
   "canopy": 10,
+  "hatch": 10,
   "plinth": 8,
   "glass": 8,
   "roof": 2,
@@ -26,7 +28,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "580 tris (cap 800 = 100 x 8 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "630 tris (cap 800 = 100 x 8 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

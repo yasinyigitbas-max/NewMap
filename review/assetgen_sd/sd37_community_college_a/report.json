@@ -4,16 +4,20 @@
  "budget": 1250,
  "about": "Community college classroom building: 3 storeys of concrete grid and glass, a stair tower of brick.",
  "spec": "tools/assetgen/specs/sd/sd37_community_college_a.json",
- "tris": 380,
- "verts": 744,
+ "tris": 534,
+ "verts": 1060,
  "by_part": {
   "pier": 236,
   "spandrel": 72,
+  "downspout": 66,
+  "ac": 60,
   "parapet": 24,
-  "ac": 20,
+  "opening": 16,
+  "vent_stack": 16,
+  "stair_tower": 14,
+  "hatch": 10,
   "glass": 8,
   "wall": 8,
-  "opening": 8,
   "roof": 2,
   "penthouse": 2
  },
@@ -23,7 +27,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "380 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "534 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

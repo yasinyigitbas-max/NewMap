@@ -4,15 +4,17 @@
  "budget": 500,
  "about": "Parking structure: 5 open decks, concrete spandrels, a stair-and-lift tower.",
  "spec": "tools/assetgen/specs/sd/sd66_parking_garage_a.json",
- "tris": 324,
- "verts": 632,
+ "tris": 420,
+ "verts": 832,
  "by_part": {
   "pier": 152,
   "spandrel": 120,
+  "downspout": 78,
   "parapet": 24,
+  "stair_tower": 14,
+  "opening": 12,
   "glass": 8,
   "wall": 8,
-  "opening": 8,
   "roof": 2,
   "penthouse": 2
  },
@@ -22,7 +24,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "324 tris (cap 500 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "420 tris (cap 500 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

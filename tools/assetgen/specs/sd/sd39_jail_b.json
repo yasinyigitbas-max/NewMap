@@ -12,7 +12,7 @@
    "floors": 3,
    "floor_h": 3.6,
    "facade": "punched",
-   "wall": "W_concrete",
+   "wall": "W_cmu",
    "window": "O_louver",
    "sill": 1.6,
    "bay": 4.0,
@@ -33,6 +33,15 @@
      0,
      "O_civic_door"
     ]
+   ],
+   "hoods": true,
+   "wallpacks": true,
+   "bands": [
+    [
+     3.4,
+     0.25,
+     "S_accent"
+    ]
    ]
   }
  ],
@@ -40,10 +49,14 @@
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
-  "W_concrete": "#c4bfb4"
+  "W_concrete": "#c4bfb4",
+  "W_cmu": "#c4bfb4",
+  "S_accent": "#8a8378"
  },
  "class": "civic",
  "name": "sd39_jail_b"

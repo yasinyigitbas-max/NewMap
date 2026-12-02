@@ -4,12 +4,20 @@
  "budget": 625,
  "about": "Gym box: a tall blank stucco box with a glass corner, a big sign band.",
  "spec": "tools/assetgen/specs/sd/sd24_gym_a.json",
- "tris": 94,
- "verts": 188,
+ "tris": 334,
+ "verts": 654,
  "by_part": {
-  "opening": 38,
+  "skylight": 60,
+  "downspout": 54,
+  "opening": 46,
+  "ac": 40,
+  "portal": 26,
   "parapet": 24,
-  "ac": 20,
+  "hood": 20,
+  "band": 16,
+  "vent_stack": 16,
+  "parapet_step": 10,
+  "hatch": 10,
   "wall": 8,
   "plinth": 2,
   "roof": 2
@@ -20,7 +28,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "94 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "334 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

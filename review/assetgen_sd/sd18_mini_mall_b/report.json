@@ -4,14 +4,21 @@
  "budget": 1500,
  "about": "Corner mini-mall, 1980s: brick base, stucco upper floor, red awnings.",
  "spec": "tools/assetgen/specs/sd/sd18_mini_mall_b.json",
- "tris": 170,
- "verts": 332,
+ "tris": 622,
+ "verts": 1186,
  "by_part": {
+  "pilaster": 168,
+  "sill": 144,
   "opening": 92,
+  "downspout": 84,
   "wall": 24,
+  "cornice": 24,
   "ac": 20,
   "parapet": 16,
+  "vent_stack": 16,
   "awning": 14,
+  "hatch": 10,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
@@ -21,7 +28,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "170 tris (cap 1500 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "622 tris (cap 1500 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

@@ -20,6 +20,7 @@ Spec (metres; Blender frame x right, -y front (the street), z up) - see specs/to
 import math
 from mathutils import Vector
 from ag_mesh import Mesh, UP
+import ag_dress
 
 SIDES = ('front', 'right', 'back', 'left')
 NRM = {'front': Vector((0, -1, 0)), 'back': Vector((0, 1, 0)), 'left': Vector((-1, 0, 0)), 'right': Vector((1, 0, 0))}
@@ -54,8 +55,7 @@ class Tower:
         """above: the tier standing on this one; on the same footprint it hides this tier's parapet and roof"""
         m = self.m; kind = t.facade
         same = above is not None and (above.x0, above.y0, above.x1, above.y1) == (t.x0, t.y0, t.x1, t.y1)
-        glass = t.__dict__.get('glass', 'S_glass'); mat = t.__dict__.get('wall', 'W_concrete'); flat = 'S_' + mat[2:] if mat.startswith('W_') else mat
-        if flat not in m.R: flat = 'S_wconcrete'
+        glass = t.__dict__.get('glass', 'W_curtain'); mat = t.__dict__.get('wall', 'W_concrete'); flat = self.flat_of(t)
         rec = t.__dict__.get('recess', 0.3); pw = t.__dict__.get('pier_w', 0.6); bay = t.__dict__.get('bay', 3.0)
         for side in SIDES:
             a, d, n, L = self.frame(t, side)
@@ -63,9 +63,9 @@ class Tower:
             Q = lambda s0, s1, z0, z1, out, reg, nn=n: m.face([P(s0, z0, out), P(s1, z0, out), P(s1, z1, out), P(s0, z1, out)], nn, reg)
             nb = max(1, round((L - 2 * pw) / bay)); bw = (L - 2 * pw) / nb
             inner = [pw + bw * i for i in range(1, nb)]
-            if kind in ('grid', 'curtain'):
+            if kind in ('grid', 'curtain'):   # (the curtain wall material: two floors a tile, counted from the tier's base)
                 m.feature('glass', 0)
-                Q(0 if kind == 'curtain' else pw, L if kind == 'curtain' else L - pw, t.z0, t.z1, -rec if kind == 'grid' else 0.0, glass)
+                m.tiled(2 * t.fh, t.z0, Q, 0 if kind == 'curtain' else pw, L if kind == 'curtain' else L - pw, t.z0, t.z1, -rec if kind == 'grid' else 0.0, glass)
             if kind == 'grid':
                 # corner piers, the full height: front face and the face into the recess
                 m.feature('pier', 0)
@@ -83,7 +83,7 @@ class Tower:
                 for k in range(t.floors):   # the spandrels: a solid band over each floor's glass, front, sill and head
                     z0 = t.z0 + k * t.fh; zs = z0 + t.fh - 1.0
                     m.feature('spandrel', 1)
-                    Q(pw, L - pw, zs, z0 + t.fh, 0.0, flat)
+                    Q(pw, L - pw, zs, z0 + t.fh, 0.0, t.__dict__.get('spandrel', flat))
                     m.face([P(pw, zs, 0), P(L - pw, zs, 0), P(L - pw, zs, -rec), P(pw, zs, -rec)], -UP, flat)
                     m.face([P(pw, z0 + t.fh, 0), P(L - pw, z0 + t.fh, 0), P(L - pw, z0 + t.fh, -rec), P(pw, z0 + t.fh, -rec)], UP, flat)
             elif kind == 'curtain':
@@ -105,7 +105,10 @@ class Tower:
                     if kind == 'ribbon':   # a glass band each floor on the wall (the wall is one solid quad, so the band
                         # is a card on its face, never set behind it), a drip head over it and a sill ledge under it
                         m.feature('window', 0); zb, zt = z0 + 0.9, z0 + t.fh - 0.5
-                        m.card(P(L / 2, (zb + zt) / 2), n, L - 2 * pw, zt - zb, t.__dict__.get('window', 'O_ribbon'))
+                        # (the band: the ribbon glass material, its tile the band's height; a card for an older spec)
+                        wr = t.__dict__.get('window', 'W_ribbon_glass')
+                        if m.R[wr]['kind'] == 'tile': m.tiled(zt - zb, zb, Q, pw, L - pw, zb, zt, 0.015, wr)
+                        else: m.card(P(L / 2, (zb + zt) / 2), n, L - 2 * pw, zt - zb, wr)
                         m.feature('reveal', 1)
                         m.face([P(pw, zt, 0), P(L - pw, zt, 0), P(L - pw, zt, 0.12), P(pw, zt, 0.12)], -UP, flat)
                         m.face([P(pw, zb, 0), P(L - pw, zb, 0), P(L - pw, zb, 0.12), P(pw, zb, 0.12)], UP, flat)
@@ -119,11 +122,20 @@ class Tower:
                                 continue   # (a door's bay)
                             if t.__dict__.get('blank') and side in t.blank: continue
                             s = pw + bw * (i + 0.5)
+                            if ag_dress.behind_bay(t, side, s, self.s_at): continue   # (a bump-out has its own windows)
                             # (onto a balcony: a patio door from the floor; elsewhere the window on its sill)
                             onto = t.__dict__.get('balconies') and side in ('front', 'back') and i % 2 == 0 and k > 0
                             wr = t.__dict__.get('balcony_door', 'O_patio') if onto else win; w2, h2 = m.R[wr]['size_m']
                             sill = 0.05 if onto else t.__dict__.get('sill', 0.9)
                             m.feature('window', 0); m.card(P(s, z0 + sill + h2 / 2), n, min(w2 * 1.2, bw - 0.6), h2, wr)
+                            if t.__dict__.get('sills') and not onto:   # (a face's sills and lintels: one feature)
+                                key = ('sill', id(t), side)
+                                if key not in self.groups:
+                                    m.feature('sill', 3 + (side != 'front')); self.groups[key] = (m.prio, m.seq)
+                                m.prio, m.seq = self.groups[key]; m.part = 'sill'; ww_ = min(w2 * 1.2, bw - 0.6)
+                                cc = P(s, 0, 0.05)
+                                m.obox((cc.x, cc.y), d, n, ww_ + 0.2, 0.1, z0 + sill - 0.1, z0 + sill, flat, 'front top')
+                                m.face([P(s - ww_ / 2 - 0.1, z0 + sill + h2, 0.04), P(s + ww_ / 2 + 0.1, z0 + sill + h2, 0.04), P(s + ww_ / 2 + 0.1, z0 + sill + h2 + 0.22, 0.04), P(s - ww_ / 2 - 0.1, z0 + sill + h2 + 0.22, 0.04)], n, flat)
                             if t.__dict__.get('balconies') and side in ('front', 'back') and i % 2 == 0 and k > 0:
                                 # (all of a face's balconies are ONE feature: a budget drops a whole face's pattern, never a
                                 # random scatter of them)
@@ -154,8 +166,13 @@ class Tower:
             m.feature('parapet', 3)
             m.face([P(0, t.z1, -0.35), P(L, t.z1, -0.35), P(L, t.z1 + ph, -0.35), P(0, t.z1 + ph, -0.35)], -n, flat)
         if same: return
-        m.feature('roof', 0)   # (the tier's roof, or the terrace the next tier stands on)
-        m.face([(t.x0, t.y0, t.z1), (t.x1, t.y0, t.z1), (t.x1, t.y1, t.z1), (t.x0, t.y1, t.z1)], UP, 'S_flat')
+        m.feature('roof', 0)   # (the tier's roof, or the terrace the next tier stands on: a membrane roof)
+        m.face([(t.x0, t.y0, t.z1), (t.x1, t.y0, t.z1), (t.x1, t.y1, t.z1), (t.x0, t.y1, t.z1)], UP, self.S.get('roof_region', 'R_membrane'))
+
+    def flat_of(self, t):
+        """a tier's wall material's flat swatch (for piers, ledges, cornices)"""
+        mat = t.__dict__.get('wall', 'W_concrete'); flat = 'S_' + mat[2:] if mat.startswith('W_') else mat
+        return flat if flat in self.m.R else 'S_wconcrete'
 
     def s_at(self, t, side, at):
         return {'front': at - t.x0, 'back': t.x1 - at, 'left': t.y1 - at, 'right': at - t.y0}[side]
@@ -171,7 +188,12 @@ class Tower:
             if i == ent:
                 dr = t.__dict__.get('shopdoor', 'O_shopdoor'); w_, h_ = m.R[dr]['size_m']; m.card(P(s, 0.05 + h_ / 2), n, w_, h_, dr)
                 if t.__dict__.get('sign'):
-                    m.feature('sign', 1); sw_, sh_ = m.R[t.sign]['size_m']; m.card(P(s, 3.35 + sh_ * 0.75), n, sw_ * 1.5, sh_ * 1.5, t.sign, off=0.05)
+                    m.feature('sign', 1); sw_, sh_ = m.R[t.sign]['size_m']; sb = t.__dict__.get('sign_band')
+                    if sb:   # (on the sign band's face: channel letters on their raceway)
+                        sb = sb if isinstance(sb, dict) else {}; zc = sb.get('z', 3.45) + sb.get('h', 0.9) / 2; k_ = sb.get('h', 0.9) * 0.85 / sh_
+                        m.card(P(s, zc), n, min(sw_ * k_, bw * 1.6), sh_ * k_, t.sign, off=0.23)
+                    else:
+                        m.card(P(s, 3.35 + sh_ * 0.75), n, sw_ * 1.5, sh_ * 1.5, t.sign, off=0.05)
             else:
                 w_, h_ = m.R[sf]['size_m']; m.card(P(s, 0.4 + h_ / 2), n, min(w_, bw - 0.4), h_, sf)
         if aw and side in t.__dict__.get('awning_sides', ('front',)):
@@ -221,7 +243,7 @@ class Tower:
             m.face([P(-0.1, h - 0.3, 0.25), P(L + 0.1, h - 0.3, 0.25), P(L + 0.1, h, 0.25), P(-0.1, h, 0.25)], n, 'S_wconcrete')
             m.face([P(-0.1, h - 0.3, 0), P(L + 0.1, h - 0.3, 0), P(L + 0.1, h - 0.3, 0.25), P(-0.1, h - 0.3, 0.25)], -UP, 'S_wconcrete')
         if (x0, y0, x1, y1) != (b.x0, b.y0, b.x1, b.y1):
-            m.feature('roof', 0); m.face([(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], UP, 'S_flat')
+            m.feature('roof', 0); m.face([(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], UP, 'R_membrane')
 
     # ------------------------------------------------------------------ crown and roof
     def crown(self):
@@ -237,7 +259,7 @@ class Tower:
                 m.wall(a, a + d * L, z, z + ph_, 'W_concrete')
                 m.feature('louvre', 2); m.card(a + d * (L / 2) + UP * (z + ph_ * 0.55), n, min(L * 0.6, 3.6), 1.6, 'O_louver')
                 m.feature('penthouse', 0)
-            m.face([(cx - pw_, cy - pd_, z + ph_), (cx + pw_, cy - pd_, z + ph_), (cx + pw_, cy + pd_, z + ph_), (cx - pw_, cy + pd_, z + ph_)], UP, 'S_flat')
+            m.face([(cx - pw_, cy - pd_, z + ph_), (cx + pw_, cy - pd_, z + ph_), (cx + pw_, cy + pd_, z + ph_), (cx - pw_, cy + pd_, z + ph_)], UP, 'R_membrane')
             z += ph_; hw, hd = pw_, pd_
         if typ == 'spire':   # a four-sided spire off the penthouse, and its finial
             sh = c.get('h', 18.0); m.feature('spire', 0)
@@ -263,9 +285,9 @@ class Tower:
                     m.obox((c0.x, c0.y), d, n, w, 0.8, t.z1, t.z1 + fh * (1.0 if i in (0, nb) else 0.7), 'S_wconcrete', 'front left right top')
         # roof clutter: AC units, a water tank (the skyline's small tells)
         r = self.S.get('roof', {})
-        for i in range(r.get('ac', 2)):
-            m.feature('ac', 3); x = t.x0 + 2.0 + i * 2.4; y = t.y1 - 2.5
-            m.box((x, y - 0.7, t.z1), (x + 1.8, y + 0.7, t.z1 + 1.2), 'S_metal', '+x -x +y -y +z')
+        pen = None
+        if typ in ('penthouse', 'spire', 'mast'): pen = (cx - (t.x1 - t.x0) * 0.275, cy - (t.y1 - t.y0) * 0.275, cx + (t.x1 - t.x0) * 0.275, cy + (t.y1 - t.y0) * 0.275)
+        ag_dress.roof_plant(self, t, pen)
         if r.get('tank'):   # a timber water tank on legs, eight sides and a cone
             m.feature('tank', 2); tx, ty, rr, zt = t.x1 - 3.0, t.y1 - 3.0, 1.6, t.z1 + 2.0
             m.box((tx - 1.2, ty - 1.2, t.z1), (tx + 1.2, ty + 1.2, zt), 'S_metal', '+x -x +y -y')
@@ -290,6 +312,10 @@ class Tower:
     def build(self):
         self.podium()
         for i, t in enumerate(self.tiers): self.facade(t, self.tiers[i + 1] if i + 1 < len(self.tiers) else None)
+        for i, t in enumerate(self.tiers):   # (the research's details: ag_dress)
+            above = self.tiers[i + 1] if i + 1 < len(self.tiers) else None
+            same = above is not None and (above.x0, above.y0, above.x1, above.y1) == (t.x0, t.y0, t.x1, t.y1)
+            ag_dress.dress_tier(self, t, above is None, 0.0 if same else t.__dict__.get('parapet', 1.1))
         self.crown()
         self.m.cols = self.collision()
         self.m.fit(self.budget(), keep={'spandrel': 999, 'pier': 999, 'fin': 999})

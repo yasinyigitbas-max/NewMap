@@ -2,7 +2,7 @@
  "about": "Shipyard fabrication hall: a tall metal-clad shed with two big doors to the yard, clerestory windows.",
  "atlas": "city",
  "style": {
-  "wall": "W_siding",
+  "wall": "W_metal_rib",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -136,12 +136,21 @@
   }
  ],
  "tints": {
-  "W_siding": "#7f8f99"
+  "W_metal_rib": "#7f8f99"
  },
  "class": "warehouse",
  "require": [
   "gutter",
   "downspout"
  ],
- "name": "sd45_shipyard_hall_a"
+ "name": "sd45_shipyard_hall_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  }
+ }
 }

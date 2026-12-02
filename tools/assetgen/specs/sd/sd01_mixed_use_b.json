@@ -31,7 +31,12 @@
      6,
      "O_rollup"
     ]
-   ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "wallpacks": true,
+   "hoods": true
   },
   {
    "x0": -18,
@@ -41,10 +46,34 @@
    "floors": 5,
    "floor_h": 3.1,
    "facade": "punched",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "window": "O_apt_slider",
    "bay": 3.0,
-   "pier_w": 0.6
+   "pier_w": 0.6,
+   "bays": [
+    [
+     "front",
+     -12,
+     4.0,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "front",
+     3,
+     4.0,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "left",
+     0,
+     4.0,
+     0.8,
+     "W_panel"
+    ]
+   ],
+   "sills": true
   },
   {
    "x0": -15,
@@ -61,11 +90,15 @@
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_stucco": "#e7d9c4",
-  "S_glass": "#6e8796"
+  "S_glass": "#6e8796",
+  "W_panel": "#3f6f86",
+  "W_sand": "#e7d9c4"
  },
  "class": "apartment_large",
  "name": "sd01_mixed_use_b"

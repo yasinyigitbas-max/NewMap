@@ -12,10 +12,15 @@
    "floors": 31,
    "floor_h": 3.1,
    "facade": "punched",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "window": "O_apt_slider",
    "bay": 3.8,
-   "pier_w": 0.6
+   "pier_w": 0.6,
+   "sills": true,
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   }
   }
  ],
  "crown": {
@@ -26,7 +31,8 @@
   "ac": 2
  },
  "tints": {
-  "W_stucco": "#efe9df"
+  "W_stucco": "#efe9df",
+  "W_sand": "#efe9df"
  },
  "podium": {
   "h": 6.0,

@@ -536,6 +536,7 @@ class House:
                 self.opening(bi, blk, o)
         self.porch(); self.chimney()
         self.base_band(); self.belts(); self.corners(); self.downspouts(); self.fixtures()
+        import ag_dress; ag_dress.dress_house(self)   # (the research's details: sheds, churches - spec 'dress')
         self.m.cols = self.collision()
         keep = KEEP if 'require' not in self.S else {k: v for k, v in KEEP.items() if k in self.S['require'] or k == 'rail'}
         self.m.fit(self.S.get('budget', 375), keep=keep)   # (a spec's own detail list says what must survive the fit)

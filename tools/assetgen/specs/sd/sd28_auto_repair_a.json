@@ -12,7 +12,7 @@
    "floors": 1,
    "floor_h": 5.0,
    "facade": "shop",
-   "wall": "W_concrete",
+   "wall": "W_cmu",
    "bay": 22.0,
    "pier_w": 0.5,
    "sign": "SG_fuel",
@@ -38,6 +38,16 @@
      0,
      "O_apt_door"
     ]
+   ],
+   "hoods": true,
+   "wallpacks": true,
+   "sign_band": {
+    "z": 3.6,
+    "h": 0.9
+   },
+   "meter": [
+    "left",
+    0
    ]
   }
  ],
@@ -45,9 +55,13 @@
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
- "tints": {},
+ "tints": {
+  "W_cmu": "#cfc7b8"
+ },
  "class": "warehouse",
  "name": "sd28_auto_repair_a"
 }

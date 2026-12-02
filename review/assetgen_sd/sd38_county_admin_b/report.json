@@ -4,16 +4,19 @@
  "budget": 600,
  "about": "County operations building: 5 storeys of precast ribbon windows, a glass entry pavilion.",
  "spec": "tools/assetgen/specs/sd/sd38_county_admin_b.json",
- "tris": 278,
- "verts": 540,
+ "tris": 382,
+ "verts": 756,
  "by_part": {
-  "opening": 102,
+  "ac": 90,
   "reveal": 80,
+  "opening": 70,
+  "window": 40,
   "wall": 24,
-  "ac": 20,
   "cornice": 16,
   "parapet": 16,
+  "vent_stack": 16,
   "canopy": 10,
+  "hatch": 10,
   "plinth": 8,
   "roof": 2
  },
@@ -23,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "278 tris (cap 600 = 100 x 6 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "382 tris (cap 600 = 100 x 6 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

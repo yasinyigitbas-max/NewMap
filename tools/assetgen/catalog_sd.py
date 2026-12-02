@@ -326,7 +326,7 @@ add(44, 'cemetery', 'b', tower('Mausoleum: a low stone-coloured block with a bro
     roof={'ac': 0}, tints={'W_concrete': '#d8d0bf'}))
 
 # ============================================================== industrial, port and military
-def shed(num, typ, alt, about, w, d, h, roof, wall='W_siding', rollups=(), doors=(), clere=True, tint=None, ridge='x', door_w=4.2, door_h=None):
+def shed(num, typ, alt, about, w, d, h, roof, wall='W_metal_rib', rollups=(), doors=(), clere=True, tint=None, ridge='x', door_w=4.2, door_h=None):
     dh = door_h or round(min(h - 2.6, 5.0), 2)   # (a truck door sized to the shed, under its clerestory)
     ops = [dict(side=s, at=x, kind='garage', w=door_w, h=dh) for s, x in rollups] + [dict(side=s, at=x, kind='door') for s, x in doors]
     if clere:
@@ -378,11 +378,136 @@ add(66, 'parking_garage', 'b', tower('Parking structure with ground-floor shops:
      dict(x0=-25, y0=-18, x1=25, y1=18, floors=4, floor_h=3.0, facade='grid', wall='W_concrete', glass='S_dark', bay=8.3, pier_w=0.8, recess=0.6)],
     roof={'ac': 0}, tints={'S_wconcrete': '#d2cdc2'}))
 
+# ============================================================== the dressing (RESEARCH.md §2: what is on these buildings)
+# name -> {tN: keys merged into tier N, roof: merged, dress: merged (houses), style: merged, wall_all: every tier's wall,
+#          tints: merged, set: top-level keys}. See ag_dress.py for every key.
+SB = {'h': 0.9}; CORN = {'h': 0.5, 'out': 0.35}; RTU = {'ac': 'auto', 'hatch': True, 'vents': 2}
+SHED_D = {'hoods': True, 'wallpacks': True, 'ridge_vent': True, 'wainscot': {'h': 1.1, 'region': 'S_accent'}}
+DRESS = {
+    # -- housing: a cornice and sills on the punched masonry; bump-outs in accent panel on the long flats (5-over-1)
+    'sd01_mixed_use_a': {'t0': {'sign_band': SB, 'pilasters': 1}, 't1': {'cornice': CORN, 'belts': True, 'sills': True, 'pilasters': 2}, 'roof': dict(RTU, screen=True)},
+    'sd01_mixed_use_b': {'t0': {'sign_band': SB, 'wallpacks': True, 'hoods': True},
+                         't1': {'bays': [['front', -12, 4.0, 0.8, 'W_panel'], ['front', 3, 4.0, 0.8, 'W_panel'], ['left', 0, 4.0, 0.8, 'W_panel']], 'sills': True, 'wall': 'W_sand'},
+                         'roof': RTU, 'tints': {'W_panel': '#3f6f86', 'W_sand': '#e7d9c4'}},
+    'sd02_midrise_condo_a': {'t0': {'cornice': CORN, 'sills': True, 'wall': 'W_sand'}, 'tints': {'W_sand': '#efe6d6'}},
+    'sd02_midrise_condo_b': {'t0': {'spandrel': 'W_precast'}, 'tints': {'W_precast': '#cfc9bd'}},
+    'sd03_res_tower_a': {'t0': {'glass': 'S_dark', 'spandrel': 'W_precast', 'screens': [['front', -12, 10, 6, 19], ['front', 12, 10, 6, 19]]}, 'tints': {'W_precast': '#d2cdc2', 'W_curtain': '#8fb3c7'}},
+    'sd03_res_tower_b': {'t0': {'cornice': CORN, 'wall': 'W_sand'}, 't1': {'wall': 'W_sand'}, 'tints': {'W_sand': '#eadfcd'}},
+    'sd08_sro_hotel_a': {'t0': {'sign_band': {'h': 0.8, 'region': 'S_brick'}}, 't1': {'cornice': {'h': 0.7, 'out': 0.45}, 'belts': True, 'sills': True, 'pilasters': 3,
+                         'fire_escape': {'side': 'front', 'at': 7.5}, 'ghost': ['left', 0, 13.5]}, 'roof': {'ac': 2, 'tank': True}, 'tints': {'O_ghost': '#a7684f'}},
+    'sd08_sro_hotel_b': {'t0': {'sign_band': SB}, 't1': {'cornice': CORN, 'belts': True, 'sills': True, 'wall': 'W_sand'}, 'tints': {'W_sand': '#d9c09a'}},
+    'sd09_student_housing_a': {'t0': {'sign_band': SB}, 't1': {'wall': 'W_sand', 'sills': True, 'bays': [['front', -16, 4.5, 0.8, 'W_panel'], ['front', 0, 4.5, 0.8, 'W_panel'], ['front', 16, 4.5, 0.8, 'W_panel'], ['back', -8, 4.5, 0.8, 'W_panel'], ['back', 8, 4.5, 0.8, 'W_panel']]},
+                               'roof': RTU, 'tints': {'W_sand': '#e6dccb', 'W_panel': '#c8643c'}},
+    'sd09_student_housing_b': {'t0': {'wallpacks': True, 'hoods': True}, 't1': {'wall': 'W_panel', 'cornice': {'h': 0.3, 'out': 0.2}}, 'roof': RTU, 'tints': {'W_panel': '#6d757a'}},
+    'sd10_senior_living_b': {'t0': {'wall': 'W_sand', 'sills': True, 'cornice': CORN, 'bays': [['front', -10, 4.0, 0.6, 'W_panel'], ['front', 10, 4.0, 0.6, 'W_panel']], 'portal': {'side': 'front', 'at': 0, 'w': 7, 'h': 4.2, 'd': 4.0, 'region': 'S_accent'}},
+                             'roof': RTU, 'tints': {'W_sand': '#e9e1d3', 'W_panel': '#8aa37b', 'S_accent': '#f3efe6'}},
+    # -- offices and hotels: precast spandrels, reflective ribbon, entry portals, screened plant
+    'sd12_office_tower_a': {'t0': {'spandrel': 'W_precast'}, 'tints': {'W_precast': '#d4cfc4'}},
+    'sd13_hotel_tower_a': {'t0': {'sills': True, 'wall': 'W_sand', 'cornice': CORN}, 'tints': {'W_sand': '#efe9df'}},
+    'sd13_hotel_tower_b': {'t0': {'wall': 'W_precast'}, 'tints': {'W_precast': '#d8d3c8'}},
+    'sd14_office_park_a': {'t0': {'wall': 'W_precast', 'portal': {'side': 'front', 'at': 0, 'w': 8, 'h': 9.5, 'd': 3.5, 'region': 'S_acm'}, 'wallpacks': True, 'downspouts': False},
+                           'roof': dict(RTU, screen=True), 'tints': {'W_precast': '#d7d2c8', 'W_ribbon_glass': '#9a8c78'}},
+    'sd14_office_park_b': {'t0': {'portal': {'side': 'front', 'at': 0, 'w': 8, 'h': 12, 'd': 3.0, 'region': 'S_wconcrete'}}, 'roof': dict(RTU, screen=True), 'tints': {'W_curtain': '#5c7484'}},
+    'sd15_biotech_a': {'t0': {'spandrel': 'W_precast', 'louvres': [['left', 0, 6.0], ['right', 0, 6.0]]}, 'roof': dict(RTU, screen=True), 'tints': {'W_precast': '#e2ddd3'}},
+    'sd15_biotech_b': {'t0': {'portal': {'side': 'front', 'at': 0, 'w': 9, 'h': 8.4, 'd': 3.0, 'region': 'S_accent'}}, 'roof': RTU},
+    # -- retail: sign bands with channel letters, EIFS cornices, tower elements, canopies; the corner-store vernacular
+    'sd17_mall_anchor_a': {'t0': {'wall': 'W_sand', 'cornice': CORN, 'tower_el': {'side': 'front', 'at': 0, 'w': 12, 'd': 6, 'h': 5, 'cap': 'pyramid', 'sign': 'SG_market'},
+                           'docks': [['back', -6], ['back', 0], ['back', 6]], 'wallpacks': True, 'bands': [[10.5, 0.4, 'S_accent']]}, 'roof': dict(RTU, skylights=True), 'tints': {'W_sand': '#e1d2b9', 'S_accent': '#b5835a'}},
+    'sd17_mall_anchor_b': {'t0': {'cornice': CORN, 'pilasters': 2, 'sign_band': {'z': 7.5, 'h': 1.6}, 'docks': [['back', -6], ['back', 6]], 'wallpacks': True}, 'roof': dict(RTU, skylights=True)},
+    'sd18_mini_mall_a': {'t0': {'wall': 'W_sand', 'sign_band': SB, 'tower_el': {'side': 'front', 'at': 15.5, 'w': 5, 'd': 5, 'h': 3.5, 'cap': 'pyramid'}}, 't1': {'wall': 'W_sand', 'cornice': CORN, 'sills': True},
+                         'roof': RTU, 'tints': {'W_sand': '#e5d6bd'}},
+    'sd18_mini_mall_b': {'t0': {'sign_band': SB, 'pilasters': 1}, 't1': {'wall': 'W_sand', 'cornice': CORN, 'sills': True}, 'roof': RTU, 'tints': {'W_sand': '#eee5d6'}},
+    'sd19_drive_thru_a': {'t0': {'wall': 'W_sand', 'sign_band': SB, 'parapet_steps': [['front', 0, 5, 1.4]], 'cornice': {'h': 0.35, 'out': 0.3}, 'wallpacks': True, 'hoods': True}, 'roof': RTU, 'tints': {'W_sand': '#efe2c8'}},
+    'sd19_drive_thru_b': {'t0': {'sign_band': SB, 'canopy': {'depth': 1.8, 'z': 3.1}, 'canopy_sides': ['right'], 'wallpacks': True}, 'roof': RTU},
+    'sd20_car_dealer_a': {'t0': {'storefront': 'O_store_t', 'portal': {'side': 'front', 'at': 0, 'w': 9, 'h': 8.5, 'd': 2.5, 'region': 'S_acm'}, 'hoods': True, 'wallpacks': True, 'sign_band': {'z': 5.0, 'h': 1.0}},
+                          'roof': RTU, 'tints': {'S_acm': '#2b5fa8'}},
+    'sd20_car_dealer_b': {'t0': {'storefront': 'O_store_t', 'canopy': {'depth': 3.5, 'z': 3.8}, 'hoods': True, 'wallpacks': True}, 'roof': RTU},
+    'sd21_taco_shop_a': {'t0': {'wall': 'W_sand', 'storefront': 'O_store_bars', 'sign_band': SB, 'mural': ['left', 0], 'wallpacks': True}, 'roof': RTU, 'tints': {'W_sand': '#f0c987'}},
+    'sd21_taco_shop_b': {'t0': {'storefront': 'O_store_bars', 'mural': ['left', 0], 'hoods': True, 'cornice': {'h': 0.4, 'out': 0.25}}, 'roof': RTU},
+    'sd22_liquor_store_a': {'t0': {'wall': 'W_cmu', 'storefront': 'O_store_bars', 'sign_band': SB, 'mural': ['left', 0], 'wallpacks': True}, 'roof': RTU, 'tints': {'W_cmu': '#d8cfbf'}},
+    'sd22_liquor_store_b': {'t0': {'storefront': 'O_grille', 'cornice': {'h': 0.45, 'out': 0.3}, 'pilasters': 1, 'wallpacks': True}, 'roof': RTU},
+    'sd24_gym_a': {'t0': {'wall': 'W_tiltup', 'bands': [[5.2, 0.5, 'S_accent']], 'parapet_steps': [['front', 0, 10, 1.6]], 'portal': {'side': 'front', 'at': 0, 'w': 8, 'h': 6.0, 'd': 2.5, 'region': 'S_acm'},
+                   'wallpacks': True, 'hoods': True}, 'roof': dict(RTU, skylights=True), 'tints': {'W_tiltup': '#d9d4cb', 'S_accent': '#c0392b'}},
+    'sd24_gym_b': {'t0': {'sign_band': SB, 'cornice': CORN, 'hoods': True, 'wallpacks': True}, 'roof': dict(RTU, skylights=True)},
+    'sd25_cinema_a': {'t0': {'wall': 'W_sand', 'tower_el': {'side': 'front', 'at': -18, 'w': 6, 'd': 6, 'h': 4, 'cap': 'flat', 'sign': 'SG_theatre'}, 'bands': [[9.0, 0.6, 'S_accent'], [11.0, 0.3, 'S_accent']],
+                      'cornice': CORN, 'wallpacks': True, 'hoods': True}, 'roof': RTU, 'tints': {'W_sand': '#cdbda3', 'S_accent': '#7b2d26'}},
+    'sd25_cinema_b': {'t0': {'sign_band': SB, 'wallpacks': True}, 't1': {'cornice': CORN, 'pilasters': 1}, 'roof': RTU},
+    'sd26_nightclub_a': {'t0': {'parapet_steps': [['front', 0, 8, 2.0]], 'wallpacks': True, 'mural': ['left', 0]}, 'roof': RTU},
+    'sd26_nightclub_b': {'t0': {'cornice': {'h': 0.8, 'out': 0.5}, 'pilasters': 1, 'sign_band': {'z': 4.0, 'h': 1.2}}, 'roof': RTU},
+    'sd27_donut_shop_a': {'t0': {'wall': 'W_sand', 'sign_band': SB, 'parapet_steps': [['front', 0, 4, 1.8]], 'canopy': {'depth': 1.6, 'z': 3.0}}, 'roof': RTU, 'tints': {'W_sand': '#f2d4d6'}},
+    'sd27_donut_shop_b': {'t0': {'sign_band': SB, 'cornice': {'h': 0.35, 'out': 0.25}, 'wallpacks': True}, 'roof': RTU},
+    'sd28_auto_repair_a': {'t0': {'wall': 'W_cmu', 'hoods': True, 'wallpacks': True, 'sign_band': {'z': 3.6, 'h': 0.9}, 'meter': ['left', 0]}, 'roof': RTU, 'tints': {'W_cmu': '#cfc7b8'}},
+    'sd28_auto_repair_b': {'t0': {'wall': 'W_sand', 'hoods': True, 'wallpacks': True, 'meter': ['left', 0]}, 'roof': RTU},
+    'sd29_boardwalk_strip_a': {'t0': {'cornice': {'h': 0.3, 'out': 0.2}, 'pilasters': 1}, 'roof': RTU},
+    'sd29_boardwalk_strip_b': {'t0': {'cornice': {'h': 0.3, 'out': 0.2}, 'pilasters': 1}, 'roof': RTU},
+    # -- civic: covered walkways, entry portals, Mission detailing
+    'sd32_transit_centre_a': {'t0': {'canopy': {'depth': 3.0, 'z': 3.6}, 'canopy_sides': ['back'], 'wallpacks': True}, 'roof': RTU},
+    'sd32_transit_centre_b': {'t0': {'portal': {'side': 'front', 'at': 0, 'w': 6, 'h': 4.2, 'd': 2.5, 'region': 'S_acm'}}, 't1': {'cornice': {'h': 0.3, 'out': 0.2}}, 'roof': RTU},
+    'sd34_church_a': {'dress': {'buttresses': {'sides': ['left', 'right'], 'n': 4, 'between': True}, 'quatrefoil': ['front', 6.6]}},
+    'sd34_church_b': {'dress': {'quatrefoil': ['front', 6.8], 'hoods': True}},
+    'sd35_high_school_a': {'dress': {'hoods': True, 'wallpacks': True, 'wainscot': {'h': 1.2, 'region': 'S_concrete'}}},
+    'sd35_high_school_b': {'t0': {'canopy': {'depth': 3.0, 'z': 3.3}, 'canopy_sides': ['front'], 'wall': 'W_sand', 'wallpacks': True}, 'roof': RTU, 'tints': {'W_sand': '#e2d7c2'}},
+    'sd37_community_college_a': {'t0': {'spandrel': 'W_precast', 'stair_tower': {'side': 'left', 'at': 0, 'w': 5, 'd': 5}}, 'roof': dict(RTU, screen=True)},
+    'sd37_community_college_b': {'t0': {'cornice': {'h': 0.4, 'out': 0.3}, 'sills': True}, 'roof': RTU},
+    'sd38_county_admin_a': {'t0': {'cornice': {'h': 0.9, 'out': 0.6}, 'wall': 'W_sand'}, 'tints': {'W_sand': '#efe4cf'}},
+    'sd38_county_admin_b': {'t0': {'wall': 'W_precast'}, 'roof': dict(RTU, screen=True), 'tints': {'W_precast': '#c9c5bb'}},
+    'sd39_jail_a': {'t0': {'wall': 'W_precast'}, 'tints': {'W_precast': '#bdb7ad'}},
+    'sd39_jail_b': {'t0': {'wall': 'W_cmu', 'hoods': True, 'wallpacks': True, 'bands': [[3.4, 0.25, 'S_accent']]}, 'roof': RTU, 'tints': {'W_cmu': '#c4bfb4', 'S_accent': '#8a8378'}},
+    'sd40_dmv_a': {'t0': {'wall': 'W_sand', 'sign_band': SB, 'cornice': CORN, 'wallpacks': True}, 'roof': RTU, 'tints': {'W_sand': '#e1d7c4'}},
+    'sd40_dmv_b': {'t0': {'portal': {'side': 'front', 'at': 0, 'w': 6, 'h': 4.0, 'd': 2.5, 'region': 'S_acm'}, 'cornice': {'h': 0.4, 'out': 0.3}}, 'roof': RTU},
+    'sd41_clinic_a': {'t0': {'wall': 'W_sand', 'portal': {'side': 'front', 'at': 0, 'w': 8, 'h': 4.2, 'd': 4.5, 'region': 'S_accent'}}, 'roof': dict(RTU, screen=True), 'tints': {'W_sand': '#f2efe8'}},
+    'sd41_clinic_b': {'t0': {'wall': 'W_sand', 'sign_band': SB, 'wallpacks': True}, 'roof': RTU, 'tints': {'W_sand': '#e6eef0'}},
+    'sd43_treatment_plant_a': {'dress': dict(SHED_D, louvres=[['left', 0, 5.0]]), 'style': {'wall': 'W_precast'}, 'tints': {'W_precast': '#bcb8ae'}},
+    'sd43_treatment_plant_b': {'t0': {'wall': 'W_precast', 'louvres': [['left', 0, 5.6], ['right', 0, 5.6]], 'hoods': True, 'wallpacks': True}, 'roof': dict(RTU, screen=True)},
+    'sd44_cemetery_a': {'dress': {'buttresses': {'sides': ['left', 'right'], 'n': 3, 'between': True}, 'quatrefoil': ['front', 4.2]}},
+    'sd44_cemetery_b': {'t0': {'wall': 'W_precast', 'cornice': {'h': 0.8, 'out': 0.5}, 'pilasters': 1, 'bands': [[0.0, 0.8, 'S_concrete']]}, 'tints': {'W_precast': '#d8d0bf'}},
+    # -- industrial, port, military: ribbed panel with wainscot, hoods, ridge vents, docks, hangar doors
+    'sd45_shipyard_hall_a': {'dress': SHED_D}, 'sd45_shipyard_hall_b': {'dress': dict(SHED_D, ridge_vent=False), 'style': {'wall': 'W_precast'}},
+    'sd46_transit_shed_a': {'dress': SHED_D}, 'sd46_transit_shed_b': {'dress': {'hoods': True, 'wallpacks': True, 'bands': [[6.6, 0.4, 'S_accent']]}, 'style': {'wall': 'W_tiltup'}, 'tints': {'S_accent': '#2e5c8a'}},
+    'sd48_naval_barracks_a': {'t0': {'sills': True, 'cornice': {'h': 0.4, 'out': 0.3}, 'wall': 'W_sand', 'wallpacks': True}, 'roof': RTU, 'tints': {'W_sand': '#dcd3bf'}},
+    'sd48_naval_hangar_b': {'dress': {'hangar': {'side': 'front', 'h': 11.0, 'leaves': 6}, 'wainscot': {'h': 1.2, 'region': 'S_accent'}, 'wallpacks': True, 'hoods': True}, 'drop_openings': ['front:garage']},
+    'sd49_fish_market_a': {'dress': SHED_D}, 'sd49_fish_market_b': {'dress': dict(SHED_D, wainscot=None)},
+    'sd50_cold_storage_a': {'dress': {'docks': [['front', x] for x in (-18, -9, 0, 9, 18)], 'rtu': 4, 'wallpacks': True, 'bands': [[11.0, 0.5, 'S_accent']]}, 'style': {'wall': 'W_imp'}, 'drop_openings': ['front:garage'], 'tints': {'S_accent': '#1f6fb2'}},
+    'sd50_cold_storage_b': {'dress': {'docks': [['front', x] for x in (-10, 0, 10)], 'rtu': 3, 'wallpacks': True}, 'style': {'wall': 'W_tiltup'}, 'drop_openings': ['front:garage']},
+    'sd53_data_centre_a': {'dress': {'louvres': [['left', x, 6.0] for x in (-14, -7, 0, 7, 14)] + [['right', x, 6.0] for x in (-14, -7, 0, 7, 14)], 'rtu': 8, 'wallpacks': True, 'hoods': True, 'bands': [[7.6, 0.4, 'S_accent']]},
+                           'style': {'wall': 'W_tiltup'}, 'tints': {'W_tiltup': '#c9cdd0', 'S_accent': '#53606b'}},
+    'sd53_data_centre_b': {'dress': {'louvres': [['front', x, 5.0] for x in (-15, -9, 9, 15)], 'rtu': 6, 'wallpacks': True, 'hoods': True}, 'style': {'wall': 'W_panel'}, 'tints': {'W_panel': '#4d565c'}},
+    'sd54_recycling_shed_a': {'dress': SHED_D}, 'sd54_recycling_shed_b': {'dress': dict(SHED_D, ridge_vent=False), 'style': {'wall': 'W_cmu'}},
+    'sd23_brewery_a': {'dress': {'hoods': True, 'wallpacks': True, 'ridge_vent': True, 'mural': ['left', 0]}},
+    'sd23_brewery_b': {'dress': SHED_D, 'style': {'wall': 'W_metal_rib'}, 'tints': {'W_metal_rib': '#9aa7a6'}},
+    # -- leisure
+    'sd60_golf_clubhouse_b': {'dress': {'rtu': 3}},
+    'sd62_lifeguard_hq_a': {'t0': {'wall': 'W_sand', 'hoods': True, 'wallpacks': True}, 'roof': RTU, 'tints': {'W_sand': '#f2f0ea'}},
+    'sd66_parking_garage_a': {'t0': {'spandrel': 'W_precast', 'stair_tower': {'side': 'front', 'at': -24, 'w': 5, 'd': 5}, 'screens': [['front', 0, 16, 3.5, 14.0], ['left', 0, 12, 3.5, 14.0]]},
+                              'roof': {'ac': 0, 'hatch': False, 'vents': 0}, 'tints': {'W_precast': '#cbc6bb'}},
+    'sd66_parking_garage_b': {'t0': {'sign_band': SB}, 't1': {'spandrel': 'W_precast', 'stair_tower': {'side': 'front', 'at': 20, 'w': 5, 'd': 5}, 'screens': [['front', -6, 14, 6.0, 15.5]]},
+                              'roof': {'ac': 0, 'hatch': False, 'vents': 0}, 'tints': {'W_precast': '#d2cdc2'}},
+}
+
+
+def dress(spec):
+    """merge the dressing into a spec (and drop openings the dressing replaces: docks, hangar doors)"""
+    D = DRESS.get(spec['name'])
+    if not D: return spec
+    for k, v in D.items():
+        if k[0] == 't' and k[1:].isdigit():
+            spec['tiers'][int(k[1:])].update(v)
+        elif k in ('roof', 'dress', 'style', 'tints'):
+            spec.setdefault(k, {}).update(v)
+        elif k == 'drop_openings':
+            for d_ in v:
+                side, kind = d_.split(':'); spec['openings'] = [o for o in spec['openings'] if not (o['side'] == side and o['kind'] == kind)]
+    for k, v in list(spec.get('dress', {}).items()):
+        if v is None: del spec['dress'][k]
+    return spec
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         if f.endswith('.json'): os.remove(os.path.join(OUT, f))
     for s in SPECS:
+        dress(s)
         json.dump(s, open(os.path.join(OUT, s['name'] + '.json'), 'w'), indent=1)
     json.dump(SKIPPED, open(os.path.join(OUT, 'SKIPPED.json'), 'w'), indent=1)
     print(len(SPECS), 'specs ->', OUT)

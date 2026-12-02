@@ -4,14 +4,18 @@
  "budget": 1250,
  "about": "Suburban office building, 4 storeys: dark curtain glass all round with fins, a stucco stair core.",
  "spec": "tools/assetgen/specs/sd/sd14_office_park_b.json",
- "tris": 330,
- "verts": 660,
+ "tris": 450,
+ "verts": 890,
  "by_part": {
   "fin": 252,
+  "ac": 80,
+  "portal": 26,
   "floorline": 24,
   "parapet": 24,
-  "ac": 20,
+  "vent_stack": 16,
+  "hatch": 10,
   "glass": 8,
+  "opening": 8,
   "roof": 2
  },
  "dropped": [],
@@ -20,7 +24,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "330 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "450 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

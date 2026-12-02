@@ -2,7 +2,7 @@
  "about": "Brewery in a sawtooth-era warehouse: siding walls, a low hip, a row of roll-ups at the loading side.",
  "atlas": "city",
  "style": {
-  "wall": "W_siding",
+  "wall": "W_metal_rib",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -147,12 +147,22 @@
   }
  ],
  "tints": {
-  "W_siding": "#9aa7a6"
+  "W_siding": "#9aa7a6",
+  "W_metal_rib": "#9aa7a6"
  },
  "class": "warehouse",
  "require": [
   "gutter",
   "downspout"
  ],
- "name": "sd23_brewery_b"
+ "name": "sd23_brewery_b",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  }
+ }
 }

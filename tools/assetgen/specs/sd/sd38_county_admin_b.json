@@ -12,7 +12,7 @@
    "floors": 5,
    "floor_h": 3.8,
    "facade": "ribbon",
-   "wall": "W_concrete",
+   "wall": "W_precast",
    "bay": 4.0,
    "pier_w": 0.8
   }
@@ -21,10 +21,14 @@
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
  },
  "tints": {
-  "S_wconcrete": "#c9c5bb"
+  "S_wconcrete": "#c9c5bb",
+  "W_precast": "#c9c5bb"
  },
  "podium": {
   "h": 5.0,

@@ -12,7 +12,7 @@
    "floors": 1,
    "floor_h": 7.0,
    "facade": "shop",
-   "wall": "W_stucco",
+   "wall": "W_tiltup",
    "bay": 6.0,
    "pier_w": 0.5,
    "sign": "SG_rec",
@@ -34,17 +34,47 @@
    ],
    "awning_sides": [
     "front"
-   ]
+   ],
+   "bands": [
+    [
+     5.2,
+     0.5,
+     "S_accent"
+    ]
+   ],
+   "parapet_steps": [
+    [
+     "front",
+     0,
+     10,
+     1.6
+    ]
+   ],
+   "portal": {
+    "side": "front",
+    "at": 0,
+    "w": 8,
+    "h": 6.0,
+    "d": 2.5,
+    "region": "S_acm"
+   },
+   "wallpacks": true,
+   "hoods": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "skylights": true
  },
  "tints": {
-  "W_stucco": "#d9d4cb"
+  "W_stucco": "#d9d4cb",
+  "W_tiltup": "#d9d4cb",
+  "S_accent": "#c0392b"
  },
  "class": "corner_shop",
  "name": "sd24_gym_a"

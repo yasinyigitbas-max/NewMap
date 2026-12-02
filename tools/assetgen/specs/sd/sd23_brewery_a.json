@@ -130,5 +130,14 @@
   "gutter",
   "downspout"
  ],
- "name": "sd23_brewery_a"
+ "name": "sd23_brewery_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "mural": [
+   "left",
+   0
+  ]
+ }
 }

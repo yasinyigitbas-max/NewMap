@@ -2,7 +2,7 @@
  "about": "Recycling sorting shed: an open-fronted-reading metal shed with three wide roll-ups.",
  "atlas": "city",
  "style": {
-  "wall": "W_siding",
+  "wall": "W_metal_rib",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -122,12 +122,21 @@
   }
  ],
  "tints": {
-  "W_siding": "#8f9a90"
+  "W_metal_rib": "#8f9a90"
  },
  "class": "warehouse",
  "require": [
   "gutter",
   "downspout"
  ],
- "name": "sd54_recycling_shed_a"
+ "name": "sd54_recycling_shed_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  }
+ }
 }

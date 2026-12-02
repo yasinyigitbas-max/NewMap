@@ -113,5 +113,10 @@
   "gutter",
   "downspout"
  ],
- "name": "sd49_fish_market_b"
+ "name": "sd49_fish_market_b",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": true
+ }
 }

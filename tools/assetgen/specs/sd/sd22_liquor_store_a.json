@@ -12,11 +12,11 @@
    "floors": 1,
    "floor_h": 4.4,
    "facade": "shop",
-   "wall": "W_stucco",
+   "wall": "W_cmu",
    "bay": 4.0,
    "pier_w": 0.5,
    "sign": "SG_market",
-   "storefront": "O_storefront",
+   "storefront": "O_store_bars",
    "doors": [
     [
      "back",
@@ -31,17 +31,28 @@
    "awning_sides": [
     "front",
     "right"
-   ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "mural": [
+    "left",
+    0
+   ],
+   "wallpacks": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
-  "W_stucco": "#e2d8c6"
+  "W_stucco": "#e2d8c6",
+  "W_cmu": "#d8cfbf"
  },
  "class": "corner_shop",
  "name": "sd22_liquor_store_a"

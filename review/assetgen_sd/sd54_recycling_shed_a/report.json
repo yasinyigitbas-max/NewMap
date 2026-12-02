@@ -4,15 +4,18 @@
  "budget": 500,
  "about": "Recycling sorting shed: an open-fronted-reading metal shed with three wide roll-ups.",
  "spec": "tools/assetgen/specs/sd/sd54_recycling_shed_a.json",
- "tris": 166,
- "verts": 330,
+ "tris": 240,
+ "verts": 474,
  "by_part": {
   "downspout": 40,
+  "hood": 40,
+  "opening": 32,
   "sill": 32,
   "eave": 24,
-  "opening": 24,
   "base": 16,
+  "wainscot": 16,
   "wall": 10,
+  "ridge_vent": 10,
   "gutter": 8,
   "roof": 4,
   "ridge": 4,
@@ -24,7 +27,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "166 tris (cap 500)"
+   "msg": "240 tris (cap 500)"
   },
   {
    "check": "atlas",

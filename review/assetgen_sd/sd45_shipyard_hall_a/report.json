@@ -4,15 +4,18 @@
  "budget": 500,
  "about": "Shipyard fabrication hall: a tall metal-clad shed with two big doors to the yard, clerestory windows.",
  "spec": "tools/assetgen/specs/sd/sd45_shipyard_hall_a.json",
- "tris": 182,
- "verts": 362,
+ "tris": 256,
+ "verts": 506,
  "by_part": {
   "sill": 40,
   "downspout": 40,
-  "opening": 28,
+  "hood": 40,
+  "opening": 36,
   "eave": 24,
   "base": 16,
+  "wainscot": 16,
   "wall": 10,
+  "ridge_vent": 10,
   "gutter": 8,
   "roof": 4,
   "ridge": 4,
@@ -26,7 +29,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "182 tris (cap 500)"
+   "msg": "256 tris (cap 500)"
   },
   {
    "check": "atlas",

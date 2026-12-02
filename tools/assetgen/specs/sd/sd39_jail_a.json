@@ -12,7 +12,7 @@
    "floors": 8,
    "floor_h": 3.4,
    "facade": "punched",
-   "wall": "W_concrete",
+   "wall": "W_precast",
    "window": "O_louver",
    "sill": 1.4,
    "bay": 3.4,
@@ -26,7 +26,8 @@
   "ac": 2
  },
  "tints": {
-  "W_concrete": "#bdb7ad"
+  "W_concrete": "#bdb7ad",
+  "W_precast": "#bdb7ad"
  },
  "podium": {
   "h": 6.0,

@@ -4,13 +4,18 @@
  "budget": 500,
  "about": "Tyre and smog-check shop: two bays, a tyre-sign band, a navy awning over the office.",
  "spec": "tools/assetgen/specs/sd/sd28_auto_repair_b.json",
- "tris": 70,
- "verts": 140,
+ "tris": 166,
+ "verts": 332,
  "by_part": {
+  "downspout": 36,
+  "hood": 30,
   "parapet": 24,
-  "ac": 20,
-  "opening": 14,
+  "opening": 22,
+  "vent_stack": 16,
+  "ac": 10,
+  "hatch": 10,
   "wall": 8,
+  "meter": 6,
   "plinth": 2,
   "roof": 2
  },
@@ -20,7 +25,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "70 tris (cap 500 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "166 tris (cap 500 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

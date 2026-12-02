@@ -4,23 +4,62 @@
  "budget": 1250,
  "about": "Student housing block: 6 storeys, two-tone stucco, a study-lounge glass corner on the ground floor.",
  "spec": "tools/assetgen/specs/sd/sd09_student_housing_a.json",
- "tris": 538,
- "verts": 1068,
+ "tris": 1040,
+ "verts": 2072,
  "by_part": {
-  "opening": 472,
+  "sill": 450,
+  "opening": 432,
+  "bay": 50,
+  "ac": 50,
   "wall": 24,
-  "ac": 20,
   "parapet": 16,
+  "sign_band": 12,
   "plinth": 4,
   "roof": 2
  },
- "dropped": [],
+ "dropped": [
+  [
+   "vent_stack",
+   4,
+   16
+  ],
+  [
+   "hatch",
+   4,
+   10
+  ],
+  [
+   "downspout",
+   4,
+   12
+  ],
+  [
+   "downspout",
+   4,
+   30
+  ],
+  [
+   "downspout",
+   4,
+   12
+  ],
+  [
+   "sill",
+   4,
+   150
+  ],
+  [
+   "sill",
+   4,
+   420
+  ]
+ ],
  "col_boxes": 2,
  "checks": [
   {
    "check": "budget",
    "ok": true,
-   "msg": "538 tris (cap 1250 = 100 x 6 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "1040 tris (cap 1250 = 100 x 6 storeys: a quarter of the kit's 400 a storey); dropped: 7 features"
   },
   {
    "check": "atlas",

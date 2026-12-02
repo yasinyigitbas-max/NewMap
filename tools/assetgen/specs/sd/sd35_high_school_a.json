@@ -219,5 +219,13 @@
   "gutter",
   "downspout"
  ],
- "name": "sd35_high_school_a"
+ "name": "sd35_high_school_a",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "wainscot": {
+   "h": 1.2,
+   "region": "S_concrete"
+  }
+ }
 }

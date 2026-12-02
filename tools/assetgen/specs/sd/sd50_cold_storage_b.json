@@ -2,7 +2,7 @@
  "about": "Cold storage, older: concrete, a low parapet, three docks and a man door.",
  "atlas": "city",
  "style": {
-  "wall": "W_concrete",
+  "wall": "W_tiltup",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -28,27 +28,6 @@
  ],
  "openings": [
   {
-   "side": "front",
-   "at": -10,
-   "kind": "garage",
-   "w": 4.2,
-   "h": 5.0
-  },
-  {
-   "side": "front",
-   "at": 0,
-   "kind": "garage",
-   "w": 4.2,
-   "h": 5.0
-  },
-  {
-   "side": "front",
-   "at": 10,
-   "kind": "garage",
-   "w": 4.2,
-   "h": 5.0
-  },
-  {
    "side": "back",
    "at": 0,
    "kind": "door"
@@ -61,5 +40,23 @@
  "require": [
   "roof_feature"
  ],
- "name": "sd50_cold_storage_b"
+ "name": "sd50_cold_storage_b",
+ "dress": {
+  "docks": [
+   [
+    "front",
+    -10
+   ],
+   [
+    "front",
+    0
+   ],
+   [
+    "front",
+    10
+   ]
+  ],
+  "rtu": 3,
+  "wallpacks": true
+ }
 }

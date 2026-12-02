@@ -4,12 +4,19 @@
  "budget": 625,
  "about": "Drive-thru burger restaurant: stucco box, a glass front and side, a sign, a drive-up window at the back.",
  "spec": "tools/assetgen/specs/sd/sd19_drive_thru_a.json",
- "tris": 90,
- "verts": 180,
+ "tris": 212,
+ "verts": 416,
  "by_part": {
-  "opening": 24,
+  "downspout": 36,
+  "opening": 28,
   "parapet": 24,
-  "ac": 20,
+  "cornice": 24,
+  "hood": 20,
+  "vent_stack": 16,
+  "sign_band": 12,
+  "parapet_step": 10,
+  "ac": 10,
+  "hatch": 10,
   "wall": 8,
   "awning": 8,
   "plinth": 4,
@@ -21,7 +28,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "90 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "212 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

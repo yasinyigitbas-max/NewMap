@@ -12,7 +12,7 @@
    "floors": 1,
    "floor_h": 13.0,
    "facade": "shop",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "storefront": "O_storefront",
    "bay": 6.0,
    "pier_w": 1.0,
@@ -32,17 +32,48 @@
      10,
      "O_apt_door"
     ]
-   ]
+   ],
+   "tower_el": {
+    "side": "front",
+    "at": -18,
+    "w": 6,
+    "d": 6,
+    "h": 4,
+    "cap": "flat",
+    "sign": "SG_theatre"
+   },
+   "bands": [
+    [
+     9.0,
+     0.6,
+     "S_accent"
+    ],
+    [
+     11.0,
+     0.3,
+     "S_accent"
+    ]
+   ],
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "wallpacks": true,
+   "hoods": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
-  "W_stucco": "#cdbda3"
+  "W_stucco": "#cdbda3",
+  "W_sand": "#cdbda3",
+  "S_accent": "#7b2d26"
  },
  "class": "civic",
  "name": "sd25_cinema_a"

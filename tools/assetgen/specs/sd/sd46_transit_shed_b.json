@@ -2,7 +2,7 @@
  "about": "Cargo transit shed, concrete: flat roof, roll-ups on both long sides.",
  "atlas": "city",
  "style": {
-  "wall": "W_concrete",
+  "wall": "W_tiltup",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -78,11 +78,23 @@
   }
  ],
  "tints": {
-  "W_concrete": "#c2bdb2"
+  "W_concrete": "#c2bdb2",
+  "S_accent": "#2e5c8a"
  },
  "class": "warehouse",
  "require": [
   "roof_feature"
  ],
- "name": "sd46_transit_shed_b"
+ "name": "sd46_transit_shed_b",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "bands": [
+   [
+    6.6,
+    0.4,
+    "S_accent"
+   ]
+  ]
+ }
 }

@@ -14,7 +14,14 @@
    "facade": "grid",
    "wall": "W_concrete",
    "bay": 4.0,
-   "pier_w": 0.7
+   "pier_w": 0.7,
+   "spandrel": "W_precast",
+   "stair_tower": {
+    "side": "left",
+    "at": 0,
+    "w": 5,
+    "d": 5
+   }
   }
  ],
  "crown": {
@@ -22,7 +29,10 @@
   "h": 3.5
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
  },
  "tints": {
   "S_wconcrete": "#d9d4c9"

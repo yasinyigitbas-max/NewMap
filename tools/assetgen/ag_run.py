@@ -62,9 +62,9 @@ def run(spec_path, out_root):
     out = os.path.join(out_root, name); os.makedirs(out, exist_ok=True)
     kind = spec.get('kind', 'house')
     layout, texset = ag_mesh.ATLASES[spec.get('atlas', 'bld' if kind == 'house' else 'city')]
-    R = json.load(open(layout))['regions']
     tint = {}
-    if spec.get('tint_from'):
+    if spec.get('tint_from'):   # (a kit near model's uvs are on the kit's own layout)
+        R = json.load(open(ag_mesh.KIT_LAYOUTS[spec.get('atlas', 'bld')]))['regions']
         tint.update(tints_from(os.path.join(ag_mesh.ROOT, spec['tint_from']), R))
         tint['S_white'] = tint.get('T_white', (1, 1, 1))
     for k, v in spec.get('tints', {}).items():

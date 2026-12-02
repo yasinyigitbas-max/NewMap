@@ -4,20 +4,22 @@
  "budget": 3700,
  "about": "36-storey hotel tower: curved-reading curtain glass stepped twice, ribbon-window lower floors, a spire.",
  "spec": "tools/assetgen/specs/sd/sd13_hotel_tower_b.json",
- "tris": 1020,
- "verts": 2036,
+ "tris": 1026,
+ "verts": 2048,
  "by_part": {
   "fin": 396,
   "floorline": 224,
-  "opening": 114,
   "reveal": 96,
+  "opening": 66,
   "parapet": 64,
+  "window": 48,
   "wall": 32,
-  "ac": 20,
   "cornice": 16,
   "glass": 16,
+  "vent_stack": 16,
   "canopy": 10,
   "finial": 10,
+  "hatch": 10,
   "plinth": 8,
   "roof": 8,
   "spire": 4,
@@ -29,7 +31,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "1020 tris (cap 3700 = 100 x 37 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "1026 tris (cap 3700 = 100 x 37 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

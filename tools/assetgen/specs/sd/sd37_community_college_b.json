@@ -22,7 +22,12 @@
      0,
      "O_civic_door"
     ]
-   ]
+   ],
+   "cornice": {
+    "h": 0.4,
+    "out": 0.3
+   },
+   "sills": true
   },
   {
    "x0": -22,
@@ -39,7 +44,9 @@
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_brick": "#9c6450",

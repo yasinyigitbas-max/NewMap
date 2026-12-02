@@ -4,13 +4,20 @@
  "budget": 875,
  "about": "SRO hotel, 1920s stucco: 4 storeys, a central entry, ribbon-like window pairs, a cornice.",
  "spec": "tools/assetgen/specs/sd/sd08_sro_hotel_b.json",
- "tris": 222,
- "verts": 428,
+ "tris": 806,
+ "verts": 1538,
  "by_part": {
+  "sill": 396,
   "opening": 158,
+  "downspout": 84,
+  "belt": 48,
   "wall": 24,
+  "cornice": 24,
   "ac": 20,
   "parapet": 16,
+  "vent_stack": 16,
+  "hatch": 10,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
@@ -20,7 +27,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "222 tris (cap 875 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "806 tris (cap 875 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

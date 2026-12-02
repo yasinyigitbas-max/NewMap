@@ -4,14 +4,17 @@
  "budget": 500,
  "about": "Data centre: a long windowless box, louvred plant along the roof, two service doors.",
  "spec": "tools/assetgen/specs/sd/sd53_data_centre_a.json",
- "tris": 72,
- "verts": 136,
+ "tris": 224,
+ "verts": 436,
  "by_part": {
+  "ac": 80,
+  "opening": 32,
+  "hood": 30,
   "wall": 16,
   "parapet": 16,
+  "band": 16,
   "base": 14,
   "roof_feature": 10,
-  "opening": 6,
   "lamp": 4,
   "number": 4,
   "roof": 2
@@ -22,7 +25,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "72 tris (cap 500)"
+   "msg": "224 tris (cap 500)"
   },
   {
    "check": "atlas",

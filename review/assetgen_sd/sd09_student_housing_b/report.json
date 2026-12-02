@@ -4,14 +4,20 @@
  "budget": 1250,
  "about": "Student housing: 5 storeys of brick and board-and-batten, ribbon windows, a bike-room ground floor.",
  "spec": "tools/assetgen/specs/sd/sd09_student_housing_b.json",
- "tris": 214,
- "verts": 420,
+ "tris": 404,
+ "verts": 744,
  "by_part": {
-  "opening": 88,
+  "downspout": 96,
   "reveal": 64,
+  "opening": 60,
+  "ac": 40,
+  "window": 32,
   "wall": 24,
-  "ac": 20,
+  "cornice": 24,
+  "hood": 20,
   "parapet": 16,
+  "vent_stack": 16,
+  "hatch": 10,
   "roof": 2
  },
  "dropped": [],
@@ -20,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "214 tris (cap 1250 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "404 tris (cap 1250 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

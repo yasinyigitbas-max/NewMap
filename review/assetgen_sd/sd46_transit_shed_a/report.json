@@ -4,14 +4,17 @@
  "budget": 500,
  "about": "Cargo transit shed: a long low warehouse on the wharf, roll-up doors all along the apron side.",
  "spec": "tools/assetgen/specs/sd/sd46_transit_shed_a.json",
- "tris": 130,
- "verts": 258,
+ "tris": 240,
+ "verts": 474,
  "by_part": {
+  "hood": 70,
   "downspout": 40,
+  "opening": 28,
   "eave": 24,
   "base": 22,
-  "opening": 14,
+  "wainscot": 16,
   "wall": 10,
+  "ridge_vent": 10,
   "gutter": 8,
   "roof": 4,
   "ridge": 4,
@@ -23,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "130 tris (cap 500)"
+   "msg": "240 tris (cap 500)"
   },
   {
    "check": "atlas",

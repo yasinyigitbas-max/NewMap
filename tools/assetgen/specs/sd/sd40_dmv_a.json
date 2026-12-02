@@ -12,7 +12,7 @@
    "floors": 1,
    "floor_h": 5.0,
    "facade": "shop",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "storefront": "O_civic_win",
    "bay": 4.0,
    "pier_w": 0.7,
@@ -24,17 +24,28 @@
      0,
      "O_apt_door"
     ]
-   ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   },
+   "wallpacks": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
-  "W_stucco": "#e1d7c4"
+  "W_stucco": "#e1d7c4",
+  "W_sand": "#e1d7c4"
  },
  "class": "civic",
  "name": "sd40_dmv_a"

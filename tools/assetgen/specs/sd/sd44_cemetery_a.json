@@ -129,5 +129,19 @@
   "gutter",
   "chimney"
  ],
- "name": "sd44_cemetery_a"
+ "name": "sd44_cemetery_a",
+ "dress": {
+  "buttresses": {
+   "sides": [
+    "left",
+    "right"
+   ],
+   "n": 3,
+   "between": true
+  },
+  "quatrefoil": [
+   "front",
+   4.2
+  ]
+ }
 }

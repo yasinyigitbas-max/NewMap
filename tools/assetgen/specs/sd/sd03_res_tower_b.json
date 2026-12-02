@@ -12,11 +12,15 @@
    "floors": 22,
    "floor_h": 3.1,
    "facade": "punched",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "window": "O_apt_slider",
    "balconies": true,
    "bay": 3.4,
-   "pier_w": 0.6
+   "pier_w": 0.6,
+   "cornice": {
+    "h": 0.5,
+    "out": 0.35
+   }
   },
   {
    "x0": -13,
@@ -26,7 +30,7 @@
    "floors": 12,
    "floor_h": 3.1,
    "facade": "punched",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "window": "O_apt_slider",
    "bay": 3.2,
    "pier_w": 0.6
@@ -51,7 +55,8 @@
   "tank": true
  },
  "tints": {
-  "W_stucco": "#eadfcd"
+  "W_stucco": "#eadfcd",
+  "W_sand": "#eadfcd"
  },
  "podium": {
   "h": 5.5,

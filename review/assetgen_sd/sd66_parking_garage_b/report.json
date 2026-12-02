@@ -4,15 +4,18 @@
  "budget": 500,
  "about": "Parking structure with ground-floor shops: retail along the street, 4 decks above.",
  "spec": "tools/assetgen/specs/sd/sd66_parking_garage_b.json",
- "tris": 300,
- "verts": 584,
+ "tris": 400,
+ "verts": 792,
  "by_part": {
   "pier": 128,
   "spandrel": 96,
-  "opening": 32,
+  "downspout": 78,
+  "opening": 34,
   "parapet": 24,
+  "stair_tower": 14,
   "wall": 8,
   "glass": 8,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
@@ -22,7 +25,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "300 tris (cap 500 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "400 tris (cap 500 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

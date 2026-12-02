@@ -4,14 +4,16 @@
  "budget": 500,
  "about": "Data centre, dark-panel: board-and-batten-reading walls, a single loading door.",
  "spec": "tools/assetgen/specs/sd/sd53_data_centre_b.json",
- "tris": 64,
- "verts": 120,
+ "tris": 156,
+ "verts": 304,
  "by_part": {
+  "ac": 60,
+  "hood": 20,
   "wall": 16,
   "parapet": 16,
+  "opening": 16,
   "base": 12,
   "roof_feature": 10,
-  "opening": 4,
   "roof": 2,
   "lamp": 2,
   "number": 2
@@ -22,7 +24,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "64 tris (cap 500)"
+   "msg": "156 tris (cap 500)"
   },
   {
    "check": "atlas",

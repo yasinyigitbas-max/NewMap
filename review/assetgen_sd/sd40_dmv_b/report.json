@@ -4,14 +4,20 @@
  "budget": 1250,
  "about": "Government service office: brick, ribbon windows, two storeys, an entry canopy.",
  "spec": "tools/assetgen/specs/sd/sd40_dmv_b.json",
- "tris": 106,
- "verts": 204,
+ "tris": 272,
+ "verts": 518,
  "by_part": {
+  "downspout": 60,
+  "ac": 50,
   "reveal": 32,
-  "opening": 20,
-  "ac": 20,
+  "portal": 26,
+  "cornice": 24,
   "wall": 16,
+  "window": 16,
   "parapet": 16,
+  "vent_stack": 16,
+  "hatch": 10,
+  "opening": 4,
   "roof": 2
  },
  "dropped": [],
@@ -20,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "106 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "272 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

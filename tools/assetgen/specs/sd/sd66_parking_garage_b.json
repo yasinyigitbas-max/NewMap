@@ -26,7 +26,10 @@
      0,
      "O_rollup"
     ]
-   ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   }
   },
   {
    "x0": -25,
@@ -40,17 +43,36 @@
    "glass": "S_dark",
    "bay": 8.3,
    "pier_w": 0.8,
-   "recess": 0.6
+   "recess": 0.6,
+   "spandrel": "W_precast",
+   "stair_tower": {
+    "side": "front",
+    "at": 20,
+    "w": 5,
+    "d": 5
+   },
+   "screens": [
+    [
+     "front",
+     -6,
+     14,
+     6.0,
+     15.5
+    ]
+   ]
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 0
+  "ac": 0,
+  "hatch": false,
+  "vents": 0
  },
  "tints": {
-  "S_wconcrete": "#d2cdc2"
+  "S_wconcrete": "#d2cdc2",
+  "W_precast": "#d2cdc2"
  },
  "class": "warehouse",
  "name": "sd66_parking_garage_b"

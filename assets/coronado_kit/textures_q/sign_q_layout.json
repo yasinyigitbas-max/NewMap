@@ -1,0 +1,546 @@
+{
+ "page": [
+  1024,
+  512
+ ],
+ "notes": "sign_q: ag_texmaker sign page (ag_signs.py)",
+ "regions": {
+  "T_bronze": {
+   "kind": "tile",
+   "tile_m": 1.0,
+   "u_period_m": 8.0,
+   "notes": "bronze with patina (statues, plaques)",
+   "uv": [
+    0.0,
+    0.00390625,
+    1.0,
+    0.05078125
+   ]
+  },
+  "T_granite": {
+   "kind": "tile",
+   "tile_m": 1.0,
+   "u_period_m": 8.0,
+   "notes": "granite (plinths, monument bases)",
+   "uv": [
+    0.0,
+    0.05859375,
+    1.0,
+    0.10546875
+   ]
+  },
+  "T_grating": {
+   "kind": "tile",
+   "tile_m": 1.0,
+   "u_period_m": 8.0,
+   "notes": "catwalk grating",
+   "uv": [
+    0.0,
+    0.11328125,
+    1.0,
+    0.14453125
+   ]
+  },
+  "T_galv": {
+   "kind": "tile",
+   "tile_m": 1.0,
+   "u_period_m": 8.0,
+   "notes": "galvanised steel (poles, frames)",
+   "uv": [
+    0.0,
+    0.15234375,
+    1.0,
+    0.18359375
+   ]
+  },
+  "S_black": {
+   "kind": "swatch",
+   "uv_center": [
+    0.00390625,
+    0.1953125
+   ]
+  },
+  "S_white": {
+   "kind": "swatch",
+   "uv_center": [
+    0.01171875,
+    0.1953125
+   ]
+  },
+  "S_red": {
+   "kind": "swatch",
+   "uv_center": [
+    0.01953125,
+    0.1953125
+   ]
+  },
+  "S_teal": {
+   "kind": "swatch",
+   "uv_center": [
+    0.02734375,
+    0.1953125
+   ]
+  },
+  "S_yellow": {
+   "kind": "swatch",
+   "uv_center": [
+    0.03515625,
+    0.1953125
+   ]
+  },
+  "S_cream": {
+   "kind": "swatch",
+   "uv_center": [
+    0.04296875,
+    0.1953125
+   ]
+  },
+  "S_navy": {
+   "kind": "swatch",
+   "uv_center": [
+    0.05078125,
+    0.1953125
+   ]
+  },
+  "S_galv": {
+   "kind": "swatch",
+   "uv_center": [
+    0.05859375,
+    0.1953125
+   ]
+  },
+  "S_bronze": {
+   "kind": "swatch",
+   "uv_center": [
+    0.06640625,
+    0.1953125
+   ]
+  },
+  "S_granite": {
+   "kind": "swatch",
+   "uv_center": [
+    0.07421875,
+    0.1953125
+   ]
+  },
+  "S_pink": {
+   "kind": "swatch",
+   "uv_center": [
+    0.08203125,
+    0.1953125
+   ]
+  },
+  "S_orange": {
+   "kind": "swatch",
+   "uv_center": [
+    0.08984375,
+    0.1953125
+   ]
+  },
+  "AD_brew": {
+   "kind": "opening",
+   "size_m": [
+    14.6,
+    4.3
+   ],
+   "glow": true,
+   "notes": "bulletin: beer",
+   "uv": [
+    0.0,
+    0.20703125,
+    0.4189453125,
+    0.455078125
+   ]
+  },
+  "AD_motel": {
+   "kind": "opening",
+   "size_m": [
+    14.6,
+    4.3
+   ],
+   "glow": true,
+   "notes": "bulletin: motel",
+   "uv": [
+    0.419921875,
+    0.20703125,
+    0.8388671875,
+    0.455078125
+   ]
+  },
+  "AD_fiber": {
+   "kind": "opening",
+   "size_m": [
+    14.6,
+    4.3
+   ],
+   "glow": true,
+   "notes": "bulletin: internet",
+   "uv": [
+    0.0,
+    0.458984375,
+    0.4189453125,
+    0.70703125
+   ]
+  },
+  "AD_law": {
+   "kind": "opening",
+   "size_m": [
+    14.6,
+    4.3
+   ],
+   "glow": true,
+   "notes": "bulletin: injury lawyer",
+   "uv": [
+    0.419921875,
+    0.458984375,
+    0.8388671875,
+    0.70703125
+   ]
+  },
+  "AD_taco": {
+   "kind": "opening",
+   "size_m": [
+    7.5,
+    3.7
+   ],
+   "glow": true,
+   "notes": "poster: taco shop",
+   "uv": [
+    0.0,
+    0.7109375,
+    0.2158203125,
+    0.923828125
+   ]
+  },
+  "AD_vote": {
+   "kind": "opening",
+   "size_m": [
+    7.5,
+    3.7
+   ],
+   "glow": false,
+   "notes": "poster: ballot measure",
+   "uv": [
+    0.216796875,
+    0.7109375,
+    0.4326171875,
+    0.923828125
+   ]
+  },
+  "NE_motel": {
+   "kind": "opening",
+   "size_m": [
+    4.0,
+    1.2
+   ],
+   "glow": true,
+   "notes": "neon: MOTEL",
+   "uv": [
+    0.578125,
+    0.7109375,
+    0.693359375,
+    0.78125
+   ]
+  },
+  "NE_vacancy": {
+   "kind": "opening",
+   "size_m": [
+    3.0,
+    0.8
+   ],
+   "glow": true,
+   "notes": "neon: VACANCY",
+   "uv": [
+    0.666015625,
+    0.8359375,
+    0.7529296875,
+    0.8828125
+   ]
+  },
+  "NE_open": {
+   "kind": "opening",
+   "size_m": [
+    1.6,
+    0.8
+   ],
+   "glow": true,
+   "notes": "neon: OPEN in a border",
+   "uv": [
+    0.521484375,
+    0.802734375,
+    0.5673828125,
+    0.849609375
+   ]
+  },
+  "NE_tacos": {
+   "kind": "opening",
+   "size_m": [
+    3.0,
+    1.0
+   ],
+   "glow": true,
+   "notes": "neon: Tacos",
+   "uv": [
+    0.578125,
+    0.78515625,
+    0.6650390625,
+    0.84375
+   ]
+  },
+  "NE_liquor": {
+   "kind": "opening",
+   "size_m": [
+    3.0,
+    1.0
+   ],
+   "glow": true,
+   "notes": "neon: LIQUOR",
+   "uv": [
+    0.876953125,
+    0.796875,
+    0.9638671875,
+    0.85546875
+   ]
+  },
+  "NE_donuts": {
+   "kind": "opening",
+   "size_m": [
+    3.0,
+    1.0
+   ],
+   "glow": true,
+   "notes": "neon: DONUTS",
+   "uv": [
+    0.43359375,
+    0.802734375,
+    0.5205078125,
+    0.861328125
+   ]
+  },
+  "NE_cocktails": {
+   "kind": "opening",
+   "size_m": [
+    3.2,
+    1.0
+   ],
+   "glow": true,
+   "notes": "neon: Cocktails",
+   "uv": [
+    0.88671875,
+    0.671875,
+    0.978515625,
+    0.73046875
+   ]
+  },
+  "NE_diner": {
+   "kind": "opening",
+   "size_m": [
+    2.6,
+    1.0
+   ],
+   "glow": true,
+   "notes": "neon: DINER",
+   "uv": [
+    0.78515625,
+    0.830078125,
+    0.8603515625,
+    0.888671875
+   ]
+  },
+  "NE_arrow": {
+   "kind": "opening",
+   "size_m": [
+    4.0,
+    1.8
+   ],
+   "glow": true,
+   "notes": "neon: arrow with chaser bulbs",
+   "uv": [
+    0.83984375,
+    0.46875,
+    0.955078125,
+    0.572265625
+   ]
+  },
+  "NE_star": {
+   "kind": "opening",
+   "size_m": [
+    1.6,
+    1.6
+   ],
+   "glow": true,
+   "notes": "neon: starburst",
+   "uv": [
+    0.83984375,
+    0.671875,
+    0.8857421875,
+    0.763671875
+   ]
+  },
+  "NE_palm": {
+   "kind": "opening",
+   "size_m": [
+    1.4,
+    2.0
+   ],
+   "glow": true,
+   "notes": "neon: palm",
+   "uv": [
+    0.8671875,
+    0.349609375,
+    0.908203125,
+    0.46484375
+   ]
+  },
+  "CB_motel": {
+   "kind": "opening",
+   "size_m": [
+    4.0,
+    2.4
+   ],
+   "glow": true,
+   "notes": "motel cabinet face (trapezoid)",
+   "uv": [
+    0.8671875,
+    0.20703125,
+    0.982421875,
+    0.345703125
+   ]
+  },
+  "PY_market": {
+   "kind": "opening",
+   "size_m": [
+    3.2,
+    1.0
+   ],
+   "glow": true,
+   "notes": "pylon tenant panel",
+   "uv": [
+    0.693359375,
+    0.7109375,
+    0.78515625,
+    0.76953125
+   ]
+  },
+  "PY_lav": {
+   "kind": "opening",
+   "size_m": [
+    3.2,
+    1.0
+   ],
+   "glow": true,
+   "notes": "pylon tenant panel",
+   "uv": [
+    0.88671875,
+    0.734375,
+    0.978515625,
+    0.79296875
+   ]
+  },
+  "PY_nails": {
+   "kind": "opening",
+   "size_m": [
+    3.2,
+    1.0
+   ],
+   "glow": true,
+   "notes": "pylon tenant panel",
+   "uv": [
+    0.78515625,
+    0.767578125,
+    0.876953125,
+    0.826171875
+   ]
+  },
+  "PY_pho": {
+   "kind": "opening",
+   "size_m": [
+    3.2,
+    1.0
+   ],
+   "glow": true,
+   "notes": "pylon tenant panel",
+   "uv": [
+    0.693359375,
+    0.7734375,
+    0.78515625,
+    0.83203125
+   ]
+  },
+  "PY_plaza": {
+   "kind": "opening",
+   "size_m": [
+    4.0,
+    1.6
+   ],
+   "glow": true,
+   "notes": "pylon top panel",
+   "uv": [
+    0.83984375,
+    0.576171875,
+    0.955078125,
+    0.66796875
+   ]
+  },
+  "MO_park": {
+   "kind": "opening",
+   "size_m": [
+    5.0,
+    1.5
+   ],
+   "glow": false,
+   "notes": "monument face",
+   "uv": [
+    0.43359375,
+    0.7109375,
+    0.5771484375,
+    0.798828125
+   ]
+  },
+  "BL_hotel": {
+   "kind": "opening",
+   "size_m": [
+    0.9,
+    3.0
+   ],
+   "glow": true,
+   "notes": "blade sign face",
+   "uv": [
+    0.83984375,
+    0.20703125,
+    0.8662109375,
+    0.380859375
+   ]
+  },
+  "BL_bar": {
+   "kind": "opening",
+   "size_m": [
+    0.9,
+    2.0
+   ],
+   "glow": true,
+   "notes": "blade sign face",
+   "uv": [
+    0.908203125,
+    0.349609375,
+    0.9345703125,
+    0.46484375
+   ]
+  },
+  "PL_plaque": {
+   "kind": "opening",
+   "size_m": [
+    0.8,
+    0.45
+   ],
+   "glow": false,
+   "notes": "bronze plaque",
+   "uv": [
+    0.96484375,
+    0.796875,
+    0.98828125,
+    0.82421875
+   ]
+  }
+ }
+}

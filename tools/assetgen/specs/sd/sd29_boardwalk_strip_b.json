@@ -24,14 +24,21 @@
      "O_apt_door"
     ]
    ],
-   "awning": "AW_green"
+   "awning": "AW_green",
+   "cornice": {
+    "h": 0.3,
+    "out": 0.2
+   },
+   "pilasters": 1
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_bb": "#a8b8a2"

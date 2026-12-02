@@ -15,7 +15,8 @@
    "wall": "W_concrete",
    "bay": 3.5,
    "pier_w": 0.7,
-   "glass": "S_glass"
+   "glass": "S_glass",
+   "spandrel": "W_precast"
   }
  ],
  "crown": {
@@ -27,7 +28,8 @@
  },
  "tints": {
   "S_wconcrete": "#cfc9bd",
-  "S_glass": "#5f7d8e"
+  "S_glass": "#5f7d8e",
+  "W_precast": "#cfc9bd"
  },
  "podium": {
   "h": 5.5,

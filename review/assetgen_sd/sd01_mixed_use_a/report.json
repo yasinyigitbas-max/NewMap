@@ -4,26 +4,96 @@
  "budget": 1250,
  "about": "5-storey podium block (Little Italy style): shops along the street, four floors of flats with balconies over them, brick upper floors.",
  "spec": "tools/assetgen/specs/sd/sd01_mixed_use_a.json",
- "tris": 778,
- "verts": 1548,
+ "tris": 1246,
+ "verts": 2476,
  "by_part": {
   "balcony": 300,
+  "pilaster": 300,
   "opening": 266,
+  "sill": 150,
   "trim": 120,
-  "ac": 30,
   "wall": 24,
+  "cornice": 24,
   "awning": 18,
+  "belt": 18,
   "parapet": 16,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
- "dropped": [],
+ "dropped": [
+  [
+   "vent_stack",
+   4,
+   16
+  ],
+  [
+   "hatch",
+   4,
+   10
+  ],
+  [
+   "belt",
+   4,
+   18
+  ],
+  [
+   "belt",
+   4,
+   18
+  ],
+  [
+   "belt",
+   4,
+   18
+  ],
+  [
+   "downspout",
+   4,
+   12
+  ],
+  [
+   "downspout",
+   4,
+   24
+  ],
+  [
+   "downspout",
+   4,
+   12
+  ],
+  [
+   "sill",
+   4,
+   96
+  ],
+  [
+   "sill",
+   4,
+   150
+  ],
+  [
+   "sill",
+   4,
+   96
+  ],
+  [
+   "opening",
+   3,
+   8
+  ],
+  [
+   "ac",
+   3,
+   40
+  ]
+ ],
  "col_boxes": 2,
  "checks": [
   {
    "check": "budget",
    "ok": true,
-   "msg": "778 tris (cap 1250 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "1246 tris (cap 1250 = 100 x 5 storeys: a quarter of the kit's 400 a storey); dropped: 13 features"
   },
   {
    "check": "atlas",

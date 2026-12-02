@@ -4,13 +4,19 @@
  "budget": 625,
  "about": "Music venue in an old brick theatre front: arched-reading windows, a marquee.",
  "spec": "tools/assetgen/specs/sd/sd26_nightclub_b.json",
- "tris": 100,
- "verts": 200,
+ "tris": 358,
+ "verts": 708,
  "by_part": {
+  "pilaster": 144,
+  "downspout": 48,
   "opening": 44,
+  "ac": 30,
   "parapet": 24,
-  "ac": 20,
+  "cornice": 24,
+  "vent_stack": 16,
+  "hatch": 10,
   "wall": 8,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
@@ -20,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "100 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "358 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

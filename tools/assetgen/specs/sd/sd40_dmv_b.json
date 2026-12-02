@@ -26,14 +26,28 @@
      0,
      "O_apt_door"
     ]
-   ]
+   ],
+   "portal": {
+    "side": "front",
+    "at": 0,
+    "w": 6,
+    "h": 4.0,
+    "d": 2.5,
+    "region": "S_acm"
+   },
+   "cornice": {
+    "h": 0.4,
+    "out": 0.3
+   }
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_brick": "#a37563"

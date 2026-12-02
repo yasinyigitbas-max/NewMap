@@ -4,24 +4,45 @@
  "budget": 1250,
  "about": "Senior living: a 4-storey flat-roofed block with balconies on the garden side, a lobby with a canopy.",
  "spec": "tools/assetgen/specs/sd/sd10_senior_living_b.json",
- "tris": 698,
- "verts": 1388,
+ "tris": 1240,
+ "verts": 2454,
  "by_part": {
-  "balcony": 300,
-  "opening": 224,
-  "trim": 120,
-  "ac": 20,
+  "sill": 462,
+  "balcony": 270,
+  "opening": 220,
+  "trim": 108,
+  "ac": 40,
+  "downspout": 36,
+  "portal": 26,
+  "cornice": 24,
+  "bay": 20,
   "wall": 16,
   "parapet": 16,
   "roof": 2
  },
- "dropped": [],
+ "dropped": [
+  [
+   "vent_stack",
+   4,
+   16
+  ],
+  [
+   "hatch",
+   4,
+   10
+  ],
+  [
+   "downspout",
+   4,
+   12
+  ]
+ ],
  "col_boxes": 1,
  "checks": [
   {
    "check": "budget",
    "ok": true,
-   "msg": "698 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "1240 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey); dropped: 3 features"
   },
   {
    "check": "atlas",

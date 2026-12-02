@@ -261,5 +261,12 @@
   "downspout",
   "chimney"
  ],
- "name": "sd34_church_b"
+ "name": "sd34_church_b",
+ "dress": {
+  "quatrefoil": [
+   "front",
+   6.8
+  ],
+  "hoods": true
+ }
 }

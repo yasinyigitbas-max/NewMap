@@ -12,7 +12,7 @@
    "floors": 1,
    "floor_h": 5.0,
    "facade": "punched",
-   "wall": "W_concrete",
+   "wall": "W_precast",
    "window": "O_lancet",
    "sill": 1.0,
    "bay": 4.0,
@@ -28,7 +28,19 @@
      "O_civic_door"
     ]
    ],
-   "parapet": 1.2
+   "parapet": 1.2,
+   "cornice": {
+    "h": 0.8,
+    "out": 0.5
+   },
+   "pilasters": 1,
+   "bands": [
+    [
+     0.0,
+     0.8,
+     "S_concrete"
+    ]
+   ]
   }
  ],
  "crown": {
@@ -38,7 +50,8 @@
   "ac": 0
  },
  "tints": {
-  "W_concrete": "#d8d0bf"
+  "W_concrete": "#d8d0bf",
+  "W_precast": "#d8d0bf"
  },
  "class": "civic",
  "name": "sd44_cemetery_b"

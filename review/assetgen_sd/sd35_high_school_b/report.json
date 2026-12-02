@@ -4,14 +4,19 @@
  "budget": 1250,
  "about": "High school classroom building: 2 storeys of ribbon windows, a covered walkway along the front.",
  "spec": "tools/assetgen/specs/sd/sd35_high_school_b.json",
- "tris": 108,
- "verts": 208,
+ "tris": 340,
+ "verts": 672,
  "by_part": {
+  "canopy": 98,
+  "ac": 60,
+  "downspout": 54,
   "reveal": 32,
-  "opening": 22,
-  "ac": 20,
+  "opening": 20,
   "wall": 16,
+  "window": 16,
   "parapet": 16,
+  "vent_stack": 16,
+  "hatch": 10,
   "roof": 2
  },
  "dropped": [],
@@ -20,7 +25,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "108 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "340 tris (cap 1250 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

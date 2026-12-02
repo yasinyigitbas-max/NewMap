@@ -4,15 +4,21 @@
  "budget": 1250,
  "about": "Regional mall anchor store: a tall blank box with an entrance bay, a big sign, a canopy (Mission Valley).",
  "spec": "tools/assetgen/specs/sd/sd17_mall_anchor_a.json",
- "tris": 126,
- "verts": 236,
+ "tris": 728,
+ "verts": 1440,
  "by_part": {
-  "opening": 30,
+  "skylight": 400,
+  "ac": 120,
+  "cornice": 40,
+  "opening": 38,
   "wall": 24,
-  "ac": 20,
-  "cornice": 16,
+  "tower_el": 18,
   "parapet": 16,
+  "band": 16,
+  "vent_stack": 16,
   "canopy": 10,
+  "dock_canopy": 10,
+  "hatch": 10,
   "plinth": 8,
   "roof": 2
  },
@@ -22,7 +28,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "126 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "728 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

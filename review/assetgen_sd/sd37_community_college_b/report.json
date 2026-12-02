@@ -4,13 +4,17 @@
  "budget": 1250,
  "about": "Community college library and learning centre: brick base, a glass reading-room floor above.",
  "spec": "tools/assetgen/specs/sd/sd37_community_college_b.json",
- "tris": 462,
- "verts": 924,
+ "tris": 918,
+ "verts": 1776,
  "by_part": {
   "fin": 300,
+  "sill": 270,
+  "downspout": 120,
   "opening": 92,
+  "ac": 60,
   "parapet": 24,
-  "ac": 20,
+  "vent_stack": 16,
+  "hatch": 10,
   "wall": 8,
   "glass": 8,
   "floorline": 8,
@@ -22,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "462 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "918 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

@@ -18,14 +18,49 @@
  },
  "dropped": [
   [
-   "ac",
-   3,
+   "vent_stack",
+   4,
+   16
+  ],
+  [
+   "hatch",
+   4,
    10
   ],
   [
+   "sill",
+   4,
+   300
+  ],
+  [
+   "sill",
+   4,
+   336
+  ],
+  [
+   "sill",
+   4,
+   300
+  ],
+  [
    "ac",
    3,
-   10
+   20
+  ],
+  [
+   "cornice",
+   3,
+   6
+  ],
+  [
+   "cornice",
+   3,
+   6
+  ],
+  [
+   "cornice",
+   3,
+   6
   ],
   [
    "parapet",
@@ -48,9 +83,9 @@
    2
   ],
   [
-   "opening",
-   2,
-   2
+   "sill",
+   3,
+   336
   ],
   [
    "opening",
@@ -66,6 +101,16 @@
    "opening",
    2,
    2
+  ],
+  [
+   "opening",
+   2,
+   2
+  ],
+  [
+   "cornice",
+   2,
+   6
   ],
   [
    "trim",
@@ -98,7 +143,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "754 tris (cap 1100 = 100 x 11 storeys: a quarter of the kit's 400 a storey); dropped: 15 features"
+   "msg": "754 tris (cap 1100 = 100 x 11 storeys: a quarter of the kit's 400 a storey); dropped: 24 features"
   },
   {
    "check": "atlas",

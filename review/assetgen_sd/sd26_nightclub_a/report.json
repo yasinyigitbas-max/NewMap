@@ -4,12 +4,16 @@
  "budget": 625,
  "about": "Nightclub: a black-painted box, a single door, a marquee sign, no windows.",
  "spec": "tools/assetgen/specs/sd/sd26_nightclub_a.json",
- "tris": 66,
- "verts": 132,
+ "tris": 156,
+ "verts": 308,
  "by_part": {
+  "downspout": 48,
   "parapet": 24,
   "ac": 20,
-  "opening": 10,
+  "opening": 16,
+  "vent_stack": 16,
+  "parapet_step": 10,
+  "hatch": 10,
   "wall": 8,
   "plinth": 2,
   "roof": 2
@@ -20,7 +24,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "66 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "156 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

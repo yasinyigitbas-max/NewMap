@@ -27,7 +27,11 @@
      0,
      "O_apt_door"
     ]
-   ]
+   ],
+   "sign_band": {
+    "h": 0.8,
+    "region": "S_brick"
+   }
   },
   {
    "x0": -12,
@@ -45,6 +49,22 @@
    "blank": [
     "left",
     "right"
+   ],
+   "cornice": {
+    "h": 0.7,
+    "out": 0.45
+   },
+   "belts": true,
+   "sills": true,
+   "pilasters": 3,
+   "fire_escape": {
+    "side": "front",
+    "at": 7.5
+   },
+   "ghost": [
+    "left",
+    0,
+    13.5
    ]
   }
  ],
@@ -52,11 +72,12 @@
   "type": "parapet"
  },
  "roof": {
-  "ac": 1,
+  "ac": 2,
   "tank": true
  },
  "tints": {
-  "W_brick": "#a7684f"
+  "W_brick": "#a7684f",
+  "O_ghost": "#a7684f"
  },
  "class": "apartment",
  "name": "sd08_sro_hotel_a"

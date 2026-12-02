@@ -2,7 +2,7 @@
  "about": "Cold storage warehouse: a tall blank insulated-panel box, a row of dock doors.",
  "atlas": "city",
  "style": {
-  "wall": "W_concrete",
+  "wall": "W_imp",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -26,49 +26,47 @@
    }
   }
  ],
- "openings": [
-  {
-   "side": "front",
-   "at": -18,
-   "kind": "garage",
-   "w": 4.2,
-   "h": 5.0
-  },
-  {
-   "side": "front",
-   "at": -9,
-   "kind": "garage",
-   "w": 4.2,
-   "h": 5.0
-  },
-  {
-   "side": "front",
-   "at": 0,
-   "kind": "garage",
-   "w": 4.2,
-   "h": 5.0
-  },
-  {
-   "side": "front",
-   "at": 9,
-   "kind": "garage",
-   "w": 4.2,
-   "h": 5.0
-  },
-  {
-   "side": "front",
-   "at": 18,
-   "kind": "garage",
-   "w": 4.2,
-   "h": 5.0
-  }
- ],
+ "openings": [],
  "tints": {
-  "W_concrete": "#e6e6e2"
+  "W_concrete": "#e6e6e2",
+  "S_accent": "#1f6fb2"
  },
  "class": "warehouse",
  "require": [
   "roof_feature"
  ],
- "name": "sd50_cold_storage_a"
+ "name": "sd50_cold_storage_a",
+ "dress": {
+  "docks": [
+   [
+    "front",
+    -18
+   ],
+   [
+    "front",
+    -9
+   ],
+   [
+    "front",
+    0
+   ],
+   [
+    "front",
+    9
+   ],
+   [
+    "front",
+    18
+   ]
+  ],
+  "rtu": 4,
+  "wallpacks": true,
+  "bands": [
+   [
+    11.0,
+    0.5,
+    "S_accent"
+   ]
+  ]
+ }
 }

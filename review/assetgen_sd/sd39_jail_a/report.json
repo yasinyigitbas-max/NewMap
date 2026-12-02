@@ -4,15 +4,17 @@
  "budget": 900,
  "about": "Detention centre: an 8-storey concrete slab, narrow slit windows, a blank secure base.",
  "spec": "tools/assetgen/specs/sd/sd39_jail_a.json",
- "tris": 802,
- "verts": 1588,
+ "tris": 828,
+ "verts": 1648,
  "by_part": {
   "opening": 706,
   "wall": 24,
   "ac": 20,
   "cornice": 16,
   "parapet": 16,
+  "vent_stack": 16,
   "canopy": 10,
+  "hatch": 10,
   "plinth": 8,
   "roof": 2
  },
@@ -22,7 +24,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "802 tris (cap 900 = 100 x 9 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "828 tris (cap 900 = 100 x 9 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

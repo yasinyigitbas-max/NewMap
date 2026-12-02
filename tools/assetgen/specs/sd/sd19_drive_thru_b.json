@@ -29,14 +29,27 @@
      "O_apt_door"
     ]
    ],
-   "awning": "AW_black"
+   "awning": "AW_black",
+   "sign_band": {
+    "h": 0.9
+   },
+   "canopy": {
+    "depth": 1.8,
+    "z": 3.1
+   },
+   "canopy_sides": [
+    "right"
+   ],
+   "wallpacks": true
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_bb": "#4f5a5e"

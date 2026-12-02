@@ -4,13 +4,18 @@
  "budget": 1250,
  "about": "County jail, low-rise: 3 storeys, a sally-port of roll-up doors, a few narrow windows.",
  "spec": "tools/assetgen/specs/sd/sd39_jail_b.json",
- "tris": 338,
- "verts": 668,
+ "tris": 602,
+ "verts": 1192,
  "by_part": {
-  "opening": 284,
-  "ac": 20,
+  "opening": 298,
+  "ac": 120,
+  "downspout": 78,
+  "hood": 30,
   "wall": 16,
   "parapet": 16,
+  "band": 16,
+  "vent_stack": 16,
+  "hatch": 10,
   "roof": 2
  },
  "dropped": [],
@@ -19,7 +24,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "338 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "602 tris (cap 1250 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

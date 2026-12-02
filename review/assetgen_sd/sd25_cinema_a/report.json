@@ -4,12 +4,19 @@
  "budget": 1250,
  "about": "Standalone multiplex: a tall blank auditorium box, a glass lobby front with a sign band.",
  "spec": "tools/assetgen/specs/sd/sd25_cinema_a.json",
- "tris": 98,
- "verts": 196,
+ "tris": 436,
+ "verts": 856,
  "by_part": {
-  "opening": 42,
+  "ac": 120,
+  "downspout": 90,
+  "opening": 72,
+  "band": 32,
   "parapet": 24,
-  "ac": 20,
+  "cornice": 24,
+  "hood": 20,
+  "tower_el": 16,
+  "vent_stack": 16,
+  "hatch": 10,
   "wall": 8,
   "plinth": 2,
   "roof": 2
@@ -20,7 +27,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "98 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "436 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

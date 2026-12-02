@@ -12,7 +12,7 @@
    "floors": 1,
    "floor_h": 4.8,
    "facade": "shop",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "bay": 18.0,
    "pier_w": 0.5,
    "sign": "SG_fuel",
@@ -33,6 +33,12 @@
      0,
      "O_apt_door"
     ]
+   ],
+   "hoods": true,
+   "wallpacks": true,
+   "meter": [
+    "left",
+    0
    ]
   }
  ],
@@ -40,7 +46,9 @@
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
   "W_stucco": "#e9e3d6"

@@ -4,12 +4,13 @@
  "budget": 1250,
  "about": "Mission-revival church: a front-gabled nave of white stucco, tall lancet windows, a bell tower with a tiled cap.",
  "spec": "tools/assetgen/specs/sd/sd34_church_a.json",
- "tris": 250,
- "verts": 498,
+ "tris": 316,
+ "verts": 630,
  "by_part": {
+  "buttress": 64,
   "sill": 56,
   "downspout": 40,
-  "opening": 32,
+  "opening": 34,
   "steps": 32,
   "eave": 24,
   "chimney": 16,
@@ -28,7 +29,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "250 tris (cap 1250)"
+   "msg": "316 tris (cap 1250)"
   },
   {
    "check": "atlas",

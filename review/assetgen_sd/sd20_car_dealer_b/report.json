@@ -4,13 +4,18 @@
  "budget": 2000,
  "about": "Car dealership, 1960s: a long low showroom with a deep canopy front, a service wing of roll-ups.",
  "spec": "tools/assetgen/specs/sd/sd20_car_dealer_b.json",
- "tris": 118,
- "verts": 236,
+ "tris": 340,
+ "verts": 676,
  "by_part": {
-  "opening": 48,
+  "canopy": 74,
+  "opening": 62,
+  "downspout": 48,
+  "hood": 40,
+  "ac": 40,
   "parapet": 24,
-  "ac": 20,
+  "vent_stack": 16,
   "awning": 14,
+  "hatch": 10,
   "wall": 8,
   "plinth": 2,
   "roof": 2
@@ -21,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "118 tris (cap 2000 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "340 tris (cap 2000 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

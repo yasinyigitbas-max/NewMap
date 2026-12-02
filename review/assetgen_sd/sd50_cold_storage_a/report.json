@@ -4,14 +4,16 @@
  "budget": 500,
  "about": "Cold storage warehouse: a tall blank insulated-panel box, a row of dock doors.",
  "spec": "tools/assetgen/specs/sd/sd50_cold_storage_a.json",
- "tris": 72,
- "verts": 136,
+ "tris": 118,
+ "verts": 224,
  "by_part": {
-  "base": 18,
+  "ac": 40,
   "wall": 16,
   "parapet": 16,
+  "band": 16,
   "roof_feature": 10,
   "opening": 10,
+  "base": 8,
   "roof": 2
  },
  "dropped": [],
@@ -20,7 +22,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "72 tris (cap 500)"
+   "msg": "118 tris (cap 500)"
   },
   {
    "check": "atlas",
@@ -40,7 +42,7 @@
   {
    "check": "openings",
    "ok": true,
-   "msg": "5 openings, all placed"
+   "msg": "0 openings, all placed"
   },
   {
    "check": "plan",

@@ -4,15 +4,17 @@
  "budget": 500,
  "about": "Cannery-style building: brick, a long low gable, a row of roll-ups and clerestory windows.",
  "spec": "tools/assetgen/specs/sd/sd49_fish_market_b.json",
- "tris": 154,
- "verts": 306,
+ "tris": 212,
+ "verts": 422,
  "by_part": {
   "downspout": 40,
+  "hood": 40,
+  "opening": 28,
   "eave": 24,
   "sill": 24,
-  "opening": 20,
   "base": 16,
   "wall": 10,
+  "ridge_vent": 10,
   "gutter": 8,
   "roof": 4,
   "ridge": 4,
@@ -24,7 +26,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "154 tris (cap 500)"
+   "msg": "212 tris (cap 500)"
   },
   {
    "check": "atlas",

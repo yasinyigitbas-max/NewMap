@@ -4,26 +4,76 @@
  "budget": 1250,
  "about": "7-storey mixed-use block (East Village style): a two-height retail base, stucco flats in a stepped mass, a top-floor setback.",
  "spec": "tools/assetgen/specs/sd/sd01_mixed_use_b.json",
- "tris": 794,
- "verts": 1580,
+ "tris": 1060,
+ "verts": 2112,
  "by_part": {
-  "opening": 454,
+  "opening": 418,
+  "sill": 240,
   "fin": 216,
   "parapet": 40,
+  "bay": 30,
+  "ac": 30,
   "wall": 24,
   "awning": 24,
-  "ac": 20,
+  "sign_band": 12,
+  "hood": 10,
   "glass": 8,
   "plinth": 4,
   "roof": 4
  },
- "dropped": [],
+ "dropped": [
+  [
+   "vent_stack",
+   4,
+   16
+  ],
+  [
+   "hatch",
+   4,
+   10
+  ],
+  [
+   "downspout",
+   4,
+   18
+  ],
+  [
+   "downspout",
+   4,
+   24
+  ],
+  [
+   "opening",
+   4,
+   8
+  ],
+  [
+   "downspout",
+   4,
+   18
+  ],
+  [
+   "sill",
+   4,
+   180
+  ],
+  [
+   "sill",
+   4,
+   360
+  ],
+  [
+   "sill",
+   4,
+   240
+  ]
+ ],
  "col_boxes": 3,
  "checks": [
   {
    "check": "budget",
    "ok": true,
-   "msg": "794 tris (cap 1250 = 100 x 7 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "1060 tris (cap 1250 = 100 x 7 storeys: a quarter of the kit's 400 a storey); dropped: 9 features"
   },
   {
    "check": "atlas",

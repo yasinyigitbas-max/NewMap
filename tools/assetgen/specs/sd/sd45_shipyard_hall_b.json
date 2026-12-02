@@ -2,7 +2,7 @@
  "about": "Shipyard plate shop: a long concrete-and-metal hall under a low hip, a row of roll-ups.",
  "atlas": "city",
  "style": {
-  "wall": "W_concrete",
+  "wall": "W_precast",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -134,5 +134,14 @@
   "gutter",
   "downspout"
  ],
- "name": "sd45_shipyard_hall_b"
+ "name": "sd45_shipyard_hall_b",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": false,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  }
+ }
 }

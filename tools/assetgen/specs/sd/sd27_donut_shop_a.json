@@ -12,7 +12,7 @@
    "floors": 1,
    "floor_h": 4.0,
    "facade": "shop",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "bay": 3.7,
    "pier_w": 0.5,
    "sign": "SG_bakery",
@@ -33,17 +33,35 @@
     "front",
     "left",
     "right"
-   ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   },
+   "parapet_steps": [
+    [
+     "front",
+     0,
+     4,
+     1.8
+    ]
+   ],
+   "canopy": {
+    "depth": 1.6,
+    "z": 3.0
+   }
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
-  "W_stucco": "#f2d4d6"
+  "W_stucco": "#f2d4d6",
+  "W_sand": "#f2d4d6"
  },
  "class": "corner_shop",
  "name": "sd27_donut_shop_a"

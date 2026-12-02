@@ -12,7 +12,7 @@
    "floors": 2,
    "floor_h": 3.8,
    "facade": "ribbon",
-   "wall": "W_concrete",
+   "wall": "W_precast",
    "bay": 4.0,
    "pier_w": 0.6,
    "doors": [
@@ -26,7 +26,21 @@
      4,
      "O_rollup"
     ]
-   ]
+   ],
+   "louvres": [
+    [
+     "left",
+     0,
+     5.6
+    ],
+    [
+     "right",
+     0,
+     5.6
+    ]
+   ],
+   "hoods": true,
+   "wallpacks": true
   }
  ],
  "crown": {
@@ -34,7 +48,10 @@
   "h": 3.0
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2,
+  "screen": true
  },
  "tints": {
   "S_wconcrete": "#c8c3b8"

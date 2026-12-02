@@ -2,7 +2,7 @@
  "about": "Scrap yard office and shed: a low concrete shed with two roll-ups and a hip roof.",
  "atlas": "city",
  "style": {
-  "wall": "W_concrete",
+  "wall": "W_cmu",
   "roof": "R_metal",
   "trim": "S_metal",
   "soffit": "S_metal",
@@ -88,5 +88,14 @@
   "gutter",
   "downspout"
  ],
- "name": "sd54_recycling_shed_b"
+ "name": "sd54_recycling_shed_b",
+ "dress": {
+  "hoods": true,
+  "wallpacks": true,
+  "ridge_vent": false,
+  "wainscot": {
+   "h": 1.1,
+   "region": "S_accent"
+  }
+ }
 }

@@ -4,8 +4,8 @@
  "budget": 2500,
  "about": "24-storey office tower: a concrete grid on a stone podium, a curtain-glass top, a mast.",
  "spec": "tools/assetgen/specs/sd/sd12_office_tower_a.json",
- "tris": 1118,
- "verts": 2220,
+ "tris": 1124,
+ "verts": 2240,
  "by_part": {
   "spandrel": 432,
   "pier": 212,
@@ -14,11 +14,12 @@
   "parapet": 48,
   "floorline": 40,
   "mast": 30,
-  "ac": 20,
   "wall": 16,
   "cornice": 16,
   "glass": 16,
+  "vent_stack": 16,
   "canopy": 10,
+  "hatch": 10,
   "plinth": 8,
   "roof": 6,
   "penthouse": 2
@@ -29,7 +30,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "1118 tris (cap 2500 = 100 x 25 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "1124 tris (cap 2500 = 100 x 25 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

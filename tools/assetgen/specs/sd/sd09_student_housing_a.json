@@ -19,7 +19,10 @@
    "shop_sides": [
     "front",
     "right"
-   ]
+   ],
+   "sign_band": {
+    "h": 0.9
+   }
   },
   {
    "x0": -25,
@@ -29,20 +32,62 @@
    "floors": 5,
    "floor_h": 3.0,
    "facade": "punched",
-   "wall": "W_stucco",
+   "wall": "W_sand",
    "window": "O_apt_slider",
    "bay": 3.1,
-   "pier_w": 0.6
+   "pier_w": 0.6,
+   "sills": true,
+   "bays": [
+    [
+     "front",
+     -16,
+     4.5,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "front",
+     0,
+     4.5,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "front",
+     16,
+     4.5,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "back",
+     -8,
+     4.5,
+     0.8,
+     "W_panel"
+    ],
+    [
+     "back",
+     8,
+     4.5,
+     0.8,
+     "W_panel"
+    ]
+   ]
   }
  ],
  "crown": {
   "type": "parapet"
  },
  "roof": {
-  "ac": 2
+  "ac": "auto",
+  "hatch": true,
+  "vents": 2
  },
  "tints": {
-  "W_stucco": "#e6dccb"
+  "W_stucco": "#e6dccb",
+  "W_sand": "#e6dccb",
+  "W_panel": "#c8643c"
  },
  "class": "apartment_large",
  "name": "sd09_student_housing_a"

@@ -4,13 +4,17 @@
  "budget": 1250,
  "about": "Transit centre building: a glass waiting hall with a long canopy front, a stucco office end.",
  "spec": "tools/assetgen/specs/sd/sd32_transit_centre_a.json",
- "tris": 134,
- "verts": 268,
+ "tris": 372,
+ "verts": 744,
  "by_part": {
-  "opening": 46,
+  "canopy": 148,
+  "opening": 52,
+  "downspout": 48,
   "awning": 30,
+  "ac": 30,
   "parapet": 24,
-  "ac": 20,
+  "vent_stack": 16,
+  "hatch": 10,
   "wall": 8,
   "plinth": 4,
   "roof": 2
@@ -21,7 +25,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "134 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "372 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

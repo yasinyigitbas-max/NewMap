@@ -4,14 +4,21 @@
  "budget": 1800,
  "about": "Two-storey corner mini-mall: shops with awnings below, offices above, a stair at the end.",
  "spec": "tools/assetgen/specs/sd/sd18_mini_mall_a.json",
- "tris": 178,
- "verts": 340,
+ "tris": 486,
+ "verts": 904,
  "by_part": {
+  "sill": 132,
+  "downspout": 96,
   "opening": 92,
   "wall": 24,
+  "cornice": 24,
   "awning": 20,
   "ac": 20,
+  "tower_el": 18,
   "parapet": 16,
+  "vent_stack": 16,
+  "sign_band": 12,
+  "hatch": 10,
   "plinth": 4,
   "roof": 2
  },
@@ -21,7 +28,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "178 tris (cap 1800 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "486 tris (cap 1800 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
   },
   {
    "check": "atlas",

@@ -4,25 +4,78 @@
  "budget": 875,
  "about": "Old downtown SRO hotel: 5 storeys of brick, tall punched windows, shops at the street, a painted sign.",
  "spec": "tools/assetgen/specs/sd/sd08_sro_hotel_a.json",
- "tris": 266,
- "verts": 509,
+ "tris": 676,
+ "verts": 1321,
  "by_part": {
-  "opening": 170,
+  "sill": 216,
+  "opening": 172,
+  "pilaster": 84,
   "tank": 32,
+  "fire_escape": 30,
   "wall": 24,
+  "cornice": 24,
+  "trim": 20,
+  "ac": 20,
+  "belt": 18,
   "parapet": 16,
   "awning": 10,
-  "ac": 10,
+  "sign_band": 6,
   "plinth": 2,
   "roof": 2
  },
- "dropped": [],
+ "dropped": [
+  [
+   "vent_stack",
+   4,
+   16
+  ],
+  [
+   "hatch",
+   4,
+   10
+  ],
+  [
+   "belt",
+   4,
+   18
+  ],
+  [
+   "belt",
+   4,
+   18
+  ],
+  [
+   "belt",
+   4,
+   18
+  ],
+  [
+   "downspout",
+   4,
+   12
+  ],
+  [
+   "downspout",
+   4,
+   18
+  ],
+  [
+   "downspout",
+   4,
+   12
+  ],
+  [
+   "sill",
+   4,
+   216
+  ]
+ ],
  "col_boxes": 2,
  "checks": [
   {
    "check": "budget",
    "ok": true,
-   "msg": "266 tris (cap 875 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
+   "msg": "676 tris (cap 875 = 100 x 5 storeys: a quarter of the kit's 400 a storey); dropped: 9 features"
   },
   {
    "check": "atlas",
