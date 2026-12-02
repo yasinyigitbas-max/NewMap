@@ -65,4 +65,56 @@ for nm, s in SETS.items():
             mem += astc(*im.size)
         sizes[nm][k]['astc_bytes'] = mem
         print('TEX %-8s %-8s %s  %.2f MB' % (nm, k, ' '.join('%s %dx%d' % (r, *sizes[nm][k][r]) for r in files), mem / 2 ** 20))
+
+# ---- the stylised test (Yasin, 2 Dec: "a stylized look instead of chasing realism"): one small colour map per set, no
+# normal map, no ORM. Painted from the same atlas: a Kuwahara filter (each pixel takes the mean of its calmest neighbouring
+# quarter: flat patches of colour with crisp edges, like brushwork), a little more colour. The AO stays
+# in the vertex colours (kit) or is painted in (the car). Its alpha: the car's mask, else a flat roughness.
+import numpy as np
+
+
+def kuwahara(a, r):
+    H, W, _ = a.shape
+    p = np.pad(a, ((r, r), (r, r), (0, 0)), mode='edge')
+    lum = p @ np.array([0.299, 0.587, 0.114])
+    def integ(x):
+        return np.pad(x.cumsum(0).cumsum(1), ((1, 0), (1, 0)) + ((0, 0),) * (x.ndim - 2))
+    S, S2, SC = integ(lum), integ(lum * lum), integ(p)
+    n = (r + 1) ** 2
+    best_v = np.full((H, W), np.inf); out = np.zeros_like(a)
+    ys, xs = np.mgrid[0:H, 0:W]
+    for dy in (0, r):
+        for dx in (0, r):
+            y0, x0 = ys + dy, xs + dx; y1, x1 = y0 + r + 1, x0 + r + 1
+            box = lambda I: I[y1, x1] - I[y0, x1] - I[y1, x0] + I[y0, x0]
+            m = box(S) / n; v = box(S2) / n - m * m
+            c = box(SC) / n
+            take = v < best_v
+            best_v = np.where(take, v, best_v); out[take] = c[take]
+    return out
+
+
+def paint(im, size, r):
+    a = np.asarray(im.convert('RGB').resize((size, size), Image.LANCZOS), dtype=np.float64) / 255.0
+    a = kuwahara(a, r)
+    g = a.mean(2, keepdims=True); a = np.clip(g + (a - g) * 1.35, 0, 1)      # (more colour)
+    a = np.clip((a - 0.5) * 1.05 + 0.52, 0, 1)
+    return Image.fromarray((a * 255).astype(np.uint8))
+
+
+STYLE = {'house': 512, 'tower': 512, 'shelter': 256, 'car': 256}
+for nm, s in SETS.items():
+    col = Image.open(s['color']); orm = Image.open(s['orm']).convert('RGB'); size = STYLE[nm]
+    if s.get('car'):
+        ao = orm.split()[0].resize(col.size, Image.LANCZOS)
+        base = ImageChops.multiply(col.convert('RGB'), Image.merge('RGB', (ao, ao, ao)))
+        rgb = paint(base, size, 2)
+        a = col.convert('RGBA').split()[3].resize((size, size), Image.NEAREST)
+    else:
+        metal = orm.split()[2].resize(col.size, Image.LANCZOS).point(lambda v: 255 - int(v * 0.5))
+        rgb = paint(ImageChops.multiply(col.convert('RGB'), Image.merge('RGB', (metal, metal, metal))), size, 3)
+        a = Image.new('L', (size, size), 220)
+    Image.merge('RGBA', (*rgb.split(), a)).save(os.path.join(out, '%s_style_color.png' % nm))
+    sizes[nm]['style'] = {'color': [size, size], 'astc_bytes': astc(size, size)}
+    print('TEX %-8s style    color %dx%d  %.2f MB' % (nm, size, size, astc(size, size) / 2 ** 20))
 json.dump(sizes, open(os.path.join(out, 'sizes.json'), 'w'), indent=1)

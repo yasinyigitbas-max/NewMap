@@ -9,10 +9,7 @@ target; the normals come back from a 35 degree smoothing angle, so hard corners 
 import bpy, bmesh, sys, os, json, math
 import numpy as np
 
-argv = sys.argv[sys.argv.index('--') + 1:]
-out = argv[0]
-os.makedirs(out, exist_ok=True)
-STEPS = (('full', 1.0), ('half', 0.5), ('quarter', 0.25))
+STEPS = (('full', 1.0), ('half', 0.5), ('quarter', 0.25))   # (quarter: reduce_parts, the corrected cut)
 
 
 def clear():
@@ -108,6 +105,99 @@ def reduce(src_ob, ratio):
     return ob
 
 
+# Quarter, corrected (Yasin, 2 Dec: "the first quarter cut distorted shapes too much"). Whole-mesh collapse let parts eat
+# into each other (the car's grille into its bumper) and slid vertices across tiled walls (stretched texture). Here:
+#  - every bigger loose part is reduced on its own, to the same share of its triangles (more for the parts in PROTECT);
+#  - small parts are kept whole or dropped, never cut (a cut 12-triangle box is a sliver): the largest first, within
+#    ATOM_SHARE of the target; none under DROP metres across.
+PROTECT = {   # (Blender frame: x right, -y front, z up) boxes whose parts keep twice the share
+    'house': [((-2.2, -6.5, 0.0), (3.2, -3.5, 3.4))],              # (the porch: posts, roof, steps, rails)
+    'tower': [((-8.0, -16.0, 0.0), (8.0, -11.0, 5.0))],            # (the entrance: canopy, steps, rails)
+    'car': [((-1.0, -2.8, 0.1), (1.0, -1.6, 1.0)), ((-1.0, 1.6, 0.1), (1.0, 2.8, 1.0)),    # (front and rear: lamps, grille, bumpers)
+            ((-1.1, 0.9, -0.1), (-0.5, 1.8, 0.7)), ((0.5, 0.9, -0.1), (1.1, 1.8, 0.7)),     # (the four wheels)
+            ((-1.1, -1.9, -0.1), (-0.5, -1.1, 0.7)), ((0.5, -1.9, -0.1), (1.1, -1.1, 0.7))],
+}
+DROP = {'house': 0.10, 'tower': 0.30, 'car': 0.06, 'shelter': 0.05}
+ATOM = 24
+VERT_PROTECT = {'car': 8.0}
+PROTECT_W = 0.35   # (a protected vertex's weight: 0 would lock it, and the part could not reach its share)
+GAIN = {'car': 3.0}   # (how many times the share a protected part keeps: a car's grille and lamps tear first)
+SIMPLE_QUARTER = {'shelter'}
+ATOM_SHARE = 0.30
+
+
+def reduce_parts(src_ob, ratio, name):
+    ob = src_ob.copy(); ob.data = src_ob.data.copy(); bpy.context.scene.collection.objects.link(ob)
+    target = tris(src_ob) * ratio
+    bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bm.to_mesh(ob.data); bm.free()
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.seams_from_islands(mark_seams=True, mark_sharp=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    m = ob.modifiers.new('p', 'DECIMATE'); m.decimate_type = 'DISSOLVE'; m.angle_limit = math.radians(1.0)
+    m.delimit = {'UV', 'MATERIAL', 'SEAM'}
+    bpy.ops.object.modifier_apply(modifier='p')
+    bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(ob.data); bm.free()
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.separate(type='LOOSE')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    parts = list(bpy.context.selected_objects)
+    info = []
+    for p in parts:
+        cs = [p.matrix_world @ v.co for v in p.data.vertices]
+        lo = [min(c[k] for c in cs) for k in range(3)]; hi = [max(c[k] for c in cs) for k in range(3)]
+        mid = [(lo[k] + hi[k]) / 2 for k in range(3)]
+        diag = math.dist(lo, hi)
+        w = 2.0 if any(all(a[k] <= mid[k] <= b[k] for k in range(3)) for a, b in PROTECT.get(name, [])) else 1.0
+        info.append([p, tris(p), diag, w])
+    # a small part (ATOM tris or fewer: a rafter tail, a gutter run, a lamp) cannot be cut, only kept or dropped. The
+    # largest are kept while they take at most ATOM_SHARE of the target (protected ones first); every bigger part is cut
+    # to the same share of its triangles (protected ones 1.5 times that).
+    atoms = sorted([i for i, x in enumerate(info) if x[1] <= ATOM], key=lambda i: (-info[i][3], -info[i][2]))
+    ks = [0] * len(info)
+    used = 0
+    for i in atoms:
+        p, t, d, w = info[i]
+        if d >= DROP.get(name, 0.05) and used + t <= target * ATOM_SHARE:
+            ks[i] = t; used += t
+    big = [i for i, x in enumerate(info) if x[1] > ATOM]
+    room = target - used
+    lo_r, hi_r = 0.0, 1.0
+    for _ in range(30):
+        r = (lo_r + hi_r) / 2
+        if sum(min(info[i][1], info[i][1] * r * (GAIN.get(name, 1.5) if info[i][3] > 1 else 1.0)) for i in big) > room: hi_r = r
+        else: lo_r = r
+    for i in big:
+        ks[i] = int(min(info[i][1], info[i][1] * lo_r * (GAIN.get(name, 1.5) if info[i][3] > 1 else 1.0)))
+    left = []
+    for (p, t, d, w), k in zip(info, ks):
+        if k == 0:
+            bpy.data.objects.remove(p); continue
+        if k < t:
+            bpy.ops.object.select_all(action='DESELECT'); p.select_set(True); bpy.context.view_layer.objects.active = p
+            m = p.modifiers.new('c', 'DECIMATE'); m.decimate_type = 'COLLAPSE'; m.ratio = k / t; m.use_collapse_triangulate = True
+            if name in VERT_PROTECT:
+                # (inside a big part - the car's body shell holds its grille and lamp surrounds - the vertices in the
+                # PROTECT boxes weigh PROTECT_W: Blender's collapse then takes the rest first)
+                vg = p.vertex_groups.new(name='w')
+                inside = [v.index for v in p.data.vertices if any(all(a[j] <= (p.matrix_world @ v.co)[j] <= b[j] for j in range(3)) for a, b in PROTECT[name])]
+                vg.add([v.index for v in p.data.vertices], 1.0, 'REPLACE'); vg.add(inside, PROTECT_W, 'REPLACE')
+                m.vertex_group = 'w'; m.vertex_group_factor = VERT_PROTECT[name]
+            bpy.ops.object.modifier_apply(modifier='c')
+        left.append(p)
+    bpy.ops.object.select_all(action='DESELECT')
+    for p in left: p.select_set(True)
+    bpy.context.view_layer.objects.active = left[0]
+    if len(left) > 1: bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    if ob.data.has_custom_normals:
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    ob.data.set_sharp_from_angle(angle=math.radians(35))
+    return ob
+
+
 def write(ob, path):
     me = ob.data
     me.calc_loop_triangles()
@@ -145,19 +235,29 @@ def write(ob, path):
     return len(I) // 3, len(V)
 
 
-report = {}
-for job in argv[1:]:
-    name, src = job.split('=', 1)
-    base = load(src)
-    report[name] = {}
-    for k, r in STEPS:
-        ob = reduce(base, r)
-        t, v = write(ob, os.path.join(out, '%s_%s' % (name, k)))
-        if not src.startswith('dump:'):
-            bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
-            bpy.ops.export_scene.gltf(filepath=os.path.join(out, '%s_%s.glb' % (name, k)), use_selection=True,
-                                      export_tangents=True, export_vertex_color='ACTIVE', export_materials='NONE')
-        report[name][k] = {'tris': t, 'verts': v}
-        print('SLIM %-12s %-8s tris %5d verts %5d' % (name, k, t, v))
-        bpy.data.objects.remove(ob)
-json.dump(report, open(os.path.join(out, 'report.json'), 'w'), indent=1)
+if __name__ == '__main__':
+    argv = sys.argv[sys.argv.index('--') + 1:]
+    out = argv[0]
+    os.makedirs(out, exist_ok=True)
+    report = {}
+    for job in argv[1:]:
+        name, src = job.split('=', 1)
+        # (name=<near>|<quarter.glb>: the quarter is that model as it is. Buildings' quarters are hand-built by handq.py,
+        # which runs after this and replaces them. A prop in SIMPLE_QUARTER is cut whole, as the half is: it held up best)
+        src, qsrc = (src.split('|') + [None])[:2]
+        base = load(src)
+        report[name] = {}
+        for k, r in STEPS:
+            if k == 'quarter' and qsrc:
+                ob = load(qsrc); base = None
+            else:
+                ob = reduce_parts(base, r, name) if k == 'quarter' and name not in SIMPLE_QUARTER else reduce(base, r)
+            t, v = write(ob, os.path.join(out, '%s_%s' % (name, k)))
+            if not src.startswith('dump:'):
+                bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+                bpy.ops.export_scene.gltf(filepath=os.path.join(out, '%s_%s.glb' % (name, k)), use_selection=True,
+                                          export_tangents=True, export_vertex_color='ACTIVE', export_materials='NONE')
+            report[name][k] = {'tris': t, 'verts': v}
+            print('SLIM %-12s %-8s tris %5d verts %5d' % (name, k, t, v))
+            if base is not None: bpy.data.objects.remove(ob)
+    json.dump(report, open(os.path.join(out, 'report.json'), 'w'), indent=1)

@@ -23,8 +23,9 @@
    "verts": 1369
   },
   "quarter": {
-   "tris": 358,
-   "verts": 734
+   "tris": 346,
+   "verts": 688,
+   "how": "hand-built"
   }
  },
  "tower": {
@@ -37,8 +38,9 @@
    "verts": 5288
   },
   "quarter": {
-   "tris": 1333,
-   "verts": 2924
+   "tris": 1066,
+   "verts": 2124,
+   "how": "hand-built"
   }
  },
  "car": {
@@ -51,8 +53,8 @@
    "verts": 5140
   },
   "quarter": {
-   "tris": 1326,
-   "verts": 2746
+   "tris": 1359,
+   "verts": 2274
   }
  }
 }

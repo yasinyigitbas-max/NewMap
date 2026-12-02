@@ -48,6 +48,13 @@
     256
    ],
    "astc_bytes": 524287
+  },
+  "style": {
+   "color": [
+    512,
+    512
+   ],
+   "astc_bytes": 349525
   }
  },
  "tower": {
@@ -99,6 +106,13 @@
     256
    ],
    "astc_bytes": 524287
+  },
+  "style": {
+   "color": [
+    512,
+    512
+   ],
+   "astc_bytes": 349525
   }
  },
  "shelter": {
@@ -138,6 +152,13 @@
     128
    ],
    "astc_bytes": 109226
+  },
+  "style": {
+   "color": [
+    256,
+    256
+   ],
+   "astc_bytes": 87381
   }
  },
  "car": {
@@ -177,6 +198,13 @@
     128
    ],
    "astc_bytes": 109226
+  },
+  "style": {
+   "color": [
+    256,
+    256
+   ],
+   "astc_bytes": 87381
   }
  }
 }

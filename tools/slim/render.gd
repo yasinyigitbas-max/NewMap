@@ -6,18 +6,20 @@ extends SceneTree
 ## alpha, no metallic; the car: the shader's use_orm = false).
 
 const ASSETS := ["shelter", "house", "tower", "car"]
-const STEPS := ["full", "half", "quarter"]
+const STEPS := ["full", "half", "quarter", "style"]
 var dir := ""
 var jobs: Array = []
 var cam: Camera3D
 var holder: Node3D
 var frame := 0
+var sun: DirectionalLight3D
+var env: WorldEnvironment
 var cur := -1
 
 func _initialize() -> void:
 	dir = OS.get_cmdline_user_args()[0]
-	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-42, 35, 0); sun.shadow_enabled = true; sun.light_energy = 1.1; root.add_child(sun)
-	var env := WorldEnvironment.new(); env.environment = Environment.new()
+	sun = DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-42, 35, 0); sun.shadow_enabled = true; sun.light_energy = 1.1; root.add_child(sun)
+	env = WorldEnvironment.new(); env.environment = Environment.new()
 	var sky := Sky.new(); sky.sky_material = ProceduralSkyMaterial.new()
 	env.environment.background_mode = Environment.BG_SKY; env.environment.sky = sky
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.environment.ambient_light_energy = 0.8
@@ -61,6 +63,19 @@ func _mesh(prefix: String) -> ArrayMesh:
 
 func _material(a: String, k: String) -> Material:
 	var t := dir + "/%s_%s_" % [a, k]
+	if k == "style":
+		# (the stylised test: the quarter's shape, one painted colour map, no normal map, no ORM; soft matte light)
+		if a == "car":
+			var mc := ShaderMaterial.new(); mc.shader = load("res://vehicles/car_paint.gdshader")
+			mc.set_shader_parameter("map_mode", 1); mc.set_shader_parameter("use_maps", true); mc.set_shader_parameter("use_orm", false)
+			mc.set_shader_parameter("paint", Color(0.62, 0.08, 0.06)); mc.set_shader_parameter("normal_strength", 0.0)
+			mc.set_shader_parameter("albedo_map", _tex(t + "color.png"))
+			mc.set_shader_parameter("env_pano", _tex(ProjectSettings.globalize_path("res://vehicles/tex/car_env.jpg")))
+			return mc
+		var st := StandardMaterial3D.new()
+		st.albedo_texture = _tex(t + "color.png"); st.vertex_color_use_as_albedo = true
+		st.roughness = 1.0; st.specular_mode = BaseMaterial3D.SPECULAR_DISABLED; st.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+		return st
 	if a == "car":
 		var m := ShaderMaterial.new(); m.shader = load("res://vehicles/car_paint.gdshader")
 		m.set_shader_parameter("map_mode", 1); m.set_shader_parameter("use_maps", true)
@@ -73,7 +88,8 @@ func _material(a: String, k: String) -> Material:
 	var s := StandardMaterial3D.new()
 	var col := _tex(t + "color.png")
 	s.albedo_texture = col; s.vertex_color_use_as_albedo = true
-	s.normal_enabled = true; s.normal_texture = _tex(t + "normal.png")
+	if FileAccess.file_exists(t + "normal.png"):   # (a building's quarter, its mid tier, has none)
+		s.normal_enabled = true; s.normal_texture = _tex(t + "normal.png")
 	if k == "full":
 		var orm := _tex(t + "orm.png")
 		s.ao_enabled = true; s.ao_texture = orm; s.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
@@ -87,7 +103,12 @@ func _material(a: String, k: String) -> Material:
 func _setup(job: Array) -> void:
 	if holder: holder.queue_free()
 	holder = Node3D.new(); root.add_child(holder)
-	var mi := MeshInstance3D.new(); mi.mesh = _mesh(dir + "/%s_%s" % [job[0], job[1]])
+	var style: bool = job[1] == "style"
+	var e := env.environment
+	e.adjustment_enabled = style; e.adjustment_saturation = 1.18; e.adjustment_contrast = 1.06; e.adjustment_brightness = 1.03
+	sun.light_color = Color(1.0, 0.93, 0.82) if style else Color(1, 1, 1)
+	e.ambient_light_energy = 1.05 if style else 0.8
+	var mi := MeshInstance3D.new(); mi.mesh = _mesh(dir + "/%s_%s" % [job[0], "quarter" if style else job[1]])
 	mi.material_override = _material(job[0], job[1]); holder.add_child(mi)
 	# (every step of an asset is framed by its full mesh's box, so the three pictures line up)
 	var ab: AABB = _mesh(dir + "/%s_full" % job[0]).get_aabb()
