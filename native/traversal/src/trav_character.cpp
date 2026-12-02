@@ -967,8 +967,14 @@ void TravCharacter::_physics_process(double dt) {
 			skel->set_modifier_callback_mode_process(Skeleton3D::MODIFIER_CALLBACK_MODE_PROCESS_MANUAL);
 			_pose_on_steps = true;
 		}
-		tree->advance(dt);
-		skel->advance(dt);
+		{
+			TRAV_PM(TRAV_TREE);      // (2 Dec: the engine's own animation work, timed apart; it was not timed before)
+			tree->advance(dt);
+		}
+		{
+			TRAV_PM(TRAV_SKEL);      // (the skeleton: the engine's leg IK and pose work, with the add-ons, trav_mods, inside)
+			skel->advance(dt);
+		}
 	}
 }
 

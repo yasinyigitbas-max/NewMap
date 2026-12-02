@@ -37,6 +37,7 @@
 #include "city_damage.h"
 #ifdef TRAV_IN_GAME
 #include "city_react.h"
+#include "query_bench.h"
 #endif
 
 #include <gdextension_interface.h>
@@ -51,6 +52,7 @@ void initialize_coronado_city(ModuleInitializationLevel p_level) {
 		return;
 	}
 	GDREGISTER_CLASS(CityNative);
+	GDREGISTER_CLASS(QueryBench);   // (2 Dec) a measure only: what one physics question costs here (rig --querybench)
 	GDREGISTER_CLASS(CityTraffic);   // the traffic: core, drawing, parked cars
 	GDREGISTER_CLASS(BikeReach);
 	GDREGISTER_CLASS(PhoneTile);

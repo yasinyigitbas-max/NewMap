@@ -21,7 +21,9 @@ enum Id { ROOMS, BREAKABLES, CROWD, CROWD_PHYS, TRAFFIC, TRAFFIC_PHYS, AMBIENCE,
 	CT_BENCHES, CT_MAKE, CT_LOOP,
 	TRF_DRIVERS, TRF_LOOSE, STREAM, CAR_LIGHTS, DAMAGE, LAW, PHONE, SHOPS, GAME_PHYS, BIKE_PHYS, PED_MODS,
 	// (30 Nov, active_rag) the graded reactions (inside crowd_phys) and their modifier on the new bodies (the brush, the hand-back)
-	CROWD_REACT, REACT_MOD, N };
+	CROWD_REACT, REACT_MOD,
+	TRAV_TREE, TRAV_SKEL,   // (2 Dec) the player's AnimationTree and skeleton (with its add-ons) advanced on his steps (pose_steps)
+	N };
 inline const char *NAME[N] = { "rooms", "breakables", "crowd", "crowd_phys", "traffic", "traffic_phys", "ambience", "car",
 	"player", "player_phys", "ped_phys", "bike", "hud", "talk", "steps", "engine", "game", "brk_pool", "brk_hits", "brk_cell", "room_get", "room_inst", "room_add",
 	"trav_body", "trav_char", "trav_traverse", "trav_interact", "trav_hold", "trav_mods",
@@ -30,7 +32,7 @@ inline const char *NAME[N] = { "rooms", "breakables", "crowd", "crowd_phys", "tr
 	"crowd_trav", "crowd_draw", "crowd_mid", "crowd_brain", "crowd_near", "crowd_actors", "crowd_pop", "crowd_settle",
 	"ct_benches", "ct_make", "ct_loop",
 	"trf_drivers", "trf_loose", "stream", "car_lights", "damage", "law", "phone", "shops", "game_phys", "bike_phys", "ped_mods",
-	"crowd_react", "react_mod" };
+	"crowd_react", "react_mod", "trav_tree", "trav_skel" };
 // (28 Nov night: atomic; with the engine's parallel skeletons on, the traversal's skeleton modifiers (TRAV_MODS) time
 // themselves on worker threads, and their times add up here at once: the sum of their thread times)
 inline std::atomic<double> acc_ms[N] = {};

@@ -603,6 +603,11 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 		if a7.begins_with("--walkwarm="): walk_warm = float(a7.trim_prefix("--walkwarm="))
 		if a7.begins_with("--walkturn="): walk_turn = float(a7.trim_prefix("--walkturn="))
 	var sys_sum := {}; var sys_frames := 0; var near_n := 0.0; var near_k := 0
+	# (2 Dec, the movement-cost rethink; Yasin: "i researched and most videogames appear to be paying 0.05 to .35 ms only to
+	# plaer traversal") --querybench: once, after the settling, in a physics step at his body, what one question to the
+	# physics engine costs here (native QueryBench: rays, a sphere cast, a capsule overlap, the movement's ground probe, a
+	# read by name, a read from a ground map), 200 of each
+	var qb_on := all_args.has("--querybench"); var qb_done := false
 	if opt.quit and _shot_place < 0 and walk_secs <= 12.0: pl.call(&"set_move", Vector2(0, 1), false)      # (--quit: he walks ahead for 12 s and the run leaves by itself)
 	var last := pl.global_position; var metres := 0.0; var lowest := 0.0; var highest := 0.0
 	var t_start := Time.get_ticks_msec()
@@ -612,6 +617,15 @@ func _free_walk(start: Vector3, yaw: float) -> void:
 	# quit the app: "whenever pause menu is accessed the game crashes")
 	while game != null or not Input.is_key_pressed(KEY_ESCAPE):
 		await get_tree().process_frame
+		if qb_on and not qb_done and Time.get_ticks_msec() - t_start > walk_warm * 1000.0 and ClassDB.class_exists(&"QueryBench"):
+			qb_done = true
+			await get_tree().physics_frame
+			var qb_body: Node = pl.call(&"get_traversal_body") if pl.has_method(&"get_traversal_body") else null
+			var qb: Object = ClassDB.instantiate(&"QueryBench")
+			var qr: Dictionary = qb.call(&"run", qb_body, 200)
+			var qs := PackedStringArray()
+			for kq in qr: qs.append("%s %s" % [kq, ("%.2f" % float(qr[kq])) if typeof(qr[kq]) == TYPE_FLOAT else str(qr[kq])])
+			_say("querybench at (%.1f, %.1f), microseconds a question: %s" % [pl.global_position.x, pl.global_position.z, ", ".join(qs)])
 		if opt.quit and walk_secs > 12.0 and walk_turn > 0.0:
 			var leg := int(float(Time.get_ticks_msec() - t_start) / (walk_turn * 1000.0))
 			if leg != walk_leg: walk_leg = leg; pl.call(&"set_move", Vector2(0, 1 if leg % 2 == 0 else -1), false)

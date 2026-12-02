@@ -71,9 +71,11 @@ sensors/enable_accelerometer=true
 sensors/enable_gyroscope=true
 
 [physics]
-; the phone test rig runs the game's physics setup (Jolt on its own thread); the PC tools keep the default engine
+; the phone test rig runs the game's physics setup (Jolt); the PC tools keep the default engine. (2 Dec, Yasin: "do it, i
+; insisted on carrying it to its own thread lthough it was performing worse on its own thread") physics back on the
+; main thread on the phone
 3d/physics_engine.android="Jolt Physics"
-3d/run_on_separate_thread.android=true
+3d/run_on_separate_thread.android=false
 ; (28 Nov night) at most 4 physics steps a drawn frame on the phone (Godot's default 8): a frame that ran long was
 ; followed by up to 8 steps of the new bodies' physics, which made the next frame long too (a spiral seen on the Redmi:
 ; 133 ms frames, 8 steps each). With 4, a slow moment slows the game a little instead of locking it there.
