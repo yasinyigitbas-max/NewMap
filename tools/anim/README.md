@@ -38,6 +38,20 @@ in 25 of 58 moving frames (a flight phase), rise and fall 10.4 cm (8-9.5), knees
 At 12 m apart the AI stepped back and crouched for 55 frames, then dashed at 8 m/s; the same poses give the same
 motion every time (tried twice). A middle running pose is written (`--take=start_mid_finish_run`) but not needed.
 
+## Walk into run: crossfade against the AI filling a gap (2 Dec, Yasin: "lets try both and compare the results")
+Both from the approved walk and run, one character in the one scene, AutoPhysics after (films OUT/anim/walk_run_*.avi).
+- **A, crossfade** (`crossfade_takes.gd -- --a=start_finish_ai2_ap:44:74 --b=run8_ai_ap:45:65 --n=25`): the walk to
+  frame 44, one stride of each mixed over 25 frames (left foot flat under him at both ends, the playing speed easing
+  from the walk's to the run's), the run from 66. Speed rises 1.3 to 4.2 m/s with no dip; planted feet slide at most
+  1 cm; the right foot skims 2-5 cm above the floor for 56 cm before it plants (the walk puts it down earlier in the
+  stride than the run). AutoPhysics moved it at most 7 cm and raised the head's largest jolt from 653 to 2347.
+- **B, the AI fills a gap** (`make_transition.gd -- --from=start_finish_ai2_ap:60 --to=run8_ai_ap:65 --gap=24
+  --dist=2.1 --n=62 --nb=46`, Style Run): the same stall as every earlier try, 1.41 to 0.47 m/s, the left foot sliding
+  back 22 cm, then 5.06 m/s; AutoPhysics turned it into a leap, both feet off the floor for 23 frames, up to 96 cm.
+- In the scene by script: `stand_ahead.py` writes a pose to the rig's controls only (points and boxes); written to the
+  bones and the mesh too, the skin tore (Yasin's picture). `drop_empty_tracks.py` after every import into the reused
+  scene (the deleted character's tracks keep their keys and the old length otherwise).
+
 ## Cascadeur rules
 - ONE scene open only (Yasin: "never have more than 1 scene open, the app crashes").
 - The AI and AutoPhysics are buttons, not scripts: computer use, as above.
