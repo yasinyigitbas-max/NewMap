@@ -248,10 +248,35 @@ def screw(c, r=0.004, normal=(0, 0, 1), mat='steel'):
             cyl_hi(c, n, r, 0.002, mat)
 
 
-def cyl_hi(c, n, r, h, mat):
+def dome(c, n, r, h, mat, segs):
+    """a domed bolt head on a surface at c facing n (game coords); in the game version a low cone, no base"""
+    bm = bmesh.new()
+    prof = [(r, 0.0)] + ([(r * math.cos(math.radians(a)), h * math.sin(math.radians(a))) for a in (25, 50, 70)] if HI else []) + [(0.0, h)]
+    if HI:
+        prof = [(0.0, 0.0)] + prof
+    rings = []
+    for rr, z in prof:
+        rings.append(bm.verts.new((0, 0, z)) if rr < 1e-6 else [bm.verts.new((rr * math.cos(2 * math.pi * k / segs), rr * math.sin(2 * math.pi * k / segs), z)) for k in range(segs)])
+    for a_, b_ in zip(rings, rings[1:]):
+        for k in range(segs):
+            k1 = (k + 1) % segs
+            if isinstance(a_, list) and isinstance(b_, list):
+                bm.faces.new([a_[k], a_[k1], b_[k1], b_[k]])
+            elif isinstance(b_, list):
+                bm.faces.new([a_, b_[k1], b_[k]])
+            else:
+                bm.faces.new([a_[k], a_[k1], b_])
+    q = Vector((0, 0, 1)).rotation_difference(G(*n).normalized())
+    bmesh.ops.transform(bm, matrix=q.to_matrix().to_4x4(), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=G(*c), verts=bm.verts)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    add(bm, mat, 'Z')
+
+
+def cyl_hi(c, n, r, h, mat, segs=10):
     a = Vector(c); b = a + Vector(n).normalized() * h
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=10, radius1=r, radius2=r * 0.85, depth=h)
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r, radius2=r * 0.85, depth=h)
     q = Vector((0, 0, 1)).rotation_difference(G(*n).normalized())
     bmesh.ops.transform(bm, matrix=q.to_matrix().to_4x4(), verts=bm.verts)
     bmesh.ops.translate(bm, vec=(G(*a) + G(*b)) / 2, verts=bm.verts)
@@ -321,32 +346,35 @@ def cafe_chair():
         tube([a, b], 0.007, 5, 'steel_black', 10)
     # the seat: rounded front corners, square back corners that sit against the posts
     slab(round_rect(-0.205, 0.205, -0.170 + R, 0.205, 0.07, 0.012, 6 if HI else 2), hs - ts, hs, 'oak', bevel=0.008)
-    # the back rails: bowed back between the posts, their ends wrapped over the posts' front faces
+    # the back rails: bowed back between the posts, leaning with the posts, their flat ends sitting on the posts' front
+    # faces (not cut into them), each end held by a domed bolt through rail and post with a nut behind
+    th, gap, e = 0.014, 0.0005, 0.016
     for y0, hh in ((0.815, 0.085), (0.665, 0.04)):
-        pl, pr = lerp_path(back(-1), y0), lerp_path(back(1), y0)
-        zf = (pl[2] + pr[2]) / 2 + R            # the posts' front face
-        n = 20 if HI else 6
-        pts = []
-        for k in range(n + 1):
-            t = -1 + 2 * k / n
-            x = t * (abs(pr[0]) + 0.018)
-            pts.append((x, zf - 0.03 * (1 - t * t)))
+        pr = lerp_path(back(1), y0)
+        px = abs(pr[0])
+        zb = lambda y: lerp_path(back(1), y)[2] + R + gap          # the rail's back face over the post, at height y
+        xin = px - R - 0.004                                          # the bow starts inside the post
+        xs = [-(px + e), -px, -xin] + [xin * (-1 + 2 * k / (16 if HI else 4)) for k in range(1, 16 if HI else 4)] + [xin, px, px + e]
+        bow = lambda x: 0.03 * (1 - (x / xin) ** 2) if abs(x) < xin else 0.0
         bm = bmesh.new()
-        th = 0.014
-        lo = [bm.verts.new(G(x, y0 - hh / 2, z)) for x, z in pts]; hi = [bm.verts.new(G(x, y0 + hh / 2, z)) for x, z in pts]
-        lo2 = [bm.verts.new(G(x, y0 - hh / 2, z - th)) for x, z in pts]; hi2 = [bm.verts.new(G(x, y0 + hh / 2, z - th)) for x, z in pts]
-        for i in range(n):
+        lo = [bm.verts.new(G(x, y0 - hh / 2, zb(y0 - hh / 2) - bow(x))) for x in xs]
+        hi = [bm.verts.new(G(x, y0 + hh / 2, zb(y0 + hh / 2) - bow(x))) for x in xs]
+        lo2 = [bm.verts.new(G(x, y0 - hh / 2, zb(y0 - hh / 2) - bow(x) + th)) for x in xs]
+        hi2 = [bm.verts.new(G(x, y0 + hh / 2, zb(y0 + hh / 2) - bow(x) + th)) for x in xs]
+        n = len(xs)
+        for i in range(n - 1):
             bm.faces.new([lo[i], lo[i + 1], hi[i + 1], hi[i]]); bm.faces.new([hi2[i], hi2[i + 1], lo2[i + 1], lo2[i]])
             bm.faces.new([hi[i], hi[i + 1], hi2[i + 1], hi2[i]]); bm.faces.new([lo2[i], lo2[i + 1], lo[i + 1], lo[i]])
         bm.faces.new([lo[0], hi[0], hi2[0], lo2[0]]); bm.faces.new([lo[-1], lo2[-1], hi2[-1], hi[-1]])
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         if HI:
-            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.003, segments=2, profile=0.5, affect='EDGES')
+            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.003, segments=2, profile=0.5, affect='EDGES', clamp_overlap=True)
         add(bm, 'oak', 'X')
-        if HI:
-            for p in (pl, pr):          # a screw through the rail into each post, on the rail's front face
-                t = p[0] / (abs(pr[0]) + 0.018)
-                screw((p[0], y0, zf - 0.03 * (1 - t * t) - 0.0005), 0.0045, (0, 0, 1), 'steel')
+        for sx in (-1, 1):
+            pc = lerp_path(back(sx), y0)
+            dome((pc[0], y0, zb(y0) + th), (0, 0, 1), 0.0065, 0.004, 'steel', 6 if not HI else 16)
+            if HI:
+                cyl_hi((pc[0], y0, pc[2] - R + 0.001), (0, 0, -1), 0.0055, 0.005, 'steel', segs=6)      # the nut behind
 
 
 def booth_bench():
@@ -428,7 +456,8 @@ FLOATING = {}      # prop name: parts not joined to the floor (filled by check_a
 
 
 def check_attached(objs, label, tol=0.0025):
-    """every part must touch another part (within tol, or cut into it), and the touching parts must make one group
+    """CUTS lines: two parts of different materials (fixings smaller than 3.5 cm aside) whose faces cut through each other.
+    every part must touch another part (within tol, or cut into it), and the touching parts must make one group
     that stands on the floor (y = 0, Blender z = 0); a part outside that group floats. Returns the floating parts."""
     from mathutils.bvhtree import BVHTree
     trees = [BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get()) for o in objs]
@@ -456,6 +485,12 @@ def check_attached(objs, label, tol=0.0025):
         for b in range(a + 1, len(objs)):
             if f(a) != f(b) and near(a, b):
                 par[f(a)] = f(b)
+    for a in range(len(objs)):
+        for b in range(a + 1, len(objs)):
+            ma, mb = (objs[a].get('mat'), objs[b].get('mat'))
+            small = min((bbs[a][1] - bbs[a][0]).length, (bbs[b][1] - bbs[b][0]).length) < 0.035     # fixings seat into surfaces
+            if ma and mb and ma != mb and not small and trees[a].overlap(trees[b]):
+                print('CUTS', label, objs[a].name, ma, 'x', objs[b].name, mb, len(trees[a].overlap(trees[b])), 'face pairs')
     floor = {f(i) for i in range(len(objs)) if lo[i] < tol}
     bad = [i for i in range(len(objs)) if f(i) not in floor]
     for i in bad:
@@ -471,7 +506,7 @@ def objects_from_parts(coll_name, join):
     for i, (bm, mat, axis) in enumerate(PARTS):
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
         me = bpy.data.meshes.new('%s_%d' % (coll_name, i)); bm.to_mesh(me); bm.free()
-        ob = bpy.data.objects.new(me.name, me); coll.objects.link(ob)
+        ob = bpy.data.objects.new(me.name, me); coll.objects.link(ob); ob['mat'] = mat
         if HI:
             ob.data.materials.append(node_mat_axis(mat, axis))
             for p in me.polygons:

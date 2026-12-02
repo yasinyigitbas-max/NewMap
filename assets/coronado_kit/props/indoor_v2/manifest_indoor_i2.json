@@ -2,9 +2,9 @@
  "cafe_chair": {
   "group": "food",
   "file": "assets/coronado_kit/props/indoor_v2/food/prop_cafe_chair_clean_near.glb",
-  "tris": 428,
+  "tris": 484,
   "cap": 600,
-  "high_tris": 5788,
+  "high_tris": 6236,
   "tile": [
    1024,
    512,
@@ -13,7 +13,7 @@
   ],
   "size_m": [
    0.417,
-   0.443,
+   0.432,
    0.899
   ]
  },
