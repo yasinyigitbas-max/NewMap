@@ -34,6 +34,7 @@ var tape_ph := PackedInt32Array()
 var bone_names := PackedStringArray()
 var step_pose := PackedVector3Array()
 var have_pose := false
+var local_pose := PackedVector3Array()
 var empty_wall := 0.0
 
 func _initialize() -> void:
@@ -99,9 +100,10 @@ func _process(_delta: float) -> bool:
 	return false
 
 func _on_skel() -> void:
-	var xf := skel.global_transform
+	# the finished pose (after the skeleton's add-ons), in the skeleton's own space: read only here (outside its update the
+	# skeleton hands back the clips' pose without the add-ons)
 	for i in skel.get_bone_count():
-		step_pose[i + 1] = xf * skel.get_bone_global_pose(i).origin
+		local_pose[i] = skel.get_bone_global_pose(i).origin
 	have_pose = true
 
 func _physics_process(delta: float) -> bool:
@@ -127,12 +129,17 @@ func _physics_process(delta: float) -> bool:
 			skel.skeleton_updated.connect(_on_skel)
 			for i in skel.get_bone_count(): bone_names.append(skel.get_bone_name(i))
 			step_pose.resize(skel.get_bone_count() + 1)
-	# the tape: last step's finished pose (the skeleton finishes after the physics step's scripts)
+			local_pose.resize(skel.get_bone_count())
+	# the tape: what is shown at this tick, every tick: the last finished pose, where the skeleton is now. (This runs before
+	# the nodes' step: for a skeleton finished every tick it is where skeleton_updated left it; one finished every 2nd tick
+	# (TravBody pose_steps) is shown carried on with its body between.)
 	if skel and have_pose:
+		var xf := skel.global_transform
+		for i in skel.get_bone_count():
+			step_pose[i + 1] = xf * local_pose[i]
 		step_pose[0] = body.global_position
 		tape_pts.append_array(step_pose)
 		tape_ph.append(ph)
-		have_pose = false
 	var pt := t - ph_t0
 	if pt >= SECS[ph]:
 		if ph + 1 >= PHASES.size():

@@ -93,6 +93,10 @@ private:
 	bool _keep_gt_ok[2] = { false, false };
 	bool _keep_gh_ok[2] = { false, false };
 	bool _keep_in_ok = false;
+	trav::Hit _gl_hit[2];      // (2 Dec) the landing's ground ray, and where and at what feet height it was cast
+	Vector3 _gl_at[2];
+	double _gl_y[2] = { 0.0, 0.0 };
+	bool _gl_ok[2] = { false, false };
 	uint64_t _last_frame = 0;      // (the physics frame of the last call: a long gap is a fresh start, see the .cpp)
 
 	trav::Hit _ground(CharacterBody3D *bd, const Vector3 &at, double feet_y);

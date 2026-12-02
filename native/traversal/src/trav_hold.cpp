@@ -192,6 +192,16 @@ void TravHold::_physics_process(double dt) {
 	if (body == nullptr || _chr == nullptr) {
 		return;
 	}
+	if (TravBody *sb = Object::cast_to<TravBody>(body)) {      // (2 Dec, his body coasted this tick: TravBody step_every)
+		if (sb->step_every > 1) {
+			if (sb->step_skip) {
+				_hold_acc += dt;
+				return;
+			}
+			dt += std::min(_hold_acc, 0.1);
+			_hold_acc = 0.0;
+		}
+	}
 	_clock += dt;
 	TravBody *tb = Object::cast_to<TravBody>(body);      // (28 Nov: read directly; a script body by name as before)
 	Dictionary s = tb ? tb->last_sample : (Dictionary)body->get("last_sample");

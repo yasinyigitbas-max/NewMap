@@ -98,7 +98,7 @@ namespace godot {
 	X(move_landing) X(move_step) X(move_base) X(move_hand) X(move_soft) X(_wish_was_moving) X(narrow) X(stick_held) \
 	X(squeeze) X(stick_wish) X(squeeze_side) X(squeeze_w) X(ledge_wall) X(ledge_out) X(squeeze_mid) \
 	X(squeeze_across) X(_gap_mid) X(_gap_n) X(radius) X(stick_dir) X(cover_drop) X(act_held) X(act_now) X(phone) \
-	X(auto_on) X(auto_to) X(_text_was) X(_call_was) X(run_asked) X(crouched) X(last_sample) X(pace) X(lite) X(step_frames) X(probe_every) X(still_every)
+	X(auto_on) X(auto_to) X(_text_was) X(_call_was) X(run_asked) X(crouched) X(last_sample) X(pace) X(lite) X(step_frames) X(probe_every) X(still_every) X(step_every) X(pose_steps)
 
 class TravBody : public CharacterBody3D {
 	GDCLASS(TravBody, CharacterBody3D)
@@ -196,6 +196,21 @@ public:
 	int _still_n = 0;
 	Vector3 _still_at = Vector3(INFINITY, INFINITY, INFINITY);
 	bool still_skip = false;
+	// (2 Dec, Yasin: "go much more aggressive, the study was to get to this point not about how to handle the outcome.
+	// attack aggressively, do everything you can to bring the costs down. ill play test after and see how much the
+	// animations detoriated") ON THE GROUND he is stepped every step_every-th tick (the game's player: 2, 30 a second;
+	// the lab and the crowd: 1, as before). The ticks between are a COAST: he is carried on at his speed and turned toward
+	// where he goes, with no probe and no collision, so that he and his camera still move every tick; step_skip is set,
+	// and his Character, Traverse, Interact and Hold do nothing on it. The next step starts again from where the last one
+	// left him, with the time of the ticks together (unless something else moved him meanwhile: then from there). In the
+	// air, in a move of his own, on stairs, on steep ground, at a jump: every tick. pose_steps: his AnimationTree and his
+	// skeleton's add-ons are advanced by his Character on its steps only (by their time together), not every tick.
+	int step_every = 1;
+	bool pose_steps = false;
+	int _coast_n = 0;
+	Vector3 _coast_from;
+	Vector3 _coast_to;
+	double _coast_rot = 0.0;
 	bool step_skip = false;
 	uint64_t _step_pf = ~0ull;
 	double _step_acc = 0.0;

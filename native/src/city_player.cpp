@@ -281,6 +281,9 @@ int CityPlayer::take_punch() {
 // head to the shoulder and back to where it wants to be. In the physics step, where the world's collision can be asked.
 void CityPlayer::cam_probe() {
 	if (!pr_set || !is_inside_tree() || !get_world_3d().is_valid()) return;
+	// (2 Dec, Yasin: "attack aggressively, do everything you can to bring the costs down") the camera's rays every 2nd
+	// physics tick (30 a second); between, _process reads what the last ones found
+	if ((++pr_tick & 1u) == 0u) return;
 	PhysicsDirectSpaceState3D *ss = get_world_3d()->get_direct_space_state();
 	if (!ss) return;
 	TypedArray<RID> ex; ex.push_back(get_rid()); if (pr_skip.is_valid()) ex.push_back(pr_skip);
@@ -298,11 +301,13 @@ void CityPlayer::cam_probe() {
 		if (s0 < sl - 0.02f) return 0.3f * s0 / std::max(sl, 0.01f);
 		return 0.3f + 0.7f * ray(sh, sh + pr_back * pr_d) / std::max(pr_d, 0.01f);
 	};
-	pc_here = clear(pr_here_side); pc_right = clear(pr_want_side); pc_other = clear(-pr_here_side);
-	pc_s0 = ray(pr_pivot, pr_shoulder);
-	const float sl = pr_pivot.distance_to(pr_shoulder);
-	const Vector3 sh = sl > 0.01f ? pr_pivot + (pr_shoulder - pr_pivot) * (std::max(std::min(pc_s0, sl) - 0.2f, 0.0f) / sl) : pr_pivot;
-	pc_c = ray(sh, pr_want);
+	// (2 Dec, Yasin: "make the camera much simpler much more cheap, we can deal with it later") ONE ray, from his head
+	// straight to where the camera wants to be; it comes in to what it hits. No shoulder looks: it never swaps shoulders
+	// or rises over him (their seven rays are kept below, unused, for later). pc_s0 0: _process measures from his head.
+	(void)clear;
+	pc_here = 1.0f; pc_right = 1.0f; pc_other = 1.0f;
+	pc_s0 = 0.0f;
+	pc_c = ray(pr_pivot, pr_want);
 	pc_ok = true; pc_fresh = true;
 }
 
@@ -1027,6 +1032,24 @@ void CityPlayer::set_traversal(bool p_on) {
 	// again every 6th step (0.1 s), not every step; the ground under him every step; anything that changes looks again
 	// at once (TravBody still_every)
 	trav->set("still_every", 6);
+	// (2 Dec, Yasin: "go much more aggressive ... attack aggressively, do everything you can to bring the costs down. ill
+	// play test after and see how much the animations detoriated") on level ground his body, his animation driver, his
+	// climb search and his hold are stepped every 2nd tick (30 a second) and coast between (TravBody step_every); his
+	// animation and his skeleton's add-ons are advanced on those steps only (pose_steps); walking calm on level ground his
+	// body's probes look every 2nd step (probe_every). To compare on the phone, user args: --travstep=1|2|3,
+	// --travpose=0|1, --travprobe=1|2|3 (1 / 0: as before).
+	{
+		int step = 2, pose = 1, probe = 2;
+		const PackedStringArray ua = OS::get_singleton()->get_cmdline_user_args();
+		for (int k = 0; k < ua.size(); k++) {
+			if (ua[k].begins_with("--travstep=")) step = (int)ua[k].substr(11).to_int();
+			if (ua[k].begins_with("--travpose=")) pose = (int)ua[k].substr(11).to_int();
+			if (ua[k].begins_with("--travprobe=")) probe = (int)ua[k].substr(12).to_int();
+		}
+		trav->set("step_every", std::max(1, step));
+		trav->set("pose_steps", pose != 0);
+		trav->set("probe_every", std::max(1, probe));
+	}
 	trav->set_name("TravBody");
 	get_parent()->add_child(trav);
 	trav->set_global_position(get_global_position());

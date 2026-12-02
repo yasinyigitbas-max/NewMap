@@ -673,6 +673,35 @@ void TravBody::_physics_process(double dt) {
 		dt += minf(_step_acc, 0.1);
 		_step_acc = 0.0;
 	}
+	if (step_every > 1) {      // (2 Dec, a step every step_every-th tick, coasting between: trav_body.h)
+		const bool can_coast = state == GROUND && stairs == 0 && !move_path.is_valid() && jump_timer <= 0.0 && land_hold <= 0.0 && !auto_on;
+		if (can_coast && ++_coast_n < step_every) {
+			const Vector3 at = get_global_position();
+			if (_coast_n == 1) {
+				_coast_from = at;
+				_coast_rot = _rot_y();
+			}
+			_step_acc += dt;
+			_coast_to = at + mul(hvel, dt);
+			set_global_position(_coast_to);
+			if (D(hvel.length()) > 0.2 && spot_total == 0.0) {
+				const double want = face_in ? std::atan2(D(hvel.x), D(hvel.z)) : std::atan2(-D(hvel.x), -D(hvel.z));
+				_set_rot_y(rotate_toward(_rot_y(), want, TURN_SPEED * dt));
+			}
+			step_skip = true;
+			still_skip = false;
+			return;
+		}
+		if (_coast_n > 0 && _step_acc > 0.0) {
+			if (get_global_position().is_equal_approx(_coast_to)) {      // (nothing else moved him: the step goes from the last step's place)
+				set_global_position(_coast_from);
+				_set_rot_y(_coast_rot);
+			}
+			dt += minf(_step_acc, 0.1);
+		}
+		_coast_n = 0;
+		_step_acc = 0.0;
+	}
 	step_skip = false;
 	still_skip = false;
 	_probe_now = true;      // (perf-2x PERF_PROBES: probing unless a calm step below says otherwise; a move of his own always probes)
@@ -722,7 +751,18 @@ void TravBody::_physics_process(double dt) {
 			_still_at = at;
 		}
 	}
-	narrow = lite ? 0 : (still_skip ? narrow : _narrow_now());
+	{   // (perf-2x PERF_PROBES, trav_body.h) a calm person of the crowd probes every probe_every-th step. (2 Dec, Yasin:
+		// "attack aggressively, do everything you can to bring the costs down") so does the game's player (probe_every 2),
+		// walking on level ground with nothing narrow or squeezed; his narrow and squeeze checks with them. Worked out here,
+		// before the narrow check, from the same values as further down before (nothing between changes them).
+		const bool calm = probe_every > 1 && state == GROUND && stairs == 0 && slope_deg < 4.0 && !(bool)s.get(SK("run"), false) && !move_path.is_valid() && narrow == 0 && squeeze == 0;
+		_probe_n = calm ? _probe_n + 1 : 0;
+		_probe_now = !calm || _probe_n >= probe_every;
+		if (_probe_now) {
+			_probe_n = 0;
+		}
+	}
+	narrow = lite ? 0 : ((still_skip || !_probe_now) ? narrow : _narrow_now());
 	if (want_low && !crouched && state == GROUND && jump_timer <= 0.0 && narrow == 0) {
 		_set_crouched(true);
 	} else if (crouched && (!want_low || narrow > 0) && can_stand()) {
@@ -750,7 +790,7 @@ void TravBody::_physics_process(double dt) {
 	}
 	stick_wish = _wish;
 	if (!lite) {
-		if (!still_skip) {
+		if (!still_skip && _probe_now) {
 			_find_squeeze();
 		}
 	} else {
@@ -780,14 +820,6 @@ void TravBody::_physics_process(double dt) {
 	if (land_hold > 0.0) {
 		land_hold -= dt;
 		_wish = ZERO;
-	}
-	{   // (perf-2x PERF_PROBES, trav_body.h) a calm person of the crowd probes every probe_every-th step
-		const bool calm = lite && probe_every > 1 && state == GROUND && stairs == 0 && slope_deg < 4.0 && !run_asked && !move_path.is_valid();
-		_probe_n = calm ? _probe_n + 1 : 0;
-		_probe_now = !calm || _probe_n >= probe_every;
-		if (_probe_now) {
-			_probe_n = 0;
-		}
 	}
 	if (_probe_now && !still_skip) {      // (2 Dec, he stands still: the stairs keep what they found)
 		_find_stairs(dt);

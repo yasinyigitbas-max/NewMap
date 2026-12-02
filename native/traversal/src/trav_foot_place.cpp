@@ -126,6 +126,7 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 			_was_ok = false;
 			_g_ok = false;
 			for (int f = 0; f < 2; f++) {
+				_gl_ok[f] = false;
 				_planted[f] = false;
 				_corr[f] = Vector3();
 				_bound[f] = false;
@@ -136,7 +137,7 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 	TravBody *tb = Object::cast_to<TravBody>(bd);      // (28 Nov: its fields read directly; a script body: by name as before)
 	// (2 Dec, he stands still: TravBody still_every) a still step reads the last full step's ground rays; any other step
 	// casts them afresh, and only what it cast may be kept
-	const bool hold = tb && tb->still_skip;
+	const bool hold = tb && (tb->still_skip || tb->step_skip);      // (and a tick his body coasted: TravBody step_every)
 	if (!hold) {
 		_keep_in_ok = false;
 		for (int f = 0; f < 2; f++) {
@@ -247,6 +248,8 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 		Vector3 normal = UP;
 		trav::Hit ball_hit;      // (2 Dec) the ball's ground ray of this step, the very query the ball's goal asks again below
 		bool ball_cast = false;
+		trav::Hit ankle_hit;     // (2 Dec, Yasin: "attack aggressively") the ankle's, read again for the ankle's goal below
+		bool ankle_cast = false;
 		if (grounding && on_ground) {
 			// the ball's and the ankle's ground rays, independent: one engine call (_ground's rays, docs/FAST_RAYS.md)
 			const Vector3 pr[4] = { V(D(ball.x), feet_y + REACH, D(ball.z)), V(D(ball.x), feet_y - REACH, D(ball.z)),
@@ -265,6 +268,8 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 			const trav::Hit &ga = g2[1];
 			ball_hit = gb;
 			ball_cast = true;
+			ankle_hit = ga;
+			ankle_cast = true;
 			if (!gb.is_empty()) {
 				want_g = D((gb.position).y);
 				normal = gb.normal;
@@ -297,7 +302,15 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 			}
 			if (_bound[f]) {
 				Vector3 at = _to_p[f];
-				trav::Hit gl = TRAV_HIT_FROM(bd, V(D(at.x), feet_y + 2.0 * REACH, D(at.z)), V(D(at.x), feet_y - 2.0 * REACH, D(at.z)));
+				// (2 Dec, Yasin: "attack aggressively") the landing's ground ray again only when the landing moved 2 cm or the
+				// feet's height did (NOT in the study, the numbers are mine)
+				if (!_gl_ok[f] || D(at.distance_to(_gl_at[f])) > 0.02 || absf(feet_y - _gl_y[f]) > 0.02) {
+					_gl_hit[f] = TRAV_HIT_FROM(bd, V(D(at.x), feet_y + 2.0 * REACH, D(at.z)), V(D(at.x), feet_y - 2.0 * REACH, D(at.z)));
+					_gl_at[f] = at;
+					_gl_y[f] = feet_y;
+					_gl_ok[f] = true;
+				}
+				const trav::Hit &gl = _gl_hit[f];
 				_to_g[f] = !gl.is_empty() ? D((gl.position).y) : _from_g[f];
 			}
 		}
@@ -353,7 +366,9 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 			if (hold && _keep_gh_ok[f]) {
 				gh = _keep_gh[f];
 			} else {
-				gh = _ground(bd, ankle_goal[f], feet_y);
+				// (2 Dec, Yasin: "attack aggressively") the ankle's goal stands over the ankle, tilted only by the ground's
+				// slope: the ankle's own ray of this step is read for it instead of a ray of its own
+				gh = ankle_cast ? ankle_hit : _ground(bd, ankle_goal[f], feet_y);
 				_keep_gh[f] = gh;
 				_keep_gh_ok[f] = true;
 			}

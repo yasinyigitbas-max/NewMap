@@ -229,6 +229,11 @@ void TravTraverse::_physics_process(double _dt) {
 	// (2 Dec, the movement 10x study; the game's, not in the study) the body's fields read directly when it is the C++ body
 	// (the same values as by name, without a lookup by name each); a script body: by name as before
 	TravBody *tb = Object::cast_to<TravBody>(body);
+	// (2 Dec, Yasin: "attack aggressively") nothing on a tick his body coasted (TravBody step_every), nor on a calm step
+	// between his body's probes (TravBody probe_every): the search looks on the steps the body looks
+	if (tb && (tb->step_skip || (!tb->_probe_now && tb->state == 0))) {
+		return;
+	}
 	if (body == nullptr || !enabled || (tb ? tb->in_move() : (bool)body->call("in_move"))) {
 		return;
 	}

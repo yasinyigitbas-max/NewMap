@@ -232,6 +232,11 @@ public:
 	TravCharacter();
 	void _ready() override;
 	void _physics_process(double dt) override;
+	void _physics_step(double dt);
+	// (2 Dec, TravBody step_every / pose_steps) the time of the ticks his body coasted, brought to his next step; his
+	// tree and skeleton switched to be advanced on his steps
+	double _char_acc = 0.0;
+	bool _pose_on_steps = false;
 	void _on_jump_started(double push);
 	void _on_landed(double drop);
 	void _phone_refit();

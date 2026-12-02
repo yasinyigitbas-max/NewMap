@@ -107,6 +107,9 @@ void TravInteract::_physics_process(double _dt) {
 	TRAV_PM(TRAV_INTERACT);
 	// (29 Nov, reports/NPC BODY COST.md) a C++ body's fields read directly (the same values its _get hands out by name)
 	TravBody *tb = Object::cast_to<TravBody>(body);
+	if (tb && tb->step_skip) {
+		return;      // (2 Dec, his body coasted this tick: TravBody step_every)
+	}
 	if (body == nullptr || !enabled || (tb ? tb->in_move() : (bool)body->call("in_move"))) {
 		return;
 	}

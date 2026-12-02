@@ -108,6 +108,7 @@ private:
 	float drive_clear = 1.0e9f;      // (driving: the clear length behind the vehicle, eased: in fast, out slow)
 	// the camera's rays, cast in the physics step (cam_probe) from the last frame's framing (pr_*) and read in _process (pc_*)
 	Vector3 pr_pivot, pr_right, pr_back, pr_shoulder, pr_want; float pr_d = 0.0f, pr_here_side = 0.0f, pr_want_side = 0.0f; bool pr_set = false; RID pr_skip;
+	uint32_t pr_tick = 0;   // (2 Dec, Yasin: "attack aggressively") the camera's rays every 2nd tick: cam_probe()
 	float pc_here = 1.0f, pc_right = 1.0f, pc_other = 1.0f, pc_s0 = 1e9f, pc_c = 1e9f; bool pc_ok = false, pc_fresh = false;   // (fresh: cast since the last shoulder swap)
 	void cam_probe();   // the shoulder it is over (+1 right), its hold, its rise over a blocked view
 	// THE OLD GAME'S TOUCH SCHEME (docs/OLD_CONTROLS_SPEC.md; Yasin: "copy it as it was"): the left half of the screen is

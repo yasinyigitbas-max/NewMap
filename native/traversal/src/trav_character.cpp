@@ -948,6 +948,31 @@ double TravCharacter::_clip_length(const String &input) {
 }
 
 void TravCharacter::_physics_process(double dt) {
+	// (2 Dec, Yasin: "attack aggressively, do everything you can to bring the costs down") his body coasted this tick
+	// (TravBody step_every): so does he; his next step brings him the time
+	if (_tb && _tb->step_every > 1) {
+		if (_tb->step_skip) {
+			_char_acc += dt;
+			return;
+		}
+		dt += minf(_char_acc, 0.1);
+		_char_acc = 0.0;
+	}
+	_physics_step(dt);
+	// (2 Dec, TravBody pose_steps) his tree, then his skeleton's add-ons, advanced here on his steps by their time (the
+	// tree is after him in the tree's order, where it would have been processed next), not on every tick
+	if (_tb && _tb->pose_steps && tree != nullptr && skel != nullptr) {
+		if (!_pose_on_steps) {
+			tree->set_callback_mode_process(AnimationMixer::ANIMATION_CALLBACK_MODE_PROCESS_MANUAL);
+			skel->set_modifier_callback_mode_process(Skeleton3D::MODIFIER_CALLBACK_MODE_PROCESS_MANUAL);
+			_pose_on_steps = true;
+		}
+		tree->advance(dt);
+		skel->advance(dt);
+	}
+}
+
+void TravCharacter::_physics_step(double dt) {
 	TRAV_PM(TRAV_CHAR);
 	if (body == nullptr) {
 		return;

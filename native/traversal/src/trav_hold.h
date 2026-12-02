@@ -21,6 +21,7 @@ class TravHold : public Node {
 	GDCLASS(TravHold, Node)
 
 public:
+	double _hold_acc = 0.0;      // (2 Dec) the time of the ticks his body coasted (TravBody step_every)
 	enum Kind { HANG = 0, BOX = 1, PISTOL = 2, LONG = 3, FIST = 4 };
 	struct Item {
 		const char *prop;       // traversal/props/<prop>.scn, or nullptr (his fists)
