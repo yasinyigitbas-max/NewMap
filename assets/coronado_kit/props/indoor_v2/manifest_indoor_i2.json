@@ -16,5 +16,41 @@
    0.43,
    0.897
   ]
+ },
+ "booth_bench": {
+  "group": "food",
+  "file": "assets/coronado_kit/props/indoor_v2/food/prop_booth_bench_clean_near.glb",
+  "tris": 552,
+  "cap": 600,
+  "high_tris": 58280,
+  "tile": [
+   0,
+   0,
+   512,
+   512
+  ],
+  "size_m": [
+   1.3,
+   0.646,
+   1.05
+  ]
+ },
+ "bookcase": {
+  "group": "gift",
+  "file": "assets/coronado_kit/props/indoor_v2/gift/prop_bookcase_clean_near.glb",
+  "tris": 404,
+  "cap": 1200,
+  "high_tris": 21844,
+  "tile": [
+   1024,
+   0,
+   512,
+   512
+  ],
+  "size_m": [
+   1.02,
+   0.363,
+   2.05
+  ]
  }
 }

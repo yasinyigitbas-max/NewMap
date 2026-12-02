@@ -55,7 +55,7 @@ def node_mat(name, kind, col, rough=0.5, metal=0.0, axis='Z', scale=1.0):
         b = N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = strength; b.inputs['Distance'].default_value = dist
         Lk.new(h_out, b.inputs['Height']); Lk.new(b.outputs['Normal'], bs.inputs['Normal'])
     if kind == 'wood':
-        w = N.new('ShaderNodeTexWave'); w.wave_type = 'BANDS'; w.bands_direction = 'Z'
+        w = N.new('ShaderNodeTexWave'); w.wave_type = 'BANDS'; w.bands_direction = 'X'      # grain lines run along Z (the long axis)
         w.inputs['Scale'].default_value = 6.0 * scale; w.inputs['Distortion'].default_value = 7.0; w.inputs['Detail'].default_value = 3.0
         mp2 = N.new('ShaderNodeMapping'); mp2.inputs['Scale'].default_value = (1.0, 1.0, 0.08)        # long grain along the axis
         Lk.new(mp.outputs['Vector'], mp2.inputs['Vector']); Lk.new(mp2.outputs['Vector'], w.inputs['Vector'])
@@ -89,15 +89,15 @@ def node_mat(name, kind, col, rough=0.5, metal=0.0, axis='Z', scale=1.0):
     elif kind == 'paper':                  # book covers and spines: a colour per object, lighter bands near the top
         oi = N.new('ShaderNodeObjectInfo')
         rr = N.new('ShaderNodeValToRGB'); Lk.new(oi.outputs['Random'], rr.inputs['Fac'])
-        cols = [(0.45, 0.10, 0.08), (0.10, 0.18, 0.40), (0.12, 0.30, 0.18), (0.70, 0.55, 0.20), (0.75, 0.72, 0.65), (0.20, 0.20, 0.22),
-                (0.55, 0.25, 0.12), (0.30, 0.15, 0.35)]
+        cols = [(0.28, 0.035, 0.03), (0.03, 0.06, 0.20), (0.04, 0.13, 0.06), (0.45, 0.28, 0.05), (0.55, 0.50, 0.40), (0.05, 0.05, 0.06),
+                (0.30, 0.09, 0.03), (0.12, 0.04, 0.16), (0.02, 0.10, 0.12), (0.40, 0.08, 0.04)]
         el = rr.color_ramp.elements; el[0].position = 0.0; el[0].color = (*cols[0], 1); el[1].position = 1.0; el[1].color = (*cols[-1], 1)
         for k, cc in enumerate(cols[1:-1]):
             e = el.new((k + 1) / (len(cols) - 1)); e.color = (*cc, 1)
         rr.color_ramp.interpolation = 'CONSTANT'
         wv = N.new('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.bands_direction = 'Z'; wv.inputs['Scale'].default_value = 30.0
         Lk.new(tc.outputs['Generated'], wv.inputs['Vector'])
-        st = N.new('ShaderNodeMath'); st.operation = 'GREATER_THAN'; st.inputs[1].default_value = 0.93; Lk.new(wv.outputs['Fac'], st.inputs[0])
+        st = N.new('ShaderNodeMath'); st.operation = 'GREATER_THAN'; st.inputs[1].default_value = 0.96; Lk.new(wv.outputs['Fac'], st.inputs[0])
         mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[7].default_value = (0.85, 0.75, 0.40, 1)
         Lk.new(st.outputs[0], mx.inputs['Factor']); Lk.new(rr.outputs['Color'], mx.inputs[6])
         Lk.new(mx.outputs[2], bs.inputs['Base Color'])
