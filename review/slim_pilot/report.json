@@ -1,0 +1,58 @@
+{
+ "shelter": {
+  "full": {
+   "tris": 510,
+   "verts": 1208
+  },
+  "half": {
+   "tris": 252,
+   "verts": 578
+  },
+  "quarter": {
+   "tris": 125,
+   "verts": 274
+  }
+ },
+ "house": {
+  "full": {
+   "tris": 1450,
+   "verts": 2468
+  },
+  "half": {
+   "tris": 717,
+   "verts": 1369
+  },
+  "quarter": {
+   "tris": 358,
+   "verts": 734
+  }
+ },
+ "tower": {
+  "full": {
+   "tris": 5368,
+   "verts": 9727
+  },
+  "half": {
+   "tris": 2666,
+   "verts": 5288
+  },
+  "quarter": {
+   "tris": 1333,
+   "verts": 2924
+  }
+ },
+ "car": {
+  "full": {
+   "tris": 5412,
+   "verts": 15755
+  },
+  "half": {
+   "tris": 2651,
+   "verts": 5140
+  },
+  "quarter": {
+   "tris": 1326,
+   "verts": 2746
+  }
+ }
+}

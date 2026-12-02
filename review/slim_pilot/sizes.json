@@ -1,0 +1,182 @@
+{
+ "house": {
+  "full": {
+   "color": [
+    2048,
+    2048
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "orm": [
+    1024,
+    1024
+   ],
+   "emissive": [
+    1024,
+    1024
+   ],
+   "astc_bytes": 9786708
+  },
+  "half": {
+   "color": [
+    1024,
+    1024
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "emissive": [
+    512,
+    512
+   ],
+   "astc_bytes": 2097151
+  },
+  "quarter": {
+   "color": [
+    512,
+    512
+   ],
+   "normal": [
+    256,
+    256
+   ],
+   "emissive": [
+    256,
+    256
+   ],
+   "astc_bytes": 524287
+  }
+ },
+ "tower": {
+  "full": {
+   "color": [
+    2048,
+    2048
+   ],
+   "normal": [
+    1024,
+    1024
+   ],
+   "orm": [
+    1024,
+    1024
+   ],
+   "emissive": [
+    1024,
+    1024
+   ],
+   "astc_bytes": 9786708
+  },
+  "half": {
+   "color": [
+    1024,
+    1024
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "emissive": [
+    512,
+    512
+   ],
+   "astc_bytes": 2097151
+  },
+  "quarter": {
+   "color": [
+    512,
+    512
+   ],
+   "normal": [
+    256,
+    256
+   ],
+   "emissive": [
+    256,
+    256
+   ],
+   "astc_bytes": 524287
+  }
+ },
+ "shelter": {
+  "full": {
+   "color": [
+    1024,
+    1024
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "orm": [
+    256,
+    256
+   ],
+   "astc_bytes": 1835007
+  },
+  "half": {
+   "color": [
+    512,
+    512
+   ],
+   "normal": [
+    256,
+    256
+   ],
+   "astc_bytes": 436906
+  },
+  "quarter": {
+   "color": [
+    256,
+    256
+   ],
+   "normal": [
+    128,
+    128
+   ],
+   "astc_bytes": 109226
+  }
+ },
+ "car": {
+  "full": {
+   "color": [
+    1024,
+    1024
+   ],
+   "normal": [
+    512,
+    512
+   ],
+   "orm": [
+    512,
+    512
+   ],
+   "astc_bytes": 2097151
+  },
+  "half": {
+   "color": [
+    512,
+    512
+   ],
+   "normal": [
+    256,
+    256
+   ],
+   "astc_bytes": 436906
+  },
+  "quarter": {
+   "color": [
+    256,
+    256
+   ],
+   "normal": [
+    128,
+    128
+   ],
+   "astc_bytes": 109226
+  }
+ }
+}

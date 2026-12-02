@@ -28,6 +28,8 @@ const float ENV_LENS = 0.35;     // lamp lenses / gloss black trim: clear, untin
 uniform sampler2D albedo_map : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D orm_map : hint_default_white, filter_linear_mipmap_anisotropic;
+// slim (Yasin, 2 Dec 2026: "drop ORM"): false = no orm_map; roughness from the paint / glass mask, AO baked into albedo_map
+uniform bool use_orm = true;
 uniform float normal_strength = 1.0;
 uniform float ao_strength = 1.0;
 uniform vec4 paint : source_color = vec4(1.0);
@@ -186,10 +188,12 @@ void fragment() {
 			vec2 nxy = (txy + cxy) * normal_strength;
 			NORMAL = normalize(TANGENT * nxy.x + BINORMAL * nxy.y + NORMAL * sqrt(max(1.0 - dot(nxy, nxy), 0.04)));
 		} else if (m1) {
-			orm = texture(orm_map, UV).rgb;
-			ROUGHNESS = orm.g;
-			AO = mix(1.0, orm.r, ao_strength);
-			AO_LIGHT_AFFECT = 0.55 * ao_strength;   // baked AO also darkens sun light a little (gaps, arches, under the sills)
+			if (use_orm) {
+				orm = texture(orm_map, UV).rgb;
+				ROUGHNESS = orm.g;
+				AO = mix(1.0, orm.r, ao_strength);
+				AO_LIGHT_AFFECT = 0.55 * ao_strength;   // baked AO also darkens sun light a little (gaps, arches, under the sills)
+			}   // (no ORM: roughness from the mask, as above; the AO is in the colour)
 			vec2 nxy = texture(normal_map, UV).rg * 2.0 - 1.0;          // RG only: works with 2-channel (RGTC / ASTC) normal maps
 			vec3 nm = vec3(nxy * normal_strength, sqrt(max(1.0 - dot(nxy, nxy), 0.0)));
 			NORMAL = normalize(TANGENT * nm.x + BINORMAL * nm.y + NORMAL * nm.z);   // the reflections below see it too
