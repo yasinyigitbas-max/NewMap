@@ -75,6 +75,34 @@ at frame 0 and its path started there; the result did not move him that far (8.9
 Cascadeur crashed once in the graphics driver (nvoglv64.dll) 6 s after an import, before any script read it; restarted,
 the same steps ran through.
 
+## The game's walk smoothed in Cascadeur (2 Dec; Yasin: "can we run our existing clips on cascadeur and make them smoother?", then "make one version with auto physics too")
+The game's own KM_Walk (res://traversal/character/library.res on this branch), 3 loops = 97 frames, out by
+`export_game_clip.gd -- --clip=KM_Walk --cycles=3`, in by `import_character.py game_KM_Walk`, `drop_empty_tracks.py`,
+`rig_character.py on | qrt | off` (waited for "Command: Create rig from qrt" in the log, 20 s). Rigged, it matches the
+game's clip within 0.6 cm (left knee 1.8 cm once; its knee jolt 1218 against the game's 536: the rig adds it).
+Then the study's Job 1 (`.claude/skills/coronado-cascadeur`), by hand: Last keyframe clicked (range 0-96); "Using only
+key frames" was ON, turned off; Show fulcrum points: a contact on every frame (yellow, green at each double support, no
+orange), the left foot green while planted at 46; Scene settings > Animation unbaking as the fresh scene had it
+(Interpolation difference 5, AutoPosing precision 3, Fingers 3 - not the help page's 20 / 1 / 1); frames 0-96 dragged on
+the Scene track; the three steps in order ("Auto keys: done", "interpolation" after 50 s, "Auto unlock: done").
+97 keys became 28. Exported `game_KM_Walk_unbaked`. Then AutoPhysics on it: Ghost offset was -150, 0, 150 (why the ghost
+stood a metre and a half to his side before), set 0, 0, 0; Physics Assistant on, ~60 s, ghost green, strip yellow/green;
+Snap to Physics > All Frames. Exported `game_KM_Walk_unbaked_ap`. Films OUT/anim/game_KM_Walk_unbaked(_ap).avi.
+
+| | game clip | unbaked | unbaked + AutoPhysics |
+|---|---|---|---|
+| largest jolt, hips / head / hand (m/s^3) | 484 / 532 / 465 | 1145 / 1104 / 799 | 334 / 478 / 767 |
+| largest jolt, foot / knee | 708 / 536 | 1913 / 1977 | 4289 / 8543 |
+| apart from the game clip, largest | - | hips 2.5, feet 3.2, knees 6.6 cm | hips 2.2, left foot 13.6, left knee 15.1 cm |
+| planted foot drift, left / right | 2.3 / 0.6 cm | 2.3 / 1.9 cm | 2.4 / 2.0 cm |
+| lowest foot (under 0 = in the floor) | -1.6 cm | -1.5 cm | -1.5 cm |
+| knee range, left / right | 1-54 / 1-52 deg | 0-52 / 1-53 deg | 0-84 / 8-75 deg |
+| top speed, steps a minute | 1.54 m/s, 110 | 1.58 m/s, 110 | 1.57 m/s, 110 |
+
+Unbaking made the measured jolts larger, not smaller (Bezier curves between 28 keys bend sharply at the keys).
+AutoPhysics then calmed the hips and head below the game clip's but lifted the swing knees to 75-84 deg and made the
+feet and knees jerkier. Yasin judges the films.
+
 ## Cascadeur rules
 - Read `reports/How to use Cascadeur.md` first (2 Dec, Yasin: "we are going blind at it, can you run deepresearch on
   how to use cascadeur"): each tool, where it is, what it needs selected, the order, and why our guesses failed.

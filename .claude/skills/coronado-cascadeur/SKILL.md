@@ -77,12 +77,18 @@ Do this, in this order:
 4. Only if a curve flips or a limb twists: **Scripts > Rig additional > Switch euler filter for selected > Turn on**,
    or **Scripts > Animation Scripts > Untwist Animation**.
 5. Show the unbaking buttons if hidden: **Settings menu > Settings Window > Toolbar Visible**, tick the Animation
-   unbaking section (internal name "AutoInterpolation").
+   unbaking section (internal name "AutoInterpolation"). On 2 Dec it was already on: a |↓| button at the toolbar's
+   right end; its ▸ opens the three steps beside it - **feet = step 1, arc = step 2, nodes with a lock = step 3**.
+   The feet group just left of it: feet + brush = Fulcrum Motion Cleaning, feet + eye = Show fulcrum points, feet +
+   key = Using only key frames (it was ON in a fresh scene: turn it off). Tooltips mostly do not show under computer
+   use; the icons were matched by pulling the program's own SVGs out of tool_auto_interpolation.dll /
+   tool_auto_physics.dll / tool_fix_foot.dll.
 6. Select the character; include all its body tracks on the Timeline; select the frames (one frame selected = the
    whole clip). Needs exactly one character, at least one character track, and the same keys on every selected track
    (else: "Use prepare keys by fulcrums at the beginning"). Needs the rig's fulcrum groups (the QRT makes them).
-7. **Scene Settings > Animation Unbaking > Interpolation difference = 20** (default) for the first try. Lower = more
-   keys, closer to the original, more jitter kept; higher = fewer keys, smoother, looser.
+7. **Scene Settings > Animation Unbaking > Interpolation difference.** The help page says 20 (default); a fresh 2026.2
+   scene on this PC showed **5** (AutoPosing precision 3, Fingers relative 3) - the screen wins. Lower = more keys,
+   closer to the original, more jitter kept; higher = fewer keys, smoother, looser.
 8. Click **Animation unbaking** (or steps 1, 2, 3 in order).
 9. Judge by the **key count** first (far fewer: about one per contact change plus a few), then playback, then numbers
    (`compare_takes.gd`). Too floaty / swing foot drifts: lower the threshold, re-run on a fresh copy.
@@ -163,7 +169,10 @@ Do this, in this order:
 4. Physics Assistant on. Playback stopped. Wait at least 20 s after the last edit, until the ghost leaves its
    calculation colour (159 frames took about 80 s on this PC).
 5. Read the strip: a walk green/yellow everywhere; a run orange only in flight; grey anywhere = wrong range.
-6. Never snap a red ghost. **Freeze Physics**, then **Snap to Physics > All Frames**.
+6. Never snap a red ghost. **Freeze Physics**, then **Snap to Physics > All Frames**. On screen: the running figure's
+   ▸ opens three buttons beside it - **runner + magnet = Snap to Physics**, runner + lock = Freeze, runner + flag =
+   Set priority frame; Snap opens the All Frames / Only keys dialog. (2 Dec: Ghost offset was -150, 0, 150 in the
+   scene - that was the ghost standing to his side.)
 7. Measure (feet, floor, speed, head jerk) against the original; worse = Ctrl+Z, then one change and again.
 
 ## Job 4 - the rig (Quick Rigging Tool, our Mixamo skeleton)
@@ -226,6 +235,11 @@ best reference for this version. Read them; never edit the install.
 - Poses written to joints or mesh: torn skin. Controls only.
 - AutoPhysics over part of the take (range), ghost offset mistaken for the result, snapping early.
 - The Bash guard blocks commands containing the movement folder's name: keep such paths inside script files.
+
+## Results so far (numbers in tools/anim/README.md)
+- 2 Dec, the game's KM_Walk, unbaked with the screen's defaults (97 keys -> 28): measured jolts went UP (hips 484 ->
+  1145, knee 536 -> 1977). Then AutoPhysics: hips and head calmer than the game clip (334, 478) but swing knees to
+  75-84 deg and knee jolt 8543. Unbaking alone is not a smoothing filter for a clean loop; waiting on Yasin's look.
 
 ## What Yasin has approved so far (hands off)
 The recipe in `tools/anim/README.md` ("works great"): start and finish standing poses only -> rig -> keep the two keys
