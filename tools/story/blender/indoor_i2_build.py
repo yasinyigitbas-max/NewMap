@@ -19,6 +19,7 @@ ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 NAMES = [a for a in ARGS if not a.startswith('--')]
 NAMES = NAMES[0].split(',') if NAMES else []
 SAMPLES = int(next((a[10:] for a in ARGS if a.startswith('--samples=')), '48'))
+RAY = {'drinks_fridge': 0.30}       # bake ray reach: the fridge's stock block must see past the front bottles
 CHECK_ONLY = '--check' in ARGS        # build the geometry and run the attachment check; no bake, no export
 PW, PH = 2048, 1024
 
@@ -703,7 +704,8 @@ def cafe_table():
     """bistro table: a round oak top with a rounded edge screwed to a cast-iron spider plate, a moulded cast-iron column
     and four splayed cast feet with levelling glides. 0.76 x 0.75"""
     H, tt, R0 = 0.75, 0.028, 0.38
-    lathe([(0.0, H - tt), (R0 - 0.012, H - tt), (R0, H - tt + 0.008), (R0, H - 0.008), (R0 - 0.012, H), (0.0, H)], 16, 'oak', segs_hi=72)
+    lathe([(0.0, H - tt), (R0 - 0.012, H - tt), (R0, H - tt + 0.008), (R0, H - 0.008), (R0 - 0.012, H), (0.0, H)] if HI else
+          [(0.0, H - tt), (R0, H - tt), (R0, H), (0.0, H)], 24, 'oak', segs_hi=72)      # the game top: a plain 24-sided disc
     # the spider plate under the top and its four arms, screwed up into the top
     lathe([(0.0, H - tt - 0.012), (0.075, H - tt - 0.012), (0.075, H - tt), (0.0, H - tt)], 10, 'cast_iron', segs_hi=32)
     for k in range(4):
@@ -1324,12 +1326,23 @@ def bake_layers(lo, his, name):
     for o in his:
         o.select_set(True)
     lo.select_set(True); bpy.context.view_layer.objects.active = lo
-    common = dict(use_selected_to_active=True, cage_extrusion=0.012, max_ray_distance=0.04, margin=6, use_clear=False)
+    common = dict(use_selected_to_active=True, cage_extrusion=0.012, max_ray_distance=RAY.get(name, 0.04), margin=6, use_clear=False)
     def bake(layer, typ, **kw):
         tn.image = imgs[layer]; bm.node_tree.nodes.active = tn
         bpy.ops.object.bake(type=typ, **common, **kw)
     scn.cycles.samples = 1
+    # colour: metals have no diffuse colour in Cycles (their base colour would bake black), so metallic is set to 0 for
+    # this pass; metalness gets its own layer below
+    mets = []
+    for o in his:
+        for m in o.data.materials:
+            if m and m.node_tree and 'Principled BSDF' in m.node_tree.nodes:
+                inp = m.node_tree.nodes['Principled BSDF'].inputs['Metallic']
+                if inp.default_value > 0 and m.name not in [x[0] for x in mets]:
+                    mets.append((m.name, inp.default_value)); inp.default_value = 0.0
     bake('color', 'DIFFUSE', pass_filter={'COLOR'})
+    for nm, v in mets:
+        bpy.data.materials[nm].node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = v
     bake('normal', 'NORMAL', normal_space='TANGENT')
     bake('rough', 'ROUGHNESS')
     # metalness: each high-poly material's metallic value as emission

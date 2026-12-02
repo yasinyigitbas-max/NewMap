@@ -92,7 +92,7 @@
  "cafe_table": {
   "group": "food",
   "file": "assets/coronado_kit/props/indoor_v2/food/prop_cafe_table_clean_near.glb",
-  "tris": 812,
+  "tris": 576,
   "cap": 600,
   "high_tris": 4064,
   "tile": [
@@ -110,9 +110,9 @@
  "waiting_bench": {
   "group": "shared",
   "file": "assets/coronado_kit/props/indoor_v2/shared/prop_waiting_bench_clean_near.glb",
-  "tris": 852,
+  "tris": 508,
   "cap": 600,
-  "high_tris": 8872,
+  "high_tris": 7240,
   "tile": [
    0,
    768,
@@ -121,14 +121,14 @@
   ],
   "size_m": [
    1.452,
-   0.579,
+   0.581,
    0.859
   ]
  },
  "office_chair": {
   "group": "office",
   "file": "assets/coronado_kit/props/indoor_v2/office/prop_office_chair_clean_near.glb",
-  "tris": 1608,
+  "tris": 1016,
   "cap": 1200,
   "high_tris": 20096,
   "tile": [
@@ -139,8 +139,8 @@
   ],
   "size_m": [
    0.6,
-   0.633,
-   1.032
+   0.629,
+   1.028
   ]
  },
  "cash_register": {
@@ -218,7 +218,7 @@
  "brochure_rack": {
   "group": "shared",
   "file": "assets/coronado_kit/props/indoor_v2/shared/prop_brochure_rack_clean_near.glb",
-  "tris": 740,
+  "tris": 548,
   "cap": 600,
   "high_tris": 7808,
   "tile": [
@@ -254,7 +254,7 @@
  "potted_plant": {
   "group": "shared",
   "file": "assets/coronado_kit/props/indoor_v2/shared/prop_potted_plant_clean_near.glb",
-  "tris": 708,
+  "tris": 564,
   "cap": 600,
   "high_tris": 18468,
   "tile": [
