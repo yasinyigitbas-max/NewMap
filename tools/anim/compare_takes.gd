@@ -97,7 +97,7 @@ func _sample_names(T: Dictionary, f: int, into: Dictionary) -> void:
 		var pa := skel.get_bone_parent(i)
 		glob[i] = Transform3D(b, o) if pa < 0 else (glob[pa] as Transform3D) * Transform3D(b, o)
 	for j in into:
-		(into[j] as Array).append(skel.global_transform * (glob[skel.find_bone(j)] as Transform3D).origin)
+		(into[j] as Array).append(skel.global_transform * (glob[_bone(skel, j)] as Transform3D).origin)
 
 func _load(name: String) -> Dictionary:
 	var doc := GLTFDocument.new()
@@ -138,7 +138,7 @@ func _sample(T: Dictionary, f: int, into: Dictionary) -> void:
 		var p := skel.get_bone_parent(i)
 		glob[i] = local if p < 0 else (glob[p] as Transform3D) * local
 	for j in JOINTS:
-		(into[j] as Array).append(skel.global_transform * (glob[skel.find_bone(j)] as Transform3D).origin)
+		(into[j] as Array).append(skel.global_transform * (glob[_bone(skel, j)] as Transform3D).origin)
 
 func _feet(name: String, p: Dictionary, n: int) -> void:
 	for side in ["Left", "Right"]:
@@ -165,3 +165,13 @@ func _feet(name: String, p: Dictionary, n: int) -> void:
 					print("COMPARE %s %s foot down frames %d-%d drifts %.1f cm" % [name, side, from, f - 1, this * 100.0])
 				start = Vector3.INF
 		print("COMPARE %s %s foot: down %d times, its ball drifts at most %.1f cm while down (study: under 2), lowest %.1f cm" % [name, side, downs, drift * 100.0, low * 100.0])
+
+# The same joint on another skeleton (2 Dec: Cascadeur's own character, Cascy, against ours): our Mixamo names are
+# the keys; a skeleton without them is read through this map.
+const CASCY := {"mixamorig_Hips": "pelvis", "mixamorig_Head": "head", "mixamorig_LeftFoot": "foot_l", "mixamorig_RightFoot": "foot_r",
+		"mixamorig_LeftToeBase": "toe_l", "mixamorig_RightToeBase": "toe_r", "mixamorig_LeftHand": "hand_l", "mixamorig_RightHand": "hand_r",
+		"mixamorig_LeftLeg": "calf_l", "mixamorig_RightLeg": "calf_r", "mixamorig_LeftUpLeg": "thigh_l", "mixamorig_RightUpLeg": "thigh_r"}
+
+func _bone(skel: Skeleton3D, j: String) -> int:
+	var i := skel.find_bone(j)
+	return i if i >= 0 else skel.find_bone(CASCY.get(j, j))

@@ -35,7 +35,7 @@ func _initialize() -> void:
 	var nm: StringName = ap.get_animation_list()[0]
 	anim = ap.get_animation(nm)
 	for t in anim.get_track_count():
-		if anim.track_get_type(t) == Animation.TYPE_POSITION_3D and String(anim.track_get_path(t)).ends_with("mixamorig_Hips"):
+		if anim.track_get_type(t) == Animation.TYPE_POSITION_3D and (String(anim.track_get_path(t)).ends_with("mixamorig_Hips") or String(anim.track_get_path(t)).ends_with(":pelvis")):
 			hips_track = t
 	ap.play(nm)
 	ap.pause()
