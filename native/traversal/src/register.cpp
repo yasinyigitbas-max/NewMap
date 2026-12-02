@@ -19,6 +19,7 @@
 #include "trav_traverse.h"
 #include "trav_car.h"
 #include "trav_ladder.h"
+#include "trav_ground_map.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
@@ -53,6 +54,7 @@ void trav_register_classes() {
 	GDREGISTER_CLASS(TravSeatFit);
 	GDREGISTER_CLASS(TravCar);
 	GDREGISTER_CLASS(TravLadder);      // (30 Nov, package G: the ladder move)
+	GDREGISTER_CLASS(TravGroundMap);   // (2 Dec, the ground map trial: tests only)
 }
 
 #ifndef TRAV_IN_GAME

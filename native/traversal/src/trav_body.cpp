@@ -263,6 +263,43 @@ void TravBody::show_capsule(bool on) {
 }
 
 Dictionary TravBody::probe(const Vector3 &feet, double from_up, double reach) {
+	// (2 Dec, the ground map TRIAL, trav_ground_map.h: off unless a test turns it on) when every cell the sphere can touch
+	// is on one plane, the sphere rests on that plane: its middle R / n.y above the plane under his feet, its lowest point
+	// R below that, touching at the middle less R along the normal (what the engine's cast and rest info give on a plane)
+	if (trav::GroundMap *gm = trav::g_ground) {
+		double gy, sa, sb;
+		if (gm->mask == trav::probe_mask(this) && gm->under_disk(D(feet.x), D(feet.z), PROBE_R, gy, sa, sb)) {
+			const Vector3 n = trav::GroundMap::normal(sa, sb);
+			const double cy = gy + PROBE_R / D(n.y);
+			const double top = D((feet + mul(UP, from_up)).y);
+			const double bottom = top - (from_up - PROBE_R + reach);
+			if (cy < top - 0.002 && std::fabs(cy - bottom) >= 0.002) {      // (begun in the ground, or within 2 mm of its end: the engine's call; at 0.1 mm the engine missed a floor the map had, once, as he landed at the start)
+				gm->sph_map.fetch_add(1, std::memory_order_relaxed);
+				Dictionary out;
+				if (cy < bottom) {
+					out["hit"] = false;
+				} else {
+					out["hit"] = true;
+					out["y"] = cy - PROBE_R;
+					out["normal"] = n;
+					out["point"] = V(D(feet.x), cy, D(feet.z)) - mul(n, PROBE_R);
+				}
+				if (!gm->check) {
+					return out;
+				}
+				const Dictionary e = _probe_engine(feet, from_up, reach);
+				const bool mh = out["hit"], eh = e["hit"];
+				gm->compare(2, mh, V(D(feet.x), mh ? (double)out["y"] : D(feet.y), D(feet.z)), mh ? (Vector3)out["normal"] : ZERO,
+						eh, V(D(feet.x), eh ? (double)e["y"] : D(feet.y), D(feet.z)), eh ? (Vector3)e["normal"] : ZERO);
+				return e;
+			}
+		}
+		gm->sph_edge.fetch_add(1, std::memory_order_relaxed);
+	}
+	return _probe_engine(feet, from_up, reach);
+}
+
+Dictionary TravBody::_probe_engine(const Vector3 &feet, double from_up, double reach) {
 	PhysicsDirectSpaceState3D *space = TRAV_SPACE(this);
 	if (!space) {
 		Dictionary none;

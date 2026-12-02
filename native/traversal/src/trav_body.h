@@ -281,6 +281,7 @@ public:
 	bool can_stand();
 	void show_capsule(bool on);
 	Dictionary probe(const Vector3 &feet, double from_up = FLOAT + RADIUS, double reach = STEP_DOWN + 0.05);
+	Dictionary _probe_engine(const Vector3 &feet, double from_up, double reach);      // (the engine's answer: probe before the ground map trial)
 	void begin_move(const Callable &path, const String &clip);
 	bool start_jump();
 	bool in_move() const;

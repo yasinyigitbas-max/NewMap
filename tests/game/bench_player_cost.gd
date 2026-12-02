@@ -14,6 +14,9 @@ extends SceneTree
 ## add-ons, read at skeleton_updated) -> OUT/bench/player_<tag>.tape.
 ##   -- --compare=A,B   reads two tapes and prints, per phase, how far apart the bones and the body are (cm): the largest,
 ##                      the 99th percentile, the average, and the bone and step of the largest.
+##   -- --groundmap[=CELL]  (2 Dec, the ground map TRIAL, native/traversal/src/trav_ground_map.h) bakes the course's ground
+##                      at the first step (CELL m, default 0.25, 4 samples a side) and turns the map on: his straight-down
+##                      rays and his ground probe read it where it is one plane. Per phase: how many it answered.
 const PHASES := ["settle", "stand", "walk", "turn", "run", "stop"]
 const SECS := [4.0, 8.0, 26.0, 3.0, 8.0, 6.0]
 var tag := "run"
@@ -36,10 +39,19 @@ var step_pose := PackedVector3Array()
 var have_pose := false
 var local_pose := PackedVector3Array()
 var empty_wall := 0.0
+var gm_cell := 0.0      # > 0: the ground map trial
+var gm_check := false   # --gmcheck: the map's answers are checked against the engine's (the engine's are used)
+var gm_landed := false  # --gmlanded: the map is turned on only when he has landed (at "stand"), not from his first step
+var gm: Object
+var cam: Camera3D
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tag="): tag = a.substr(6)
+		if a == "--groundmap": gm_cell = 0.25
+		if a.begins_with("--groundmap="): gm_cell = float(a.substr(12))
+		if a == "--gmcheck": gm_check = true
+		if a == "--gmlanded": gm_landed = true
 		if a.begins_with("--compare="):
 			_compare(a.substr(10).split(","))
 			quit(0); return
@@ -63,7 +75,7 @@ func _initialize() -> void:
 	_ramp(Vector3(0, h * 0.5, 19.5 + 4.0 * cos(a) + 2.0 + 2.0 * cos(a)), -a)
 	# a wall along his right, 0.9 m off his line, 2.5 m high, the whole course long
 	_box(Vector3(0.2, 2.5, 34.0), Vector3(-1.0, 1.25, 17.0))
-	var cam := Camera3D.new(); cam.position = Vector3(0, 30, 10); cam.rotation_degrees = Vector3(-90, 0, 0); root.add_child(cam); cam.current = true
+	cam = Camera3D.new(); cam.position = Vector3(0, 30, 10); cam.rotation_degrees = Vector3(-90, 0, 0); root.add_child(cam); cam.current = true
 
 func _box(size: Vector3, at: Vector3) -> void:
 	var b := StaticBody3D.new(); var c := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = size; c.shape = s
@@ -85,7 +97,19 @@ func _begin(p: int) -> void:
 		var top: Array = sys.keys(); top.sort_custom(func(x, y) -> bool: return float(sys[x]) > float(sys[y]))
 		for k in top:
 			if float(sys[k]) / f >= 0.0005: print("BENCH_MARK %-6s %-14s %8.4f ms a frame" % [nm, k, float(sys[k]) / f])
+		if gm:
+			var g: Dictionary = gm.call(&"stats")
+			var rm := int(g.get("ray_map", 0)); var re := int(g.get("ray_edge", 0)); var rs := int(g.get("ray_slant", 0))
+			var pm := int(g.get("probe_map", 0)); var pe := int(g.get("probe_edge", 0))
+			print("BENCH_GROUNDMAP %-6s straight-down rays: map %d, engine %d (%.0f %% map) | slanted rays (engine) %d | ground probes: map %d, engine %d (%.0f %% map)" % [
+					nm, rm, re, 100.0 * rm / maxf(rm + re, 1), rs, pm, pe, 100.0 * pm / maxf(pm + pe, 1)])
+			if gm_check:
+				print("BENCH_GMCHECK %-6s %d answers checked | hit / no hit differs %d (last: kind %d at %s) | largest height apart %.4f mm (%s at %s) | largest normal apart %.6f" % [
+						nm, int(g.get("check_answers", 0)), int(g.get("check_hit_differs", 0)), int(g.get("check_hit_differs_kind", 0)), g.get("check_hit_differs_where", Vector3()),
+						float(g.get("check_height_mm", 0.0)), g.get("check_kind", ""), g.get("check_where", Vector3()), float(g.get("check_normal", 0.0))])
+	if gm: gm.call(&"reset_stats")
 	ph = p; ph_t0 = t; frames = 0; wall = 0.0; ft = []; sys = {}
+	if gm and gm_landed and p == 1: gm.call(&"set_on", true)
 	stream.call(&"perf_take")
 	last_us = Time.get_ticks_usec()
 
@@ -109,6 +133,14 @@ func _on_skel() -> void:
 func _physics_process(delta: float) -> bool:
 	t += delta
 	if ph == -2:
+		if gm_cell > 0.0:
+			gm = ClassDB.instantiate(&"TravGroundMap")
+			# the course and round it: x -5 .. 5, z -15 .. 40; rays from 10 m down to -5 m on his probes' mask (city_player.cpp: 1 | 16)
+			var r: Dictionary = gm.call(&"bake", cam, Vector2(-5, -15), Vector2(10, 55), gm_cell, 4, 10.0, -5.0, 1 | 16)
+			print("BENCH_GROUNDMAP baked: %s" % r)
+			gm.call(&"set_on", not gm_landed)
+			gm.call(&"set_check", gm_check)
+		print("BENCH physics engine: %s" % ProjectSettings.get_setting("physics/3d/physics_engine"))
 		_begin(-1)
 		return false
 	if ph == -1:

@@ -15,6 +15,8 @@
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
+#include "trav_ground_map.h"
+
 namespace trav {
 inline uint32_t probe_mask(godot::CollisionObject3D *b) {
 	static const godot::StringName K("probe_mask");
@@ -105,7 +107,7 @@ inline bool fast_rays() { return rays_bind() != nullptr; }
 // n rays from a body, each the same query as ray_from(b, from, to) (the body left out, the probe mask, bodies, no
 // areas, back faces hit, not from inside), in one call to the engine when it can: pairs[2 i] = from, pairs[2 i + 1] = to,
 // out[i] = what ray i hit. The rays must not depend on each other's hits (none of them changes the world).
-inline void rays_from(godot::CollisionObject3D *b, const godot::Vector3 *pairs, int n, Hit *out, const char *file, int line) {
+inline void rays_from_engine(godot::CollisionObject3D *b, const godot::Vector3 *pairs, int n, Hit *out, const char *file, int line) {
 	const GDExtensionMethodBindPtr mb = rays_bind();
 	if (mb == nullptr) {
 		for (int i = 0; i < n; i++) {
@@ -161,6 +163,49 @@ inline void rays_from(godot::CollisionObject3D *b, const godot::Vector3 *pairs, 
 			out[i].position = godot::Vector3(o[1], o[2], o[3]);
 			out[i].normal = godot::Vector3(o[4], o[5], o[6]);
 		}
+	}
+}
+// (2 Dec, the ground map TRIAL, trav_ground_map.h: off unless a test turns it on) the rays as rays_from_engine, but
+// a ray straight down that the map can answer is answered by it; the rest go to the engine together, as before
+inline void rays_from(godot::CollisionObject3D *b, const godot::Vector3 *pairs, int n, Hit *out, const char *file, int line) {
+	GroundMap *g = g_ground;
+	if (g == nullptr || n > 8) {
+		rays_from_engine(b, pairs, n, out, file, line);
+		return;
+	}
+	const bool same_mask = probe_mask(b) == g->mask;
+	godot::Vector3 rest[16];
+	int idx[8];
+	int k = 0;
+	for (int i = 0; i < n; i++) {
+		const godot::Vector3 &f = pairs[2 * i];
+		const godot::Vector3 &t = pairs[2 * i + 1];
+		const bool down = f.x == t.x && f.z == t.z && f.y > t.y;
+		if (!down) {
+			g->ray_slant.fetch_add(1, std::memory_order_relaxed);
+		} else if (same_mask && g->ray_down(f, t, out[i].hit, out[i].position, out[i].normal)) {
+			g->ray_map.fetch_add(1, std::memory_order_relaxed);
+			if (g->check) {
+				Hit e;
+				rays_from_engine(b, pairs + 2 * i, 1, &e, file, line);
+				g->compare(1, out[i].hit, out[i].position, out[i].normal, e.hit, e.position, e.normal);
+				out[i] = e;
+			}
+			continue;
+		} else {
+			g->ray_edge.fetch_add(1, std::memory_order_relaxed);
+		}
+		rest[2 * k] = f;
+		rest[2 * k + 1] = t;
+		idx[k++] = i;
+	}
+	if (k == 0) {
+		return;
+	}
+	Hit got[8];
+	rays_from_engine(b, rest, k, got, file, line);
+	for (int j = 0; j < k; j++) {
+		out[idx[j]] = got[j];
 	}
 }
 inline Hit hit_from(godot::CollisionObject3D *b, const godot::Vector3 &from, const godot::Vector3 &to, const char *file, int line) {
