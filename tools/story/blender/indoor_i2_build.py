@@ -56,15 +56,16 @@ def node_mat(name, kind, col, rough=0.5, metal=0.0, axis='Z', scale=1.0):
         Lk.new(h_out, b.inputs['Height']); Lk.new(b.outputs['Normal'], bs.inputs['Normal'])
     if kind == 'wood':
         w = N.new('ShaderNodeTexWave'); w.wave_type = 'BANDS'; w.bands_direction = 'X'      # grain lines run along Z (the long axis)
-        w.inputs['Scale'].default_value = 6.0 * scale; w.inputs['Distortion'].default_value = 7.0; w.inputs['Detail'].default_value = 3.0
+        w.inputs['Scale'].default_value = 22.0 * scale; w.inputs['Distortion'].default_value = 4.0; w.inputs['Detail'].default_value = 4.0
+        w.inputs['Detail Scale'].default_value = 1.5
         mp2 = N.new('ShaderNodeMapping'); mp2.inputs['Scale'].default_value = (1.0, 1.0, 0.08)        # long grain along the axis
         Lk.new(mp.outputs['Vector'], mp2.inputs['Vector']); Lk.new(mp2.outputs['Vector'], w.inputs['Vector'])
-        r = ramp(w.outputs['Fac'], c * 0.62, c * 1.12)
+        r = ramp(w.outputs['Fac'], c * 0.80, c * 1.06)
         nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 60.0; Lk.new(mp2.outputs['Vector'], nz.inputs['Vector'])
         mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 0.25
         Lk.new(r.outputs['Color'], mx.inputs[6]); Lk.new(nz.outputs['Color'], mx.inputs[7])
         Lk.new(mx.outputs[2], bs.inputs['Base Color'])
-        bump(w.outputs['Fac'], 0.08)
+        bump(w.outputs['Fac'], 0.05)
     elif kind in ('vinyl', 'leather'):
         nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 900.0; nz.inputs['Detail'].default_value = 2.0
         Lk.new(mp.outputs['Vector'], nz.inputs['Vector'])
