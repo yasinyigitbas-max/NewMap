@@ -1,0 +1,5 @@
+# the Android build template (copied on the PC from the game project's own engine build), the APK and logs, Godot's cache
+/android/
+/OUT/*.apk
+/OUT/*.log
+/.godot/

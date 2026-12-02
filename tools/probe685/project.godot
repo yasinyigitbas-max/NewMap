@@ -1,0 +1,26 @@
+; Probe 685: the test app of stage 0 of reports/FOUNDATION PLAN.md. A project of its own: it uses nothing of the game.
+; Exported with the game's own engine (light grid, scaler patches) by tools/probe685/run.sh.
+config_version=5
+
+[application]
+
+config/name="Probe 685"
+run/main_scene="res://probe.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+
+[display]
+
+window/handheld/orientation=4
+; no frame cap of any kind: the load must keep the graphics chip busy the whole time
+window/vsync/vsync_mode=0
+window/frame_pacing/android/enable_frame_pacing=false
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+; as the game: the separate render thread, ASTC textures, the engine's light grid
+driver/threads/thread_model=2
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/mobile_light_grid=true
+anti_aliasing/quality/msaa_3d=0

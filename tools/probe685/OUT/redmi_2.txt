@@ -1,0 +1,35 @@
+# probe685 redmi_2 | phone 22041216UG chip MT6895Z/TCZA android 13 | battery 100 %
+# clocks before: cpu0=450/2000 cpu4=900/2850 cpu7=500/2850 batt=252
+# t=1s cpu0=800/2000 cpu4=2850/2850 cpu7=500/2850 batt=252
+# t=2s cpu0=1250/2000 cpu4=1000/2850 cpu7=500/2850 batt=252
+# t=3s cpu0=800/2000 cpu4=1400/2850 cpu7=500/2850 batt=252
+# t=4s cpu0=800/2000 cpu4=900/2850 cpu7=500/2850 batt=252
+# t=5s cpu0=800/2000 cpu4=200/2850 cpu7=500/2850 batt=252
+# t=6s cpu0=1250/2000 cpu4=2850/2850 cpu7=500/2850 batt=252
+# t=7s cpu0=1250/2000 cpu4=2850/2850 cpu7=500/2850 batt=252
+# t=8s cpu0=800/2000 cpu4=2850/2850 cpu7=500/2850 batt=252
+# t=9s cpu0=800/2000 cpu4=2850/2850 cpu7=500/2850 batt=252
+# t=10s cpu0=1500/2000 cpu4=2850/2850 cpu7=1000/2850 batt=252
+# t=11s cpu0=850/2000 cpu4=2850/2850 cpu7=2850/2850 batt=252
+# t=12s cpu0=800/2000 cpu4=2850/2850 cpu7=600/2850 batt=252
+# t=13s cpu0=1150/2000 cpu4=2850/2850 cpu7=2850/2850 batt=252
+# t=14s cpu0=2000/2000 cpu4=2850/2850 cpu7=800/2850 batt=252
+# t=15s cpu0=800/2000 cpu4=2850/2850 cpu7=500/2850 batt=252
+# t=16s cpu0=800/2000 cpu4=2850/2850 cpu7=500/2850 batt=252
+# t=17s cpu0=950/2000 cpu4=2850/2850 cpu7=800/2850 batt=252
+# t=18s cpu0=800/2000 cpu4=2850/2850 cpu7=1700/2850 batt=252
+# t=19s cpu0=800/2000 cpu4=2850/2850 cpu7=500/2850 batt=252
+# t=20s cpu0=800/2000 cpu4=2850/2850 cpu7=500/2850 batt=252
+# t=21s cpu0=800/2000 cpu4=2850/2850 cpu7=800/2850 batt=252
+# t=22s cpu0=800/2000 cpu4=2850/2850 cpu7=700/2850 batt=252
+# t=23s cpu0=2000/2000 cpu4=2850/2850 cpu7=2850/2850 batt=252
+PROBE start engine=4.7.2-stable (coronado_all7) debug=true model=22041216UG screen=2460x1080 drawn=1230x540 vsync_mode=0 tris_built=100322 draws_built=111
+PROBE seg 1 copies=1 spin=0 frames=181 fps=60.3 frame_ms med=16.40 p95=28.22 | gpu_ms one_copy=4.298 main=4.298 all=4.30 all_p95=4.46 | draw_cpu_ms all=1.47 | work_ms med=8.023 p95=13.628 | draws=111 tris=100322 | MHz cpu=unreadable_from_app
+PROBE seg 2 copies=1 spin=1 frames=181 fps=60.3 frame_ms med=16.81 p95=27.96 | gpu_ms one_copy=4.326 main=4.326 all=4.33 all_p95=4.44 | draw_cpu_ms all=0.65 | work_ms med=5.665 p95=11.915 | draws=111 tris=100322 | MHz cpu=unreadable_from_app
+PROBE seg 3 copies=1 spin=2 frames=182 fps=60.7 frame_ms med=16.58 p95=24.32 | gpu_ms one_copy=4.317 main=4.317 all=4.32 all_p95=4.42 | draw_cpu_ms all=0.69 | work_ms med=5.662 p95=11.864 | draws=111 tris=100322 | MHz cpu=unreadable_from_app
+PROBE seg 4 copies=1 spin=3 frames=181 fps=60.3 frame_ms med=16.51 p95=28.66 | gpu_ms one_copy=4.316 main=4.316 all=4.32 all_p95=4.44 | draw_cpu_ms all=0.46 | work_ms med=1.158 p95=13.095 | draws=111 tris=100322 | MHz cpu=unreadable_from_app
+PROBE seg 5 copies=14 spin=1 frames=166 fps=55.3 frame_ms med=18.36 p95=24.28 | gpu_ms one_copy=1.177 main=1.416 all=16.68 all_p95=17.65 | draw_cpu_ms all=2.62 | work_ms med=1.002 p95=3.686 | draws=1554 tris=1404508 | MHz cpu=unreadable_from_app
+PROBE seg 6 copies=18 spin=1 frames=129 fps=43.0 frame_ms med=23.72 p95=30.83 | gpu_ms one_copy=1.201 main=1.510 all=21.91 all_p95=23.01 | draw_cpu_ms all=3.26 | work_ms med=0.993 p95=3.942 | draws=1998 tris=1805796 | MHz cpu=unreadable_from_app
+PROBE seg 7 copies=24 spin=1 frames=99 fps=33.0 frame_ms med=30.69 p95=37.74 | gpu_ms one_copy=1.190 main=1.525 all=28.94 all_p95=30.46 | draw_cpu_ms all=4.82 | work_ms med=0.989 p95=3.143 | draws=2664 tris=2407728 | MHz cpu=unreadable_from_app
+PROBE seg 8 copies=14 spin=1 frames=161 fps=53.7 frame_ms med=18.40 p95=28.49 | gpu_ms one_copy=1.187 main=1.446 all=16.87 all_p95=17.91 | draw_cpu_ms all=3.61 | work_ms med=0.999 p95=5.757 | draws=1554 tris=1404508 | MHz cpu=unreadable_from_app
+PROBE done
