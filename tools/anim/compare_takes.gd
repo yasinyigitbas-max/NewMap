@@ -110,11 +110,12 @@ func _smooth(name: String, p: Dictionary, n: int) -> void:
 			var a0: Vector3 = (pts[f - 1] as Vector3) - 2.0 * (pts[f - 2] as Vector3) + (pts[f - 3] as Vector3)
 			jolts.append((a1 - a0).length() * 27000.0)    # (per frame^3 -> per second^3 at 30 fps)
 		var most: float = jolts.max()
+		var at := jolts.find(most) + 3
 		var s := jolts.duplicate(); s.sort()
 		var med: float = s[s.size() / 2]
 		var spikes := 0
 		for x: float in jolts: if x > 3.0 * maxf(med, 1.0): spikes += 1
-		line += " | %s largest %.0f, %d spikes" % [j.trim_prefix("mixamorig_"), most, spikes]
+		line += " | %s largest %.0f (f%d), %d spikes" % [j.trim_prefix("mixamorig_"), most, at, spikes]
 	print("COMPARE %s jolts (m/s^3):%s" % [name, line])
 
 # Knee bend and the hip's swing forward / back (the thigh against straight down, in the side view), over the take.

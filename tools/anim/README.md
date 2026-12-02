@@ -103,6 +103,42 @@ Unbaking made the measured jolts larger, not smaller (Bezier curves between 28 k
 AutoPhysics then calmed the hips and head below the game clip's but lifted the swing knees to 75-84 deg and made the
 feet and knees jerkier. Yasin judges the films.
 
+## The 2-pose walk redone with the study's setup (2 Dec; Yasin: "do it in the way you think is gonna give the best results in the light of the study")
+The approved recipe, with what the study (reports/How to use Cascadeur.md) says to set up first. In the one scene:
+`make_locomotion.gd -- --take=start_finish_stand1 --set=at=0 --set=dist=0` (the shared standing pose, one frame),
+`import_character.py start_finish_stand1`, `drop_empty_tracks.py`, `keep_keys.py 0` (the scene one frame long, so the
+rig's AutoPosing update runs when rig mode goes off), `rig_character.py on | qrt | off`. Then the poses on the rig's
+controls only (`stand_ahead.py`): standing at frames 0 and 15, the same pose 4 m ahead at 125 and 140 - half a second
+of standing at each end, because AutoPhysics blends its first and last 15 frames back to the original and the start
+and the stop must lie outside that blend. Timeline > Style > Walk; Scene settings > Inbetweening: Update Inbetweening
+off (no re-solve after later edits), "Using only key frames" off; the keys at 15 and 125 selected; Inbetweening start
+(the same 110 frames as the approved walk). Exported `walk_study_ai`. Then AutoPhysics on the whole take (Last
+keyframe 140, Ghost offset 0, 0, 0): the strip yellow / green with one-frame orange specks at 74, 89 and 105 (a heel
+landing as the other foot's toes leave); snapped on all frames only after the log said "Autophysics core finished".
+It moved him at most 3.3 cm at the hips, 7.1 cm at a knee. Exported `walk_study_ap`. Films OUT/anim/walk_study_ai.avi,
+walk_study_ap.avi; OUT/anim/walk_study_compare.png stacks the approved walk (top), the new AI walk and the new walk
+after AutoPhysics, the same moment of the stride in each column (the new walk's frames are 15 later).
+
+| | approved (start_finish_ai2_ap) | new, AI only | new, + AutoPhysics | study |
+|---|---|---|---|---|
+| top speed | 1.66 m/s | 1.79 m/s | 1.87 m/s | 1.27-1.46 |
+| steps, steps a minute | 6, 120 | 5, 124 | 4, 129 | 115-120 |
+| hips rise and fall | 4.5 cm | 5.3 cm | 5.8 cm | 2.7-4.8 |
+| knees, left / right | 11-67 / 11-64 deg | - | 12-78 / 16-74 deg | |
+| thighs forward / back (left) | 32 / 14 deg | - | 35 / 22 deg | 25 / 10 |
+| planted feet drift, left / right | 0.7 / 0.5 cm | 0.8 / 0.9 cm | 0.8 / 0.9 cm | under 2 |
+| lowest foot (resting 1.2) | 1.2 cm | 1.2 cm | 1.2 cm | |
+| largest jolt, hips / head / hand (m/s^3) | 308 / 358 / 458 | 162 / 554 / 504 | 320 / 1247 / 474 | |
+| the same once he is under way (frame 21 on) | 308 / 358 / 458 | 135 / 166 / 125 | 320 / 322 / 397 | |
+| largest jolt, foot / knee | 1400 / 1720 | 847 / 1365 | 1155 / 2221 | |
+
+The new walk's largest head and hand jolts are all at frames 15-17, the moment he sets off from standing (AutoPhysics
+doubled that one, 554 to 1247). The approved walk sets off at frame 0, where the measure cannot see (it needs three
+frames before), so its set-off is not in its numbers. Under way, the new AI walk's head and hands are calmer than the
+approved walk's; after AutoPhysics they are about the same, its knees jerkier (2221 against 1720), its feet less so.
+Against the study's bars the new walk is further off than the approved one: faster, quicker steps, more bounce, bigger
+knee and thigh swings. Yasin judges the films.
+
 ## Cascadeur rules
 - Read `reports/How to use Cascadeur.md` first (2 Dec, Yasin: "we are going blind at it, can you run deepresearch on
   how to use cascadeur"): each tool, where it is, what it needs selected, the order, and why our guesses failed.

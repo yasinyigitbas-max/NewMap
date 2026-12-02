@@ -167,7 +167,8 @@ Do this, in this order:
    every frame (it locks while AutoPhysics is on: set it first).
 3. Physics Settings tab > **Ghost offset 0, 0, 0**; Work on interval off (whole take) or on with frames selected.
 4. Physics Assistant on. Playback stopped. Wait at least 20 s after the last edit, until the ghost leaves its
-   calculation colour (159 frames took about 80 s on this PC).
+   calculation colour (159 frames took about 80 s on this PC). The log's signal that the solve is done:
+   `Autophysics core finished`; after the snap: `Command: Snap to autophysics`.
 5. Read the strip: a walk green/yellow everywhere; a run orange only in flight; grey anywhere = wrong range.
 6. Never snap a red ghost. **Freeze Physics**, then **Snap to Physics > All Frames**. On screen: the running figure's
    ▸ opens three buttons beside it - **runner + magnet = Snap to Physics**, runner + lock = Freeze, runner + flag =
@@ -240,6 +241,12 @@ best reference for this version. Read them; never edit the install.
 - 2 Dec, the game's KM_Walk, unbaked with the screen's defaults (97 keys -> 28): measured jolts went UP (hips 484 ->
   1145, knee 536 -> 1977). Then AutoPhysics: hips and head calmer than the game clip (334, 478) but swing knees to
   75-84 deg and knee jolt 8543. Unbaking alone is not a smoothing filter for a clean loop; waiting on Yasin's look.
+- 2 Dec, the approved 2-pose walk redone with the study's setup (rig in a one-frame scene, half a second of standing
+  keyed at each end outside AutoPhysics' 15-frame blends, Update Inbetweening off, Ghost offset 0, snap after "core
+  finished"): feet as good (drift 0.9 cm, nothing in the floor); under way the AI's head and hands calmer than the
+  approved walk's; but faster (1.87 m/s), quicker steps (129 a minute), more bounce (5.8 cm), bigger knee swing (78
+  deg) - further from the study's bars than the approved walk - and a jolt at the set-off from the standing hold
+  (head 1247 after AutoPhysics). Waiting on Yasin's look; the approved walk stays as it is.
 
 ## What Yasin has approved so far (hands off)
 The recipe in `tools/anim/README.md` ("works great"): start and finish standing poses only -> rig -> keep the two keys
