@@ -1,0 +1,43 @@
+{
+ "name": "sg_donut_a",
+ "class": null,
+ "budget": 260,
+ "about": "the rooftop giant donut of the donut shop, its neon under it",
+ "spec": "tools/assetgen/specs/signs/sg_donut_a.json",
+ "tris": 228,
+ "verts": 264,
+ "by_part": {
+  "donut": 196,
+  "frame": 30,
+  "face": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "228 tris (cap 260, a sign's own cap: ag_signs.SIGN_BUDGET)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "glow",
+   "ok": true,
+   "msg": "1 faces on a lit face (neon, cabinet, ad)"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes"
+  }
+ ]
+}

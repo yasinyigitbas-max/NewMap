@@ -1,0 +1,12 @@
+{
+ "name": "sg_billboard_poster_b",
+ "type": "billboard",
+ "size": "poster",
+ "height": 5.5,
+ "ads": [
+  "AD_vote"
+ ],
+ "back": "AD_taco",
+ "about": "a poster near a polling place: the ballot measure, the taco shop on its back",
+ "kind": "sign"
+}

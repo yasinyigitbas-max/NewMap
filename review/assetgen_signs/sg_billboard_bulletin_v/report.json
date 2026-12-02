@@ -1,0 +1,51 @@
+{
+ "name": "sg_billboard_bulletin_v",
+ "class": null,
+ "budget": 200,
+ "about": "a V-type bulletin at a bend, each face read by one direction of traffic",
+ "spec": "tools/assetgen/specs/signs/sg_billboard_bulletin_v.json",
+ "tris": 144,
+ "verts": 288,
+ "by_part": {
+  "lights": 96,
+  "pole": 16,
+  "frame": 12,
+  "face": 8,
+  "catwalk": 8,
+  "rail": 4
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "144 tris (cap 200, a sign's own cap: ag_signs.SIGN_BUDGET)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "clearance",
+   "ok": true,
+   "msg": "face 8.40 m (need 4.5)"
+  },
+  {
+   "check": "glow",
+   "ok": true,
+   "msg": "2 faces on a lit face (neon, cabinet, ad)"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes"
+  }
+ ]
+}

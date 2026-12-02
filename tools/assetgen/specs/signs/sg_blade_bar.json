@@ -1,0 +1,9 @@
+{
+ "name": "sg_blade_bar",
+ "type": "blade",
+ "face": "BL_bar",
+ "z": 3.0,
+ "col": "S_black",
+ "about": "a corner bar\u2019s blade sign",
+ "kind": "sign"
+}

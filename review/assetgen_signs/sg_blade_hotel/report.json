@@ -1,0 +1,48 @@
+{
+ "name": "sg_blade_hotel",
+ "class": null,
+ "budget": 60,
+ "about": "the old hotel\u2019s vertical blade sign, off the wall over the pavement (the SRO, the downtown hotel)",
+ "spec": "tools/assetgen/specs/signs/sg_blade_hotel.json",
+ "tris": 42,
+ "verts": 84,
+ "by_part": {
+  "bracket": 20,
+  "frame": 18,
+  "face": 4
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "42 tris (cap 60, a sign's own cap: ag_signs.SIGN_BUDGET)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "clearance",
+   "ok": true,
+   "msg": "blade 3.35 m (need 2.6)"
+  },
+  {
+   "check": "glow",
+   "ok": true,
+   "msg": "2 faces on a lit face (neon, cabinet, ad)"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes"
+  }
+ ]
+}

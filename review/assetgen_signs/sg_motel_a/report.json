@@ -1,0 +1,50 @@
+{
+ "name": "sg_motel_a",
+ "class": null,
+ "budget": 220,
+ "about": "the roadside motel\u2019s 1950s sign: the trapezoid cabinet, the arrow with chaser bulbs, the star, VACANCY",
+ "spec": "tools/assetgen/specs/signs/sg_motel_a.json",
+ "tris": 72,
+ "verts": 144,
+ "by_part": {
+  "pole": 32,
+  "cabinet": 12,
+  "face": 12,
+  "arrow": 8,
+  "vacancy": 8
+ },
+ "dropped": [],
+ "col_boxes": 3,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "72 tris (cap 220, a sign's own cap: ag_signs.SIGN_BUDGET)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "clearance",
+   "ok": true,
+   "msg": "vacancy 2.75 m (need 2.6)"
+  },
+  {
+   "check": "glow",
+   "ok": true,
+   "msg": "8 faces on a lit face (neon, cabinet, ad)"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "3 boxes"
+  }
+ ]
+}

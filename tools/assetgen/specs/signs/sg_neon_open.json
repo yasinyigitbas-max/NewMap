@@ -1,0 +1,10 @@
+{
+ "name": "sg_neon_open",
+ "type": "neon",
+ "words": [
+  "NE_open"
+ ],
+ "z": 0.0,
+ "about": "an OPEN neon for a shop window (hung behind the glass: z from the window\u2019s sill)",
+ "kind": "sign"
+}

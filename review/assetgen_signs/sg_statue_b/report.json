@@ -1,0 +1,38 @@
+{
+ "name": "sg_statue_b",
+ "class": null,
+ "budget": 320,
+ "about": "the larger one for the park\u2019s centre",
+ "spec": "tools/assetgen/specs/signs/sg_statue_b.json",
+ "tris": 170,
+ "verts": 317,
+ "by_part": {
+  "figure": 126,
+  "frame": 42,
+  "plaque": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "170 tris (cap 320, a sign's own cap: ag_signs.SIGN_BUDGET)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes"
+  }
+ ]
+}

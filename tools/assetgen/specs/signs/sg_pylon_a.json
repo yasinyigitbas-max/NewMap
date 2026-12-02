@@ -1,0 +1,13 @@
+{
+ "name": "sg_pylon_a",
+ "type": "pylon",
+ "panels": [
+  "PY_market",
+  "PY_lav",
+  "PY_nails",
+  "PY_pho"
+ ],
+ "top": "PY_plaza",
+ "about": "the strip mall\u2019s pylon at the driveway: the plaza on top, a tenant panel each",
+ "kind": "sign"
+}

@@ -1,0 +1,11 @@
+{
+ "name": "sg_neon_tacos_liquor",
+ "type": "neon",
+ "words": [
+  "NE_tacos",
+  "NE_liquor"
+ ],
+ "z": 0.0,
+ "about": "skeleton neon on raceways over a corner store",
+ "kind": "sign"
+}

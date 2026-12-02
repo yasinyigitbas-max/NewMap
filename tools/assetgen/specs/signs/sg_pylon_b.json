@@ -1,0 +1,14 @@
+{
+ "name": "sg_pylon_b",
+ "type": "pylon",
+ "panels": [
+  "PY_pho",
+  "PY_nails",
+  "PY_market"
+ ],
+ "top": "PY_plaza",
+ "col": "S_white",
+ "cap": "S_red",
+ "about": "a smaller pylon, white with a red cap, three tenants",
+ "kind": "sign"
+}

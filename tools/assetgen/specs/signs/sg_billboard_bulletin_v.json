@@ -1,0 +1,12 @@
+{
+ "name": "sg_billboard_bulletin_v",
+ "type": "billboard",
+ "size": "bulletin",
+ "v": 18,
+ "ads": [
+  "AD_motel",
+  "AD_fiber"
+ ],
+ "about": "a V-type bulletin at a bend, each face read by one direction of traffic",
+ "kind": "sign"
+}

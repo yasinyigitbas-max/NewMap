@@ -1,0 +1,11 @@
+{
+ "name": "sg_billboard_poster_a",
+ "type": "billboard",
+ "size": "poster",
+ "height": 5.2,
+ "ads": [
+  "AD_taco"
+ ],
+ "about": "a 12x24 poster on a side street, galvanised back: the taco shop round the corner",
+ "kind": "sign"
+}

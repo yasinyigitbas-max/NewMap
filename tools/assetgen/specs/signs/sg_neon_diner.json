@@ -1,0 +1,11 @@
+{
+ "name": "sg_neon_diner",
+ "type": "neon",
+ "words": [
+  "NE_star",
+  "NE_diner"
+ ],
+ "z": 0.0,
+ "about": "a diner\u2019s rooftop neon, the star over DINER",
+ "kind": "sign"
+}

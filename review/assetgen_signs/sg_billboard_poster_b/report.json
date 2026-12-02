@@ -1,0 +1,51 @@
+{
+ "name": "sg_billboard_poster_b",
+ "class": null,
+ "budget": 200,
+ "about": "a poster near a polling place: the ballot measure, the taco shop on its back",
+ "spec": "tools/assetgen/specs/signs/sg_billboard_poster_b.json",
+ "tris": 64,
+ "verts": 128,
+ "by_part": {
+  "lights": 32,
+  "pole": 16,
+  "frame": 6,
+  "face": 4,
+  "catwalk": 4,
+  "rail": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "64 tris (cap 200, a sign's own cap: ag_signs.SIGN_BUDGET)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "clearance",
+   "ok": true,
+   "msg": "face 4.90 m (need 4.5)"
+  },
+  {
+   "check": "glow",
+   "ok": true,
+   "msg": "2 faces on a lit face (neon, cabinet, ad)"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes"
+  }
+ ]
+}

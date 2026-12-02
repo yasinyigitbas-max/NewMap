@@ -3,7 +3,8 @@ extends SceneTree
 ## xvfb-run godot --path . --rendering-method mobile --resolution 960x720 -s res://tools/assetgen/ag_render.gd -- <out_dir> <tag>=<glb> ...
 ## Loads each glb at run time with its own material (the kit atlas, vertex colours x AO), as the game's import would, and
 ## shoots it from the front three-quarter, the back three-quarter and close at the entrance: <out_dir>/<tag>_<view>.png.
-## Every model is framed by its own box.
+## Every model is framed by its own box. With "night" as the first tag: a fourth view, "night" (the sun down, the sky
+## dark, the quarter material's night_glow on; the sign page glows in its own colours: glow_tint white).
 
 var out := ""
 var jobs: Array = []
@@ -12,22 +13,26 @@ var holder: Node3D
 var frame := -1
 var cur := -1
 var frame_box: AABB
-const VIEWS := ["front", "back", "close"]
+var VIEWS := ["front", "back", "close"]
+var sun: DirectionalLight3D
+var envr: Environment
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	out = args[0]
-	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-40, 32, 0); sun.shadow_enabled = true; sun.light_energy = 1.15; root.add_child(sun)
+	sun = DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-40, 32, 0); sun.shadow_enabled = true; sun.light_energy = 1.15; root.add_child(sun)
 	var env := WorldEnvironment.new(); env.environment = Environment.new()
 	var sky := Sky.new(); sky.sky_material = ProceduralSkyMaterial.new()
 	env.environment.background_mode = Environment.BG_SKY; env.environment.sky = sky
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.environment.ambient_light_energy = 0.8
 	env.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	root.add_child(env)
+	root.add_child(env); envr = env.environment
 	var fl := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(200, 200); fl.mesh = pm
 	var fm := StandardMaterial3D.new(); fm.albedo_color = Color(0.36, 0.42, 0.27); fl.material_override = fm; root.add_child(fl)
 	cam = Camera3D.new(); cam.fov = 38; cam.far = 1000; root.add_child(cam)
-	for i in range(1, args.size()):
+	var first := 1
+	if args.size() > 1 and args[1] == "night": VIEWS.append("night"); first = 2
+	for i in range(first, args.size()):
 		var kv: PackedStringArray = args[i].split("=", true, 1)
 		for v in VIEWS: jobs.append([kv[0], kv[1], v])
 
@@ -86,6 +91,7 @@ func _q_material(mname: String) -> ShaderMaterial:
 	var t := "res://assets/coronado_kit/textures_q/" + mname + "_"
 	m.set_shader_parameter("color_map", _tex(t + "color.png")); m.set_shader_parameter("normal_map", _tex(t + "normal.png"))
 	m.set_shader_parameter("emissive_map", _tex(t + "emissive.png"))
+	if mname == "sign_q": m.set_shader_parameter("glow_tint", Color(1, 1, 1))
 	qmats[mname] = m
 	return m
 
@@ -104,8 +110,13 @@ func _setup(job: Array) -> void:
 	frame_box = _box(holder)
 	var ab := frame_box
 	var c := ab.get_center(); var r := ab.size.length() * 0.5
+	var night: bool = job[2] == "night"
+	sun.light_energy = 0.06 if night else 1.15
+	envr.ambient_light_energy = 0.08 if night else 0.8
+	envr.background_energy_multiplier = 0.05 if night else 1.0
+	for k in qmats: (qmats[k] as ShaderMaterial).set_shader_parameter("night_glow", 2.5 if night else 0.0)
 	match job[2]:
-		"front":
+		"front", "night":
 			cam.position = c + Vector3(0.55, 0.3, 1.0).normalized() * (r / sin(deg_to_rad(cam.fov * 0.5)) * 1.0); cam.look_at(c)
 		"back":
 			cam.position = c + Vector3(-0.6, 0.32, -1.0).normalized() * (r / sin(deg_to_rad(cam.fov * 0.5)) * 1.0); cam.look_at(c)

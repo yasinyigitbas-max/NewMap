@@ -1,0 +1,42 @@
+{
+ "name": "sg_neon_tacos_liquor",
+ "class": null,
+ "budget": 60,
+ "about": "skeleton neon on raceways over a corner store",
+ "spec": "tools/assetgen/specs/signs/sg_neon_tacos_liquor.json",
+ "tris": 24,
+ "verts": 48,
+ "by_part": {
+  "raceway": 20,
+  "neon": 4
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "24 tris (cap 60, a sign's own cap: ag_signs.SIGN_BUDGET)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "glow",
+   "ok": true,
+   "msg": "2 faces on a lit face (neon, cabinet, ad)"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes"
+  }
+ ]
+}

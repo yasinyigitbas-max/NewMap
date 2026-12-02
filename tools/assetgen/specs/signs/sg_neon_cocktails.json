@@ -1,0 +1,12 @@
+{
+ "name": "sg_neon_cocktails",
+ "type": "neon",
+ "words": [
+  "NE_palm",
+  "NE_cocktails"
+ ],
+ "cabinet": true,
+ "z": 0.25,
+ "about": "a lounge\u2019s neon on its black cabinet: the palm over Cocktails",
+ "kind": "sign"
+}

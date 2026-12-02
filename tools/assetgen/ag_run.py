@@ -61,7 +61,7 @@ def run(spec_path, out_root):
         if b_: spec['budget'] = b_
     out = os.path.join(out_root, name); os.makedirs(out, exist_ok=True)
     kind = spec.get('kind', 'house')
-    layout, texset = ag_mesh.ATLASES[spec.get('atlas', 'bld' if kind == 'house' else 'city')]
+    layout, texset = ag_mesh.ATLASES[spec.get('atlas', {'house': 'bld', 'sign': 'sign'}.get(kind, 'city'))]
     tint = {}
     if spec.get('tint_from'):   # (a kit near model's uvs are on the kit's own layout)
         R = json.load(open(ag_mesh.KIT_LAYOUTS[spec.get('atlas', 'bld')]))['regions']
@@ -75,17 +75,19 @@ def run(spec_path, out_root):
             if k == 'W_concrete' and 'S_wconcrete' not in spec.get('tints', {}): tint['S_wconcrete'] = tint[k]   # (its flat swatch's name)
     if kind == 'tower':
         import ag_tower; h = ag_tower.Tower(spec)
+    elif kind == 'sign':
+        import ag_signs; h = ag_signs.Sign(spec)
     else:
         h = ag_house.House(spec)
     h.build()
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-    ob = h.m.build(name, tint, ao_dist=spec.get('ao_dist', 3.0 if kind == 'house' else 8.0))
+    ob = h.m.build(name, tint, ao_dist=spec.get('ao_dist', {'house': 3.0, 'sign': 1.5}.get(kind, 8.0)))
     t, v = ag_mesh.export(ob, os.path.join(out, '%s.glb' % name), texset, name)
     ag_mesh.export_col(h.m.cols, os.path.join(out, '%s_col.glb' % name))
-    rep = {'name': name, 'class': spec.get('class'), 'budget': spec.get('budget') or (h.budget() if kind == 'tower' else 375), 'about': spec.get('about', ''), 'spec': os.path.relpath(os.path.abspath(spec_path), ag_mesh.ROOT), 'tris': t, 'verts': v,
+    rep = {'name': name, 'class': spec.get('class'), 'budget': spec.get('budget') or (h.budget() if kind in ('tower', 'sign') else 375), 'about': spec.get('about', ''), 'spec': os.path.relpath(os.path.abspath(spec_path), ag_mesh.ROOT), 'tris': t, 'verts': v,
            'by_part': h.m.tris_by_part(), 'dropped': h.m.dropped, 'col_boxes': len(h.m.cols)}
     print('AG %-22s %5d tris %5d verts  (%d features dropped to fit)' % (name, t, v, len(h.m.dropped)))
-    res = (ag_tower.check if kind == 'tower' else ag_check.check)(h, spec)
+    res = (ag_tower.check if kind == 'tower' else ag_signs.check if kind == 'sign' else ag_check.check)(h, spec)
     rep['checks'] = [{'check': b, 'ok': c, 'msg': d} for a, b, c, d in res]
     for a, b, c, d in res:
         print('  %-4s %-10s %s' % ('PASS' if c else 'FAIL', b, d))

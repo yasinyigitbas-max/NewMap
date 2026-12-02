@@ -1,0 +1,42 @@
+{
+ "name": "sg_pylon_b",
+ "class": null,
+ "budget": 160,
+ "about": "a smaller pylon, white with a red cap, three tenants",
+ "spec": "tools/assetgen/specs/signs/sg_pylon_b.json",
+ "tris": 70,
+ "verts": 140,
+ "by_part": {
+  "frame": 54,
+  "face": 16
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "70 tris (cap 160, a sign's own cap: ag_signs.SIGN_BUDGET)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "glow",
+   "ok": true,
+   "msg": "8 faces on a lit face (neon, cabinet, ad)"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes"
+  }
+ ]
+}

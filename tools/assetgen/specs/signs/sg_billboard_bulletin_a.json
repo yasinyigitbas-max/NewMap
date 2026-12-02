@@ -1,0 +1,11 @@
+{
+ "name": "sg_billboard_bulletin_a",
+ "type": "billboard",
+ "size": "bulletin",
+ "ads": [
+  "AD_brew"
+ ],
+ "back": "AD_law",
+ "about": "a back-to-back 14x48 bulletin on a monopole by the freeway / arterial: beer one way, the injury lawyer the other",
+ "kind": "sign"
+}

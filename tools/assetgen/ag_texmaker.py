@@ -675,10 +675,13 @@ def cab_motel(H, W, seed):
 
 def panel_face(H, W, seed, s, bg, fg, font='sans', sub=None):
     """a lit sign cabinet's face (pylon tenant panel, blade, monument): a translucent face that glows at night"""
-    p = Paint(H, W, bg, 0.35); p.e[:] = np.array(bg, F32) * 0.55
+    # (a light face with dark letters is a routed face: the face opaque at night, the letters lit through it; a dark
+    #  face glows through its colour with its light letters)
+    routed = sum(bg) / 3 > 0.6; le = np.array((0.95, 0.93, 0.85) if routed else fg, F32)
+    p = Paint(H, W, bg, 0.35); p.e[:] = np.array(bg, F32) * (0.04 if routed else 0.55)
     big = fit_text(s, W * 0.86, H * (0.55 if sub else 0.7), font)
-    p.text(s, (W / 2, H * (0.42 if sub else 0.5)), big, font, col=fg, e=np.array(fg, F32))
-    if sub: p.text(sub, (W / 2, H * 0.8), fit_text(sub, W * 0.8, H * 0.2, 'sansr'), 'sansr', col=fg, e=np.array(fg, F32) * 0.8)
+    p.text(s, (W / 2, H * (0.42 if sub else 0.5)), big, font, col=fg, e=le)
+    if sub: p.text(sub, (W / 2, H * 0.8), fit_text(sub, W * 0.8, H * 0.2, 'sansr'), 'sansr', col=fg, e=le * 0.8)
     p.rect(0, 0, W, 3, col=(0.7, 0.7, 0.7), e=(0, 0, 0)); p.rect(0, H - 3, W, H, col=(0.7, 0.7, 0.7), e=(0, 0, 0))
     p.grime(0.06, seed, 4); return p
 
