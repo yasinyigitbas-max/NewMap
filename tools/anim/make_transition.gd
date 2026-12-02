@@ -15,12 +15,14 @@ func _initialize() -> void:
 	var to := ""
 	var gap := 24
 	var dist := 2.0
+	var n := 2            # frames copied from each clip
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--name="): nm = a.substr(7)
 		if a.begins_with("--from="): from = a.substr(7)
 		if a.begins_with("--to="): to = a.substr(5)
 		if a.begins_with("--gap="): gap = int(a.substr(6))
 		if a.begins_with("--dist="): dist = float(a.substr(7))
+		if a.begins_with("--n="): n = int(a.substr(4))
 	var A := _load(from.get_slice(":", 0))
 	var B := _load(to.get_slice(":", 0))
 	if A.is_empty() or B.is_empty(): quit(1); return
@@ -41,7 +43,13 @@ func _initialize() -> void:
 	anim.track_set_path(hp, "%s:mixamorig_Hips" % path)
 	var a1 := _hips(A, fa + 1)
 	var shift := Vector3(0.0, 0.0, a1.z + dist - _hips(B, fb).z)
-	var keys := [[0, A, fa, Vector3.ZERO], [1, A, fa + 1, Vector3.ZERO], [gap + 2, B, fb, shift], [gap + 3, B, fb + 1, shift]]
+	# n frames from each clip (Yasin, 2 Dec: "More clip frames": with 2 the AI stalled after the walk): the first clip's
+	# frames ending at fa+1, the second's starting at fb
+	var keys := []
+	for i in n:
+		keys.append([i, A, fa + 2 - n + i, Vector3.ZERO])
+	for i in n:
+		keys.append([n + gap + i, B, fb + i, shift])
 	for k: Array in keys:
 		var f: int = k[0]
 		var src: Dictionary = k[1]
@@ -50,7 +58,7 @@ func _initialize() -> void:
 		for bone: String in rot:
 			anim.rotation_track_insert_key(rot[bone], f / 30.0, _rot(src, bone, sf))
 		anim.position_track_insert_key(hp, f / 30.0, _hips(src, sf) + off)
-	anim.length = (gap + 3) / 30.0
+	anim.length = (2 * n + gap - 1) / 30.0
 	var lib := AnimationLibrary.new()
 	lib.add_animation(StringName(nm), anim)
 	var ap := AnimationPlayer.new()
@@ -62,8 +70,8 @@ func _initialize() -> void:
 	var err := doc.append_from_scene(root, state)
 	if err == OK:
 		err = doc.write_to_filesystem(state, ProjectSettings.globalize_path("res://OUT/anim/%s.glb" % nm))
-	print("TRANSITION %s: frames %d-%d of %s, then %d frames for the AI, then frames %d-%d of %s moved %.2f m ahead (the gap covers %.2f m): %s" % [
-			nm, fa, fa + 1, from.get_slice(":", 0), gap, fb, fb + 1, to.get_slice(":", 0), shift.z, dist, error_string(err)])
+	print("TRANSITION %s: frames %d-%d of %s, then %d frames for the AI, then frames %d-%d of %s moved %.2f m ahead (the gap covers %.2f m), keys at %s: %s" % [
+			nm, fa + 2 - n, fa + 1, from.get_slice(":", 0), gap, fb, fb + n - 1, to.get_slice(":", 0), shift.z, dist, str(keys.map(func(k): return k[0])), error_string(err)])
 	quit(0 if err == OK else 1)
 
 func _load(take: String) -> Dictionary:
