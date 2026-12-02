@@ -674,6 +674,7 @@ void TravBody::_physics_process(double dt) {
 		_step_acc = 0.0;
 	}
 	step_skip = false;
+	still_skip = false;
 	_probe_now = true;      // (perf-2x PERF_PROBES: probing unless a calm step below says otherwise; a move of his own always probes)
 	Dictionary s;
 	Object *tape_o = tape;
@@ -709,7 +710,19 @@ void TravBody::_physics_process(double dt) {
 		stick = stick.normalized();
 	}
 	bool want_low = (bool)s.get(SK("crouch"), false);
-	narrow = lite ? 0 : _narrow_now();
+	still_skip = false;
+	if (!lite && still_every > 1) {      // (2 Dec, he stands still: trav_body.h still_every)
+		const Vector3 at = get_global_position();
+		const bool still = state == GROUND && stairs == 0 && narrow == 0 && squeeze == 0 && hvel == ZERO
+				&& D(stick.length()) <= 0.05 && want_low == crouched && jump_timer <= 0.0 && land_hold <= 0.0 && !auto_on
+				&& !(bool)s.get(SK("jump"), false) && _wall == ZERO && D(at.distance_to(_still_at)) < 0.001;
+		_still_n = still ? _still_n + 1 : 0;
+		still_skip = still && (_still_n % still_every) != 0;
+		if (!still_skip) {
+			_still_at = at;
+		}
+	}
+	narrow = lite ? 0 : (still_skip ? narrow : _narrow_now());
 	if (want_low && !crouched && state == GROUND && jump_timer <= 0.0 && narrow == 0) {
 		_set_crouched(true);
 	} else if (crouched && (!want_low || narrow > 0) && can_stand()) {
@@ -737,7 +750,9 @@ void TravBody::_physics_process(double dt) {
 	}
 	stick_wish = _wish;
 	if (!lite) {
-		_find_squeeze();
+		if (!still_skip) {
+			_find_squeeze();
+		}
 	} else {
 		squeeze = 0;
 		squeeze_w = INFINITY;
@@ -774,7 +789,7 @@ void TravBody::_physics_process(double dt) {
 			_probe_n = 0;
 		}
 	}
-	if (_probe_now) {
+	if (_probe_now && !still_skip) {      // (2 Dec, he stands still: the stairs keep what they found)
 		_find_stairs(dt);
 	}
 	if (stairs != 0 && D(_wish.length()) > 0.05) {
@@ -831,7 +846,7 @@ void TravBody::_physics_process(double dt) {
 				}
 			}
 			hvel = _steer(hvel, wish, dt);
-			if (_probe_now) {
+			if (_probe_now && !still_skip) {      // (2 Dec, he stands still: nothing ahead to slow for)
 				_slow_for_rising_ground();
 			}
 			vy = 0.0;

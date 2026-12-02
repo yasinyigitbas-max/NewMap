@@ -865,8 +865,17 @@ void TravCharacter::_place_phones() {
 }
 
 double TravCharacter::_phase_offset(const String &n) {
+	// (2 Dec, the movement 10x study; the game's, not in the study) the clip's own number, read off its file once and kept:
+	// the same value as before, without a resource lookup two to four times a tick on stairs
+	const Variant k = n;
+	const Variant got = _phase_cache.get(k, Variant());
+	if (got.get_type() == Variant::FLOAT) {
+		return (double)got;
+	}
 	Ref<Resource> c = ResourceLoader::get_singleton()->load(vformat("res://traversal/character/clips/%s.res", n));
-	return fposmod((double)c->get("phase_offset"), (double)c->get("length"));
+	const double v = fposmod((double)c->get("phase_offset"), (double)c->get("length"));
+	_phase_cache[k] = v;
+	return v;
 }
 
 void TravCharacter::_on_jump_started(double push) {

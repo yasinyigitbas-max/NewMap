@@ -3,6 +3,9 @@
 // reference): the same names, the same numbers, the same order of work. The reasons for each thing are in the script.
 #include "trav_traverse.h"
 #include "trav_probe.h"
+#include "trav_body.h"
+#define TB_I(f) (tb ? (int)tb->f : (int)(int64_t)body->get(#f))
+#define TB_B(f) (tb ? (bool)tb->f : (bool)body->get(#f))
 
 #include "trav_math.h"
 
@@ -223,17 +226,20 @@ double TravTraverse::_at(const PackedFloat32Array &table, double t) {
 
 void TravTraverse::_physics_process(double _dt) {
 	TRAV_PM(TRAV_TRAVERSE);
-	if (body == nullptr || !enabled || (bool)body->call("in_move")) {
+	// (2 Dec, the movement 10x study; the game's, not in the study) the body's fields read directly when it is the C++ body
+	// (the same values as by name, without a lookup by name each); a script body: by name as before
+	TravBody *tb = Object::cast_to<TravBody>(body);
+	if (body == nullptr || !enabled || (tb ? tb->in_move() : (bool)body->call("in_move"))) {
 		return;
 	}
-	if ((bool)body->get("auto_on")) {
+	if (TB_B(auto_on)) {
 		record = Dictionary();
 		return;
 	}
 	_tick += 1;
-	Vector3 v = body->get("hvel");
-	double wish = D(((Vector3)body->get("_wish")).length());
-	if ((int)(int64_t)body->get("narrow") > 0 && (int)(int64_t)body->get("squeeze") != 3 && (int)(int64_t)body->get("state") == 0 && D(v.length()) < 0.1) {
+	Vector3 v = tb ? tb->hvel : (Vector3)body->get("hvel");
+	double wish = D((tb ? tb->_wish : (Vector3)body->get("_wish")).length());
+	if (TB_I(narrow) > 0 && TB_I(squeeze) != 3 && TB_I(state) == 0 && D(v.length()) < 0.1) {
 		_still += 1.0 / 60.0;
 		if (_still >= BALANCE_AFTER) {
 			_still = 0.0;
@@ -244,7 +250,7 @@ void TravTraverse::_physics_process(double _dt) {
 	} else {
 		_still = 0.0;
 	}
-	if ((int)(int64_t)body->get("squeeze") == 3) {
+	if (TB_I(squeeze) == 3) {
 		Vector3 sw = body->get("stick_wish");
 		if (D(sw.length()) < 0.05 || D(sw.normalized().dot(-(Vector3)body->get("ledge_out"))) < 0.5) {
 			record = Dictionary();
@@ -253,36 +259,36 @@ void TravTraverse::_physics_process(double _dt) {
 	}
 	if (_catch_next > 0) {
 		_catch_next -= 1;
-		if ((int)(int64_t)body->get("state") >= 2) {
+		if (TB_I(state) >= 2) {
 			body->set("from_jump", true);
 			body->set("_jump_still", true);
 			_catch_next = 0;
 		}
 	}
-	if ((int)(int64_t)body->get("state") >= 2 && _try_air(v)) {
+	if (TB_I(state) >= 2 && _try_air(v)) {
 		return;
 	}
-	if (_try_step_up(v, (Vector3)body->get("_wish"))) {
+	if (_try_step_up(v, (tb ? tb->_wish : (Vector3)body->get("_wish")))) {
 		return;
 	}
-	if ((bool)body->get("crouched") && (int)(int64_t)body->get("state") == 0 && wish > 0.05 && D(v.length()) > 0.2) {
+	if (TB_B(crouched) && TB_I(state) == 0 && wish > 0.05 && D(v.length()) > 0.2) {
 		if (_tick % AGAIN == 0) {
 			Dictionary rec = det()->call("measure", v.normalized());
 			double d = (double)rec.get("drop", (double)INFINITY);
 			if ((String)rec["kind"] == "drop" && d > (double)DOWN_BAND[0] + MEASURED_WITHIN && d <= (double)DOWN_BAND[1] + MEASURED_WITHIN) {
 				record = rec;
 				_try_climb_down(v.normalized(), d);
-				if (!(bool)body->call("in_move")) {
+				if (!(tb ? tb->in_move() : (bool)body->call("in_move"))) {
 					record = Dictionary();
 				}
 			}
 		}
 		return;
 	}
-	bool walking = (int)(int64_t)body->get("state") == 0 && !(bool)body->get("crouched") && D(v.length()) > 0.5 && wish > 0.05 && (int)(int64_t)body->get("stairs") == 0 && (int)(int64_t)body->get("terrain") == 0;
-	String key = (wish > (double)body->get("WALK") + 0.1 && D(v.length()) > RUN_FROM) ? "run" : "walk";
-	_narrow_ago = (int)(int64_t)body->get("narrow") > 0 ? 0 : _narrow_ago + 1;
-	if (_narrow_ago < 45 && (bool)body->get("run_asked")) {
+	bool walking = TB_I(state) == 0 && !TB_B(crouched) && D(v.length()) > 0.5 && wish > 0.05 && TB_I(stairs) == 0 && TB_I(terrain) == 0;
+	String key = (wish > (tb ? TravBody::WALK : (double)body->get("WALK")) + 0.1 && D(v.length()) > RUN_FROM) ? "run" : "walk";
+	_narrow_ago = TB_I(narrow) > 0 ? 0 : _narrow_ago + 1;
+	if (_narrow_ago < 45 && TB_B(run_asked)) {
 		key = "run";
 	}
 	Dictionary mv = MOVES[key];
@@ -293,7 +299,8 @@ void TravTraverse::_physics_process(double _dt) {
 	}
 	Vector3 dir = v.normalized();
 	if (record.is_empty()) {
-		Dictionary ahead = body->call("_ray_down", body->get_global_position() + mul(dir, maxf(LOOK, D(v.length()) * LOOK_TIME)));
+		const Vector3 ahead_at = body->get_global_position() + mul(dir, maxf(LOOK, D(v.length()) * LOOK_TIME));
+		Dictionary ahead = tb ? tb->_ray_down(ahead_at) : (Dictionary)body->call("_ray_down", ahead_at);
 		if (!ahead.is_empty() && D(((Vector3)ahead["position"]).y) > D(body->get_global_position().y) - GAP_DEEP_LEAST) {
 			return;
 		}

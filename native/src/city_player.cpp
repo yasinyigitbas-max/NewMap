@@ -1022,6 +1022,11 @@ void CityPlayer::set_traversal(bool p_on) {
 	trav = Object::cast_to<CharacterBody3D>((Object *)db->instantiate("TravBody"));
 	trav_s = Dictionary();
 	trav->set("tape", this);
+	// (2 Dec, the movement 10x study; the game's, not in the study; Yasin: "is there a way to make our traversal system MUCH
+	// MUCH CHEAPER") while he stands still his body's stairs / narrow / squeeze checks and his feet's ground rays look
+	// again every 6th step (0.1 s), not every step; the ground under him every step; anything that changes looks again
+	// at once (TravBody still_every)
+	trav->set("still_every", 6);
 	trav->set_name("TravBody");
 	get_parent()->add_child(trav);
 	trav->set_global_position(get_global_position());

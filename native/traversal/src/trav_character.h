@@ -202,6 +202,7 @@ protected:
 	void _phone_hold(Vector3 r_at[2], Basis r_basis[2], double r_w[2]);
 	void _phone_thumbs();
 	double _phase_offset(const String &n);
+	Dictionary _phase_cache;      // (2 Dec) clip name -> its phase offset, read once
 	void _set_mode(const String &m);
 	void _show(const String &input, double t);
 	void _seek();

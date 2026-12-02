@@ -134,6 +134,17 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 		_last_frame = fr;
 	}
 	TravBody *tb = Object::cast_to<TravBody>(bd);      // (28 Nov: its fields read directly; a script body: by name as before)
+	// (2 Dec, he stands still: TravBody still_every) a still step reads the last full step's ground rays; any other step
+	// casts them afresh, and only what it cast may be kept
+	const bool hold = tb && tb->still_skip;
+	if (!hold) {
+		_keep_in_ok = false;
+		for (int f = 0; f < 2; f++) {
+			_keep_g2_ok[f] = false;
+			_keep_gt_ok[f] = false;
+			_keep_gh_ok[f] = false;
+		}
+	}
 	bool on_ground = (tb ? tb->state : (int)(int64_t)bd->get("state")) == 0;
 	weight = move_toward(weight, on_ground ? 1.0 : 0.0, dt / WEIGHT_TIME);
 	if (on_ground && (tb ? (tb->in_move() && tb->move_landed) : (bd->has_method("in_move") && (bool)bd->call("in_move") && (bool)bd->get("move_landed")))) {
@@ -150,7 +161,15 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 	Vector3 hinge_at[2];
 	Vector3 want_in[2];
 	if (stand_on > 0.0 && on_ground && grounding) {
-		_onto(bd, sk, xf, feet_y, want_in);
+		if (hold && _keep_in_ok) {
+			want_in[0] = _keep_in[0];
+			want_in[1] = _keep_in[1];
+		} else {
+			_onto(bd, sk, xf, feet_y, want_in);
+			_keep_in[0] = want_in[0];
+			_keep_in[1] = want_in[1];
+			_keep_in_ok = true;
+		}
 	}
 	for (int f = 0; f < 2; f++) {
 		_in[f] = _in[f].lerp(mul(want_in[f], stand_on), (real_t)(1.0 - std::exp(-dt / IN_TIME)));
@@ -226,14 +245,26 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 		ankle += mul(_gap_in[f], fit_w > 0.0 ? fit_w : 1.0);
 		double want_g = feet_y;
 		Vector3 normal = UP;
+		trav::Hit ball_hit;      // (2 Dec) the ball's ground ray of this step, the very query the ball's goal asks again below
+		bool ball_cast = false;
 		if (grounding && on_ground) {
 			// the ball's and the ankle's ground rays, independent: one engine call (_ground's rays, docs/FAST_RAYS.md)
 			const Vector3 pr[4] = { V(D(ball.x), feet_y + REACH, D(ball.z)), V(D(ball.x), feet_y - REACH, D(ball.z)),
 				V(D(ankle.x), feet_y + REACH, D(ankle.z)), V(D(ankle.x), feet_y - REACH, D(ankle.z)) };
 			trav::Hit g2[2];
-			TRAV_RAYS_FROM(bd, pr, 2, g2);
+			if (hold && _keep_g2_ok[f]) {
+				g2[0] = _keep_g2[f][0];
+				g2[1] = _keep_g2[f][1];
+			} else {
+				TRAV_RAYS_FROM(bd, pr, 2, g2);
+				_keep_g2[f][0] = g2[0];
+				_keep_g2[f][1] = g2[1];
+				_keep_g2_ok[f] = true;
+			}
 			const trav::Hit &gb = g2[0];
 			const trav::Hit &ga = g2[1];
+			ball_hit = gb;
+			ball_cast = true;
 			if (!gb.is_empty()) {
 				want_g = D((gb.position).y);
 				normal = gb.normal;
@@ -299,7 +330,16 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 		}
 		Vector3 ball_goal = ball + V(0.0, lift, 0.0);
 		if (grounding && on_ground && !stepping) {
-			trav::Hit gt = _ground(bd, ball_goal, feet_y);
+			trav::Hit gt;
+			if (hold && _keep_gt_ok[f]) {
+				gt = _keep_gt[f];
+			} else {
+				// (2 Dec, the movement 10x study) the goal stands right over the ball (only its height was changed) at the same
+				// feet_y: _ground's ray is the ball's ray above, cast again; read it from there
+				gt = ball_cast ? ball_hit : _ground(bd, ball_goal, feet_y);
+				_keep_gt[f] = gt;
+				_keep_gt_ok[f] = true;
+			}
 			if (!gt.is_empty() && D((gt.normal).y) > 0.3) {
 				double off_t = D((ball_goal - gt.position).dot(gt.normal));
 				if (off_t < _toe_rest) {
@@ -309,7 +349,14 @@ void TravFootPlace::_process_modification_with_delta(double dt) {
 		}
 		ankle_goal[f] = ball_goal + tilt.xform(ankle - ball);
 		if (grounding && on_ground && !stepping) {
-			trav::Hit gh = _ground(bd, ankle_goal[f], feet_y);
+			trav::Hit gh;
+			if (hold && _keep_gh_ok[f]) {
+				gh = _keep_gh[f];
+			} else {
+				gh = _ground(bd, ankle_goal[f], feet_y);
+				_keep_gh[f] = gh;
+				_keep_gh_ok[f] = true;
+			}
 			if (!gh.is_empty() && D((gh.normal).y) > 0.3) {
 				double off = D((ankle_goal[f] - gh.position).dot(gh.normal));
 				if (off < _ankle_rest) {

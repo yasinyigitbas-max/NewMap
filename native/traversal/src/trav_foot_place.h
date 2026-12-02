@@ -83,6 +83,16 @@ private:
 	double _to_g[2] = { 0.0, 0.0 };
 	double _lump[2] = { 0.0, 0.0 };
 	bool _bound[2] = { false, false };
+	// (2 Dec, the movement 10x study; the game's, not in the study) a step on which he stands still (TravBody still_skip):
+	// the ground rays the last full step cast, kept and read again instead of cast again
+	trav::Hit _keep_g2[2][2];
+	trav::Hit _keep_gt[2];
+	trav::Hit _keep_gh[2];
+	Vector3 _keep_in[2];
+	bool _keep_g2_ok[2] = { false, false };
+	bool _keep_gt_ok[2] = { false, false };
+	bool _keep_gh_ok[2] = { false, false };
+	bool _keep_in_ok = false;
 	uint64_t _last_frame = 0;      // (the physics frame of the last call: a long gap is a fresh start, see the .cpp)
 
 	trav::Hit _ground(CharacterBody3D *bd, const Vector3 &at, double feet_y);

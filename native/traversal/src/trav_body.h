@@ -98,7 +98,7 @@ namespace godot {
 	X(move_landing) X(move_step) X(move_base) X(move_hand) X(move_soft) X(_wish_was_moving) X(narrow) X(stick_held) \
 	X(squeeze) X(stick_wish) X(squeeze_side) X(squeeze_w) X(ledge_wall) X(ledge_out) X(squeeze_mid) \
 	X(squeeze_across) X(_gap_mid) X(_gap_n) X(radius) X(stick_dir) X(cover_drop) X(act_held) X(act_now) X(phone) \
-	X(auto_on) X(auto_to) X(_text_was) X(_call_was) X(run_asked) X(crouched) X(last_sample) X(pace) X(lite) X(step_frames) X(probe_every)
+	X(auto_on) X(auto_to) X(_text_was) X(_call_was) X(run_asked) X(crouched) X(last_sample) X(pace) X(lite) X(step_frames) X(probe_every) X(still_every)
 
 class TravBody : public CharacterBody3D {
 	GDCLASS(TravBody, CharacterBody3D)
@@ -183,6 +183,19 @@ public:
 	int probe_every = 1;
 	int _probe_n = 0;
 	bool _probe_now = true;
+	// (2 Dec, the movement 10x study; the game's, not in the study; Yasin: "is there a way to make our traversal system
+	// MUCH MUCH CHEAPER", "movement is as close to what it is as possible") HE STANDS STILL (not lite: the player): no
+	// stick, no speed, on the ground off the stairs, nothing narrow or squeezed, no crouch or jump asked, and within a
+	// millimetre of where the last full look was taken. Then the world round him is asked again only every
+	// still_every-th step: the stairs, the narrow and squeeze checks, the rising ground, and his feet's ground rays
+	// (FootPlace reads still_skip). What they found the step before stays. The moment any of it changes, that very step
+	// looks again. The ground under him is still probed every step (the study: "Find the ground with your own downward
+	// probe every tick and do not trust `is_on_floor` or `is_on_wall`."). Set by the game's player; 1 (the lab, the
+	// crowd): as before.
+	int still_every = 1;
+	int _still_n = 0;
+	Vector3 _still_at = Vector3(INFINITY, INFINITY, INFINITY);
+	bool still_skip = false;
 	bool step_skip = false;
 	uint64_t _step_pf = ~0ull;
 	double _step_acc = 0.0;
