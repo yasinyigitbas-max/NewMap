@@ -142,5 +142,149 @@
    0.633,
    1.032
   ]
+ },
+ "cash_register": {
+  "group": "shared",
+  "file": "assets/coronado_kit/props/indoor_v2/shared/prop_cash_register_clean_near.glb",
+  "tris": 508,
+  "cap": 600,
+  "high_tris": 6240,
+  "tile": [
+   1024,
+   768,
+   256,
+   256
+  ],
+  "size_m": [
+   0.44,
+   0.395,
+   0.441
+  ]
+ },
+ "shop_counter": {
+  "group": "shared",
+  "file": "assets/coronado_kit/props/indoor_v2/shared/prop_shop_counter_clean_near.glb",
+  "tris": 548,
+  "cap": 1200,
+  "high_tris": 9032,
+  "tile": [
+   512,
+   0,
+   512,
+   512
+  ],
+  "size_m": [
+   1.82,
+   0.672,
+   0.96
+  ]
+ },
+ "drinks_fridge": {
+  "group": "shared",
+  "file": "assets/coronado_kit/props/indoor_v2/shared/prop_drinks_fridge_clean_near.glb",
+  "tris": 784,
+  "cap": 1200,
+  "high_tris": 35252,
+  "tile": [
+   0,
+   512,
+   512,
+   256
+  ],
+  "size_m": [
+   0.785,
+   0.789,
+   2.0
+  ]
+ },
+ "office_desk": {
+  "group": "office",
+  "file": "assets/coronado_kit/props/indoor_v2/office/prop_office_desk_clean_near.glb",
+  "tris": 708,
+  "cap": 1200,
+  "high_tris": 23276,
+  "tile": [
+   1536,
+   0,
+   512,
+   512
+  ],
+  "size_m": [
+   1.5,
+   0.755,
+   1.17
+  ]
+ },
+ "brochure_rack": {
+  "group": "shared",
+  "file": "assets/coronado_kit/props/indoor_v2/shared/prop_brochure_rack_clean_near.glb",
+  "tris": 740,
+  "cap": 600,
+  "high_tris": 7808,
+  "tile": [
+   1280,
+   768,
+   256,
+   256
+  ],
+  "size_m": [
+   0.52,
+   0.493,
+   1.535
+  ]
+ },
+ "display_table": {
+  "group": "shared",
+  "file": "assets/coronado_kit/props/indoor_v2/shared/prop_display_table_clean_near.glb",
+  "tris": 1172,
+  "cap": 1200,
+  "high_tris": 170172,
+  "tile": [
+   512,
+   512,
+   512,
+   256
+  ],
+  "size_m": [
+   1.36,
+   0.771,
+   0.908
+  ]
+ },
+ "potted_plant": {
+  "group": "shared",
+  "file": "assets/coronado_kit/props/indoor_v2/shared/prop_potted_plant_clean_near.glb",
+  "tris": 708,
+  "cap": 600,
+  "high_tris": 18468,
+  "tile": [
+   512,
+   768,
+   256,
+   256
+  ],
+  "size_m": [
+   0.55,
+   0.469,
+   0.857
+  ]
+ },
+ "indoor_bin": {
+  "group": "shared",
+  "file": "assets/coronado_kit/props/indoor_v2/shared/prop_indoor_bin_clean_near.glb",
+  "tris": 288,
+  "cap": 300,
+  "high_tris": 1696,
+  "tile": [
+   768,
+   768,
+   256,
+   256
+  ],
+  "size_m": [
+   0.294,
+   0.388,
+   0.542
+  ]
  }
 }

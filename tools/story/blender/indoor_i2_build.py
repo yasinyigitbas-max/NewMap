@@ -1082,7 +1082,7 @@ def brochure_rack():
             # the pocket: a bottom lip and a front plate, standing off the panel
             box((x, y, z0 + 0.025), (0.19, 0.008, 0.05), 'acrylic', bevel=0.002, segs=0)
             surface(lambda u, v, x=x, y=y: (x - 0.095 + u * 0.19, y + 0.004 + v * 0.15, zu(y + v * 0.15) + 0.05), 1, 1, 0.004, 'acrylic', axis='Y')
-            for sx2 in (-1, 1):
+            for sx2 in ((-1, 1) if HI else ()):         # the thin side walls: detail for the bake only
                 surface(lambda u, v, x=x, y=y, sx2=sx2: (x + sx2 * 0.095 - (0.004 if sx2 > 0 else 0), y + 0.004 + v * 0.15,
                                                           zu(y + v * 0.15) + u * 0.05), 1, 1, 0.004, 'acrylic', axis='Y')
             # the leaflet: on the lip, leaning back on the panel, taller than the pocket
@@ -1142,9 +1142,11 @@ def display_table():
 def potted_plant():
     """a rubber plant in a glazed teal pot standing in a terracotta saucer: soil in the pot, three woody stems, broad
     glossy leaves each on a short leaf stalk off its stem. 0.453 x 0.362 x 0.854"""
-    lathe([(0.0, 0.0), (0.16, 0.0), (0.165, 0.025), (0.155, 0.025), (0.15, 0.008), (0.0, 0.008)], 12, 'terracotta', segs_hi=48)
+    lathe([(0.0, 0.0), (0.16, 0.0), (0.165, 0.025), (0.155, 0.025), (0.15, 0.008), (0.0, 0.008)] if HI else
+          [(0.0, 0.0), (0.16, 0.0), (0.165, 0.025), (0.0, 0.025)], 12, 'terracotta', segs_hi=48)          # game version: no hidden floor
     lathe([(0.0, 0.008), (0.115, 0.008), (0.122, 0.02), (0.15, 0.20), (0.162, 0.30), (0.172, 0.305), (0.17, 0.33), (0.155, 0.33),
-           (0.15, 0.30), (0.145, 0.285), (0.0, 0.285)], 12, 'ceramic_teal', segs_hi=48)
+           (0.15, 0.30), (0.145, 0.285), (0.0, 0.285)] if HI else
+          [(0.0, 0.008), (0.118, 0.008), (0.15, 0.20), (0.165, 0.30), (0.172, 0.33), (0.15, 0.33), (0.0, 0.285)], 12, 'ceramic_teal', segs_hi=48)
     lathe([(0.0, 0.285), (0.145, 0.285), (0.144, 0.295), (0.07, 0.302), (0.0, 0.305)], 10, 'soil', segs_hi=40)
     rng = random.Random(4)
     stems = [((0.02, 0.29, 0.01), (0.04, 0.80, 0.02)), ((-0.03, 0.29, -0.02), (-0.12, 0.71, -0.05)), ((0.0, 0.29, 0.03), (0.10, 0.63, 0.07))]
