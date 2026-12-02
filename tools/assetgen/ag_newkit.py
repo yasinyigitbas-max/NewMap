@@ -7,7 +7,7 @@ node of its own, the shadow boxes, the collision and the marks (ag_marks.py; REA
 and report.json."""
 import json, os
 import numpy as np
-import ag_mesh, ag_front, ag_budget
+import ag_mesh, ag_front, ag_budget, ag_marks
 
 
 def srgb_to_lin(h):
@@ -30,7 +30,10 @@ def run(spec, spec_path, out_root, quiet=False):
     ob = m.build(name, tint, ao_dist=spec.get('ao_dist', 2.5), ao_strength=spec.get('ao_strength', 0.6))
     P, N, T, UV, C, U2, I = ag_mesh.corners(ob, lean=True)
     mat = ag_mesh.one_material(m.texset, os.path.join(out, name + '.glb'), wrap=m.wrap)
-    meshes = [dict(name=name, P=P, N=N, UV=UV, C=C, UV2=U2 if m.wrap else None, I=I, material=True)]
+    party = {side: round(float(spec.get('party', {}).get(side, f.Ht)), 3) for side, *_ in f.other_sides() if not (side == 'back' and not f.corner and 'back' not in spec.get('party', {}))}
+    meshes = [dict(name=name, P=P, N=N, UV=UV, C=C, UV2=U2 if m.wrap else None, I=I, material=True,
+                   extras={'kind': spec.get('kind'), 'class': f.cls, 'front_m': f.front_m, 'w': f.W, 'd': f.D, 'top': round(f.Ht, 3), 'storeys': f.n, 'party': party,
+                           'street_sides': ['front'] + ([spec.get('side', 'right')] if f.corner else [])})]
     tris = len(I) // 3; verts = len(P)
     for dn, hinge, faces, run_ in f.door_leaves():   # an opening door's leaf: a node of its own, so the game can swing it
         dp, du, di = [], [], []
@@ -40,13 +43,8 @@ def run(spec, spec_path, out_root, quiet=False):
         meshes.append(dict(name=dn, P=np.array(dp), N=np.array(dn_), UV=np.array(du), C=np.array([(0.85, 0.85, 0.85, 1.0)] * len(dp)), I=np.array(di), material=True,
                            translation=ag_mesh.b2g(tuple(hinge)), extras={'leaf': True, 'swings': 'about +y at its origin (the hinge), inward', 'w': f.dw, 'h': f.dh}))
         tris += len(di) // 3; verts += len(dp)
-    nodes = []
-    try:
-        import ag_marks
-        extra_meshes, nodes, marks_rep = ag_marks.pack(f)
-        meshes += extra_meshes
-    except ImportError:   # (step 3: the marks, the shadow boxes and the collision are not written into the glb yet)
-        marks_rep = None; ag_mesh.export_col(m.cols, os.path.join(out, '%s_col.glb' % name))
+    extra_meshes, nodes, marks_rep = ag_marks.pack(f)   # the shadow boxes, the collision, the marks
+    meshes += extra_meshes
     ag_mesh.write_scene(os.path.join(out, name + '.glb'), meshes, mat, nodes)
     t_tiles, w_tiles = raw_count(spec, 'tiles'); t_wrap, w_wrap = raw_count(spec, 'wrap')
     rep = {'name': name, 'kind': spec.get('kind'), 'class': f.cls, 'about': spec.get('about', ''), 'spec': os.path.relpath(os.path.abspath(spec_path), ag_mesh.ROOT).replace(os.sep, '/'),

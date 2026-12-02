@@ -134,6 +134,7 @@ func _load(path: String) -> Node3D:
 		if mi.name.begins_with("shadow") or mi.name.begins_with("col"): mi.visible = false   # (the shadow boxes and the collision are not drawn)
 		else: mi.material_override = mat_
 	sc.set_meta("marks", _marks_of(j))
+	sc.set_meta("info", j["nodes"][0].get("extras", {}) if j.has("nodes") else {})
 	return sc
 
 func _marks_of(j: Dictionary) -> Array:
@@ -201,6 +202,19 @@ func _hang_signs(marks: Array) -> void:
 				st.set_normal(-n); st.set_color(Color(1, 1, 1, 1)); st.set_uv(UB[i]); st.add_vertex(P[i] - n * 0.04)
 		var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = mat; holder.add_child(mi)
 
+func _neighbours(info: Dictionary) -> void:
+	# (for the picture only: plain grey blocks where the model was made to touch its neighbours, as tall as the spec says)
+	if not info.has("party"): return
+	var w: float = info["w"]; var d: float = info["d"]; var p: Dictionary = info["party"]
+	var gm := StandardMaterial3D.new(); gm.albedo_color = Color(0.52, 0.52, 0.53)
+	for side in p.keys():
+		var h: float = p[side]; var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); mi.mesh = bm; mi.material_override = gm; mi.name = "neighbour"
+		match side:
+			"left": bm.size = Vector3(12, h, d); mi.position = Vector3(-6.0, h / 2, -d / 2)
+			"right": bm.size = Vector3(12, h, d); mi.position = Vector3(w + 6.0, h / 2, -d / 2)
+			"back": bm.size = Vector3(w, h, 12); mi.position = Vector3(w / 2, h / 2, -d - 6.0)
+		holder.add_child(mi)
+
 func _set_night(on: bool) -> void:
 	sun.light_energy = 0.03 if on else 1.15
 	sun.light_color = Color(0.6, 0.7, 1.0) if on else Color(1, 1, 1)
@@ -219,7 +233,7 @@ func _setup(job: Array) -> void:
 	var c := ab.get_center(); var r := ab.size.length() * 0.5
 	var v: String = job[2]
 	_set_night(v == "night")
-	if v in ["street", "night", "open", "marks", "quarter"]: _hang_signs(marks)
+	if v in ["street", "night", "open", "marks", "quarter"]: _hang_signs(marks); _neighbours(sc.get_meta("info"))
 	cam.fov = 38
 	match v:
 		"front":
@@ -240,8 +254,11 @@ func _setup(job: Array) -> void:
 					if str(e.get("kind", "")) == "lamp":
 						var l := OmniLight3D.new(); l.position = e["pos"] + _v3(e.get("normal", [0, 0, 1])) * 0.3; l.omni_range = 7.0; l.light_energy = 1.6; l.light_color = Color(1.0, 0.78, 0.5); holder.add_child(l)
 		"quarter":
+			# (from the far pavement, off to one side; a corner is seen from beyond its corner)
 			cam.fov = 60
-			cam.position = Vector3(ab.end.x + 5.0, 1.6, 13.0); cam.look_at(Vector3(c.x, ab.size.y * 0.42, 0.0))
+			var info: Dictionary = sc.get_meta("info"); var ww: float = info.get("w", ab.size.x)
+			if (info.get("street_sides", []) as Array).has("right"): cam.position = Vector3(ww + 11.0, 1.6, 12.0); cam.look_at(Vector3(ww - 2.0, 4.0, -2.0))
+			else: cam.position = Vector3(ww + 4.0, 1.6, 13.0); cam.look_at(Vector3(ww * 0.45, 4.2, 0.0))
 		"open":
 			cam.fov = 60
 			var dpos := Vector3(c.x, 0, 0); var found := false
