@@ -92,7 +92,7 @@
  "cafe_table": {
   "group": "food",
   "file": "assets/coronado_kit/props/indoor_v2/food/prop_cafe_table_clean_near.glb",
-  "tris": 576,
+  "tris": 544,
   "cap": 600,
   "high_tris": 4064,
   "tile": [

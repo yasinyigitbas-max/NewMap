@@ -895,9 +895,17 @@ def cash_register():
 
 
 def shop_counter():
-    """a retail counter: a grey laminate top overhanging a slatted oak front (the customer side, -Z) screwed to a
-    backing panel, cream laminate ends and a middle divider, open shelves on the staff side (+Z) with stock on them, a
-    black kick plinth set back under it all. 1.82 x 0.672, top at 0.96 (the old one's 1.09 counted a till on top)"""
+    """a retail counter: a grey laminate top overhanging a slatted oak front (the customer side, +Z, as the old one)
+    screwed to a backing panel, cream laminate ends and a middle divider, open shelves on the staff side (-Z, where
+    the old one has its drawers) with stock on them, a black kick plinth set back under it all. 1.82 x 0.672, top at
+    0.96 (the old one's 1.09 counted a till on top). Built with the customer side at -Z, then turned round."""
+    first = len(PARTS)
+    _shop_counter_body()
+    for bm, _, _ in PARTS[first:]:
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi, 3, 'Z'))
+
+
+def _shop_counter_body():
     W, D, H = 1.82, 0.672, 0.96
     tt = 0.035
     yt = H - tt
