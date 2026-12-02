@@ -42,6 +42,27 @@ const WALK := {
 	"stand_elbow": 12.0,       # standing: elbows bent, deg (NOT in the study)
 }
 
+# The run, for ONE pose in the middle of a run (Yasin, 2 Dec: "first try a shorter run, then add the pose"; the AI ran
+# 12 m from two standing poses by backing up, crouching, then dashing at 8 m/s). The study's run: 2.5-4.5 m/s, stride
+# 2.96 m at the body's 4.5 m/s run, each foot down 31 % of the stride (a flight phase), rise and fall 8-9.5 cm, knee
+# 94-119 in swing (119 at 4.5 m/s), hip 44-61 forward (60.5) and 11.8 back, ankle 26.8 up and 23.2 down, feet 0.08 m
+# apart. A 20-frame stride: 0.667 s, 180 steps a minute, 4.44 m/s at 2.96 m.
+const RUN := {
+	"stride_t": 20.0 / 30.0, "stride": 2.96,
+	"stance": 0.31,
+	"bob": 0.085, "sway": 0.020,
+	"turn": 16.0, "drop": 10.0, "tilt": 5.0,     # (NOT in the study: running pelvis ranges)
+	"width": 0.08,
+	"heel_up": 5.0, "toe_off": 60.0,             # a flatter landing than a walk's heel strike (NOT in the study)
+	"flat_at": 0.08, "heel_rise": 0.35,          # (NOT in the study)
+	"hip_peak": 60.0, "knee_peak": 119.0,
+	"swing_up": 12.0, "lift_off": 0.08,          # (NOT in the study)
+	"low": 0.06, "back": 0.10,                   # (NOT in the study)
+	"lean": 8.0,                                 # trunk forward (NOT in the study)
+	"arm": 30.0, "elbow": 85.0,                  # (NOT in the study)
+	"stand_w": 0.10, "stand_low": 0.012, "stand_hips_z": 0.02, "stand_elbow": 12.0,
+}
+
 # The swing of normal gait, from toe-off (60 % of the stride) to heel strike (100 %), every 5 %: hip forward and knee
 # bend in degrees (the shape of published normal-gait curves; their peaks are scaled to the study's: hip 25, knee 60).
 const SWING_HIP := [-2.0, 3.0, 12.0, 18.0, 23.0, 26.0, 27.0, 26.0, 25.0]
@@ -92,7 +113,7 @@ func _initialize() -> void:
 		# the heel: under the ankle, 2.8 cm behind it, on the ground (Cascadeur's rig puts its heel point there)
 		heel_off[side] = Vector3(ankle.x - 0.003 * s, 0.012, ankle.z - 0.028) - ankle
 		ball_off[side] = _g("%sToeBase" % side).origin - ankle
-	var p: Dictionary = WALK.duplicate()
+	var p: Dictionary = (RUN if take.begins_with("start_mid_finish") else WALK).duplicate()
 	for a in args:        # --set=name=value: try a number without editing the file
 		if a.begins_with("--set="):
 			var kv := a.substr(6).split("=")
@@ -111,7 +132,28 @@ func _initialize() -> void:
 	var meas := Measure.new()
 	meas.toe_rest = rad_to_deg(-asin(clampf((_g("LeftToeBase").origin - _g("LeftFoot").origin).normalized().cross((_g("LeftToe_End").origin - _g("LeftToeBase").origin).normalized()).dot(Vector3.RIGHT), -1.0, 1.0)))
 	meas.ankle_rest = rad_to_deg((_g("LeftFoot").origin - _g("LeftLeg").origin).normalized().angle_to((_g("LeftToeBase").origin - _g("LeftFoot").origin).normalized()))
-	if take.begins_with("start_finish"):
+	if take.begins_with("start_mid_finish"):
+		# STANDING, ONE RUNNING POSE HALFWAY, STANDING (Yasin, 2 Dec: "then add the pose"): frame 0 the standing pose;
+		# frame at/2 a running stride (the left foot coming down, the right leg folded behind) with the hips halfway;
+		# frame "at" the standing pose "dist" ahead. The AI fills both halves (Run), then AutoPhysics.
+		var dist := float(p.get("dist", 12.0))
+		var at := int(p.get("at", 110.0))
+		var mid := at / 2
+		p["shift"] = dist * 0.5 - _g("Hips").origin.z
+		p["extra_low"] = 0.0
+		var run_pose := _pose_walk(p, 0.0, meas)
+		for tries in 4:
+			if short_most < 0.001: break
+			p["extra_low"] = float(p.extra_low) + short_most * 1.2
+			run_pose = _pose_walk(p, 0.0, meas)
+		frames = at + 1
+		anim.length = at / FPS
+		_key(anim, tracks, hips_pos, 0.0, _pose_stand(p, 0.0))
+		_key(anim, tracks, hips_pos, mid / FPS, run_pose)
+		_key(anim, tracks, hips_pos, at / FPS, _pose_stand(p, dist))
+		print("LOCO standing at 0, a running stride at frame %d (hips %.1f m ahead, %.1f cm lower for the landing foot to reach, %.1f cm short after), standing %.1f m ahead at %d" % [
+				mid, dist * 0.5, float(p.extra_low) * 100.0, short_most * 100.0, dist, at])
+	elif take.begins_with("start_finish"):
 		# START AND FINISH ONLY (Yasin, 2 Dec: "just make start and finish pose"): the shared standing pose at frame 0,
 		# and the same pose "dist" metres ahead at frame "at". Everything between is Cascadeur's AI inbetweening (it
 		# fills up to 120 frames between two keys), then AutoPhysics.
@@ -132,6 +174,7 @@ func _initialize() -> void:
 		# the walk shifted ahead so that its first back foot (the right, k = -1) is where the standing feet are (z 0)
 		var shift := -(_plant(p, "Right", -1.0, -1.0, v, T, 0.5)).z
 		p["shift"] = shift
+		p["from_stand"] = true
 		var keys := {0: _pose_stand(p), 15: _pose_stand(p)}
 		var steps := int(p.get("steps", 6.0))
 		for i in steps:
@@ -308,7 +351,7 @@ func _plant(p: Dictionary, side: String, sgn: float, k: float, v: float, T: floa
 	var t_mid := (k + off + 0.5 * float(p.stance)) * T
 	var ankle0: Vector3 = _g("%sFoot" % side).origin
 	var x := sgn * 0.5 * float(p.width)
-	if p.has("shift") and k + off < 0.0:
+	if p.get("from_stand", false) and k + off < 0.0:
 		x = sgn * float(p.stand_w)          # (a foot put down before the walk began: where he stood)
 	return Vector3(x, ankle0.y, _g("Hips").origin.z + v * t_mid - float(p.back) + float(p.get("shift", 0.0)))
 
