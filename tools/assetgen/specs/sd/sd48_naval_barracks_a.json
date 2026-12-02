@@ -1,0 +1,44 @@
+{
+ "kind": "tower",
+ "about": "Navy barracks: a 3-storey stucco slab with punched windows, stair ends, a flat roof.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -30,
+   "y0": -8,
+   "x1": 30,
+   "y1": 8,
+   "floors": 3,
+   "floor_h": 3.2,
+   "facade": "punched",
+   "wall": "W_stucco",
+   "window": "O_win_dh_white",
+   "bay": 3.0,
+   "pier_w": 0.6,
+   "doors": [
+    [
+     "front",
+     -15,
+     "O_apt_door"
+    ],
+    [
+     "front",
+     15,
+     "O_apt_door"
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_stucco": "#dcd3bf"
+ },
+ "class": "warehouse",
+ "name": "sd48_naval_barracks_a"
+}

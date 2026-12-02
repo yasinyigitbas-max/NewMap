@@ -1,0 +1,57 @@
+{
+ "name": "sd38_county_admin_a",
+ "class": "tower",
+ "budget": 800,
+ "about": "County administration building: 7 storeys, a Spanish-revival-reading stucco grid, a tiled-reading penthouse.",
+ "spec": "tools/assetgen/specs/sd/sd38_county_admin_a.json",
+ "tris": 580,
+ "verts": 1144,
+ "by_part": {
+  "pier": 296,
+  "spandrel": 168,
+  "parapet": 24,
+  "ac": 20,
+  "wall": 16,
+  "cornice": 16,
+  "opening": 10,
+  "canopy": 10,
+  "plinth": 8,
+  "glass": 8,
+  "roof": 2,
+  "penthouse": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "580 tris (cap 800 = 100 x 8 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 31.6 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 4)"
+  }
+ ]
+}

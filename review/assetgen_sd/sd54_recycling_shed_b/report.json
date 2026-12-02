@@ -1,0 +1,66 @@
+{
+ "name": "sd54_recycling_shed_b",
+ "class": "warehouse",
+ "budget": 500,
+ "about": "Scrap yard office and shed: a low concrete shed with two roll-ups and a hip roof.",
+ "spec": "tools/assetgen/specs/sd/sd54_recycling_shed_b.json",
+ "tris": 154,
+ "verts": 302,
+ "by_part": {
+  "downspout": 40,
+  "ridge": 20,
+  "eave": 16,
+  "gutter": 16,
+  "sill": 16,
+  "opening": 14,
+  "base": 14,
+  "wall": 8,
+  "roof": 6,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "154 tris (cap 500)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "7 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

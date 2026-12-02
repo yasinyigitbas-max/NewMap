@@ -1,0 +1,51 @@
+{
+ "name": "sd08_sro_hotel_b",
+ "class": "apartment",
+ "budget": 875,
+ "about": "SRO hotel, 1920s stucco: 4 storeys, a central entry, ribbon-like window pairs, a cornice.",
+ "spec": "tools/assetgen/specs/sd/sd08_sro_hotel_b.json",
+ "tris": 222,
+ "verts": 428,
+ "by_part": {
+  "opening": 158,
+  "wall": 24,
+  "ac": 20,
+  "parapet": 16,
+  "plinth": 2,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "222 tris (cap 875 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "2 tiers, 13.8 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 4)"
+  }
+ ]
+}

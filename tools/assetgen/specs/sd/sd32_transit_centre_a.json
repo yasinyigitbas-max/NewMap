@@ -1,0 +1,41 @@
+{
+ "kind": "tower",
+ "about": "Transit centre building: a glass waiting hall with a long canopy front, a stucco office end.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -20,
+   "y0": -8,
+   "x1": 20,
+   "y1": 8,
+   "floors": 1,
+   "floor_h": 6.0,
+   "facade": "shop",
+   "wall": "W_concrete",
+   "bay": 5.0,
+   "pier_w": 0.6,
+   "sign": "SG_emergency",
+   "awning": "AW_navy",
+   "shop_sides": [
+    "front",
+    "back"
+   ],
+   "awning_sides": [
+    "front",
+    "back"
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "S_wconcrete": "#d3d0c8"
+ },
+ "class": "civic",
+ "name": "sd32_transit_centre_a"
+}

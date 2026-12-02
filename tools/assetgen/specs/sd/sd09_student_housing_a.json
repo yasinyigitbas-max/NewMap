@@ -1,0 +1,49 @@
+{
+ "kind": "tower",
+ "about": "Student housing block: 6 storeys, two-tone stucco, a study-lounge glass corner on the ground floor.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -25,
+   "y0": -9,
+   "x1": 25,
+   "y1": 9,
+   "floors": 1,
+   "floor_h": 4.2,
+   "facade": "shop",
+   "wall": "W_concrete",
+   "storefront": "O_storefront",
+   "bay": 5.0,
+   "pier_w": 0.6,
+   "shop_sides": [
+    "front",
+    "right"
+   ]
+  },
+  {
+   "x0": -25,
+   "y0": -9,
+   "x1": 25,
+   "y1": 9,
+   "floors": 5,
+   "floor_h": 3.0,
+   "facade": "punched",
+   "wall": "W_stucco",
+   "window": "O_apt_slider",
+   "bay": 3.1,
+   "pier_w": 0.6
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_stucco": "#e6dccb"
+ },
+ "class": "apartment_large",
+ "name": "sd09_student_housing_a"
+}

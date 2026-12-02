@@ -1,0 +1,76 @@
+{
+ "name": "sd07_mobile_home_b",
+ "class": "house",
+ "budget": 375,
+ "about": "Double-wide manufactured home: 18 x 8 m, a pitched comp roof, an attached carport-side porch.",
+ "spec": "tools/assetgen/specs/sd/sd07_mobile_home_b.json",
+ "tris": 364,
+ "verts": 722,
+ "by_part": {
+  "rail": 50,
+  "sill": 48,
+  "downspout": 40,
+  "porch_post": 36,
+  "opening": 26,
+  "eave": 24,
+  "steps": 24,
+  "trim": 16,
+  "corner": 16,
+  "meter": 14,
+  "wall": 10,
+  "base": 10,
+  "gutter": 8,
+  "shutter": 8,
+  "porch": 8,
+  "porch_roof": 8,
+  "roof": 6,
+  "ridge": 4,
+  "vent": 4,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "364 tris (cap 375)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "13 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: base, gutter, rail, sill; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

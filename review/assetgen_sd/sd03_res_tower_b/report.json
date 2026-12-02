@@ -1,0 +1,218 @@
+{
+ "name": "sd03_res_tower_b",
+ "class": "tower",
+ "budget": 3900,
+ "about": "38-storey residential tower: stucco with punched windows and balconies, two setbacks, a water tank on the roof.",
+ "spec": "tools/assetgen/specs/sd/sd03_res_tower_b.json",
+ "tris": 3818,
+ "verts": 7620,
+ "by_part": {
+  "opening": 2074,
+  "balcony": 1050,
+  "trim": 420,
+  "fin": 144,
+  "wall": 48,
+  "parapet": 32,
+  "cornice": 16,
+  "canopy": 10,
+  "plinth": 8,
+  "glass": 8,
+  "roof": 6,
+  "penthouse": 2
+ },
+ "dropped": [
+  [
+   "ac",
+   3,
+   10
+  ],
+  [
+   "ac",
+   3,
+   10
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "tank",
+   2,
+   32
+  ],
+  [
+   "opening",
+   2,
+   2
+  ],
+  [
+   "opening",
+   2,
+   2
+  ],
+  [
+   "opening",
+   2,
+   2
+  ],
+  [
+   "opening",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "floorline",
+   2,
+   2
+  ],
+  [
+   "trim",
+   2,
+   1470
+  ]
+ ],
+ "col_boxes": 4,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "3818 tris (cap 3900 = 100 x 39 storeys: a quarter of the kit's 400 a storey); dropped: 32 features"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "3 tiers, 123.3 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "4 boxes (cap 4)"
+  }
+ ]
+}

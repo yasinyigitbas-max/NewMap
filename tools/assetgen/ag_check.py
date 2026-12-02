@@ -108,9 +108,10 @@ def check(h, spec):
     # detail floor
     if True:
         parts = h.m.tris_by_part()
-        need = dict(DETAIL_FLOOR)
+        need = dict(DETAIL_FLOOR) if 'require' not in spec else {k: k for k in spec['require']}   # (a non-house says what it must keep)
         p = h.S.get('porch')
         if p and p.get('floor', h.blocks[p.get('block', 0)].floor) > 0.3: need['rail'] = 'porch railings'
+        if spec.get('require') is not None: need = {k: k for k in spec['require']}
         alt = {'shutter': ('shutter', 'surround'), 'chimney': ('chimney', 'roof_feature')}   # (or its equivalent: a modern's deep surrounds, a flat roof's hatch)
         if all(b.roof_spec['type'] == 'flat' for b in h.blocks):
             for k in ('gutter', 'downspout'): need.pop(k, None)   # (a parapet roof drains inside: no eaves)

@@ -1,0 +1,53 @@
+{
+ "name": "sd66_parking_garage_b",
+ "class": "warehouse",
+ "budget": 500,
+ "about": "Parking structure with ground-floor shops: retail along the street, 4 decks above.",
+ "spec": "tools/assetgen/specs/sd/sd66_parking_garage_b.json",
+ "tris": 300,
+ "verts": 584,
+ "by_part": {
+  "pier": 128,
+  "spandrel": 96,
+  "opening": 32,
+  "parapet": 24,
+  "wall": 8,
+  "glass": 8,
+  "plinth": 2,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "300 tris (cap 500 = 100 x 5 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "2 tiers, 16.5 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 4)"
+  }
+ ]
+}

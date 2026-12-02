@@ -1,0 +1,57 @@
+{
+ "name": "sd02_midrise_condo_b",
+ "class": "tower",
+ "budget": 1500,
+ "about": "14-storey condo: a concrete grid frame with glass, a lobby podium, a crown of fins.",
+ "spec": "tools/assetgen/specs/sd/sd02_midrise_condo_b.json",
+ "tris": 890,
+ "verts": 1764,
+ "by_part": {
+  "spandrel": 336,
+  "crown_fins": 240,
+  "pier": 176,
+  "opening": 42,
+  "parapet": 24,
+  "ac": 20,
+  "cornice": 16,
+  "canopy": 10,
+  "wall": 8,
+  "plinth": 8,
+  "glass": 8,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "890 tris (cap 1500 = 100 x 15 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 48.9 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 4)"
+  }
+ ]
+}

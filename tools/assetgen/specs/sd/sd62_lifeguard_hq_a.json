@@ -1,0 +1,63 @@
+{
+ "kind": "tower",
+ "about": "Lifeguard headquarters: two storeys of stucco, a glass observation floor on top, roll-ups for the vehicles.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -10,
+   "y0": -7,
+   "x1": 10,
+   "y1": 7,
+   "floors": 1,
+   "floor_h": 4.2,
+   "facade": "punched",
+   "wall": "W_stucco",
+   "window": "O_apt_slider",
+   "bay": 5.0,
+   "pier_w": 0.6,
+   "doors": [
+    [
+     "front",
+     -5,
+     "O_rollup"
+    ],
+    [
+     "front",
+     5,
+     "O_rollup"
+    ],
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "blank": [
+    "front"
+   ]
+  },
+  {
+   "x0": -6,
+   "y0": -5,
+   "x1": 6,
+   "y1": 5,
+   "floors": 1,
+   "floor_h": 3.4,
+   "facade": "curtain",
+   "bay": 2.4
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 1
+ },
+ "tints": {
+  "W_stucco": "#f2f0ea",
+  "S_glass": "#5f8ea6"
+ },
+ "class": "corner_shop",
+ "name": "sd62_lifeguard_hq_a"
+}

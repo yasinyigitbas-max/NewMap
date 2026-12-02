@@ -1,0 +1,88 @@
+{
+ "about": "Cargo transit shed, concrete: flat roof, roll-ups on both long sides.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_concrete",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -35.0,
+   "y0": -14.0,
+   "x1": 35.0,
+   "y1": 14.0,
+   "floor": 0.0,
+   "plate": 8.0,
+   "roof": {
+    "type": "flat",
+    "parapet": 0.8
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -24,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": -8,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 8,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 24,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "back",
+   "at": -16,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "back",
+   "at": 0,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "back",
+   "at": 16,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  }
+ ],
+ "tints": {
+  "W_concrete": "#c2bdb2"
+ },
+ "class": "warehouse",
+ "require": [
+  "roof_feature"
+ ],
+ "name": "sd46_transit_shed_b"
+}

@@ -1,0 +1,44 @@
+{
+ "kind": "tower",
+ "about": "Suburban office building, 3 storeys: tinted glass bands between concrete spandrels, a glass entry.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -30,
+   "y0": -14,
+   "x1": 30,
+   "y1": 14,
+   "floors": 3,
+   "floor_h": 4.0,
+   "facade": "ribbon",
+   "wall": "W_concrete",
+   "window": "O_ribbon",
+   "bay": 6.0,
+   "pier_w": 0.8,
+   "doors": [
+    [
+     "front",
+     0,
+     "O_civic_door"
+    ],
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "S_wconcrete": "#d7d2c8"
+ },
+ "class": "apartment_large",
+ "name": "sd14_office_park_a"
+}

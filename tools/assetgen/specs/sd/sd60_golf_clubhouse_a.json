@@ -1,0 +1,166 @@
+{
+ "about": "Golf clubhouse: a long Spanish-style single storey under a hipped tile roof, French doors onto a terrace, a tower.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_stucco",
+  "roof": "R_clay",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_casement",
+  "door": "O_apt_door",
+  "small": "O_small_white",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -16,
+   "y0": -8,
+   "x1": 16,
+   "y1": 8,
+   "floor": 0.3,
+   "plate": 4.4,
+   "roof": {
+    "type": "hip",
+    "rise": 2.6,
+    "overhang": 0.7
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -13.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -9.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -5.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door",
+   "style": "O_civic_door",
+   "w": 1.8,
+   "h": 2.8
+  },
+  {
+   "side": "front",
+   "at": 5.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 9.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 13.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -12,
+   "kind": "slider",
+   "style": "O_patio",
+   "w": 1.8
+  },
+  {
+   "side": "back",
+   "at": -6,
+   "kind": "slider",
+   "style": "O_patio",
+   "w": 1.8
+  },
+  {
+   "side": "back",
+   "at": 0,
+   "kind": "slider",
+   "style": "O_patio",
+   "w": 1.8
+  },
+  {
+   "side": "back",
+   "at": 6,
+   "kind": "slider",
+   "style": "O_patio",
+   "w": 1.8
+  },
+  {
+   "side": "back",
+   "at": 12,
+   "kind": "slider",
+   "style": "O_patio",
+   "w": 1.8
+  },
+  {
+   "side": "left",
+   "at": -3.5,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": 3.5,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": -3.5,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": 3.5,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  }
+ ],
+ "tints": {
+  "W_stucco": "#efe0c4"
+ },
+ "class": "civic",
+ "chimney": {
+  "x0": -19.0,
+  "y0": -2,
+  "x1": -16.05,
+  "y1": 1,
+  "top": 9.0,
+  "through": "side",
+  "region": "W_stucco",
+  "cap": "pyramid",
+  "cap_h": 2.5
+ },
+ "require": [
+  "gutter",
+  "downspout",
+  "sill"
+ ],
+ "name": "sd60_golf_clubhouse_a"
+}

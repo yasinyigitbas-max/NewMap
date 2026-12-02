@@ -1,0 +1,67 @@
+{
+ "name": "sd45_shipyard_hall_a",
+ "class": "warehouse",
+ "budget": 500,
+ "about": "Shipyard fabrication hall: a tall metal-clad shed with two big doors to the yard, clerestory windows.",
+ "spec": "tools/assetgen/specs/sd/sd45_shipyard_hall_a.json",
+ "tris": 182,
+ "verts": 362,
+ "by_part": {
+  "sill": 40,
+  "downspout": 40,
+  "opening": 28,
+  "eave": 24,
+  "base": 16,
+  "wall": 10,
+  "gutter": 8,
+  "roof": 4,
+  "ridge": 4,
+  "vent": 4,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "182 tris (cap 500)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "14 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

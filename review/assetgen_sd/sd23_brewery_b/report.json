@@ -1,0 +1,66 @@
+{
+ "name": "sd23_brewery_b",
+ "class": "warehouse",
+ "budget": 500,
+ "about": "Brewery in a sawtooth-era warehouse: siding walls, a low hip, a row of roll-ups at the loading side.",
+ "spec": "tools/assetgen/specs/sd/sd23_brewery_b.json",
+ "tris": 200,
+ "verts": 394,
+ "by_part": {
+  "sill": 44,
+  "downspout": 40,
+  "opening": 30,
+  "ridge": 20,
+  "eave": 16,
+  "gutter": 16,
+  "base": 16,
+  "wall": 8,
+  "roof": 6,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "200 tris (cap 500)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "15 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

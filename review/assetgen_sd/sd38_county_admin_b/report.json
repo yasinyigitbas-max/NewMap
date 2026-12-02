@@ -1,0 +1,54 @@
+{
+ "name": "sd38_county_admin_b",
+ "class": "tower",
+ "budget": 600,
+ "about": "County operations building: 5 storeys of precast ribbon windows, a glass entry pavilion.",
+ "spec": "tools/assetgen/specs/sd/sd38_county_admin_b.json",
+ "tris": 278,
+ "verts": 540,
+ "by_part": {
+  "opening": 102,
+  "reveal": 80,
+  "wall": 24,
+  "ac": 20,
+  "cornice": 16,
+  "parapet": 16,
+  "canopy": 10,
+  "plinth": 8,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "278 tris (cap 600 = 100 x 6 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 24.0 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 4)"
+  }
+ ]
+}

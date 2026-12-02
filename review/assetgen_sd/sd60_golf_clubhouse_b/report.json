@@ -1,0 +1,66 @@
+{
+ "name": "sd60_golf_clubhouse_b",
+ "class": "civic",
+ "budget": 1250,
+ "about": "Golf clubhouse, modern: a flat roof, deep window surrounds, a glass pro-shop front.",
+ "spec": "tools/assetgen/specs/sd/sd60_golf_clubhouse_b.json",
+ "tris": 516,
+ "verts": 978,
+ "by_part": {
+  "surround": 308,
+  "sill": 88,
+  "opening": 46,
+  "wall": 16,
+  "parapet": 16,
+  "steps": 16,
+  "roof_feature": 10,
+  "base": 10,
+  "roof": 2,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "516 tris (cap 1250)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "23 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: roof_feature, sill, surround; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

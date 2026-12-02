@@ -1,0 +1,43 @@
+{
+ "kind": "tower",
+ "about": "County administration building: 7 storeys, a Spanish-revival-reading stucco grid, a tiled-reading penthouse.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -24,
+   "y0": -14,
+   "x1": 24,
+   "y1": 14,
+   "floors": 7,
+   "floor_h": 3.8,
+   "facade": "grid",
+   "wall": "W_stucco",
+   "bay": 3.0,
+   "pier_w": 0.9
+  }
+ ],
+ "crown": {
+  "type": "penthouse",
+  "h": 4.5
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_stucco": "#efe4cf",
+  "S_stucco": "#efe4cf"
+ },
+ "podium": {
+  "h": 5.0,
+  "wall": "W_stucco",
+  "storefronts": false,
+  "entrance": {
+   "side": "front",
+   "at": 0,
+   "w": 2.4
+  }
+ },
+ "class": "tower",
+ "name": "sd38_county_admin_a"
+}

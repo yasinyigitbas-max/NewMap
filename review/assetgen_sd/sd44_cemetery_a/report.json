@@ -1,0 +1,68 @@
+{
+ "name": "sd44_cemetery_a",
+ "class": "civic",
+ "budget": 1250,
+ "about": "Cemetery chapel: a small front-gabled stucco chapel with lancet windows and a bell cote tower.",
+ "spec": "tools/assetgen/specs/sd/sd44_cemetery_a.json",
+ "tris": 180,
+ "verts": 360,
+ "by_part": {
+  "downspout": 40,
+  "eave": 24,
+  "sill": 24,
+  "steps": 16,
+  "chimney": 16,
+  "opening": 14,
+  "wall": 10,
+  "base": 10,
+  "gutter": 8,
+  "belfry": 8,
+  "roof": 4,
+  "ridge": 4,
+  "lamp": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "180 tris (cap 1250)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "7 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: chimney, gutter; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

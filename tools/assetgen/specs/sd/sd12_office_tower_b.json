@@ -1,0 +1,62 @@
+{
+ "kind": "tower",
+ "about": "34-storey office tower: all curtain glass with fins, two setbacks, a crown of fins.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -17,
+   "y0": -15,
+   "x1": 17,
+   "y1": 15,
+   "floors": 20,
+   "floor_h": 3.9,
+   "facade": "curtain",
+   "bay": 3.0,
+   "fin": 0.5
+  },
+  {
+   "x0": -14,
+   "y0": -12,
+   "x1": 14,
+   "y1": 12,
+   "floors": 10,
+   "floor_h": 3.9,
+   "facade": "curtain",
+   "bay": 3.0
+  },
+  {
+   "x0": -10,
+   "y0": -9,
+   "x1": 10,
+   "y1": 9,
+   "floors": 4,
+   "floor_h": 3.9,
+   "facade": "curtain",
+   "bay": 2.5
+  }
+ ],
+ "crown": {
+  "type": "fins",
+  "h": 10
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "S_glass": "#3f6478",
+  "S_metal": "#c7ccd1"
+ },
+ "podium": {
+  "h": 8.0,
+  "wall": "W_concrete",
+  "storefronts": true,
+  "entrance": {
+   "side": "front",
+   "at": 0,
+   "w": 2.4
+  }
+ },
+ "class": "tower",
+ "name": "sd12_office_tower_b"
+}

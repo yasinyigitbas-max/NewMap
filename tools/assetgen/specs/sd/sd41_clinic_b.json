@@ -1,0 +1,41 @@
+{
+ "kind": "tower",
+ "about": "Neighbourhood clinic: a single storey, stucco, punched windows, a hospital-blue awning and sign.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -14,
+   "y0": -9,
+   "x1": 14,
+   "y1": 9,
+   "floors": 1,
+   "floor_h": 4.4,
+   "facade": "shop",
+   "wall": "W_stucco",
+   "storefront": "O_civic_win",
+   "bay": 3.5,
+   "pier_w": 0.6,
+   "sign": "SG_hospital",
+   "awning": "AW_navy",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_stucco": "#e6eef0"
+ },
+ "class": "apartment",
+ "name": "sd41_clinic_b"
+}

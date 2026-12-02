@@ -1,0 +1,46 @@
+{
+ "kind": "tower",
+ "about": "Drive-thru coffee kiosk building: board-and-batten, a tall parapet, the pickup window on the side.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -5.0,
+   "y0": -3.5,
+   "x1": 5.0,
+   "y1": 3.5,
+   "floors": 1,
+   "floor_h": 4.2,
+   "facade": "shop",
+   "wall": "W_bb",
+   "bay": 4.0,
+   "pier_w": 0.5,
+   "sign": "SG_cafe",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "right",
+     0,
+     "O_apt_slider"
+    ],
+    [
+     "back",
+     2,
+     "O_apt_door"
+    ]
+   ],
+   "awning": "AW_black"
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_bb": "#4f5a5e"
+ },
+ "class": "corner_shop",
+ "name": "sd19_drive_thru_b"
+}

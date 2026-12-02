@@ -1,0 +1,65 @@
+{
+ "about": "Backyard granny flat (ADU): 5 x 6 m, stucco, a low gable, one door and three windows.",
+ "atlas": "bld",
+ "style": {
+  "wall": "W_stucco",
+  "roof": "R_comp",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_dh_white",
+  "door": "O_door_white",
+  "small": "O_small_white",
+  "garage": "O_garage_panel",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -3,
+   "y0": -2.5,
+   "x1": 3,
+   "y1": 2.5,
+   "floor": 0.15,
+   "plate": 2.9,
+   "roof": {
+    "type": "gable",
+    "ridge": "x",
+    "rise": 1.2,
+    "overhang": 0.3,
+    "rake": 0.2
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -1.2,
+   "kind": "door"
+  },
+  {
+   "side": "front",
+   "at": 1.3,
+   "kind": "window"
+  },
+  {
+   "side": "left",
+   "at": 0,
+   "kind": "window"
+  },
+  {
+   "side": "back",
+   "at": 0.5,
+   "kind": "window"
+  }
+ ],
+ "tints": {
+  "W_stucco": "#e2d6c0"
+ },
+ "class": "adu",
+ "extras": {
+  "gable_vents": false,
+  "lamp_by_door": false,
+  "number": false
+ },
+ "require": [],
+ "name": "sd06_adu_a"
+}

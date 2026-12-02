@@ -1,0 +1,60 @@
+{
+ "name": "sd13_hotel_tower_b",
+ "class": "tower",
+ "budget": 3700,
+ "about": "36-storey hotel tower: curved-reading curtain glass stepped twice, ribbon-window lower floors, a spire.",
+ "spec": "tools/assetgen/specs/sd/sd13_hotel_tower_b.json",
+ "tris": 1020,
+ "verts": 2036,
+ "by_part": {
+  "fin": 396,
+  "floorline": 224,
+  "opening": 114,
+  "reveal": 96,
+  "parapet": 64,
+  "wall": 32,
+  "ac": 20,
+  "cornice": 16,
+  "glass": 16,
+  "canopy": 10,
+  "finial": 10,
+  "plinth": 8,
+  "roof": 8,
+  "spire": 4,
+  "penthouse": 2
+ },
+ "dropped": [],
+ "col_boxes": 4,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "1020 tris (cap 3700 = 100 x 37 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "3 tiers, 124.1 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "4 boxes (cap 4)"
+  }
+ ]
+}

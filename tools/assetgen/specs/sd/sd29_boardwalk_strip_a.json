@@ -1,0 +1,42 @@
+{
+ "kind": "tower",
+ "about": "Boardwalk shop strip: five little shops with awnings and signs (surf, cafe, bar).",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -15.0,
+   "y0": -4.5,
+   "x1": 15.0,
+   "y1": 4.5,
+   "floors": 1,
+   "floor_h": 4.2,
+   "facade": "shop",
+   "wall": "W_siding",
+   "bay": 6.0,
+   "pier_w": 0.5,
+   "sign": "SG_surf",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "awning": "AW_navy"
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_siding": "#cfe0e4"
+ },
+ "class": "shop_bays",
+ "frontage_m": 30,
+ "name": "sd29_boardwalk_strip_a"
+}

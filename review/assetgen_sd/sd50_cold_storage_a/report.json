@@ -1,0 +1,61 @@
+{
+ "name": "sd50_cold_storage_a",
+ "class": "warehouse",
+ "budget": 500,
+ "about": "Cold storage warehouse: a tall blank insulated-panel box, a row of dock doors.",
+ "spec": "tools/assetgen/specs/sd/sd50_cold_storage_a.json",
+ "tris": 72,
+ "verts": 136,
+ "by_part": {
+  "base": 18,
+  "wall": 16,
+  "parapet": 16,
+  "roof_feature": 10,
+  "opening": 10,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "72 tris (cap 500)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "5 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: roof_feature; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

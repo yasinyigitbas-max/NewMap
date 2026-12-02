@@ -1,0 +1,101 @@
+{
+ "about": "Fish market: a waterfront shed of siding under a metal gable, roll-ups to the dock, a big door to the street.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_siding",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -15.0,
+   "y0": -8.0,
+   "x1": 15.0,
+   "y1": 8.0,
+   "floor": 0.0,
+   "plate": 7.0,
+   "roof": {
+    "type": "gable",
+    "ridge": "x",
+    "rise": 2.2,
+    "overhang": 0.5,
+    "rake": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "back",
+   "at": -8,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 4.4
+  },
+  {
+   "side": "back",
+   "at": 0,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 4.4
+  },
+  {
+   "side": "back",
+   "at": 8,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 4.4
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door"
+  },
+  {
+   "side": "left",
+   "at": -3.5,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.8
+  },
+  {
+   "side": "left",
+   "at": 3.5,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.8
+  },
+  {
+   "side": "right",
+   "at": -3.5,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.8
+  },
+  {
+   "side": "right",
+   "at": 3.5,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 4.8
+  }
+ ],
+ "tints": {
+  "W_siding": "#c9dbe0"
+ },
+ "class": "warehouse",
+ "require": [
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd49_fish_market_a"
+}

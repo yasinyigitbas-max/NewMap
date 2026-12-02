@@ -1,0 +1,44 @@
+{
+ "kind": "tower",
+ "about": "Treatment plant control and lab building: 2 storeys, ribbon windows, a louvred plant penthouse.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -14,
+   "y0": -8,
+   "x1": 14,
+   "y1": 8,
+   "floors": 2,
+   "floor_h": 3.8,
+   "facade": "ribbon",
+   "wall": "W_concrete",
+   "bay": 4.0,
+   "pier_w": 0.6,
+   "doors": [
+    [
+     "front",
+     0,
+     "O_apt_door"
+    ],
+    [
+     "back",
+     4,
+     "O_rollup"
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "penthouse",
+  "h": 3.0
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "S_wconcrete": "#c8c3b8"
+ },
+ "class": "warehouse",
+ "name": "sd43_treatment_plant_b"
+}

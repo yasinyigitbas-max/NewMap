@@ -1,0 +1,66 @@
+{
+ "name": "sd45_shipyard_hall_b",
+ "class": "warehouse",
+ "budget": 500,
+ "about": "Shipyard plate shop: a long concrete-and-metal hall under a low hip, a row of roll-ups.",
+ "spec": "tools/assetgen/specs/sd/sd45_shipyard_hall_b.json",
+ "tris": 186,
+ "verts": 366,
+ "by_part": {
+  "downspout": 40,
+  "sill": 32,
+  "opening": 26,
+  "ridge": 20,
+  "base": 18,
+  "eave": 16,
+  "gutter": 16,
+  "wall": 8,
+  "roof": 6,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "186 tris (cap 500)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "13 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

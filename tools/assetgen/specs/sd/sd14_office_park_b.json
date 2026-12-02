@@ -1,0 +1,30 @@
+{
+ "kind": "tower",
+ "about": "Suburban office building, 4 storeys: dark curtain glass all round with fins, a stucco stair core.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -24,
+   "y0": -15,
+   "x1": 24,
+   "y1": 15,
+   "floors": 4,
+   "floor_h": 4.0,
+   "facade": "curtain",
+   "bay": 4.0,
+   "fin": 0.35
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "S_glass": "#2f4654"
+ },
+ "class": "apartment_large",
+ "name": "sd14_office_park_b"
+}

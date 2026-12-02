@@ -1,0 +1,51 @@
+{
+ "kind": "tower",
+ "about": "Gym box: a tall blank stucco box with a glass corner, a big sign band.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -15.0,
+   "y0": -12.5,
+   "x1": 15.0,
+   "y1": 12.5,
+   "floors": 1,
+   "floor_h": 7.0,
+   "facade": "shop",
+   "wall": "W_stucco",
+   "bay": 6.0,
+   "pier_w": 0.5,
+   "sign": "SG_rec",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ],
+    [
+     "left",
+     5,
+     "O_apt_door"
+    ]
+   ],
+   "shop_sides": [
+    "front"
+   ],
+   "awning_sides": [
+    "front"
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_stucco": "#d9d4cb"
+ },
+ "class": "corner_shop",
+ "name": "sd24_gym_a"
+}

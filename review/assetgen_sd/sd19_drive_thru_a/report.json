@@ -1,0 +1,52 @@
+{
+ "name": "sd19_drive_thru_a",
+ "class": "corner_shop",
+ "budget": 625,
+ "about": "Drive-thru burger restaurant: stucco box, a glass front and side, a sign, a drive-up window at the back.",
+ "spec": "tools/assetgen/specs/sd/sd19_drive_thru_a.json",
+ "tris": 90,
+ "verts": 180,
+ "by_part": {
+  "opening": 24,
+  "parapet": 24,
+  "ac": 20,
+  "wall": 8,
+  "awning": 8,
+  "plinth": 4,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "90 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 4.6 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

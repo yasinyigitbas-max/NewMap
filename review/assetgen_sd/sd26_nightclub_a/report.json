@@ -1,0 +1,51 @@
+{
+ "name": "sd26_nightclub_a",
+ "class": "corner_shop",
+ "budget": 625,
+ "about": "Nightclub: a black-painted box, a single door, a marquee sign, no windows.",
+ "spec": "tools/assetgen/specs/sd/sd26_nightclub_a.json",
+ "tris": 66,
+ "verts": 132,
+ "by_part": {
+  "parapet": 24,
+  "ac": 20,
+  "opening": 10,
+  "wall": 8,
+  "plinth": 2,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "66 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 7.0 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

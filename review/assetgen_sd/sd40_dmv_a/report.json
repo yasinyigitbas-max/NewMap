@@ -1,0 +1,52 @@
+{
+ "name": "sd40_dmv_a",
+ "class": "civic",
+ "budget": 1250,
+ "about": "DMV office: a single-storey stucco block, a glass entry, a sign band, a deep canopy.",
+ "spec": "tools/assetgen/specs/sd/sd40_dmv_a.json",
+ "tris": 154,
+ "verts": 308,
+ "by_part": {
+  "opening": 76,
+  "parapet": 24,
+  "awning": 22,
+  "ac": 20,
+  "wall": 8,
+  "plinth": 2,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "154 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 5.0 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

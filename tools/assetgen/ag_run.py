@@ -40,8 +40,25 @@ def tints_from(near_glb, R):
     return out
 
 
+# the kit's near budgets (SPEC.md section 6), quartered: Yasin, 2 Dec 2026 "maximum a quarter of what we have now"
+CLASSES = {'adu': 300, 'house': 1500, 'house_large': 2500, 'apartment': 3500, 'apartment_large': 5000, 'corner_shop': 2500,
+           'civic': 5000, 'warehouse': 2000}
+
+
+def budget_of(spec):
+    c = spec['class']
+    if c == 'shop_bays':   # 1200 per 6 m of frontage
+        return int(1200 * spec['frontage_m'] / 6 / 4)
+    if c == 'tower':       # 4000 per 10 storeys
+        return None   # (ag_tower: 100 a storey)
+    return CLASSES[c] // 4
+
+
 def run(spec_path, out_root):
     spec = json.load(open(spec_path)); name = spec['name']
+    if 'budget' not in spec and 'class' in spec:   # the kit class's near budget, quartered (Yasin, 2 Dec 2026)
+        b_ = budget_of(spec)
+        if b_: spec['budget'] = b_
     out = os.path.join(out_root, name); os.makedirs(out, exist_ok=True)
     kind = spec.get('kind', 'house')
     layout, texset = ag_mesh.ATLASES[spec.get('atlas', 'bld' if kind == 'house' else 'city')]
@@ -55,6 +72,7 @@ def run(spec_path, out_root):
     for k in list(tint):   # (a wall's flat swatch takes the wall's own tint)
         if k.startswith('W_') and ('S_' + k[2:]) not in spec.get('tints', {}):
             tint['S_' + k[2:]] = tint[k]
+            if k == 'W_concrete' and 'S_wconcrete' not in spec.get('tints', {}): tint['S_wconcrete'] = tint[k]   # (its flat swatch's name)
     if kind == 'tower':
         import ag_tower; h = ag_tower.Tower(spec)
     else:
@@ -64,7 +82,7 @@ def run(spec_path, out_root):
     ob = h.m.build(name, tint, ao_dist=spec.get('ao_dist', 3.0 if kind == 'house' else 8.0))
     t, v = ag_mesh.export(ob, os.path.join(out, '%s.glb' % name), texset, name)
     ag_mesh.export_col(h.m.cols, os.path.join(out, '%s_col.glb' % name))
-    rep = {'name': name, 'spec': os.path.relpath(os.path.abspath(spec_path), ag_mesh.ROOT), 'tris': t, 'verts': v,
+    rep = {'name': name, 'class': spec.get('class'), 'budget': spec.get('budget') or (h.budget() if kind == 'tower' else 375), 'about': spec.get('about', ''), 'spec': os.path.relpath(os.path.abspath(spec_path), ag_mesh.ROOT), 'tris': t, 'verts': v,
            'by_part': h.m.tris_by_part(), 'dropped': h.m.dropped, 'col_boxes': len(h.m.cols)}
     print('AG %-22s %5d tris %5d verts  (%d features dropped to fit)' % (name, t, v, len(h.m.dropped)))
     res = (ag_tower.check if kind == 'tower' else ag_check.check)(h, spec)
@@ -78,6 +96,12 @@ def run(spec_path, out_root):
 if __name__ == '__main__':
     argv = sys.argv[sys.argv.index('--') + 1:]
     out = argv[argv.index('--out') + 1]; specs = [a for a in argv if a.endswith('.json')]
-    ok = all([run(s, out) for s in specs])
+    import traceback
+    def safe(s):
+        try:
+            return run(s, out)
+        except Exception:
+            print('AG %s CRASHED' % os.path.basename(s)); traceback.print_exc(); print('  FAIL build      crashed'); return False
+    ok = all([safe(s) for s in specs])
     print('RESULT', 'PASS' if ok else 'FAIL')
     sys.exit(0 if ok else 1)

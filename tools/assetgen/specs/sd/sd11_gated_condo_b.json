@@ -1,0 +1,148 @@
+{
+ "about": "Gated condo clubhouse building: a single storey with a hipped tile roof, French doors to the pool, a deep porch.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_stucco",
+  "roof": "R_clay",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_casement",
+  "door": "O_apt_door",
+  "small": "O_small_white",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -10,
+   "y0": -6,
+   "x1": 10,
+   "y1": 6,
+   "floor": 0.2,
+   "plate": 4.0,
+   "roof": {
+    "type": "hip",
+    "rise": 2.2,
+    "overhang": 0.6
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -7.8,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -4.6,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door"
+  },
+  {
+   "side": "front",
+   "at": 4.6,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 7.8,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -6,
+   "kind": "slider",
+   "w": 1.6,
+   "style": "O_patio"
+  },
+  {
+   "side": "back",
+   "at": -2,
+   "kind": "slider",
+   "w": 1.6,
+   "style": "O_patio"
+  },
+  {
+   "side": "back",
+   "at": 2,
+   "kind": "slider",
+   "w": 1.6,
+   "style": "O_patio"
+  },
+  {
+   "side": "back",
+   "at": 6,
+   "kind": "slider",
+   "w": 1.6,
+   "style": "O_patio"
+  },
+  {
+   "side": "left",
+   "at": -2.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": 2.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": -2.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": 2.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  }
+ ],
+ "tints": {
+  "W_stucco": "#efe3cd"
+ },
+ "class": "apartment",
+ "porch": {
+  "side": "front",
+  "span": [
+   -3.5,
+   3.5
+  ],
+  "depth": 2.4,
+  "floor": 0.2,
+  "posts": [
+   -3.3,
+   3.3
+  ],
+  "steps_at": [
+   -1.2,
+   1.2
+  ]
+ },
+ "require": [
+  "gutter",
+  "downspout",
+  "sill"
+ ],
+ "name": "sd11_gated_condo_b"
+}

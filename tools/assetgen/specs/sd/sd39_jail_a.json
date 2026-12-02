@@ -1,0 +1,43 @@
+{
+ "kind": "tower",
+ "about": "Detention centre: an 8-storey concrete slab, narrow slit windows, a blank secure base.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -24,
+   "y0": -14,
+   "x1": 24,
+   "y1": 14,
+   "floors": 8,
+   "floor_h": 3.4,
+   "facade": "punched",
+   "wall": "W_concrete",
+   "window": "O_louver",
+   "sill": 1.4,
+   "bay": 3.4,
+   "pier_w": 0.8
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_concrete": "#bdb7ad"
+ },
+ "podium": {
+  "h": 6.0,
+  "wall": "W_concrete",
+  "storefronts": false,
+  "entrance": {
+   "side": "front",
+   "at": 0,
+   "w": 1.8
+  }
+ },
+ "class": "tower",
+ "name": "sd39_jail_a"
+}

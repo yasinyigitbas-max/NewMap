@@ -1,0 +1,67 @@
+{
+ "name": "sd49_fish_market_a",
+ "class": "warehouse",
+ "budget": 500,
+ "about": "Fish market: a waterfront shed of siding under a metal gable, roll-ups to the dock, a big door to the street.",
+ "spec": "tools/assetgen/specs/sd/sd49_fish_market_a.json",
+ "tris": 146,
+ "verts": 290,
+ "by_part": {
+  "downspout": 40,
+  "eave": 24,
+  "opening": 16,
+  "sill": 16,
+  "base": 16,
+  "wall": 10,
+  "gutter": 8,
+  "roof": 4,
+  "ridge": 4,
+  "vent": 4,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "146 tris (cap 500)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "8 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

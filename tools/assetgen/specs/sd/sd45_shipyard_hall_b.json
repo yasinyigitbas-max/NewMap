@@ -1,0 +1,138 @@
+{
+ "about": "Shipyard plate shop: a long concrete-and-metal hall under a low hip, a row of roll-ups.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_concrete",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -35.0,
+   "y0": -12.0,
+   "x1": 35.0,
+   "y1": 12.0,
+   "floor": 0.0,
+   "plate": 12.0,
+   "roof": {
+    "type": "hip",
+    "rise": 3.0,
+    "overhang": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -24,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": -12,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 12,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 24,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door"
+  },
+  {
+   "side": "left",
+   "at": -8.25,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 9.8
+  },
+  {
+   "side": "left",
+   "at": -2.75,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 9.8
+  },
+  {
+   "side": "left",
+   "at": 2.75,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 9.8
+  },
+  {
+   "side": "left",
+   "at": 8.25,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 9.8
+  },
+  {
+   "side": "right",
+   "at": -8.25,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 9.8
+  },
+  {
+   "side": "right",
+   "at": -2.75,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 9.8
+  },
+  {
+   "side": "right",
+   "at": 2.75,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 9.8
+  },
+  {
+   "side": "right",
+   "at": 8.25,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 9.8
+  }
+ ],
+ "tints": {
+  "W_concrete": "#b8b2a6"
+ },
+ "class": "warehouse",
+ "require": [
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd45_shipyard_hall_b"
+}

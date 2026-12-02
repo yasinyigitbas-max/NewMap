@@ -1,0 +1,70 @@
+{
+ "name": "sd11_gated_condo_b",
+ "class": "apartment",
+ "budget": 875,
+ "about": "Gated condo clubhouse building: a single storey with a hipped tile roof, French doors to the pool, a deep porch.",
+ "spec": "tools/assetgen/specs/sd/sd11_gated_condo_b.json",
+ "tris": 312,
+ "verts": 610,
+ "by_part": {
+  "steps": 72,
+  "downspout": 40,
+  "porch_post": 36,
+  "sill": 32,
+  "opening": 26,
+  "ridge": 20,
+  "base": 18,
+  "eave": 16,
+  "gutter": 16,
+  "wall": 8,
+  "roof": 8,
+  "porch": 8,
+  "porch_roof": 8,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "312 tris (cap 875)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "13 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter, sill; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

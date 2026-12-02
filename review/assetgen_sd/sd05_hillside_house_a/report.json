@@ -1,0 +1,84 @@
+{
+ "name": "sd05_hillside_house_a",
+ "class": "house",
+ "budget": 375,
+ "about": "Canyon-rim house on a tall concrete foundation (the downhill side): a long stair to the door, a deck-like porch, a low gable.",
+ "spec": "tools/assetgen/specs/sd/sd05_hillside_house_a.json",
+ "tris": 366,
+ "verts": 702,
+ "by_part": {
+  "steps": 120,
+  "rail": 44,
+  "sill": 40,
+  "eave": 24,
+  "opening": 22,
+  "downspout": 20,
+  "chimney": 18,
+  "corner": 16,
+  "wall": 10,
+  "chimney_flue": 10,
+  "base": 10,
+  "gutter": 8,
+  "shutter": 8,
+  "roof": 4,
+  "ridge": 4,
+  "vent": 4,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [
+  [
+   "downspout",
+   4,
+   10
+  ],
+  [
+   "downspout",
+   4,
+   10
+  ]
+ ],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "366 tris (cap 375); dropped to fit: downspout (p4, 10), downspout (p4, 10)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "11 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter, rail, sill; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

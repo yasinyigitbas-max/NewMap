@@ -1,0 +1,108 @@
+{
+ "about": "Mid-century hillside house: flat roof, a garage at street level below, the house on top, a stair up the side.",
+ "atlas": "bld",
+ "style": {
+  "wall": "W_stucco",
+  "roof": "R_flat",
+  "trim": "S_dark",
+  "soffit": "S_soffit",
+  "window": "O_win_modern",
+  "door": "O_door_modern",
+  "small": "O_small_dark",
+  "surround": false,
+  "eave_tails": false,
+  "parapet_cap": "S_concrete",
+  "shutters": false
+ },
+ "blocks": [
+  {
+   "x0": -6.5,
+   "y0": -4.5,
+   "x1": 6.5,
+   "y1": 4.5,
+   "floor": 3.2,
+   "plate": 6.2,
+   "roof": {
+    "type": "flat",
+    "parapet": 0.4
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -3.0,
+   "kind": "garage"
+  },
+  {
+   "side": "front",
+   "at": 1.875,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "sill": 0.6,
+   "w": 1.8
+  },
+  {
+   "side": "front",
+   "at": 4.625,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "sill": 0.6,
+   "w": 1.8
+  },
+  {
+   "side": "back",
+   "at": -4.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 4.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": -2.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": 2.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": 0.0,
+   "kind": "door"
+  }
+ ],
+ "tints": {
+  "W_stucco": "#e8e1d2"
+ },
+ "class": "house",
+ "extras": {},
+ "require": [
+  "sill",
+  "base",
+  "rail",
+  "roof_feature"
+ ],
+ "name": "sd05_hillside_house_b"
+}

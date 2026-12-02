@@ -1,0 +1,64 @@
+{
+ "name": "sd05_hillside_house_b",
+ "class": "house",
+ "budget": 375,
+ "about": "Mid-century hillside house: flat roof, a garage at street level below, the house on top, a stair up the side.",
+ "spec": "tools/assetgen/specs/sd/sd05_hillside_house_b.json",
+ "tris": 290,
+ "verts": 538,
+ "by_part": {
+  "steps": 144,
+  "rail": 44,
+  "sill": 28,
+  "opening": 18,
+  "wall": 16,
+  "parapet": 16,
+  "base": 12,
+  "roof_feature": 10,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "290 tris (cap 375)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "9 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: base, rail, roof_feature, sill; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

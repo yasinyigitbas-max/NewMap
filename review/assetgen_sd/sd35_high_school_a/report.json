@@ -1,0 +1,67 @@
+{
+ "name": "sd35_high_school_a",
+ "class": "civic",
+ "budget": 1250,
+ "about": "High school gym: a tall brick box under a low metal gable, clerestory windows, double doors.",
+ "spec": "tools/assetgen/specs/sd/sd35_high_school_a.json",
+ "tris": 210,
+ "verts": 418,
+ "by_part": {
+  "sill": 56,
+  "downspout": 40,
+  "opening": 36,
+  "eave": 24,
+  "base": 16,
+  "wall": 10,
+  "gutter": 8,
+  "roof": 4,
+  "ridge": 4,
+  "vent": 4,
+  "lamp": 4,
+  "number": 4
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "210 tris (cap 1250)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "18 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

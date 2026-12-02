@@ -1,0 +1,223 @@
+{
+ "about": "High school gym: a tall brick box under a low metal gable, clerestory windows, double doors.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_brick",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_louver",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -20,
+   "y0": -15,
+   "x1": 20,
+   "y1": 15,
+   "floor": 0.0,
+   "plate": 9.0,
+   "roof": {
+    "type": "gable",
+    "ridge": "x",
+    "rise": 2.5,
+    "overhang": 0.4,
+    "rake": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -3,
+   "kind": "door",
+   "style": "O_civic_door",
+   "w": 1.8,
+   "h": 2.8
+  },
+  {
+   "side": "front",
+   "at": 3,
+   "kind": "door",
+   "style": "O_civic_door",
+   "w": 1.8,
+   "h": 2.8
+  },
+  {
+   "side": "front",
+   "at": -16.667,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "front",
+   "at": -12.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "front",
+   "at": -7.333,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "front",
+   "at": 7.333,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "front",
+   "at": 12.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "front",
+   "at": 16.667,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "back",
+   "at": -16.625,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "back",
+   "at": -11.875,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "back",
+   "at": -7.125,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "back",
+   "at": -2.375,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "back",
+   "at": 2.375,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "back",
+   "at": 7.125,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "back",
+   "at": 11.875,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "back",
+   "at": 16.625,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "style": "O_ribbon",
+   "w": 2.4,
+   "h": 1.0,
+   "sill": 6.5
+  },
+  {
+   "side": "left",
+   "at": 0,
+   "kind": "door"
+  },
+  {
+   "side": "right",
+   "at": 0,
+   "kind": "door"
+  }
+ ],
+ "tints": {
+  "W_brick": "#a66a52"
+ },
+ "class": "civic",
+ "require": [
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd35_high_school_a"
+}

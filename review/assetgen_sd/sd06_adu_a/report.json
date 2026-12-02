@@ -1,0 +1,124 @@
+{
+ "name": "sd06_adu_a",
+ "class": "adu",
+ "budget": 75,
+ "about": "Backyard granny flat (ADU): 5 x 6 m, stucco, a low gable, one door and three windows.",
+ "spec": "tools/assetgen/specs/sd/sd06_adu_a.json",
+ "tris": 68,
+ "verts": 134,
+ "by_part": {
+  "eave": 24,
+  "wall": 10,
+  "downspout": 10,
+  "opening": 8,
+  "roof": 4,
+  "gutter": 4,
+  "steps": 4,
+  "sill": 4
+ },
+ "dropped": [
+  [
+   "downspout",
+   4,
+   10
+  ],
+  [
+   "downspout",
+   4,
+   10
+  ],
+  [
+   "base",
+   4,
+   2
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "sill",
+   3,
+   4
+  ],
+  [
+   "gutter",
+   3,
+   4
+  ],
+  [
+   "base",
+   2,
+   4
+  ],
+  [
+   "sill",
+   2,
+   4
+  ],
+  [
+   "steps",
+   2,
+   4
+  ],
+  [
+   "ridge",
+   2,
+   4
+  ],
+  [
+   "downspout",
+   1,
+   10
+  ]
+ ],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "68 tris (cap 75); dropped to fit: downspout (p4, 10), downspout (p4, 10), base (p4, 2), base (p3, 2), base (p3, 2), sill (p3, 4), gutter (p3, 4), base (p2, 4), sill (p2, 4), steps (p2, 4), ridge (p2, 4), downspout (p1, 10)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "4 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: ; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

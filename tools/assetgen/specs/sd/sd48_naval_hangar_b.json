@@ -1,0 +1,211 @@
+{
+ "about": "Navy aircraft hangar: a huge door across the front, a low gable of metal, side offices reading as clerestories.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_siding",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -30.0,
+   "y0": -25.0,
+   "x1": 30.0,
+   "y1": 25.0,
+   "floor": 0.0,
+   "plate": 14.0,
+   "roof": {
+    "type": "gable",
+    "ridge": "x",
+    "rise": 4.0,
+    "overhang": 0.3,
+    "rake": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -20,
+   "kind": "garage",
+   "w": 9.0,
+   "h": 10.0
+  },
+  {
+   "side": "front",
+   "at": -10,
+   "kind": "garage",
+   "w": 9.0,
+   "h": 10.0
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "garage",
+   "w": 9.0,
+   "h": 10.0
+  },
+  {
+   "side": "front",
+   "at": 10,
+   "kind": "garage",
+   "w": 9.0,
+   "h": 10.0
+  },
+  {
+   "side": "front",
+   "at": 20,
+   "kind": "garage",
+   "w": 9.0,
+   "h": 10.0
+  },
+  {
+   "side": "back",
+   "at": 0,
+   "kind": "door"
+  },
+  {
+   "side": "left",
+   "at": -21.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "left",
+   "at": -15.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "left",
+   "at": -9.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "left",
+   "at": -3.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "left",
+   "at": 3.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "left",
+   "at": 9.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "left",
+   "at": 15.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "left",
+   "at": 21.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "right",
+   "at": -21.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "right",
+   "at": -15.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "right",
+   "at": -9.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "right",
+   "at": -3.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "right",
+   "at": 3.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "right",
+   "at": 9.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "right",
+   "at": 15.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  },
+  {
+   "side": "right",
+   "at": 21.0,
+   "kind": "small",
+   "storey": 0,
+   "block": 0,
+   "sill": 11.8
+  }
+ ],
+ "tints": {
+  "W_siding": "#8d969b"
+ },
+ "class": "warehouse",
+ "require": [
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd48_naval_hangar_b"
+}

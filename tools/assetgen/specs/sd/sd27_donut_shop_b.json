@@ -1,0 +1,41 @@
+{
+ "kind": "tower",
+ "about": "Donut and coffee pad building: brick wainscot-reading base, a teal awning.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -6.0,
+   "y0": -4.5,
+   "x1": 6.0,
+   "y1": 4.5,
+   "floors": 1,
+   "floor_h": 4.2,
+   "facade": "shop",
+   "wall": "W_brick",
+   "bay": 4.0,
+   "pier_w": 0.5,
+   "sign": "SG_bakery",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "awning": "AW_green"
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_brick": "#b98a72"
+ },
+ "class": "corner_shop",
+ "name": "sd27_donut_shop_b"
+}

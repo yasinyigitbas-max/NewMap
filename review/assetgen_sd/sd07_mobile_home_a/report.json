@@ -1,0 +1,73 @@
+{
+ "name": "sd07_mobile_home_a",
+ "class": "house",
+ "budget": 375,
+ "about": "Single-wide mobile home: 20 x 4.3 m, siding, a low roof, skirting, a little porch with steps.",
+ "spec": "tools/assetgen/specs/sd/sd07_mobile_home_a.json",
+ "tris": 366,
+ "verts": 726,
+ "by_part": {
+  "rail": 72,
+  "sill": 52,
+  "downspout": 40,
+  "porch_post": 36,
+  "opening": 28,
+  "eave": 24,
+  "steps": 24,
+  "trim": 16,
+  "ac": 16,
+  "wall": 10,
+  "base": 10,
+  "gutter": 8,
+  "porch": 8,
+  "porch_roof": 8,
+  "roof": 6,
+  "ridge": 4,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "366 tris (cap 375)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "14 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: base, rail, sill; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

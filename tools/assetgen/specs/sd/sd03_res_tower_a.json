@@ -1,0 +1,57 @@
+{
+ "kind": "tower",
+ "about": "32-storey residential tower: a glass curtain wall with fins on a 6-storey parking podium.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -22,
+   "y0": -18,
+   "x1": 22,
+   "y1": 18,
+   "floors": 5,
+   "floor_h": 3.0,
+   "facade": "grid",
+   "wall": "W_concrete",
+   "glass": "S_dark",
+   "bay": 6.0,
+   "pier_w": 0.6
+  },
+  {
+   "x0": -13,
+   "y0": -11,
+   "x1": 13,
+   "y1": 11,
+   "floors": 27,
+   "floor_h": 3.1,
+   "facade": "curtain",
+   "bay": 3.0
+  }
+ ],
+ "crown": {
+  "type": "mast",
+  "h": 12
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "S_glass": "#6a8fa3"
+ },
+ "podium": {
+  "h": 5.0,
+  "x0": -22,
+  "y0": -18,
+  "x1": 22,
+  "y1": 18,
+  "wall": "W_concrete",
+  "storefronts": true,
+  "entrance": {
+   "side": "front",
+   "at": -6,
+   "w": 2.0
+  }
+ },
+ "class": "tower",
+ "name": "sd03_res_tower_a"
+}

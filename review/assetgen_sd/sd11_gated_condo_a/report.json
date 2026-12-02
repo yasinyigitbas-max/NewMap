@@ -1,0 +1,69 @@
+{
+ "name": "sd11_gated_condo_a",
+ "class": "apartment",
+ "budget": 875,
+ "about": "Gated condo building: two storeys, eight flats, stucco and tile, stairs and porches at the ends.",
+ "spec": "tools/assetgen/specs/sd/sd11_gated_condo_a.json",
+ "tris": 374,
+ "verts": 744,
+ "by_part": {
+  "sill": 160,
+  "opening": 82,
+  "downspout": 40,
+  "eave": 24,
+  "steps": 16,
+  "wall": 10,
+  "base": 10,
+  "gutter": 8,
+  "belt": 8,
+  "roof": 4,
+  "ridge": 4,
+  "vent": 4,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "374 tris (cap 875)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "41 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter, sill; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

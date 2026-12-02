@@ -50,8 +50,10 @@ class Tower:
         return a, d, NRM[side], L
 
     # ------------------------------------------------------------------ facades
-    def facade(self, t):
+    def facade(self, t, above=None):
+        """above: the tier standing on this one; on the same footprint it hides this tier's parapet and roof"""
         m = self.m; kind = t.facade
+        same = above is not None and (above.x0, above.y0, above.x1, above.y1) == (t.x0, t.y0, t.x1, t.y1)
         glass = t.__dict__.get('glass', 'S_glass'); mat = t.__dict__.get('wall', 'W_concrete'); flat = 'S_' + mat[2:] if mat.startswith('W_') else mat
         if flat not in m.R: flat = 'S_wconcrete'
         rec = t.__dict__.get('recess', 0.3); pw = t.__dict__.get('pier_w', 0.6); bay = t.__dict__.get('bay', 3.0)
@@ -96,19 +98,26 @@ class Tower:
                     m.feature('floorline', 2)
                     z = t.z0 + k * t.fh
                     Q(0, L, z - 0.12, z + 0.12, 0.02, t.__dict__.get('line_region', 'S_metal'))
-            elif kind in ('ribbon', 'punched'):
+            elif kind in ('ribbon', 'punched', 'shop'):
                 m.feature('wall', 0); m.wall(P(0, 0), P(L, 0), t.z0, t.z1, mat)   # (one quad: the shader wraps its rows)
                 for k in range(t.floors):
                     z0 = t.z0 + k * t.fh
-                    if kind == 'ribbon':   # a glass band each floor, set into the wall, its head and sill
+                    if kind == 'ribbon':   # a glass band each floor on the wall (the wall is one solid quad, so the band
+                        # is a card on its face, never set behind it), a drip head over it and a sill ledge under it
                         m.feature('window', 0); zb, zt = z0 + 0.9, z0 + t.fh - 0.5
-                        m.card(P(L / 2, (zb + zt) / 2, -0.2), n, L - 2 * pw, zt - zb, t.__dict__.get('window', 'O_ribbon'), off=0.0)
+                        m.card(P(L / 2, (zb + zt) / 2), n, L - 2 * pw, zt - zb, t.__dict__.get('window', 'O_ribbon'))
                         m.feature('reveal', 1)
-                        m.face([P(pw, zt, 0), P(L - pw, zt, 0), P(L - pw, zt, -0.2), P(pw, zt, -0.2)], -UP, flat)
-                        m.face([P(pw, zb, 0), P(L - pw, zb, 0), P(L - pw, zb, -0.2), P(pw, zb, -0.2)], UP, flat)
+                        m.face([P(pw, zt, 0), P(L - pw, zt, 0), P(L - pw, zt, 0.12), P(pw, zt, 0.12)], -UP, flat)
+                        m.face([P(pw, zb, 0), P(L - pw, zb, 0), P(L - pw, zb, 0.12), P(pw, zb, 0.12)], UP, flat)
+                    elif kind == 'shop' and k == 0 and side in t.__dict__.get('shop_sides', ('front',)):
+                        self.shopfront(t, side, P, n, d, L, nb, bw, pw)
                     else:   # punched windows on the bays (cards); balconies on the long faces
                         win = t.__dict__.get('window', 'O_apt_slider'); ww, wh = m.R[win]['size_m']
+                        if k == 0 and t.__dict__.get('ground_window'): win = t.ground_window; ww, wh = m.R[win]['size_m']
                         for i in range(nb):
+                            if k == 0 and any(dd[0] == side and abs(pw + bw * (i + 0.5) - self.s_at(t, side, dd[1])) < bw / 2 for dd in t.__dict__.get('doors', [])):
+                                continue   # (a door's bay)
+                            if t.__dict__.get('blank') and side in t.blank: continue
                             s = pw + bw * (i + 0.5)
                             # (onto a balcony: a patio door from the floor; elsewhere the window on its sill)
                             onto = t.__dict__.get('balconies') and side in ('front', 'back') and i % 2 == 0 and k > 0
@@ -127,6 +136,13 @@ class Tower:
                                 m.obox((c.x, c.y), d, n, bw2, dep, z0 - 0.18, z0, 'S_wconcrete', 'front left right top bottom')
                                 A, B = P(s - bw2 / 2, 0, dep), P(s + bw2 / 2, 0, dep)
                                 m.strip((A.x, A.y), (B.x, B.y), z0, z0 + 1.05, 'T_rail')
+            # service doors, rollups, gates on the ground floor (doors: [[side, at, region], ...])
+            if t.z0 < 0.5:
+                for dd in t.__dict__.get('doors', []):
+                    if dd[0] != side: continue
+                    w_, h_ = m.R[dd[2]]['size_m']; m.feature('door', 0)
+                    m.card(P(self.s_at(t, side, dd[1]), h_ / 2 + 0.02), n, w_, h_, dd[2])
+            if same: continue
             # the parapet over the tier: the facade's plane carried up, its cap
             ph = t.__dict__.get('parapet', 1.1)
             m.feature('parapet', 0)
@@ -137,8 +153,37 @@ class Tower:
             m.face([P(0, t.z1 + ph, 0.05), P(L, t.z1 + ph, 0.05), P(L, t.z1 + ph, -0.35), P(0, t.z1 + ph, -0.35)], UP, 'S_metal')
             m.feature('parapet', 3)
             m.face([P(0, t.z1, -0.35), P(L, t.z1, -0.35), P(L, t.z1 + ph, -0.35), P(0, t.z1 + ph, -0.35)], -n, flat)
+        if same: return
         m.feature('roof', 0)   # (the tier's roof, or the terrace the next tier stands on)
         m.face([(t.x0, t.y0, t.z1), (t.x1, t.y0, t.z1), (t.x1, t.y1, t.z1), (t.x0, t.y1, t.z1)], UP, 'S_flat')
+
+    def s_at(self, t, side, at):
+        return {'front': at - t.x0, 'back': t.x1 - at, 'left': t.y1 - at, 'right': at - t.y0}[side]
+
+    def shopfront(self, t, side, P, n, d, L, nb, bw, pw):
+        """a ground floor of shops: a storefront in each bay, the entrance bay's door, an awning over each front bay
+        (one feature for the row: dropped whole), a sign over the entrance, a kick plinth"""
+        m = self.m; ent = t.__dict__.get('entrance_bay', nb // 2) if side == 'front' else None
+        sf = t.__dict__.get('storefront', 'O_storefront'); aw = t.__dict__.get('awning')
+        for i in range(nb):
+            s = pw + bw * (i + 0.5)
+            m.feature('storefront', 0)
+            if i == ent:
+                dr = t.__dict__.get('shopdoor', 'O_shopdoor'); w_, h_ = m.R[dr]['size_m']; m.card(P(s, 0.05 + h_ / 2), n, w_, h_, dr)
+                if t.__dict__.get('sign'):
+                    m.feature('sign', 1); sw_, sh_ = m.R[t.sign]['size_m']; m.card(P(s, 3.35 + sh_ * 0.75), n, sw_ * 1.5, sh_ * 1.5, t.sign, off=0.05)
+            else:
+                w_, h_ = m.R[sf]['size_m']; m.card(P(s, 0.4 + h_ / 2), n, min(w_, bw - 0.4), h_, sf)
+        if aw and side in t.__dict__.get('awning_sides', ('front',)):
+            m.feature('awning', 1 if side == 'front' else 2)
+            for i in range(nb):
+                if i == ent and t.__dict__.get('sign'): continue
+                s = pw + bw * (i + 0.5); w_ = bw - 0.3; z_ = 3.55
+                A, B = P(s - w_ / 2, z_, 0.02), P(s + w_ / 2, z_, 0.02); C, D = P(s + w_ / 2, z_ - 0.7, 1.1), P(s - w_ / 2, z_ - 0.7, 1.1)
+                r = m.R[aw]; u0, v0, u1, v1 = r['uv']
+                m.face([D, C, B, A], n + UP, aw, uvs=[(u0, v1), (u1, v1), (u1, v0), (u0, v0)])
+        m.feature('plinth', 1)
+        m.face([P(0, 0, 0.04), P(L, 0, 0.04), P(L, 0.4, 0.04), P(0, 0.4, 0.04)], n, 'S_concrete')
 
     # ------------------------------------------------------------------ podium (the street's view)
     def podium(self):
@@ -244,7 +289,7 @@ class Tower:
 
     def build(self):
         self.podium()
-        for t in self.tiers: self.facade(t)
+        for i, t in enumerate(self.tiers): self.facade(t, self.tiers[i + 1] if i + 1 < len(self.tiers) else None)
         self.crown()
         self.m.cols = self.collision()
         self.m.fit(self.budget(), keep={'spandrel': 999, 'pier': 999, 'fin': 999})

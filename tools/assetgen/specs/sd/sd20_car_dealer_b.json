@@ -1,0 +1,57 @@
+{
+ "kind": "tower",
+ "about": "Car dealership, 1960s: a long low showroom with a deep canopy front, a service wing of roll-ups.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -20.0,
+   "y0": -9.0,
+   "x1": 20.0,
+   "y1": 9.0,
+   "floors": 1,
+   "floor_h": 5.5,
+   "facade": "shop",
+   "wall": "W_stucco",
+   "bay": 5.0,
+   "pier_w": 0.5,
+   "sign": "SG_fuel",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "back",
+     -12,
+     "O_rollup"
+    ],
+    [
+     "back",
+     -6,
+     "O_rollup"
+    ],
+    [
+     "back",
+     0,
+     "O_rollup"
+    ],
+    [
+     "back",
+     6,
+     "O_rollup"
+    ]
+   ],
+   "awning": "AW_navy"
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_stucco": "#e8e3d8"
+ },
+ "class": "shop_bays",
+ "frontage_m": 40,
+ "name": "sd20_car_dealer_b"
+}

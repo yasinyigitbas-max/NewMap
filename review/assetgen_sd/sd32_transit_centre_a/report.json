@@ -1,0 +1,52 @@
+{
+ "name": "sd32_transit_centre_a",
+ "class": "civic",
+ "budget": 1250,
+ "about": "Transit centre building: a glass waiting hall with a long canopy front, a stucco office end.",
+ "spec": "tools/assetgen/specs/sd/sd32_transit_centre_a.json",
+ "tris": 134,
+ "verts": 268,
+ "by_part": {
+  "opening": 46,
+  "awning": 30,
+  "parapet": 24,
+  "ac": 20,
+  "wall": 8,
+  "plinth": 4,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "134 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 6.0 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "kind": "tower",
+ "about": "Regional mall anchor store: a tall blank box with an entrance bay, a big sign, a canopy (Mission Valley).",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -35,
+   "y0": -25,
+   "x1": 35,
+   "y1": 25,
+   "floors": 2,
+   "floor_h": 6.0,
+   "facade": "punched",
+   "wall": "W_stucco",
+   "window": "O_louver",
+   "bay": 10.0,
+   "pier_w": 1.0,
+   "blank": [
+    "left",
+    "right",
+    "back"
+   ],
+   "doors": [
+    [
+     "back",
+     -20,
+     "O_rollup"
+    ],
+    [
+     "back",
+     -12,
+     "O_rollup"
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_stucco": "#e1d2b9"
+ },
+ "podium": {
+  "h": 7.0,
+  "wall": "W_stucco",
+  "storefronts": false,
+  "entrance": {
+   "side": "front",
+   "at": 0,
+   "w": 2.4
+  }
+ },
+ "class": "civic",
+ "name": "sd17_mall_anchor_a"
+}

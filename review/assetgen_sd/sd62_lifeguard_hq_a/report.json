@@ -1,0 +1,52 @@
+{
+ "name": "sd62_lifeguard_hq_a",
+ "class": "corner_shop",
+ "budget": 625,
+ "about": "Lifeguard headquarters: two storeys of stucco, a glass observation floor on top, roll-ups for the vehicles.",
+ "spec": "tools/assetgen/specs/sd/sd62_lifeguard_hq_a.json",
+ "tris": 232,
+ "verts": 456,
+ "by_part": {
+  "fin": 132,
+  "parapet": 40,
+  "opening": 22,
+  "wall": 16,
+  "ac": 10,
+  "glass": 8,
+  "roof": 4
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "232 tris (cap 625 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "2 tiers, 7.6 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 4)"
+  }
+ ]
+}

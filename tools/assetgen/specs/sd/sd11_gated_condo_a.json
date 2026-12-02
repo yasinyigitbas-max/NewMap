@@ -1,0 +1,333 @@
+{
+ "about": "Gated condo building: two storeys, eight flats, stucco and tile, stairs and porches at the ends.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_stucco",
+  "roof": "R_clay",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_casement",
+  "door": "O_apt_door",
+  "small": "O_small_white",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -14,
+   "y0": -6,
+   "x1": 14,
+   "y1": 6,
+   "floor": 0.2,
+   "plate": 6.2,
+   "storeys": 2,
+   "roof": {
+    "type": "gable",
+    "ridge": "x",
+    "rise": 2.0,
+    "overhang": 0.45,
+    "rake": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -11.85,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -8.75,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -5.65,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -2.55,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door"
+  },
+  {
+   "side": "front",
+   "at": 2.55,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 5.65,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 8.75,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 11.85,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -11.725,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -8.375,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -5.025,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": -1.675,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 1.675,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 5.025,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 8.375,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 11.725,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -11.725,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -8.375,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -5.025,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -1.675,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 1.675,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 5.025,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 8.375,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 11.725,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -11.725,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -8.375,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -5.025,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -1.675,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 1.675,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 5.025,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 8.375,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 11.725,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": -2.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": 2.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": -2.7,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "left",
+   "at": 2.7,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": -2.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": 2.7,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": -2.7,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": 2.7,
+   "kind": "window",
+   "storey": 1,
+   "block": 0
+  }
+ ],
+ "tints": {
+  "W_stucco": "#e3cfb2"
+ },
+ "class": "apartment",
+ "extras": {
+  "gable_vents": true
+ },
+ "require": [
+  "gutter",
+  "downspout",
+  "sill"
+ ],
+ "name": "sd11_gated_condo_a"
+}

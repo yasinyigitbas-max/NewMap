@@ -1,0 +1,52 @@
+{
+ "name": "sd10_senior_living_b",
+ "class": "apartment_large",
+ "budget": 1250,
+ "about": "Senior living: a 4-storey flat-roofed block with balconies on the garden side, a lobby with a canopy.",
+ "spec": "tools/assetgen/specs/sd/sd10_senior_living_b.json",
+ "tris": 698,
+ "verts": 1388,
+ "by_part": {
+  "balcony": 300,
+  "opening": 224,
+  "trim": 120,
+  "ac": 20,
+  "wall": 16,
+  "parapet": 16,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "698 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 12.4 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

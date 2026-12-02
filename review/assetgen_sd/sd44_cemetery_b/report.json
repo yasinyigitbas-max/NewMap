@@ -1,0 +1,49 @@
+{
+ "name": "sd44_cemetery_b",
+ "class": "civic",
+ "budget": 1250,
+ "about": "Mausoleum: a low stone-coloured block with a bronze door, blank walls, a heavy cornice.",
+ "spec": "tools/assetgen/specs/sd/sd44_cemetery_b.json",
+ "tris": 44,
+ "verts": 80,
+ "by_part": {
+  "wall": 16,
+  "parapet": 16,
+  "opening": 10,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "44 tris (cap 1250 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 5.0 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

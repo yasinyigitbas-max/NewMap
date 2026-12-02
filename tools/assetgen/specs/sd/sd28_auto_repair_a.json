@@ -1,0 +1,53 @@
+{
+ "kind": "tower",
+ "about": "Auto repair shop: three roll-up bays, a small office with a glass front.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -11.0,
+   "y0": -7.0,
+   "x1": 11.0,
+   "y1": 7.0,
+   "floors": 1,
+   "floor_h": 5.0,
+   "facade": "shop",
+   "wall": "W_concrete",
+   "bay": 22.0,
+   "pier_w": 0.5,
+   "sign": "SG_fuel",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "front",
+     -6,
+     "O_rollup"
+    ],
+    [
+     "front",
+     -1.5,
+     "O_rollup"
+    ],
+    [
+     "front",
+     3.0,
+     "O_rollup"
+    ],
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {},
+ "class": "warehouse",
+ "name": "sd28_auto_repair_a"
+}

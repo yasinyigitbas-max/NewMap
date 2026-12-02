@@ -1,0 +1,57 @@
+{
+ "kind": "tower",
+ "about": "Student housing: 5 storeys of brick and board-and-batten, ribbon windows, a bike-room ground floor.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -22,
+   "y0": -10,
+   "x1": 22,
+   "y1": 10,
+   "floors": 1,
+   "floor_h": 3.8,
+   "facade": "punched",
+   "wall": "W_brick",
+   "window": "O_ribbon",
+   "bay": 4.4,
+   "pier_w": 0.6,
+   "doors": [
+    [
+     "front",
+     0,
+     "O_shopdoor"
+    ],
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ]
+  },
+  {
+   "x0": -22,
+   "y0": -10,
+   "x1": 22,
+   "y1": 10,
+   "floors": 4,
+   "floor_h": 3.0,
+   "facade": "ribbon",
+   "wall": "W_bb",
+   "bay": 4.4,
+   "pier_w": 0.6
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_brick": "#9f6a56",
+  "W_bb": "#6d757a"
+ },
+ "class": "apartment_large",
+ "name": "sd09_student_housing_b"
+}

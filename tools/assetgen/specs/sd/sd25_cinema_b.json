@@ -1,0 +1,62 @@
+{
+ "kind": "tower",
+ "about": "Multiplex in a lifestyle centre: a two-floor glass lobby, a brick auditorium mass behind, a marquee.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -28,
+   "y0": -24,
+   "x1": 28,
+   "y1": 24,
+   "floors": 1,
+   "floor_h": 6.0,
+   "facade": "shop",
+   "wall": "W_brick",
+   "bay": 5.6,
+   "pier_w": 0.7,
+   "sign": "SG_theatre",
+   "awning": "AW_red",
+   "blank": [
+    "left",
+    "right"
+   ],
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ]
+  },
+  {
+   "x0": -28,
+   "y0": -24,
+   "x1": 28,
+   "y1": 24,
+   "floors": 1,
+   "floor_h": 7.0,
+   "facade": "punched",
+   "wall": "W_brick",
+   "window": "O_louver",
+   "bay": 14.0,
+   "pier_w": 1.0,
+   "blank": [
+    "left",
+    "right",
+    "back"
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_brick": "#93594a"
+ },
+ "class": "civic",
+ "name": "sd25_cinema_b"
+}

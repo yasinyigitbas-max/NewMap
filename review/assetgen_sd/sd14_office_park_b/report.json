@@ -1,0 +1,51 @@
+{
+ "name": "sd14_office_park_b",
+ "class": "apartment_large",
+ "budget": 1250,
+ "about": "Suburban office building, 4 storeys: dark curtain glass all round with fins, a stucco stair core.",
+ "spec": "tools/assetgen/specs/sd/sd14_office_park_b.json",
+ "tris": 330,
+ "verts": 660,
+ "by_part": {
+  "fin": 252,
+  "floorline": 24,
+  "parapet": 24,
+  "ac": 20,
+  "glass": 8,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "330 tris (cap 1250 = 100 x 4 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 16.0 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

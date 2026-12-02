@@ -1,0 +1,69 @@
+{
+ "name": "sd34_church_b",
+ "class": "civic",
+ "budget": 1250,
+ "about": "Suburban megachurch: a wide hipped auditorium, a glass entry, a stucco bell tower.",
+ "spec": "tools/assetgen/specs/sd/sd34_church_b.json",
+ "tris": 346,
+ "verts": 680,
+ "by_part": {
+  "steps": 80,
+  "sill": 64,
+  "opening": 42,
+  "downspout": 40,
+  "ridge": 20,
+  "base": 18,
+  "eave": 16,
+  "gutter": 16,
+  "chimney": 16,
+  "wall": 8,
+  "belfry": 8,
+  "roof": 6,
+  "lamp": 6,
+  "number": 6
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "346 tris (cap 1250)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "21 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: chimney, downspout, gutter; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

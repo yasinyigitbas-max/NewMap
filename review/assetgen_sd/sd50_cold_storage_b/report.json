@@ -1,0 +1,61 @@
+{
+ "name": "sd50_cold_storage_b",
+ "class": "warehouse",
+ "budget": 500,
+ "about": "Cold storage, older: concrete, a low parapet, three docks and a man door.",
+ "spec": "tools/assetgen/specs/sd/sd50_cold_storage_b.json",
+ "tris": 68,
+ "verts": 128,
+ "by_part": {
+  "wall": 16,
+  "parapet": 16,
+  "base": 16,
+  "roof_feature": 10,
+  "opening": 8,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "68 tris (cap 500)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "4 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: roof_feature; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

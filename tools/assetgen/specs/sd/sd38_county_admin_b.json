@@ -1,0 +1,41 @@
+{
+ "kind": "tower",
+ "about": "County operations building: 5 storeys of precast ribbon windows, a glass entry pavilion.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -28,
+   "y0": -15,
+   "x1": 28,
+   "y1": 15,
+   "floors": 5,
+   "floor_h": 3.8,
+   "facade": "ribbon",
+   "wall": "W_concrete",
+   "bay": 4.0,
+   "pier_w": 0.8
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "S_wconcrete": "#c9c5bb"
+ },
+ "podium": {
+  "h": 5.0,
+  "wall": "W_concrete",
+  "storefronts": true,
+  "entrance": {
+   "side": "front",
+   "at": 0,
+   "w": 2.4
+  }
+ },
+ "class": "tower",
+ "name": "sd38_county_admin_b"
+}

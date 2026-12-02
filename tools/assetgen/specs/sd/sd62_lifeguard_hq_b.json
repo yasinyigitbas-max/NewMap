@@ -1,0 +1,159 @@
+{
+ "about": "Lifeguard station: a raised single storey on a concrete base, a wrap-round porch with rails, a hip roof.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_siding",
+  "roof": "R_clay",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_casement",
+  "door": "O_apt_door",
+  "small": "O_small_white",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -6,
+   "y0": -5,
+   "x1": 6,
+   "y1": 5,
+   "floor": 1.6,
+   "plate": 4.6,
+   "roof": {
+    "type": "hip",
+    "rise": 1.6,
+    "overhang": 0.6
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -4.3,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "front",
+   "at": -2.1,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "front",
+   "at": 1.5,
+   "kind": "door",
+   "style": "O_apt_door"
+  },
+  {
+   "side": "front",
+   "at": 4.2,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "left",
+   "at": -2.933,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "left",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "left",
+   "at": 2.933,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "right",
+   "at": -2.933,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "right",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "right",
+   "at": 2.933,
+   "kind": "window",
+   "storey": 0,
+   "block": 0,
+   "w": 1.6
+  },
+  {
+   "side": "back",
+   "at": -3.6,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 3.6,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  }
+ ],
+ "tints": {
+  "W_siding": "#f0efe9"
+ },
+ "class": "corner_shop",
+ "porch": {
+  "side": "front",
+  "span": [
+   -5.8,
+   5.8
+  ],
+  "depth": 2.2,
+  "floor": 1.6,
+  "posts": [
+   -5.6,
+   0.0001,
+   5.6
+  ],
+  "steps_at": [
+   0.6,
+   2.4
+  ]
+ },
+ "require": [
+  "rail",
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd62_lifeguard_hq_b"
+}

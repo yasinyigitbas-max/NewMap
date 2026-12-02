@@ -1,0 +1,66 @@
+{
+ "kind": "tower",
+ "about": "36-storey hotel tower: curved-reading curtain glass stepped twice, ribbon-window lower floors, a spire.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -18,
+   "y0": -13,
+   "x1": 18,
+   "y1": 13,
+   "floors": 6,
+   "floor_h": 3.6,
+   "facade": "ribbon",
+   "wall": "W_concrete",
+   "bay": 4.0,
+   "pier_w": 0.8
+  },
+  {
+   "x0": -15,
+   "y0": -11,
+   "x1": 15,
+   "y1": 11,
+   "floors": 22,
+   "floor_h": 3.2,
+   "facade": "curtain",
+   "bay": 3.0
+  },
+  {
+   "x0": -11,
+   "y0": -8,
+   "x1": 11,
+   "y1": 8,
+   "floors": 8,
+   "floor_h": 3.2,
+   "facade": "curtain",
+   "bay": 2.8
+  }
+ ],
+ "crown": {
+  "type": "spire",
+  "h": 16
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "S_glass": "#5e8197"
+ },
+ "podium": {
+  "h": 6.5,
+  "x0": -22,
+  "y0": -16,
+  "x1": 22,
+  "y1": 16,
+  "wall": "W_concrete",
+  "storefronts": true,
+  "entrance": {
+   "side": "front",
+   "at": 0,
+   "w": 2.4
+  }
+ },
+ "class": "tower",
+ "name": "sd13_hotel_tower_b"
+}

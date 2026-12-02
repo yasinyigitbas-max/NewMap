@@ -1,0 +1,72 @@
+{
+ "name": "sd62_lifeguard_hq_b",
+ "class": "corner_shop",
+ "budget": 625,
+ "about": "Lifeguard station: a raised single storey on a concrete base, a wrap-round porch with rails, a hip roof.",
+ "spec": "tools/assetgen/specs/sd/sd62_lifeguard_hq_b.json",
+ "tris": 396,
+ "verts": 772,
+ "by_part": {
+  "rail": 72,
+  "steps": 64,
+  "porch_post": 52,
+  "sill": 48,
+  "opening": 26,
+  "ridge": 20,
+  "downspout": 20,
+  "eave": 16,
+  "gutter": 16,
+  "trim": 16,
+  "base": 10,
+  "wall": 8,
+  "roof": 8,
+  "porch": 8,
+  "porch_roof": 8,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "396 tris (cap 625)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "13 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter, rail; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

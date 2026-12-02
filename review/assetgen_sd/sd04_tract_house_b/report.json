@@ -1,0 +1,73 @@
+{
+ "name": "sd04_tract_house_b",
+ "class": "house_large",
+ "budget": 625,
+ "about": "Two-storey stucco tract house under a hipped tile roof: three-car garage beside the entry, a covered entry porch.",
+ "spec": "tools/assetgen/specs/sd/sd04_tract_house_b.json",
+ "tris": 452,
+ "verts": 890,
+ "by_part": {
+  "downspout": 80,
+  "sill": 68,
+  "opening": 44,
+  "ridge": 40,
+  "porch_post": 36,
+  "eave": 32,
+  "gutter": 32,
+  "base": 24,
+  "wall": 16,
+  "ac": 16,
+  "roof": 14,
+  "meter": 14,
+  "porch": 8,
+  "steps": 8,
+  "porch_roof": 8,
+  "belt": 8,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 3,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "452 tris (cap 625)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "22 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "2 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: base, downspout, gutter, sill; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "3 boxes (cap 4: a quarter of the kit's 12)"
+  }
+ ]
+}

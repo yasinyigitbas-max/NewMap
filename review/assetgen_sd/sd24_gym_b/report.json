@@ -1,0 +1,52 @@
+{
+ "name": "sd24_gym_b",
+ "class": "corner_shop",
+ "budget": 625,
+ "about": "Gym in a former supermarket: brick, a long glass front, black awnings.",
+ "spec": "tools/assetgen/specs/sd/sd24_gym_b.json",
+ "tris": 108,
+ "verts": 216,
+ "by_part": {
+  "opening": 42,
+  "parapet": 24,
+  "ac": 20,
+  "awning": 10,
+  "wall": 8,
+  "plinth": 2,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "108 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 6.0 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

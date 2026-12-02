@@ -1,0 +1,32 @@
+{
+ "kind": "tower",
+ "about": "Tech campus building (UTC): 4 storeys of glass and white panels, a fin crown hiding the plant.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -26,
+   "y0": -14,
+   "x1": 26,
+   "y1": 14,
+   "floors": 4,
+   "floor_h": 4.2,
+   "facade": "curtain",
+   "bay": 3.5,
+   "fin": 0.6,
+   "fin_region": "S_white"
+  }
+ ],
+ "crown": {
+  "type": "fins",
+  "h": 3.0
+ },
+ "roof": {
+  "ac": 3
+ },
+ "tints": {
+  "S_glass": "#486d80"
+ },
+ "class": "apartment_large",
+ "name": "sd15_biotech_b"
+}

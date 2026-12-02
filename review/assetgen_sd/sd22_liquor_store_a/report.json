@@ -1,0 +1,51 @@
+{
+ "name": "sd22_liquor_store_a",
+ "class": "corner_shop",
+ "budget": 625,
+ "about": "Corner liquor store: barred-reading glass front on two sides, a big sign band, stucco.",
+ "spec": "tools/assetgen/specs/sd/sd22_liquor_store_a.json",
+ "tris": 84,
+ "verts": 168,
+ "by_part": {
+  "opening": 26,
+  "parapet": 24,
+  "ac": 20,
+  "wall": 8,
+  "plinth": 4,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "84 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 4.4 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

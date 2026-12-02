@@ -1,0 +1,58 @@
+{
+ "kind": "tower",
+ "about": "Corner mini-mall, 1980s: brick base, stucco upper floor, red awnings.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -15,
+   "y0": -8,
+   "x1": 15,
+   "y1": 8,
+   "floors": 1,
+   "floor_h": 4.2,
+   "facade": "shop",
+   "wall": "W_brick",
+   "bay": 3.75,
+   "pier_w": 0.5,
+   "awning": "AW_red",
+   "sign": "SG_bistro",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "blank": [
+    "left"
+   ]
+  },
+  {
+   "x0": -15,
+   "y0": -8,
+   "x1": 15,
+   "y1": 8,
+   "floors": 1,
+   "floor_h": 3.4,
+   "facade": "punched",
+   "wall": "W_stucco",
+   "window": "O_apt_slider",
+   "bay": 3.75,
+   "pier_w": 0.5
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_brick": "#b4806a",
+  "W_stucco": "#eee5d6"
+ },
+ "class": "shop_bays",
+ "frontage_m": 30,
+ "name": "sd18_mini_mall_b"
+}

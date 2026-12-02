@@ -1,0 +1,60 @@
+{
+ "name": "sd12_office_tower_a",
+ "class": "tower",
+ "budget": 2500,
+ "about": "24-storey office tower: a concrete grid on a stone podium, a curtain-glass top, a mast.",
+ "spec": "tools/assetgen/specs/sd/sd12_office_tower_a.json",
+ "tris": 1118,
+ "verts": 2220,
+ "by_part": {
+  "spandrel": 432,
+  "pier": 212,
+  "fin": 192,
+  "opening": 70,
+  "parapet": 48,
+  "floorline": 40,
+  "mast": 30,
+  "ac": 20,
+  "wall": 16,
+  "cornice": 16,
+  "glass": 16,
+  "canopy": 10,
+  "plinth": 8,
+  "roof": 6,
+  "penthouse": 2
+ },
+ "dropped": [],
+ "col_boxes": 3,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "1118 tris (cap 2500 = 100 x 25 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "2 tiers, 98.2 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "3 boxes (cap 4)"
+  }
+ ]
+}

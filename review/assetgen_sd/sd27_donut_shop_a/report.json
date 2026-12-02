@@ -1,0 +1,51 @@
+{
+ "name": "sd27_donut_shop_a",
+ "class": "corner_shop",
+ "budget": 625,
+ "about": "Donut shop pad building in a parking lot: glass on three sides, a pink sign band.",
+ "spec": "tools/assetgen/specs/sd/sd27_donut_shop_a.json",
+ "tris": 82,
+ "verts": 164,
+ "by_part": {
+  "parapet": 24,
+  "opening": 22,
+  "ac": 20,
+  "wall": 8,
+  "plinth": 6,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "82 tris (cap 625 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 4.0 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

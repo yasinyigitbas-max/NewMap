@@ -1,0 +1,62 @@
+{
+ "kind": "tower",
+ "about": "Car dealership: a tall glass showroom across the front, service bays with roll-up doors behind.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -18.0,
+   "y0": -11.0,
+   "x1": 18.0,
+   "y1": 11.0,
+   "floors": 1,
+   "floor_h": 6.5,
+   "facade": "shop",
+   "wall": "W_concrete",
+   "bay": 6.0,
+   "pier_w": 0.5,
+   "sign": "SG_fuel",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "right",
+     -6,
+     "O_rollup"
+    ],
+    [
+     "right",
+     0,
+     "O_rollup"
+    ],
+    [
+     "right",
+     6,
+     "O_rollup"
+    ],
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "shop_sides": [
+    "front",
+    "left"
+   ],
+   "awning_sides": [
+    "front",
+    "left"
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {},
+ "class": "shop_bays",
+ "frontage_m": 36,
+ "name": "sd20_car_dealer_a"
+}

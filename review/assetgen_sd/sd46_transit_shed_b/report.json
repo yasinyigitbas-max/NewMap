@@ -1,0 +1,61 @@
+{
+ "name": "sd46_transit_shed_b",
+ "class": "warehouse",
+ "budget": 500,
+ "about": "Cargo transit shed, concrete: flat roof, roll-ups on both long sides.",
+ "spec": "tools/assetgen/specs/sd/sd46_transit_shed_b.json",
+ "tris": 80,
+ "verts": 152,
+ "by_part": {
+  "base": 22,
+  "wall": 16,
+  "parapet": 16,
+  "opening": 14,
+  "roof_feature": 10,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "80 tris (cap 500)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "7 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: roof_feature; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

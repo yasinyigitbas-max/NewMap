@@ -1,0 +1,51 @@
+{
+ "name": "sd28_auto_repair_b",
+ "class": "warehouse",
+ "budget": 500,
+ "about": "Tyre and smog-check shop: two bays, a tyre-sign band, a navy awning over the office.",
+ "spec": "tools/assetgen/specs/sd/sd28_auto_repair_b.json",
+ "tris": 70,
+ "verts": 140,
+ "by_part": {
+  "parapet": 24,
+  "ac": 20,
+  "opening": 14,
+  "wall": 8,
+  "plinth": 2,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "70 tris (cap 500 = 100 x 1 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 4.8 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

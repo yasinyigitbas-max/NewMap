@@ -1,0 +1,51 @@
+{
+ "about": "Data centre, dark-panel: board-and-batten-reading walls, a single loading door.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_bb",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -25.0,
+   "y0": -18.0,
+   "x1": 25.0,
+   "y1": 18.0,
+   "floor": 0.0,
+   "plate": 10.0,
+   "roof": {
+    "type": "flat",
+    "parapet": 1.2
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "right",
+   "at": 0,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 0,
+   "kind": "door"
+  }
+ ],
+ "tints": {
+  "W_bb": "#4d565c"
+ },
+ "class": "warehouse",
+ "require": [
+  "roof_feature"
+ ],
+ "name": "sd53_data_centre_b"
+}

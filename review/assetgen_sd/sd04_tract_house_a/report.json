@@ -1,0 +1,74 @@
+{
+ "name": "sd04_tract_house_a",
+ "class": "house_large",
+ "budget": 625,
+ "about": "Two-storey stucco tract house (Mira Mesa / Rancho Bernardo, 1985-2005): tile roof, three-car garage wing to the street.",
+ "spec": "tools/assetgen/specs/sd/sd04_tract_house_a.json",
+ "tris": 417,
+ "verts": 829,
+ "by_part": {
+  "downspout": 80,
+  "sill": 68,
+  "opening": 44,
+  "eave": 40,
+  "porch_post": 36,
+  "base": 24,
+  "wall": 19,
+  "gutter": 16,
+  "ac": 16,
+  "meter": 14,
+  "roof": 10,
+  "ridge": 8,
+  "porch": 8,
+  "steps": 8,
+  "porch_roof": 8,
+  "belt": 8,
+  "vent": 6,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 3,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "417 tris (cap 625)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "22 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "2 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: base, downspout, gutter, sill; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "3 boxes (cap 4: a quarter of the kit's 12)"
+  }
+ ]
+}

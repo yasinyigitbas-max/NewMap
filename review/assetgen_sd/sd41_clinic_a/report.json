@@ -1,0 +1,51 @@
+{
+ "name": "sd41_clinic_a",
+ "class": "apartment",
+ "budget": 875,
+ "about": "Medical office building: 3 storeys of white panels and glass bands, a covered drop-off.",
+ "spec": "tools/assetgen/specs/sd/sd41_clinic_a.json",
+ "tris": 130,
+ "verts": 252,
+ "by_part": {
+  "reveal": 48,
+  "opening": 28,
+  "ac": 20,
+  "wall": 16,
+  "parapet": 16,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "130 tris (cap 875 = 100 x 3 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 12.0 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 4)"
+  }
+ ]
+}

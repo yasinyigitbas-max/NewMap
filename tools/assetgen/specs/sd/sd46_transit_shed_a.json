@@ -1,0 +1,90 @@
+{
+ "about": "Cargo transit shed: a long low warehouse on the wharf, roll-up doors all along the apron side.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_siding",
+  "roof": "R_metal",
+  "trim": "S_metal",
+  "soffit": "S_metal",
+  "window": "O_win_modern",
+  "door": "O_apt_door",
+  "small": "O_ribbon",
+  "garage": "O_rollup",
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -40.0,
+   "y0": -15.0,
+   "x1": 40.0,
+   "y1": 15.0,
+   "floor": 0.0,
+   "plate": 9.0,
+   "roof": {
+    "type": "gable",
+    "ridge": "x",
+    "rise": 2.0,
+    "overhang": 0.4,
+    "rake": 0.3
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -30,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": -18,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": -6,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 6,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 18,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "front",
+   "at": 30,
+   "kind": "garage",
+   "w": 4.2,
+   "h": 5.0
+  },
+  {
+   "side": "back",
+   "at": 0,
+   "kind": "door"
+  }
+ ],
+ "tints": {
+  "W_siding": "#9aa8a4"
+ },
+ "class": "warehouse",
+ "require": [
+  "gutter",
+  "downspout"
+ ],
+ "name": "sd46_transit_shed_a"
+}

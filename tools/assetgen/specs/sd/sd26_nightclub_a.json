@@ -1,0 +1,41 @@
+{
+ "kind": "tower",
+ "about": "Nightclub: a black-painted box, a single door, a marquee sign, no windows.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -10.0,
+   "y0": -13.0,
+   "x1": 10.0,
+   "y1": 13.0,
+   "floors": 1,
+   "floor_h": 7.0,
+   "facade": "shop",
+   "wall": "W_concrete",
+   "bay": 20.0,
+   "pier_w": 0.5,
+   "sign": "SG_bar",
+   "storefront": "O_louver",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "awning": "AW_black"
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_concrete": "#3b3b40"
+ },
+ "class": "corner_shop",
+ "name": "sd26_nightclub_a"
+}

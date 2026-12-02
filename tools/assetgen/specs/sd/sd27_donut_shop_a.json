@@ -1,0 +1,50 @@
+{
+ "kind": "tower",
+ "about": "Donut shop pad building in a parking lot: glass on three sides, a pink sign band.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -5.5,
+   "y0": -4.5,
+   "x1": 5.5,
+   "y1": 4.5,
+   "floors": 1,
+   "floor_h": 4.0,
+   "facade": "shop",
+   "wall": "W_stucco",
+   "bay": 3.7,
+   "pier_w": 0.5,
+   "sign": "SG_bakery",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "shop_sides": [
+    "front",
+    "left",
+    "right"
+   ],
+   "awning_sides": [
+    "front",
+    "left",
+    "right"
+   ]
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_stucco": "#f2d4d6"
+ },
+ "class": "corner_shop",
+ "name": "sd27_donut_shop_a"
+}

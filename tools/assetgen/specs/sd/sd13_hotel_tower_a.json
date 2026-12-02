@@ -1,0 +1,47 @@
+{
+ "kind": "tower",
+ "about": "32-storey hotel tower: a slab of punched rooms, a porte-cochere podium, a hotel sign, a penthouse crown.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -24,
+   "y0": -9,
+   "x1": 24,
+   "y1": 9,
+   "floors": 31,
+   "floor_h": 3.1,
+   "facade": "punched",
+   "wall": "W_stucco",
+   "window": "O_apt_slider",
+   "bay": 3.8,
+   "pier_w": 0.6
+  }
+ ],
+ "crown": {
+  "type": "penthouse",
+  "h": 5
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_stucco": "#efe9df"
+ },
+ "podium": {
+  "h": 6.0,
+  "x0": -26,
+  "y0": -14,
+  "x1": 26,
+  "y1": 12,
+  "wall": "W_concrete",
+  "storefronts": true,
+  "entrance": {
+   "side": "front",
+   "at": 0,
+   "w": 2.4
+  }
+ },
+ "class": "tower",
+ "name": "sd13_hotel_tower_a"
+}

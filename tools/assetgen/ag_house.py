@@ -229,6 +229,8 @@ class House:
         m.feature('roof', 0); m.roof((X0, Y0, ze), (X1, Y0, ze), (X0, Y1, ze + rise), (X1, Y1, ze + rise), reg)
         self.eave(X0, X1, -Y0, zs, ze, (0, -1, 0), (1, 0, 0), o, 1)
         self.eave(-X1, -X0, Y1, zs + rise, ze + rise, (0, 1, 0), (-1, 0, 0), o, 3, gutter=False, tails=False)
+        m.feature('wall', 0)   # (the high wall carried up from the plate to the raised eave, in the wall's flat colour)
+        m.face([(blk.x0, blk.y1, zs), (blk.x1, blk.y1, zs), (blk.x1, blk.y1, zs + rise), (blk.x0, blk.y1, zs + rise)], NRM['back'], SW(blk.wall_reg))
         for x, side in ((blk.x0, 'left'), (blk.x1, 'right')):
             n = NRM[side]; xe = x + n.x * o
             m.feature('wall', 0)   # (the wall's sloped top over the plate, in the wall's flat colour)
@@ -459,6 +461,16 @@ class House:
             if zt > z0 + 0.01:
                 m.face([(a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], zt), (a[0], a[1], zt)], nn, SW(reg) if SW(reg) in m.R else reg, part='chimney')
             m.wall(a, b, zt, top, reg, part='chimney')
+        if c.get('cap') == 'pyramid':   # a bell tower: a pyramid roof and a belfry opening on each face
+            ph = c.get('cap_h', (x1 - x0) * 0.9); apex = Vector((cx, cy, top + ph)); o = 0.15
+            cs = [Vector((x0 - o, y0 - o, top)), Vector((x1 + o, y0 - o, top)), Vector((x1 + o, y1 + o, top)), Vector((x0 - o, y1 + o, top))]
+            for a_, b_ in zip(cs, cs[1:] + cs[:1]):
+                m.face([a_, b_, apex], (b_ - a_).cross(apex - a_), c.get('cap_region', 'S_clay'), part='chimney')
+            if c.get('belfry'):
+                m.feature('belfry', 1)
+                for nn, cc in (((0, -1, 0), (cx, y0, top - 1.3)), ((0, 1, 0), (cx, y1, top - 1.3)), ((-1, 0, 0), (x0, cy, top - 1.3)), ((1, 0, 0), (x1, cy, top - 1.3))):
+                    m.card(cc, nn, (x1 - x0) * 0.45, 1.6, c['belfry'], off=0.015, part='belfry')
+            return
         m.box((x0 - 0.05, y0 - 0.05, top), (x1 + 0.05, y1 + 0.05, top + 0.16), 'S_concrete', '+x -x +y -y +z', part='chimney')
         m.feature('chimney_flue', 3)
         m.box((cx - 0.1, cy - 0.1, top + 0.16), (cx + 0.1, cy + 0.1, top + 0.42), 'S_dark', '+x -x +y -y +z')
@@ -525,5 +537,6 @@ class House:
         self.porch(); self.chimney()
         self.base_band(); self.belts(); self.corners(); self.downspouts(); self.fixtures()
         self.m.cols = self.collision()
-        self.m.fit(self.S.get('budget', 375), keep=KEEP)
+        keep = KEEP if 'require' not in self.S else {k: v for k, v in KEEP.items() if k in self.S['require'] or k == 'rail'}
+        self.m.fit(self.S.get('budget', 375), keep=keep)   # (a spec's own detail list says what must survive the fit)
         return self.m

@@ -1,0 +1,52 @@
+{
+ "name": "sd18_mini_mall_a",
+ "class": "shop_bays",
+ "budget": 1800,
+ "about": "Two-storey corner mini-mall: shops with awnings below, offices above, a stair at the end.",
+ "spec": "tools/assetgen/specs/sd/sd18_mini_mall_a.json",
+ "tris": 178,
+ "verts": 340,
+ "by_part": {
+  "opening": 92,
+  "wall": 24,
+  "awning": 20,
+  "ac": 20,
+  "parapet": 16,
+  "plinth": 4,
+  "roof": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "178 tris (cap 1800 = 100 x 2 storeys: a quarter of the kit's 400 a storey)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "2 tiers, 7.6 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 4)"
+  }
+ ]
+}

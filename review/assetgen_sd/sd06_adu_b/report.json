@@ -1,0 +1,89 @@
+{
+ "name": "sd06_adu_b",
+ "class": "adu",
+ "budget": 75,
+ "about": "Modern ADU: 4.5 x 7 m, board-and-batten under a shed roof, a glass slider.",
+ "spec": "tools/assetgen/specs/sd/sd06_adu_b.json",
+ "tris": 74,
+ "verts": 148,
+ "by_part": {
+  "downspout": 20,
+  "eave": 16,
+  "wall": 14,
+  "steps": 8,
+  "opening": 6,
+  "gutter": 4,
+  "sill": 4,
+  "roof": 2
+ },
+ "dropped": [
+  [
+   "base",
+   4,
+   2
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "base",
+   3,
+   2
+  ],
+  [
+   "base",
+   2,
+   4
+  ],
+  [
+   "sill",
+   2,
+   4
+  ]
+ ],
+ "col_boxes": 1,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "74 tris (cap 75); dropped to fit: base (p4, 2), base (p3, 2), base (p3, 2), base (p2, 4), sill (p2, 4)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "3 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: ; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "1 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

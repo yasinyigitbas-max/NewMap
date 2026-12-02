@@ -1,0 +1,41 @@
+{
+ "kind": "tower",
+ "about": "Taco shop: a small stucco box, a painted sign, a walk-up window, red awning.",
+ "atlas": "city",
+ "floor_h": 3.6,
+ "tiers": [
+  {
+   "x0": -5.0,
+   "y0": -4.0,
+   "x1": 5.0,
+   "y1": 4.0,
+   "floors": 1,
+   "floor_h": 4.0,
+   "facade": "shop",
+   "wall": "W_stucco",
+   "bay": 3.0,
+   "pier_w": 0.5,
+   "sign": "SG_cafe",
+   "storefront": "O_storefront",
+   "doors": [
+    [
+     "back",
+     0,
+     "O_apt_door"
+    ]
+   ],
+   "awning": "AW_red"
+  }
+ ],
+ "crown": {
+  "type": "parapet"
+ },
+ "roof": {
+  "ac": 2
+ },
+ "tints": {
+  "W_stucco": "#f0c987"
+ },
+ "class": "corner_shop",
+ "name": "sd21_taco_shop_a"
+}

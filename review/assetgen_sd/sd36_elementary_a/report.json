@@ -1,0 +1,70 @@
+{
+ "name": "sd36_elementary_a",
+ "class": "civic",
+ "budget": 1250,
+ "about": "Elementary classroom wing: a single storey of classrooms, a long covered walkway, a low gable.",
+ "spec": "tools/assetgen/specs/sd/sd36_elementary_a.json",
+ "tris": 308,
+ "verts": 614,
+ "by_part": {
+  "porch_post": 84,
+  "sill": 48,
+  "downspout": 40,
+  "opening": 32,
+  "eave": 24,
+  "base": 16,
+  "wall": 10,
+  "gutter": 8,
+  "porch": 8,
+  "porch_roof": 8,
+  "lamp": 8,
+  "number": 8,
+  "roof": 6,
+  "ridge": 4,
+  "vent": 4
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "308 tris (cap 1250)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "16 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

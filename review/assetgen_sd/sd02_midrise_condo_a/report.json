@@ -1,0 +1,129 @@
+{
+ "name": "sd02_midrise_condo_a",
+ "class": "tower",
+ "budget": 1100,
+ "about": "10-storey condo slab: stucco with punched windows and balconies on the long faces, a retail podium.",
+ "spec": "tools/assetgen/specs/sd/sd02_midrise_condo_a.json",
+ "tris": 754,
+ "verts": 1500,
+ "by_part": {
+  "opening": 682,
+  "wall": 32,
+  "cornice": 16,
+  "canopy": 10,
+  "parapet": 8,
+  "plinth": 2,
+  "roof": 2,
+  "penthouse": 2
+ },
+ "dropped": [
+  [
+   "ac",
+   3,
+   10
+  ],
+  [
+   "ac",
+   3,
+   10
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "parapet",
+   3,
+   2
+  ],
+  [
+   "opening",
+   2,
+   2
+  ],
+  [
+   "opening",
+   2,
+   2
+  ],
+  [
+   "opening",
+   2,
+   2
+  ],
+  [
+   "opening",
+   2,
+   2
+  ],
+  [
+   "trim",
+   2,
+   756
+  ],
+  [
+   "plinth",
+   2,
+   2
+  ],
+  [
+   "plinth",
+   2,
+   2
+  ],
+  [
+   "plinth",
+   2,
+   2
+  ],
+  [
+   "trim",
+   1,
+   756
+  ]
+ ],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "754 tris (cap 1100 = 100 x 11 storeys: a quarter of the kit's 400 a storey); dropped: 15 features"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "0 faces outside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "0 walls facing in"
+  },
+  {
+   "check": "stacking",
+   "ok": true,
+   "msg": "1 tiers, 36.0 m to the roof"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 4)"
+  }
+ ]
+}

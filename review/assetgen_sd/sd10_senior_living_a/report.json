@@ -1,0 +1,71 @@
+{
+ "name": "sd10_senior_living_a",
+ "class": "apartment_large",
+ "budget": 1250,
+ "about": "Senior living building: three storeys under a hipped tile roof, a covered drop-off porch, Spanish detailing.",
+ "spec": "tools/assetgen/specs/sd/sd10_senior_living_a.json",
+ "tris": 638,
+ "verts": 1270,
+ "by_part": {
+  "sill": 292,
+  "opening": 148,
+  "downspout": 40,
+  "porch_post": 36,
+  "ridge": 20,
+  "eave": 16,
+  "gutter": 16,
+  "belt": 16,
+  "base": 10,
+  "wall": 8,
+  "roof": 8,
+  "porch": 8,
+  "steps": 8,
+  "porch_roof": 8,
+  "lamp": 2,
+  "number": 2
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "638 tris (cap 1250)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "facing",
+   "ok": true,
+   "msg": "walls out, roofs up"
+  },
+  {
+   "check": "openings",
+   "ok": true,
+   "msg": "74 openings, all placed"
+  },
+  {
+   "check": "plan",
+   "ok": true,
+   "msg": "1 blocks"
+  },
+  {
+   "check": "detail",
+   "ok": true,
+   "msg": "kept: downspout, gutter, sill; rafter tails: dropped"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes (cap 3: a quarter of the kit's 12)"
+  }
+ ]
+}

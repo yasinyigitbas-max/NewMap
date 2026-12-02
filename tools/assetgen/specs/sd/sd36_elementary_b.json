@@ -1,0 +1,95 @@
+{
+ "about": "Portable classroom: a 10 x 7 m siding box on blocks, a ramp-side stair with a rail, a shed roof.",
+ "atlas": "city",
+ "style": {
+  "wall": "W_siding",
+  "roof": "R_comp",
+  "trim": "S_white",
+  "soffit": "S_soffit",
+  "window": "O_win_dh_white",
+  "door": "O_apt_door",
+  "small": "O_small_white",
+  "garage": "O_garage_panel",
+  "corner_boards": true,
+  "eave_tails": false
+ },
+ "blocks": [
+  {
+   "x0": -5,
+   "y0": -3.5,
+   "x1": 5,
+   "y1": 3.5,
+   "floor": 0.6,
+   "plate": 3.4,
+   "roof": {
+    "type": "shed",
+    "rise": 0.3,
+    "overhang": 0.25
+   }
+  }
+ ],
+ "openings": [
+  {
+   "side": "front",
+   "at": -2.8,
+   "kind": "door",
+   "style": "O_apt_door"
+  },
+  {
+   "side": "front",
+   "at": -0.1,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "front",
+   "at": 2.9,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": -2.933,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 0.0,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "back",
+   "at": 2.933,
+   "kind": "window",
+   "storey": 0,
+   "block": 0
+  },
+  {
+   "side": "right",
+   "at": 0,
+   "kind": "small"
+  }
+ ],
+ "tints": {
+  "W_siding": "#d7cba8"
+ },
+ "class": "house",
+ "extras": {
+  "ac": [
+   "left",
+   0.0
+  ],
+  "gable_vents": false
+ },
+ "require": [
+  "rail",
+  "base"
+ ],
+ "name": "sd36_elementary_b"
+}
