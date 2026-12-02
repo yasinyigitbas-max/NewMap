@@ -284,10 +284,10 @@ def slab(outline, y0, y1, mat, bevel=0.0, axis='X'):
 
 
 def round_rect(x0, x1, z0, z1, rf, rb, n):
-    """a rectangle in (x, z) with front corners of radius rf and back corners rb, n points per corner, counter-clockwise
-    seen from above (+y): in game coords that runs front-right, back-right, back-left, front-left"""
+    """a rectangle in (x, z) with front corners of radius rf and back corners rb, n points per corner, walking
+    front-right, back-right, back-left, front-left (each corner sweeps 90 degrees from the edge before it)"""
     pts = []
-    for cx, cz, r, a0 in ((x1 - rf, z1 - rf, rf, 0), (x1 - rb, z0 + rb, rb, -90), (x0 + rb, z0 + rb, rb, -180), (x0 + rf, z1 - rf, rf, -270)):
+    for cx, cz, r, a0 in ((x1 - rf, z1 - rf, rf, 90), (x1 - rb, z0 + rb, rb, 0), (x0 + rb, z0 + rb, rb, -90), (x0 + rf, z1 - rf, rf, -180)):
         for k in range(n + 1):
             a = math.radians(a0 - 90 * k / n)
             pts.append((cx + math.cos(a) * r, cz + math.sin(a) * r))
