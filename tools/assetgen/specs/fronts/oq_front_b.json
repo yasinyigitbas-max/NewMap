@@ -22,10 +22,18 @@
   "market",
   null
  ],
- "lamps": [],
+ "lamps": [
+  1,
+  2,
+  3
+ ],
  "parapet": 0.45,
  "crown": "flat",
  "balconies": [
+  [
+   1,
+   0
+  ],
   [
    1,
    1
@@ -33,10 +41,28 @@
   [
    1,
    2
+  ],
+  [
+   1,
+   3
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   2,
+   2
   ]
  ],
  "ground_style": {
   "pier": "G_pier_b",
   "door": "G_door_b"
+ },
+ "tints": {
+  "C_fascia": "#7f8fae",
+  "C_riser": "#7f8fae",
+  "G_pier_b": "#efe6d2",
+  "S_trim": "#efe6d2"
  }
 }

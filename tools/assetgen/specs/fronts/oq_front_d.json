@@ -26,7 +26,8 @@
   2
  ],
  "lamps": [
-  1
+  1,
+  2
  ],
  "parapet": 0.9,
  "crown": "flat",
@@ -35,6 +36,14 @@
  },
  "balconies": [
   [
+   1,
+   1
+  ],
+  [
+   1,
+   2
+  ],
+  [
    2,
    1
   ]
@@ -42,5 +51,11 @@
  "ground_style": {
   "pier": "G_pier_b",
   "door": "G_door_b"
+ },
+ "tints": {
+  "C_fascia": "#4a6a96",
+  "C_riser": "#4a6a96",
+  "G_pier_b": "#e9e0c8",
+  "S_trim": "#e9e0c8"
  }
 }

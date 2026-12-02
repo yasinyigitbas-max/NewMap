@@ -29,6 +29,8 @@ def run(spec, spec_path, out_root, quiet=False):
     tint = {k: srgb_to_lin(v) for k, v in spec.get('tints', {}).items()}
     ob = m.build(name, tint, ao_dist=spec.get('ao_dist', 2.5), ao_strength=spec.get('ao_strength', 0.6))
     P, N, T, UV, C, U2, I = ag_mesh.corners(ob, lean=True)
+    # the big layer of the painting costs nothing: the whole front runs from a dirtier foot to a lighter top in vertex colour
+    g0, g1 = spec.get('gradient', [0.84, 1.0]); C = np.array(C, np.float32); C[:, :3] *= (g0 + (g1 - g0) * np.clip(np.asarray(P)[:, 1] / f.Ht, 0, 1))[:, None]
     mat = ag_mesh.one_material(m.texset, os.path.join(out, name + '.glb'), wrap=m.wrap)
     party = {side: round(float(spec.get('party', {}).get(side, f.Ht)), 3) for side, *_ in f.other_sides() if not (side == 'back' and not f.corner and 'back' not in spec.get('party', {}))}
     meshes = [dict(name=name, P=P, N=N, UV=UV, C=C, UV2=U2 if m.wrap else None, I=I, material=True,

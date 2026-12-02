@@ -41,7 +41,7 @@ func _initialize() -> void:
 	var we := WorldEnvironment.new(); env = Environment.new(); we.environment = env
 	var sky := Sky.new(); sky.sky_material = ProceduralSkyMaterial.new()
 	env.background_mode = Environment.BG_SKY; env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.ambient_light_energy = 0.8
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = Color(0.66, 0.72, 0.84); env.ambient_light_energy = 0.8   # (a fixed colour: the sky's own light lags some frames behind a day / night switch)
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	root.add_child(we)
 	var fl := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(400, 400); fl.mesh = pm

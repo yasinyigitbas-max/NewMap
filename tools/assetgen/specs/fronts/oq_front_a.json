@@ -1,10 +1,47 @@
 {
- "name": "oq_front_a", "kind": "front", "district": "oldquarter",
+ "name": "oq_front_a",
+ "kind": "front",
+ "district": "oldquarter",
  "about": "Old quarter, a usual 12 m front: red brick over a cafe and a bakery, three storeys.",
- "bays": 4, "storeys": 3, "depth": 12.0,
- "facade": "F_brick", "u_bay": 0, "back": "P_brick",
- "ground": ["shop", "door", "shop", "shopdoor"],
- "uses": ["cafe", "cafe", "bakery", "bakery"],
- "awnings": [0, 2], "lamps": [1, 3],
- "parapet": 0.9, "crown": "flat"
+ "bays": 4,
+ "storeys": 3,
+ "depth": 12.0,
+ "facade": "F_brick",
+ "u_bay": 0,
+ "back": "P_brick",
+ "ground": [
+  "shop",
+  "door",
+  "shop",
+  "shopdoor"
+ ],
+ "uses": [
+  "cafe",
+  "cafe",
+  "bakery",
+  "bakery"
+ ],
+ "awnings": [
+  0,
+  2
+ ],
+ "lamps": [
+  1,
+  2,
+  3
+ ],
+ "parapet": 0.9,
+ "crown": "flat",
+ "tints": {
+  "C_fascia": "#4f7a63",
+  "C_riser": "#4f7a63",
+  "G_door_a": "#5d8a72",
+  "S_trim": "#f2ead8"
+ },
+ "balconies": [
+  [
+   1,
+   1
+  ]
+ ]
 }

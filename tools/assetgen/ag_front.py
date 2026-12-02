@@ -19,7 +19,7 @@ Spec (json), kind "front" or "corner" - see specs/fronts/*.json and README.md:
   name, kind, district ("oldquarter"), bays, storeys (2..4), depth (m), facade (F_*), u_bay (0..7), back (P_*),
   ground [bay kinds: shop | door | shopdoor | doorc | hatch | wall | ledge], uses [what each bay sells: sign hints],
   awnings [bays], lamps [bays], balconies [[storey, bay]], arcade (true: the ground floor stands back behind piers),
-  parapet (0.45 or 0.9), crown (flat | pediment), party {left, right, back: the neighbour's height in metres},
+  parapet (0.45 or 0.9), crown (flat | pediment), top ("paint": the roofline is paint, relief up to the third floor | "relief"), party {left, right, back: the neighbour's height in metres},
   corner: side ("right" | "left"), side_bays, side_ground, side_uses, side_awnings
   tints {region: "#rrggbb"}, walls ("tiles" | "wrap"), budget (overrides the table: say why in "about")."""
 import math
@@ -32,6 +32,7 @@ PRIO = dict(shell=0, ground=1, cornice=1, awning=2, lamp=2, ledge=2, caps=3, pie
 PIER_W, RECESS, WALL_T = 0.50, 0.20, 0.50        # pier width, how far the shopfront sits behind the piers, wall thickness at a door
 FASCIA_Z0, FASCIA_P = 2.65, 0.08                 # the sign band: from here to the string course, standing 8 cm proud
 STRING_H, STRING_P = 0.12, 0.20
+CORNICE_H = 0.70
 LOBBY_D, LOBBY_H = 2.0, 2.4
 ARCADE_D, STEP = 2.4, 0.15
 
@@ -62,6 +63,7 @@ class Front:
         self.corner = spec.get('kind') == 'corner'
         self.D = spec['side_bays'] * self.mod if self.corner else float(spec.get('depth', 12.0))
         self.Hs = self.n * self.sh; self.par = float(spec.get('parapet', 0.9)); self.Ht = self.Hs + self.par
+        self.top = spec.get('top', 'paint')   # the roofline: 'paint' (2 Dec, Yasin: tops and roofs as few triangles as can be, their detail in the sheet) | 'relief'
         self.arcade = bool(spec.get('arcade', False))
         self.m = Mesh('oldquarter' if spec.get('district', 'oldquarter') == 'oldquarter' else spec['district'])
         self.m.wrap = spec.get('walls', 'tiles') == 'wrap'
@@ -150,7 +152,8 @@ class Front:
         for run in self.runs:
             for k in range(1, self.n):   # each upper storey of a street face: one quad on the facade strip
                 m.feature('wall', 0); self.storeys(run, 0.0, run.L, 0.0, k * sh, (k + 1) * sh, self.fac, run.u_bay * self.mod)
-            m.feature('wall', 0); self.vface(run, 0.0, run.L, 0.0, self.Hs, self.Ht, self.fsw, 'wall')   # (the parapet's face)
+            ptop = self.Ht if self.top == 'relief' else self.Ht - CORNICE_H     # (the painted cornice covers the top of it)
+            if ptop > self.Hs + 1e-6: m.feature('wall', 0); self.vface(run, 0.0, run.L, 0.0, self.Hs, ptop, self.fsw, 'wall')   # (the parapet's face)
         # the other sides: a party wall shows only above its neighbour; a back is plain and whole
         party = self.S.get('party', {})
         for side, o, d, n, L in self.other_sides():
@@ -160,10 +163,11 @@ class Front:
             run = Run(side, o, d, n, L, 0, [], [], [], [], (self.seed + len(side)) % 16)
             m.feature('wall', 0); self.storeys(run, 0.0, L, 0.0, z_from, self.Ht, self.back, run.u_bay * self.mod)
         m.feature('roof', 0)
-        self.F([Vector((0, 0, self.Hs)), Vector((self.W, 0, self.Hs)), Vector((self.W, self.D, self.Hs)), Vector((0, self.D, self.Hs))], self.uv('R_roof'), 'R_roof', 'roof', UP)
-        # the parapet's thickness: its inner face and its coping (seen from roofs only)
+        zr = self.Hs if self.top == 'relief' else self.Ht      # ('paint': the roof is a lid at the parapet's top; its rim is painted on the roof card)
+        self.F([Vector((0, 0, zr)), Vector((self.W, 0, zr)), Vector((self.W, self.D, zr)), Vector((0, self.D, zr))], self.uv('R_roof'), 'R_roof', 'roof', UP)
+        # the parapet's thickness: its inner face and its coping (seen from roofs only; 'relief' tops only)
         t = 0.25
-        for side, o, d, n, L in self.all_sides():
+        for side, o, d, n, L in (self.all_sides() if self.top == 'relief' else []):
             run = Run(side, o, d, n, L, 0, [], [], [], [], 0)
             m.feature('parapet', PRIO['parapet_in'], 'parapet inner face and coping')
             self.vface(run, t, L - t, t, self.Hs, self.Ht, 'S_stucco', 'parapet', inward=True)
@@ -222,7 +226,7 @@ class Front:
                 self.band(run, p0 - (pr if e0 else 0), p1 + (pr if e1 else 0), pr, z0, z1, 'C_coping', 'pier_detail', top='S_stone', ends=(e0, e1), top_face=z0 < 1.0)
         # the sign band and the string course over it, the whole width
         e = (run.full_ends[0], run.full_ends[1])   # (at a corner the bands run on to meet the other street's)
-        m.feature('fascia', 0); self.band(run, -FASCIA_P if e[0] else 0.0, run.L + (FASCIA_P if e[1] else 0.0), FASCIA_P, FASCIA_Z0, self.sh - STRING_H, 'C_fascia', 'fascia', top='S_trim', soffit='S_dark', top_face=False)
+        m.feature('fascia', 0); self.band(run, -FASCIA_P if e[0] else 0.0, run.L + (FASCIA_P if e[1] else 0.0), FASCIA_P, FASCIA_Z0, self.sh - STRING_H, 'C_fascia', 'fascia', top='S_trim', soffit='S_dark', top_face=False, uoff=run.u_bay * self.mod)
         m.feature('string', PRIO['cornice'], 'shopfront cornice'); self.band(run, -STRING_P if e[0] else 0.0, run.L + (STRING_P if e[1] else 0.0), STRING_P, self.sh - STRING_H, self.sh, 'C_string', 'string', top='S_stone', soffit='S_stone')
         m.feature('caps', PRIO['caps'], 'band ends')
         for end, s in ((0, 0.0), (1, run.L)):
@@ -299,6 +303,7 @@ class Front:
                 m.feature('ledge', PRIO['ledge'], 'shop window sill'); self.band(run, s0, s1, 0.06, rz - 0.05, rz, 'C_coping', 'sill', top='S_stone', inn=inn)
                 m.feature('mullion', PRIO['mullion'], 'shop window mullions')
                 for k in (1, 2): post(s0 + w * k / 3, rz)
+                self.vface(run, s0, s1, inn - 0.03, hz - 0.46, hz - 0.40, self.gs['frame'], 'infill')   # the transom bar
             self.mark('people', run.P((s0 + s1) / 2, (-0.9 if not self.arcade else ARCADE_D / 2), fl if self.arcade else 0.0), normal=-run.n, type='window', use=use)
         elif kind in ('door', 'shopdoor', 'doorc'):
             dc = (s0 + s1) / 2 if kind != 'shopdoor' else s1 - 0.08 - self.dw / 2 - 0.10
@@ -360,6 +365,9 @@ class Front:
         self.F([b0 - UP * val, b1 - UP * val, b1, b0], [(ua, v1), (ub, v1), (ub, vm), (ua, vm)], reg, 'awning', run.n)            # the valance
         self.F([run.P(s0, 0.0, za), run.P(s0, -pr, zb), run.P(s0, 0.0, zb)], [tuple(self.R['S_canvas']['uv_center'])] * 3, 'S_canvas', 'awning', -run.d)
         self.F([run.P(s1, -pr, zb), run.P(s1, 0.0, za), run.P(s1, 0.0, zb)], [tuple(self.R['S_canvas']['uv_center'])] * 3, 'S_canvas', 'awning', run.d)
+        m.feature('awning_arm', PRIO['mullion'], 'awning stays')
+        for s_ in (s0 + 0.04, s1 - 0.04):   # an iron stay at each end, from the wall down to the front bar
+            for t_ in (1, -1): self.F([run.P(s_, 0.0, 1.78), run.P(s_, -pr, zb - 0.07), run.P(s_, -pr, zb - 0.02), run.P(s_, 0.0, 1.83)], self.uv('S_iron'), 'S_iron', 'awning', run.d * t_)
         m.feature('awning_under', PRIO['awning'] + 1, 'awning underside')
         self.F([a0, a1, b1, b0], [tuple(self.R['S_canvas']['uv_center'])] * 4, 'S_canvas', 'awning', -UP)
         self.shadow_thin.append(run.box(s0, s1, -pr, 0.0, zb - val, za))
@@ -400,11 +408,16 @@ class Front:
         e = (run.full_ends[0], run.full_ends[1])
         # the top cornice: the silhouette against the sky
         cp = 0.38; z0, z1 = self.Hs - 0.50, self.Hs + 0.20
-        m.feature('cornice', PRIO['cornice'], 'top cornice')
-        self.band(run, -cp if e[0] else 0.0, run.L + (cp if e[1] else 0.0), cp, z0, z1, 'C_cornice', 'cornice', top='S_stone', soffit='S_soffit', uoff=run.u_bay * mod)
-        m.feature('caps', PRIO['caps'], 'cornice ends')
-        if not e[0]: self.sface(run, 0.0, -cp, 0.0, z0, z1, 'S_stone', toward=-1, part='cornice')
-        if not e[1]: self.sface(run, run.L, -cp, 0.0, z0, z1, 'S_stone', toward=1, part='cornice')
+        paint = self.top != 'relief'; top_k = 2 if paint else 99     # ('paint': relief only up to the third floor)
+        if paint:   # the cornice is ONE flat quad at the very top: shelf, dentils, brackets and their shadows are painted
+            m.feature('cornice', 0, 'top cornice (painted)')
+            self.vface(run, 0.0, run.L, -0.02, self.Ht - CORNICE_H, self.Ht, 'C_cornice', 'cornice', uoff=run.u_bay * mod)
+        else:
+            m.feature('cornice', PRIO['cornice'], 'top cornice')
+            self.band(run, -cp if e[0] else 0.0, run.L + (cp if e[1] else 0.0), cp, z0, z1, 'C_cornice', 'cornice', top='S_stone', soffit='S_soffit', uoff=run.u_bay * mod)
+            m.feature('caps', PRIO['caps'], 'cornice ends')
+            if not e[0]: self.sface(run, 0.0, -cp, 0.0, z0, z1, 'S_stone', toward=-1, part='cornice')
+            if not e[1]: self.sface(run, run.L, -cp, 0.0, z0, z1, 'S_stone', toward=1, part='cornice')
         if S.get('crown', 'flat') == 'pediment' and run.name == 'front':   # a raised panel over the middle with a low gable
             c = run.L / 2; hw = min(3.0, run.L / 4); zb = self.Ht; zt = zb + 0.9
             m.feature('pediment', PRIO['cornice'], 'pediment')
@@ -416,15 +429,15 @@ class Front:
                 self.F([run.P(a, -0.10, za), run.P(bb, -0.10, zb_), run.P(bb, -0.10, zb_ + 0.12), run.P(a, -0.10, za + 0.12)], self.uv('C_coping', a, bb), 'C_coping', 'cornice', run.n)
                 self.F([run.P(a, -0.10, za + 0.12), run.P(a, 0.0, za + 0.12), run.P(bb, 0.0, zb_ + 0.12), run.P(bb, -0.10, zb_ + 0.12)], self.uv('S_stone'), 'S_stone', 'cornice', UP)
         # string courses on the floor lines between upper storeys
-        for k in range(2, self.n):
+        for k in range(2, min(self.n, top_k + 1)):
             m.feature('string', PRIO['string'], 'string course')
             self.band(run, -0.10 if e[0] else 0.0, run.L + (0.10 if e[1] else 0.0), 0.10, k * sh - 0.10, k * sh + 0.06, 'C_string', 'string', top='S_stone', soffit='S_stone', uoff=3.0 * k)
         wins = self.R[self.fac].get('windows', [])
         balc = {(int(a), int(b)) for a, b in (S.get('balconies', []) if run.name == 'front' else S.get('side_balconies', []))}
-        for k in range(1, self.n):
+        for k in range(1, min(self.n, top_k + 1)):   # (the lower a storey, the sooner it gets its relief: the fitter drops the higher ones first)
             zf = k * sh
             for kind_, pr_, dz0, dz1, pj in (('sill', PRIO['sill'], -0.10, 0.0, 0.10), ('hood', PRIO['hood'], 0.10, 0.20, 0.12)):
-                m.feature(kind_, pr_ + (0 if k == 1 else 0), 'window %ss, storey %d' % (kind_, k + 1))
+                m.feature(kind_, pr_ + 2 * (k - 1), 'window %ss, storey %d' % (kind_, k + 1))
                 for b in range(run.bays):
                     if (k, b) in balc and kind_ == 'sill': continue
                     for w_ in wins:
@@ -438,11 +451,11 @@ class Front:
                 c = b * mod + mod / 2; hw = 1.05; pj = 0.80; zb = zf + 0.30
                 m.feature('balcony', PRIO['balcony'], 'balcony')
                 self.band(run, c - hw, c + hw, pj, zb - 0.12, zb, 'C_coping', 'balcony', top='S_stone', soffit='S_soffit', ends=(True, True))
-                for inward in (False, True): self.vface(run, c - hw, c + hw, -pj + 0.02, zb, zb + 0.95, 'C_iron', 'balcony', inward=inward, uoff=c, f=(0, 1, 0, 1))
+                for inward in (False, True): self.vface(run, c - hw, c + hw, -pj + 0.02, zb, zb + 0.95, 'G_rail', 'balcony', inward=inward)
                 for s_, tw in ((c - hw, -1), (c + hw, 1)):
-                    for t_ in (1, -1): self.sface(run, s_, -pj + 0.02, 0.0, zb, zb + 0.95, 'C_iron', toward=t_, part='balcony', f=(0, 1, 0, 1))
+                    for t_ in (1, -1): self.sface(run, s_, -pj + 0.02, 0.0, zb, zb + 0.95, 'G_rail', toward=t_, part='balcony', f=(0, 0.37, 0, 1))
         # brackets under the cornice, two a bay
-        for half in (0, 1):   # (two features: a tight budget keeps one a bay)
+        for half in ((0, 1) if not paint else ()):   # (two features: a tight budget keeps one a bay)
           m.feature('cornice_bracket', PRIO['cornice_bracket'] + half, 'cornice brackets, %s' % ('one a bay' if half == 0 else 'the second a bay'))
           for b in range(run.bays):
             for c in ((b * mod + 0.75,) if half == 0 else (b * mod + 2.25,)):
@@ -465,7 +478,7 @@ class Front:
         niche), cut into level slabs at every void's floor and ceiling, each slab into rectangles, equal rectangles of
         slabs that follow each other joined again; then the parapet (four low walls on the roof) and what stands out (a
         counter). Each box carries 'base': the level a person stands on to reach its top (for the height bands)."""
-        H = self.Hs; W, D = self.W, self.D
+        H = self.Hs if self.top == 'relief' else self.Ht; W, D = self.W, self.D
         V = [((max(lo[0], 0.0), max(lo[1], 0.0), max(lo[2], 0.0)), (min(hi[0], W), min(hi[1], D), min(hi[2], H)), reach) for (lo, hi), tag, reach in self.voids]
         cut = lambda vals: [v for i, v in enumerate(sorted(set(round(x, 4) for x in vals))) if True]
         xs = cut([0.0, W] + [v[0][0] for v in V] + [v[1][0] for v in V]); ys = cut([0.0, D] + [v[0][1] for v in V] + [v[1][1] for v in V])
@@ -497,8 +510,8 @@ class Front:
         t = 0.25
         for side, o, d, n, L in self.all_sides():   # the parapet: low walls on the roof
             run = Run(side, o, d, n, L, 0, [], [], [], [], 0)
-            boxes.append(dict(box=run.box(0.0 if side in ('front', 'back') else t, L if side in ('front', 'back') else L - t, 0.0, t, H, self.Ht), base=H, what='parapet'))
-            self.mark('edge', run.P(0.0, 0.0, self.Ht), to=run.P(L, 0.0, self.Ht), height=round(self.Ht, 3), band=ag_budget.band(self.Ht), from_roof=round(self.par, 3), band_from_roof=ag_budget.band(self.par), what='parapet')
+            if self.top == 'relief': boxes.append(dict(box=run.box(0.0 if side in ('front', 'back') else t, L if side in ('front', 'back') else L - t, 0.0, t, H, self.Ht), base=H, what='parapet'))
+            self.mark('edge', run.P(0.0, 0.0, self.Ht), to=run.P(L, 0.0, self.Ht), height=round(self.Ht, 3), band=ag_budget.band(self.Ht), from_roof=round(self.Ht - H, 3), band_from_roof=ag_budget.band(self.Ht - H), what='parapet' if self.top == 'relief' else 'roof edge')
         self.col = boxes + self.col
         self.m.cols = [c['box'] for c in self.col]
 

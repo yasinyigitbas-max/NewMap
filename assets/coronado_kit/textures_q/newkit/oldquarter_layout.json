@@ -565,6 +565,24 @@
    "h_m": 2.2,
    "about": "flat roofing: felt and gravel (stretched over a roof: it is not seen from the street)"
   },
+  "G_rail": {
+   "kind": "card",
+   "px": [
+    1822,
+    1804,
+    2001,
+    1885
+   ],
+   "uv": [
+    0.8896484375,
+    0.880859375,
+    0.97705078125,
+    0.92041015625
+   ],
+   "w_m": 2.1,
+   "h_m": 0.95,
+   "about": "a balcony front: cast-iron balusters (no cut-out: the gaps are painted dark)"
+  },
   "S_trim": {
    "kind": "swatch",
    "px": [
