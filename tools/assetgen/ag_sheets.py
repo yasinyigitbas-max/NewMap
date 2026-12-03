@@ -28,18 +28,18 @@ OUT = os.path.join(ROOT, 'assets', 'coronado_kit', 'textures_q', 'newkit')
 
 # =================================================================== the district sheet's layout
 SHOPS = ['cafe', 'bakery', 'market', 'books', 'pharmacy', 'barber', 'bar', 'clothes', 'bank', 'lobby']
-FLATS = ['living room', 'bedroom', 'kitchen', 'study', 'dining room', 'office', 'stair hall', 'store room', 'music room', 'studio']
+FLATS = ['living room', 'bedroom', 'kitchen', 'study', 'dining room', 'office', 'stair hall', 'store room', 'music room', 'studio', 'burnt out', 'burnt out, the floor fallen']
 
 
 def district_layout(name='oldquarter'):
     """where every region sits, from the table's module and storey. Pure arithmetic: no painting."""
-    S = ag_budget.tex('district_sheet_px'); mod = ag_budget.front('module_m'); st = ag_budget.front('storey_m')
+    S = ag_budget.tex('district_sheet_px'); SH = ag_budget.tex('district_sheet_h_px'); mod = ag_budget.front('module_m'); st = ag_budget.front('storey_m')
     bay_px = S // 8; ppm = bay_px / mod                    # 8 bays across the sheet: 85.3 texels a metre at 2048
     R = {}; y = 0; G = 4                                    # G: gutter rows above and below every strip
     def strip(key, h_m, kind='stretch', period_bays=8, v_scale=1.0, **meta):
         nonlocal y
         h = int(round(h_m * ppm * v_scale)); y += G
-        R[key] = dict(kind=kind, px=[0, y, S, y + h], uv=[0.0, y / S, 1.0, (y + h) / S], u_period_m=period_bays * mod, h_m=h_m, **meta)
+        R[key] = dict(kind=kind, px=[0, y, S, y + h], uv=[0.0, y / SH, 1.0, (y + h) / SH], u_period_m=period_bays * mod, h_m=h_m, **meta)
         if kind == 'tile': R[key]['tile_m'] = h_m
         y += h + G
     win = dict(cx=mod / 2, w=1.15, z0=0.95, z1=2.70)
@@ -59,7 +59,7 @@ def district_layout(name='oldquarter'):
     # moves it as the eye moves: one read, no second texture). A shop's room is chosen by what it sells, so it fits its sign.
     y += G; rooms = dict(far=0.5, shops=dict(origin=[4, y], pitch=[204, 0], tile=[196, 145], cols=10, count=10, half_m=[1.25, 1.325], centre_z=1.325, depth_m=5.0, first=32))
     for k, nm in enumerate(SHOPS):
-        x0 = 4 + k * 204; R['I_shop_%d' % k] = dict(kind='room', px=[x0, y, x0 + 196, y + 145], uv=[x0 / S, y / S, (x0 + 196) / S, (y + 145) / S], w_m=2.5, h_m=2.65, d_m=5.0, about='the room of a shop: ' + nm)
+        x0 = 4 + k * 204; R['I_shop_%d' % k] = dict(kind='room', px=[x0, y, x0 + 196, y + 145], uv=[x0 / S, y / SH, (x0 + 196) / S, (y + 145) / SH], w_m=2.5, h_m=2.65, d_m=5.0, about='the room of a shop: ' + nm)
     y += 145 + G
     # the card rows
     x = 0; y0 = y + G; row_h = 0
@@ -67,7 +67,7 @@ def district_layout(name='oldquarter'):
         nonlocal x, y0, row_h
         w, h = int(round(w_m * ppm)), int(round(h_m * ppm))
         if x + w + 2 * G > S: x = 0; y0 += row_h + 2 * G; row_h = 0
-        R[key] = dict(kind='card', px=[x + G, y0, x + G + w, y0 + h], uv=[(x + G) / S, y0 / S, (x + G + w) / S, (y0 + h) / S], w_m=w_m, h_m=h_m, **meta)
+        R[key] = dict(kind='card', px=[x + G, y0, x + G + w, y0 + h], uv=[(x + G) / S, y0 / SH, (x + G + w) / S, (y0 + h) / SH], w_m=w_m, h_m=h_m, **meta)
         x += w + 2 * G; row_h = max(row_h, h)
     for k in 'abc': card('G_door_' + k, ag_budget.size('door_clear_w_m'), ag_budget.size('door_clear_h_m'), about='a door leaf')
     for k in 'ab': card('G_pier_' + k, 0.50, 2.65, about='a pier face with its base and capital')
@@ -80,20 +80,41 @@ def district_layout(name='oldquarter'):
     bx1 = x; by = y0 + int(round(0.50 * ppm)) + 2 * G
     card('R_roof', 1.5, 1.1, about='flat roofing: felt and gravel (stretched over a roof: it is not seen from the street)')
     card('G_rail', 2.10, 0.95, about='a balcony front: cast-iron balusters (no cut-out: the gaps are painted dark)')
-    rooms['upper'] = dict(origin=[x + 4, y0], pitch=[128, 113], tile=[120, 105], cols=5, count=10, half_m=[1.45, 1.55], centre_z=1.65, depth_m=3.6, first=0)
-    for k, nm in enumerate(FLATS):      # the rooms behind the windows of the floors above: ten, two rows of five
-        rx, ry = x + 4 + (k % 5) * 128, y0 + (k // 5) * 113
-        R['I_room_%d' % k] = dict(kind='room', px=[rx, ry, rx + 120, ry + 105], uv=[rx / S, ry / S, (rx + 120) / S, (ry + 105) / S], w_m=2.9, h_m=3.1, d_m=3.6, about='a room upstairs: ' + nm)
-    x += 640; row_h = max(row_h, 218)
+    rooms['upper'] = dict(origin=[x + 4, y0], pitch=[128, 113], tile=[120, 105], cols=6, count=12, whole=10, burnt=[10, 11], half_m=[1.45, 1.55], centre_z=1.65, depth_m=3.6, first=0)
+    for k, nm in enumerate(FLATS):      # the rooms behind the windows of the floors above: ten whole and two burnt out, two rows of six
+        rx, ry = x + 4 + (k % 6) * 128, y0 + (k // 6) * 113
+        R['I_room_%d' % k] = dict(kind='room', px=[rx, ry, rx + 120, ry + 105], uv=[rx / S, ry / SH, (rx + 120) / S, (ry + 105) / SH], w_m=2.9, h_m=3.1, d_m=3.6, about='a room upstairs: ' + nm)
+    x += 768; row_h = max(row_h, 218); assert x <= S
     sw = ['S_trim', 'S_dark', 'S_iron', 'S_stone', 'S_wood', 'S_lobby', 'S_soffit', 'S_canvas', 'S_brick', 'S_stucco', 'S_green', 'S_ochre', 'S_metal', 'S_pave', 'S_glass', 'S_red']
     w = 28; sx = bx0
     for k in sw:
         if sx + w + 2 * G > bx1: sx = bx0; by += w + 2 * G
-        R[k] = dict(kind='swatch', px=[sx + G, by, sx + G + w, by + w], uv_center=[(sx + G + w / 2) / S, (by + w / 2) / S])
+        R[k] = dict(kind='swatch', px=[sx + G, by, sx + G + w, by + w], uv_center=[(sx + G + w / 2) / S, (by + w / 2) / SH])
         sx += w + 2 * G; row_h = max(row_h, by + w - y0)
     used = y0 + row_h
     assert used <= S, 'the district sheet is full: %d rows of %d' % (used, S)
-    return dict(name=name, image=name + '_color.png', size=[S, S], texels_per_m=ppm, bay_px=bay_px, module_m=mod, storey_m=st, rows_used=used,
+    # the damage rows under the 2048 (Yasin, 3 Dec: "add row"): what the damaged forms of every building are made of.
+    # A rubble card (stretched over a heap's top) and five bands that do NOT run the whole width, so they do not wrap:
+    # a face takes a piece of a band as long as itself (ag_front.uv, kind 'band').
+    yb = S; R['D_rubble'] = dict(kind='card', px=[G, yb + G, G + 504, yb + G + 244], uv=[G / S, (yb + G) / SH, (G + 504) / S, (yb + G + 244) / SH], w_m=6.0, h_m=2.9,
+                                 about='a rubble heap from above: brick, stone, timber and dust (tinted by the building\'s colour)')
+    bx, bx1_ = 520, S - G
+    def band(key, x0, x1, y, h_m, len_m, v_scale=1.0, tile=False, **meta):
+        h = int(round(h_m * ppm * v_scale)); y += G
+        R[key] = dict(kind='band', px=[x0, y, x1, y + h], uv=[x0 / S, y / SH, x1 / S, (y + h) / SH], len_m=len_m, h_m=h_m, **meta)
+        if tile: R[key]['tile_m'] = h_m
+        return y + h + G
+    # the inner wall is what a blown-open building shows most: it has the block's whole width and 163 rows (49 texels a
+    # metre upward, 85 along); under it two columns, each 12 m of band in 758 texels (63 a metre along, 85 across)
+    y = band('D_inner', bx, bx1_, yb, st, (bx1_ - bx) / ppm, 0.58, tile=True, about='the inside of a wall laid open: plaster, paper, the lines of floors and partitions, soot')
+    xm = (bx + bx1_) // 2
+    ya = band('D_scree', bx, xm - G, y, 0.60, 12.0, about='the sloping side of a rubble heap')
+    ya = band('D_beam', bx, xm - G, ya, 0.20, 12.0, about='charred timber')
+    yc = band('D_edge', xm + G, bx1_, y, 0.40, 12.0, about='a broken wall seen in section: brick core, torn edge')
+    yc = band('D_slab', xm + G, bx1_, yc, 0.30, 12.0, about='the broken edge of a floor: boards, joist ends, laths')
+    y = max(ya, yc)
+    assert y <= SH and yb + 252 <= SH, 'the damage rows are full: %d of %d' % (y, SH)
+    return dict(name=name, image=name + '_color.png', size=[S, SH], texels_per_m=ppm, bay_px=bay_px, module_m=mod, storey_m=st, rows_used=used,
                 alpha='night light: 0 none .. 1 a lit pane or tube', rooms=rooms, regions=R)
 
 
@@ -474,6 +495,112 @@ def P_stucco(cv, rng, r):
     cv.grain(rng)
 
 
+# =================================================================== the damage rows (the damaged forms of a building)
+ASH, CHAR, DUST = hx('8d8a84'), hx('2b2622'), hx('b5ab99')
+
+
+def lumps(cv, rng, n, size, pal, z0=0.0, z1=None, long=1.0):
+    """n broken pieces: each a block with a lit top-left lip, a cool shade at its lower right and a contact shadow"""
+    z1 = cv.h if z1 is None else z1
+    for _ in range(n):
+        w = rng.uniform(*size) * rng.uniform(1.0, long); h = rng.uniform(*size) * 0.62; x = rng.uniform(-w, cv.w); z = rng.uniform(z0 - h * 0.3, z1 - h * 0.6)
+        c = pal[rng.integers(len(pal))] * rng.uniform(0.82, 1.12)
+        cv.mul(x + 0.02, z - 0.035, x + w + 0.035, z + h - 0.02, 0.60)
+        cv.put(x, z, x + w, z + h, col=c); cv.mul(x, z + h * 0.72, x + w, z + h, 1.14); cv.mul(x + w * 0.78, z, x + w, z + h * 0.72, 0.80); cv.mul(x, z, x + w, z + h * 0.16, 0.74)
+
+
+def D_rubble(cv, rng, r):
+    cv.rgb[:] = DUST * 0.80; cv.tone(rng, 1.4, 0.22); cv.dabs(rng, 26, 1.2, 0.16)
+    mix_ = [STONE * 0.92, DUST, ASH, STONE_D, BRICKS[0] * 1.05, BRICKS[2], ASH * 0.8, STONE]
+    lumps(cv, rng, 620, (0.05, 0.11), mix_)
+    lumps(cv, rng, 190, (0.13, 0.26), mix_, long=1.6)
+    for _ in range(10):   # timbers lying in it
+        x = rng.uniform(-0.5, cv.w - 0.5); z = rng.uniform(0.1, cv.h - 0.2); ln = rng.uniform(0.9, 2.2); t = rng.uniform(0.07, 0.12)
+        cv.mul(x + 0.02, z - 0.05, x + ln + 0.03, z + t, 0.58); cv.put(x, z, x + ln, z + t, col=WOODC * rng.uniform(0.45, 0.8)); cv.mul(x, z + t * 0.66, x + ln, z + t, 1.2)
+    lumps(cv, rng, 34, (0.32, 0.62), [STONE * 0.95, DUST * 1.05, ASH * 1.05, STONE_D], long=1.5)   # big pieces of wall and slab
+    lumps(cv, rng, 240, (0.04, 0.08), mix_)
+    cv.tone(rng, 0.5, 0.07); cv.grain(rng, 0.03)
+
+
+def D_scree(cv, rng, r):
+    cv.rgb[:] = DUST * 0.74; cv.tone(rng, 1.0, 0.20)
+    mix_ = [STONE * 0.9, DUST, ASH, STONE_D, BRICKS[0], BRICKS[3], ASH * 0.8]
+    lumps(cv, rng, 1500, (0.04, 0.10), mix_); lumps(cv, rng, 330, (0.12, 0.24), mix_, long=1.5); lumps(cv, rng, 60, (0.25, 0.45), [STONE * 0.95, DUST, ASH], long=1.6)
+    cv.mul(0, 0, cv.w, 0.16, lambda X, Z: 0.55 + 0.45 * np.clip(Z / 0.16, 0, 1) + X * 0)     # the foot lies in its own shade
+    cv.mul(0, cv.h - 0.08, cv.w, cv.h, 1.10); cv.grain(rng, 0.03)
+
+
+def D_edge(cv, rng, r):
+    """a wall broken off: its core of bricks seen end-on, torn mortar, dust on what lies level"""
+    cv.rgb[:] = MORTAR * 0.62; z = 0.0; row = 0
+    while z < cv.h:
+        h = 0.075; x = -rng.uniform(0, 0.2)
+        while x < cv.w:
+            w = rng.choice([0.105, 0.105, 0.22]) * rng.uniform(0.9, 1.1)
+            if rng.random() < 0.86:
+                c = BRICKS[rng.integers(len(BRICKS))] * rng.uniform(0.72, 1.08); cv.put(x + 0.008, z + 0.008, x + w, z + h, col=c); cv.mul(x + 0.008, z + h * 0.7, x + w, z + h, 1.12)
+            else: cv.put(x, z, x + w + 0.008, z + h + 0.008, col=CHAR * 1.3)     # a brick gone: a dark pocket
+            x += w + 0.008
+        z += h + 0.008; row += 1
+    cv.tone(rng, 0.6, 0.16)
+    for _ in range(90): x = rng.uniform(0, cv.w); cv.mul(x, 0, x + rng.uniform(0.05, 0.3), cv.h, rng.uniform(0.72, 0.9))
+    cv.mul(0, cv.h - 0.06, cv.w, cv.h, lambda X, Z: 1.28 + X * 0); cv.put(0, cv.h - 0.035, cv.w, cv.h, col=DUST, op=0.55)   # dust lies on the top
+    cv.mul(0, 0, cv.w, 0.05, 0.7); cv.grain(rng, 0.03)
+
+
+def D_slab(cv, rng, r):
+    """the torn edge of a timber floor: boards on top, joist ends, laths and plaster hanging under"""
+    cv.rgb[:] = CHAR * 1.5
+    cv.put(0, 0.24, cv.w, 0.30, col=WOODC * 0.9)
+    for x in np.arange(0, cv.w, 0.14): cv.mul(x, 0.24, x + 0.012, 0.30, 0.6); cv.mul(x + 0.012, 0.24, x + 0.14, 0.30, rng.uniform(0.8, 1.15))
+    for x in np.arange(0.1, cv.w, 0.40):     # joist ends
+        cv.put(x, 0.06, x + 0.07, 0.24, col=WOODC * rng.uniform(0.5, 0.75)); cv.mul(x, 0.20, x + 0.07, 0.24, 1.2); cv.mul(x + 0.05, 0.06, x + 0.07, 0.20, 0.7)
+    cv.put(0, 0.02, cv.w, 0.06, col=STUCCO * 0.8)
+    for _ in range(int(cv.w * 2.2)):         # plaster broken away, laths showing
+        x = rng.uniform(0, cv.w); w = rng.uniform(0.08, 0.5); cv.put(x, 0.0, x + w, 0.06, col=WOODC * 0.6)
+        for q in np.arange(x, x + w, 0.035): cv.mul(q, 0.0, q + 0.01, 0.06, 0.55)
+    cv.mul(0, 0.225, cv.w, 0.24, 0.6); cv.tone(rng, 0.8, 0.14); cv.streaks(rng, 0, cv.w, cv.h, 40, (0.05, 0.2), (0.03, 0.2), (0.6, 0.85)); cv.grain(rng, 0.03)
+
+
+def D_beam(cv, rng, r):
+    cv.rgb[:] = CHAR * 1.25; cv.tone(rng, 0.5, 0.25)
+    for x in np.arange(0, cv.w, 0.06): cv.mul(x + rng.uniform(-0.01, 0.01), 0, x + 0.012, cv.h, rng.uniform(0.45, 0.8))      # the charred skin is cracked in squares
+    for z in np.arange(0.03, cv.h, 0.05): cv.mul(0, z, cv.w, z + 0.008, 0.6)
+    for _ in range(60): x = rng.uniform(0, cv.w); cv.put(x, 0, x + rng.uniform(0.1, 0.6), cv.h, col=ASH, op=rng.uniform(0.15, 0.4))
+    cv.mul(0, cv.h - 0.04, cv.w, cv.h, 1.3); cv.mul(0, 0, cv.w, 0.03, 0.7); cv.grain(rng, 0.04)
+
+
+def D_inner(cv, rng, r):
+    """what a party wall or a cut-through building shows: each room's paper or paint, the line of its floor and ceiling,
+    where the partitions stood, a chimney breast, a door to nowhere, soot rising"""
+    papers = [hx('b9a98a'), hx('8fa39a'), hx('c2a27a'), hx('a3899a'), hx('d0c4a8'), hx('7f8f9f'), hx('b8875f'), hx('9aa884')]
+    x = 0.0; i = 0
+    while x < cv.w:
+        w = rng.uniform(2.6, 4.6); c = papers[(i * 3 + 1) % len(papers)] * rng.uniform(0.8, 1.0)
+        cv.put(x, 0.0, x + w, cv.h, col=c)
+        if i % 2 == 0:   # striped paper
+            for q in np.arange(x, x + w, 0.22): cv.mul(q, 0.3, q + 0.09, 2.95, 0.90)
+        if i % 3 == 1: cv.put(x, 0.30, x + w, 1.15, col=c * 0.78); cv.mul(x, 1.15, x + w, 1.21, 1.18)          # a dado
+        cv.put(x, 0.30, x + w, 0.42, col=CREAM * 0.72)                                                       # skirting
+        for _ in range(3):    # where pictures and furniture kept the paper clean
+            px_ = rng.uniform(x + 0.3, x + w - 1.0); pz = rng.uniform(1.3, 2.2); cv.mul(px_, pz, px_ + rng.uniform(0.4, 0.9), pz + rng.uniform(0.35, 0.7), 1.16)
+        if i % 3 == 0:        # a chimney breast and its grate
+            cx = x + w / 2; cv.put(cx - 0.6, 0.30, cx + 0.6, cv.h - 0.3, col=c * 0.90); cv.put(cx - 0.35, 0.30, cx + 0.35, 1.25, col=CHAR); cv.mul(cx - 0.45, 1.25, cx + 0.45, 1.36, 1.25)
+            cv.mul(cx - 0.4, 1.36, cx + 0.4, cv.h - 0.3, lambda X, Z: 0.55 + 0.45 * np.clip((Z - 1.36) / 1.4, 0, 1) + X * 0)
+        if i % 3 == 2:        # a door that opens on nothing
+            dx = x + rng.uniform(0.4, w - 1.4); cv.put(dx - 0.08, 0.30, dx + 0.98, 2.42, col=CREAM * 0.7); cv.put(dx, 0.30, dx + 0.9, 2.34, col=WOODC * 0.62); cv.mul(dx + 0.1, 0.5, dx + 0.8, 2.2, 0.85)
+        cv.mul(x + w - 0.07, 0.0, x + w + 0.07, cv.h, 0.42); cv.put(x + w - 0.035, 0.0, x + w + 0.035, cv.h, col=MORTAR * 0.75, op=0.7)    # the scar of a partition
+        x += w; i += 1
+    cv.put(0, 0.0, cv.w, 0.30, col=CHAR * 1.7)                    # the floor that was: a dark band with joist pockets
+    for q in np.arange(0.15, cv.w, 0.40): cv.put(q, 0.08, q + 0.09, 0.24, col=CHAR * 0.7)
+    cv.mul(0, 0.26, cv.w, 0.30, 1.5); cv.mul(0, cv.h - 0.12, cv.w, cv.h, 0.7)
+    cv.tone(rng, 2.2, 0.16); cv.dabs(rng, 30, 2.0, 0.20)
+    for _ in range(11):       # soot going up from where it burnt
+        sx = rng.uniform(0, cv.w); sw = rng.uniform(0.5, 1.6)
+        cv.mul(sx - sw, 0.3, sx + sw, cv.h, lambda X, Z, sx=sx, sw=sw: 1.0 - 0.45 * np.clip(1 - np.abs(X - sx) / sw, 0, 1) * np.clip((Z - 0.3) / 2.0, 0.15, 1))
+    cv.streaks(rng, 0, cv.w, cv.h, 60, (0.4, 2.2), (0.04, 0.25), (0.72, 0.92)); cv.grain(rng, 0.03)
+
+
 # =================================================================== bands
 def band_lines(cv, base, rows):
     """a moulding's profile as rows (z0, z1, brightness or (top, bottom) brightness)"""
@@ -723,7 +850,7 @@ SWATCH = dict(S_trim=PAINT, S_dark=hx('2b2f2e'), S_iron=IRON, S_stone=STONE * 0.
 
 def paint_district(L, only=None):
     """paint every region of the district sheet; returns the RGBA sheet"""
-    S = L['size'][0]; out = np.zeros((S, S, 4), np.uint8); out[..., :3] = 120; G = 4
+    S, SH = L['size']; out = np.zeros((SH, S, 4), np.uint8); out[..., :3] = 120; G = 4
     for key, r in L['regions'].items():
         if only and key not in only: continue
         x0, y0, x1, y1 = r['px']
@@ -732,13 +859,13 @@ def paint_district(L, only=None):
         if r['kind'] == 'room':
             import ag_rooms; cv = ag_rooms.paint(key, x1 - x0, y1 - y0, r, rng_of(L['name'] + key), L['rooms']['far'])
         else:
-            cv = Cv(x1 - x0, y1 - y0, r.get('u_period_m') or r['w_m'], r['h_m']); globals()[key](cv, rng_of(L['name'] + key), r)
+            cv = Cv(x1 - x0, y1 - y0, r.get('u_period_m') or r.get('len_m') or r['w_m'], r['h_m']); globals()[key](cv, rng_of(L['name'] + key), r)
         t = cv.down(); out[y0:y1, x0:x1] = t
         if r['kind'] == 'tile':      # a storey above is the same strip again: the gutter is the strip's other edge
             out[y0 - G:y0, x0:x1] = t[-G:]; out[y1:y1 + G, x0:x1] = t[:G]
         else:
             out[y0 - G:y0, x0:x1] = t[:1]; out[y1:y1 + G, x0:x1] = t[-1:]
-        if r['kind'] in ('card', 'room'):
+        if r['kind'] in ('card', 'room', 'band'):
             out[y0 - G:y1 + G, x0 - G:x0] = out[y0 - G:y1 + G, x0:x0 + 1]; out[y0 - G:y1 + G, x1:x1 + G] = out[y0 - G:y1 + G, x1 - 1:x1]
     return Image.fromarray(out, 'RGBA')
 

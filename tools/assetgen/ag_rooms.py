@@ -203,6 +203,31 @@ def flat9(r, g):   # studio
 
 
 # ------------------------------------------------------------------ ten shops (2.5 wide, 2.65 high, 5.0 deep)
+def burnt(r, g, fallen):
+    """a room after a fire: black walls with the plaster off in places, ash on the floor, a hole in the ceiling"""
+    base(r, hx('3a322c'), hx('5d5a55'), boards=False, ceil=hx('1e1a17'), skirt=hx('2a2420'))
+    for sn in WALLS:
+        for _ in range(7):   # plaster fallen: the brick behind
+            a = g.uniform(-0.3, 3.2); b = g.uniform(0.2, 2.6); r.put(sn, a, b, a + g.uniform(0.3, 0.9), b + g.uniform(0.25, 0.7), hx('6e4a3c') * g.uniform(0.6, 0.95))
+        r.mul(sn, -9, -9, 99, 99, lambda A, B: 0.55 + 0.45 * np.clip(1.25 - B / 2.4, 0, 1))                 # soot thickens toward the ceiling
+        r.mul(sn, -9, -9, 99, 99, lambda A, B: 0.82 + 0.18 * np.sin(A * 5.1 + B * 3.3) * np.sin(A * 1.7 - B * 2.9))
+    for _ in range(40):      # ash and fallen bits on the floor
+        a = g.uniform(0, r.w); b = g.uniform(0, r.d); q = g.uniform(0.08, 0.3); r.put('floor', a, b, a + q, b + q * 0.8, hx('8d8a84') * g.uniform(0.5, 1.1))
+    for k in range(3 if fallen else 2):      # charred joists come down across the back wall
+        a0 = g.uniform(0.2, r.w - 0.6); sl = g.uniform(-0.9, 0.9)
+        r.mul('back', -9, -9, 99, 99, lambda A, B, a0=a0, sl=sl: np.where(np.abs(A - a0 - sl * B) < 0.07, 0.22, 1.0))
+    hx0 = 0.5 if fallen else 1.0; r.put('ceil', hx0, 0.5, hx0 + (1.9 if fallen else 1.0), 2.3 if fallen else 1.6, hx('6f7b88'))      # the sky through the ceiling
+    r.mul('floor', hx0 - 0.2, 0.3, hx0 + 2.2, 2.6, 1.35)
+    if fallen:
+        r.put('floor', 0.3, 0.6, r.w - 0.3, 2.9, hx('14110f')); r.put('floor', 0.3, 0.5, r.w - 0.3, 0.62, hx('5a4634')); block(r, 'back', 0.2, 1.3, 0.55, hx('4a433d'))
+    else:
+        block(r, 'back', 1.5, 2.6, 0.8, hx('1c1815')); block(r, 'left', 0.8, 1.9, 0.5, hx('26211d'))
+
+
+def flat10(r, g): burnt(r, g, False)
+def flat11(r, g): burnt(r, g, True)
+
+
 def lamps3(r, n=3, s=0.16):
     for i in range(n): lamp(r, r.w / 2, 0.8 + i * (r.d - 1.4) / max(1, n - 1), s)
 

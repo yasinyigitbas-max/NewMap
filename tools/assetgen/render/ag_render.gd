@@ -103,11 +103,11 @@ func _one_material(color_png: String, glow_from_colour: float, wrap := false) ->
 	if not wrap and FileAccess.file_exists(lp):
 		var lj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(lp))
 		if lj.has("rooms"):
-			var s: float = lj["size"][0]; var rr: Dictionary = lj["rooms"]; m.set_shader_parameter("room_far", rr["far"])
+			var s: float = lj["size"][0]; var sy: float = lj["size"][1]; var rr: Dictionary = lj["rooms"]; m.set_shader_parameter("room_far", rr["far"])
 			for pair in [["room", "upper"], ["shop", "shops"]]:
 				var k: Dictionary = rr[pair[1]]; var nm: String = pair[0]
-				m.set_shader_parameter(nm + "_grid", Vector4(k["origin"][0] / s, k["origin"][1] / s, k["pitch"][0] / s, k["pitch"][1] / s))
-				m.set_shader_parameter(nm + "_tile", Vector2(k["tile"][0] / s, k["tile"][1] / s)); m.set_shader_parameter(nm + "_cols", float(k["cols"]))
+				m.set_shader_parameter(nm + "_grid", Vector4(k["origin"][0] / s, k["origin"][1] / sy, k["pitch"][0] / s, k["pitch"][1] / sy))
+				m.set_shader_parameter(nm + "_tile", Vector2(k["tile"][0] / s, k["tile"][1] / sy)); m.set_shader_parameter(nm + "_cols", float(k["cols"]))
 				m.set_shader_parameter(nm + "_m", Vector3(k["half_m"][0], k["half_m"][1], k["depth_m"]))
 	mats[key] = m
 	return m
@@ -201,15 +201,16 @@ func _hang_signs(marks: Array) -> void:
 		if w / h > asp: w = h * asp
 		else: h = w / asp
 		var c: Vector3 = e["pos"] + n * 0.02
+		var scol := Color(0.34, 0.32, 0.31, 0.0) if bool(e.get("dead", false)) else Color(1, 1, 1, 1)   # (a burnt sign: sooted, no light)
 		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var P := [c - rt * w / 2 - Vector3.UP * h / 2, c + rt * w / 2 - Vector3.UP * h / 2, c + rt * w / 2 + Vector3.UP * h / 2, c - rt * w / 2 + Vector3.UP * h / 2]
 		var U := [Vector2(uv[0], uv[3]), Vector2(uv[2], uv[3]), Vector2(uv[2], uv[1]), Vector2(uv[0], uv[1])]
 		for i in [0, 2, 1, 0, 3, 2]:   # (Godot's front faces wind clockwise)
-			st.set_normal(n); st.set_color(Color(1, 1, 1, 1)); st.set_uv(U[i]); st.add_vertex(P[i])
+			st.set_normal(n); st.set_color(scol); st.set_uv(U[i]); st.add_vertex(P[i])
 		if bool(e.get("two_sided", false)):   # (a hanging sign: the same board read from behind)
 			var UB := [U[1], U[0], U[3], U[2]]
 			for i in [0, 1, 2, 0, 2, 3]:
-				st.set_normal(-n); st.set_color(Color(1, 1, 1, 1)); st.set_uv(UB[i]); st.add_vertex(P[i] - n * 0.04)
+				st.set_normal(-n); st.set_color(scol); st.set_uv(UB[i]); st.add_vertex(P[i] - n * 0.04)
 		var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = mat; holder.add_child(mi)
 
 func _neighbours(info: Dictionary) -> void:
@@ -246,7 +247,7 @@ func _setup(job: Array) -> void:
 	if v in ["street", "night", "nightq", "open", "marks", "quarter", "walk", "walk2"]: _hang_signs(marks); _neighbours(sc.get_meta("info"))
 	if v in ["night", "nightq"]:   # (a lamp of the street at each lamp mark)
 		for e in marks:
-			if str(e.get("kind", "")) == "lamp":
+			if str(e.get("kind", "")) == "lamp" and not e.get("dead", false):   # (a burnt lamp is dead)
 				var l := OmniLight3D.new(); l.position = e["pos"] + _v3(e.get("normal", [0, 0, 1])) * 0.3; l.omni_range = 7.0; l.light_energy = 1.6; l.light_color = Color(1.0, 0.78, 0.5); holder.add_child(l)
 	cam.fov = 38
 	match v:

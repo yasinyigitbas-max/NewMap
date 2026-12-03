@@ -57,9 +57,27 @@
    {"move": "not climbable", "min": 3.00, "max": 1000.0}
   ]
  },
+ "damaged_forms": {
+  "_about": "the staged destruction of a building (Yasin, 3 Dec: 'several layers ... buildings shouldnt switch suddenly from fine to ruined'). Every form: never more triangles than the whole form, the same sheet and material, its own collision, shadow box and marks, nothing outside the whole form's own outline. Yasin ruled on the plan's open destruction points on 3 Dec (relayed by the plan's session: san-diego reports/FOUNDATION PLAN.md sections 6 and 7.19, decision N); the values here follow that ruling and stay switches so a later word of his is one edit.",
+  "forms": ["burnt1", "burnt2", "blown1", "blown2", "blown3", "ruin"],
+  "names": {"burnt1": "burnt_a", "burnt2": "burnt_b", "blown1": "blown_a", "blown2": "blown_b", "blown3": "blown_c", "ruin": "ruin"},
+  "names_note": "the file name is the whole name + _ + this. The plan's gate takes a form word and then endings in letters only, and refuses a number after a form word, so the stages of a form are a, b, c.",
+  "side_faces_from_m": 3.3,
+  "side_faces_note": "every building (the whole form too) has plain faces on its side and back walls above this line, because a neighbour's ruin uncovers them; below it a party wall has no faces (ruling of 3 Dec). null = the old rule: a party wall shows only above its neighbour, and a blown form brings the neighbour's bared wall itself.",
+  "burnt1_broken_share": 0.34,
+  "ruin_walls": "ground_floor",
+  "ruin_walls_note": "'ground_floor' (ruled 3 Dec): every outer wall stays whole to the first-floor line (3.3 m, a view wall that cannot be climbed), only what is above goes, the heap lies on the floor above the shops; so a ruin does not open the street wall or let the player into the yard. 'stubs': low broken walls and a heap on the ground (the first brief's words) - against the ruling, still in the tool, switched off.",
+  "ruin_doors": "blocked",
+  "ruin_doors_note": "'blocked': a ruin has no room, its doorways are stove in and it carries no door mark. 'open': its doors stay (ground_floor) or are gaps (stubs).",
+  "marks_kept": {"burnt1": ["door", "sign", "lamp", "people", "edge"], "burnt2": ["door", "sign", "lamp", "edge"], "blown": ["door", "sign", "lamp", "edge"], "ruin": ["edge"]},
+  "marks_kept_note": "Which kinds of marks a damaged form carries (the ruling: the lamp, sign and people places that are still there, and its own climb edges; a ruin has no door mark). This table is the tool's reading of 'still there': no people places at a burnt-out or blown-open building, nothing but climb edges on a ruin. Signs and lamps on a burnt or blown form carry dead: true.",
+  "not_made": "no scaffold form (ruled out 3 Dec). The broken forms of props, trees, walls and fences and the wrecks of cars are not made here: this tool makes buildings only."
+ },
  "textures": {
   "_about": "one district sheet and ONE material for all buildings of a district; signs on a sharp sheet of their own; one colour read a pixel",
   "district_sheet_px": 2048,
+  "district_sheet_h_px": 2304,
+  "district_sheet_h_note": "256 rows under the 2048: rubble, broken edges, inner walls, slab edges, charred timber for the damaged forms (Yasin, 3 Dec: 'add row'); one eighth more memory",
   "sign_sheet_px": 1024,
   "sign_texels_per_m": 100,
   "sign_letter_m": 0.30,

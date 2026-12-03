@@ -20,6 +20,7 @@ CANNOT = {
  'material': 'the glb names one material and one sheet; the game builds the real material, and the one read is declared, not measured on the phone',
  'old_kit': 'the files this model names; not what a later hand edit of the glb or the game may load',
  'rooms': 'that each window names a room the sheet holds; not how the room looks through it',
+ 'form': 'triangles against the whole form and the form\'s outline against the whole form\'s; not whether the swap between two forms reads as one building breaking (the picture sheet is for that), nor what the game does with people inside',
 }
 
 
@@ -47,8 +48,17 @@ def check_data(j, meshes, glb, spec, rep, L):
     tris = len(I) + sum(len(m['index']) // 3 for m in meshes if m['node'].get('extras', {}).get('leaf'))
     corner = spec.get('kind') == 'corner'; budget, cap, cls = ag_budget.front_budget(ex['front_m'], corner, spec.get('class'))
     if 'budget' in spec: budget = spec['budget']
+    form = rep.get('form', 'whole'); wh = rep.get('whole')
+    if form != 'whole':   # a damaged form: never more than its whole form, and nothing outside the whole form's outline
+        budget = wh['tris']; lo, hi = P.min(0), P.max(0); wlo, whi = np.array(wh['mesh']); wclo, wchi = np.array(wh['col'])        # (measured in the file, not taken from the report)
+        cb = np.array([[b['lo'], b['hi']] for b in next(n for n in j['nodes'] if n.get('name') == 'col')['extras']['boxes']], float).reshape(-1, 3); clo, chi = cb.min(0), cb.max(0)
+        gp = P[P[:, 1] < 0.05]; gro = [gp.min(0), gp.max(0)] if len(gp) else None; wgr = wh['ground']
+        inside = bool(np.all(lo >= wlo - 1e-3) and np.all(hi <= whi + 1e-3)); cin = bool(np.all(clo[[0, 2]] >= wclo[[0, 2]] - 1e-3) and np.all(chi[[0, 2]] <= wchi[[0, 2]] + 1e-3) and chi[1] <= wchi[1] + 1e-3)
+        gin = gro is None or bool(np.all(np.array(gro[0])[[0, 2]] >= np.array(wgr[0])[[0, 2]] - 1e-3) and np.all(np.array(gro[1])[[0, 2]] <= np.array(wgr[1])[[0, 2]] + 1e-3))
+        add('form', tris <= wh['tris'] and inside and cin and gin and name == rep['whole_form'] + '_' + T['damaged_forms']['names'][form], '%s: %d triangles, the whole form has %d; drawn mesh %s the whole form\'s outline, collision %s, what touches the ground %s' % (form, tris, wh['tris'], 'inside' if inside else 'OUTSIDE', 'inside' if cin else 'OUTSIDE', 'inside' if gin else 'OUTSIDE'))
     add('budget', tris <= budget, '%d of %d triangles (%s, %.0f m of street front, %d a metre)' % (tris, budget, cls, ex['front_m'], T['street_front']['tris_per_metre']))
-    share = tris / budget; add('share', share >= T['street_front']['used_share_warn'], '%.0f %% of the budget used (a warning under %.0f %%)' % (100 * share, 100 * T['street_front']['used_share_warn']), 'warn')
+    share = tris / budget
+    if form == 'whole': add('share', share >= T['street_front']['used_share_warn'], '%.0f %% of the budget used (a warning under %.0f %%)' % (100 * share, 100 * T['street_front']['used_share_warn']), 'warn')
     cn = next(n for n in j['nodes'] if n.get('name') == 'col'); boxes = []
     for b in cn['extras']['boxes']:
         lo = np.minimum(b['lo'], b['hi']); hi = np.maximum(b['lo'], b['hi']); boxes.append(dict(lo=lo, hi=hi, base=b.get('base', 0.0), what=b.get('what', '')))
@@ -59,11 +69,13 @@ def check_data(j, meshes, glb, spec, rep, L):
     add('module', okm, 'front %.2f m%s on the %.0f m module, the faces of the front wall run 0 .. %.2f' % (W, ', side %.2f m' % D if corner else '', mod, fr[:, 0].max() if len(fr) else -1))
     # no faces on party walls: a face IN the party plane, looking at the neighbour, inside the outline, below the neighbour's top
     NR = np.cross(TR[:, 1] - TR[:, 0], TR[:, 2] - TR[:, 0]); bad = 0; caps = 0; planes = {'left': (0, 0.0, -1), 'right': (0, W, 1), 'back': (2, -D, -1)}
+    sf = T['damaged_forms']['side_faces_from_m']
     for side, h in ex.get('party', {}).items():
+        if sf is not None: h = min(h, sf)
         ax, val, sg = planes[side]; on = np.all(np.abs(TR[:, :, ax] - val) < 1e-4, 1) & (NR[:, ax] * sg > 0) & (TR[:, :, 1].min(1) < h - 1e-3)
         ins = (TR[:, :, 0].min(1) > -1e-4) & (TR[:, :, 0].max(1) < W + 1e-4) & (TR[:, :, 2].max(1) < 1e-4) & (TR[:, :, 2].min(1) > -D - 1e-4)
         bad += int(np.sum(on & ins)); caps += int(np.sum(on & ~ins))
-    add('party', bad == 0, '%d faces on party walls below the neighbour (party: %s); %d end faces of parts that stand in front of the building line are kept (a neighbour with a flatter front shows them)' % (bad, ex.get('party', {}), caps))
+    add('party', bad == 0, '%d faces on party walls below the neighbour or the first-floor line, whichever is lower (party: %s); %d end faces of parts that stand in front of the building line are kept (a neighbour with a flatter front shows them)' % (bad, ex.get('party', {}), caps))
     # doors: the opening is real, in the mesh and in the collision
     dw, dh = T['sizes']['door_clear_w_m'], T['sizes']['door_clear_h_m']; marks = rep.get('marks', []); doors = [m for m in marks if m['kind'] == 'door' and m.get('opens')]; msgs = []; okd = True
     for m in doors:
@@ -74,7 +86,7 @@ def check_data(j, meshes, glb, spec, rep, L):
         inbox = [b['what'] for b in boxes if np.all(b['lo'] < hi - 1e-3) and np.all(b['hi'] > lo + 1e-3)]
         leaf = m.get('leaf') in by; good = blocked == 0 and not inbox and leaf and m['w'] >= dw - 1e-6 and m['h'] >= dh - 1e-6; okd &= good
         msgs.append('%s %.2f x %.2f: %d of 45 rays blocked, %d collision boxes in the way, leaf %s' % (m['name'], m['w'], m['h'], blocked, len(inbox), 'present' if leaf else 'MISSING'))
-    add('doors', okd and len(doors) >= 1, '%d opening doors (clear %.1f x %.1f m asked); ' % (len(doors), dw, dh) + '; '.join(msgs))
+    add('doors', okd and (len(doors) >= 1 or form == 'ruin'), '%d opening doors (clear %.1f x %.1f m asked); ' % (len(doors), dw, dh) + '; '.join(msgs))
     # marks: there, and edges on real tops
     cnt = rep.get('marks_count', {}); nodes = {n.get('name') for n in j['nodes']}; missing = [m['name'] for m in marks if m['name'] not in nodes]; off = []
     def on_top(pt):
@@ -82,7 +94,8 @@ def check_data(j, meshes, glb, spec, rep, L):
         return any(abs(pt[1] - b['hi'][1]) < 0.02 and b['lo'][0] - 0.02 <= pt[0] <= b['hi'][0] + 0.02 and b['lo'][2] - 0.02 <= pt[2] <= b['hi'][2] + 0.02 for b in boxes)
     for m in marks:
         if m['kind'] == 'edge' and not (on_top(m['pos']) and on_top(m.get('to', m['pos']))): off.append(m['name'])
-    need = all(cnt.get(k, 0) >= 1 for k in ('door', 'sign', 'people', 'edge'))
+    kept = T['damaged_forms']['marks_kept']; want = ('door', 'sign', 'people', 'edge') if form == 'whole' else kept['blown' if form.startswith('blown') else form]
+    need = all(cnt.get(k, 0) >= 1 for k in want if k != 'lamp' and not (form == 'ruin' and k == 'door')) and all(k in want or k == 'lamp' for k in cnt if k != 'total')
     add('marks', need and not missing and not off, 'marks %s; %d not in the file; %d edges not on a collision top %s' % (cnt, len(missing), len(off), off[:4]))
     # heights of standable / climbable tops
     hs = [(m['name'], m['height']) for m in marks if m['kind'] == 'edge']
@@ -112,7 +125,8 @@ def check_data(j, meshes, glb, spec, rep, L):
     # rooms behind windows
     if 'TEXCOORD_1' in main['attrs'] and 'rooms' in L:
         u2 = np.asarray(main['attrs']['TEXCOORD_1'], float); w_ = u2[u2[:, 1] >= 2.0]; rooms = np.floor(w_[:, 0] / 2).astype(int); R = L['rooms']
-        okr = all((0 <= r < R['upper']['count']) or (R['shops']['first'] <= r < R['shops']['first'] + R['shops']['count']) for r in rooms)
+        okb = form in ('whole', 'burnt1') or all(r in R['upper']['burnt'] for r in rooms if r < 32)
+        okr = okb and all((0 <= r < R['upper']['count']) or (R['shops']['first'] <= r < R['shops']['first'] + R['shops']['count']) for r in rooms)
         add('rooms', okr, '%d windows onto rooms (%d shop glass faces, %d upstairs), every room on the sheet: %s' % (len(w_) // 4, int(np.sum(rooms >= 32)) // 4, int(np.sum(rooms < 32)) // 4, 'yes' if okr else 'NO'))
     return out
 
@@ -120,7 +134,8 @@ def check_data(j, meshes, glb, spec, rep, L):
 def selftest(glb, spec_path):
     """break a good model in one way at a time and see that the check meant for it fails (and only then trust a PASS)"""
     import copy
-    spec = json.load(open(spec_path)); rep = json.load(open(os.path.join(os.path.dirname(glb), 'report.json'))); L = json.load(open(ag_mesh.ATLASES[spec.get('district', 'oldquarter')][0]))
+    stem = os.path.splitext(os.path.basename(glb))[0]; spec = json.load(open(spec_path)); sfx = stem[len(spec['name']):]      # ('' for the whole form, '_ruin' ...)
+    rep = json.load(open(os.path.join(os.path.dirname(glb), 'report%s.json' % sfx))); L = json.load(open(ag_mesh.ATLASES[spec.get('district', 'oldquarter')][0]))
     def fresh():
         j, ms = ag_mesh.read_glb(glb)
         for m in ms: m['attrs'] = {k: np.array(v, np.float64) for k, v in m['attrs'].items()}; m['index'] = np.array(m['index'])
@@ -135,8 +150,26 @@ def selftest(glb, spec_path):
     def case(key, what, fn):
         j, ms, sp, rp = fresh(); main = [m for m in ms if m['name'] == name][0]; fn(j, ms, main, sp, rp)
         got = {r[1]: r[2] for r in check_data(j, ms, glb, sp, rp, L)}; res.append((key, what, got.get(key) is False, [k for k, v in got.items() if not v]))
-    door = [m for m in rep['marks'] if m['kind'] == 'door' and m.get('opens')][0]; dp = np.array(door['pos'], float)
     col = lambda j: next(n for n in j['nodes'] if n.get('name') == 'col')['extras']['boxes']
+    def done():
+        print('GATE SELFTEST on %s: the unbroken model fails %s' % (name, bad or 'nothing'))
+        for key, what, ok, failed in res: print('  %s %-10s %-40s fails: %s' % ('PASS' if ok else 'FAIL', key, what, ', '.join(failed) or 'nothing'))
+        good = not bad and all(r[2] for r in res); print('GATE SELFTEST %d breaks, %d caught: %s' % (len(res), sum(r[2] for r in res), 'PASS' if good else 'FAIL')); return good
+    if rep.get('form', 'whole') != 'whole':      # a damaged form: the breaks of the checks that are its own
+        form = rep['form']; wm = rep['whole']['mesh']
+        case('form', 'one triangle more than the whole form', lambda j, ms, m, sp, rp: rp['whole'].__setitem__('tris', len(m['index']) // 3 - 1))
+        case('form', 'a face 0.5 m outside the outline, in the air', lambda j, ms, m, sp, rp: tri(m, [wm[0][0] - 0.5, 4, -1], [wm[0][0] - 0.5, 5, -1], [wm[0][0], 4, -1]))
+        case('form', 'rubble on the pavement in front', lambda j, ms, m, sp, rp: tri(m, [1, 0.02, wm[1][2] + 1.5], [2, 0.02, wm[1][2] + 1.5], [1, 0.02, wm[1][2]]))
+        case('form', 'a collision box behind the building', lambda j, ms, m, sp, rp: col(j).append(dict(lo=[1, 0, wm[0][2] - 1.0], hi=[2, 0.45, wm[0][2] - 0.2], base=0, what='test')))
+        case('form', 'a collision box above the whole form', lambda j, ms, m, sp, rp: col(j).append(dict(lo=[1, wm[1][1], -2], hi=[2, wm[1][1] + 0.45, -1], base=wm[1][1], what='test')))
+        case('form', 'the wrong file name for its form', lambda j, ms, m, sp, rp: rp.__setitem__('form', 'ruin' if form != 'ruin' else 'blown1'))
+        if form != 'burnt1': case('marks', 'a people mark on this form', lambda j, ms, m, sp, rp: rp['marks_count'].__setitem__('people', 1))
+        if form != 'burnt1' and np.any(np.asarray(fresh()[1][0]['attrs'].get('TEXCOORD_1', np.zeros((1, 2))))[:, 1] >= 2):
+            def unburnt(j, ms, m, sp, rp): u = m['attrs']['TEXCOORD_1']; k = np.where((u[:, 1] >= 2) & (u[:, 0] < 64))[0][:4]; u[k, 0] = u[k, 0] % 2 + 2 * 3
+            if np.any((np.asarray([m for m in fresh()[1] if m['name'] == name][0]['attrs']['TEXCOORD_1'])[:, 1] >= 2) & (np.asarray([m for m in fresh()[1] if m['name'] == name][0]['attrs']['TEXCOORD_1'])[:, 0] < 64)): case('rooms', 'a window onto a room that is not burnt', unburnt)
+        if form == 'ruin': case('marks', 'a door mark on a ruin', lambda j, ms, m, sp, rp: rp['marks_count'].__setitem__('door', 1))
+        return done()
+    door = [m for m in rep['marks'] if m['kind'] == 'door' and m.get('opens')][0]; dp = np.array(door['pos'], float)
     case('budget', 'budget one triangle under the count', lambda j, ms, m, sp, rp: sp.__setitem__('budget', len(m['index']) // 3 - 1))
     case('share', 'budget three times the count', lambda j, ms, m, sp, rp: sp.__setitem__('budget', len(m['index'])))
     case('collision', '60 more collision boxes', lambda j, ms, m, sp, rp: col(j).extend([dict(lo=[1, 20, -2], hi=[2, 21, -1], base=0, what='test')] * 60))
@@ -167,9 +200,7 @@ def selftest(glb, spec_path):
     case('old_kit', 'tints from an old model', lambda j, ms, m, sp, rp: sp.__setitem__('tints_from', 'bld_shop_a'))
     def room(j, ms, m, sp, rp): u = m['attrs']['TEXCOORD_1']; k = np.where(u[:, 1] >= 2)[0][:4]; u[k, 0] = u[k, 0] % 2 + 2 * 20
     case('rooms', 'a window onto room 20 (not on the sheet)', room)
-    print('GATE SELFTEST on %s: the unbroken model fails %s' % (name, bad or 'nothing'))
-    for key, what, ok, failed in res: print('  %s %-10s %-40s fails: %s' % ('PASS' if ok else 'FAIL', key, what, ', '.join(failed) or 'nothing'))
-    good = not bad and all(r[2] for r in res); print('GATE SELFTEST %d breaks, %d caught: %s' % (len(res), sum(r[2] for r in res), 'PASS' if good else 'FAIL')); return good
+    return done()
 
 
 if __name__ == '__main__':

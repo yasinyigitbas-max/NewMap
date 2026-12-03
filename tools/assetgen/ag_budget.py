@@ -17,6 +17,7 @@ def asset(cls): return table()['assets'][cls]
 def size(k): return table()['sizes'][k]
 def front(k): return table()['street_front'][k]
 def tex(k): return table()['textures'][k]
+def damaged(k): return table()['damaged_forms'][k]
 
 
 def front_class(front_m, corner=False):

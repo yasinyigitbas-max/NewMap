@@ -57,8 +57,9 @@ class Run:
 
 
 class Front:
-    def __init__(self, spec):
-        self.S = spec; T = ag_budget
+    def __init__(self, spec, form='whole', budget=None):
+        self.S = spec; T = ag_budget; self.form = form; self.bite = None; self.k0 = 99; self.level = 0
+        self.side_from = ag_budget.damaged('side_faces_from_m')
         self.mod = T.front('module_m'); self.sh = T.front('storey_m')
         self.dw = T.size('door_clear_w_m'); self.dh = T.size('door_clear_h_m'); self.corr = T.size('corridor_m')
         self.n = int(spec['storeys']); self.W = spec['bays'] * self.mod
@@ -69,7 +70,7 @@ class Front:
         self.arcade = bool(spec.get('arcade', False))
         self.m = Mesh('oldquarter' if spec.get('district', 'oldquarter') == 'oldquarter' else spec['district'])
         self.m.wrap = spec.get('walls', 'tiles') == 'wrap'
-        self.m.OCCLUDERS = {'wall', 'roof', 'pier', 'fascia', 'cornice', 'awning', 'slab', 'stub', 'infill', 'string', 'balcony'}
+        self.m.OCCLUDERS = {'wall', 'roof', 'pier', 'fascia', 'cornice', 'awning', 'slab', 'stub', 'infill', 'string', 'balcony', 'bite', 'screen', 'rubble'}
         self.L = self.m.layout; self.R = self.m.R
         self.fac = spec.get('facade', 'F_brick'); self.back = spec.get('back', 'P_brick')
         self.fsw = {'F_brick': 'S_brick', 'F_stucco': 'S_stucco', 'F_green': 'S_green', 'F_ochre': 'S_ochre'}.get(self.fac, 'S_stucco')
@@ -90,6 +91,10 @@ class Front:
         if 'budget' in spec: self.budget = int(spec['budget'])
         self.marks = []; self.voids = []; self.col = []; self.doors = []; self.shadow_thin = []
         self.seed = sum(ord(c) * (i + 1) for i, c in enumerate(spec['name']))
+        if budget is not None: self.budget = int(budget)       # (a damaged form: never more triangles than its whole form)
+        self.top_z = self.Ht
+        if form.startswith('blown'): self.set_bite(int(form[5:]))
+        elif form == 'ruin' and T.damaged('ruin_walls') == 'ground_floor': self.set_bite(4)
 
     # ------------------------------------------------------------------ faces, in a run's own frame
     def uv(self, reg, s0=0.0, s1=1.0, z0=0.0, z1=1.0, uoff=0.0, f=(0, 1, 0, 1), zbase=None):
@@ -102,6 +107,13 @@ class Front:
         u0, v0, u1, v1 = r['uv']
         if k in ('card', 'room'):
             a, b = u0 + (u1 - u0) * f[0], u0 + (u1 - u0) * f[1]; lo, hi = v1 - (v1 - v0) * f[2], v1 - (v1 - v0) * f[3]
+            return [(a, lo), (b, lo), (b, hi), (a, hi)]
+        if k == 'band':   # a band that does not run the whole sheet: the face takes a piece as long as itself (a longer face is stretched)
+            ln = r['len_m']; w = abs(s1 - s0); st_ = (abs(uoff + s0) * 0.37) % (ln - w) if ln - w > 1e-6 else 0.0
+            a, b = (u0 + (u1 - u0) * st_ / ln, u0 + (u1 - u0) * (st_ + w) / ln) if w < ln else (u0, u1)
+            if 'tile_m' in r:
+                tm = r['tile_m']; zb = z0 if zbase is None else zbase; lo, hi = v1 - (v1 - v0) * (z0 - zb) / tm, v1 - (v1 - v0) * (z1 - zb) / tm
+            else: lo, hi = v1 - (v1 - v0) * f[2], v1 - (v1 - v0) * f[3]
             return [(a, lo), (b, lo), (b, hi), (a, hi)]
         per = r['u_period_m']; a, b = (uoff + s0) / per, (uoff + s1) / per
         if k == 'stretch':
@@ -153,20 +165,27 @@ class Front:
         m = self.m; sh = self.sh
         for run in self.runs:
             for k in range(1, self.n):   # each upper storey of a street face: one quad on the facade strip
-                m.feature('wall', 0); self.storeys(run, 0.0, run.L, 0.0, k * sh, (k + 1) * sh, self.fac, run.u_bay * self.mod)
+                for a, b in self.keep(run, k): m.feature('wall', 0); self.storeys(run, a, b, 0.0, k * sh, (k + 1) * sh, self.fac, run.u_bay * self.mod)
             ptop = self.Ht if self.top == 'relief' else self.Ht - CORNICE_H     # (the painted cornice covers the top of it)
-            if ptop > self.Hs + 1e-6: m.feature('wall', 0); self.vface(run, 0.0, run.L, 0.0, self.Hs, ptop, self.fsw, 'wall')   # (the parapet's face)
+            if ptop > self.Hs + 1e-6:
+                for a, b in self.keep(run, self.n): m.feature('wall', 0); self.vface(run, a, b, 0.0, self.Hs, ptop, self.fsw, 'wall')   # (the parapet's face)
         # the other sides: a party wall shows only above its neighbour; a back is plain and whole
         party = self.S.get('party', {})
         for side, o, d, n, L in self.other_sides():
             role = 'back' if (side == 'back' and not self.corner) else 'party'
             z_from = 0.0 if role == 'back' and 'back' not in party else float(party.get(side, self.Ht))
+            if self.side_from is not None: z_from = min(z_from, self.side_from)     # (plain above the first-floor line: a neighbour's ruin uncovers it)
             if z_from >= self.Ht - 1e-6: continue
             run = Run(side, o, d, n, L, 0, [], [], [], [], (self.seed + len(side)) % 16)
-            m.feature('wall', 0); self.storeys(run, 0.0, L, 0.0, z_from, self.Ht, self.back, run.u_bay * self.mod)
+            zb = self.bite[4] if self.bite else self.Ht
+            if z_from < zb - 1e-6: m.feature('wall', 0); self.storeys(run, 0.0, L, 0.0, z_from, zb, self.back, run.u_bay * self.mod)
+            for a, b in (self.kept(o, d, L) if self.bite else []):
+                if max(z_from, zb) < self.Ht - 1e-6: m.feature('wall', 0); self.storeys(run, a, b, 0.0, max(z_from, zb), self.Ht, self.back, run.u_bay * self.mod)
         m.feature('roof', 0)
         zr = self.Hs if self.top == 'relief' else self.Ht      # ('paint': the roof is a lid at the parapet's top; its rim is painted on the roof card)
-        self.F([Vector((0, 0, zr)), Vector((self.W, 0, zr)), Vector((self.W, self.D, zr)), Vector((0, self.D, zr))], self.uv('R_roof'), 'R_roof', 'roof', UP)
+        for x0, x1, y0, y1 in self.roof_rects():
+            self.F([Vector((x0, y0, zr)), Vector((x1, y0, zr)), Vector((x1, y1, zr)), Vector((x0, y1, zr))], self.uv('R_roof', f=(x0 / self.W, x1 / self.W, y0 / self.D, y1 / self.D)), 'R_roof', 'roof', UP)
+        if self.bite: self.bite_faces()
         # the parapet's thickness: its inner face and its coping (seen from roofs only; 'relief' tops only)
         t = 0.25
         for side, o, d, n, L in (self.all_sides() if self.top == 'relief' else []):
@@ -175,7 +194,7 @@ class Front:
             self.vface(run, t, L - t, t, self.Hs, self.Ht, 'S_stucco', 'parapet', inward=True)
             self.hface(run, 0.0, L, 0.0, t, self.Ht, 'C_coping', up=True, part='parapet')
 
-    def storeys(self, run, s0, s1, inn, z0, z1, reg, uoff, part='wall'):
+    def storeys(self, run, s0, s1, inn, z0, z1, reg, uoff, part='wall', inward=False):
         """a wall on a storey strip from z0 to z1: one quad a storey (walls 'tiles'), or one polygon whose rows the shader
         wraps (walls 'wrap': kit_one_wrap.gdshader)"""
         sh = self.sh
@@ -184,7 +203,14 @@ class Front:
         z = z0
         while z < z1 - 1e-6:
             zb = math.floor(z / sh + 1e-6) * sh; zn = min(z1, zb + sh)
-            self.vface(run, s0, s1, inn, z, zn, reg, part, uoff=uoff, zbase=zb); z = zn
+            self.vface(run, s0, s1, inn, z, zn, reg, part, inward=inward, uoff=uoff, zbase=zb); z = zn
+
+    def sstoreys(self, run, s, i0, i1, z0, z1, reg, toward=1, part='wall'):
+        """the same across the run: a standing face at s, from depth i0 to i1, a quad a storey"""
+        sh = self.sh; z = z0
+        while z < z1 - 1e-6:
+            zb = math.floor(z / sh + 1e-6) * sh; zn = min(z1, zb + sh)
+            self.sface(run, s, i0, i1, z, zn, reg, toward=toward, part=part, uoff=s * 1.7 + 0.3, zbase=zb); z = zn
 
     def all_sides(self):
         W, D = self.W, self.D
@@ -194,6 +220,20 @@ class Front:
     def other_sides(self):
         street = {'front'} | ({self.S.get('side', 'right')} if self.corner else set())
         return [s for s in self.all_sides() if s[0] not in street]
+
+    def lobbies(self, run):
+        """the space behind each opening door of the OTHER street faces (a corner building), as boxes; none where the form's
+        doors are stove in"""
+        if self.level == 4 and ag_budget.damaged('ruin_doors') == 'blocked': return []
+        out = []
+        for r2 in self.runs:
+            if r2 is run: continue
+            ps = self.piers(r2)
+            for b2, k2 in enumerate(r2.ground):
+                if k2 not in ('door', 'shopdoor'): continue
+                s0, s1 = ps[b2][1], ps[b2 + 1][0]; dc = (s0 + s1) / 2 if k2 == 'door' else s1 - 0.18 - self.dw / 2
+                out.append(r2.box(dc - self.dw / 2 - 0.1, dc + self.dw / 2 + 0.1, 0.0, 1.5, 0.0, 3.0))
+        return out
 
     # ------------------------------------------------------------------ the ground floor
     def piers(self, run):
@@ -251,20 +291,29 @@ class Front:
         # the bays between the piers
         for b in range(run.bays):
             s0, s1 = piers[b][1], piers[b + 1][0]; kind = run.ground[b]; use = run.uses[b]
+            hit = self.level >= 2 and not self.stands(run, (s0 + s1) / 2, self.n)       # (a blown form: what fell came down on this bay)
+            blocked = self.level == 4 and ag_budget.damaged('ruin_doors') == 'blocked'      # (a ruin: every opening stove in, behind an arcade too)
+            if hit and ((not ar and kind in ('shop', 'ledge', 'hatch', 'wall')) or blocked):
+                kind = 'rubble'; inn_ = wall_in + (0.0 if ar else RECESS); self.rub_dp = 2.2      # what fell must not lie in the lobby behind a door of the other street face
+                def crosses(dp):
+                    lo, hi = run.box(s0, s1, inn_, inn_ + dp, 0.0, 3.0)
+                    return any(all(lo[k] < h2[k] - 1e-6 and hi[k] > l2[k] + 1e-6 for k in (0, 1)) for l2, h2 in self.lobbies(run))
+                while self.rub_dp > 0.45 and crosses(self.rub_dp): self.rub_dp -= 0.25
+                if crosses(self.rub_dp): kind = run.ground[b]
             self.bay(run, b, kind, use, s0, s1, wall_in + (0.0 if ar else RECESS), fl, ztop)
-            if b in run.awnings and not ar: self.awning(run, s0 - 0.05, s1 + 0.05)
+            if b in run.awnings and not ar and not hit: self.awning(run, s0 - 0.05, s1 + 0.05)
             if kind != 'wall' and use:   # the sign band over a shop
                 self.mark('sign', run.P((s0 + s1) / 2, -FASCIA_P - 0.01, (FASCIA_Z0 + self.sh - STRING_H) / 2), normal=run.n, w=min(2.4, s1 - s0 - 0.1), h=self.sh - STRING_H - FASCIA_Z0 - 0.10,
                           type='fascia', sign='W_' + use, use=use, on=run.name)
         cn = self.S.get('canopy' if run.name == 'front' else 'side_canopy')
-        if cn and not ar: self.canopy(run, int(cn[0]), int(cn[1]))
+        if cn and not ar and not (self.level >= 2 and any(not self.stands(run, (q + 0.5) * self.mod, self.n) for q in range(int(cn[0]), int(cn[1]) + 1))): self.canopy(run, int(cn[0]), int(cn[1]))
         # wall lamps and hanging signs on the piers
         for i, (p0, p1) in enumerate(piers):
             c = (p0 + p1) / 2
             if (i in run.lamps or (i - 1) in run.lamps) and not ar and 0 < i < run.bays: self.lamp(run, c, 2.25)
             if 0 < i < run.bays:
                 left_use = run.uses[i - 1]
-                if left_use and run.ground[i - 1] != 'wall':
+                if left_use and run.ground[i - 1] != 'wall' and self.stands(run, c, 1):
                     z = self.sh + 0.75; pr = 0.85
                     m.feature('sign_bracket', PRIO['bracket_sign'], 'hanging sign bracket')
                     for t_ in (1, -1): self.F([run.P(c, -pr, z + 0.36), run.P(c, 0.0, z + 0.36), run.P(c, 0.0, z + 0.42), run.P(c, -pr, z + 0.42)], self.uv('S_iron'), 'S_iron', 'sign_bracket', run.d * t_)
@@ -369,6 +418,12 @@ class Front:
             self.mark('people', run.P(c, out - 0.45, fl), normal=-run.n, type='counter', use=use)
             self.mark('people', run.P(c, inn + 0.6, fl), normal=run.n, type='counter_staff', use=use)
             self.mark('people', run.P(h1 + 0.5, out - 0.45, fl), dir=run.d, type='queue', places=4, use=use)
+        elif kind == 'rubble':   # (a blown form) the shopfront stove in: what fell lies in the opening, inside the building's line
+            dp = self.rub_dp; fa = ((b * 37 + self.seed) % 50) / 100.0
+            self.vface(run, s0, s1, inn, fl, fl + 0.45, 'C_riser', 'infill', uoff=b * 0.7, f=(0, 1, 0, 0.9)); head(s0, s1)
+            self.F([run.P(s0, inn, fl + 0.45), run.P(s1, inn, fl + 0.45), run.P(s1, inn + dp, hz - 0.25), run.P(s0, inn + dp, hz - 0.25)], self.uv('D_rubble', f=(fa, fa + 0.42, 0, 1)), 'D_rubble', 'infill', UP - run.n)
+            self.sface(run, s0, inn, inn + dp, fl + 0.45, hz, 'S_dark', toward=1, part='infill'); self.sface(run, s1, inn, inn + dp, fl + 0.45, hz, 'S_dark', toward=-1, part='infill')
+            self.hface(run, s0, s1, inn, inn + dp, hz, 'S_dark', up=False, part='infill')
         else:   # 'wall': a house wall with a ground-floor window
             self.vface(run, s0, s1, inn, fl, ztop, self.fsw, 'infill')
             gw = 'G_gwin_a' if (b + self.seed) % 2 == 0 else 'G_gwin_b'; c = (s0 + s1) / 2
@@ -429,15 +484,16 @@ class Front:
         cp = 0.38; z0, z1 = self.Hs - 0.50, self.Hs + 0.20
         paint = self.top != 'relief'; top_k = 2 if paint else 99     # ('paint': relief only up to the third floor)
         if paint:   # the cornice is ONE flat quad at the very top: shelf, dentils, brackets and their shadows are painted
-            m.feature('cornice', 0, 'top cornice (painted)')
-            self.vface(run, 0.0, run.L, -0.02, self.Ht - CORNICE_H, self.Ht, 'C_cornice', 'cornice', uoff=run.u_bay * mod)
+            for a, b in self.keep(run, self.n):
+                m.feature('cornice', 0, 'top cornice (painted)')
+                self.vface(run, a, b, -0.02, self.Ht - CORNICE_H, self.Ht, 'C_cornice', 'cornice', uoff=run.u_bay * mod)
         else:
             m.feature('cornice', PRIO['cornice'], 'top cornice')
             self.band(run, -cp if e[0] else 0.0, run.L + (cp if e[1] else 0.0), cp, z0, z1, 'C_cornice', 'cornice', top='S_stone', soffit='S_soffit', uoff=run.u_bay * mod)
             m.feature('caps', PRIO['caps'], 'cornice ends')
             if not e[0]: self.sface(run, 0.0, -cp, 0.0, z0, z1, 'S_stone', toward=-1, part='cornice')
             if not e[1]: self.sface(run, run.L, -cp, 0.0, z0, z1, 'S_stone', toward=1, part='cornice')
-        if S.get('crown', 'flat') == 'pediment' and run.name == 'front':   # a raised panel over the middle with a low gable
+        if S.get('crown', 'flat') == 'pediment' and run.name == 'front' and self.stands(run, run.L / 2 - min(3.0, run.L / 4), self.n) and self.stands(run, run.L / 2 + min(3.0, run.L / 4), self.n):   # a raised panel over the middle with a low gable
             c = run.L / 2; hw = min(3.0, run.L / 4); zb = self.Ht; zt = zb + 0.9
             m.feature('pediment', PRIO['cornice'], 'pediment')
             self.vface(run, c - hw, c + hw, 0.0, zb, zb + 0.35, self.fsw, 'wall')
@@ -449,13 +505,15 @@ class Front:
                 self.F([run.P(a, -0.10, za + 0.12), run.P(a, 0.0, za + 0.12), run.P(bb, 0.0, zb_ + 0.12), run.P(bb, -0.10, zb_ + 0.12)], self.uv('S_stone'), 'S_stone', 'cornice', UP)
         # string courses on the floor lines between upper storeys
         for k in range(2, min(self.n, top_k + 1)):
-            m.feature('string', PRIO['string'], 'string course')
-            self.band(run, -0.10 if e[0] else 0.0, run.L + (0.10 if e[1] else 0.0), 0.10, k * sh - 0.10, k * sh + 0.06, 'C_string', 'string', top='S_stone', soffit='S_stone', uoff=3.0 * k)
+            for a, b in self.keep(run, k):
+                m.feature('string', PRIO['string'], 'string course')
+                self.band(run, a - (0.10 if e[0] and a < 1e-6 else 0.0), b + (0.10 if e[1] and b > run.L - 1e-6 else 0.0), 0.10, k * sh - 0.10, k * sh + 0.06, 'C_string', 'string', top='S_stone', soffit='S_stone', uoff=3.0 * k)
         wins = self.R[self.fac].get('windows', []); BARS = {'F_brick': 1, 'F_stucco': 2, 'F_green': 3, 'F_ochre': 2}.get(self.fac, 1)
         if not self.m.wrap and self.S.get('rooms', True):   # the rooms behind the windows of the second and third floors (the lower floor first)
             for k in range(1, min(self.n, top_k + 1)):
                 m.feature('room_window', 1 + k, 'windows onto rooms, storey %d' % (k + 1))
                 for b in range(run.bays):
+                    if not self.stands(run, b * mod + mod / 2, k): continue
                     hsh = (self.seed * 7 + k * 13 + (b + run.u_bay) * 5 + len(run.name)) % 97
                     for w_ in wins:
                         c = b * mod + w_['cx']; q = 0.075; top = w_['z1'] - q if w_.get('head') != 'arch' else w_['z1'] - w_['w'] / 2
@@ -467,6 +525,7 @@ class Front:
             for kind_, pr_, dz0, dz1, pj in (('sill', PRIO['sill'], -0.10, 0.0, 0.10), ('hood', PRIO['hood'], 0.10, 0.20, 0.12)):
                 m.feature(kind_, pr_ + 2 * (k - 1), 'window %ss, storey %d' % (kind_, k + 1))
                 for b in range(run.bays):
+                    if not self.stands(run, b * mod + mod / 2, k): continue
                     if (k, b) in balc and kind_ == 'sill': continue
                     for w_ in wins:
                         if kind_ == 'hood' and w_.get('head') == 'arch': continue
@@ -475,7 +534,7 @@ class Front:
                         self.vface(run, c - hw, c + hw, -pj, zz + dz0, zz + dz1, 'C_coping', kind_, uoff=c)
                         self.hface(run, c - hw, c + hw, -pj, 0.0, zz + dz0, 'S_stone', up=False, part=kind_)
             for b in range(run.bays):
-                if (k, b) not in balc: continue
+                if (k, b) not in balc or not self.stands(run, b * mod + mod / 2, k): continue
                 c = b * mod + mod / 2; hw = 1.05; pj = 0.80; zb = zf + 0.30
                 m.feature('balcony', PRIO['balcony'], 'balcony')
                 self.band(run, c - hw, c + hw, pj, zb - 0.12, zb, 'C_coping', 'balcony', top='S_stone', soffit='S_soffit', ends=(True, True))
@@ -507,6 +566,7 @@ class Front:
         slabs that follow each other joined again; then the parapet (four low walls on the roof) and what stands out (a
         counter). Each box carries 'base': the level a person stands on to reach its top (for the height bands)."""
         H = self.Hs if self.top == 'relief' else self.Ht; W, D = self.W, self.D
+        if self.bite: self.voids.append((((self.bite[0], self.bite[2], self.bite[4]), (self.bite[1], self.bite[3], H + 1.0)), 'bite', 0.0))
         V = [((max(lo[0], 0.0), max(lo[1], 0.0), max(lo[2], 0.0)), (min(hi[0], W), min(hi[1], D), min(hi[2], H)), reach) for (lo, hi), tag, reach in self.voids]
         cut = lambda vals: [v for i, v in enumerate(sorted(set(round(x, 4) for x in vals))) if True]
         xs = cut([0.0, W] + [v[0][0] for v in V] + [v[1][0] for v in V]); ys = cut([0.0, D] + [v[0][1] for v in V] + [v[1][1] for v in V])
@@ -539,7 +599,14 @@ class Front:
         for side, o, d, n, L in self.all_sides():   # the parapet: low walls on the roof
             run = Run(side, o, d, n, L, 0, [], [], [], [], 0)
             if self.top == 'relief': boxes.append(dict(box=run.box(0.0 if side in ('front', 'back') else t, L if side in ('front', 'back') else L - t, 0.0, t, H, self.Ht), base=H, what='parapet'))
-            self.mark('edge', run.P(0.0, 0.0, self.Ht), to=run.P(L, 0.0, self.Ht), height=round(self.Ht, 3), band=ag_budget.band(self.Ht), from_roof=round(self.Ht - H, 3), band_from_roof=ag_budget.band(self.Ht - H), what='parapet' if self.top == 'relief' else 'roof edge')
+            for a, b in self.kept(o, d, L):
+                self.mark('edge', run.P(a, 0.0, self.Ht), to=run.P(b, 0.0, self.Ht), height=round(self.Ht, 3), band=ag_budget.band(self.Ht), from_roof=round(self.Ht - H, 3), band_from_roof=ag_budget.band(self.Ht - H), what='parapet' if self.top == 'relief' else 'roof edge')
+        if self.bite:   # the edges a bite made: the roof's broken edges and the edge of the floor laid open
+            x0, x1, y0, y1, zb = self.bite; xi = x0 if self.bite_right else x1; xo = x1 if self.bite_right else x0; e = 1e-6
+            if e < xi < W - e and H > zb + e: self.mark('edge', (xi, y0, self.Ht), to=(xi, y1, self.Ht), height=round(self.Ht, 3), band=ag_budget.band(self.Ht), from_roof=0.0, band_from_roof=ag_budget.band(0.0), what='broken roof edge')
+            if y1 < D - e and x1 - x0 < W - e: self.mark('edge', (x0, y1, self.Ht), to=(x1, y1, self.Ht), height=round(self.Ht, 3), band=ag_budget.band(self.Ht), from_roof=0.0, band_from_roof=ag_budget.band(0.0), what='broken roof edge')
+            self.mark('edge', (x0, y0, zb), to=(x1, y0, zb), height=round(zb, 3), band=ag_budget.band(zb), what='edge of the floor laid open')
+            if self.corner: self.mark('edge', (xo, y0, zb), to=(xo, y1, zb), height=round(zb, 3), band=ag_budget.band(zb), what='edge of the floor laid open')
         self.col = boxes + self.col
         self.m.cols = [c['box'] for c in self.col]
 
@@ -547,6 +614,8 @@ class Front:
         """the building's shadow box: four walls and a top, set inside the walls by the table's inset. With an arcade the
         box is the part that stands on the ground; the storeys over the walk are a thin box of their own."""
         ins = ag_budget.asset('shadow_box')['inset_m']; lo = [ins, ins, 0.0]; hi = [self.W - ins, self.D - ins, self.Ht - ins]
+        if self.form == 'ruin' and not self.bite: return self.ruin_shadow
+        if self.bite: hi[2] = self.bite[4] - ins          # (a blown form: the box is what stands under the bite; what stands beside it has boxes of its own)
         if self.arcade:
             for run in self.runs:
                 if run.name == 'front': lo[1] = ARCADE_D + ins
@@ -559,16 +628,260 @@ class Front:
                 if l[k] >= -1e-6 and h[k] <= (self.W, self.D)[k] + 1e-6: l[k] = max(l[k], ins); h[k] = min(h[k], (self.W, self.D)[k] - ins)
             if h[2] >= self.Ht - 1e-6: h[2] = self.Ht - ins
             thin.append((tuple(l), tuple(h)))
+        if self.bite:
+            for x0, x1, y0, y1 in self.roof_rects(): thin.append(((x0 + ins, y0 + ins, self.bite[4] - ins), (x1 - ins, y1 - ins, self.Ht - ins)))
         return (tuple(lo), tuple(hi)), thin
 
     # ------------------------------------------------------------------ all of it
     def build(self):
+        if self.form == 'ruin' and not self.bite: self.build_ruin(); return
         self.shell()
         for run in self.runs: self.ground(run)
         for run in self.runs: self.relief(run)
+        if self.bite:
+            for run in self.runs: self.teeth(run)
+            self.bite_pile()
         self.collision()
         self.raw_tris = self.m.tris() + 4 * len(self.doors)
         self.m.fit(self.budget - 4 * len(self.doors), keep={})
+        self.form_marks()
+
+    # ------------------------------------------------------------------ the damaged forms (3 Dec 2026)
+    # Yasin: "i want destruction in real sense ... staged destruction", "there should be several layers to the destruction,
+    # buildings shouldnt switch suddenly from fine to ruined". The forms, each a further stage of the one before:
+    #   burnt1, burnt2   the SAME mesh as the whole form; ag_newkit turns windows to broken, burnt-out rooms and lays soot
+    #   blown1..blown3   a box-shaped bite out of the upper storeys that grows wider and lower; the inside laid open
+    #   ruin             low stubs of the outer walls and a heap of rubble in steps (budgets.json damaged_forms.ruin_walls)
+    # Nothing of a damaged form lies outside the whole form's outline: what fell lies INSIDE the walls.
+    def h01(self, i):
+        return ((self.seed * 31 + i * 17) % 97) / 96.0
+
+    def set_bite(self, level):
+        """the bite of a blown form, from one end of the street face (a corner: from the street corner). 1: a bay of the top
+        storey; 2: wider and a storey lower; 3: all but one end, down to the shopfronts; 4: every upper storey (the ruin
+        whose ground floor stays whole)"""
+        n, bays, mod = self.n, self.S['bays'], self.mod; q = max(1, bays // 4)
+        k0 = (n - 1, max(1, n - 2), 1, 1)[level - 1]; bw = (q, max(2, bays // 2), bays - q, bays)[level - 1]
+        if self.corner:
+            sb = self.S['side_bays']; qs = max(1, sb // 4); y1 = (qs, max(2, sb // 2), sb - qs, sb)[level - 1] * mod
+            right = self.S.get('side', 'right') == 'right'
+        else:
+            right = self.seed % 2 == 1; y1 = self.D if level >= 3 else min(self.D / 2, 6.0)
+        x0, x1 = (self.W - bw * mod, self.W) if right else (0.0, bw * mod)
+        self.bite = (x0, x1, 0.0, y1, k0 * self.sh); self.k0 = k0; self.bite_right = right; self.level = level
+
+    def kept(self, o, d, L, k=None):
+        """the stretches [(a, b)] of a wall line (from o along d, L long) that still stand above the bite's floor"""
+        if self.bite is None or (k is not None and k < self.k0): return [(0.0, L)]
+        x0, x1, y0, y1, zb = self.bite; o = Vector(o); d = Vector(d); e = 1e-6
+        ins = lambda s: x0 - e <= (o + d * s)[0] <= x1 + e and y0 - e <= (o + d * s)[1] <= y1 + e
+        cs = [(v - o[0]) / d[0] for v in (x0, x1)] if abs(d[0]) > 0.5 else [(v - o[1]) / d[1] for v in (y0, y1)]
+        cuts = sorted({0.0, float(L)} | {round(c, 6) for c in cs if e < c < L - e})
+        return [(a, b) for a, b in zip(cuts[:-1], cuts[1:]) if not ins((a + b) / 2)]
+
+    def keep(self, run, k):
+        return self.kept(run.o, run.d, run.L, k)
+
+    def stands(self, run, s, k):
+        return any(a - 1e-6 <= s <= b + 1e-6 for a, b in self.keep(run, k))
+
+    def roof_rects(self):
+        W, D = self.W, self.D; e = 1e-6
+        if not self.bite: return [(0.0, W, 0.0, D)]
+        x0, x1, y0, y1, zb = self.bite; out = []
+        if x0 > e: out.append((0.0, x0, 0.0, D))
+        if x1 < W - e: out.append((x1, W, 0.0, D))
+        if y1 < D - e: out.append((x0, x1, y1, D))
+        return out
+
+    def bite_faces(self):
+        """what a bite lays open: the floor under what fell, the cut through the building, and a neighbour's wall where the
+        bite reaches a party line (the neighbour has no faces there: this form brings them, looking inward)"""
+        m = self.m; x0, x1, y0, y1, zb = self.bite; fr = self.runs[0]; W, D = self.W, self.D; e = 1e-6
+        m.feature('bite', 0, 'the inside laid open')
+        self.hface(fr, x0, x1, y0, y1, zb + 0.01, 'D_rubble', up=True, part='bite')
+        xi = x0 if self.bite_right else x1
+        if e < xi < W - e: self.sstoreys(fr, xi, y0, y1, zb, self.Ht, 'D_inner', toward=1 if self.bite_right else -1, part='bite')
+        if y1 < D - e: self.storeys(fr, x0, x1, y1, zb, self.Ht, 'D_inner', x0 * 0.7 + 1.0, part='bite')
+        party = self.S.get('party', {}); street = {'front'} | ({self.S.get('side', 'right')} if self.corner else set())
+        if self.side_from is not None: return      # (every building has its own side walls above the first-floor line)
+        for side, xp, tw in (('right', W, -1), ('left', 0.0, 1)):
+            if side in street or not (x0 - e <= xp <= x1 + e): continue
+            ph = min(float(party.get(side, self.Ht)), self.Ht)
+            if ph > zb + e: m.feature('screen', 0, 'the neighbour\'s wall laid bare'); self.sstoreys(fr, xp, y0, y1, zb, ph, 'D_inner', toward=tw, part='screen')
+        if y1 >= D - e and (self.corner or 'back' in party):
+            ph = min(float(party.get('back', self.Ht)), self.Ht)
+            if ph > zb + e: m.feature('screen', 0, 'the neighbour\'s wall laid bare'); self.storeys(fr, x0, x1, D, zb, ph, 'D_inner', 2.0, part='screen')
+
+    def puv(self, reg, s, z, uoff, zbase):
+        r = self.R[reg]; u0, v0, u1, v1 = r['uv']; return ((uoff + s) / r['u_period_m'], v1 - (v1 - v0) * (z - zbase) / r['tile_m'])
+
+    def teeth(self, run):
+        """the torn edges of a street face round a bite: teeth of wall standing on the line where the storeys broke off, and
+        teeth reaching out from the cut end of each storey that still stands"""
+        m = self.m; zb = self.bite[4]; sh = self.sh; uo = run.u_bay * self.mod; fac = self.fac; kp = self.keep(run, self.k0); hh = len(run.name) * 5
+        gone = [(0.0, run.L)] if not kp else ([(kp[0][1], run.L)] if kp[0][0] < 1e-6 else [(0.0, kp[0][0])])
+        g0, g1 = gone[0]
+        if g1 - g0 < 0.3: return
+        m.feature('teeth', 2, 'torn wall edges'); s = g0; i = 0
+        while s < g1 - 0.3:
+            w = min(g1 - s, 0.7 + 0.9 * self.h01(i + hh)); hg = 0.22 + 0.62 * self.h01(i + hh + 7); ap = s + w * (0.2 + 0.6 * self.h01(i + hh + 3))
+            self.F([run.P(s, 0, zb), run.P(s + w, 0, zb), run.P(ap, 0, zb + hg)], [self.puv(fac, s, zb, uo, zb), self.puv(fac, s + w, zb, uo, zb), self.puv(fac, ap, zb + hg, uo, zb)], fac, 'teeth', run.n)
+            s += w; i += 1
+        if kp:
+            cut, dr = (kp[0][1], 1) if kp[0][0] < 1e-6 else (kp[0][0], -1)
+            m.feature('teeth', 3, 'torn wall ends')
+            for k in range(self.k0, self.n):
+                for j in range(2):
+                    z0 = k * sh + 0.15 + j * 1.6; z1 = z0 + 0.9 + 0.5 * self.h01(k * 5 + j + hh); zm = z0 + (z1 - z0) * (0.3 + 0.4 * self.h01(k + j * 3 + hh)); rc = 0.28 + 0.42 * self.h01(k * 3 + j + 11 + hh)
+                    self.F([run.P(cut, 0, z0), run.P(cut, 0, z1), run.P(cut + dr * rc, 0, zm)], [self.puv(fac, cut, z0, uo, k * sh), self.puv(fac, cut, z1, uo, k * sh), self.puv(fac, cut + dr * rc, zm, uo, k * sh)], fac, 'teeth', run.n)
+
+    def terrace(self, x0, x1, y0, y1, z, rise, open_, f=(0, 1, 0, 1), part='rubble', mark=True, run_m=0.40):
+        """one step of a rubble heap: a level top at z and a sloping side on each side named in open_ ('-y', '+y', '-x',
+        '+x'); its collision is a box with its top at z, so the top is a height the player can use (budgets.json heights)"""
+        fr = self.runs[0]; zl = z - rise
+        self.hface(fr, x0, x1, y0, y1, z, 'D_rubble', up=True, part=part, f=f)
+        for sd in open_:
+            if sd == '-y': a, b, c, d, n, ln = (x0, y0 - run_m, zl), (x1, y0 - run_m, zl), (x1, y0, z), (x0, y0, z), Vector((0, -1, 1)), (x0, x1)
+            elif sd == '+y': a, b, c, d, n, ln = (x1, y1 + run_m, zl), (x0, y1 + run_m, zl), (x0, y1, z), (x1, y1, z), Vector((0, 1, 1)), (x0, x1)
+            elif sd == '-x': a, b, c, d, n, ln = (x0 - run_m, y1, zl), (x0 - run_m, y0, zl), (x0, y0, z), (x0, y1, z), Vector((-1, 0, 1)), (y0, y1)
+            else: a, b, c, d, n, ln = (x1 + run_m, y0, zl), (x1 + run_m, y1, zl), (x1, y1, z), (x1, y0, z), Vector((1, 0, 1)), (y0, y1)
+            self.F([a, b, c, d], self.uv('D_scree', ln[0], ln[1], uoff=z * 5.0 + len(sd)), 'D_scree', part, n)
+        self.col.append(dict(box=((x0, y0, zl), (x1, y1, z)), base=zl, what='rubble'))
+        if mark and '-y' in open_: self.mark('edge', (x0, y0, z), to=(x1, y0, z), height=round(rise, 3), base=round(zl, 3), band=ag_budget.band(rise), what='rubble step')
+
+    def bite_pile(self):
+        """what fell lies on the floor the bite laid open: one step of rubble in the inner corner"""
+        x0, x1, y0, y1, zb = self.bite; w = min(3.0, (x1 - x0) * 0.55); d = min(3.2, (y1 - y0) * 0.5); W, D = self.W, self.D
+        if self.level == 4:   # the ruin whose ground floor stands: the heap climbs in three steps into the corner away from the street(s), and one piece of wall still stands
+            party = self.S.get('party', {}); own_back = not self.corner and 'back' not in party
+            left = (self.S.get('side', 'right') == 'right') if self.corner else (self.seed % 2 == 0)
+            yb = D - (0.45 if own_back else 0.0); yf = 1.5; xa, xb = 0.0, W
+            if self.corner: xa, xb = (0.0, W - 1.7) if left else (1.7, W)
+            self.m.feature('rubble', 0, 'the heap')
+            for j, (share, back_) in enumerate(((1.0, 0.0), (0.55, 1.9), (0.30, 3.8))):
+                wd = max(1.6, (xb - xa) * share); ya = yf + back_
+                if ya > yb - 1.2: break
+                a, b = (xa, min(xb, xa + wd)) if left else (max(xa, xb - wd), xb)
+                op = ['-y'] + (['+y'] if own_back else []) + ((['+x'] if b < W - 1e-6 else []) if left else (['-x'] if a > 1e-6 else []))
+                self.terrace(a, b, ya, yb, zb + 0.45 * (j + 1), 0.45, op, f=((0, 1, 0, 1), (0.1, 0.9, 0.1, 1), (0.3, 1, 0, 0.8))[j])
+            run = self.runs[0]; fac = self.fac; uo = run.u_bay * self.mod; a, b = (0.0, 2.0) if left else (run.L - 2.0, run.L); zt = zb + 2.3; dr = 1 if left else -1
+            self.m.feature('teeth', 1, 'a piece of wall still standing')
+            self.storeys(run, a, b, 0.0, zb, zt, fac, uo, part='teeth'); self.storeys(run, a, b, 0.35, zb, zt, 'D_inner', 0.5, part='teeth', inward=True)
+            for c0, c1, ap, hg in ((a, a + 0.9, a + 0.3, 0.7), (a + 0.9, b, a + 1.5, 0.45)):
+                self.F([run.P(c0, 0, zt), run.P(c1, 0, zt), run.P(ap, 0, zt + hg)], [self.puv(fac, c0, zt, uo, zb), self.puv(fac, c1, zt, uo, zb), self.puv(fac, ap, zt + hg, uo, zb)], fac, 'teeth', run.n)
+            cut = b if left else a
+            self.F([run.P(cut, 0, zb + 0.84), run.P(cut, 0, zb + 1.9), run.P(cut + dr * 0.5, 0, zb + 1.2)], [self.puv(fac, cut, zb + 0.84, uo, zb), self.puv(fac, cut, zb + 1.9, uo, zb), self.puv(fac, cut + dr * 0.5, zb + 1.2, uo, zb)], fac, 'teeth', run.n)
+            return
+        if w < 1.2 or d < 1.2: return
+        self.m.feature('rubble', 2, 'rubble on the floor laid open')
+        xa, xb, op = (x0, x0 + w, '+x') if self.bite_right else (x1 - w, x1, '-x')
+        if not (1e-6 < (x0 if self.bite_right else x1) < self.W - 1e-6): xa, xb, op = (x0 + 0.6, x0 + 0.6 + w, '+x')     # (the bite takes the whole width: the heap lies free)
+        self.terrace(xa, xb, y1 - d, y1, zb + 0.45, 0.45, ['-y', op] + (['-x'] if xa > x0 + 0.1 and op == '+x' else []), f=(0.2, 0.9, 0.1, 0.9))
+
+    def form_marks(self):
+        """which marks a damaged form carries (budgets.json damaged_forms.marks_kept); a burnt lamp or sign is dead"""
+        if self.form == 'whole': return
+        key = 'blown' if self.form.startswith('blown') else self.form
+        if self.form == 'ruin': key = 'ruin'
+        kept = set(ag_budget.damaged('marks_kept')[key])
+        self.marks = [m for m in self.marks if m['kind'] in kept and not (self.form == 'ruin' and m['kind'] == 'door')]
+        if self.form != 'burnt1':
+            for m in self.marks:
+                if m['kind'] in ('sign', 'lamp'): m['dead'] = True
+
+    def rface(self, run, s, i0, i1, z0, z1, reg, toward, part='stub'):
+        """a standing face across the run whose band runs UP it: the section of a broken wall"""
+        r = self.R[reg]; u0, v0, u1, v1 = r['uv']; ln = r['len_m']; hg = z1 - z0; st_ = (z0 * 3.1 + s * 0.7) % max(ln - hg, 1e-6)
+        a, b = u0 + (u1 - u0) * st_ / ln, u0 + (u1 - u0) * min(st_ + hg, ln) / ln; lo, hi = min(i0, i1), max(i0, i1)
+        self.F([run.P(s, lo, z0), run.P(s, hi, z0), run.P(s, hi, z1), run.P(s, lo, z1)], [(a, v1), (a, v0), (b, v0), (b, v1)], reg, part, run.d * toward)
+
+    def stub_row(self, run, segs, T, back, top_ok=lambda i: True):
+        """a row of wall stubs along a run. segs: [(s0, s1, height, front depth, paint)] where paint(s0, s1, h) makes the
+        street face. Each stub: its street face, its inner face, its broken top, the broken section where its neighbour is
+        lower; a collision box; a climb edge if its top can be reached; a thin shadow box if it is tall."""
+        m = self.m
+        for i, (s0, s1, h, inn, paint) in enumerate(segs):
+            if h <= 1e-6: continue
+            m.feature('stub', 0, 'wall stub'); paint(s0, s1, h)
+            self.storeys(run, s0, s1, T, 0.0, h, back, s0 * 0.9 + 0.4, part='stub', inward=True)
+            if top_ok(i):
+                self.hface(run, s0, s1, inn, T, h, 'D_edge', up=True, part='stub', uoff=s0 * 2.3)
+                self.col.append(dict(box=run.box(s0, s1, inn, T, 0.0, h), base=0.0, what='stub'))
+                if h < ag_budget.table()['heights']['not_climbable_from'] - 1e-6:
+                    self.mark('edge', run.P(s0, inn, h), to=run.P(s1, inn, h), height=round(h, 3), band=ag_budget.band(h), what='wall stub')
+                if h >= 1.8: self.ruin_tall.append(run.box(s0, s1, inn, T, 0.0, h))
+            for j, sd, tw in ((i - 1, s0, -1), (i + 1, s1, 1)):
+                if not (0 <= j < len(segs)): continue
+                hj, innj = segs[j][2], segs[j][3]
+                if h > hj + 1e-6:
+                    if hj > 1e-6: self.rface(run, sd, inn, T, hj, h, 'D_edge', tw)
+                    else: self.sface(run, sd, inn, T, 0.0, h, 'S_stone', toward=tw, part='stub')
+                if hj > 1e-6 and innj > inn + 1e-6: self.sface(run, sd, inn, innj, 0.0, min(h, hj), 'S_stone', toward=tw, part='stub')
+            self.top_z = max(self.top_z, h)
+
+    def build_ruin(self):
+        """the last form: low stubs of the outer walls, the neighbours' walls laid bare, and what fell as a heap in steps
+        inside the walls. Every top is one of the table's heights; the heap's steps rise 0.45 m each."""
+        m = self.m; W, D = self.W, self.D; fr = self.runs[0]; T = WALL_T; S = self.S; party = S.get('party', {})
+        HS = [1.9, 0.95, 2.8, 1.3, 2.4, 0.95, 1.9]; gaps = ag_budget.damaged('ruin_doors') == 'open'
+        self.top_z = 0.0; self.ruin_tall = []; self.doors = []
+        m.feature('ground', 0, 'the floor under the ruin'); self.hface(fr, 0.0, W, 0.0, D, 0.02, 'D_rubble', up=True, part='ground', f=(0, 1, 0, 1))
+        for ri, run in enumerate(self.runs):       # the street faces: piers and what stood between them
+            piers = self.piers(run); segs = []; hq = (self.seed * 13 + ri * 7) % 101; tall_i = 0 if hq % 2 == 0 else run.bays
+            for i, (p0, p1) in enumerate(piers):
+                full = (i == 0 and run.full_ends[0]) or (i == run.bays and run.full_ends[1])
+                h = 3.6 if full else (3.3 + 0.3 * (hq % 4) if i == tall_i else HS[(hq + i * 3) % len(HS)])
+                half = (p1 - p0) < PIER_W - 1e-6; fu = ((0.5, 1) if i == 0 else (0, 0.5)) if half else (0, 1)
+                def pier_face(s0, s1, h, fu=fu, run=run):
+                    self.vface(run, s0, s1, 0.0, 0.0, min(h, FASCIA_Z0), self.gs['pier'], 'stub', f=(fu[0], fu[1], 0, min(h, FASCIA_Z0) / FASCIA_Z0))
+                    if h > FASCIA_Z0 + 1e-6: self.vface(run, s0, s1, 0.0, FASCIA_Z0, h, self.fsw, 'stub')
+                segs.append((p0, p1, h, 0.0, pier_face))
+                if i < run.bays:
+                    kind = run.ground[i]; b0, b1 = p1, piers[i + 1][0]
+                    if kind in ('door', 'shopdoor', 'doorc'): hb = 0.0 if gaps else 0.45
+                    elif kind == 'wall': hb = (0.95, 1.3)[(hq + i) % 2]
+                    else: hb = 0.45
+                    def bay_face(s0, s1, h, i=i, kind=kind, run=run):
+                        if kind == 'wall': self.vface(run, s0, s1, RECESS, 0.0, h, self.fsw, 'stub')
+                        else: self.vface(run, s0, s1, RECESS, 0.0, h, 'C_riser', 'stub', uoff=i * 0.7, f=(0, 1, 0, 0.9))
+                    segs.append((b0, b1, hb, RECESS, bay_face))
+            skip = {0} if (ri > 0 and run.full_ends[0]) else ({len(segs) - 1} if (ri > 0 and run.full_ends[1]) else set())   # (a corner pier is one block: the first street face makes its top)
+            self.stub_row(run, segs, T, 'D_inner', top_ok=lambda i, skip=skip: i not in skip)
+        own_back = False
+        for side, o, d, n, L in self.other_sides():
+            run = Run(side, o, d, n, L, 0, [], [], [], [], (self.seed + len(side)) % 16)
+            if side == 'back' and not self.corner and 'back' not in party:      # the building's own back wall: three stubs
+                own_back = True; hb = [2.8, 1.9, 3.6]; r0 = self.seed % 3; segs = []
+                for j in range(3):
+                    def back_face(s0, s1, h, run=run): self.storeys(run, s0, s1, 0.0, 0.0, h, self.back, run.u_bay * self.mod, part='stub')
+                    segs.append((L * j / 3, L * (j + 1) / 3, hb[(j + r0) % 3], 0.0, back_face))
+                self.stub_row(run, segs, 0.35, 'D_inner')
+            else:                                                                 # a neighbour's wall laid bare, looking inward
+                ph = min(float(party.get(side, self.Ht)), self.Ht)
+                m.feature('screen', 0, 'the neighbour\'s wall laid bare'); self.storeys(run, 0.0, L, 0.0, 0.0, ph, 'D_inner', run.u_bay * 1.3, part='screen', inward=True)
+        # the heap: four steps of 0.45 m, climbing into the corner away from the street(s)
+        left = (S.get('side', 'right') == 'right') if self.corner else (self.seed % 2 == 0)       # the heap's corner: left (x = 0) or right
+        yb = D - (0.35 if own_back else 0.0); yf = T + 1.2; xa, xb = 0.0, W
+        if self.corner: xa, xb = (0.0, W - T - 1.2) if left else (T + 1.2, W)
+        span = xb - xa; m.feature('rubble', 0, 'the heap')
+        for j, (share, back_) in enumerate(((1.0, 0.0), (0.62, 1.7), (0.38, 3.5), (0.20, 5.2))):
+            w = max(1.6, span * share); ya = yf + back_
+            if ya > yb - 1.2: break
+            a, b = (xa, min(xb, xa + w)) if left else (max(xa, xb - w), xb)
+            op = ['-y'] + ((['+x'] if b < W - 1e-6 else []) if left else (['-x'] if a > 1e-6 else []))
+            self.terrace(a, b, ya, yb, 0.45 * (j + 1), 0.45, op, f=((0, 1, 0, 1), (0.1, 0.9, 0.1, 1), (0.3, 1, 0, 0.8), (0, 0.6, 0.2, 1))[j])
+            if j == 0: t1 = (a, b, ya, yb)
+        m.feature('beam', 3, 'fallen timbers')
+        for j in range(3):       # charred joists leaning out of the heap (drawn only: nothing to stand on)
+            bx = xa + span * (0.25 + 0.25 * j) + self.h01(j) - 0.5; by = yf + 1.0 + 1.5 * self.h01(j + 4); tx = bx + (1.5 if left else -1.5) * (self.h01(j + 9) - 0.2); ty = min(yb - 0.3, by + 3.4); tz = 1.9 + 0.9 * self.h01(j + 2); w = 0.11
+            pts = [(bx - w, by, 0.4), (bx + w, by, 0.4), (tx + w, ty, tz), (tx - w, ty, tz)]; ln = math.sqrt((tx - bx) ** 2 + (ty - by) ** 2 + (tz - 0.4) ** 2)
+            for nrm in (Vector((0, -1, 1)), Vector((0, 1, -1))): self.F(pts, self.uv('D_beam', 0.0, ln, uoff=j * 3.0), 'D_beam', 'beam', nrm)
+        ins = ag_budget.asset('shadow_box')['inset_m']
+        self.ruin_shadow = (((t1[0] + ins, t1[2] + ins, 0.0), (t1[1] - ins, t1[3] - ins, 0.45 - ins)), sorted(self.ruin_tall, key=lambda b: -(b[1][2]))[:4])
+        self.top_z = max(self.top_z, max((p[2] for c, _, _ in m.faces for p, _ in c), default=0.0))
+        self.m.cols = [c['box'] for c in self.col]
+        self.raw_tris = m.tris(); m.fit(self.budget, keep={}); self.form_marks()
 
     def door_leaves(self):
         """each opening door's leaf as its own little mesh: [(name, hinge (the node's origin), faces)] - a card seen from
