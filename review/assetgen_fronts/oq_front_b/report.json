@@ -1,5 +1,47 @@
 {
  "name": "oq_front_b",
+ "form": "whole",
+ "whole_form": "oq_front_b",
+ "outline": {
+  "tris": 474,
+  "mesh": [
+   [
+    0.0,
+    0.0,
+    -13.0
+   ],
+   [
+    12.0,
+    13.65,
+    0.85
+   ]
+  ],
+  "col": [
+   [
+    0.0,
+    0.0,
+    -13.0
+   ],
+   [
+    12.0,
+    13.65,
+    -0.0
+   ]
+  ],
+  "ground": [
+   [
+    0.0,
+    0.0,
+    -13.0
+   ],
+   [
+    12.0,
+    0.0,
+    0.05
+   ]
+  ]
+ },
+ "whole": null,
  "kind": "front",
  "class": "building_usual",
  "about": "Old quarter, a usual 12 m front: cream stucco over an arcade, four storeys - a hotel door, a market stall window and a closed side door.",
@@ -7,39 +49,45 @@
  "front_m": 12.0,
  "storeys": 4,
  "budget": 480,
- "tris": 466,
- "verts": 928,
- "tris_per_m": 38.8,
- "used_share": 0.971,
- "made_before_fit": 466,
+ "tris": 474,
+ "verts": 944,
+ "tris_per_m": 39.5,
+ "used_share": 0.988,
+ "made_before_fit": 482,
  "by_part": {
   "balcony": 132,
   "pier_detail": 82,
   "infill": 60,
+  "wall": 38,
   "pier": 36,
   "console": 24,
-  "wall": 22,
   "stub": 22,
   "string": 16,
   "room_window": 16,
   "slab": 14,
-  "sill": 14,
   "sign_bracket": 12,
   "fascia": 8,
+  "sill": 6,
   "roof": 2,
   "cornice": 2,
   "door_leaf": 4
  },
- "dropped": [],
+ "dropped": [
+  [
+   "sill",
+   7,
+   8
+  ]
+ ],
  "col_boxes": 15,
  "col_cap": 24,
  "col_tris_if_meshed": 180,
  "walls": {
   "mode": "tiles",
-  "before_fit_tiles": 466,
-  "before_fit_wrap": 442,
-  "wall_tris_tiles": 22,
-  "wall_tris_wrap": 14,
+  "before_fit_tiles": 482,
+  "before_fit_wrap": 446,
+  "wall_tris_tiles": 38,
+  "wall_tris_wrap": 18,
   "note": "tiles: a quad a storey, plain texture(); wrap: a wall is one polygon, the shader wraps its rows with textureGrad"
  },
  "material": {
@@ -522,12 +570,12 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "466 of 480 triangles (building_usual, 12 m of street front, 40 a metre)  (cannot see: counts triangles; not whether they are spent where the eye is)"
+   "msg": "474 of 480 triangles (building_usual, 12 m of street front, 40 a metre)  (cannot see: counts triangles; not whether they are spent where the eye is)"
   },
   {
    "check": "share",
    "ok": true,
-   "msg": "97 % of the budget used (a warning under 80 %)  (cannot see: a share of the budget, not a judgement of the look)"
+   "msg": "99 % of the budget used (a warning under 80 %)  (cannot see: a share of the budget, not a judgement of the look)"
   },
   {
    "check": "collision",
@@ -542,7 +590,7 @@
   {
    "check": "party",
    "ok": true,
-   "msg": "0 faces on party walls below the neighbour (party: {'right': 13.65, 'left': 13.65}); 8 end faces of parts that stand in front of the building line are kept (a neighbour with a flatter front shows them)  (cannot see: faces lying IN a party plane and looking at the neighbour; not a part that sticks a few cm into the neighbour, and not whether the neighbour really is as high as the spec says)"
+   "msg": "0 faces on party walls below the neighbour or the first-floor line, whichever is lower (party: {'right': 13.65, 'left': 13.65}); 8 end faces of parts that stand in front of the building line are kept (a neighbour with a flatter front shows them)  (cannot see: faces lying IN a party plane and looking at the neighbour; not a part that sticks a few cm into the neighbour, and not whether the neighbour really is as high as the spec says)"
   },
   {
    "check": "doors",

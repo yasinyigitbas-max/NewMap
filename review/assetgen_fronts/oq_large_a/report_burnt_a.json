@@ -1,0 +1,1276 @@
+{
+ "name": "oq_large_a_burnt_a",
+ "form": "burnt1",
+ "whole_form": "oq_large_a",
+ "outline": {
+  "tris": 959,
+  "mesh": [
+   [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   [
+    24.0,
+    15.0,
+    2.0
+   ]
+  ],
+  "col": [
+   [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   [
+    24.0,
+    14.1,
+    0.25
+   ]
+  ],
+  "ground": [
+   [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   [
+    24.0,
+    0.004,
+    0.05
+   ]
+  ]
+ },
+ "whole": {
+  "tris": 959,
+  "mesh": [
+   [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   [
+    24.0,
+    15.0,
+    2.0
+   ]
+  ],
+  "col": [
+   [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   [
+    24.0,
+    14.1,
+    0.25
+   ]
+  ],
+  "ground": [
+   [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   [
+    24.0,
+    0.004,
+    0.05
+   ]
+  ]
+ },
+ "kind": "front",
+ "class": "building_large",
+ "about": "Old quarter, a large 24 m front: the theatre - cream stucco, four storeys, a marquee over three doors, a ticket hatch, a cafe and a hotel door at its ends.",
+ "spec": "tools/assetgen/specs/fronts/oq_large_a.json",
+ "front_m": 24.0,
+ "storeys": 4,
+ "budget": 959,
+ "tris": 959,
+ "verts": 1911,
+ "tris_per_m": 40.0,
+ "used_share": 1.0,
+ "made_before_fit": 1005,
+ "by_part": {
+  "balcony": 176,
+  "pier_detail": 154,
+  "infill": 124,
+  "stub": 110,
+  "lamp": 70,
+  "console": 56,
+  "pier": 50,
+  "awning": 48,
+  "wall": 37,
+  "room_window": 32,
+  "sign_bracket": 28,
+  "sill": 12,
+  "string": 10,
+  "slab": 10,
+  "canopy": 10,
+  "fascia": 8,
+  "roof": 2,
+  "cornice": 2,
+  "door_leaf": 20
+ },
+ "dropped": [
+  [
+   "sill",
+   7,
+   20
+  ],
+  [
+   "sill",
+   5,
+   12
+  ],
+  [
+   "string",
+   4,
+   6
+  ],
+  [
+   "cornice",
+   4,
+   8
+  ]
+ ],
+ "col_boxes": 20,
+ "col_cap": 40,
+ "col_tris_if_meshed": 240,
+ "material": {
+  "name": "nk_oldquarter",
+  "sheet": "../../../assets/coronado_kit/textures_q/newkit/oldquarter_color.png",
+  "reads_per_pixel": 1
+ },
+ "windows_broken": "11 of 28",
+ "marks_count": {
+  "people": 10,
+  "sign": 24,
+  "door": 5,
+  "edge": 5,
+  "lamp": 10,
+  "total": 54
+ },
+ "marks": [
+  {
+   "kind": "people",
+   "normal": [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   "type": "window",
+   "use": "cafe",
+   "name": "mark_people_0",
+   "pos": [
+    1.5,
+    0.0,
+    0.9
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_cafe",
+   "use": "cafe",
+   "on": "front",
+   "name": "mark_sign_0",
+   "pos": [
+    1.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "door",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 1.0,
+   "h": 2.2,
+   "opens": true,
+   "leaf": "door_0",
+   "hinge": [
+    4.57,
+    0.0,
+    -0.25
+   ],
+   "use": "cafe",
+   "on": "front",
+   "name": "mark_door_0",
+   "pos": [
+    5.07,
+    0.0,
+    -0.2
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "type": "doorway",
+   "use": "cafe",
+   "name": "mark_people_1",
+   "pos": [
+    5.07,
+    0.0,
+    0.8
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 0.42,
+   "h": 0.21,
+   "type": "plate",
+   "sign": "T_open",
+   "use": "cafe",
+   "on": "front",
+   "name": "mark_sign_1",
+   "pos": [
+    5.7,
+    1.45,
+    -0.188
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_cafe",
+   "use": "cafe",
+   "on": "front",
+   "name": "mark_sign_2",
+   "pos": [
+    4.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    8.4,
+    0.95,
+    0.25
+   ],
+   "height": 0.95,
+   "band": "vault",
+   "what": "counter",
+   "name": "mark_edge_0",
+   "pos": [
+    6.6,
+    0.95,
+    0.25
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   "type": "counter",
+   "use": "tickets",
+   "name": "mark_people_2",
+   "pos": [
+    7.5,
+    0.0,
+    0.7
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "type": "counter_staff",
+   "use": "tickets",
+   "name": "mark_people_3",
+   "pos": [
+    7.5,
+    0.0,
+    -0.8
+   ]
+  },
+  {
+   "kind": "people",
+   "dir": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "type": "queue",
+   "places": 4,
+   "use": "tickets",
+   "name": "mark_people_4",
+   "pos": [
+    8.8,
+    0.0,
+    0.7
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_tickets",
+   "use": "tickets",
+   "on": "front",
+   "name": "mark_sign_3",
+   "pos": [
+    7.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "door",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 1.0,
+   "h": 2.2,
+   "opens": true,
+   "leaf": "door_1",
+   "hinge": [
+    10.0,
+    0.0,
+    -0.25
+   ],
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_door_1",
+   "pos": [
+    10.5,
+    0.0,
+    -0.2
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "type": "doorway",
+   "use": "theatre",
+   "name": "mark_people_5",
+   "pos": [
+    10.5,
+    0.0,
+    0.8
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 0.42,
+   "h": 0.21,
+   "type": "plate",
+   "sign": "T_open",
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_sign_4",
+   "pos": [
+    11.38,
+    1.45,
+    -0.188
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_theatre",
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_sign_5",
+   "pos": [
+    10.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "door",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 1.0,
+   "h": 2.2,
+   "opens": true,
+   "leaf": "door_2",
+   "hinge": [
+    13.0,
+    0.0,
+    -0.25
+   ],
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_door_2",
+   "pos": [
+    13.5,
+    0.0,
+    -0.2
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "type": "doorway",
+   "use": "theatre",
+   "name": "mark_people_6",
+   "pos": [
+    13.5,
+    0.0,
+    0.8
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 0.42,
+   "h": 0.21,
+   "type": "plate",
+   "sign": "T_open",
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_sign_6",
+   "pos": [
+    14.38,
+    1.45,
+    -0.188
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_theatre",
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_sign_7",
+   "pos": [
+    13.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "door",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 1.0,
+   "h": 2.2,
+   "opens": true,
+   "leaf": "door_3",
+   "hinge": [
+    16.0,
+    0.0,
+    -0.25
+   ],
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_door_3",
+   "pos": [
+    16.5,
+    0.0,
+    -0.2
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "type": "doorway",
+   "use": "theatre",
+   "name": "mark_people_7",
+   "pos": [
+    16.5,
+    0.0,
+    0.8
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 0.42,
+   "h": 0.21,
+   "type": "plate",
+   "sign": "T_open",
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_sign_8",
+   "pos": [
+    17.38,
+    1.45,
+    -0.188
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_theatre",
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_sign_9",
+   "pos": [
+    16.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    -0.0,
+    -0.0,
+    -1.0
+   ],
+   "type": "window",
+   "use": "hotel",
+   "name": "mark_people_8",
+   "pos": [
+    19.5,
+    0.0,
+    0.9
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_hotel",
+   "use": "hotel",
+   "on": "front",
+   "name": "mark_sign_10",
+   "pos": [
+    19.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "door",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 1.0,
+   "h": 2.2,
+   "opens": true,
+   "leaf": "door_4",
+   "hinge": [
+    22.0,
+    0.0,
+    -0.25
+   ],
+   "use": "hotel",
+   "on": "front",
+   "name": "mark_door_4",
+   "pos": [
+    22.5,
+    0.0,
+    -0.2
+   ]
+  },
+  {
+   "kind": "people",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "type": "doorway",
+   "use": "hotel",
+   "name": "mark_people_9",
+   "pos": [
+    22.5,
+    0.0,
+    0.8
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 0.42,
+   "h": 0.21,
+   "type": "plate",
+   "sign": "T_open",
+   "use": "hotel",
+   "on": "front",
+   "name": "mark_sign_11",
+   "pos": [
+    23.38,
+    1.45,
+    -0.188
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_hotel",
+   "use": "hotel",
+   "on": "front",
+   "name": "mark_sign_12",
+   "pos": [
+    22.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 4.8,
+   "h": 0.5799999999999997,
+   "type": "marquee",
+   "sign": "M_theatre",
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_sign_13",
+   "pos": [
+    13.5,
+    3.6,
+    2.01
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    -1.0,
+    -0.0,
+    0.0
+   ],
+   "w": 1.7,
+   "h": 0.5799999999999997,
+   "type": "marquee_side",
+   "sign": "W_theatre",
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_sign_14",
+   "pos": [
+    9.09,
+    3.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 1.7,
+   "h": 0.5799999999999997,
+   "type": "marquee_side",
+   "sign": "W_theatre",
+   "use": "theatre",
+   "on": "front",
+   "name": "mark_sign_15",
+   "pos": [
+    17.91,
+    3.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    -1.0,
+    -0.0
+   ],
+   "what": "marquee lamp",
+   "on": "front",
+   "name": "mark_lamp_0",
+   "pos": [
+    9.98,
+    3.23,
+    1.0
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    -1.0,
+    -0.0
+   ],
+   "what": "marquee lamp",
+   "on": "front",
+   "name": "mark_lamp_1",
+   "pos": [
+    11.74,
+    3.23,
+    1.0
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    -1.0,
+    -0.0
+   ],
+   "what": "marquee lamp",
+   "on": "front",
+   "name": "mark_lamp_2",
+   "pos": [
+    13.5,
+    3.23,
+    1.0
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    -1.0,
+    -0.0
+   ],
+   "what": "marquee lamp",
+   "on": "front",
+   "name": "mark_lamp_3",
+   "pos": [
+    15.26,
+    3.23,
+    1.0
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    -1.0,
+    -0.0
+   ],
+   "what": "marquee lamp",
+   "on": "front",
+   "name": "mark_lamp_4",
+   "pos": [
+    17.02,
+    3.23,
+    1.0
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.9,
+   "h": 6.0,
+   "type": "neon",
+   "sign": "N_theatre",
+   "use": "theatre",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_16",
+   "pos": [
+    13.5,
+    7.5,
+    0.55
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "name": "mark_lamp_5",
+   "pos": [
+    3.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_cafe",
+   "use": "cafe",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_17",
+   "pos": [
+    3.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "name": "mark_lamp_6",
+   "pos": [
+    6.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_cafe",
+   "use": "cafe",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_18",
+   "pos": [
+    6.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "name": "mark_lamp_7",
+   "pos": [
+    9.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_tickets",
+   "use": "tickets",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_19",
+   "pos": [
+    9.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_theatre",
+   "use": "theatre",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_20",
+   "pos": [
+    12.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_theatre",
+   "use": "theatre",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_21",
+   "pos": [
+    15.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "name": "mark_lamp_8",
+   "pos": [
+    18.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_theatre",
+   "use": "theatre",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_22",
+   "pos": [
+    18.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "name": "mark_lamp_9",
+   "pos": [
+    21.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_hotel",
+   "use": "hotel",
+   "two_sided": true,
+   "on": "front",
+   "name": "mark_sign_23",
+   "pos": [
+    21.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    24.0,
+    14.1,
+    -0.0
+   ],
+   "height": 14.1,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_1",
+   "pos": [
+    0.0,
+    14.1,
+    -0.0
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    24.0,
+    14.1,
+    -18.0
+   ],
+   "height": 14.1,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_2",
+   "pos": [
+    24.0,
+    14.1,
+    -0.0
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    0.0,
+    14.1,
+    -18.0
+   ],
+   "height": 14.1,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_3",
+   "pos": [
+    24.0,
+    14.1,
+    -18.0
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    0.0,
+    14.1,
+    -0.0
+   ],
+   "height": 14.1,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_4",
+   "pos": [
+    0.0,
+    14.1,
+    -18.0
+   ]
+  }
+ ],
+ "shadow": {
+  "box_tris": 10,
+  "thin_boxes": 4,
+  "tris": 50,
+  "lo": [
+   0.05,
+   0.0,
+   -17.95
+  ],
+  "hi": [
+   23.95,
+   14.05,
+   -0.05
+  ]
+ },
+ "nodes": [
+  "<name>: the model",
+  "door_0: a leaf",
+  "door_1: a leaf",
+  "door_2: a leaf",
+  "door_3: a leaf",
+  "door_4: a leaf",
+  "shadow",
+  "shadow_thin_0",
+  "shadow_thin_1",
+  "shadow_thin_2",
+  "shadow_thin_3",
+  "col",
+  "mark_*: 54"
+ ],
+ "checks": [
+  {
+   "check": "form",
+   "ok": true,
+   "msg": "burnt1: 959 triangles, the whole form has 959; drawn mesh inside the whole form's outline, collision inside, what touches the ground inside  (cannot see: triangles against the whole form and the form's outline against the whole form's; not whether the swap between two forms reads as one building breaking (the picture sheet is for that), nor what the game does with people inside)"
+  },
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "959 of 959 triangles (building_large, 24 m of street front, 40 a metre)  (cannot see: counts triangles; not whether they are spent where the eye is)"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "20 collision boxes of 40  (cannot see: the number of boxes; not how closely they follow the mesh (doors are tested by \"doors\"))"
+  },
+  {
+   "check": "module",
+   "ok": true,
+   "msg": "front 24.00 m on the 3 m module, the faces of the front wall run 0 .. 24.00  (cannot see: the outer widths; not that every bay inside is on the 3 m grid)"
+  },
+  {
+   "check": "party",
+   "ok": true,
+   "msg": "0 faces on party walls below the neighbour or the first-floor line, whichever is lower (party: {'right': 14.1, 'left': 14.1}); 8 end faces of parts that stand in front of the building line are kept (a neighbour with a flatter front shows them)  (cannot see: faces lying IN a party plane and looking at the neighbour; not a part that sticks a few cm into the neighbour, and not whether the neighbour really is as high as the spec says)"
+  },
+  {
+   "check": "doors",
+   "ok": true,
+   "msg": "5 opening doors (clear 1.0 x 2.2 m asked); mark_door_0 1.00 x 2.20: 0 of 45 rays blocked, 0 collision boxes in the way, leaf present; mark_door_1 1.00 x 2.20: 0 of 45 rays blocked, 0 collision boxes in the way, leaf present; mark_door_2 1.00 x 2.20: 0 of 45 rays blocked, 0 collision boxes in the way, leaf present; mark_door_3 1.00 x 2.20: 0 of 45 rays blocked, 0 collision boxes in the way, leaf present; mark_door_4 1.00 x 2.20: 0 of 45 rays blocked, 0 collision boxes in the way, leaf present  (cannot see: that the opening is clear for 0.9 m inward and the leaf is its own node; not that a person can turn in the lobby stub behind it, nor the leaf swinging)"
+  },
+  {
+   "check": "marks",
+   "ok": true,
+   "msg": "marks {'people': 10, 'sign': 24, 'door': 5, 'edge': 5, 'lamp': 10, 'total': 54}; 0 not in the file; 0 edges not on a collision top []  (cannot see: that marks are there and edges lie on a collision top; not whether a sign or an awning hangs in the way of a grab)"
+  },
+  {
+   "check": "heights",
+   "ok": true,
+   "msg": "7 tops checked (allowed: 0.15, 0.45, 0.90-1.00, 1.30, 1.80-2.00, 2.40, 2.80, or 3.20 m and up); off the list: none  (cannot see: tops of collision boxes and marked edges; a top half covered by another box is taken as covered)"
+  },
+  {
+   "check": "shadow",
+   "ok": true,
+   "msg": "10 triangles (10 asked), top closed, bottom open, inside the walls by 0.05 m, 4 thin boxes of 10  (cannot see: the box as written (10 triangles, closed top, no bottom, inside the walls); not light leaking in the game's shadow pass)"
+  },
+  {
+   "check": "material",
+   "ok": true,
+   "msg": "1 material (nk_oldquarter), 1 sheet, 1 read a pixel  (cannot see: the glb names one material and one sheet; the game builds the real material, and the one read is declared, not measured on the phone)"
+  },
+  {
+   "check": "old_kit",
+   "ok": true,
+   "msg": "sheet and layout lie in assets/coronado_kit/textures_q/newkit; files outside it: none; tints from an old model: no  (cannot see: the files this model names; not what a later hand edit of the glb or the game may load)"
+  },
+  {
+   "check": "rooms",
+   "ok": true,
+   "msg": "28 windows onto rooms (5 shop glass faces, 23 upstairs), every room on the sheet: yes  (cannot see: that each window names a room the sheet holds; not how the room looks through it)"
+  }
+ ]
+}

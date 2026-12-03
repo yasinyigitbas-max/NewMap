@@ -1,5 +1,47 @@
 {
  "name": "oq_large_a",
+ "form": "whole",
+ "whole_form": "oq_large_a",
+ "outline": {
+  "tris": 959,
+  "mesh": [
+   [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   [
+    24.0,
+    15.0,
+    2.0
+   ]
+  ],
+  "col": [
+   [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   [
+    24.0,
+    14.1,
+    0.25
+   ]
+  ],
+  "ground": [
+   [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   [
+    24.0,
+    0.004,
+    0.05
+   ]
+  ]
+ },
+ "whole": null,
  "kind": "front",
  "class": "building_large",
  "about": "Old quarter, a large 24 m front: the theatre - cream stucco, four storeys, a marquee over three doors, a ticket hatch, a cafe and a hotel door at its ends.",
@@ -7,11 +49,11 @@
  "front_m": 24.0,
  "storeys": 4,
  "budget": 960,
- "tris": 957,
- "verts": 1903,
- "tris_per_m": 39.9,
- "used_share": 0.997,
- "made_before_fit": 989,
+ "tris": 959,
+ "verts": 1911,
+ "tris_per_m": 40.0,
+ "used_share": 0.999,
+ "made_before_fit": 1005,
  "by_part": {
   "balcony": 176,
   "pier_detail": 154,
@@ -21,16 +63,16 @@
   "console": 56,
   "pier": 50,
   "awning": 48,
+  "wall": 37,
   "room_window": 32,
   "sign_bracket": 28,
-  "wall": 21,
-  "string": 16,
   "sill": 12,
+  "string": 10,
   "slab": 10,
   "canopy": 10,
-  "cornice": 10,
   "fascia": 8,
   "roof": 2,
+  "cornice": 2,
   "door_leaf": 20
  },
  "dropped": [
@@ -43,6 +85,16 @@
    "sill",
    5,
    12
+  ],
+  [
+   "string",
+   4,
+   6
+  ],
+  [
+   "cornice",
+   4,
+   8
   ]
  ],
  "col_boxes": 20,
@@ -50,10 +102,10 @@
  "col_tris_if_meshed": 240,
  "walls": {
   "mode": "tiles",
-  "before_fit_tiles": 989,
-  "before_fit_wrap": 949,
-  "wall_tris_tiles": 21,
-  "wall_tris_wrap": 13,
+  "before_fit_tiles": 1005,
+  "before_fit_wrap": 953,
+  "wall_tris_tiles": 37,
+  "wall_tris_wrap": 17,
   "note": "tiles: a quad a storey, plain texture(); wrap: a wall is one polygon, the shader wraps its rows with textureGrad"
  },
  "material": {
@@ -1132,7 +1184,7 @@
   {
    "check": "budget",
    "ok": true,
-   "msg": "957 of 960 triangles (building_large, 24 m of street front, 40 a metre)  (cannot see: counts triangles; not whether they are spent where the eye is)"
+   "msg": "959 of 960 triangles (building_large, 24 m of street front, 40 a metre)  (cannot see: counts triangles; not whether they are spent where the eye is)"
   },
   {
    "check": "share",
@@ -1152,7 +1204,7 @@
   {
    "check": "party",
    "ok": true,
-   "msg": "0 faces on party walls below the neighbour (party: {'right': 14.1, 'left': 14.1}); 8 end faces of parts that stand in front of the building line are kept (a neighbour with a flatter front shows them)  (cannot see: faces lying IN a party plane and looking at the neighbour; not a part that sticks a few cm into the neighbour, and not whether the neighbour really is as high as the spec says)"
+   "msg": "0 faces on party walls below the neighbour or the first-floor line, whichever is lower (party: {'right': 14.1, 'left': 14.1}); 8 end faces of parts that stand in front of the building line are kept (a neighbour with a flatter front shows them)  (cannot see: faces lying IN a party plane and looking at the neighbour; not a part that sticks a few cm into the neighbour, and not whether the neighbour really is as high as the spec says)"
   },
   {
    "check": "doors",

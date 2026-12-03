@@ -1,0 +1,596 @@
+{
+ "name": "oq_front_a_burnt_b",
+ "form": "burnt2",
+ "whole_form": "oq_front_a",
+ "outline": {
+  "tris": 478,
+  "mesh": [
+   [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   [
+    12.0,
+    10.8,
+    1.2
+   ]
+  ],
+  "col": [
+   [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   [
+    12.0,
+    10.8,
+    -0.0
+   ]
+  ],
+  "ground": [
+   [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   [
+    12.0,
+    0.004,
+    0.05
+   ]
+  ]
+ },
+ "whole": {
+  "tris": 478,
+  "mesh": [
+   [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   [
+    12.0,
+    10.8,
+    1.2
+   ]
+  ],
+  "col": [
+   [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   [
+    12.0,
+    10.8,
+    -0.0
+   ]
+  ],
+  "ground": [
+   [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   [
+    12.0,
+    0.004,
+    0.05
+   ]
+  ]
+ },
+ "kind": "front",
+ "class": "building_usual",
+ "about": "Old quarter, a usual 12 m front: red brick over a cafe and a bakery, three storeys.",
+ "spec": "tools/assetgen/specs/fronts/oq_front_a.json",
+ "front_m": 12.0,
+ "storeys": 3,
+ "budget": 478,
+ "tris": 478,
+ "verts": 956,
+ "tris_per_m": 39.8,
+ "used_share": 1.0,
+ "made_before_fit": 494,
+ "by_part": {
+  "pier_detail": 82,
+  "infill": 60,
+  "stub": 44,
+  "lamp": 42,
+  "sill": 40,
+  "awning": 32,
+  "wall": 26,
+  "pier": 26,
+  "console": 24,
+  "balcony": 22,
+  "string": 16,
+  "room_window": 16,
+  "hood": 16,
+  "sign_bracket": 12,
+  "fascia": 8,
+  "roof": 2,
+  "cornice": 2,
+  "door_leaf": 8
+ },
+ "dropped": [
+  [
+   "hood",
+   8,
+   16
+  ]
+ ],
+ "col_boxes": 10,
+ "col_cap": 24,
+ "col_tris_if_meshed": 120,
+ "material": {
+  "name": "nk_oldquarter",
+  "sheet": "../../../assets/coronado_kit/textures_q/newkit/oldquarter_color.png",
+  "reads_per_pixel": 1
+ },
+ "windows_broken": "14 of 14",
+ "marks_count": {
+  "sign": 9,
+  "door": 2,
+  "lamp": 3,
+  "edge": 4,
+  "total": 18
+ },
+ "marks": [
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_cafe",
+   "use": "cafe",
+   "on": "front",
+   "dead": true,
+   "name": "mark_sign_0",
+   "pos": [
+    1.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "door",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 1.0,
+   "h": 2.2,
+   "opens": true,
+   "leaf": "door_0",
+   "hinge": [
+    4.0,
+    0.0,
+    -0.25
+   ],
+   "use": "cafe",
+   "on": "front",
+   "name": "mark_door_0",
+   "pos": [
+    4.5,
+    0.0,
+    -0.2
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 0.42,
+   "h": 0.21,
+   "type": "plate",
+   "sign": "T_open",
+   "use": "cafe",
+   "on": "front",
+   "dead": true,
+   "name": "mark_sign_1",
+   "pos": [
+    5.38,
+    1.45,
+    -0.188
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_cafe",
+   "use": "cafe",
+   "on": "front",
+   "dead": true,
+   "name": "mark_sign_2",
+   "pos": [
+    4.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_bakery",
+   "use": "bakery",
+   "on": "front",
+   "dead": true,
+   "name": "mark_sign_3",
+   "pos": [
+    7.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "door",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 1.0,
+   "h": 2.2,
+   "opens": true,
+   "leaf": "door_1",
+   "hinge": [
+    10.57,
+    0.0,
+    -0.25
+   ],
+   "use": "bakery",
+   "on": "front",
+   "name": "mark_door_1",
+   "pos": [
+    11.07,
+    0.0,
+    -0.2
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 0.42,
+   "h": 0.21,
+   "type": "plate",
+   "sign": "T_open",
+   "use": "bakery",
+   "on": "front",
+   "dead": true,
+   "name": "mark_sign_4",
+   "pos": [
+    11.7,
+    1.45,
+    -0.188
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 2.4,
+   "h": 0.4299999999999998,
+   "type": "fascia",
+   "sign": "W_bakery",
+   "use": "bakery",
+   "on": "front",
+   "dead": true,
+   "name": "mark_sign_5",
+   "pos": [
+    10.5,
+    2.915,
+    0.09
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "dead": true,
+   "name": "mark_lamp_0",
+   "pos": [
+    3.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_cafe",
+   "use": "cafe",
+   "two_sided": true,
+   "on": "front",
+   "dead": true,
+   "name": "mark_sign_6",
+   "pos": [
+    3.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "dead": true,
+   "name": "mark_lamp_1",
+   "pos": [
+    6.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_cafe",
+   "use": "cafe",
+   "two_sided": true,
+   "on": "front",
+   "dead": true,
+   "name": "mark_sign_7",
+   "pos": [
+    6.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "lamp",
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "what": "wall lantern",
+   "on": "front",
+   "dead": true,
+   "name": "mark_lamp_2",
+   "pos": [
+    9.0,
+    2.4,
+    0.34
+   ]
+  },
+  {
+   "kind": "sign",
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "w": 0.7,
+   "h": 0.7,
+   "type": "blade",
+   "sign": "B_bakery",
+   "use": "bakery",
+   "two_sided": true,
+   "on": "front",
+   "dead": true,
+   "name": "mark_sign_8",
+   "pos": [
+    9.0,
+    4.05,
+    0.475
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    12.0,
+    10.8,
+    -0.0
+   ],
+   "height": 10.8,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_0",
+   "pos": [
+    0.0,
+    10.8,
+    -0.0
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    12.0,
+    10.8,
+    -12.0
+   ],
+   "height": 10.8,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_1",
+   "pos": [
+    12.0,
+    10.8,
+    -0.0
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    0.0,
+    10.8,
+    -12.0
+   ],
+   "height": 10.8,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_2",
+   "pos": [
+    12.0,
+    10.8,
+    -12.0
+   ]
+  },
+  {
+   "kind": "edge",
+   "to": [
+    0.0,
+    10.8,
+    -0.0
+   ],
+   "height": 10.8,
+   "band": "not climbable",
+   "from_roof": 0.0,
+   "band_from_roof": "walk over",
+   "what": "roof edge",
+   "name": "mark_edge_3",
+   "pos": [
+    0.0,
+    10.8,
+    -12.0
+   ]
+  }
+ ],
+ "shadow": {
+  "box_tris": 10,
+  "thin_boxes": 2,
+  "tris": 30,
+  "lo": [
+   0.05,
+   0.0,
+   -11.95
+  ],
+  "hi": [
+   11.95,
+   10.75,
+   -0.05
+  ]
+ },
+ "nodes": [
+  "<name>: the model",
+  "door_0: a leaf",
+  "door_1: a leaf",
+  "shadow",
+  "shadow_thin_0",
+  "shadow_thin_1",
+  "col",
+  "mark_*: 18"
+ ],
+ "checks": [
+  {
+   "check": "form",
+   "ok": true,
+   "msg": "burnt2: 478 triangles, the whole form has 478; drawn mesh inside the whole form's outline, collision inside, what touches the ground inside  (cannot see: triangles against the whole form and the form's outline against the whole form's; not whether the swap between two forms reads as one building breaking (the picture sheet is for that), nor what the game does with people inside)"
+  },
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "478 of 478 triangles (building_usual, 12 m of street front, 40 a metre)  (cannot see: counts triangles; not whether they are spent where the eye is)"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "10 collision boxes of 24  (cannot see: the number of boxes; not how closely they follow the mesh (doors are tested by \"doors\"))"
+  },
+  {
+   "check": "module",
+   "ok": true,
+   "msg": "front 12.00 m on the 3 m module, the faces of the front wall run 0 .. 12.00  (cannot see: the outer widths; not that every bay inside is on the 3 m grid)"
+  },
+  {
+   "check": "party",
+   "ok": true,
+   "msg": "0 faces on party walls below the neighbour or the first-floor line, whichever is lower (party: {'right': 10.8, 'left': 10.8}); 8 end faces of parts that stand in front of the building line are kept (a neighbour with a flatter front shows them)  (cannot see: faces lying IN a party plane and looking at the neighbour; not a part that sticks a few cm into the neighbour, and not whether the neighbour really is as high as the spec says)"
+  },
+  {
+   "check": "doors",
+   "ok": true,
+   "msg": "2 opening doors (clear 1.0 x 2.2 m asked); mark_door_0 1.00 x 2.20: 0 of 45 rays blocked, 0 collision boxes in the way, leaf present; mark_door_1 1.00 x 2.20: 0 of 45 rays blocked, 0 collision boxes in the way, leaf present  (cannot see: that the opening is clear for 0.9 m inward and the leaf is its own node; not that a person can turn in the lobby stub behind it, nor the leaf swinging)"
+  },
+  {
+   "check": "marks",
+   "ok": true,
+   "msg": "marks {'sign': 9, 'door': 2, 'lamp': 3, 'edge': 4, 'total': 18}; 0 not in the file; 0 edges not on a collision top []  (cannot see: that marks are there and edges lie on a collision top; not whether a sign or an awning hangs in the way of a grab)"
+  },
+  {
+   "check": "heights",
+   "ok": true,
+   "msg": "5 tops checked (allowed: 0.15, 0.45, 0.90-1.00, 1.30, 1.80-2.00, 2.40, 2.80, or 3.20 m and up); off the list: none  (cannot see: tops of collision boxes and marked edges; a top half covered by another box is taken as covered)"
+  },
+  {
+   "check": "shadow",
+   "ok": true,
+   "msg": "10 triangles (10 asked), top closed, bottom open, inside the walls by 0.05 m, 2 thin boxes of 10  (cannot see: the box as written (10 triangles, closed top, no bottom, inside the walls); not light leaking in the game's shadow pass)"
+  },
+  {
+   "check": "material",
+   "ok": true,
+   "msg": "1 material (nk_oldquarter), 1 sheet, 1 read a pixel  (cannot see: the glb names one material and one sheet; the game builds the real material, and the one read is declared, not measured on the phone)"
+  },
+  {
+   "check": "old_kit",
+   "ok": true,
+   "msg": "sheet and layout lie in assets/coronado_kit/textures_q/newkit; files outside it: none; tints from an old model: no  (cannot see: the files this model names; not what a later hand edit of the glb or the game may load)"
+  },
+  {
+   "check": "rooms",
+   "ok": true,
+   "msg": "14 windows onto rooms (0 shop glass faces, 14 upstairs), every room on the sheet: yes  (cannot see: that each window names a room the sheet holds; not how the room looks through it)"
+  }
+ ]
+}
