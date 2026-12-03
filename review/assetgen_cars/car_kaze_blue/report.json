@@ -1,0 +1,81 @@
+{
+ "name": "car_kaze_blue",
+ "class": null,
+ "budget": 2000,
+ "about": "the same model and page, dark blue",
+ "spec": "tools/assetgen/specs/cars/car_kaze_blue.json",
+ "tris": 1660,
+ "verts": 1940,
+ "by_part": {
+  "body": 1152,
+  "wheel1": 112,
+  "wheel2": 112,
+  "wheel3": 112,
+  "wheel4": 112,
+  "mirror": 40,
+  "rails": 20
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "hubs": {
+  "1": [
+   -0.8,
+   0.363,
+   1.3699999999999997
+  ],
+  "2": [
+   0.8,
+   0.363,
+   1.3699999999999997
+  ],
+  "3": [
+   -0.8,
+   0.363,
+   -1.3200000000000003
+  ],
+  "4": [
+   0.8,
+   0.363,
+   -1.3200000000000003
+  ]
+ },
+ "look": "Toyota RAV4 (2019-)",
+ "car_name": "Kaze Trek",
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "1660 tris (cap 2000)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "size",
+   "ok": true,
+   "msg": "L 4.600 W 1.855 H 1.684 m (published 4.600 1.855 1.685; worst 0.1 %)"
+  },
+  {
+   "check": "wheels",
+   "ok": true,
+   "msg": "1: ground 0.000, arch gap 0.045, out 0.913/0.926; 2: ground 0.000, arch gap 0.045, out 0.913/0.926; 3: ground 0.000, arch gap 0.045, out 0.913/0.927; 4: ground 0.000, arch gap 0.045, out 0.913/0.927"
+  },
+  {
+   "check": "clearance",
+   "ok": true,
+   "msg": "lowest underbody between the axles 0.205 m"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes"
+  }
+ ]
+}

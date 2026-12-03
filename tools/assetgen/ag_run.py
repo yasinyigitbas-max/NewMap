@@ -61,7 +61,10 @@ def run(spec_path, out_root):
         if b_: spec['budget'] = b_
     out = os.path.join(out_root, name); os.makedirs(out, exist_ok=True)
     kind = spec.get('kind', 'house')
-    layout, texset = ag_mesh.ATLASES[spec.get('atlas', {'house': 'bld', 'sign': 'sign'}.get(kind, 'city'))]
+    if kind == 'car':
+        import ag_car; texset = ag_car.texset(spec)
+    else:
+        layout, texset = ag_mesh.ATLASES[spec.get('atlas', {'house': 'bld', 'sign': 'sign'}.get(kind, 'city'))]
     tint = {}
     if spec.get('tint_from'):   # (a kit near model's uvs are on the kit's own layout)
         R = json.load(open(ag_mesh.KIT_LAYOUTS[spec.get('atlas', 'bld')]))['regions']
@@ -77,17 +80,20 @@ def run(spec_path, out_root):
         import ag_tower; h = ag_tower.Tower(spec)
     elif kind == 'sign':
         import ag_signs; h = ag_signs.Sign(spec)
+    elif kind == 'car':
+        h = ag_car.Car(spec); tint['*'] = srgb_to_lin(spec.get('paint', '#%02x%02x%02x' % tuple(int(v * 255) for v in h.c['paint'])))
     else:
         h = ag_house.House(spec)
     h.build()
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-    ob = h.m.build(name, tint, ao_dist=spec.get('ao_dist', {'house': 3.0, 'sign': 1.5}.get(kind, 8.0)))
+    ob = h.m.build(name, tint, ao_dist=spec.get('ao_dist', {'house': 3.0, 'sign': 1.5, 'car': 0.7}.get(kind, 8.0)))
     t, v = ag_mesh.export(ob, os.path.join(out, '%s.glb' % name), texset, name)
     ag_mesh.export_col(h.m.cols, os.path.join(out, '%s_col.glb' % name))
-    rep = {'name': name, 'class': spec.get('class'), 'budget': spec.get('budget') or (h.budget() if kind in ('tower', 'sign') else 375), 'about': spec.get('about', ''), 'spec': os.path.relpath(os.path.abspath(spec_path), ag_mesh.ROOT), 'tris': t, 'verts': v,
+    rep = {'name': name, 'class': spec.get('class'), 'budget': spec.get('budget') or (h.budget() if kind in ('tower', 'sign', 'car') else 375), 'about': spec.get('about', ''), 'spec': os.path.relpath(os.path.abspath(spec_path), ag_mesh.ROOT), 'tris': t, 'verts': v,
            'by_part': h.m.tris_by_part(), 'dropped': h.m.dropped, 'col_boxes': len(h.m.cols)}
     print('AG %-22s %5d tris %5d verts  (%d features dropped to fit)' % (name, t, v, len(h.m.dropped)))
-    res = (ag_tower.check if kind == 'tower' else ag_signs.check if kind == 'sign' else ag_check.check)(h, spec)
+    res = (ag_tower.check if kind == 'tower' else ag_signs.check if kind == 'sign' else ag_car.check if kind == 'car' else ag_check.check)(h, spec)
+    if kind == 'car': rep['hubs'] = h.hubs(); rep['look'] = h.c['look']; rep['car_name'] = h.c['name']
     rep['checks'] = [{'check': b, 'ok': c, 'msg': d} for a, b, c, d in res]
     for a, b, c, d in res:
         print('  %-4s %-10s %s' % ('PASS' if c else 'FAIL', b, d))

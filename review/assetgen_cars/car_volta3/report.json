@@ -1,0 +1,80 @@
+{
+ "name": "car_volta3",
+ "class": null,
+ "budget": 2000,
+ "about": "Tesla Model 3 look-alike, deep red",
+ "spec": "tools/assetgen/specs/cars/car_volta3.json",
+ "tris": 1844,
+ "verts": 2182,
+ "by_part": {
+  "body": 1356,
+  "wheel1": 112,
+  "wheel2": 112,
+  "wheel3": 112,
+  "wheel4": 112,
+  "mirror": 40
+ },
+ "dropped": [],
+ "col_boxes": 2,
+ "hubs": {
+  "1": [
+   -0.792,
+   0.341,
+   1.5
+  ],
+  "2": [
+   0.792,
+   0.341,
+   1.5
+  ],
+  "3": [
+   -0.792,
+   0.341,
+   -1.375
+  ],
+  "4": [
+   0.792,
+   0.341,
+   -1.375
+  ]
+ },
+ "look": "Tesla Model 3 (2024)",
+ "car_name": "Volta 3",
+ "checks": [
+  {
+   "check": "budget",
+   "ok": true,
+   "msg": "1844 tris (cap 2000)"
+  },
+  {
+   "check": "atlas",
+   "ok": true,
+   "msg": "all faces inside their regions"
+  },
+  {
+   "check": "faces",
+   "ok": true,
+   "msg": "0 degenerate, 0 under the ground"
+  },
+  {
+   "check": "size",
+   "ok": true,
+   "msg": "L 4.720 W 1.850 H 1.433 m (published 4.720 1.850 1.441; worst 0.5 %)"
+  },
+  {
+   "check": "wheels",
+   "ok": true,
+   "msg": "1: ground 0.000, arch gap 0.045, out 0.910/0.914; 2: ground 0.000, arch gap 0.045, out 0.910/0.914; 3: ground 0.000, arch gap 0.045, out 0.910/0.922; 4: ground 0.000, arch gap 0.045, out 0.910/0.922"
+  },
+  {
+   "check": "clearance",
+   "ok": true,
+   "msg": "lowest underbody between the axles 0.155 m"
+  },
+  {
+   "check": "collision",
+   "ok": true,
+   "msg": "2 boxes"
+  }
+ ]
+}

@@ -32,6 +32,7 @@ func _initialize() -> void:
 	cam = Camera3D.new(); cam.fov = 38; cam.far = 1000; root.add_child(cam)
 	var first := 1
 	if args.size() > 1 and args[1] == "night": VIEWS.append("night"); first = 2
+	elif args.size() > 1 and args[1] == "car": VIEWS = ["front", "back", "side", "steer", "night"]; first = 2   # (a car: its side square on; the front wheels steered)
 	for i in range(first, args.size()):
 		var kv: PackedStringArray = args[i].split("=", true, 1)
 		for v in VIEWS: jobs.append([kv[0], kv[1], v])
@@ -78,7 +79,10 @@ func _load(path: String) -> Node3D:
 	if err != OK:
 		push_error("cannot read " + path); return Node3D.new()
 	var sc := doc.generate_scene(st)
-	var mat_: Material = _q_material(mname) if mname.ends_with("_q") else _kit_material("city" if img0.get_file().begins_with("city") else "bld")
+	var mat_: Material
+	if img0.contains("cars_q"): mat_ = _car_material(mname, path)
+	elif mname.ends_with("_q"): mat_ = _q_material(mname)
+	else: mat_ = _kit_material("city" if img0.get_file().begins_with("city") else "bld")
 	for c in sc.find_children("*", "MeshInstance3D", true, false):
 		(c as MeshInstance3D).material_override = mat_
 	return sc
@@ -93,6 +97,19 @@ func _q_material(mname: String) -> ShaderMaterial:
 	m.set_shader_parameter("emissive_map", _tex(t + "emissive.png"))
 	if mname == "sign_q": m.set_shader_parameter("glow_tint", Color(1, 1, 1))
 	qmats[mname] = m
+	return m
+
+func _car_material(mname: String, glb: String) -> ShaderMaterial:
+	# (assetgen's cars: car_q.gdshader on the car's own page; the hubs from its report, for the wheels' spin)
+	if qmats.has(glb): return qmats[glb]
+	var m := ShaderMaterial.new(); m.shader = load("res://tools/assetgen/car_q.gdshader")
+	var t := "res://assets/cars_q/" + mname + "_"
+	m.set_shader_parameter("color_map", _tex(t + "color.png")); m.set_shader_parameter("normal_map", _tex(t + "normal.png"))
+	m.set_shader_parameter("emissive_map", _tex(t + "emissive.png"))
+	var rep = JSON.parse_string(FileAccess.get_file_as_string(glb.get_base_dir() + "/report.json"))
+	if rep and rep.has("hubs"):
+		for k in rep["hubs"]: var h: Array = rep["hubs"][k]; m.set_shader_parameter("hub" + k, Vector3(h[0], h[1], h[2]))
+	qmats[glb] = m
 	return m
 
 func _box(n: Node) -> AABB:
@@ -114,12 +131,21 @@ func _setup(job: Array) -> void:
 	sun.light_energy = 0.06 if night else 1.15
 	envr.ambient_light_energy = 0.08 if night else 0.8
 	envr.background_energy_multiplier = 0.05 if night else 1.0
-	for k in qmats: (qmats[k] as ShaderMaterial).set_shader_parameter("night_glow", 2.5 if night else 0.0)
+	for k in qmats:
+		var qm := qmats[k] as ShaderMaterial
+		qm.set_shader_parameter("night_glow", 2.5 if night else 0.0)
+		if qm.shader.resource_path.ends_with("car_q.gdshader"):
+			qm.set_shader_parameter("night_glow", 1.5 if night else 0.0)
+			qm.set_shader_parameter("steer", 0.45 if job[2] == "steer" else 0.0); qm.set_shader_parameter("wheel_spin", 0.7 if job[2] == "steer" else 0.0)
 	match job[2]:
 		"front", "night":
 			cam.position = c + Vector3(0.55, 0.3, 1.0).normalized() * (r / sin(deg_to_rad(cam.fov * 0.5)) * 1.0); cam.look_at(c)
 		"back":
 			cam.position = c + Vector3(-0.6, 0.32, -1.0).normalized() * (r / sin(deg_to_rad(cam.fov * 0.5)) * 1.0); cam.look_at(c)
+		"side":
+			cam.position = c + Vector3(1.0, 0.12, 0.0).normalized() * (r / sin(deg_to_rad(cam.fov * 0.5)) * 0.82); cam.look_at(c)
+		"steer":
+			cam.position = c + Vector3(0.9, 0.5, 1.0).normalized() * (r / sin(deg_to_rad(cam.fov * 0.5)) * 0.85); cam.look_at(c)
 		"close":
 			# (the entrance: the glTF frame's +z is the house's front)
 			var tgt := Vector3(c.x + ab.size.x * 0.1, 1.9, ab.end.z - 0.8)

@@ -296,6 +296,7 @@ class Mesh:
             except ValueError:   # (the same face twice, e.g. both faces of a strip: its own vertices)
                 f = bm.faces.new([bm.verts.new(c) for c, _ in corners])
             rr = self.R[reg]; strip = (rr['uv'][1], rr['uv'][3]) if (self.wrap and rr['kind'] == 'tile') else (0.0, 0.0)
+            if part.startswith('wheel') and part[5:].isdigit(): strip = (float(part[5:]), 0.0)   # (a car's wheel: its number, for the shader's spin)
             for l, (_, uv) in zip(f.loops, corners):
                 l[uvl].uv = (uv[0], 1.0 - uv[1])   # (atlas v from the top; Blender's from the bottom)
                 l[stl].uv = strip
@@ -324,7 +325,7 @@ class Mesh:
                         if tree.ray_cast(o, w, ao_dist)[0] is not None: hit += 1
                     cache[k] = 1.0 - ao_strength * hit / len(dirs)
                 t = tint.get(reg, tint.get('*', (1, 1, 1))); ao = cache[k]
-                l[cl] = (t[0] * ao, t[1] * ao, t[2] * ao, 1.0)
+                l[cl] = (t[0], t[1], t[2], ao) if getattr(self, 'ao_alpha', False) else (t[0] * ao, t[1] * ao, t[2] * ao, 1.0)
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
         ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
         me.set_sharp_from_angle(angle=math.radians(35))
